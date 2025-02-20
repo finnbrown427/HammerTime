@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Note;
 import nz.ac.canterbury.seng302.homehelper.service.NoteService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,7 +29,7 @@ public class NoteController {
     public String getNotesHome(Model model) {
         logger.info("GET /notes");
         // todo: add code to return all notes to be displayed
-        return "";
+        return "notesTemplate";
     }
 
 
@@ -38,7 +37,7 @@ public class NoteController {
     public String addNote(@RequestParam String title, @RequestParam String content, Model model) {
         logger.info("POST /notes");
         // todo: add code to save a note
-        return "";
+        return "notesTemplate";
     }
 
 
