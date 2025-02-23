@@ -12,6 +12,20 @@
     </p>
     <h6 class="display-6">My Renovations</h6>
 </div>
+<style>
+    .ListOfRooms {
+        display: flex;
+        gap: 5px;
+        width: 100%;
+    }
+    #listofrooms {
+        width: 97%;
+    }
+    #addRoom {
+        align-items: center;
+        width: 3%;
+    }
+</style>
 <body>
 <div class="container mt-5">
     <div class="card p-4 shadow-sm">
@@ -29,14 +43,23 @@
             </div>
             <div class="mb-3">
                 <label for="listofrooms" class="form-label">List of Rooms</label>
-                <input type="text" class="form-control" id="listofrooms" placeholder="List"
-                       th:name="listofrooms" th:value="*{listofrooms}" data-cy="listofrooms" required autofocus>
+                <div class="ListOfRooms">
+                    <input type="text" class="form-control" id="listofrooms" placeholder="List"
+                           th:name="listofrooms" th:value="*{listofrooms}" data-cy="listofrooms">
+                    <button type="button" class="btn btn-primary mt-2" id="addRoom">+</button>
+                </div>
+
+            </div>
+            <div class="mb-3">
+                <ul id="roomslist">
+
+                </ul>
             </div>
             <!-- Error Messages -->
             <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
                 <span th:text="${errorMessage}"></span>
             </div>
-            <button type="submit" class="btn btn-primary">Submit!</button>
+            <button type="submit" class="btn btn-primary">Create</button>
         </form>
     </div>
 
