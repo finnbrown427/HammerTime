@@ -27,6 +27,11 @@
                 <input type="text" class="form-control" id="favouriteLanguage" placeholder="Description"
                        th:name="favouriteLanguage" th:value="*{favouriteLanguage}" data-cy="favouriteLanguage" required autofocus>
             </div>
+            <div class="mb-3">
+                <label for="listofrooms" class="form-label">List of Rooms</label>
+                <input type="text" class="form-control" id="listofrooms" placeholder="List"
+                       th:name="listofrooms" th:value="*{listofrooms}" data-cy="listofrooms" required autofocus>
+            </div>
             <!-- Error Messages -->
             <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
                 <span th:text="${errorMessage}"></span>

@@ -49,6 +49,9 @@ public class FormService {
         if (formResult.getLanguage() == null || formResult.getLanguage().trim().isEmpty()) {
             errors.add("Please provide a valid language.");
         }
+        if (formResult.getListofrooms() == null || formResult.getListofrooms().isEmpty()) {
+            errors.add("Please provide a valid list of rooms.");
+        }
         if (!errors.isEmpty()) {
             throw new IllegalArgumentException(String.join(" ", errors));
         }
