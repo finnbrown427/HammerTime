@@ -10,22 +10,19 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
-import java.util.List;
 
 /**
  * Controller for form example.
  * Note the @link{Autowired} annotation giving us access to the @lnik{FormService} class automatically
  */
 @Controller
-public class DemoFormController {
-    Logger logger = LoggerFactory.getLogger(DemoFormController.class);
+public class CreateRenovationController {
+    Logger logger = LoggerFactory.getLogger(CreateRenovationController.class);
 
     private final FormService formService;
 
     @Autowired
-    public DemoFormController(FormService formService) {
+    public CreateRenovationController(FormService formService) {
         this.formService = formService;
     }
     /**
@@ -46,7 +43,7 @@ public class DemoFormController {
         model.addAttribute("isJava", displayLanguage.equalsIgnoreCase("java"));
         model.addAttribute("errorMessage", errorMessage); // Make sure errors persist
 
-        return "demoFormTemplate";
+        return "CreateRenovationForm";
     }
 
     /**
@@ -73,7 +70,7 @@ public class DemoFormController {
             model.addAttribute("favouriteLanguage", favouriteLanguage.trim());
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
         }
-        return "demoFormTemplate";
+        return "CreateRenovationForm";
     }
 
     /**
@@ -86,6 +83,6 @@ public class DemoFormController {
     public String responses(@RequestParam(value = "name", required = false) String name, Model model) {
         logger.info("GET /form/responses");
         model.addAttribute("responses", formService.getFormResults(name));
-        return "demoResponsesTemplate";
+        return "myRenovationsPage";
     }
 }

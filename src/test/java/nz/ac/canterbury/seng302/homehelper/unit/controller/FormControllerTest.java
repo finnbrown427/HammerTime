@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
-import nz.ac.canterbury.seng302.homehelper.controller.DemoFormController;
+import nz.ac.canterbury.seng302.homehelper.controller.CreateRenovationController;
 import nz.ac.canterbury.seng302.homehelper.entity.FormResult;
 import nz.ac.canterbury.seng302.homehelper.service.FormService;
 import org.junit.jupiter.api.Assertions;
@@ -17,7 +17,7 @@ public class FormControllerTest {
     @Test
     void testForm_DefaultValues() {
         FormService formServiceSpy = Mockito.mock(FormService.class);
-        DemoFormController demoFormController = new DemoFormController(formServiceSpy);
+        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 
         Model model = Mockito.mock(Model.class);
 
@@ -34,7 +34,7 @@ public class FormControllerTest {
     @Test
     void testForm_WithParameters_JavaLanguage() {
         FormService formServiceSpy = Mockito.mock(FormService.class);
-        DemoFormController demoFormController = new DemoFormController(formServiceSpy);
+        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 
         Model model = Mockito.mock(Model.class);
 
@@ -50,7 +50,7 @@ public class FormControllerTest {
     @Test
     void testForm_WithParameters_NonJavaLanguage() {
         FormService formServiceSpy = Mockito.mock(FormService.class);
-        DemoFormController demoFormController = new DemoFormController(formServiceSpy);
+        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 
         Model model = Mockito.mock(Model.class);
 
@@ -67,7 +67,7 @@ public class FormControllerTest {
     @Test
     void testForm_WithParameters_ErrorMessage_LanguageTrimmed() {
         FormService formServiceSpy = Mockito.mock(FormService.class);
-        DemoFormController demoFormController = new DemoFormController(formServiceSpy);
+        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 
         Model model = Mockito.mock(Model.class);
 
@@ -83,7 +83,7 @@ public class FormControllerTest {
     @Test
     void testForm_WithParameters_ErrorMessage_NameTrimmed() {
         FormService formServiceSpy = Mockito.mock(FormService.class);
-        DemoFormController demoFormController = new DemoFormController(formServiceSpy);
+        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 
         Model model = Mockito.mock(Model.class);
 
@@ -99,7 +99,7 @@ public class FormControllerTest {
     @Test
     void testSubmitForm() {
         FormService formServiceSpy = Mockito.mock(FormService.class);
-        DemoFormController demoFormController = new DemoFormController(formServiceSpy);
+        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 
         Model model = Mockito.mock(Model.class);
         String viewName = demoFormController.submitForm("John", "Java", model);
@@ -113,7 +113,7 @@ public class FormControllerTest {
     @Test
     void testSubmitForm_nonJavaLanguage() {
         FormService formServiceSpy = Mockito.mock(FormService.class);
-        DemoFormController demoFormController = new DemoFormController(formServiceSpy);
+        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 
         Model model = Mockito.mock(Model.class);
         String viewName = demoFormController.submitForm("John", "Python", model);
@@ -128,7 +128,7 @@ public class FormControllerTest {
     void testSubmitForm_emptyName() {
         FormService formServiceSpy = Mockito.mock(FormService.class);
         Mockito.when(formServiceSpy.addFormResult(any())).thenThrow(new IllegalArgumentException(""));
-        DemoFormController demoFormController = new DemoFormController(formServiceSpy);
+        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 
         Model model = Mockito.mock(Model.class);
         String viewName = demoFormController.submitForm(" ", "Python", model);
@@ -146,7 +146,7 @@ public class FormControllerTest {
     void testSubmitForm_emptyLanguage() {
         FormService formServiceSpy = Mockito.mock(FormService.class);
         Mockito.when(formServiceSpy.addFormResult(any())).thenThrow(new IllegalArgumentException(""));
-        DemoFormController demoFormController = new DemoFormController(formServiceSpy);
+        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 
         Model model = Mockito.mock(Model.class);
         String viewName = demoFormController.submitForm("John", " ", model);
@@ -163,7 +163,7 @@ public class FormControllerTest {
     @Test
     void testGetResponses_noResponse() {
         FormService formServiceSpy = Mockito.mock(FormService.class);
-        DemoFormController demoFormController = new DemoFormController(formServiceSpy);
+        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 
         Model model = Mockito.mock(Model.class);
         String viewName = demoFormController.responses(null, model);
@@ -178,7 +178,7 @@ public class FormControllerTest {
         FormService formServiceSpy = Mockito.mock(FormService.class);
         List<FormResult> expectedResult = List.of(new FormResult("John", "Java"));
         Mockito.when(formServiceSpy.getFormResults(any())).thenReturn(expectedResult);
-        DemoFormController demoFormController = new DemoFormController(formServiceSpy);
+        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 
         Model model = Mockito.mock(Model.class);
         String viewName = demoFormController.responses(null, model);
@@ -194,7 +194,7 @@ public class FormControllerTest {
         FormService formServiceSpy = Mockito.mock(FormService.class);
         List<FormResult> expectedResult = List.of(new FormResult("John", "Java"));
         Mockito.when(formServiceSpy.getFormResults(any())).thenReturn(expectedResult);
-        DemoFormController demoFormController = new DemoFormController(formServiceSpy);
+        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 
         Model model = Mockito.mock(Model.class);
         String viewName = demoFormController.responses("john", model);
@@ -209,7 +209,7 @@ public class FormControllerTest {
         FormService formServiceSpy = Mockito.mock(FormService.class);
         List<FormResult> expectedResult = List.of(new FormResult("John", "Java"));
         Mockito.when(formServiceSpy.getFormResults(any())).thenReturn(expectedResult);
-        DemoFormController demoFormController = new DemoFormController(formServiceSpy);
+        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 
         Model model = Mockito.mock(Model.class);
         String viewName = demoFormController.responses("", model);

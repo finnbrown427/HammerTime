@@ -8,15 +8,19 @@
     <body>
     <div class="container mt-5">
         <div class="jumbotron text-center">
-            <h4 class="display-4">Welcome to SENG302</h4>
-            <p class="lead" th:text="'Hello, ' + ${name} + '!'"></p>
+            <h4 class="display-4">Home Helper</h4>
         </div>
+
+        <div>
+            <p style="padding: 10px;"></p>
+        </div>
+
 
         <div class="d-flex justify-content-center">
             <div class="btn-group-vertical">
-                <a th:href="@{form}" class="btn btn-primary mb-2">View an Interactive Form Example</a>
-                <a th:href="@{fragments/main}" class="btn btn-secondary mb-2">View a Fragment Example</a>
-                <a th:href="@{notes}" class="btn btn-outline-secondary mb-2">View the Note Exercise</a>
+                <a th:href="@{form/responses}" class="btn btn-primary mb-2">My Renovations</a>
+                <a th:href="@{fragments/main}" class="btn btn-secondary mb-2">Unfinished Button</a>
+                <a th:href="@{notes}" class="btn btn-outline-secondary mb-2">Unfinished Button</a>
             </div>
         </div>
     </div>

@@ -12,8 +12,8 @@ import org.springframework.web.bind.annotation.RequestParam;
  * This controller defines endpoints as functions with specific HTTP mappings
  */
 @Controller
-public class DemoController {
-    Logger logger = LoggerFactory.getLogger(DemoController.class);
+public class HomePageController {
+    Logger logger = LoggerFactory.getLogger(HomePageController.class);
 
     /**
      * Redirects GET default url '/' to '/demo'
