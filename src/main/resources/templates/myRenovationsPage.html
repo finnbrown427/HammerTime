@@ -5,9 +5,20 @@
     <title>Form Demo - Responses</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
 </head>
+<div class="jumbotron text-center">
+    <h4 class="display-4">Home Helper</h4>
+    <p>
+    <hr>
+    </p>
+    <h6 class="display-6">My Renovations</h6>
+</div>
 <body>
+
 <div>
     <div class="container mt-5">
+        <div class="mt-4">
+            <a th:href="@{/form}" class="btn btn-primary">Create New Form!</a>
+        </div>
         <div class="card p-4 shadow-sm">
             <h4 class="card-title mb-4">Form Responses:</h4>
 
@@ -37,8 +48,9 @@
             </table>
         </div>
 
+
         <div class="mt-4">
-            <a th:href="@{/form}" class="btn btn-secondary">Back to Form</a>
+            <a th:href="@{/demo}" class="btn btn-secondary">Home</a>
         </div>
     </div>
 
