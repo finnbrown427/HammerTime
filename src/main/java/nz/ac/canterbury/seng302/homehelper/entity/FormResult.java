@@ -20,6 +20,9 @@ public class FormResult {
     @Column(nullable = false)
     private String language;
 
+    @Column(nullable = false)
+    private String listofrooms;
+
     @Column
     private LocalDateTime createdTimestamp;
 
@@ -32,10 +35,12 @@ public class FormResult {
      * Creates a new FormResult object
      * @param name name of user
      * @param language user's favourite programming language
+     * @param listofrooms a list of rooms
      */
-    public FormResult(String name, String language) {
+    public FormResult(String name, String language, String listofrooms) {
         this.name = name;
         this.language = language;
+        this.listofrooms = listofrooms;
     }
 
     public Long getId() {
@@ -49,6 +54,8 @@ public class FormResult {
     public String getLanguage() {
         return language;
     }
+
+    public String getListofrooms() {return listofrooms;}
 
     public LocalDateTime getCreatedTimestamp() {
         return createdTimestamp;
