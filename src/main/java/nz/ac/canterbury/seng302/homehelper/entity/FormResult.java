@@ -17,7 +17,7 @@ public class FormResult {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 512)
     private String language;
 
     @Column(nullable = false)
