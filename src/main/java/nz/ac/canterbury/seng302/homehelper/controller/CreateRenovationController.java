@@ -71,7 +71,6 @@ public class CreateRenovationController {
             model.addAttribute("displayName", name);
             model.addAttribute("displayFavouriteLanguage", favouriteLanguage);
             model.addAttribute("displayListOfRooms", listofrooms);
-            model.addAttribute("isJava", favouriteLanguage.equalsIgnoreCase("java"));
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
             model.addAttribute("name", name.trim());

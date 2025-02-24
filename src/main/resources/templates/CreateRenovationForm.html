@@ -53,7 +53,27 @@
                            th:name="listofrooms" th:value="*{listofrooms}" data-cy="listofrooms">
                     <button type="button" class="btn btn-primary mt-2" id="addRoom">+</button>
                 </div>
+<script>
+    const addInput = document.querySelector('#addInput');
+    const addRoom = document.querySelector('#addRoom');
 
+    function addRooms() {
+        const ul = divList.querySelector('ul');
+        const li = document.createElement('li');
+        li.innerHTML = addInput.value;
+        addInput.value = '';
+        ul.appendChild(li);
+    }
+
+    addRoom.addEventListener('click', () => {
+        addRooms();
+        });
+    addInput.addEventListener('keyup', (event) => {
+        if(event.which === 13){
+            addRooms();
+        }
+    });
+</script>
             </div>
             <div class="mb-3">
                 <ul id="roomslist">
@@ -69,8 +89,7 @@
     </div>
 
     <div th:if="${errorMessage == null and displayName != null and #strings.trim(displayName) != ''}" class="mt-4">
-        <h4 class="text-success" th:text="'Welcome ' + ${displayName} +', ' + ${displayFavouriteLanguage} + ' is a pretty good language.'"></h4>
-        <h4 th:if="${isJava}" class="text-primary">Looks like Java is both our favourite language!</h4>
+        <h4 class="text-success" th:text="'Renovation ' + ${displayName} +', ' + ${displayFavouriteLanguage} + ' is a pretty good language.'"></h4>
     </div>
 
     <div class="mt-4">
