@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.List;
+
 /**
  * Controller for form example.
  * Note the @link{Autowired} annotation giving us access to the @lnik{FormService} class automatically
@@ -61,7 +63,7 @@ public class CreateRenovationController {
     @PostMapping("/form")
     public String submitForm( @RequestParam(name="name") String name,
                               @RequestParam(name = "favouriteLanguage") String favouriteLanguage,
-                              @RequestParam(name = "listofrooms") String listofrooms,
+                              @RequestParam(name = "listofrooms") List<String> listofrooms,
                               Model model) {
         logger.info("POST /form");
         try {
