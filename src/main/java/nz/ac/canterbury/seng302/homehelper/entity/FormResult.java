@@ -3,6 +3,8 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Entity class reflecting an entry of name, and favourite programming language
@@ -17,11 +19,14 @@ public class FormResult {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 512)
     private String language;
 
-    @Column(nullable = false)
-    private String listofrooms;
+    @ElementCollection
+    @CollectionTable(name = "form_result_rooms", joinColumns = @JoinColumn(name = "form_result_id"))
+    @Column(name = "room")
+    /* Chatgpt helped in understanding this in context of a databse - gho74 */
+    private List<String> listofrooms;
 
     @Column
     private LocalDateTime createdTimestamp;
@@ -37,7 +42,7 @@ public class FormResult {
      * @param language user's favourite programming language
      * @param listofrooms a list of rooms
      */
-    public FormResult(String name, String language, String listofrooms) {
+    public FormResult(String name, String language, List<String> listofrooms) {
         this.name = name;
         this.language = language;
         this.listofrooms = listofrooms;
@@ -55,7 +60,7 @@ public class FormResult {
         return language;
     }
 
-    public String getListofrooms() {return listofrooms;}
+    public List<String> getListofrooms() {return listofrooms;}
 
     public LocalDateTime getCreatedTimestamp() {
         return createdTimestamp;

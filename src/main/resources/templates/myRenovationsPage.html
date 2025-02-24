@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
-    <title>Form Demo - Responses</title>
+    <title>My Renovations</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
 </head>
 <div class="jumbotron text-center">
@@ -12,15 +12,45 @@
     </p>
     <h6 class="display-6">My Renovations</h6>
 </div>
+
+<style>
+    /* Style for table padding */
+    .renovationDescription {
+        width: 60%;
+        vertical-align: center;
+    }
+    .renovationName{
+        width: 15%;
+        vertical-align: center;
+    }
+    .renovationRooms{
+        width: 20%;
+        align-content: center;
+        vertical-align: center;
+    }
+    .editButton{
+        width: 5%;
+        vertical-align: center;
+    }
+    .header{
+        align-content: center;
+    }
+    .
+
+</style>
+
+
+
 <body>
 
 <div>
     <div class="container mt-5">
-        <div class="mt-4">
+        <div class="mt-4 p-3">
             <a th:href="@{/form}" class="btn btn-primary">Create New Form!</a>
         </div>
+
         <div class="card p-4 shadow-sm">
-            <h4 class="card-title mb-4">Form Responses:</h4>
+            <h4 class="card-title mb-4">My Renovation Records:</h4>
 
             <form method="get" th:action="@{/form/responses}" class="mb-3">
                 <div class="input-group">
@@ -29,31 +59,36 @@
                 </div>
             </form>
 
-            <table class="table table-striped table-bordered">
-                <thead class="table-dark">
-                <tr>
-                    <th>Name</th>
-                    <th>Language</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:if="${responses.empty}">
-                    <td colspan="2" class="text-center">No responses have been made yet.</td>
-                </tr>
-                <tr th:each="response : ${responses}">
-                    <td><span th:text="${response.name}">Name</span></td>
-                    <td><span th:text="${response.language}">Language</span></td>
-                    <td><span th:text="${response.listofrooms}">List of Rooms</span></td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
+            <div th:each="response : ${responses}">
+                <div>
+                <!-- Table for each record -->
+                <table class="table table-striped table-bordered mb-4">
+                    <thead class="table-light">
+                    <tr>
+                        <th class="header">Name</th>
+                        <th class="header">Description</th>
+                        <th class="header">List of Rooms</th>
+                        <th class="editButton"><a th:href="@{/demo}" class="btn btn-primary">Edit</a></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td class="renovationName" th:text="${response.name}" ></td>
+                        <td class="renovationDescription" th:text="${response.language}"></td>
+                        <td colspan="2" class="renovationRooms" th:text="${response.listofrooms}"></td>
+                    </tr>
+                    </tbody>
+                </table>
 
+                <div class="mb-4"></div>
+            </div>
+        </div>
 
         <div class="mt-4">
             <a th:href="@{/demo}" class="btn btn-secondary">Home</a>
         </div>
     </div>
+
 
 </div>
 </body>
