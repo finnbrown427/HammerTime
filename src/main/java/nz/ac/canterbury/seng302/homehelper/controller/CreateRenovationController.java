@@ -30,22 +30,22 @@ public class CreateRenovationController {
     /**
      * Gets form to be displayed, includes the ability to display results of previous form when linked to from POST form
      * @param displayName previous name entered into form to be displayed
-     * @param displayRenovationDescription previous favourite programming language entered into form to be displayed
+     * @param displayRenovationDescription description of renovation to be displayed
      * @param displayListOfRooms display a list of rooms
      * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
      * @return thymeleaf demoFormTemplate
      */
     @GetMapping("/form")
     public String form(@RequestParam(name="displayName", required = false, defaultValue = "") String displayName,
-                       @RequestParam(name="displayRenovationDescription", required = false, defaultValue = "") String displayLanguage,
+                       @RequestParam(name="displayRenovationDescription", required = false, defaultValue = "") String displayRenovationDescription,
                        @RequestParam(name="displayListOfRooms", required = false, defaultValue = "") String displayListOfRooms,
                        @RequestParam(name="errorMessages", required = false) String errorMessage,
                        Model model) {
         logger.info("GET /form");
         model.addAttribute("displayName", displayName.trim());
-        model.addAttribute("displayRenovationDescription", displayLanguage.trim());
+        model.addAttribute("displayRenovationDescription", displayRenovationDescription.trim());
         model.addAttribute("displayListOfRooms", displayListOfRooms.trim());
-        model.addAttribute("isJava", displayLanguage.equalsIgnoreCase("java"));
+        model.addAttribute("isJava", displayRenovationDescription.equalsIgnoreCase("java"));
         model.addAttribute("errorMessage", errorMessage); // Make sure errors persist
 
         return "CreateRenovationForm";
