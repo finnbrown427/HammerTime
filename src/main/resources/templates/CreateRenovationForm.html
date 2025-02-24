@@ -42,9 +42,9 @@
                        th:name="name" th:value="*{name}" data-cy="name" required autofocus>
             </div>
             <div class="mb-3">
-                <label for="favouriteLanguage" class="form-label">Renovation Description</label>
-                <input type="text" class="form-control" id="favouriteLanguage" placeholder="Description"
-                       th:name="favouriteLanguage" th:value="*{favouriteLanguage}" data-cy="favouriteLanguage" required autofocus>
+                <label for="renovationDescription" class="form-label">Renovation Description</label>
+                <input type="text" class="form-control" id="renovationDescription" placeholder="Description"
+                       th:name="renovationDescription" th:value="*{renovationDescription}" data-cy="renovationDescription" required autofocus>
             </div>
             <div class="mb-3">
                 <label for="listofrooms" class="form-label">List of Rooms</label>
@@ -69,8 +69,8 @@
     </div>
 
     <div th:if="${errorMessage == null and displayName != null and #strings.trim(displayName) != ''}" class="mt-4">
-        <h4 class="text-success" th:text="'Welcome ' + ${displayName} +', ' + ${displayFavouriteLanguage} + ' is a pretty good language.'"></h4>
-        <h4 th:if="${isJava}" class="text-primary">Looks like Java is both our favourite language!</h4>
+        <h4 class="text-success" th:text="'Welcome ' + ${displayName} +', ' + ${displayrenovationDescription} + ' is a pretty good language.'"></h4>
+        <h4 th:if="${isJava}" class="text-primary">Looks like Java is both our renovationDescription!</h4>
     </div>
 
     <div class="mt-4">
