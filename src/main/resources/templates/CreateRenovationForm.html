@@ -19,11 +19,7 @@
         gap: 5px;
         width: 100%;
     }
-    #listofrooms {
-        vertical-align: top;
-        width: 97%;
-        height: 100%;
-    }
+
     #addRoom {
         align-items: center;
         vertical-align: top;
@@ -47,10 +43,10 @@
                        th:name="renovationDescription" th:value="*{renovationDescription}" data-cy="renovationDescription" required autofocus>
             </div>
             <div class="mb-3">
-                <label for="listofrooms" class="form-label">List of Rooms</label>
+                <label for="listOfRooms" class="form-label">List of Rooms</label>
                 <div class="ListOfRooms">
-                    <input type="text" class="form-control" id="listofrooms" placeholder="List"
-                           th:name="listofrooms" th:value="*{listofrooms}" data-cy="listofrooms">
+                    <input type="text" class="form-control" id="listOfRooms" placeholder="List"
+                           th:name="listOfRooms" th:value="*{listOfRooms}" data-cy="listOfRooms">
                     <button type="button" class="btn btn-primary mt-2" id="addRoom">+</button>
                 </div>
 

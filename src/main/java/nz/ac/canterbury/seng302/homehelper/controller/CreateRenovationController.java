@@ -38,7 +38,7 @@ public class CreateRenovationController {
     @GetMapping("/form")
     public String form(@RequestParam(name="displayName", required = false, defaultValue = "") String displayName,
                        @RequestParam(name="displayRenovationDescription", required = false, defaultValue = "") String displayLanguage,
-                       @RequestParam(name="displayListofRooms", required = false, defaultValue = "") String displayListOfRooms,
+                       @RequestParam(name="displayListOfRooms", required = false, defaultValue = "") String displayListOfRooms,
                        @RequestParam(name="errorMessages", required = false) String errorMessage,
                        Model model) {
         logger.info("GET /form");
@@ -66,6 +66,7 @@ public class CreateRenovationController {
                               @RequestParam(name = "listOfRooms") List<String> listOfRooms,
                               Model model) {
         logger.info("POST /form");
+        System.out.println("checkpoint 1");
         try {
             formService.addFormResult(new FormResult(name, renovationDescription, listOfRooms));
             model.addAttribute("displayName", name);
@@ -76,7 +77,7 @@ public class CreateRenovationController {
             logger.warn("Form submission error: " + e.getMessage());
             model.addAttribute("name", name.trim());
             model.addAttribute("renovationDescription", renovationDescription.trim());
-            model.addAttribute("listofrooms", listOfRooms);
+            model.addAttribute("listOfRooms", listOfRooms);
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
         }
         return "CreateRenovationForm";

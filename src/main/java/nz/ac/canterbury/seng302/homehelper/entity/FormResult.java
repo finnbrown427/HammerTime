@@ -26,7 +26,7 @@ public class FormResult {
     @CollectionTable(name = "form_result_rooms", joinColumns = @JoinColumn(name = "form_result_id"))
     @Column(name = "room")
     /* Chatgpt helped in understanding this in context of a databse - gho74 */
-    private List<String> listofrooms;
+    private List<String> listOfRooms;
 
     @Column
     private LocalDateTime createdTimestamp;
@@ -40,12 +40,12 @@ public class FormResult {
      * Creates a new FormResult object
      * @param name name of user
      * @param renovationDescription user's favourite programming renovationDescription
-     * @param listofrooms a list of rooms
+     * @param listOfRooms a list of rooms
      */
-    public FormResult(String name, String renovationDescription, List<String> listofrooms) {
+    public FormResult(String name, String renovationDescription, List<String> listOfRooms) {
         this.name = name;
         this.renovationDescription = renovationDescription;
-        this.listofrooms = listofrooms;
+        this.listOfRooms = listOfRooms;
     }
 
     public Long getId() {
@@ -60,7 +60,7 @@ public class FormResult {
         return renovationDescription;
     }
 
-    public List<String> getListofrooms() {return listofrooms;}
+    public List<String> getListofrooms() {return listOfRooms;}
 
     public LocalDateTime getCreatedTimestamp() {
         return createdTimestamp;
