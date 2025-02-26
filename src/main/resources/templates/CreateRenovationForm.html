@@ -49,35 +49,12 @@
             <div class="mb-3">
                 <label for="listofrooms" class="form-label">List of Rooms</label>
                 <div class="ListOfRooms">
-                    <input type="text" class="form-control" id="listofrooms" placeholder="List"
-                           th:name="listofrooms" th:value="*{listofrooms}" data-cy="listofrooms">
-                    <button type="button" class="btn btn-primary mt-2" id="addRoom">+</button>
+                    <input type="text" class="form-control" id="listofrooms" placeholder="Room Name"
+                           th:name="listofrooms" th:value="*{listofrooms}" data-cy="myUL">
+                    <button type="button" class="btn btn-primary mt-2" id="addRoom" onclick="addRooms()" >+</button>
                 </div>
-<script>
-    const addInput = document.querySelector('#addInput');
-    const addRoom = document.querySelector('#addRoom');
-
-    function addRooms() {
-        const ul = divList.querySelector('ul');
-        const li = document.createElement('li');
-        li.innerHTML = addInput.value;
-        addInput.value = '';
-        ul.appendChild(li);
-    }
-
-    addRoom.addEventListener('click', () => {
-        addRooms();
-        });
-    addInput.addEventListener('keyup', (event) => {
-        if(event.which === 13){
-            addRooms();
-        }
-    });
-</script>
-            </div>
-            <div class="mb-3">
-                <ul id="roomslist">
-
+                <ul th:id="myUL" th:value="myUL">
+                    <li> Example room</li>
                 </ul>
             </div>
             <!-- Error Messages -->
@@ -99,3 +76,23 @@
 </div>
 </body>
 </html>
+<script>
+    const addRoom = document.querySelector('#addRoom');
+    const roomList = document.querySelector('#myUL');
+    const roomInput = document.querySelector('#listofrooms');
+    function addRooms() {
+        const inputValue = document.getElementById("listofrooms");
+        const roomName = inputValue.value.trim();
+
+        if (roomName === ''){
+            alert("Nothing ENtered");
+        }
+        else{
+            const li = document.createElement('li');
+            li.textContent = roomName;
+            roomList.appendChild(li)
+            roomInput.value = '';
+        }
+    }
+
+</script>

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -47,7 +48,6 @@ public class CreateRenovationController {
         model.addAttribute("displayListofRooms", displayListOfRooms.trim());
         model.addAttribute("isJava", displayLanguage.equalsIgnoreCase("java"));
         model.addAttribute("errorMessage", errorMessage); // Make sure errors persist
-
         return "CreateRenovationForm";
     }
 
@@ -63,9 +63,11 @@ public class CreateRenovationController {
     @PostMapping("/form")
     public String submitForm( @RequestParam(name="name") String name,
                               @RequestParam(name = "favouriteLanguage") String favouriteLanguage,
-                              @RequestParam(name = "listofrooms") List<String> listofrooms,
+                              @RequestParam(name = "listofrooms")  List<String> listofrooms,
+                              @RequestParam(name = "myUL") List<String> myUL,
                               Model model) {
         logger.info("POST /form");
+        logger.info("myUL: " + myUL);
         try {
             formService.addFormResult(new FormResult(name, favouriteLanguage, listofrooms));
             model.addAttribute("displayName", name);
