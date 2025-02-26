@@ -66,21 +66,31 @@ public class CreateRenovationController {
                               @RequestParam(name = "listOfRooms") List<String> listOfRooms,
                               Model model) {
         logger.info("POST /form");
-        System.out.println("checkpoint 1");
-        try {
-            formService.addFormResult(new FormResult(name, renovationDescription, listOfRooms));
-            model.addAttribute("displayName", name);
-            model.addAttribute("displayRenovationDescription", renovationDescription);
+        if (renovationDescription.length() > 512) { //Check if renovation description is longer than charcter limit then errors
+            logger.warn("Renovation description is too long (512)");
+            model.addAttribute("errorMessage", "Renovation description is too long (512)");
+
+            model.addAttribute("displayName", name.trim());
+            model.addAttribute("displayRenovationDescription", renovationDescription.trim());
             model.addAttribute("displayListOfRooms", listOfRooms);
-            model.addAttribute("isJava", renovationDescription.equalsIgnoreCase("java"));
-        } catch (IllegalArgumentException e) {
-            logger.warn("Form submission error: " + e.getMessage());
-            model.addAttribute("name", name.trim());
-            model.addAttribute("renovationDescription", renovationDescription.trim());
-            model.addAttribute("listOfRooms", listOfRooms);
-            model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
+
+            return "CreateRenovationForm";
+        } else {
+            try {
+                formService.addFormResult(new FormResult(name, renovationDescription, listOfRooms));
+                model.addAttribute("displayName", name);
+                model.addAttribute("displayRenovationDescription", renovationDescription);
+                model.addAttribute("displayListOfRooms", listOfRooms);
+                model.addAttribute("isJava", renovationDescription.equalsIgnoreCase("java"));
+            } catch (IllegalArgumentException e) {
+                logger.warn("Form submission error: " + e.getMessage());
+                model.addAttribute("name", name.trim());
+                model.addAttribute("renovationDescription", renovationDescription.trim());
+                model.addAttribute("listOfRooms", listOfRooms);
+                model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
+            }
+            return "CreateRenovationForm";
         }
-        return "CreateRenovationForm";
     }
 
     /**

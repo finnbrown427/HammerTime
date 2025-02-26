@@ -39,9 +39,20 @@
             </div>
             <div class="mb-3">
                 <label for="renovationDescription" class="form-label">Renovation Description</label>
-                <input type="text" class="form-control" id="renovationDescription" placeholder="Description"
-                       th:name="renovationDescription" th:value="*{renovationDescription}" data-cy="renovationDescription" required autofocus>
+                <textarea class="form-control" id="renovationDescription" placeholder="Description"
+                          th:name="renovationDescription" th:text="*{renovationDescription}" data-cy="renovationDescription"
+                          required autofocus></textarea>
+                <p class="character-count">
+                    <span id="char">0</span>/512
+                </p>
             </div>
+            <script> //Logic for the active character count - help from chatgpt to debug
+                let area = document.getElementById('renovationDescription')
+                let char = document.getElementById('char');
+                area.addEventListener('input', function () {
+                    char.textContent = this.value.length;
+                });
+            </script>
             <div class="mb-3">
                 <label for="listOfRooms" class="form-label">List of Rooms</label>
                 <div class="ListOfRooms">
