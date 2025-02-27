@@ -30,6 +30,14 @@
         width: 3%;
         height: 100%;
     }
+    .close {
+        padding: 3px 5px 3px 5px;
+    }
+
+    .close:hover {
+        background-color: #f44336;
+        color: white;
+    }
 </style>
 <body>
 <div class="container mt-5">
@@ -50,10 +58,10 @@
                 <label for="listofrooms" class="form-label">List of Rooms</label>
                 <div class="ListOfRooms">
                     <input type="text" class="form-control" id="listofrooms" placeholder="Room Name"
-                           th:name="listofrooms" th:value="*{listofrooms}" data-cy="myUL">
-                    <button type="button" class="btn btn-primary mt-2" id="addRoom" onclick="addRooms()" >+</button>
+                           th:name="listofrooms" th:value="*{listofrooms}">
+                    <button type="button" class="btn btn-primary mt-2" id="addRoom" >+</button>
                 </div>
-                <ul th:id="myUL" th:value="myUL">
+                <ul id="myUL" >
                     <li> Example room</li>
                 </ul>
             </div>
@@ -77,21 +85,40 @@
 </body>
 </html>
 <script>
-    const addRoom = document.querySelector('#addRoom');
     const roomList = document.querySelector('#myUL');
     const roomInput = document.querySelector('#listofrooms');
+    document.querySelector('#addRoom').addEventListener("click", addRooms);
+
+    document.querySelectorAll("li").forEach(function(element){
+        const span = document.createElement("SPAN");
+        span.classList.add("close");
+        span.textContent = "\u00D7";
+        element.appendChild(span);
+    });
+
+    // Click on a close button to hide the current list item
+    const close = document.querySelectorAll(".close");
+    close.forEach(function(element){
+        element.addEventListener("click", function(){
+            this.parentElement.remove();
+        });
+    });
+
     function addRooms() {
-        const inputValue = document.getElementById("listofrooms");
-        const roomName = inputValue.value.trim();
+        const roomName = roomInput.value.trim();
 
         if (roomName === ''){
-            alert("Nothing ENtered");
+            alert("Nothing Entered");
         }
         else{
             const li = document.createElement('li');
             li.textContent = roomName;
             roomList.appendChild(li)
             roomInput.value = '';
+            const span = document.createElement("SPAN");
+            span.classList.add("close");
+            span.textContent = "\u00D7";
+            li.appendChild(span);
         }
     }
 
