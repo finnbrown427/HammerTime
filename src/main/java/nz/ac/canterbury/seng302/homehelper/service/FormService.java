@@ -56,5 +56,16 @@ public class FormService {
         formResult.setCreatedTimestamp(LocalDateTime.now());
         return formRepository.save(formResult);
     }
+
+    /**
+     * calls the formRepo to find details of renovation record based on id. Throws error if ID not found
+     * @param id id of the reno form
+     * @return data repo of form
+     */
+    public FormResult getFormResultById(Long id) {
+        return formRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("FormResult with ID " + id + " not found"));
+    }
+
 }
 

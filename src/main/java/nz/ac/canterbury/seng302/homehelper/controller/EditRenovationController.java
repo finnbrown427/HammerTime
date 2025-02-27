@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -48,7 +49,7 @@ public class EditRenovationController {
         model.addAttribute("isJava", displayLanguage.equalsIgnoreCase("java"));
         model.addAttribute("errorMessage", errorMessage); // Make sure errors persist
 
-        return "editFormPage";
+        return "editRenovationsPage";
     }
 
     /**
@@ -79,7 +80,7 @@ public class EditRenovationController {
             model.addAttribute("listofrooms", listofrooms);
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
         }
-        return "editFormPage";
+        return "editRenovationsPage";
     }
 
     /**
@@ -94,4 +95,25 @@ public class EditRenovationController {
         model.addAttribute("responses", formService.getFormResults(name));
         return "myRenovationsPage";
     }
+
+    /**
+     *
+     * @param id
+     * @param model
+     * @return
+     */
+    @GetMapping("/editForm/{id}")
+    public String editForm(@PathVariable("id") Long id, Model model) {
+        FormResult formResult = formService.getFormResultById(id);
+        if (formResult == null) {
+            // Handle the case when the formResult is not found
+            model.addAttribute("errorMessage", "Form not found.");
+            return "errorPage"; // or redirect to an error page
+        }
+        model.addAttribute("formResult", formResult);
+        return "editRenovationsPage"; // ensure this matches your template name
+    }
+
+
+
 }

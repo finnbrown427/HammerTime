@@ -37,20 +37,20 @@
         <h4 class="card-title mb-4">Edit Renovation</h4>
         <form th:action="@{form}" method="post">
             <div class="mb-3">
-                <label for="name" class="form-label">Name: (must be unique)</label>
+                <p>Name: <span th:text="${name}"></span></p>
                 <input type="text" class="form-control" id="name" placeholder="Name"
-                       th:name="name" th:value="*{name}" data-cy="name" required autofocus>
+                       name="name" th:value="${formResult.name}" data-cy="name" required autofocus>
             </div>
             <div class="mb-3">
                 <label for="favouriteLanguage" class="form-label">Renovation Description</label>
                 <input type="text" class="form-control" id="favouriteLanguage" placeholder="Description"
-                       th:name="favouriteLanguage" th:value="*{favouriteLanguage}" data-cy="favouriteLanguage" required autofocus>
+                       th:name="favouriteLanguage" th:value="*{formResult.language}" data-cy="favouriteLanguage" required autofocus>
             </div>
             <div class="mb-3">
                 <label for="listofrooms" class="form-label">List of Rooms</label>
                 <div class="ListOfRooms">
                     <input type="text" class="form-control" id="listofrooms" placeholder="List"
-                           th:name="listofrooms" th:value="*{listofrooms}" data-cy="listofrooms">
+                           th:name="listofrooms" th:value="*{formResult.listofrooms}" data-cy="listofrooms">
                     <button type="button" class="btn btn-primary mt-2" id="addRoom">+</button>
                 </div>
 
@@ -60,11 +60,12 @@
 
                 </ul>
             </div>
+
             <!-- Error Messages -->
             <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
                 <span th:text="${errorMessage}"></span>
             </div>
-            <button type="submit" class="btn btn-primary">Create</button>
+            <button type="submit" class="btn btn-primary">Finish</button>
         </form>
     </div>
 
