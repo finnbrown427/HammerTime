@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
+    <title>Edit Renovation Record</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+</head>
+<div class="jumbotron text-center">
+    <h4 class="display-4">Home Helper</h4>
+    <p>
+    <hr>
+    </p>
+    <h6 class="display-6">Edit Renovations</h6>
+</div>
+<style>
+    .ListOfRooms {
+        vertical-align: top;
+        display: flex;
+        gap: 5px;
+        width: 100%;
+    }
+    #listofrooms {
+        vertical-align: top;
+        width: 97%;
+        height: 100%;
+    }
+    #addRoom {
+        align-items: center;
+        vertical-align: top;
+        width: 3%;
+        height: 100%;
+    }
+</style>
+<body>
+<div class="container mt-5">
+    <div class="card p-4 shadow-sm">
+        <h4 class="card-title mb-4">Edit Renovation</h4>
+        <form th:action="@{form}" method="post">
+            <div class="mb-3">
+                <label for="name" class="form-label">Name: (must be unique)</label>
+                <input type="text" class="form-control" id="name" placeholder="Name"
+                       th:name="name" th:value="*{name}" data-cy="name" required autofocus>
+            </div>
+            <div class="mb-3">
+                <label for="favouriteLanguage" class="form-label">Renovation Description</label>
+                <input type="text" class="form-control" id="favouriteLanguage" placeholder="Description"
+                       th:name="favouriteLanguage" th:value="*{favouriteLanguage}" data-cy="favouriteLanguage" required autofocus>
+            </div>
+            <div class="mb-3">
+                <label for="listofrooms" class="form-label">List of Rooms</label>
+                <div class="ListOfRooms">
+                    <input type="text" class="form-control" id="listofrooms" placeholder="List"
+                           th:name="listofrooms" th:value="*{listofrooms}" data-cy="listofrooms">
+                    <button type="button" class="btn btn-primary mt-2" id="addRoom">+</button>
+                </div>
+
+            </div>
+            <div class="mb-3">
+                <ul id="roomslist">
+
+                </ul>
+            </div>
+            <!-- Error Messages -->
+            <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
+                <span th:text="${errorMessage}"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Create</button>
+        </form>
+    </div>
+
+    <div th:if="${errorMessage == null and displayName != null and #strings.trim(displayName) != ''}" class="mt-4">
+        <h4 class="text-success" th:text="'Welcome ' + ${displayName} +', ' + ${displayFavouriteLanguage} + ' is a pretty good language.'"></h4>
+        <h4 th:if="${isJava}" class="text-primary">Looks like Java is both our favourite language!</h4>
+    </div>
+
+    <div class="mt-4">
+        <a th:href="@{form/responses}" class="btn btn-secondary">View My Renovations</a>
+        <a th:href="@{/demo}" class="btn btn-secondary">Back to Home</a>
+    </div>
+</div>
+</body>
+</html>
