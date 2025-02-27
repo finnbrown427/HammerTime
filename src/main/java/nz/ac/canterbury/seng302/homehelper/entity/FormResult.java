@@ -22,11 +22,11 @@ public class FormResult {
     @Column(nullable = false, length = 512)
     private String language;
 
+
     @ElementCollection
     @CollectionTable(name = "form_result_rooms", joinColumns = @JoinColumn(name = "form_result_id"))
     @Column(name = "room")
-    /* Chatgpt helped in understanding this in context of a databse - gho74 */
-    private List<String> listofrooms;
+    private List<String> rooms;
 
     @Column
     private LocalDateTime createdTimestamp;
@@ -40,12 +40,12 @@ public class FormResult {
      * Creates a new FormResult object
      * @param name name of user
      * @param language user's favourite programming language
-     * @param listofrooms a list of rooms
+     * @param rooms a list of rooms that can be optionally added
      */
-    public FormResult(String name, String language, List<String> listofrooms) {
+    public FormResult(String name, String language, List<String> rooms) {
         this.name = name;
         this.language = language;
-        this.listofrooms = listofrooms;
+        this.rooms = rooms;
     }
 
     public Long getId() {
@@ -60,7 +60,7 @@ public class FormResult {
         return language;
     }
 
-    public List<String> getListofrooms() {return listofrooms;}
+    public List<String> getRooms() {return rooms;}
 
     public LocalDateTime getCreatedTimestamp() {
         return createdTimestamp;

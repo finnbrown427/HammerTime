@@ -57,12 +57,11 @@
             <div class="mb-3">
                 <label for="listofrooms" class="form-label">List of Rooms</label>
                 <div class="ListOfRooms">
-                    <input type="text" class="form-control" id="listofrooms" placeholder="Room Name"
-                           th:name="listofrooms" th:value="*{listofrooms}">
+                    <input type="text" class="form-control" id="listofrooms" placeholder="Room Name">
                     <button type="button" class="btn btn-primary mt-2" id="addRoom" >+</button>
                 </div>
                 <ul id="myUL" >
-                    <li> Example room</li>
+
                 </ul>
             </div>
             <!-- Error Messages -->
@@ -112,13 +111,19 @@
         }
         else{
             const li = document.createElement('li');
+            const hidden_val = document.createElement("input")
+            hidden_val.type = "hidden"
+            hidden_val.value = roomName
+            hidden_val.name = "rooms"
             li.textContent = roomName;
+            li.appendChild(hidden_val)
             roomList.appendChild(li)
             roomInput.value = '';
             const span = document.createElement("SPAN");
             span.classList.add("close");
             span.textContent = "\u00D7";
             li.appendChild(span);
+
         }
     }
 

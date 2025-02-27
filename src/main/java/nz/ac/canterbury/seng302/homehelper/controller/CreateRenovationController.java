@@ -32,23 +32,21 @@ public class CreateRenovationController {
      * Gets form to be displayed, includes the ability to display results of previous form when linked to from POST form
      * @param displayName previous name entered into form to be displayed
      * @param displayLanguage previous favourite programming language entered into form to be displayed
-     * @param displayListOfRooms display a field for a room
-     * @param displayMyUL display the actual list of rooms
+     * @param displayRooms display the actual list of rooms
      * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
      * @return thymeleaf demoFormTemplate
      */
+
     @GetMapping("/form")
     public String form(@RequestParam(name="displayName", required = false, defaultValue = "") String displayName,
                        @RequestParam(name="displayFavouriteLanguage", required = false, defaultValue = "") String displayLanguage,
-                       @RequestParam(name="displayListofRooms", required = false, defaultValue = "") String displayListOfRooms,
                        @RequestParam(name="errorMessages", required = false) String errorMessage,
-                       @RequestParam(name="displayMyUL", required = false, defaultValue = "") String displayMyUL,
+                       @RequestParam(name="displayRooms", required = false, defaultValue = "") String displayRooms,
                        Model model) {
         logger.info("GET /form");
         model.addAttribute("displayName", displayName.trim());
         model.addAttribute("displayFavouriteLanguage", displayLanguage.trim());
-        model.addAttribute("displayListofRooms", displayListOfRooms.trim());
-        model.addAttribute("displayMyUL", displayMyUL.trim());
+        model.addAttribute("displayRooms", displayRooms.trim());
         model.addAttribute("isJava", displayLanguage.equalsIgnoreCase("java"));
         model.addAttribute("errorMessage", errorMessage); // Make sure errors persist
         return "CreateRenovationForm";
@@ -58,7 +56,6 @@ public class CreateRenovationController {
      * Posts a form response with name and favourite language
      * @param name name if user
      * @param favouriteLanguage users favourite programming language
-     * @param listofrooms the field for a room
      * @param myUL the list of rooms
      * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf,
      *              with values being set to relevant parameters provided
@@ -67,22 +64,20 @@ public class CreateRenovationController {
     @PostMapping("/form")
     public String submitForm( @RequestParam(name="name") String name,
                               @RequestParam(name = "favouriteLanguage") String favouriteLanguage,
-                              @RequestParam(name = "listofrooms")  List<String> listofrooms,
-                              @RequestParam(name = "myUL") String myUL,
+                              @RequestParam(name = "rooms", required = false) List<String> myUL,
                               Model model) {
         logger.info("POST /form");
+        logger.info("rooms: " + myUL);
         try {
-            formService.addFormResult(new FormResult(name, favouriteLanguage, listofrooms));
+            formService.addFormResult(new FormResult(name, favouriteLanguage, myUL));
             model.addAttribute("displayName", name);
             model.addAttribute("displayFavouriteLanguage", favouriteLanguage);
-            model.addAttribute("displayListOfRooms", listofrooms);
-            model.addAttribute("displayMyUL", myUL);
+            model.addAttribute("displayRooms", myUL);
         } catch (IllegalArgumentException e) {
             logger.warn("Form submission error: " + e.getMessage());
             model.addAttribute("name", name.trim());
             model.addAttribute("favouriteLanguage", favouriteLanguage.trim());
-            model.addAttribute("listofrooms", listofrooms);
-            model.addAttribute("myUL", myUL);
+            model.addAttribute("rooms", myUL);
             model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
         }
         return "CreateRenovationForm";
