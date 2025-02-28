@@ -55,15 +55,16 @@
             <div class="mb-3">
                 <label for="favouriteLanguage" class="form-label">Renovation Description</label>
                 <input type="text" class="form-control" id="favouriteLanguage" placeholder="Description"
-                       th:field="*{language}" required autofocus>
+                       th:field="*{renovationDescription}" required autofocus>
             </div>
             <div class="mb-3">
-                <label for="listofrooms" class="form-label">List of Rooms</label>
+                <label for="listOfRooms" class="form-label">List of Rooms</label>
                 <div class="ListOfRooms">
-                    <input type="text" class="form-control" id="listofrooms" placeholder="List"
-                           th:field="*{listofrooms}">
-                    <button type="button" class="btn btn-primary mt-2" id="addRoom">+</button>
+                    <input type="text" class="form-control" id="listofrooms" placeholder="Room Name">
+                    <button type="button" class="btn btn-primary mt-2" id="addRoom" >+</button>
                 </div>
+                <ul id="myUL" >
+                </ul>
             </div>
             <div class="mb-3">
                 <ul id="roomslist"></ul>

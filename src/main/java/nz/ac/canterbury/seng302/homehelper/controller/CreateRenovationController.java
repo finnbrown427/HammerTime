@@ -82,7 +82,8 @@ public class CreateRenovationController {
                 formService.addFormResult(new FormResult(name, renovationDescription, myUL));
                 model.addAttribute("displayName", name);
                 model.addAttribute("displayRenovationDescription", renovationDescription);
-                model.addAttribute("displayRooms", myUL);                model.addAttribute("isJava", renovationDescription.equalsIgnoreCase("java"));
+                model.addAttribute("displayRooms", myUL);
+                model.addAttribute("isJava", renovationDescription.equalsIgnoreCase("java"));
             } catch (IllegalArgumentException e) {
                 logger.warn("Form submission error: " + e.getMessage());
                 model.addAttribute("name", name.trim());

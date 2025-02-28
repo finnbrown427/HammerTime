@@ -63,11 +63,15 @@ public class FormResult {
 
     public String getRenovationDescription() {
         return renovationDescription;
-        }
+    }
 
-        public LocalDateTime getCreatedTimestamp() {
+    public LocalDateTime getCreatedTimestamp() {
             return createdTimestamp;
         }
+
+    public List<String> getRooms() {
+        return rooms;
+    }
 
     public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
         this.createdTimestamp = createdTimestamp;
