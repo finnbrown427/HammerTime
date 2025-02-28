@@ -67,5 +67,18 @@ public class FormService {
                 .orElseThrow(() -> new IllegalArgumentException("FormResult with ID " + id + " not found"));
     }
 
+    /**
+     * Updates a form for editing
+     * @param formResult is the result to replace existing result
+     * @author gho74
+     */
+    public void updateFormResult(FormResult formResult) {
+        if (formResult.getId() == null) {
+            throw new IllegalArgumentException("FormResult with ID not found.");
+        }
+        formRepository.save(formResult);}
+
+
+
 }
 

@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -25,7 +24,6 @@ public class FormResult {
     @ElementCollection
     @CollectionTable(name = "form_result_rooms", joinColumns = @JoinColumn(name = "form_result_id"))
     @Column(name = "room")
-    /* Chatgpt helped in understanding this in context of a databse - gho74 */
     private List<String> listofrooms;
 
     @Column
@@ -48,24 +46,49 @@ public class FormResult {
         this.listofrooms = listofrooms;
     }
 
+    // Getter and Setter for 'id'
     public Long getId() {
         return id;
     }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    // Getter and Setter for 'name'
     public String getName() {
         return name;
     }
 
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    // Getter and Setter for 'language'
     public String getLanguage() {
         return language;
     }
 
-    public List<String> getListofrooms() {return listofrooms;}
+    public void setLanguage(String language) {
+        this.language = language;
+    }
 
+    // Getter for 'listofrooms'
+    public List<String> getListofrooms() {
+        return listofrooms;
+    }
+
+    // Setter for 'listofrooms'
+    public void setListofrooms(List<String> listofrooms) {
+        this.listofrooms = listofrooms;
+    }
+
+    // Getter for 'createdTimestamp'
     public LocalDateTime getCreatedTimestamp() {
         return createdTimestamp;
     }
 
+    // Setter for 'createdTimestamp'
     public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
         this.createdTimestamp = createdTimestamp;
     }
