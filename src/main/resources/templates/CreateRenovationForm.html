@@ -95,7 +95,7 @@
         element.appendChild(span);
     });
 
-    // Click on a close button to hide the current list item
+    //Click on a 'x' button to close/remove the added room/s
     const close = document.querySelectorAll(".close");
     close.forEach(function(element){
         element.addEventListener("click", function(){
@@ -120,11 +120,17 @@
             roomList.appendChild(li)
             roomInput.value = '';
             const span = document.createElement("SPAN");
+            //ChatGPT Used for fixing issue with removing added rooms
+            span.addEventListener("click", function() {
+                li.remove();
+            });
+            //End of GPT code
             span.classList.add("close");
             span.textContent = "\u00D7";
             li.appendChild(span);
 
         }
+
     }
 
 </script>
