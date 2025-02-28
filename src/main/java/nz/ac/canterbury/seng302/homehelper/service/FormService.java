@@ -46,7 +46,7 @@ public class FormService {
         if (formResult.getName() == null || formResult.getName().trim().isEmpty()) {
             errors.add("Please provide a valid name.");
         }
-        if (formResult.getLanguage() == null || formResult.getLanguage().trim().isEmpty()) {
+        if (formResult.getRenovationDescription() == null || formResult.getRenovationDescription().trim().isEmpty()) {
             errors.add("Please provide a valid language.");
         }
         if (!errors.isEmpty()) {
