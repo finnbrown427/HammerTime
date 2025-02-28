@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:th="http://www.thymeleaf.org">
+
 <head>
+  <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
   <style>
     table td{
       vertical-align:top;
@@ -9,11 +11,20 @@
       padding:10px;
     }
 
+    .errorPage {
+      padding: 20px;
+    }
   </style>
 </head>
-<body>
-<h1>Basic Thymeleaf Error Page (You may want to make something better)</h1>
-<table>
+<body class="errorPage">
+<h1 th:text="'Error '+${status}+': '+${error}"></h1>
+<div class="mt-4 mb-4">
+  <a th:href="@{/demo}" class="btn btn-primary">Back to Home</a>
+</div>
+<div class="mt-4 mb-4">
+  <button id="toggleMoreInfo" class="btn bg-body-secondary">See More Info</button>
+</div>
+<table id="errorTable">
   <tr>
     <td>Date</td>
     <td th:text="${timestamp}"/>
@@ -21,14 +32,6 @@
   <tr>
     <td>Path</td>
     <td th:text="${path}"/>
-  </tr>
-  <tr>
-    <td>Error</td>
-    <td th:text="${error}"/>
-  </tr>
-  <tr>
-    <td>Status</td>
-    <td th:text="${status}"/>
   </tr>
   <tr>
     <td>Message</td>
@@ -46,3 +49,18 @@
   </tr>
 </table>
 </body>
+<script>
+  // Table show and hide logic
+  document.getElementById("toggleMoreInfo").addEventListener("click", function () { // getElementById and addEventListner stratergy to hide and show list from chatPGT - fbr42
+    let errorTable = document.getElementById("errorTable");
+    if (errorTable.style.display === "none") {
+      errorTable.style.display = "block";
+      this.textContent = "Hide Info";
+    } else {
+      errorTable.style.display = "none";
+      this.textContent = "See More Info";
+    }
+  });
+
+  document.getElementById("errorTable").style.display = "none";
+</script>

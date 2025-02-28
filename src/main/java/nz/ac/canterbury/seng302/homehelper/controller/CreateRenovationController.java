@@ -79,7 +79,7 @@ public class CreateRenovationController {
             return "CreateRenovationForm";
         } else {
             try {
-                formService.addFormResult(new FormResult(name, renovationDescription, listOfRooms));
+                formService.addFormResult(new FormResult(name, renovationDescription, myUL));
                 model.addAttribute("displayName", name);
                 model.addAttribute("displayRenovationDescription", renovationDescription);
                 model.addAttribute("displayRooms", myUL);                model.addAttribute("isJava", renovationDescription.equalsIgnoreCase("java"));
