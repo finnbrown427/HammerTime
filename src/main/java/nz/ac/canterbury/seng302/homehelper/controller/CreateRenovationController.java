@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -31,21 +32,22 @@ public class CreateRenovationController {
      * Gets form to be displayed, includes the ability to display results of previous form when linked to from POST form
      * @param displayName previous name entered into form to be displayed
      * @param displayRenovationDescription description of renovation to be displayed
-     * @param displayListOfRooms display a list of rooms
+     * @param displayRooms display the actual list of rooms
      * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
      * @return thymeleaf demoFormTemplate
      */
+
     @GetMapping("/form")
     public String form(@RequestParam(name="displayName", required = false, defaultValue = "") String displayName,
                        @RequestParam(name="displayRenovationDescription", required = false, defaultValue = "") String displayRenovationDescription,
-                       @RequestParam(name="displayListOfRooms", required = false, defaultValue = "") String displayListOfRooms,
                        @RequestParam(name="errorMessages", required = false) String errorMessage,
+                       @RequestParam(name="displayRooms", required = false, defaultValue = "") String displayRooms,
                        Model model) {
         logger.info("GET /form");
         model.addAttribute("displayName", displayName.trim());
         model.addAttribute("displayRenovationDescription", displayRenovationDescription.trim());
-        model.addAttribute("displayListOfRooms", displayListOfRooms.trim());
         model.addAttribute("isJava", displayRenovationDescription.equalsIgnoreCase("java"));
+        model.addAttribute("displayRooms", displayRooms.trim());
         model.addAttribute("errorMessage", errorMessage); // Make sure errors persist
 
         return "CreateRenovationForm";
@@ -55,7 +57,7 @@ public class CreateRenovationController {
      * Returns the entered renovated houses name, description and list of rooms
      * @param name name of house
      * @param renovationDescription users favourite programming language
-     * @param listOfRooms the list of rooms related to the renovation record
+     * @param myUL the list of rooms
      * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf,
      *              with values being set to relevant parameters provided
      * @return thymeleaf demoFormTemplate
@@ -63,7 +65,7 @@ public class CreateRenovationController {
     @PostMapping("/form")
     public String submitForm( @RequestParam(name="name") String name,
                               @RequestParam(name = "renovationDescription") String renovationDescription,
-                              @RequestParam(name = "listOfRooms") List<String> listOfRooms,
+                              @RequestParam(name = "rooms", required = false) List<String> myUL,
                               Model model) {
         logger.info("POST /form");
         if (renovationDescription.length() > 512) { //Check if renovation description is longer than charcter limit then errors
@@ -72,7 +74,7 @@ public class CreateRenovationController {
 
             model.addAttribute("displayName", name.trim());
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-            model.addAttribute("displayListOfRooms", listOfRooms);
+            model.addAttribute("displayRooms", myUL);
 
             return "CreateRenovationForm";
         } else {
@@ -80,13 +82,12 @@ public class CreateRenovationController {
                 formService.addFormResult(new FormResult(name, renovationDescription, listOfRooms));
                 model.addAttribute("displayName", name);
                 model.addAttribute("displayRenovationDescription", renovationDescription);
-                model.addAttribute("displayListOfRooms", listOfRooms);
-                model.addAttribute("isJava", renovationDescription.equalsIgnoreCase("java"));
+                model.addAttribute("displayRooms", myUL);                model.addAttribute("isJava", renovationDescription.equalsIgnoreCase("java"));
             } catch (IllegalArgumentException e) {
                 logger.warn("Form submission error: " + e.getMessage());
                 model.addAttribute("name", name.trim());
                 model.addAttribute("renovationDescription", renovationDescription.trim());
-                model.addAttribute("listOfRooms", listOfRooms);
+                model.addAttribute("rooms", myUL);
                 model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
             }
             return "CreateRenovationForm";
