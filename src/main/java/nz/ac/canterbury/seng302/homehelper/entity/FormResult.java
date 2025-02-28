@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -48,23 +47,27 @@ public class FormResult {
         this.rooms = rooms;
     }
 
+    // Getter and Setter for 'id'
     public Long getId() {
         return id;
     }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    // Getter and Setter for 'name'
     public String getName() {
         return name;
     }
 
     public String getRenovationDescription() {
         return renovationDescription;
-    }
+        }
 
-    public List<String> getRooms() {return rooms;}
-
-    public LocalDateTime getCreatedTimestamp() {
-        return createdTimestamp;
-    }
+        public LocalDateTime getCreatedTimestamp() {
+            return createdTimestamp;
+        }
 
     public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
         this.createdTimestamp = createdTimestamp;

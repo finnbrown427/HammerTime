@@ -5,13 +5,13 @@
     <title>Edit Renovation Record</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
 </head>
+<body>
 <div class="jumbotron text-center">
     <h4 class="display-4">Home Helper</h4>
-    <p>
-    <hr>
-    </p>
+    <p><hr></p>
     <h6 class="display-6">Edit Renovations</h6>
 </div>
+
 <style>
     .ListOfRooms {
         vertical-align: top;
@@ -31,40 +31,53 @@
         height: 100%;
     }
 </style>
-<body>
+
+<script>
+    /* Resets cursor on load, more user-friendly */
+    window.onload = function() {
+        document.activeElement?.blur();
+    };
+</script>
+
 <div class="container mt-5">
     <div class="card p-4 shadow-sm">
+        <!-- Hidden field for form ID -->
+        <input type="hidden" th:field="*{id}" th:value="${formResult.id}" />
         <h4 class="card-title mb-4">Edit Renovation</h4>
-        <form th:action="@{form}" method="post">
+
+        <!-- Form for editing renovation -->
+        <form action="#" method="post" th:action="@{/editForm/{id}/update(id=${formResult.id})}" th:object="${formResult}">
             <div class="mb-3">
-                <label for="name" class="form-label">Name: (must be unique)</label>
+                <p>Name: <span th:text="${formResult.name}"></span></p>
                 <input type="text" class="form-control" id="name" placeholder="Name"
-                       th:name="name" th:value="*{name}" data-cy="name" required autofocus>
+                       th:field="*{name}" required autofocus />
             </div>
             <div class="mb-3">
                 <label for="favouriteLanguage" class="form-label">Renovation Description</label>
                 <input type="text" class="form-control" id="favouriteLanguage" placeholder="Description"
-                       th:name="favouriteLanguage" th:value="*{favouriteLanguage}" data-cy="favouriteLanguage" required autofocus>
+                       th:field="*{language}" required autofocus>
             </div>
             <div class="mb-3">
                 <label for="listofrooms" class="form-label">List of Rooms</label>
                 <div class="ListOfRooms">
                     <input type="text" class="form-control" id="listofrooms" placeholder="List"
-                           th:name="listofrooms" th:value="*{listofrooms}" data-cy="listofrooms">
+                           th:field="*{listofrooms}">
                     <button type="button" class="btn btn-primary mt-2" id="addRoom">+</button>
                 </div>
-
             </div>
             <div class="mb-3">
-                <ul id="roomslist">
-
-                </ul>
+                <ul id="roomslist"></ul>
             </div>
+
             <!-- Error Messages -->
             <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
                 <span th:text="${errorMessage}"></span>
             </div>
-            <button type="submit" class="btn btn-primary">Create</button>
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Confirm Edit</button>
+                <a th:href="@{/editForm/form/responses}" class="btn btn-secondary">Cancel</a>
+                <a th:href="@{/demo}" class="btn btn-secondary">Back to Home</a>
+            </div>
         </form>
     </div>
 
@@ -74,7 +87,7 @@
     </div>
 
     <div class="mt-4">
-        <a th:href="@{form/responses}" class="btn btn-secondary">View My Renovations</a>
+        <a th:href="@{/editForm/form/responses}" class="btn btn-secondary">Cancel</a>
         <a th:href="@{/demo}" class="btn btn-secondary">Back to Home</a>
     </div>
 </div>
