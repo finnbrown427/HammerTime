@@ -60,13 +60,13 @@
             <div class="mb-3">
                 <label for="listOfRooms" class="form-label">List of Rooms</label>
                 <div class="ListOfRooms">
-                    <input type="text" class="form-control" id="listofrooms" placeholder="Room Name"
-                           th:field="*{rooms}">
+                    <input type="text" class="form-control" id="listofrooms" placeholder="Room Name">
                     <button type="button" class="btn btn-primary mt-2" id="addRoom" >+</button>
                 </div>
                 <ul id="myUL" >
-                    <for th:each="room in rooms"
-
+                    <li th:each="room : *{rooms}" th:text="${room}" th:id="'room-' + ${room}">
+                        <span class="close" th:text="'\u00D7'"></span>
+                    </li>
                 </ul>
             </div>
             <div class="mb-3">
