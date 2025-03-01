@@ -78,6 +78,17 @@ public class FormService {
         }
         formRepository.save(formResult);}
 
+    /**
+     * Updates a form for editing
+     * @param formResult is the result to replace existing result
+     * @author gho74
+     */
+    public void deleteFormResultByID (Long id) {
+        if (id == null) {
+            throw new IllegalArgumentException("FormResult with ID not found.");
+        }
+        formRepository.deleteById(id);}
+
 
 
 }
