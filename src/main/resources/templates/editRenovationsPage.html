@@ -53,17 +53,20 @@
                        th:field="*{name}" required autofocus />
             </div>
             <div class="mb-3">
-                <label for="favouriteLanguage" class="form-label">Renovation Description</label>
-                <input type="text" class="form-control" id="favouriteLanguage" placeholder="Description"
+                <label for="renovationDescription" class="form-label">Renovation Description</label>
+                <input type="text" class="form-control" id="renovationDescription" placeholder="Description"
                        th:field="*{renovationDescription}" required autofocus>
             </div>
             <div class="mb-3">
                 <label for="listOfRooms" class="form-label">List of Rooms</label>
                 <div class="ListOfRooms">
-                    <input type="text" class="form-control" id="listofrooms" placeholder="Room Name">
+                    <input type="text" class="form-control" id="listofrooms" placeholder="Room Name"
+                           th:field="*{rooms}">
                     <button type="button" class="btn btn-primary mt-2" id="addRoom" >+</button>
                 </div>
                 <ul id="myUL" >
+                    <for th:each="room in rooms"
+
                 </ul>
             </div>
             <div class="mb-3">
@@ -94,3 +97,62 @@
 </div>
 </body>
 </html>
+
+<script> //Logic for the active character count - help from chatgpt to debug
+let area = document.getElementById('renovationDescription')
+let char = document.getElementById('char');
+area.addEventListener('input', function () {
+    char.textContent = this.value.length;
+});
+</script>
+<script>
+    const roomList = document.querySelector('#myUL');
+    const roomInput = document.querySelector('#listofrooms');
+    document.querySelector('#addRoom').addEventListener("click", addRooms);
+
+    document.querySelectorAll("li").forEach(function(element){
+        const span = document.createElement("SPAN");
+        span.classList.add("close");
+        span.textContent = "\u00D7";
+        element.appendChild(span);
+    });
+
+    //Click on a 'x' button to close/remove the added room/s
+    const close = document.querySelectorAll(".close");
+    close.forEach(function(element){
+        element.addEventListener("click", function(){
+            this.parentElement.remove();
+        });
+    });
+
+    function addRooms() {
+        const roomName = roomInput.value.trim();
+
+        if (roomName === ''){
+            alert("Nothing Entered");
+        }
+        else{
+            const li = document.createElement('li');
+            const hidden_val = document.createElement("input")
+            hidden_val.type = "hidden"
+            hidden_val.value = roomName
+            hidden_val.name = "rooms"
+            li.textContent = roomName;
+            li.appendChild(hidden_val)
+            roomList.appendChild(li)
+            roomInput.value = '';
+            const span = document.createElement("SPAN");
+            //ChatGPT Used for fixing issue with removing added rooms
+            span.addEventListener("click", function() {
+                li.remove();
+            });
+            //End of GPT code
+            span.classList.add("close");
+            span.textContent = "\u00D7";
+            li.appendChild(span);
+
+        }
+
+    }
+
+</script>
