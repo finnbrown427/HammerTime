@@ -32,6 +32,10 @@
         width: 5%;
         vertical-align: center;
     }
+    .delButton{
+        width: 5%;
+        vertical-align: center;
+    }
     .header{
         align-content: center;
     }
@@ -69,6 +73,13 @@
                         <th class="editButton">
                             <a th:href="@{/editForm/{id}(id=${response.id})}" class="btn btn-primary">Edit</a>
                         </th>
+                        <th class="delButton">
+                            <a th:href="@{/{id}/delete(id=${response.id})}"
+                               class="btn btn-secondary"
+                               onclick="return confirmDelete(event, this)">Delete</a>
+
+                        </th>
+
 
                     </tr>
                     </thead>
@@ -94,3 +105,15 @@
 </div>
 </body>
 </html>
+
+<script>
+    function confirmDelete(event, element) {
+        event.preventDefault(); // Stop the default action
+
+        let userConfirmed = confirm("Are you sure you want to delete this renovation?");
+        if (userConfirmed) {
+            window.location.href = element.href; // Proceed with deletion
+        }
+    }
+</script>
+

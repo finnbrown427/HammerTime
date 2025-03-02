@@ -79,6 +79,19 @@ public class FormService {
         formRepository.save(formResult);}
 
     /**
+     * Deletes form entry from form ID
+     * @param id primary key of form
+     * @author gho74
+     */
+    public void deleteFormResultByID (Long id) {
+        if (id == null) {
+            throw new IllegalArgumentException("FormResult with ID not found.");
+        }
+        formRepository.deleteById(id);}
+
+
+
+    /**
      * Checks whether a renovations name is already included in the database
      * @param name of the renovation
      * @return boolean uniqueness result
