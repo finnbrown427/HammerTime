@@ -79,7 +79,7 @@
                             <a href="#" class="btn btn-danger delete-btn"
                                data-bs-toggle="modal"
                                data-bs-target="#confirmModal"
-                               th:data-href="@{/{id}/delete(id=${response.id})}">Delete</a>
+                               th:data-href="@{/{id}/delete(id=${response.id})}">x</a>
 
                         </th>
 
@@ -90,7 +90,7 @@
                     <tr>
                         <td class="renovationName" th:text="${response.name}" ></td>
                         <td class="renovationDescription" th:text="${response.renovationDescription}"></td>
-                        <td colspan="2" class="renovationRooms" th:text="${response.rooms}"></td>
+                        <td colspan="3" class="renovationRooms" th:text="${response.rooms}"></td>
                     </tr>
                     </tbody>
                 </table>
@@ -115,7 +115,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    Are you sure you want to delete this renovation? This action cannot be undone.
+                    Are you sure you want to delete this renovation record? This action cannot be undone.
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
