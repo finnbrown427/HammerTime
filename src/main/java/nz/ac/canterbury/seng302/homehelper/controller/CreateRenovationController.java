@@ -68,7 +68,17 @@ public class CreateRenovationController {
                               @RequestParam(name = "rooms", required = false) List<String> myUL,
                               Model model) {
         logger.info("POST /form");
+        formService.checkNameUniqueness(name);
         String nameValidityRegex = "^[a-zA-Z0-9_-]+$";
+        if (!formService.checkNameUniqueness(name)) {
+            model.addAttribute("errorMessage", "Renovation names must be unique");
+
+            model.addAttribute("displayName", name);
+            model.addAttribute("displayRenovationDescription", renovationDescription.trim());
+            model.addAttribute("displayRooms", myUL);
+
+            return "CreateRenovationForm";
+        }
         if (myUL != null) {
             for (String ul : myUL) {
                 if (!ul.matches(nameValidityRegex)) {

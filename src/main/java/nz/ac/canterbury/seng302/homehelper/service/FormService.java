@@ -78,7 +78,17 @@ public class FormService {
         }
         formRepository.save(formResult);}
 
-
-
+    /**
+     * Checks whether a renovations name is already included in the database
+     * @param name of the renovation
+     * @return boolean uniqueness result
+     */
+    public boolean checkNameUniqueness(String name){
+        if (formRepository.findByNameContainingIgnoreCase(name).isEmpty()) {
+            return true;
+        } else {
+            return false;
+        }
+    }
 }
 
