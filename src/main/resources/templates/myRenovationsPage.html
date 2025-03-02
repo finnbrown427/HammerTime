@@ -76,10 +76,10 @@
                             <a th:href="@{/editForm/{id}(id=${response.id})}" class="btn btn-primary">Edit</a>
                         </th>
                         <th class="delButton">
-                            <a th:href="#" class="btn btn-danger delete-btn"
+                            <a href="#" class="btn btn-danger delete-btn"
                                data-bs-toggle="modal"
                                data-bs-target="#confirmModal"
-                               th:data-href="@{/delete/{id}(id=${response.id})}">Delete</a>
+                               th:data-href="@{/{id}/delete(id=${response.id})}">Delete</a>
 
                         </th>
 
