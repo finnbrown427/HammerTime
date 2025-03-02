@@ -68,9 +68,27 @@ public class CreateRenovationController {
                               @RequestParam(name = "rooms", required = false) List<String> myUL,
                               Model model) {
         logger.info("POST /form");
-        if (renovationDescription.length() > 512) { //Check if renovation description is longer than charcter limit then errors
-            logger.warn("Renovation description is too long (512)");
-            model.addAttribute("errorMessage", "Renovation description is too long (512)");
+        String nameValidityRegex = "^[a-zA-Z0-9_-]+$";
+        if (name == null || name.trim().isEmpty()) { //Check name isn't empty
+            model.addAttribute("errorMessage","Renovation record name cannot be empty");
+
+            model.addAttribute("displayName", name);
+            model.addAttribute("displayRenovationDescription", renovationDescription.trim());
+            model.addAttribute("displayRooms", myUL);
+
+            return "CreateRenovationForm";
+        } else if (!name.matches(nameValidityRegex)) { //Checks name against regular expression for character validation
+            model.addAttribute("errorMessage", "Renovation record name must only include letters, " +
+                    "numbers, spaces, dots, hyphens or apostrophes");
+
+            model.addAttribute("displayName", name.trim());
+            model.addAttribute("displayRenovationDescription", renovationDescription.trim());
+            model.addAttribute("displayRooms", myUL);
+
+            return "CreateRenovationForm";
+        } else if (renovationDescription.length() > 512) { //Check if renovation description is longer than character limit then errors
+            logger.warn("Renovation description is too long (max 512 characters)");
+            model.addAttribute("errorMessage", "Renovation description is too long (max 512 characters)");
 
             model.addAttribute("displayName", name.trim());
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
@@ -84,6 +102,7 @@ public class CreateRenovationController {
                 model.addAttribute("displayRenovationDescription", renovationDescription);
                 model.addAttribute("displayRooms", myUL);
                 model.addAttribute("isJava", renovationDescription.equalsIgnoreCase("java"));
+                return "redirect:/form";
             } catch (IllegalArgumentException e) {
                 logger.warn("Form submission error: " + e.getMessage());
                 model.addAttribute("name", name.trim());
