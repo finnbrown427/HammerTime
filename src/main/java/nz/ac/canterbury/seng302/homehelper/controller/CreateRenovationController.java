@@ -62,7 +62,7 @@ public class CreateRenovationController {
      *              with values being set to relevant parameters provided
      * @return thymeleaf demoFormTemplate
      */
-    @PostMapping("/form")
+    @PostMapping("/form/responses")
     public String submitForm( @RequestParam(name="name") String name,
                               @RequestParam(name = "renovationDescription") String renovationDescription,
                               @RequestParam(name = "rooms", required = false) List<String> myUL,
@@ -80,7 +80,7 @@ public class CreateRenovationController {
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
             model.addAttribute("displayRooms", myUL);
 
-            return "CreateRenovationForm";
+            return "redirect:/form/responses";
         }
         if (!formService.checkNameUniqueness(name)) {
             model.addAttribute("errorMessage", "Renovation names must be unique");
@@ -89,7 +89,7 @@ public class CreateRenovationController {
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
             model.addAttribute("displayRooms", myUL);
 
-            return "CreateRenovationForm";
+            return "redirect:/form/responses";
         }
         if (myUL != null) {
             for (String ul : myUL) {
@@ -101,7 +101,7 @@ public class CreateRenovationController {
                     model.addAttribute("displayRenovationDescription", renovationDescription.trim());
                     model.addAttribute("displayRooms", myUL);
 
-                    return "CreateRenovationForm";
+                    return "redirect:/form/responses";
                 }
             }
         }
