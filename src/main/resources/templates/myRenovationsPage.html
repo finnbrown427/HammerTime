@@ -17,6 +17,8 @@
     /* Style for table padding */
     .renovationDescription {
         width: 60%;
+        word-wrap: break-word;
+        white-space: normal;
         vertical-align: center;
     }
     .renovationName{
@@ -74,9 +76,10 @@
                             <a th:href="@{/editForm/{id}(id=${response.id})}" class="btn btn-primary">Edit</a>
                         </th>
                         <th class="delButton">
-                            <a th:href="@{/{id}/delete(id=${response.id})}"
-                               class="btn btn-secondary"
-                               onclick="return confirmDelete(event, this)">Delete</a>
+                            <a th:href="#" class="btn btn-danger delete-btn"
+                               data-bs-toggle="modal"
+                               data-bs-target="#confirmModal"
+                               th:data-href="@{/delete/{id}(id=${response.id})}">Delete</a>
 
                         </th>
 
@@ -103,17 +106,43 @@
 
 
 </div>
+    <!-- Uses bootstrap mogul plugin for custom deletion confirmation box -->
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm Deletion</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to delete this renovation? This action cannot be undone.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <a id="confirmDeleteBtn" href="#" class="btn btn-danger">Delete</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 </body>
 </html>
 
-<script>
-    function confirmDelete(event, element) {
-        event.preventDefault(); // Stop the default action
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 
-        let userConfirmed = confirm("Are you sure you want to delete this renovation?");
-        if (userConfirmed) {
-            window.location.href = element.href; // Proceed with deletion
-        }
-    }
+<script>
+    // chat-gpt assisted in making this script for triggering pop up on button delete - gho74
+    document.addEventListener("DOMContentLoaded", function () {
+        let deleteLink = document.getElementById("confirmDeleteBtn");
+
+        document.querySelectorAll(".delete-btn").forEach(button => {
+            button.addEventListener("click", function () {
+                let href = this.getAttribute("data-href");
+                deleteLink.setAttribute("href", href);
+            });
+        });
+    });
 </script>
+
 
