@@ -10,11 +10,12 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Arrays;
 import java.util.List;
 
 /**
  * Controller for form example.
- * Note the @link{Autowired} annotation giving us access to the @lnik{FormService} class automatically
+ * Note the @link{Autowired} annotation giving us access to the @link{FormService} class automatically
  */
 @Controller
 public class EditRenovationController {
@@ -67,7 +68,6 @@ public class EditRenovationController {
     @PostMapping("/editForm/{id}/update")
     public String updateForm(@PathVariable("id") Long id, @ModelAttribute("formResult") FormResult formResult, RedirectAttributes redirectAttributes) {
         formResult.setId(id);
-
         logger.info("Updating Form with ID: " + formResult.getId());
 
         formService.updateFormResult(formResult);
