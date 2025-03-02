@@ -69,7 +69,7 @@ public class CreateRenovationController {
                               Model model) {
         logger.info("POST /form");
         formService.checkNameUniqueness(name);
-        String nameValidityRegex = "^[a-zA-Z0-9_-]+$";
+        String nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_-]+$";
         if (!formService.checkNameUniqueness(name)) {
             model.addAttribute("errorMessage", "Renovation names must be unique");
 
