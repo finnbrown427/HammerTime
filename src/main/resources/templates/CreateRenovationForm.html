@@ -93,6 +93,9 @@
 <script> //Logic for the active character count - help from chatgpt to debug
 let area = document.getElementById('renovationDescription')
 let char = document.getElementById('char');
+
+char.textContent = area.value.length;
+
 area.addEventListener('input', function () {
     char.textContent = this.value.length;
 });
