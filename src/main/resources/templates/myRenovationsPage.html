@@ -32,6 +32,10 @@
         width: 5%;
         vertical-align: center;
     }
+    .delButton{
+        width: 5%;
+        vertical-align: center;
+    }
     .header{
         align-content: center;
     }
@@ -69,9 +73,10 @@
                         <th class="editButton">
                             <a th:href="@{/editForm/{id}(id=${response.id})}" class="btn btn-primary">Edit</a>
                         </th>
-                        <th class="editButton">
-                            <a th:href="@{/editForm/{id}(id=${response.id})}" class="btn btn-primary">Delete</a>
+                        <th class="delButton">
+                            <a th:href="@{/{id}/delete(id=${response.id})}" class="btn btn-secondary">Delete</a>
                         </th>
+
 
                     </tr>
                     </thead>
