@@ -63,8 +63,12 @@
                 </div>
             </form>
 
+
             <div th:each="response : ${responses}">
                 <div>
+                    <details>
+                        <summary style="cursor: pointer; padding: 10px; background: #5787d4; border: 1px solid #aaa; color: white;" th:text="${response.name} + ' (click to drop down)'">
+                        </summary>
                 <!-- Table for each record -->
                 <table class="table table-striped table-bordered mb-4">
                     <thead class="table-light">
@@ -94,10 +98,12 @@
                     </tr>
                     </tbody>
                 </table>
+                    </details>
 
                 <div class="mb-4"></div>
             </div>
         </div>
+
 
         <div class="mt-4">
             <a th:href="@{/demo}" class="btn btn-secondary">Home</a>
