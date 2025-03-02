@@ -60,9 +60,15 @@
                     <input type="text" class="form-control" id="listofrooms" placeholder="Room Name">
                     <button type="button" class="btn btn-primary mt-2" id="addRoom" >+</button>
                 </div>
-                <ul id="myUL" >
-
+                <ul id="myUL">
+                    <li th:each="room, iterStat : *{displayRooms}"
+                        th:id="'room-' + ${room}"
+                        th:if="${iterStat.index != 0 or (room != null and #strings.trim(room) != '')}"> <!-- This line from chatGPT to remove null list entry -->
+                        <span th:text="${room}"></span>
+                        <input type="hidden" name="rooms" th:value="${room}" />
+                    </li>
                 </ul>
+
             </div>
             <!-- Error Messages -->
             <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
@@ -87,6 +93,9 @@
 <script> //Logic for the active character count - help from chatgpt to debug
 let area = document.getElementById('renovationDescription')
 let char = document.getElementById('char');
+
+char.textContent = area.value.length;
+
 area.addEventListener('input', function () {
     char.textContent = this.value.length;
 });

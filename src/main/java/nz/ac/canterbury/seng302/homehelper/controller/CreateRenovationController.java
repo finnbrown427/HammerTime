@@ -68,16 +68,45 @@ public class CreateRenovationController {
                               @RequestParam(name = "rooms", required = false) List<String> myUL,
                               Model model) {
         logger.info("POST /form");
-        String nameValidityRegex = "^[a-zA-Z0-9_-]+$";
+
+
+        formService.checkNameUniqueness(name);
+        String nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_-]+$";
+
         if (name == null || name.trim().isEmpty()) { //Check name isn't empty
-            model.addAttribute("errorMessage","Renovation record name cannot be empty");
+            model.addAttribute("errorMessage", "Renovation record name cannot be empty");
 
             model.addAttribute("displayName", name);
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
             model.addAttribute("displayRooms", myUL);
 
             return "CreateRenovationForm";
-        } else if (!name.matches(nameValidityRegex)) { //Checks name against regular expression for character validation
+        }
+        if (!formService.checkNameUniqueness(name)) {
+            model.addAttribute("errorMessage", "Renovation names must be unique");
+
+            model.addAttribute("displayName", name);
+            model.addAttribute("displayRenovationDescription", renovationDescription.trim());
+            model.addAttribute("displayRooms", myUL);
+
+            return "CreateRenovationForm";
+        }
+        if (myUL != null) {
+            for (String ul : myUL) {
+                if (!ul.matches(nameValidityRegex)) {
+                    model.addAttribute("errorMessage", "Room names must only include letters, " +
+                            "numbers, spaces, dots, hyphens or apostrophes");
+
+                    model.addAttribute("displayName", name);
+                    model.addAttribute("displayRenovationDescription", renovationDescription.trim());
+                    model.addAttribute("displayRooms", myUL);
+
+                    return "CreateRenovationForm";
+                }
+            }
+        }
+
+        if (!name.matches(nameValidityRegex)) { //Checks name against regular expression for character validation
             model.addAttribute("errorMessage", "Renovation record name must only include letters, " +
                     "numbers, spaces, dots, hyphens or apostrophes");
 
@@ -112,6 +141,11 @@ public class CreateRenovationController {
             }
             return "CreateRenovationForm";
         }
+    }
+
+    @PostMapping("form/roomCheck")
+    public void roomNameValidation( @RequestParam(name="room") String room) {
+
     }
 
     /**
