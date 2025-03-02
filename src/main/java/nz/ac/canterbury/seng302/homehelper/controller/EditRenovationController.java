@@ -17,7 +17,6 @@ import java.util.List;
  * Note the @link{Autowired} annotation giving us access to the @lnik{FormService} class automatically
  */
 @Controller
-@RequestMapping("/editForm")
 public class EditRenovationController {
     Logger logger = LoggerFactory.getLogger(EditRenovationController.class);
 
