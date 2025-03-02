@@ -79,8 +79,8 @@ public class FormService {
         formRepository.save(formResult);}
 
     /**
-     * Updates a form for editing
-     * @param formResult is the result to replace existing result
+     * Deletes form entry from form ID
+     * @param id primary key of form
      * @author gho74
      */
     public void deleteFormResultByID (Long id) {
