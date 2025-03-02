@@ -43,13 +43,13 @@
             <div class="mb-3">
                 <label for="name" class="form-label">Name: (must be unique)</label>
                 <input type="text" class="form-control" id="name" placeholder="Name"
-                       th:name="name" th:value="*{name}" data-cy="name" required autofocus>
+                       th:name="name" th:value="*{displayName}" data-cy="name" autofocus>
             </div>
             <div class="mb-3">
                 <label for="renovationDescription" class="form-label">Renovation Description</label>
                 <textarea class="form-control" id="renovationDescription" placeholder="Description"
-                          th:name="renovationDescription" th:text="*{renovationDescription}" data-cy="renovationDescription"
-                          required autofocus></textarea>
+                          th:name="renovationDescription" th:text="*{displayRenovationDescription}" data-cy="renovationDescription"
+                          autofocus></textarea>
                 <p class="character-count">
                     <span id="char">0</span>/512
                 </p>
