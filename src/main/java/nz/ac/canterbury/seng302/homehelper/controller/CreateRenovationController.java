@@ -69,16 +69,18 @@ public class CreateRenovationController {
                               Model model) {
         logger.info("POST /form");
         String nameValidityRegex = "^[a-zA-Z0-9_-]+$";
-        for (String ul : myUL) {
-            if (!ul.matches(nameValidityRegex)) {
-                model.addAttribute("errorMessage", "Room names must only include letters, " +
-                        "numbers, spaces, dots, hyphens or apostrophes");
+        if (myUL != null) {
+            for (String ul : myUL) {
+                if (!ul.matches(nameValidityRegex)) {
+                    model.addAttribute("errorMessage", "Room names must only include letters, " +
+                            "numbers, spaces, dots, hyphens or apostrophes");
 
-                model.addAttribute("displayName", name);
-                model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-                model.addAttribute("displayRooms", myUL);
+                    model.addAttribute("displayName", name);
+                    model.addAttribute("displayRenovationDescription", renovationDescription.trim());
+                    model.addAttribute("displayRooms", myUL);
 
-                return "CreateRenovationForm";
+                    return "CreateRenovationForm";
+                }
             }
         }
         if (name == null || name.trim().isEmpty()) { //Check name isn't empty
