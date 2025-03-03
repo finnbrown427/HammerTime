@@ -9,7 +9,7 @@
 <div class="jumbotron text-center">
     <h4 class="display-4">Home Helper</h4>
     <p><hr></p>
-    <h6 class="display-6">Edit Renovations</h6>
+    <h6 class="display-6">Edit Renovation</h6>
 </div>
 
 <style>
@@ -20,7 +20,7 @@
         width: 100%;
     }
     #listofrooms {
-        vertical-align: top;
+        vertical-align: top;)
         width: 97%;
         height: 100%;
     }
@@ -86,8 +86,7 @@
             </div>
             <div class="mt-4">
                 <button type="submit" class="btn btn-primary">Confirm Edit</button>
-                <a th:href="@{/editForm/form/responses}" class="btn btn-secondary">Cancel</a>
-                <a th:href="@{/demo}" class="btn btn-secondary">Back to Home</a>
+                <a th:href="@{/editForm/form/responses}" class="btn btn-danger">Cancel</a>
             </div>
         </form>
     </div>
@@ -98,7 +97,6 @@
     </div>
 
     <div class="mt-4">
-        <a th:href="@{/editForm/form/responses}" class="btn btn-secondary">Cancel</a>
         <a th:href="@{/demo}" class="btn btn-secondary">Back to Home</a>
     </div>
 </div>
