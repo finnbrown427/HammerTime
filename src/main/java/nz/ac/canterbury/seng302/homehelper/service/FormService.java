@@ -25,6 +25,7 @@ public class FormService {
 
     /**
      * Gets all FormResults from persistence
+     *
      * @param name string to search on name (partial matching)
      * @return all FormResults currently saved in persistence
      */
@@ -37,10 +38,11 @@ public class FormService {
 
     /**
      * Adds a formResult to persistence
+     *
      * @param formResult object to persist
      * @return the saved formResult object
      */
-    public FormResult addFormResult(FormResult formResult) throws IllegalArgumentException{
+    public FormResult addFormResult(FormResult formResult) throws IllegalArgumentException {
         List<String> errors = new ArrayList<>();
 
         if (formResult.getName() == null || formResult.getName().trim().isEmpty()) {
@@ -59,6 +61,7 @@ public class FormService {
 
     /**
      * calls the formRepo to find details of renovation record based on id. Throws error if ID not found
+     *
      * @param id id of the reno form
      * @return data repo of form
      */
@@ -69,6 +72,7 @@ public class FormService {
 
     /**
      * Updates a form for editing
+     *
      * @param formResult is the result to replace existing result
      * @author gho74
      */
@@ -76,32 +80,40 @@ public class FormService {
         if (formResult.getId() == null) {
             throw new IllegalArgumentException("FormResult with ID not found.");
         }
-        formRepository.save(formResult);}
+        formRepository.save(formResult);
+    }
 
     /**
      * Deletes form entry from form ID
+     *
      * @param id primary key of form
      * @author gho74
      */
-    public void deleteFormResultByID (Long id) {
+    public void deleteFormResultByID(Long id) {
         if (id == null) {
             throw new IllegalArgumentException("FormResult with ID not found.");
         }
-        formRepository.deleteById(id);}
-
+        formRepository.deleteById(id);
+    }
 
 
     /**
      * Checks whether a renovations name is already included in the database
+     *
      * @param name of the renovation
      * @return boolean uniqueness result
      */
-    public boolean checkNameUniqueness(String name){
-        if (formRepository.findByNameContainingIgnoreCase(name).isEmpty()) {
+    public boolean checkNameUniqueness(String name) {
+        //System.out.println(formRepository.findByNameContainingIgnoreCase(name));
+        List<FormResult> formList = formRepository.findByNameContainingIgnoreCase(name);
+        if (formList.isEmpty()) {
             return true;
-        } else {
-            return false;
+        }
+        else{
+            return !formList.getLast().getName().equals(name);
         }
     }
 }
+
+
 
