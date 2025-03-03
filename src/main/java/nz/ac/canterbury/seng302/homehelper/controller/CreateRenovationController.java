@@ -69,7 +69,7 @@ public class CreateRenovationController {
                               Model model) {
         logger.info("POST /form");
 
-        String nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.' -]+$";
+        String nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.' -]+$"; //Allowed characters
 
         if (name == null || name.trim().isEmpty()) { //Check name isn't empty
             model.addAttribute("errorMessage", "Renovation record name cannot be empty");
@@ -115,7 +115,7 @@ public class CreateRenovationController {
             return "CreateRenovationForm";
         } else if (renovationDescription.length() > 512) { //Check if renovation description is longer than character limit then errors
             logger.warn("Renovation description is too long (max 512 characters)");
-            model.addAttribute("errorMessage", "Renovation description is too long (max 512 characters)");
+            model.addAttribute("errorMessage", "Renovation record description must be 512 characters or less");
 
             model.addAttribute("displayName", name.trim());
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
@@ -139,11 +139,6 @@ public class CreateRenovationController {
             }
             return "CreateRenovationForm";
         }
-    }
-
-    @PostMapping("form/roomCheck")
-    public void roomNameValidation( @RequestParam(name="room") String room) {
-
     }
 
     /**

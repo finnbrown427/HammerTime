@@ -127,7 +127,7 @@ public class EditRenovationController {
             return "editRenovationsPage";
         } else if (renovationDescription.length() > 512) { //Check if renovation description is longer than character limit then errors
             logger.warn("Renovation description is too long (max 512 characters)");
-            model.addAttribute("errorMessage", "Renovation description is too long (max 512 characters)");
+            model.addAttribute("errorMessage", "Renovation record description must be 512 characters or less");
 
             model.addAttribute("name", name);
             model.addAttribute("renovationDescription", renovationDescription.trim());
