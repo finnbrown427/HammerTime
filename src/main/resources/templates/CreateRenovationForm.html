@@ -127,7 +127,7 @@ area.addEventListener('input', function () {
         function addRoomToList(roomName) {
             const regex = /^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.'\s-]+$/;
 
-            // Check if the room name matches the regex
+            // Check if the room name matches the regex (before adding to list display)
             if (roomName !== "" && regex.test(roomName)) {
                 const li = document.createElement('li');
                 li.textContent = roomName;
@@ -153,6 +153,7 @@ area.addEventListener('input', function () {
 
 
         // Click event for adding a room
+        // chatpgt helped write this java script code, in particular the AJAX controller calls
         addRoomButton.addEventListener("click", function (event) {
             event.preventDefault(); // Prevent form submission
 
@@ -170,12 +171,13 @@ area.addEventListener('input', function () {
             })
                 .then(response => response.text())
                 .then(data => {
+                    const errorMessageDiv = document.querySelector('.alert.alert-danger'); // Find existing error message div
+
                     if (data.includes("Room added successfully")) {
                         console.log("Server response:", data); // Success message
                         // Optionally update other parts of the page
                     } else {
-                        // Display the error message on the page
-                        const errorMessageDiv = document.querySelector('.alert.alert-danger');
+                        // If error message div exists, update its text content
                         if (errorMessageDiv) {
                             errorMessageDiv.textContent = data; // Set the error message in the div
                         } else {
@@ -185,8 +187,8 @@ area.addEventListener('input', function () {
                             errorDiv.textContent = data;
                             const formContainer = document.querySelector('.card'); // The container for your form
 
-                            // Append the error message directly after the form (card)
-                            formContainer.appendChild(errorDiv);
+                            // Append the error message directly above the Create button
+                            formContainer.querySelector('form').insertBefore(errorDiv, formContainer.querySelector('button[type="submit"]'));
                         }
                     }
                 })
@@ -195,6 +197,7 @@ area.addEventListener('input', function () {
             // Reset input
             roomInput.value = '';
         });
+
 
     });
 
