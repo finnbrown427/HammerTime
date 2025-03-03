@@ -37,6 +37,7 @@ public class EditRenovationController {
     @GetMapping("/editForm/form/responses")
     public String responses(@RequestParam(value = "name", required = false) String name, Model model) {
         logger.info("GET /form/responses");
+        System.out.println("responses reached");
         model.addAttribute("responses", formService.getFormResults(name));
         return "myRenovationsPage";
     }
@@ -49,7 +50,11 @@ public class EditRenovationController {
      */
     @GetMapping("/editForm/{id}")
     public String editForm(@PathVariable("id") Long id, Model model) {
+        System.out.println("edit form reached");
         FormResult formResult = formService.getFormResultById(id);
+
+
+
         if (formResult == null) {
             // Handle the case when the formResult is not found
             model.addAttribute("errorMessage", "Form not found.");
@@ -66,8 +71,69 @@ public class EditRenovationController {
      * @return redirects to my renovations
      */
     @PostMapping("/editForm/{id}/update")
-    public String updateForm(@PathVariable("id") Long id, @ModelAttribute("formResult") FormResult formResult, RedirectAttributes redirectAttributes) {
+    public String updateForm(@PathVariable("id") Long id, @ModelAttribute("formResult") FormResult formResult, RedirectAttributes redirectAttributes, Model model) {
         formResult.setId(id);
+        System.out.println("update form reached");
+
+        String name = formResult.getName();
+        String renovationDescription = formResult.getRenovationDescription();
+        List<String> rooms = formResult.getRooms();
+
+        formService.checkNameUniqueness(name);
+        String nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_ -]+$"; //Allowed characters
+
+        if (name == null || name.trim().isEmpty()) { //Check name isn't empty
+            model.addAttribute("errorMessage", "Renovation record name cannot be empty");
+
+            model.addAttribute("name", name);
+            model.addAttribute("renovationDescription", renovationDescription.trim());
+            model.addAttribute("rooms", rooms);
+
+            return "editRenovationsPage";
+        }
+        if (!formService.checkNameUniqueness(name)) { //TODO: Allow name to be kept as current name with triggering this error
+            model.addAttribute("errorMessage", "Renovation names must be unique");
+
+            model.addAttribute("name", name);
+            model.addAttribute("renovationDescription", renovationDescription.trim());
+            model.addAttribute("rooms", rooms);
+
+            return "editRenovationsPage";
+        }
+        if (rooms != null) {
+            for (String room : rooms) {
+                if (!room.matches(nameValidityRegex)) {
+                    model.addAttribute("errorMessage", "Room names must only include letters, " +
+                            "numbers, spaces, dots, hyphens or apostrophes");
+
+                    model.addAttribute("name", name);
+                    model.addAttribute("renovationDescription", renovationDescription.trim());
+                    model.addAttribute("rooms", rooms);
+
+                    return "editRenovationsPage";
+                }
+            }
+        }
+        if (!name.matches(nameValidityRegex)) { //Checks name against regular expression for character validation
+            model.addAttribute("errorMessage", "Renovation record name must only include letters, " +
+                    "numbers, spaces, dots, hyphens or apostrophes");
+
+            model.addAttribute("name", name);
+            model.addAttribute("renovationDescription", renovationDescription.trim());
+            model.addAttribute("rooms", rooms);
+
+            return "editRenovationsPage";
+        } else if (renovationDescription.length() > 512) { //Check if renovation description is longer than character limit then errors
+            logger.warn("Renovation description is too long (max 512 characters)");
+            model.addAttribute("errorMessage", "Renovation description is too long (max 512 characters)");
+
+            model.addAttribute("name", name);
+            model.addAttribute("renovationDescription", renovationDescription.trim());
+            model.addAttribute("rooms", rooms);
+
+            return "editRenovationsPage";
+        }
+
         logger.info("Updating Form with ID: " + formResult.getId());
 
         formService.updateFormResult(formResult);

@@ -43,12 +43,12 @@ public class FormService {
     public FormResult addFormResult(FormResult formResult) throws IllegalArgumentException{
         List<String> errors = new ArrayList<>();
 
-        if (formResult.getName() == null || formResult.getName().trim().isEmpty()) {
-            errors.add("Please provide a valid name.");
-        }
-        if (formResult.getRenovationDescription() == null || formResult.getRenovationDescription().trim().isEmpty()) {
-            errors.add("Please provide a valid language.");
-        }
+//        if (formResult.getName() == null || formResult.getName().trim().isEmpty()) {
+//            errors.add("Please provide a valid name.");
+//        }
+//        if (formResult.getRenovationDescription() == null || formResult.getRenovationDescription().trim().isEmpty()) {
+//            errors.add("Please provide a valid language.");
+//        }
         if (!errors.isEmpty()) {
             throw new IllegalArgumentException(String.join(" ", errors));
         }

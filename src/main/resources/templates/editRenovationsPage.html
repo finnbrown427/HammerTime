@@ -58,12 +58,18 @@
             <div class="mb-3">
                 <p>Name</p>
                 <input type="text" class="form-control" id="name" placeholder="Name"
-                       th:field="*{name}" required autofocus />
+                       th:field="*{name}" autofocus />
             </div>
             <div class="mb-3">
-                <label for="renovationDescription" class="form-label">Renovation Description</label>
-                <input type="text" class="form-control" id="renovationDescription" placeholder="Description"
-                       th:field="*{renovationDescription}" required autofocus>
+<!--                <input type="text" class="form-control" id="renovationDescription" placeholder="Description"-->
+<!--                       th:field="*{renovationDescription}" required autofocus>-->
+<!--                <label for="renovationDescription" class="form-label">Renovation Description</label>-->
+                <textarea class="form-control" id="renovationDescription" placeholder="Description"
+                          th:name="renovationDescription" th:text="*{renovationDescription}" data-cy="renovationDescription"
+                          autofocus></textarea>
+                <p class="character-count">
+                    <span id="char">0</span>/512
+                </p>
             </div>
             <div class="mb-3">
                 <label for="listOfRooms" class="form-label">List of Rooms</label>
@@ -105,9 +111,12 @@
 </body>
 </html>
 
-<script> //Logic for the active character count - help from chatgpt to debug
+<script> //Logic for the active character count - help from chatGPT to debug
 let area = document.getElementById('renovationDescription')
 let char = document.getElementById('char');
+
+char.textContent = area.value.length;
+
 area.addEventListener('input', function () {
     char.textContent = this.value.length;
 });
