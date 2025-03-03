@@ -43,12 +43,12 @@ public class FormService {
     public FormResult addFormResult(FormResult formResult) throws IllegalArgumentException{
         List<String> errors = new ArrayList<>();
 
-        if (formResult.getName() == null || formResult.getName().trim().isEmpty()) {
-            errors.add("Please provide a valid name.");
-        }
-        if (formResult.getRenovationDescription() == null || formResult.getRenovationDescription().trim().isEmpty()) {
-            errors.add("Please provide a valid language.");
-        }
+//        if (formResult.getName() == null || formResult.getName().trim().isEmpty()) {
+//            errors.add("Please provide a valid name.");
+//        }
+//        if (formResult.getRenovationDescription() == null || formResult.getRenovationDescription().trim().isEmpty()) {
+//            errors.add("Please provide a valid language.");
+//        }
         if (!errors.isEmpty()) {
             throw new IllegalArgumentException(String.join(" ", errors));
         }
@@ -95,13 +95,17 @@ public class FormService {
      * Checks whether a renovations name is already included in the database
      * @param name of the renovation
      * @return boolean uniqueness result
+     * @author gho74
+     * @author fbr42
      */
-    public boolean checkNameUniqueness(String name){
-        if (formRepository.findByNameContainingIgnoreCase(name).isEmpty()) {
-            return true;
-        } else {
-            return false;
+    public boolean checkNameUniqueness(String name) {
+        List<FormResult> formList = formRepository.findByNameContainingIgnoreCase(name);
+        for (FormResult formResult : formList) {
+            if (formResult.getName().equals(name)) {
+                return false; // Name is not unique
+            }
         }
+        return true; // Name is unique
     }
 }
 

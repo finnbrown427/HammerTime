@@ -69,9 +69,7 @@ public class CreateRenovationController {
                               Model model) {
         logger.info("POST /form");
 
-
-        formService.checkNameUniqueness(name);
-        String nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_\\- ]+$";
+        String nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.' -]+$";
 
         if (name == null || name.trim().isEmpty()) { //Check name isn't empty
             model.addAttribute("errorMessage", "Renovation record name cannot be empty");
@@ -131,7 +129,7 @@ public class CreateRenovationController {
                 model.addAttribute("displayRenovationDescription", renovationDescription);
                 model.addAttribute("displayRooms", myUL);
                 model.addAttribute("isJava", renovationDescription.equalsIgnoreCase("java"));
-                return "redirect:/form";
+                return "redirect:/form/responses";
             } catch (IllegalArgumentException e) {
                 logger.warn("Form submission error: " + e.getMessage());
                 model.addAttribute("name", name.trim());

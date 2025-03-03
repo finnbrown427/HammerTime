@@ -23,9 +23,12 @@ public class EditRenovationController {
 
     private final FormService formService;
 
+    private String originalName;
+
     @Autowired
     public EditRenovationController(FormService formService) {
         this.formService = formService;
+        this.originalName = "";
     }
 
     /**
@@ -50,6 +53,9 @@ public class EditRenovationController {
     @GetMapping("/editForm/{id}")
     public String editForm(@PathVariable("id") Long id, Model model) {
         FormResult formResult = formService.getFormResultById(id);
+        originalName = formResult.getName();
+
+
         if (formResult == null) {
             // Handle the case when the formResult is not found
             model.addAttribute("errorMessage", "Form not found.");
@@ -66,8 +72,70 @@ public class EditRenovationController {
      * @return redirects to my renovations
      */
     @PostMapping("/editForm/{id}/update")
-    public String updateForm(@PathVariable("id") Long id, @ModelAttribute("formResult") FormResult formResult, RedirectAttributes redirectAttributes) {
+    public String updateForm(@PathVariable("id") Long id, @ModelAttribute("formResult") FormResult formResult, RedirectAttributes redirectAttributes, Model model) {
         formResult.setId(id);
+
+        String name = formResult.getName();
+        String renovationDescription = formResult.getRenovationDescription();
+        List<String> rooms = formResult.getRooms();
+
+        String nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.' -]+$"; //Allowed characters
+
+        if (name == null || name.trim().isEmpty()) { //Check name isn't empty
+            model.addAttribute("errorMessage", "Renovation record name cannot be empty");
+
+            model.addAttribute("name", name);
+            model.addAttribute("renovationDescription", renovationDescription.trim());
+            model.addAttribute("rooms", rooms);
+
+            return "editRenovationsPage";
+        }
+        if (!name.equals(originalName)) {
+            if (!formService.checkNameUniqueness(name)) {
+                model.addAttribute("errorMessage", "Renovation names must be unique");
+
+                model.addAttribute("name", name);
+                model.addAttribute("renovationDescription", renovationDescription.trim());
+                model.addAttribute("rooms", rooms);
+
+                return "editRenovationsPage";
+            }
+        }
+
+        if (rooms != null) {
+            for (String room : rooms) {
+                if (!room.matches(nameValidityRegex)) {
+                    model.addAttribute("errorMessage", "Room names must only include letters, " +
+                            "numbers, spaces, dots, hyphens or apostrophes");
+
+                    model.addAttribute("name", name);
+                    model.addAttribute("renovationDescription", renovationDescription.trim());
+                    model.addAttribute("rooms", rooms);
+
+                    return "editRenovationsPage";
+                }
+            }
+        }
+        if (!name.matches(nameValidityRegex)) { //Checks name against regular expression for character validation
+            model.addAttribute("errorMessage", "Renovation record name must only include letters, " +
+                    "numbers, spaces, dots, hyphens or apostrophes");
+
+            model.addAttribute("name", name);
+            model.addAttribute("renovationDescription", renovationDescription.trim());
+            model.addAttribute("rooms", rooms);
+
+            return "editRenovationsPage";
+        } else if (renovationDescription.length() > 512) { //Check if renovation description is longer than character limit then errors
+            logger.warn("Renovation description is too long (max 512 characters)");
+            model.addAttribute("errorMessage", "Renovation description is too long (max 512 characters)");
+
+            model.addAttribute("name", name);
+            model.addAttribute("renovationDescription", renovationDescription.trim());
+            model.addAttribute("rooms", rooms);
+
+            return "editRenovationsPage";
+        }
+
         logger.info("Updating Form with ID: " + formResult.getId());
 
         formService.updateFormResult(formResult);
