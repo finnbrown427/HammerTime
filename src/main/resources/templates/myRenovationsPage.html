@@ -4,13 +4,23 @@
     <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
     <title>My Renovations</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <style>
+        .headerLink {
+            text-decoration: none;
+            color: inherit;
+        }
+    </style>
 </head>
 <div class="jumbotron text-center">
-    <h4 class="display-4">Home Helper</h4>
+    <a th:href="@{/}" class="headerLink">
+        <h1>Home Helper</h1>
+    </a>
     <p>
     <hr>
     </p>
-    <h6 class="display-6">My Renovations</h6>
+    <a th:href="@{/form/responses}" class="headerLink">
+        <h2>My Renovations</h2>
+    </a>
 </div>
 
 <style>
