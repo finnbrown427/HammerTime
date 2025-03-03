@@ -23,9 +23,12 @@ public class EditRenovationController {
 
     private final FormService formService;
 
+    private String originalName;
+
     @Autowired
     public EditRenovationController(FormService formService) {
         this.formService = formService;
+        this.originalName = "";
     }
 
     /**
@@ -37,7 +40,6 @@ public class EditRenovationController {
     @GetMapping("/editForm/form/responses")
     public String responses(@RequestParam(value = "name", required = false) String name, Model model) {
         logger.info("GET /form/responses");
-        System.out.println("responses reached");
         model.addAttribute("responses", formService.getFormResults(name));
         return "myRenovationsPage";
     }
@@ -50,9 +52,8 @@ public class EditRenovationController {
      */
     @GetMapping("/editForm/{id}")
     public String editForm(@PathVariable("id") Long id, Model model) {
-        System.out.println("edit form reached");
         FormResult formResult = formService.getFormResultById(id);
-
+        originalName = formResult.getName();
 
 
         if (formResult == null) {
@@ -73,14 +74,12 @@ public class EditRenovationController {
     @PostMapping("/editForm/{id}/update")
     public String updateForm(@PathVariable("id") Long id, @ModelAttribute("formResult") FormResult formResult, RedirectAttributes redirectAttributes, Model model) {
         formResult.setId(id);
-        System.out.println("update form reached");
 
         String name = formResult.getName();
         String renovationDescription = formResult.getRenovationDescription();
         List<String> rooms = formResult.getRooms();
 
-        formService.checkNameUniqueness(name);
-        String nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_ -]+$"; //Allowed characters
+        String nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.' -]+$"; //Allowed characters
 
         if (name == null || name.trim().isEmpty()) { //Check name isn't empty
             model.addAttribute("errorMessage", "Renovation record name cannot be empty");
@@ -91,15 +90,18 @@ public class EditRenovationController {
 
             return "editRenovationsPage";
         }
-        if (!formService.checkNameUniqueness(name)) { //TODO: Allow name to be kept as current name with triggering this error
-            model.addAttribute("errorMessage", "Renovation names must be unique");
+        if (!name.equals(originalName)) {
+            if (!formService.checkNameUniqueness(name)) {
+                model.addAttribute("errorMessage", "Renovation names must be unique");
 
-            model.addAttribute("name", name);
-            model.addAttribute("renovationDescription", renovationDescription.trim());
-            model.addAttribute("rooms", rooms);
+                model.addAttribute("name", name);
+                model.addAttribute("renovationDescription", renovationDescription.trim());
+                model.addAttribute("rooms", rooms);
 
-            return "editRenovationsPage";
+                return "editRenovationsPage";
+            }
         }
+
         if (rooms != null) {
             for (String room : rooms) {
                 if (!room.matches(nameValidityRegex)) {
