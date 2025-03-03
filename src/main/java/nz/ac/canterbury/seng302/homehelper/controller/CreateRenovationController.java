@@ -80,7 +80,7 @@ public class CreateRenovationController {
 
             model.addAttribute("displayName", name);
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-            model.addAttribute("displayRooms", myUL);
+            //model.addAttribute("displayRooms", myUL);
 
             return "CreateRenovationForm";
         }
@@ -89,7 +89,7 @@ public class CreateRenovationController {
 
             model.addAttribute("displayName", name);
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-            model.addAttribute("displayRooms", myUL);
+            //model.addAttribute("displayRooms", myUL);
 
             return "CreateRenovationForm";
         }
@@ -101,7 +101,7 @@ public class CreateRenovationController {
 
                     model.addAttribute("displayName", name);
                     model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-                    model.addAttribute("displayRooms", myUL);
+                    //model.addAttribute("displayRooms", myUL);
 
                     return "CreateRenovationForm";
                 }
@@ -114,7 +114,7 @@ public class CreateRenovationController {
 
             model.addAttribute("displayName", name.trim());
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-            model.addAttribute("displayRooms", myUL);
+           // model.addAttribute("displayRooms", myUL);
 
             return "CreateRenovationForm";
         } else if (renovationDescription.length() > 512) { //Check if renovation description is longer than character limit then errors
@@ -123,7 +123,7 @@ public class CreateRenovationController {
 
             model.addAttribute("displayName", name.trim());
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-            model.addAttribute("displayRooms", myUL);
+           // model.addAttribute("displayRooms", myUL);
 
             return "CreateRenovationForm";
         } else {
@@ -131,14 +131,14 @@ public class CreateRenovationController {
                 formService.addFormResult(new FormResult(name, renovationDescription, myUL));
                 model.addAttribute("displayName", name);
                 model.addAttribute("displayRenovationDescription", renovationDescription);
-                model.addAttribute("displayRooms", myUL);
+              //  model.addAttribute("displayRooms", myUL);
                 model.addAttribute("isJava", renovationDescription.equalsIgnoreCase("java"));
                 return "redirect:/form/responses";
             } catch (IllegalArgumentException e) {
                 logger.warn("Form submission error: " + e.getMessage());
                 model.addAttribute("name", name.trim());
                 model.addAttribute("renovationDescription", renovationDescription.trim());
-                model.addAttribute("rooms", myUL);
+                //model.addAttribute("rooms", myUL);
                 model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
             }
             return "CreateRenovationForm";
@@ -172,6 +172,10 @@ public class CreateRenovationController {
         }
 
         if (!roomName.matches(nameValidityRegex)) {
+            // Room name doesn't match regex, so remove it from the list
+            rooms.remove(roomName);  // This will remove the room from the list if it's there
+
+            // Return error message
             return ResponseEntity.badRequest().body("Room names must only include letters, numbers, spaces, dots, hyphens, or apostrophes.");
         }
 

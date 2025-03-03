@@ -125,12 +125,14 @@ area.addEventListener('input', function () {
 
         // Function to add a new room
         function addRoomToList(roomName) {
+            const regex = /^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.'\s-]+$/;
 
-            if (roomName !== "") {
+            // Check if the room name matches the regex
+            if (roomName !== "" && regex.test(roomName)) {
                 const li = document.createElement('li');
                 li.textContent = roomName;
 
-                // Hidden to store room input
+                // Hidden input to store room data
                 const hiddenInput = document.createElement("input");
                 hiddenInput.type = "hidden";
                 hiddenInput.name = "rooms";
@@ -147,8 +149,8 @@ area.addEventListener('input', function () {
                 li.appendChild(closeBtn);
                 roomList.appendChild(li);
             }
-
         }
+
 
         // Click event for adding a room
         addRoomButton.addEventListener("click", function (event) {
