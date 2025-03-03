@@ -73,11 +73,12 @@
                 <ul id="myUL">
                     <li th:each="room, iterStat : *{displayRooms}"
                         th:id="'room-' + ${room}"
-                        th:if="${iterStat.index != 0 or (room != null and #strings.trim(room) != '')}"> <!-- This line from chatGPT to remove null list entry -->
+                        th:if="${iterStat.index != 0 or (room != null and #strings.trim(room) != '' and #strings.regexMatch(room, nameValidityRegex))}">
                         <span th:text="${room}"></span>
                         <input type="hidden" name="rooms" th:value="${room}" />
                     </li>
                 </ul>
+
 
             </div>
             <!-- Error Messages -->
@@ -100,6 +101,8 @@
 </div>
 </body>
 </html>
+
+
 <script> //Logic for the active character count - help from chatGPT to debug
 let area = document.getElementById('renovationDescription')
 let char = document.getElementById('char');
@@ -110,54 +113,92 @@ area.addEventListener('input', function () {
     char.textContent = this.value.length;
 });
 </script>
+
+
 <script>
-    const roomList = document.querySelector('#myUL');
-    const roomInput = document.querySelector('#listofrooms');
-    document.querySelector('#addRoom').addEventListener("click", addRooms);
+    document.addEventListener("DOMContentLoaded", function () {
+        const roomList = document.querySelector('#myUL');
+        const roomInput = document.querySelector('#listofrooms');
+        const addRoomButton = document.querySelector('#addRoom');
 
-    document.querySelectorAll("li").forEach(function(element){
-        const span = document.createElement("SPAN");
-        span.classList.add("close");
-        span.textContent = "\u00D7";
-        element.appendChild(span);
-    });
+        if (!roomList || !roomInput || !addRoomButton) return; // Check these exist
 
-    //Click on a 'x' button to close/remove the added room/s
-    const close = document.querySelectorAll(".close");
-    close.forEach(function(element){
-        element.addEventListener("click", function(){
-            this.parentElement.remove();
-        });
-    });
+        // Function to add a new room
+        function addRoomToList(roomName) {
+            const regex = /^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.'\s-]+$/;
 
-    function addRooms() {
-        const roomName = roomInput.value.trim();
+            // Check if the room name matches the regex (before adding to list display)
+            if (roomName !== "" && regex.test(roomName)) {
+                const li = document.createElement('li');
+                li.textContent = roomName;
 
-        if (roomName === ''){
+                // Hidden input to store room data
+                const hiddenInput = document.createElement("input");
+                hiddenInput.type = "hidden";
+                hiddenInput.name = "rooms";
+                hiddenInput.value = roomName;
+                li.appendChild(hiddenInput);
 
+                const closeBtn = document.createElement("SPAN");
+                closeBtn.classList.add("close");
+                closeBtn.textContent = "\u00D7";
+                closeBtn.addEventListener("click", function () {
+                    li.remove();
+                });
+
+                li.appendChild(closeBtn);
+                roomList.appendChild(li);
+            }
         }
-        else{
-            const li = document.createElement('li');
-            const hidden_val = document.createElement("input")
-            hidden_val.type = "hidden"
-            hidden_val.value = roomName
-            hidden_val.name = "rooms"
-            li.textContent = roomName;
-            li.appendChild(hidden_val)
-            roomList.appendChild(li)
+
+
+        // Click event for adding a room
+        // chatpgt helped write this java script code, in particular the AJAX controller calls
+        addRoomButton.addEventListener("click", function (event) {
+            event.preventDefault(); // Prevent form submission
+
+            const roomName = roomInput.value.trim();
+            if (!roomName) return;  // Don't add empty rooms
+
+            // Update UI
+            addRoomToList(roomName);
+
+            // Send to the controller using AJAX
+            fetch('/add-room', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ roomName })
+            })
+                .then(response => response.text())
+                .then(data => {
+                    const errorMessageDiv = document.querySelector('.alert.alert-danger'); // Find existing error message div
+
+                    if (data.includes("Room added successfully")) {
+                        console.log("Server response:", data); // Success message
+                        // Optionally update other parts of the page
+                    } else {
+                        // If error message div exists, update its text content
+                        if (errorMessageDiv) {
+                            errorMessageDiv.textContent = data; // Set the error message in the div
+                        } else {
+                            // If no error message div exists, create and append one
+                            const errorDiv = document.createElement('div');
+                            errorDiv.classList.add('alert', 'alert-danger', 'mt-3');
+                            errorDiv.textContent = data;
+                            const formContainer = document.querySelector('.card'); // The container for your form
+
+                            // Append the error message directly above the Create button
+                            formContainer.querySelector('form').insertBefore(errorDiv, formContainer.querySelector('button[type="submit"]'));
+                        }
+                    }
+                })
+                .catch(error => console.error("Error:", error));
+
+            // Reset input
             roomInput.value = '';
-            const span = document.createElement("SPAN");
-            //ChatGPT Used for fixing issue with removing added rooms
-            span.addEventListener("click", function() {
-                li.remove();
-            });
-            //End of GPT code
-            span.classList.add("close");
-            span.textContent = "\u00D7";
-            li.appendChild(span);
+        });
 
-        }
 
-    }
+    });
 
 </script>

@@ -5,11 +5,13 @@ import nz.ac.canterbury.seng302.homehelper.service.FormService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +25,9 @@ public class CreateRenovationController {
     Logger logger = LoggerFactory.getLogger(CreateRenovationController.class);
 
     private final FormService formService;
+
+    String nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.' -]+$"; //Allowed characters
+
 
     @Autowired
     public CreateRenovationController(FormService formService) {
@@ -44,6 +49,7 @@ public class CreateRenovationController {
                        @RequestParam(name="displayRooms", required = false, defaultValue = "") String displayRooms,
                        Model model) {
         logger.info("GET /form");
+        model.addAttribute("nameValidityRegex", nameValidityRegex);
         model.addAttribute("displayName", displayName.trim());
         model.addAttribute("displayRenovationDescription", displayRenovationDescription.trim());
         model.addAttribute("isJava", displayRenovationDescription.equalsIgnoreCase("java"));
@@ -69,14 +75,12 @@ public class CreateRenovationController {
                               Model model) {
         logger.info("POST /form");
 
-        String nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.' -]+$"; //Allowed characters
-
         if (name == null || name.trim().isEmpty()) { //Check name isn't empty
             model.addAttribute("errorMessage", "Renovation record name cannot be empty");
 
             model.addAttribute("displayName", name);
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-            model.addAttribute("displayRooms", myUL);
+            //model.addAttribute("displayRooms", myUL);
 
             return "CreateRenovationForm";
         }
@@ -85,7 +89,7 @@ public class CreateRenovationController {
 
             model.addAttribute("displayName", name);
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-            model.addAttribute("displayRooms", myUL);
+            //model.addAttribute("displayRooms", myUL);
 
             return "CreateRenovationForm";
         }
@@ -97,7 +101,7 @@ public class CreateRenovationController {
 
                     model.addAttribute("displayName", name);
                     model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-                    model.addAttribute("displayRooms", myUL);
+                    //model.addAttribute("displayRooms", myUL);
 
                     return "CreateRenovationForm";
                 }
@@ -110,7 +114,7 @@ public class CreateRenovationController {
 
             model.addAttribute("displayName", name.trim());
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-            model.addAttribute("displayRooms", myUL);
+           // model.addAttribute("displayRooms", myUL);
 
             return "CreateRenovationForm";
         } else if (renovationDescription.length() > 512) { //Check if renovation description is longer than character limit then errors
@@ -119,7 +123,7 @@ public class CreateRenovationController {
 
             model.addAttribute("displayName", name.trim());
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-            model.addAttribute("displayRooms", myUL);
+           // model.addAttribute("displayRooms", myUL);
 
             return "CreateRenovationForm";
         } else {
@@ -127,14 +131,14 @@ public class CreateRenovationController {
                 formService.addFormResult(new FormResult(name, renovationDescription, myUL));
                 model.addAttribute("displayName", name);
                 model.addAttribute("displayRenovationDescription", renovationDescription);
-                model.addAttribute("displayRooms", myUL);
+              //  model.addAttribute("displayRooms", myUL);
                 model.addAttribute("isJava", renovationDescription.equalsIgnoreCase("java"));
                 return "redirect:/form/responses";
             } catch (IllegalArgumentException e) {
                 logger.warn("Form submission error: " + e.getMessage());
                 model.addAttribute("name", name.trim());
                 model.addAttribute("renovationDescription", renovationDescription.trim());
-                model.addAttribute("rooms", myUL);
+                //model.addAttribute("rooms", myUL);
                 model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
             }
             return "CreateRenovationForm";
@@ -153,4 +157,41 @@ public class CreateRenovationController {
         model.addAttribute("responses", formService.getFormResults(name));
         return "myRenovationsPage";
     }
+
+    @PostMapping("/add-room")
+    public ResponseEntity<String> addRoom(@RequestParam String roomName, Model model) {
+        System.out.println(roomName);
+        List<String> rooms = (List<String>) model.getAttribute("displayRooms");
+        if (rooms == null) {
+            rooms = new ArrayList<>();
+        }
+
+        // Validate Room Name
+        if (roomName == null || roomName.trim().isEmpty()) {
+            return ResponseEntity.badRequest().body("Room name cannot be empty.");
+        }
+
+        if (!roomName.matches(nameValidityRegex)) {
+            // Room name doesn't match regex, so remove it from the list
+            rooms.remove(roomName);  // This will remove the room from the list if it's there
+
+            // Return error message
+            return ResponseEntity.badRequest().body("Room names must only include letters, numbers, spaces, dots, hyphens, or apostrophes.");
+        }
+
+        // Add Room if Valid
+        //rooms.add(roomName);
+
+        // Return updated list of rooms as JSON or HTML fragment
+       // model.addAttribute("displayRooms", rooms);
+        return ResponseEntity.ok("Room added successfully!"); // Success message
+    }
+
+
+
+
+
+
+
 }
+
