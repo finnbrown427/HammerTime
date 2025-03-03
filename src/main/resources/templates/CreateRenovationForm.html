@@ -8,7 +8,7 @@
 <div class="jumbotron text-center">
     <h4 class="display-4">Home Helper</h4>
     <p>
-        <hr>
+    <hr>
     </p>
     <h6 class="display-6">My Renovations</h6>
 </div>
@@ -39,7 +39,7 @@
 <div class="container mt-5">
     <div class="card p-4 shadow-sm">
         <h4 class="card-title mb-4">Add New Renovation</h4>
-        <form th:action="@{/form/responses}" method="post">
+        <form th:action="@{form}" method="post">
             <div class="mb-3">
                 <label for="name" class="form-label">Name: (must be unique)</label>
                 <input type="text" class="form-control" id="name" placeholder="Name"
@@ -75,16 +75,16 @@
                 <span th:text="${errorMessage}"></span>
             </div>
             <button type="submit" class="btn btn-primary">Create</button>
+            <a th:href="@{form/responses}" class="btn btn-danger">Cancel</a>
         </form>
     </div>
 
-    <div th:if="${errorMessage == null and displayName != null and #strings.trim(displayName) != ''}" class="mt-4">
+    <!-- <div th:if="${errorMessage == null and displayName != null and #strings.trim(displayName) != ''}" class="mt-4">
         <h4 class="text-success" th:text="'Welcome ' + ${displayName} +', ' + ${displayrenovationDescription} + ' is a pretty good language.'"></h4>
         <h4 th:if="${isJava}" class="text-primary">Looks like Java is both our renovationDescription!</h4>
-    </div>
+    </div> -->
 
     <div class="mt-4">
-        <a th:href="@{form/responses}" class="btn btn-secondary">Cancel</a>
         <a th:href="@{/demo}" class="btn btn-secondary">Back to Home</a>
     </div>
 </div>
