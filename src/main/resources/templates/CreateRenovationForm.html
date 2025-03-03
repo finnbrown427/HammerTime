@@ -2,15 +2,25 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
-    <title>Thymeleaf Spring Boot Demo</title>
+    <title>Home Helper</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <style>
+        .headerLink {
+            text-decoration: none;
+            color: inherit;
+        }
+    </style>
 </head>
 <div class="jumbotron text-center">
-    <h4 class="display-4">Home Helper</h4>
+    <a th:href="@{/}" class="headerLink">
+        <h1>Home Helper</h1>
+    </a>
     <p>
     <hr>
     </p>
-    <h6 class="display-6">My Renovations</h6>
+    <a th:href="@{/form/responses}" class="headerLink">
+        <h2>My Renovations</h2>
+    </a>
 </div>
 <style>
     .ListOfRooms {
@@ -124,7 +134,7 @@ area.addEventListener('input', function () {
         const roomName = roomInput.value.trim();
 
         if (roomName === ''){
-            alert("Nothing Entered");
+
         }
         else{
             const li = document.createElement('li');
