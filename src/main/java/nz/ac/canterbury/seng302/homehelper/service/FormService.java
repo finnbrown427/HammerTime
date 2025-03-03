@@ -99,21 +99,23 @@ public class FormService {
 
     /**
      * Checks whether a renovations name is already included in the database
-     *
      * @param name of the renovation
      * @return boolean uniqueness result
+     * @author gho74
+     * @author fbr42
      */
     public boolean checkNameUniqueness(String name) {
-        //System.out.println(formRepository.findByNameContainingIgnoreCase(name));
         List<FormResult> formList = formRepository.findByNameContainingIgnoreCase(name);
-        if (formList.isEmpty()) {
-            return true;
+        for (FormResult formResult : formList) {
+            if (formResult.getName().equals(name)) {
+                return false; // Name is not unique
+            }
         }
-        else{
-            return !formList.getLast().getName().equals(name);
-        }
+        return true; // Name is unique
     }
+
 }
+
 
 
 
