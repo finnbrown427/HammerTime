@@ -25,6 +25,7 @@ public class CreateRenovationControllerTest {
         Mockito.verify(model).addAttribute("displayRooms", "[]");
 
     }
+
     @Test
     void testForm_WithParameters_RoomAdded() {
         FormService formServiceSpy = Mockito.mock(FormService.class);
@@ -75,18 +76,20 @@ public class CreateRenovationControllerTest {
 
 
     }
+
     @Test
     void testSubmitForm() {
         FormService formServiceSpy = Mockito.mock(FormService.class);
         CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 
         Model model = Mockito.mock(Model.class);
-        String viewName = demoFormController.submitForm("John", "Example Description", null,model);
+        String viewName = demoFormController.submitForm("John", "Example Description", null, model);
 
         Assertions.assertEquals("CreateRenovationForm", viewName);
         Mockito.verify(model).addAttribute("displayName", "John");
         Mockito.verify(model).addAttribute("displayRenovationDescription", "Example Description");
     }
+
     @Test
     void testSubmitForm_UniqueName_ValidDescription() {
         FormService formServiceSpy = Mockito.mock(FormService.class);
@@ -147,4 +150,19 @@ public class CreateRenovationControllerTest {
         Mockito.verify(model).addAttribute("displayName", "ValidName");
         Mockito.verify(model).addAttribute("displayRenovationDescription", longDescription);
     }
+
+    @Test
+    void testSubmitForm_EmptyName() {
+        FormService formServiceSpy = Mockito.mock(FormService.class);
+        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
+
+        Model model = Mockito.mock(Model.class);
+        String viewName = demoFormController.submitForm("", "Example Description", Arrays.asList("Living Room", "Bedroom"), model);
+
+        Assertions.assertEquals("CreateRenovationForm", viewName);
+        Mockito.verify(model).addAttribute("errorMessage", "Renovation record name cannot be empty");
+        Mockito.verify(model).addAttribute("displayName", "");
+        Mockito.verify(model).addAttribute("displayRenovationDescription", "Example Description");
+    }
+
 }
