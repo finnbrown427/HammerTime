@@ -86,6 +86,7 @@ public class EditRenovationController {
         String renovationDescription = formResult.getRenovationDescription();
         List<String> rooms = formResult.getRooms();
 
+
         nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.' -]+$"; //Allowed characters
 
         if (name == null || name.trim().isEmpty()) { //Check name isn't empty
@@ -153,32 +154,29 @@ public class EditRenovationController {
 
     @PostMapping("/edit/add-room")
     public ResponseEntity<String> addRoom(@RequestParam String roomName, Model model) {
-        System.out.println(roomName);
-        List<String> rooms = (List<String>) model.getAttribute("displayRooms");
-        if (rooms == null) {
-            rooms = new ArrayList<>();
-        }
-
-        // Validate Room Name
         if (roomName == null || roomName.trim().isEmpty()) {
             return ResponseEntity.badRequest().body("Room name cannot be empty.");
         }
 
         if (!roomName.matches(nameValidityRegex)) {
-            // Room name doesn't match regex, so remove it from the list
-            rooms.remove(roomName);
-
-            // Return error message
             return ResponseEntity.badRequest().body("Room names must only include letters, numbers, spaces, dots, hyphens, or apostrophes.");
         }
 
-        // Add Room if Valid
-        //rooms.add(roomName);
+        // Get the list of rooms from the model, or create a new list if it doesn't exist
+        List<String> rooms = (List<String>) model.getAttribute("rooms");
+        if (rooms == null) {
+            rooms = new ArrayList<>();
+        }
 
-        // Return updated list of rooms as JSON or HTML fragment
-        // model.addAttribute("displayRooms", rooms);
-        return ResponseEntity.ok("Room added successfully!"); // Success message
+        // Add the valid room to the list
+        rooms.add(roomName);
+
+        // Update the model with the new list of rooms
+        model.addAttribute("rooms", rooms);
+
+        return ResponseEntity.ok("Room added successfully!");
     }
+
 
 
 

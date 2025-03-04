@@ -80,11 +80,14 @@
                 <ul id="myUL">
                     <li th:each="room, iterStat : *{rooms}"
                         th:id="'room-' + ${room}"
-                        th:if="${iterStat.index != 0 or (room != null and #strings.trim(room) != '' and room.matches(nameValidityRegex))}">
+                        th:if="${iterStat.index != 0 or (room != null and #strings.trim(room) != '' and (nameValidityRegex == null or room.matches(nameValidityRegex)))}">
                         <span th:text="${room}"></span>
                         <input type="hidden" name="rooms" th:value="${room}" />
                     </li>
+
                 </ul>
+
+
 
 
             </div>
@@ -93,7 +96,7 @@
             <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
                 <span th:text="${errorMessage}"></span>
             </div>
-            <button type="submit" class="btn btn-primary">Create</button>
+            <button type="submit" class="btn btn-primary">Confirm</button>
             <a th:href="@{form/responses}" class="btn btn-danger">Cancel</a>
         </form>
     </div>
@@ -121,15 +124,53 @@ area.addEventListener('input', function () {
 </script>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
+
         const roomList = document.querySelector('#myUL');
         const roomInput = document.querySelector('#listofrooms');
         const addRoomButton = document.querySelector('#addRoom');
+
+        document.querySelector('form').addEventListener('submit', function(event) {
+            // Collect rooms from the list before form submission
+            const rooms = [];
+            document.querySelectorAll('#myUL li').forEach(function(item) {
+                rooms.push(item.querySelector('input[name="rooms"]').value);
+            });
+
+            // Append rooms as hidden inputs to the form
+            rooms.forEach(function(room) {
+                const hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = 'rooms';
+                hiddenInput.value = room;
+                this.appendChild(hiddenInput);
+            });
+        });
+
+
+        document.querySelectorAll("li").forEach(function(element){
+            const span = document.createElement("SPAN");
+            span.classList.add("close");
+            span.textContent = "\u00D7";
+            element.appendChild(span);
+        });
+
+        //Click on a 'x' button to close/remove the added room/s
+        const close = document.querySelectorAll(".close");
+        close.forEach(function(element){
+            element.addEventListener("click", function(){
+                this.parentElement.remove();
+            });
+        });
+
+
+
+
 
         if (!roomList || !roomInput || !addRoomButton) return; // Check these exist
 
         // Function to add a new room
         function addRoomToList(roomName) {
-            const regex = /^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.'\s-]+$/;
+            const regex = /^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.'-]+$/;
 
             // Check if the room name matches the regex (before adding to list display)
             if (roomName !== "" && regex.test(roomName)) {
