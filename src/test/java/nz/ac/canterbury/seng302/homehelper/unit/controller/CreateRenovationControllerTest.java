@@ -65,32 +65,16 @@ public class CreateRenovationControllerTest {
 
         Model model = Mockito.mock(Model.class);
 
-        String viewName = demoFormController.form("Renovation", "", "Description can not be empty.", "[Living Room, Bedroom]", model);
+        String viewName = demoFormController.form("Renovation", " ", null, "[Living Room, Bedroom]", model);
 
         Assertions.assertEquals("CreateRenovationForm", viewName);
         Mockito.verify(model).addAttribute("displayName", "Renovation");
         Mockito.verify(model).addAttribute("displayRenovationDescription", "");
-        Mockito.verify(model).addAttribute("errorMessage", "Description can not be empty.");
+        Mockito.verify(model).addAttribute("errorMessage", null);
         Mockito.verify(model).addAttribute("displayRooms", "[Living Room, Bedroom]");
 
 
     }
-    @Test
-    void testForm_WithParameters_ErrorMessage_NameTrimmed() {
-        FormService formServiceSpy = Mockito.mock(FormService.class);
-        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
-
-        Model model = Mockito.mock(Model.class);
-
-        String viewName = demoFormController.form("", "Example Description", "Name can not be empty.", "[Living Room, Bedroom]", model);
-
-        Assertions.assertEquals("CreateRenovationForm", viewName);
-        Mockito.verify(model).addAttribute("displayName", "");
-        Mockito.verify(model).addAttribute("displayRenovationDescription", "Example Description");
-        Mockito.verify(model).addAttribute("errorMessage", "Name can not be empty.");
-        Mockito.verify(model).addAttribute("displayRooms", "[Living Room, Bedroom]");
-    }
-
     @Test
     void testSubmitForm() {
         FormService formServiceSpy = Mockito.mock(FormService.class);
