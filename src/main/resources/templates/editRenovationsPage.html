@@ -27,7 +27,7 @@
     #addRoom {
         align-items: center;
         vertical-align: top;
-        width: 3%;
+        width: 10%;
         height: 100%;
     }
     .close {
@@ -75,7 +75,7 @@
                 <label for="listOfRooms" class="form-label">List of Rooms</label>
                 <div class="ListOfRooms">
                     <input type="text" class="form-control" id="listofrooms" placeholder="Room Name">
-                    <button type="button" class="btn btn-primary mt-2" id="addRoom" >+</button>
+                    <button type="button" class="btn btn-primary mt-2" id="addRoom" >Add Room</button>
                 </div>
                 <ul id="myUL">
                     <li th:each="room, iterStat : *{rooms}"
@@ -111,6 +111,8 @@
 </div>
 </body>
 </html>
+
+
 
 <script> //Logic for the active character count - help from chatGPT to debug
 let area = document.getElementById('renovationDescription')
