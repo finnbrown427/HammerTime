@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import static org.mockito.ArgumentMatchers.anyString;
@@ -109,7 +110,8 @@ public class FormServiceTest {
     @Test
     public void getFormResultsNameFilterCallsFindByNameContainingIgnoreCase() {
         FormRepository formRepositorySpy = Mockito.mock(FormRepository.class);
-        Mockito.when(formRepositorySpy.findByNameContainingIgnoreCase(anyString())).thenReturn(mockFormResultResponses);
+        Mockito.when(formRepositorySpy.findByNameContainingIgnoreCase(anyString()))
+                .thenReturn(mockFormResultResponses);
 
         FormService formService = new FormService(formRepositorySpy);
         List<FormResult> formResults = formService.getFormResults("House");
@@ -119,5 +121,43 @@ public class FormServiceTest {
         Mockito.verify(formRepositorySpy).findByNameContainingIgnoreCase("House");
     }
 
+    @Test
+    public void checkNameUniquenessWithNoMatchingNames() {
+        FormRepository formRepositorySpy = Mockito.mock(FormRepository.class);
+        Mockito.when(formRepositorySpy.findByNameContainingIgnoreCase("Mansion"))
+                .thenReturn(Collections.emptyList());
 
+        FormService formService = new FormService(formRepositorySpy);
+        boolean uniqueness = formService.checkNameUniqueness("Mansion");
+
+        Assertions.assertTrue(uniqueness);
+        Mockito.verify(formRepositorySpy).findByNameContainingIgnoreCase("Mansion");
+    }
+
+    @Test
+    public void checkNameUniquenessWithMatchingNames() {
+        FormRepository formRepositorySpy = Mockito.mock(FormRepository.class);
+        Mockito.when(formRepositorySpy.findByNameContainingIgnoreCase("House"))
+                .thenReturn(mockFormResultResponses);
+
+        FormService formService = new FormService(formRepositorySpy);
+        boolean uniqueness = formService.checkNameUniqueness("House");
+
+        Assertions.assertFalse(uniqueness);
+        Mockito.verify(formRepositorySpy).findByNameContainingIgnoreCase("House");
+    }
+
+
+//    @Test
+//    public void getFormResultByValidIdTest() {
+//        FormRepository formRepositorySpy = Mockito.mock(FormRepository.class);
+//        FormResult expectedFormResult = new FormResult("House", "What a lovely house!", Arrays.asList("Living Room", "Kitchen", "Bedroom"));
+//        Mockito.when(formRepositorySpy.findById(1L)).thenReturn(Optional.of(expectedFormResult));
+//
+//        FormService formService = new FormService(formRepositorySpy);
+//        FormResult actualFormResult = formService.getFormResultById(1L);
+//
+//        Assertions.assertEquals(expectedFormResult, actualFormResult);
+//        Mockito.verify(formRepositorySpy).findById(1L);
+//    }
 }
