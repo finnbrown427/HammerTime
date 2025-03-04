@@ -31,7 +31,7 @@ public class HomePageController {
      * @param model (map-like) representation of data to be used in thymeleaf display
      * @return thymeleaf demoTemplate
      */
-    @GetMapping("/demo")
+    @GetMapping("/home")
     public String getTemplate(@RequestParam(name = "name", required = false, defaultValue = "World") String name, Model model) {
         logger.info("GET /demo");
         model.addAttribute("name", name);

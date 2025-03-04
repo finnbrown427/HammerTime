@@ -74,13 +74,15 @@ public class CreateRenovationController {
                               @RequestParam(name = "rooms", required = false) List<String> myUL,
                               Model model) {
         logger.info("POST /form");
+        model.addAttribute("nameValidityRegex", nameValidityRegex);
+
 
         if (name == null || name.trim().isEmpty()) { //Check name isn't empty
             model.addAttribute("errorMessage", "Renovation record name cannot be empty");
 
             model.addAttribute("displayName", name);
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-            //model.addAttribute("displayRooms", myUL);
+            model.addAttribute("displayRooms", myUL);
 
             return "CreateRenovationForm";
         }
@@ -89,7 +91,7 @@ public class CreateRenovationController {
 
             model.addAttribute("displayName", name);
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-            //model.addAttribute("displayRooms", myUL);
+            model.addAttribute("displayRooms", myUL);
 
             return "CreateRenovationForm";
         }
@@ -101,7 +103,7 @@ public class CreateRenovationController {
 
                     model.addAttribute("displayName", name);
                     model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-                    //model.addAttribute("displayRooms", myUL);
+                    model.addAttribute("displayRooms", myUL);
 
                     return "CreateRenovationForm";
                 }
@@ -114,7 +116,7 @@ public class CreateRenovationController {
 
             model.addAttribute("displayName", name.trim());
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-           // model.addAttribute("displayRooms", myUL);
+            model.addAttribute("displayRooms", myUL);
 
             return "CreateRenovationForm";
         } else if (renovationDescription.length() > 512) { //Check if renovation description is longer than character limit then errors
@@ -123,7 +125,7 @@ public class CreateRenovationController {
 
             model.addAttribute("displayName", name.trim());
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-           // model.addAttribute("displayRooms", myUL);
+            model.addAttribute("displayRooms", myUL);
 
             return "CreateRenovationForm";
         } else {
@@ -131,14 +133,14 @@ public class CreateRenovationController {
                 formService.addFormResult(new FormResult(name, renovationDescription, myUL));
                 model.addAttribute("displayName", name);
                 model.addAttribute("displayRenovationDescription", renovationDescription);
-              //  model.addAttribute("displayRooms", myUL);
+               model.addAttribute("displayRooms", myUL);
                 model.addAttribute("isJava", renovationDescription.equalsIgnoreCase("java"));
                 return "redirect:/form/responses";
             } catch (IllegalArgumentException e) {
                 logger.warn("Form submission error: " + e.getMessage());
                 model.addAttribute("name", name.trim());
                 model.addAttribute("renovationDescription", renovationDescription.trim());
-                //model.addAttribute("rooms", myUL);
+                model.addAttribute("rooms", myUL);
                 model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
             }
             return "CreateRenovationForm";
@@ -161,10 +163,12 @@ public class CreateRenovationController {
     @PostMapping("/add-room")
     public ResponseEntity<String> addRoom(@RequestParam String roomName, Model model) {
         System.out.println(roomName);
+
         List<String> rooms = (List<String>) model.getAttribute("displayRooms");
         if (rooms == null) {
             rooms = new ArrayList<>();
         }
+        model.addAttribute("displayRooms", rooms);
 
         // Validate Room Name
         if (roomName == null || roomName.trim().isEmpty()) {
@@ -182,8 +186,6 @@ public class CreateRenovationController {
         // Add Room if Valid
         //rooms.add(roomName);
 
-        // Return updated list of rooms as JSON or HTML fragment
-       // model.addAttribute("displayRooms", rooms);
         return ResponseEntity.ok("Room added successfully!"); // Success message
     }
 

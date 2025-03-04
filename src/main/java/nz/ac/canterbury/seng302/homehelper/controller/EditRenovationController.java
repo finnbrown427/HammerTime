@@ -5,11 +5,13 @@ import nz.ac.canterbury.seng302.homehelper.service.FormService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -24,6 +26,9 @@ public class EditRenovationController {
     private final FormService formService;
 
     private String originalName;
+
+    String nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.' -]+$"; //Allowed characters
+
 
     @Autowired
     public EditRenovationController(FormService formService) {
@@ -54,6 +59,8 @@ public class EditRenovationController {
     public String editForm(@PathVariable("id") Long id, Model model) {
         FormResult formResult = formService.getFormResultById(id);
         originalName = formResult.getName();
+        model.addAttribute("nameValidityRegex", nameValidityRegex);
+
 
 
         if (formResult == null) {
@@ -79,7 +86,8 @@ public class EditRenovationController {
         String renovationDescription = formResult.getRenovationDescription();
         List<String> rooms = formResult.getRooms();
 
-        String nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.' -]+$"; //Allowed characters
+
+        nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.' -]+$"; //Allowed characters
 
         if (name == null || name.trim().isEmpty()) { //Check name isn't empty
             model.addAttribute("errorMessage", "Renovation record name cannot be empty");
@@ -143,6 +151,33 @@ public class EditRenovationController {
 
         return "redirect:/editForm/form/responses";
     }
+
+    @PostMapping("/edit/add-room")
+    public ResponseEntity<String> addRoom(@RequestParam String roomName, Model model) {
+        if (roomName == null || roomName.trim().isEmpty()) {
+            return ResponseEntity.badRequest().body("Room name cannot be empty.");
+        }
+
+        if (!roomName.matches(nameValidityRegex)) {
+            return ResponseEntity.badRequest().body("Room names must only include letters, numbers, spaces, dots, hyphens, or apostrophes.");
+        }
+
+        // Get the list of rooms from the model, or create a new list if it doesn't exist
+        List<String> rooms = (List<String>) model.getAttribute("rooms");
+        if (rooms == null) {
+            rooms = new ArrayList<>();
+        }
+
+        // Add the valid room to the list
+        rooms.add(roomName);
+
+        // Update the model with the new list of rooms
+        model.addAttribute("rooms", rooms);
+
+        return ResponseEntity.ok("Room added successfully!");
+    }
+
+
 
 
 
