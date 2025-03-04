@@ -11,8 +11,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -160,9 +158,15 @@ public class CreateRenovationController {
         return "myRenovationsPage";
     }
 
+    /**
+     * Adds room name to form, checks validity and sends message to AJAX request
+     * @param roomName room to be checked and added
+     * @param model model of form result on current form
+     * @return reponse entity
+     * @author gho74
+     */
     @PostMapping("/add-room")
     public ResponseEntity<String> addRoom(@RequestParam String roomName, Model model) {
-        System.out.println(roomName);
 
         List<String> rooms = (List<String>) model.getAttribute("displayRooms");
         if (rooms == null) {

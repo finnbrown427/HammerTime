@@ -152,6 +152,13 @@ public class EditRenovationController {
         return "redirect:/editForm/form/responses";
     }
 
+    /**
+     * Adds room name to form, checks validity and sends message to AJAX request
+     * @param roomName room to be checked and added
+     * @param model model of form result on current form
+     * @return reponse entity
+     * @author gho74
+     */
     @PostMapping("/edit/add-room")
     public ResponseEntity<String> addRoom(@RequestParam String roomName, Model model) {
         if (roomName == null || roomName.trim().isEmpty()) {
