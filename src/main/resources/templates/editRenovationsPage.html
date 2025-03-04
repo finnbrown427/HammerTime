@@ -5,11 +5,24 @@
     <title>Home Helper</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
 </head>
-<body>
+
+<style>
+    .headerLink {
+        text-decoration: none;
+        color: inherit;
+    }
+</style>
+
 <div class="jumbotron text-center">
-    <h4 class="display-4">Home Helper</h4>
-    <p><hr></p>
-    <h6 class="display-6">Edit Renovation</h6>
+    <a th:href="@{/home}" class="headerLink">
+        <h1>Home Helper</h1>
+    </a>
+    <p>
+    <hr>
+    </p>
+    <a th:href="@{/form/responses}" class="headerLink">
+        <h2>My Renovations</h2>
+    </a>
 </div>
 
 <style>
@@ -106,7 +119,7 @@
     </div> -->
 
     <div class="mt-4">
-        <a th:href="@{/demo}" class="btn btn-secondary">Back to Home</a>
+        <a th:href="@{/home}" class="btn btn-secondary">Back to Home</a>
     </div>
 </div>
 </body>
