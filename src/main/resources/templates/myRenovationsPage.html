@@ -92,7 +92,7 @@
                 <div>
                     <details>
                             <summary class="summary-bar">
-                                <span th:utext="${response.name} + ' (click to drop down)'" ></span>
+                                <span th:utext="'<b>' + ${response.name} + '</b>    -  (click to drop down)'"></span>
                                 <span class="delButton" style="margin-left: 10px;">
                                 <a href="#" class="btn btn-danger delete-btn"
                                    data-bs-toggle="modal"
