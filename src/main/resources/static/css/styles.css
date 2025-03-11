@@ -4,8 +4,17 @@
     padding: 20px;
     box-shadow: 0 0 10px 0 #00000019;
     max-width: 500px;
-    min-height: 300px;
+    min-height: 500px;
     margin: auto; /* This centres the box along with the padding */
+}
+.modal-container {
+    width: 90%; /* or a fixed pixel value (e.g. 600px) */
+    max-width: 600px; /* Optional max width */
+    height: 500px; /* Set a fixed height */
+    margin: auto; /* Center it horizontally */
+    align-content: start;
+    overflow-y: auto; /* Allow vertical scrolling if content is too large */
+    background-color: #fff; /* Background color */
 }
 
 body {
