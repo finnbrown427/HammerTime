@@ -1,0 +1,66 @@
+<!--Image attribution for profile logo: <a href="https://www.freepik.com/icons/profile">Icon by Viktor Turchyn</a>-->
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org"
+       lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Home Helper | Profile</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+</head>
+<body>
+<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
+
+<div class="container mt-5 mb-5">
+    <div class="main-tile-container">
+        <div class="d-flex justify-content-center align-items-center m-lg-5">
+            <img src="/images/add_profile_image.png" alt="ProfileImage" width="150" height="150">
+        </div>
+        <div class="modal-header p-5 pb-4 border-bottom-0">
+            <div class="modal-body-d p-5 pt-0" >
+
+                <div style="margin-bottom: 20px;">
+                    <h5>First Name:</h5>
+                    <div style="padding-left: 10px; color: #686565;">
+                        <h6 th:text="${fNameText}">None</h6>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <h5>Last Name:</h5>
+                    <div style="padding-left: 10px; color: #686565;">
+                        <h6 th:text="${lNameText}">None</h6>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <h5>Email:</h5>
+                    <div style="padding-left: 10px; color: #686565;">
+                        <h6 th:text="${emailText}">None</h6>
+                    </div>
+                </div>
+
+
+                <div style="margin-bottom: 20px;">
+                    <h5>Account Created:</h5>
+                    <div style="padding-left: 10px; color: #686565;">
+                        <h6 th:text="${createdTimestampText}">None</h6>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <h5>Password:</h5>
+                    <div style="padding-left: 20px; color: #686565;">
+                        <h6> *******</h6>
+                    </div>
+                </div>
+            </div>
+       </div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>
