@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import nz.ac.canterbury.seng302.homehelper.entity.FormResult;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.service.FormService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -128,7 +128,7 @@ public class CreateRenovationController {
             return "CreateRenovationForm";
         } else {
             try {
-                formService.addFormResult(new FormResult(name, renovationDescription, myUL));
+                formService.addFormResult(new RenovationRecord(name, renovationDescription, myUL));
                 model.addAttribute("displayName", name);
                 model.addAttribute("displayRenovationDescription", renovationDescription);
                model.addAttribute("displayRooms", myUL);

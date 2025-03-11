@@ -1,13 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.FormResult;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.FormRepository;
 import nz.ac.canterbury.seng302.homehelper.service.FormService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.context.annotation.Import;
@@ -16,8 +13,6 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
-import java.util.stream.Stream;
 
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
@@ -25,37 +20,37 @@ import static org.mockito.Mockito.never;
 @Import(FormService.class)
 public class FormServiceTest {
 
-    List<FormResult> mockFormResultResponses = Arrays.asList(
-            new FormResult("House", "What a lovely house!", Arrays.asList("Living Room", "Kitchen", "Bedroom")),
-            new FormResult("Big Box", "It's completely empty", Collections.singletonList("One Big Room"))
+    List<RenovationRecord> mockRenovationRecordRespons = Arrays.asList(
+            new RenovationRecord("House", "What a lovely house!", Arrays.asList("Living Room", "Kitchen", "Bedroom")),
+            new RenovationRecord("Big Box", "It's completely empty", Collections.singletonList("One Big Room"))
     );
 
     @Test
     public void addFormResultTest() {
         // mock (spy) setup \/
         FormRepository formRepositorySpy = Mockito.mock(FormRepository.class);
-        Mockito.doAnswer(invocation -> invocation.getArgument(0)).when(formRepositorySpy).save(Mockito.any(FormResult.class));
+        Mockito.doAnswer(invocation -> invocation.getArgument(0)).when(formRepositorySpy).save(Mockito.any(RenovationRecord.class));
 
         // actual test code \/
         FormService formService = new FormService(formRepositorySpy);
-        formService.addFormResult(new FormResult("Mansion", "It's completely empty", Collections.singletonList("One Big Room")));
+        formService.addFormResult(new RenovationRecord("Mansion", "It's completely empty", Collections.singletonList("One Big Room")));
 
         // get argument passed to formRepository.save() \/
-        ArgumentCaptor<FormResult> formResultCaptor = ArgumentCaptor.forClass(FormResult.class);
+        ArgumentCaptor<RenovationRecord> formResultCaptor = ArgumentCaptor.forClass(RenovationRecord.class);
         Mockito.verify(formRepositorySpy).save(formResultCaptor.capture());
 
         // validate argument passed is as expected \/
-        FormResult capturedFormResult = formResultCaptor.getValue();
-        Assertions.assertNotNull(capturedFormResult);
-        Assertions.assertEquals("Mansion", capturedFormResult.getName());
-        Assertions.assertEquals("It's completely empty", capturedFormResult.getRenovationDescription());
-        Assertions.assertEquals(Collections.singletonList("One Big Room"), capturedFormResult.getRooms());
+        RenovationRecord capturedRenovationRecord = formResultCaptor.getValue();
+        Assertions.assertNotNull(capturedRenovationRecord);
+        Assertions.assertEquals("Mansion", capturedRenovationRecord.getName());
+        Assertions.assertEquals("It's completely empty", capturedRenovationRecord.getRenovationDescription());
+        Assertions.assertEquals(Collections.singletonList("One Big Room"), capturedRenovationRecord.getRooms());
 
 
         // validate timestamp is set and is recent \/
-        Assertions.assertNotNull(capturedFormResult.getCreatedTimestamp());
-        Assertions.assertTrue(capturedFormResult.getCreatedTimestamp().isAfter(LocalDateTime.now().minusSeconds(1)));
-        Assertions.assertTrue(capturedFormResult.getCreatedTimestamp().isBefore(LocalDateTime.now().plusSeconds(1)));
+        Assertions.assertNotNull(capturedRenovationRecord.getCreatedTimestamp());
+        Assertions.assertTrue(capturedRenovationRecord.getCreatedTimestamp().isAfter(LocalDateTime.now().minusSeconds(1)));
+        Assertions.assertTrue(capturedRenovationRecord.getCreatedTimestamp().isBefore(LocalDateTime.now().plusSeconds(1)));
     }
 
 
@@ -76,7 +71,7 @@ public class FormServiceTest {
 //        FormService formService = new FormService(formRepositorySpy);
 //
 //        Assertions.assertThrows(IllegalArgumentException.class, () ->
-//                formService.addFormResult(new FormResult(name, language))
+//                formService.addFormResult(new RenovationRecord(name, language))
 //        );
 //
 //        Mockito.verify(formRepositorySpy, never()).findAll();
@@ -84,12 +79,12 @@ public class FormServiceTest {
     @Test
     public void getFormResultsNoFilterCallsFindAll() {
         FormRepository formRepositorySpy = Mockito.mock(FormRepository.class);
-        Mockito.when(formRepositorySpy.findAll()).thenReturn(mockFormResultResponses);
+        Mockito.when(formRepositorySpy.findAll()).thenReturn(mockRenovationRecordRespons);
 
         FormService formService = new FormService(formRepositorySpy);
-        List<FormResult> formResults = formService.getFormResults("");
+        List<RenovationRecord> renovationRecords = formService.getFormResults("");
 
-        Assertions.assertEquals(mockFormResultResponses, formResults);
+        Assertions.assertEquals(mockRenovationRecordRespons, renovationRecords);
         Mockito.verify(formRepositorySpy).findAll();
     }
 
@@ -97,12 +92,12 @@ public class FormServiceTest {
     @Test
     public void getFormResultsNullFilterCallsFindAll() {
         FormRepository formRepositorySpy = Mockito.mock(FormRepository.class);
-        Mockito.when(formRepositorySpy.findAll()).thenReturn(mockFormResultResponses);
+        Mockito.when(formRepositorySpy.findAll()).thenReturn(mockRenovationRecordRespons);
 
         FormService formService = new FormService(formRepositorySpy);
-        List<FormResult> formResults = formService.getFormResults(null);
+        List<RenovationRecord> renovationRecords = formService.getFormResults(null);
 
-        Assertions.assertEquals(mockFormResultResponses, formResults);
+        Assertions.assertEquals(mockRenovationRecordRespons, renovationRecords);
         Mockito.verify(formRepositorySpy).findAll();
     }
 
@@ -111,12 +106,12 @@ public class FormServiceTest {
     public void getFormResultsNameFilterCallsFindByNameContainingIgnoreCase() {
         FormRepository formRepositorySpy = Mockito.mock(FormRepository.class);
         Mockito.when(formRepositorySpy.findByNameContainingIgnoreCase(anyString()))
-                .thenReturn(mockFormResultResponses);
+                .thenReturn(mockRenovationRecordRespons);
 
         FormService formService = new FormService(formRepositorySpy);
-        List<FormResult> formResults = formService.getFormResults("House");
+        List<RenovationRecord> renovationRecords = formService.getFormResults("House");
 
-        Assertions.assertEquals(mockFormResultResponses, formResults);
+        Assertions.assertEquals(mockRenovationRecordRespons, renovationRecords);
         Mockito.verify(formRepositorySpy, never()).findAll();
         Mockito.verify(formRepositorySpy).findByNameContainingIgnoreCase("House");
     }
@@ -138,7 +133,7 @@ public class FormServiceTest {
     public void checkNameUniquenessWithMatchingNames() {
         FormRepository formRepositorySpy = Mockito.mock(FormRepository.class);
         Mockito.when(formRepositorySpy.findByNameContainingIgnoreCase("House"))
-                .thenReturn(mockFormResultResponses);
+                .thenReturn(mockRenovationRecordRespons);
 
         FormService formService = new FormService(formRepositorySpy);
         boolean uniqueness = formService.checkNameUniqueness("House");
@@ -151,11 +146,11 @@ public class FormServiceTest {
 //    @Test
 //    public void getFormResultByValidIdTest() {
 //        FormRepository formRepositorySpy = Mockito.mock(FormRepository.class);
-//        FormResult expectedFormResult = new FormResult("House", "What a lovely house!", Arrays.asList("Living Room", "Kitchen", "Bedroom"));
+//        RenovationRecord expectedFormResult = new RenovationRecord("House", "What a lovely house!", Arrays.asList("Living Room", "Kitchen", "Bedroom"));
 //        Mockito.when(formRepositorySpy.findById(1L)).thenReturn(Optional.of(expectedFormResult));
 //
 //        FormService formService = new FormService(formRepositorySpy);
-//        FormResult actualFormResult = formService.getFormResultById(1L);
+//        RenovationRecord actualFormResult = formService.getFormResultById(1L);
 //
 //        Assertions.assertEquals(expectedFormResult, actualFormResult);
 //        Mockito.verify(formRepositorySpy).findById(1L);

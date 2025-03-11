@@ -10,7 +10,7 @@ import java.util.List;
  * Note the @link{Entity} annotation required for declaring this as a persistence entity
  */
 @Entity
-public class FormResult {
+public class RenovationRecord {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -32,16 +32,16 @@ public class FormResult {
     /**
      * JPA required no-args constructor
      */
-    protected FormResult() {}
+    protected RenovationRecord() {}
 
     /**
-     * Creates a new FormResult object
+     * Creates a new RenovationRecord object
      * @param name name of user
      * @param renovationDescription user's favourite programming renovationDescription
      * @param rooms a list of rooms that can be optionally added
      */
 
-    public FormResult(String name, String renovationDescription, List<String> rooms) {
+    public RenovationRecord(String name, String renovationDescription, List<String> rooms) {
         this.name = name;
         this.renovationDescription = renovationDescription;
         this.rooms = rooms;
@@ -79,7 +79,7 @@ public class FormResult {
 
     @Override
     public String toString() {
-        return "FormResult{" +
+        return "RenovationRecord{" +
                 "id=" + id +
                 ", name='" + name + '\'' +
                 ", renovationDescription='" + renovationDescription + '\'' +

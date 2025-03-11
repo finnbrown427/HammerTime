@@ -2,7 +2,7 @@
 //
 //import jakarta.annotation.PostConstruct;
 //import nz.ac.canterbury.seng302.homehelper.controller.CreateRenovationController;
-//import nz.ac.canterbury.seng302.homehelper.entity.FormResult;
+//import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 //import nz.ac.canterbury.seng302.homehelper.repository.FormRepository;
 //import nz.ac.canterbury.seng302.homehelper.service.FormService;
 //import org.junit.jupiter.api.Assertions;
@@ -91,9 +91,9 @@
 //                .andExpect(model().attribute("isJava", false))
 //                .andExpect(model().attributeDoesNotExist("errorMessage"));
 //
-//        ArgumentCaptor<FormResult> formResultCaptor = ArgumentCaptor.forClass(FormResult.class);
+//        ArgumentCaptor<RenovationRecord> formResultCaptor = ArgumentCaptor.forClass(RenovationRecord.class);
 //        Mockito.verify(formRepository).save(formResultCaptor.capture());
-//        FormResult capturedFormResult = formResultCaptor.getValue();
+//        RenovationRecord capturedFormResult = formResultCaptor.getValue();
 //        Assertions.assertEquals("John", capturedFormResult.getName());
 //        Assertions.assertEquals("Python", capturedFormResult.getLanguage());
 //        Assertions.assertNotNull(capturedFormResult.getCreatedTimestamp());
@@ -111,9 +111,9 @@
 //                .andExpect(model().attribute("isJava", true))
 //                .andExpect(model().attributeDoesNotExist("errorMessage"));
 //
-//        ArgumentCaptor<FormResult> formResultCaptor = ArgumentCaptor.forClass(FormResult.class);
+//        ArgumentCaptor<RenovationRecord> formResultCaptor = ArgumentCaptor.forClass(RenovationRecord.class);
 //        Mockito.verify(formRepository).save(formResultCaptor.capture());
-//        FormResult capturedFormResult = formResultCaptor.getValue();
+//        RenovationRecord capturedFormResult = formResultCaptor.getValue();
 //        Assertions.assertEquals("John", capturedFormResult.getName());
 //        Assertions.assertEquals("Java", capturedFormResult.getLanguage());
 //        Assertions.assertNotNull(capturedFormResult.getCreatedTimestamp());
@@ -178,7 +178,7 @@
 //
 //    @Test
 //    void testGetResponses() throws Exception {
-//        List<FormResult> expectedResult = List.of(new FormResult("John", "Java"));
+//        List<RenovationRecord> expectedResult = List.of(new RenovationRecord("John", "Java"));
 //        Mockito.when(formRepository.findAll()).thenReturn(expectedResult);
 //        mockMvc.perform(get("/form/responses"))
 //                .andExpect(status().isOk())
@@ -190,7 +190,7 @@
 //
 //    @Test
 //    void testGetResponses_nameFilter() throws Exception {
-//        List<FormResult> expectedResult = List.of(new FormResult("John", "Java"));
+//        List<RenovationRecord> expectedResult = List.of(new RenovationRecord("John", "Java"));
 //        Mockito.when(formRepository.findByNameContainingIgnoreCase(anyString())).thenReturn(expectedResult);
 //        mockMvc.perform(get("/form/responses")
 //                        .param("name", "john"))
@@ -204,7 +204,7 @@
 //
 //    @Test
 //    void testGetResponses_emptyNameFilter() throws Exception {
-//        List<FormResult> expectedResult = List.of(new FormResult("John", "Java"));
+//        List<RenovationRecord> expectedResult = List.of(new RenovationRecord("John", "Java"));
 //        Mockito.when(formRepository.findAll()).thenReturn(expectedResult);
 //        mockMvc.perform(get("/form/responses")
 //                        .param("name", ""))

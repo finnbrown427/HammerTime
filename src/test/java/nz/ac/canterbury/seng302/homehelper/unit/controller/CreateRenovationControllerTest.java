@@ -1,5 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
-import nz.ac.canterbury.seng302.homehelper.entity.FormResult;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.controller.CreateRenovationController;
 import nz.ac.canterbury.seng302.homehelper.service.FormService;
 import org.junit.jupiter.api.Assertions;
@@ -100,7 +100,7 @@ public class CreateRenovationControllerTest {
         String viewName = demoFormController.submitForm("UniqueName", "Valid Description", Arrays.asList("Living Room", "Bedroom"), model);
 
         Assertions.assertEquals("redirect:/form/responses", viewName);
-        Mockito.verify(formServiceSpy).addFormResult(Mockito.any(FormResult.class));
+        Mockito.verify(formServiceSpy).addFormResult(Mockito.any(RenovationRecord.class));
         Mockito.verify(model).addAttribute("displayName", "UniqueName");
         Mockito.verify(model).addAttribute("displayRenovationDescription", "Valid Description");
     }

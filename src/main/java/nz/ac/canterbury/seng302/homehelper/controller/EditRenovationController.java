@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import nz.ac.canterbury.seng302.homehelper.entity.FormResult;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.service.FormService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -57,34 +56,34 @@ public class EditRenovationController {
      */
     @GetMapping("/editForm/{id}")
     public String editForm(@PathVariable("id") Long id, Model model) {
-        FormResult formResult = formService.getFormResultById(id);
-        originalName = formResult.getName();
+        RenovationRecord renovationRecord = formService.getFormResultById(id);
+        originalName = renovationRecord.getName();
         model.addAttribute("nameValidityRegex", nameValidityRegex);
 
 
 
-        if (formResult == null) {
-            // Handle the case when the formResult is not found
+        if (renovationRecord == null) {
+            // Handle the case when the renovationRecord is not found
             model.addAttribute("errorMessage", "Form not found.");
             return "errorPage"; // or redirect to an error page
         }
-        model.addAttribute("formResult", formResult);
+        model.addAttribute("renovationRecord", renovationRecord);
         return "editRenovationsPage"; // ensure this matches your template name
     }
 
     /**
      * Updates form with new data, calling interactions with database
-     * @param formResult form result to
+     * @param renovationRecord form result to
      * @param redirectAttributes redirected data
      * @return redirects to my renovations
      */
     @PostMapping("/editForm/{id}/update")
-    public String updateForm(@PathVariable("id") Long id, @ModelAttribute("formResult") FormResult formResult, RedirectAttributes redirectAttributes, Model model) {
-        formResult.setId(id);
+    public String updateForm(@PathVariable("id") Long id, @ModelAttribute("formResult") RenovationRecord renovationRecord, RedirectAttributes redirectAttributes, Model model) {
+        renovationRecord.setId(id);
 
-        String name = formResult.getName();
-        String renovationDescription = formResult.getRenovationDescription();
-        List<String> rooms = formResult.getRooms();
+        String name = renovationRecord.getName();
+        String renovationDescription = renovationRecord.getRenovationDescription();
+        List<String> rooms = renovationRecord.getRooms();
 
 
         nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.' -]+$"; //Allowed characters
@@ -144,9 +143,9 @@ public class EditRenovationController {
             return "editRenovationsPage";
         }
 
-        logger.info("Updating Form with ID: " + formResult.getId());
+        logger.info("Updating Form with ID: " + renovationRecord.getId());
 
-        formService.updateFormResult(formResult);
+        formService.updateFormResult(renovationRecord);
         redirectAttributes.addFlashAttribute("message", "Form updated successfully.");
 
         return "redirect:/editForm/form/responses";

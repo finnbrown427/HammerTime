@@ -1,7 +1,7 @@
 //package nz.ac.canterbury.seng302.homehelper.unit.controller;
 //
 //import nz.ac.canterbury.seng302.homehelper.controller.CreateRenovationController;
-//import nz.ac.canterbury.seng302.homehelper.entity.FormResult;
+//import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 //import nz.ac.canterbury.seng302.homehelper.service.FormService;
 //import org.junit.jupiter.api.Assertions;
 //import org.junit.jupiter.api.Test;
@@ -176,7 +176,7 @@
 //    @Test
 //    void testGetResponses() {
 //        FormService formServiceSpy = Mockito.mock(FormService.class);
-//        List<FormResult> expectedResult = List.of(new FormResult("John", "Java"));
+//        List<RenovationRecord> expectedResult = List.of(new RenovationRecord("John", "Java"));
 //        Mockito.when(formServiceSpy.getFormResults(any())).thenReturn(expectedResult);
 //        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 //
@@ -192,7 +192,7 @@
 //    @Test
 //    void testGetResponses_nameFilter() {
 //        FormService formServiceSpy = Mockito.mock(FormService.class);
-//        List<FormResult> expectedResult = List.of(new FormResult("John", "Java"));
+//        List<RenovationRecord> expectedResult = List.of(new RenovationRecord("John", "Java"));
 //        Mockito.when(formServiceSpy.getFormResults(any())).thenReturn(expectedResult);
 //        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 //
@@ -207,7 +207,7 @@
 //    @Test
 //    void testGetResponses_emptyNameFilter() {
 //        FormService formServiceSpy = Mockito.mock(FormService.class);
-//        List<FormResult> expectedResult = List.of(new FormResult("John", "Java"));
+//        List<RenovationRecord> expectedResult = List.of(new RenovationRecord("John", "Java"));
 //        Mockito.when(formServiceSpy.getFormResults(any())).thenReturn(expectedResult);
 //        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 //

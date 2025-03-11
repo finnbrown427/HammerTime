@@ -63,11 +63,11 @@
 <div class="container mt-5">
     <div class="card p-4 shadow-sm">
         <!-- Hidden field for form ID -->
-        <input type="hidden" th:field="*{id}" th:value="${formResult.id}" />
+        <input type="hidden" th:field="*{id}" th:value="${renovationRecord.id}" />
         <h4 class="card-title mb-4">Edit Renovation</h4>
 
         <!-- Form for editing renovation -->
-        <form action="#" method="post" th:action="@{/editForm/{id}/update(id=${formResult.id})}" th:object="${formResult}">
+        <form action="#" method="post" th:action="@{/editForm/{id}/update(id=${renovationRecord.id})}" th:object="${renovationRecord}">
             <div class="mb-3">
                 <p>Name</p>
                 <input type="text" class="form-control" id="name" placeholder="Name"
