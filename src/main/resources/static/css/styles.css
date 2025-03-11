@@ -1,0 +1,16 @@
+.main-tile-container {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 0 10px 0 #00000019;
+    max-width: 500px;
+    min-height: 300px;
+    margin: auto; /* This centres the box along with the padding */
+}
+
+body {
+    background-color: #D9D9D9;
+}
+label {
+    color: #959595;
+}
