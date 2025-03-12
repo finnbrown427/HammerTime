@@ -3,8 +3,8 @@
 //import jakarta.annotation.PostConstruct;
 //import nz.ac.canterbury.seng302.homehelper.controller.CreateRenovationController;
 //import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-//import nz.ac.canterbury.seng302.homehelper.repository.FormRepository;
-//import nz.ac.canterbury.seng302.homehelper.service.FormService;
+//import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+//import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 //import org.junit.jupiter.api.Assertions;
 //import org.junit.jupiter.api.Test;
 //import org.mockito.ArgumentCaptor;
@@ -31,10 +31,10 @@
 //    private MockMvc mockMvc;
 //
 //    @Autowired
-//    private FormService formService; // Autowire a real service
+//    private RenovationRecordService formService; // Autowire a real service
 //
 //    @MockBean
-//    private FormRepository formRepository; // Mock the repository so we don't actually deal with data storage
+//    private RenovationRecordRepository formRepository; // Mock the repository so we don't actually deal with data storage
 //
 //    // Set up MockMvc manually
 //    @PostConstruct

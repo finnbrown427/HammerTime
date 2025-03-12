@@ -35,7 +35,7 @@ public class HomePageController {
     public String getTemplate(@RequestParam(name = "name", required = false, defaultValue = "World") String name, Model model) {
         logger.info("GET /demo");
         model.addAttribute("name", name);
-        return "demoTemplate";
+        return "HomeTemplate";
     }
 
 }

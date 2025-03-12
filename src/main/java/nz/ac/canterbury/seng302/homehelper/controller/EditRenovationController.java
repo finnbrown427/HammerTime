@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.service.FormService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,13 +16,13 @@ import java.util.List;
 
 /**
  * Controller for form example.
- * Note the @link{Autowired} annotation giving us access to the @link{FormService} class automatically
+ * Note the @link{Autowired} annotation giving us access to the @link{RenovationRecordService} class automatically
  */
 @Controller
 public class EditRenovationController {
     Logger logger = LoggerFactory.getLogger(EditRenovationController.class);
 
-    private final FormService formService;
+    private final RenovationRecordService renovationRecordService;
 
     private String originalName;
 
@@ -30,8 +30,8 @@ public class EditRenovationController {
 
 
     @Autowired
-    public EditRenovationController(FormService formService) {
-        this.formService = formService;
+    public EditRenovationController(RenovationRecordService renovationRecordService) {
+        this.renovationRecordService = renovationRecordService;
         this.originalName = "";
     }
 
@@ -44,7 +44,7 @@ public class EditRenovationController {
     @GetMapping("/editForm/form/responses")
     public String responses(@RequestParam(value = "name", required = false) String name, Model model) {
         logger.info("GET /form/responses");
-        model.addAttribute("responses", formService.getFormResults(name));
+        model.addAttribute("responses", renovationRecordService.getFormResults(name));
         return "myRenovationsPage";
     }
 
@@ -56,7 +56,7 @@ public class EditRenovationController {
      */
     @GetMapping("/editForm/{id}")
     public String editForm(@PathVariable("id") Long id, Model model) {
-        RenovationRecord renovationRecord = formService.getFormResultById(id);
+        RenovationRecord renovationRecord = renovationRecordService.getFormResultById(id);
         originalName = renovationRecord.getName();
         model.addAttribute("nameValidityRegex", nameValidityRegex);
 
@@ -78,7 +78,7 @@ public class EditRenovationController {
      * @return redirects to my renovations
      */
     @PostMapping("/editForm/{id}/update")
-    public String updateForm(@PathVariable("id") Long id, @ModelAttribute("formResult") RenovationRecord renovationRecord, RedirectAttributes redirectAttributes, Model model) {
+    public String updateForm(@PathVariable("id") Long id, @ModelAttribute("renovationRecord") RenovationRecord renovationRecord, RedirectAttributes redirectAttributes, Model model) {
         renovationRecord.setId(id);
 
         String name = renovationRecord.getName();
@@ -98,7 +98,7 @@ public class EditRenovationController {
             return "editRenovationsPage";
         }
         if (!name.equals(originalName)) {
-            if (!formService.checkNameUniqueness(name)) {
+            if (!renovationRecordService.checkNameUniqueness(name)) {
                 model.addAttribute("errorMessage", "Renovation names must be unique");
 
                 model.addAttribute("name", name);
@@ -145,7 +145,7 @@ public class EditRenovationController {
 
         logger.info("Updating Form with ID: " + renovationRecord.getId());
 
-        formService.updateFormResult(renovationRecord);
+        renovationRecordService.updateFormResult(renovationRecord);
         redirectAttributes.addFlashAttribute("message", "Form updated successfully.");
 
         return "redirect:/editForm/form/responses";

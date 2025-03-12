@@ -14,7 +14,7 @@ import java.util.Optional;
  * These (basic) methods are provided for us without the need to write our own implementations
  */
 @Repository
-public interface FormRepository extends CrudRepository<RenovationRecord, Long> {
+public interface RenovationRecordRepository extends CrudRepository<RenovationRecord, Long> {
     Optional<RenovationRecord> findById(long id);
     List<RenovationRecord> findAll();
 

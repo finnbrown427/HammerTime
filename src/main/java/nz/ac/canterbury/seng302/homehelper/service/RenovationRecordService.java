@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.repository.FormRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -11,16 +11,16 @@ import java.util.List;
 
 /**
  * Service class for FormResults, defined by the @link{Service} annotation.
- * This class links automatically with @link{FormRepository}, see the @link{Autowired} annotation below
+ * This class links automatically with @link{RenovationRecordRepository}, see the @link{Autowired} annotation below
  *
  */
 @Service
-public class FormService {
-    private final FormRepository formRepository;
+public class RenovationRecordService {
+    private final RenovationRecordRepository renovationRecordRepository;
 
     @Autowired
-    public FormService(FormRepository formRepository) {
-        this.formRepository = formRepository;
+    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository) {
+        this.renovationRecordRepository = renovationRecordRepository;
     }
 
 
@@ -32,9 +32,9 @@ public class FormService {
      */
     public List<RenovationRecord> getFormResults(String name) {
         if (name == null || name.trim().isEmpty()) {
-            return formRepository.findAll();
+            return renovationRecordRepository.findAll();
         }
-        return formRepository.findByNameContainingIgnoreCase(name);
+        return renovationRecordRepository.findByNameContainingIgnoreCase(name);
     }
 
     /**
@@ -57,7 +57,7 @@ public class FormService {
         }
 
         renovationRecord.setCreatedTimestamp(LocalDateTime.now());
-        return formRepository.save(renovationRecord);
+        return renovationRecordRepository.save(renovationRecord);
     }
 
     /**
@@ -67,7 +67,7 @@ public class FormService {
      * @return data repo of form
      */
     public RenovationRecord getFormResultById(Long id) {
-        return formRepository.findById(id)
+        return renovationRecordRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("RenovationRecord with ID " + id + " not found"));
     }
 
@@ -81,7 +81,7 @@ public class FormService {
         if (renovationRecord.getId() == null) {
             throw new IllegalArgumentException("RenovationRecord with ID not found.");
         }
-        formRepository.save(renovationRecord);
+        renovationRecordRepository.save(renovationRecord);
     }
 
     /**
@@ -94,7 +94,7 @@ public class FormService {
         if (id == null) {
             throw new IllegalArgumentException("RenovationRecord with ID not found.");
         }
-        formRepository.deleteById(id);
+        renovationRecordRepository.deleteById(id);
     }
 
 
@@ -106,7 +106,7 @@ public class FormService {
      * @author fbr42
      */
     public boolean checkNameUniqueness(String name) {
-        List<RenovationRecord> formList = formRepository.findByNameContainingIgnoreCase(name);
+        List<RenovationRecord> formList = renovationRecordRepository.findByNameContainingIgnoreCase(name);
         for (RenovationRecord renovationRecord : formList) {
             if (renovationRecord.getName().equals(name)) {
                 return false; // Name is not unique

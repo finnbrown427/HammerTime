@@ -2,7 +2,7 @@
 //
 //import nz.ac.canterbury.seng302.homehelper.controller.CreateRenovationController;
 //import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-//import nz.ac.canterbury.seng302.homehelper.service.FormService;
+//import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 //import org.junit.jupiter.api.Assertions;
 //import org.junit.jupiter.api.Test;
 //import org.mockito.Mockito;
@@ -16,7 +16,7 @@
 //
 //    @Test
 //    void testForm_DefaultValues() {
-//        FormService formServiceSpy = Mockito.mock(FormService.class);
+//        RenovationRecordService formServiceSpy = Mockito.mock(RenovationRecordService.class);
 //        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 //
 //        Model model = Mockito.mock(Model.class);
@@ -33,7 +33,7 @@
 //
 //    @Test
 //    void testForm_WithParameters_JavaLanguage() {
-//        FormService formServiceSpy = Mockito.mock(FormService.class);
+//        RenovationRecordService formServiceSpy = Mockito.mock(RenovationRecordService.class);
 //        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 //
 //        Model model = Mockito.mock(Model.class);
@@ -49,7 +49,7 @@
 //
 //    @Test
 //    void testForm_WithParameters_NonJavaLanguage() {
-//        FormService formServiceSpy = Mockito.mock(FormService.class);
+//        RenovationRecordService formServiceSpy = Mockito.mock(RenovationRecordService.class);
 //        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 //
 //        Model model = Mockito.mock(Model.class);
@@ -66,7 +66,7 @@
 //
 //    @Test
 //    void testForm_WithParameters_ErrorMessage_LanguageTrimmed() {
-//        FormService formServiceSpy = Mockito.mock(FormService.class);
+//        RenovationRecordService formServiceSpy = Mockito.mock(RenovationRecordService.class);
 //        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 //
 //        Model model = Mockito.mock(Model.class);
@@ -82,7 +82,7 @@
 //
 //    @Test
 //    void testForm_WithParameters_ErrorMessage_NameTrimmed() {
-//        FormService formServiceSpy = Mockito.mock(FormService.class);
+//        RenovationRecordService formServiceSpy = Mockito.mock(RenovationRecordService.class);
 //        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 //
 //        Model model = Mockito.mock(Model.class);
@@ -98,7 +98,7 @@
 //
 //    @Test
 //    void testSubmitForm() {
-//        FormService formServiceSpy = Mockito.mock(FormService.class);
+//        RenovationRecordService formServiceSpy = Mockito.mock(RenovationRecordService.class);
 //        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 //
 //        Model model = Mockito.mock(Model.class);
@@ -112,7 +112,7 @@
 //
 //    @Test
 //    void testSubmitForm_nonJavaLanguage() {
-//        FormService formServiceSpy = Mockito.mock(FormService.class);
+//        RenovationRecordService formServiceSpy = Mockito.mock(RenovationRecordService.class);
 //        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 //
 //        Model model = Mockito.mock(Model.class);
@@ -126,7 +126,7 @@
 //
 //    @Test
 //    void testSubmitForm_emptyName() {
-//        FormService formServiceSpy = Mockito.mock(FormService.class);
+//        RenovationRecordService formServiceSpy = Mockito.mock(RenovationRecordService.class);
 //        Mockito.when(formServiceSpy.addFormResult(any())).thenThrow(new IllegalArgumentException(""));
 //        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 //
@@ -144,7 +144,7 @@
 //
 //    @Test
 //    void testSubmitForm_emptyLanguage() {
-//        FormService formServiceSpy = Mockito.mock(FormService.class);
+//        RenovationRecordService formServiceSpy = Mockito.mock(RenovationRecordService.class);
 //        Mockito.when(formServiceSpy.addFormResult(any())).thenThrow(new IllegalArgumentException(""));
 //        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 //
@@ -162,7 +162,7 @@
 //
 //    @Test
 //    void testGetResponses_noResponse() {
-//        FormService formServiceSpy = Mockito.mock(FormService.class);
+//        RenovationRecordService formServiceSpy = Mockito.mock(RenovationRecordService.class);
 //        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
 //
 //        Model model = Mockito.mock(Model.class);
@@ -175,7 +175,7 @@
 //
 //    @Test
 //    void testGetResponses() {
-//        FormService formServiceSpy = Mockito.mock(FormService.class);
+//        RenovationRecordService formServiceSpy = Mockito.mock(RenovationRecordService.class);
 //        List<RenovationRecord> expectedResult = List.of(new RenovationRecord("John", "Java"));
 //        Mockito.when(formServiceSpy.getFormResults(any())).thenReturn(expectedResult);
 //        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
@@ -191,7 +191,7 @@
 //
 //    @Test
 //    void testGetResponses_nameFilter() {
-//        FormService formServiceSpy = Mockito.mock(FormService.class);
+//        RenovationRecordService formServiceSpy = Mockito.mock(RenovationRecordService.class);
 //        List<RenovationRecord> expectedResult = List.of(new RenovationRecord("John", "Java"));
 //        Mockito.when(formServiceSpy.getFormResults(any())).thenReturn(expectedResult);
 //        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
@@ -206,7 +206,7 @@
 //
 //    @Test
 //    void testGetResponses_emptyNameFilter() {
-//        FormService formServiceSpy = Mockito.mock(FormService.class);
+//        RenovationRecordService formServiceSpy = Mockito.mock(RenovationRecordService.class);
 //        List<RenovationRecord> expectedResult = List.of(new RenovationRecord("John", "Java"));
 //        Mockito.when(formServiceSpy.getFormResults(any())).thenReturn(expectedResult);
 //        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);

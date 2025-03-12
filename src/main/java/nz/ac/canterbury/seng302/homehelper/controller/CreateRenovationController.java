@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.service.FormService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,20 +16,20 @@ import java.util.List;
 
 /**
  * Controller for form example.
- * Note the @link{Autowired} annotation giving us access to the @lnik{FormService} class automatically
+ * Note the @link{Autowired} annotation giving us access to the @lnik{RenovationRecordService} class automatically
  */
 @Controller
 public class CreateRenovationController {
     Logger logger = LoggerFactory.getLogger(CreateRenovationController.class);
 
-    private final FormService formService;
+    private final RenovationRecordService renovationRecordService;
 
     String nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.' -]+$"; //Allowed characters
 
 
     @Autowired
-    public CreateRenovationController(FormService formService) {
-        this.formService = formService;
+    public CreateRenovationController(RenovationRecordService renovationRecordService) {
+        this.renovationRecordService = renovationRecordService;
     }
     /**
      * Gets form to be displayed, includes the ability to display results of previous form when linked to from POST form
@@ -54,7 +54,7 @@ public class CreateRenovationController {
         model.addAttribute("displayRooms", displayRooms.trim());
         model.addAttribute("errorMessage", errorMessage); // Make sure errors persist
 
-        return "CreateRenovationForm";
+        return "createRenovationForm";
     }
 
     /**
@@ -82,16 +82,16 @@ public class CreateRenovationController {
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
             model.addAttribute("displayRooms", myUL);
 
-            return "CreateRenovationForm";
+            return "createRenovationForm";
         }
-        if (!formService.checkNameUniqueness(name)) {
+        if (!renovationRecordService.checkNameUniqueness(name)) {
             model.addAttribute("errorMessage", "Renovation names must be unique");
 
             model.addAttribute("displayName", name);
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
             model.addAttribute("displayRooms", myUL);
 
-            return "CreateRenovationForm";
+            return "createRenovationForm";
         }
         if (myUL != null) {
             for (String ul : myUL) {
@@ -103,7 +103,7 @@ public class CreateRenovationController {
                     model.addAttribute("displayRenovationDescription", renovationDescription.trim());
                     model.addAttribute("displayRooms", myUL);
 
-                    return "CreateRenovationForm";
+                    return "createRenovationForm";
                 }
             }
         }
@@ -116,7 +116,7 @@ public class CreateRenovationController {
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
             model.addAttribute("displayRooms", myUL);
 
-            return "CreateRenovationForm";
+            return "createRenovationForm";
         } else if (renovationDescription.length() > 512) { //Check if renovation description is longer than character limit then errors
             logger.warn("Renovation description is too long (max 512 characters)");
             model.addAttribute("errorMessage", "Renovation record description must be 512 characters or less");
@@ -125,10 +125,10 @@ public class CreateRenovationController {
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
             model.addAttribute("displayRooms", myUL);
 
-            return "CreateRenovationForm";
+            return "createRenovationForm";
         } else {
             try {
-                formService.addFormResult(new RenovationRecord(name, renovationDescription, myUL));
+                renovationRecordService.addFormResult(new RenovationRecord(name, renovationDescription, myUL));
                 model.addAttribute("displayName", name);
                 model.addAttribute("displayRenovationDescription", renovationDescription);
                model.addAttribute("displayRooms", myUL);
@@ -141,7 +141,7 @@ public class CreateRenovationController {
                 model.addAttribute("rooms", myUL);
                 model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
             }
-            return "CreateRenovationForm";
+            return "createRenovationForm";
         }
     }
 
@@ -154,7 +154,7 @@ public class CreateRenovationController {
     @GetMapping("/form/responses")
     public String responses(@RequestParam(value = "name", required = false) String name, Model model) {
         logger.info("GET /form/responses");
-        model.addAttribute("responses", formService.getFormResults(name));
+        model.addAttribute("responses", renovationRecordService.getFormResults(name));
         return "myRenovationsPage";
     }
 

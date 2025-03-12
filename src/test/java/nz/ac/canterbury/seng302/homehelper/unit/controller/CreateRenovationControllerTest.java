@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.controller.CreateRenovationController;
-import nz.ac.canterbury.seng302.homehelper.service.FormService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -11,8 +11,8 @@ import java.util.Arrays;
 public class CreateRenovationControllerTest {
     @Test
     void testForm_DefaultValues() {
-        FormService formServiceSpy = Mockito.mock(FormService.class);
-        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
+        RenovationRecordService renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
+        CreateRenovationController demoFormController = new CreateRenovationController(renovationRecordServiceSpy);
 
         Model model = Mockito.mock(Model.class);
 
@@ -28,8 +28,8 @@ public class CreateRenovationControllerTest {
 
     @Test
     void testForm_WithParameters_RoomAdded() {
-        FormService formServiceSpy = Mockito.mock(FormService.class);
-        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
+        RenovationRecordService renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
+        CreateRenovationController demoFormController = new CreateRenovationController(renovationRecordServiceSpy);
 
         Model model = Mockito.mock(Model.class);
 
@@ -44,8 +44,8 @@ public class CreateRenovationControllerTest {
 
     @Test
     void testForm_WithParameters_NoRoomAdded() {
-        FormService formServiceSpy = Mockito.mock(FormService.class);
-        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
+        RenovationRecordService renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
+        CreateRenovationController demoFormController = new CreateRenovationController(renovationRecordServiceSpy);
 
         Model model = Mockito.mock(Model.class);
 
@@ -61,8 +61,8 @@ public class CreateRenovationControllerTest {
 
     @Test
     void testForm_WithParameters_ErrorMessage_DescriptionTrimmed() {
-        FormService formServiceSpy = Mockito.mock(FormService.class);
-        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
+        RenovationRecordService renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
+        CreateRenovationController demoFormController = new CreateRenovationController(renovationRecordServiceSpy);
 
         Model model = Mockito.mock(Model.class);
 
@@ -79,8 +79,8 @@ public class CreateRenovationControllerTest {
 
     @Test
     void testSubmitForm() {
-        FormService formServiceSpy = Mockito.mock(FormService.class);
-        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
+        RenovationRecordService renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
+        CreateRenovationController demoFormController = new CreateRenovationController(renovationRecordServiceSpy);
 
         Model model = Mockito.mock(Model.class);
         String viewName = demoFormController.submitForm("John", "Example Description", null, model);
@@ -92,24 +92,24 @@ public class CreateRenovationControllerTest {
 
     @Test
     void testSubmitForm_UniqueName_ValidDescription() {
-        FormService formServiceSpy = Mockito.mock(FormService.class);
-        Mockito.when(formServiceSpy.checkNameUniqueness("UniqueName")).thenReturn(true);
-        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
+        RenovationRecordService renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
+        Mockito.when(renovationRecordServiceSpy.checkNameUniqueness("UniqueName")).thenReturn(true);
+        CreateRenovationController demoFormController = new CreateRenovationController(renovationRecordServiceSpy);
 
         Model model = Mockito.mock(Model.class);
         String viewName = demoFormController.submitForm("UniqueName", "Valid Description", Arrays.asList("Living Room", "Bedroom"), model);
 
         Assertions.assertEquals("redirect:/form/responses", viewName);
-        Mockito.verify(formServiceSpy).addFormResult(Mockito.any(RenovationRecord.class));
+        Mockito.verify(renovationRecordServiceSpy).addFormResult(Mockito.any(RenovationRecord.class));
         Mockito.verify(model).addAttribute("displayName", "UniqueName");
         Mockito.verify(model).addAttribute("displayRenovationDescription", "Valid Description");
     }
 
     @Test
     void testSubmitForm_NonUniqueName() {
-        FormService formServiceSpy = Mockito.mock(FormService.class);
-        Mockito.when(formServiceSpy.checkNameUniqueness("NonUniqueName")).thenReturn(false);
-        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
+        RenovationRecordService renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
+        Mockito.when(renovationRecordServiceSpy.checkNameUniqueness("NonUniqueName")).thenReturn(false);
+        CreateRenovationController demoFormController = new CreateRenovationController(renovationRecordServiceSpy);
 
         Model model = Mockito.mock(Model.class);
         String viewName = demoFormController.submitForm("NonUniqueName", "Valid Description", Arrays.asList("Living Room", "Bedroom"), model);
@@ -122,9 +122,9 @@ public class CreateRenovationControllerTest {
 
     @Test
     void testSubmitForm_InvalidRoomName() {
-        FormService formServiceSpy = Mockito.mock(FormService.class);
-        Mockito.when(formServiceSpy.checkNameUniqueness("ValidName")).thenReturn(true);
-        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
+        RenovationRecordService renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
+        Mockito.when(renovationRecordServiceSpy.checkNameUniqueness("ValidName")).thenReturn(true);
+        CreateRenovationController demoFormController = new CreateRenovationController(renovationRecordServiceSpy);
 
         Model model = Mockito.mock(Model.class);
         String viewName = demoFormController.submitForm("ValidName", "Valid Description", Arrays.asList("Living Room", "Invalid@Room"), model);
@@ -137,9 +137,9 @@ public class CreateRenovationControllerTest {
 
     @Test
     void testSubmitForm_DescriptionExceedsCharacterLimit() {
-        FormService formServiceSpy = Mockito.mock(FormService.class);
-        Mockito.when(formServiceSpy.checkNameUniqueness("ValidName")).thenReturn(true);
-        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
+        RenovationRecordService renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
+        Mockito.when(renovationRecordServiceSpy.checkNameUniqueness("ValidName")).thenReturn(true);
+        CreateRenovationController demoFormController = new CreateRenovationController(renovationRecordServiceSpy);
 
         Model model = Mockito.mock(Model.class);
         String longDescription = "a".repeat(513);
@@ -153,8 +153,8 @@ public class CreateRenovationControllerTest {
 
     @Test
     void testSubmitForm_EmptyName() {
-        FormService formServiceSpy = Mockito.mock(FormService.class);
-        CreateRenovationController demoFormController = new CreateRenovationController(formServiceSpy);
+        RenovationRecordService renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
+        CreateRenovationController demoFormController = new CreateRenovationController(renovationRecordServiceSpy);
 
         Model model = Mockito.mock(Model.class);
         String viewName = demoFormController.submitForm("", "Example Description", Arrays.asList("Living Room", "Bedroom"), model);
