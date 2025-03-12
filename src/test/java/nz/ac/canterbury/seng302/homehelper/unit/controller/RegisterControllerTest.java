@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.RegisterPageController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -39,7 +40,8 @@ public class RegisterControllerTest {
     void setUp() {
         accountService = Mockito.mock(AccountService.class);
         authenticationManager = Mockito.mock(AuthenticationManager.class);
-        registerPageController = new RegisterPageController(accountService, authenticationManager);
+        EmailService emailService = Mockito.mock(EmailService.class);
+        registerPageController = new RegisterPageController(accountService, authenticationManager, emailService);
         model = Mockito.mock(Model.class);
         request = Mockito.mock(HttpServletRequest.class);
         authentication = Mockito.mock(Authentication.class);

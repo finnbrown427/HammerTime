@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,12 +30,14 @@ public class RegisterPageController {
     FormValidation formValidation = new FormValidation();
     private final AccountService accountService;
     private final AuthenticationManager authenticationManager;
+    private final EmailService emailService;
 
     @Autowired
-    public RegisterPageController(AccountService accountService, AuthenticationManager authenticationManager) {
+    public RegisterPageController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService) {
 
         this.accountService = accountService;
         this.authenticationManager = authenticationManager;
+        this.emailService = emailService;
     }
 
     /**
@@ -148,6 +151,7 @@ public class RegisterPageController {
             }
             model.addAttribute("account", account); // We need to pass the account through to the html to display info
             logger.debug("Account registered: First Name={}, Last Name={} Email={}", firstName, lastName, email);
+            emailService.sendConfirmationEmail("calebcooper8812@gmail.com");
             return "redirect:/profile"; // Redirect so that url is updated
         }
     }
