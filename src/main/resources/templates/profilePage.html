@@ -15,8 +15,12 @@
 
 <div class="container mt-5 mb-5">
     <div class="main-tile-container">
-        <div class="d-flex justify-content-center align-items-center m-lg-5">
+        <div class="d-flex flex-column justify-content-center align-items-center m-lg-5">
             <img src="/images/add_profile_image.png" alt="ProfileImage" width="150" height="150">
+            <button class="btn btn-outline-primary bottom-0 end-0 mt-6 rounded-circle" onclick="document.getElementById('fileInput').click();">
+                +
+            </button>
+            <input type="file" id="fileInput" style="display:none;" onchange="handleFileUpload(event)">
         </div>
         <div class="modal-header p-5 pb-4 border-bottom-0">
             <div class="modal-body-d p-5 pt-0" >
@@ -61,6 +65,18 @@
     </div>
 </div>
 
-<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}">
+    function handleFileUpload(event) {
+        console.log("Alex event triggered");
+        const file = event.target.files[0];
+        if (file) {
+            console.log("File selected:", file.name);
+            const image = document.querySelector('img');
+            image.src = URL.createObjectURL(file);
+            Account account = accountService.getAccount(email);
+            account.setProfilePicture(image);
+        }
+    }
+</script>
 </body>
 </html>

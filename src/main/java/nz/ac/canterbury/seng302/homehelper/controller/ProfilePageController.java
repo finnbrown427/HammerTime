@@ -10,6 +10,15 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 /**
  * This is a basic spring boot controller, note the @link{Controller} annotation which defines this.
@@ -19,6 +28,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 public class ProfilePageController {
     Logger logger = LoggerFactory.getLogger(ProfilePageController.class);
     private final AccountService accountService;
+    public String uploadDirectory = System.getProperty("user.dir") + "src/main/resources/images";
 
     @Autowired
     public ProfilePageController(AccountService accountService) {
@@ -47,5 +57,18 @@ public class ProfilePageController {
         }
 
         return "profilePage";
+    }
+
+    /**
+     * Saves the users' profile picture choice
+     */
+    @PostMapping("/saveData")
+    public Account addPhoto(@RequestBody Account account, @RequestParam("image") MultipartFile file) throws IOException {
+        String originalFilename = file.getOriginalFilename();
+        Path fileNameAndPath = Paths.get(uploadDirectory, originalFilename);
+        Files.write(fileNameAndPath, file.getBytes());
+        account.setProfilePicture(originalFilename);
+        accountService.addAccount(account);
+        return account;
     }
 }
