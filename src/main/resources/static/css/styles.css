@@ -10,10 +10,9 @@
 .modal-container {
     width: 90%; /* or a fixed pixel value (e.g. 600px) */
     max-width: 600px; /* Optional max width */
-    height: 500px; /* Set a fixed height */
+    height: 400px; /* Set a fixed height */
     margin: auto; /* Center it horizontally */
     align-content: start;
-    overflow-y: auto; /* Allow vertical scrolling if content is too large */
     background-color: #fff; /* Background color */
 }
 

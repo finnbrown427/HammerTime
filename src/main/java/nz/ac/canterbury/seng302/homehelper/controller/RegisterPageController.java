@@ -65,8 +65,18 @@ public class RegisterPageController {
      * @return thymeleaf registerPage HTML
      */
     @GetMapping("/editProfile")
-    public String editProfile() {
+    public String editProfile(Model model) {
         logger.info("GET /editProfile");
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.isAuthenticated()) {
+
+            String username = authentication.getName();
+            Account account = accountService.getAccount(username);
+            model.addAttribute("fNameText", account.getFName());
+            model.addAttribute("lNameText", account.getLName());
+            model.addAttribute("emailText", account.getEmail());
+            model.addAttribute("account", account);
+        }
         return "editProfilePage";
     }
 
