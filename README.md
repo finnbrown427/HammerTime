@@ -7,6 +7,9 @@ Welcome to Home Helper! This is a basic project using ```gradle```, ```Spring Bo
 - Alex McLauchlan
 - Caleb Cooper
 - Steven Leishman
+- Gordon Homewood
+- Jack Kuruvilla
+- Finn Brown
 
 ## Dependencies
 - **JDK >= 21**: [Click here to get the latest stable OpenJDK release (as of time of writing)](https://jdk.java.net/21/)
