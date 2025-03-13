@@ -20,7 +20,7 @@
             <button class="btn btn-outline-primary bottom-0 end-0 mt-6 rounded-circle" onclick="document.getElementById('fileInput').click();">
                 +
             </button>
-            <input type="file" id="fileInput" style="display:none;" onchange="handleFileUpload(event)">
+            <input type="file" id="fileInput" style="display:none;" onchange="handleFileUpload(this)">
         </div>
         <div class="modal-header p-5 pb-4 border-bottom-0">
             <div class="modal-body-d p-5 pt-0" >
@@ -66,17 +66,6 @@
 </div>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}">
-    function handleFileUpload(event) {
-        console.log("Alex event triggered");
-        const file = event.target.files[0];
-        if (file) {
-            console.log("File selected:", file.name);
-            const image = document.querySelector('img');
-            image.src = URL.createObjectURL(file);
-            Account account = accountService.getAccount(email);
-            account.setProfilePicture(image);
-        }
-    }
 </script>
 </body>
 </html>
