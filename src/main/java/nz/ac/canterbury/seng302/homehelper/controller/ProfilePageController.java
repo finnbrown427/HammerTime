@@ -48,5 +48,4 @@ public class ProfilePageController {
 
         return "profilePage";
     }
-
 }
