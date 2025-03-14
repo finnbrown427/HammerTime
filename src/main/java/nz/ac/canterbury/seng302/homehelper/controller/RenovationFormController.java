@@ -260,76 +260,17 @@ public class RenovationFormController {
         return "redirect:/myRenovations";
     }
 
-
-
-
-
     /**
      * Adds room name to form, checks validity and sends message to AJAX request
      * @param roomName room to be checked and added
-     * @param model model of form result on current form
      * @return reponse entity
      * @author gho74
      */
     @PostMapping("/add-room")
-    public ResponseEntity<String> addRoom(@RequestParam String roomName, Model model) {
-
-        List<String> rooms = (List<String>) model.getAttribute("displayRooms");
-        if (rooms == null) {
-            rooms = new ArrayList<>();
-        }
-        model.addAttribute("displayRooms", rooms);
-
-        // Validate Room Name
-        if (roomName == null || roomName.trim().isEmpty()) {
-            return ResponseEntity.badRequest().body("Room name cannot be empty.");
-        }
-
+    public ResponseEntity<String> roomError(@RequestParam String roomName) {
         if (!roomName.matches(nameValidityRegex)) {
-            // Room name doesn't match regex, so remove it from the list
-            rooms.remove(roomName);  // This will remove the room from the list if it's there
-
-            // Return error message
-            return ResponseEntity.badRequest().body("Room names must only include letters, numbers, spaces, dots, hyphens, or apostrophes.");
+            return ResponseEntity.badRequest().body("Renovation record room names must only include letters, numbers, spaces, dots, hyphens, or apostrophes.");
         }
-
-        // Add Room if Valid
-        //rooms.add(roomName);
-
         return ResponseEntity.ok("Room added successfully!"); // Success message
     }
-
-
-    /**
-     * Adds room name to form, checks validity and sends message to AJAX request
-     * @param roomName room to be checked and added
-     * @param model model of form result on current form
-     * @return response entity
-     * @author gho74
-     */
-    @PostMapping("/edit/add-room") //TODO: change this path maybe
-    public ResponseEntity<String> editAddRoom(@RequestParam String roomName, Model model) {
-        if (roomName == null || roomName.trim().isEmpty()) {
-            return ResponseEntity.badRequest().body("Room name cannot be empty.");
-        }
-
-        if (!roomName.matches(nameValidityRegex)) {
-            return ResponseEntity.badRequest().body("Room names must only include letters, numbers, spaces, dots, hyphens, or apostrophes.");
-        }
-
-        // Get the list of rooms from the model, or create a new list if it doesn't exist
-        List<String> rooms = (List<String>) model.getAttribute("rooms");
-        if (rooms == null) {
-            rooms = new ArrayList<>();
-        }
-
-        // Add the valid room to the list
-        rooms.add(roomName);
-
-        // Update the model with the new list of rooms
-        model.addAttribute("rooms", rooms);
-
-        return ResponseEntity.ok("Room added successfully!");
-    }
-
 }

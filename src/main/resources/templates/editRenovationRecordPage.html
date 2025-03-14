@@ -208,7 +208,7 @@ area.addEventListener('input', function () {
             addRoomToList(roomName);
 
             // Send to the controller using AJAX
-            fetch('/edit/add-room', {
+            fetch('/add-room', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                 body: new URLSearchParams({ roomName })
