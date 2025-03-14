@@ -150,4 +150,15 @@ public class RegisterPageController {
             return "redirect:/confirmationPage"; // Redirect so that url is updated
         }
     }
+
+    /**
+     * Gets register page to be displayed
+     * @return thymeleaf registerPage HTML
+     */
+    @GetMapping("/confirmationPage")
+    public String confirmationPage() {
+        logger.info("GET /confirmationPage");
+
+        return "confirmationPage";
+    }
 }
