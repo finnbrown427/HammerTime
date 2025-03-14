@@ -50,7 +50,7 @@ public class RegisterControllerTest {
     void testSubmitForm_validCredentialsEntered_redirectToProfilePageLoginSuccessful() {
         when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
         String userDetails = registerPageController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
-        assertEquals("redirect:/profile", userDetails);
+        assertEquals("redirect:/confirmationPage", userDetails);
     }
 
 
@@ -113,7 +113,7 @@ public class RegisterControllerTest {
     void testSubmitForm_lastNameEmpty_returnProfilePage() {
         when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
         String userDetails = registerPageController.submitRegistrationForm(request, VALID_FIRST_NAME, "", VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
-        assertEquals("redirect:/profile", userDetails);
+        assertEquals("redirect:/confirmationPage", userDetails);
     }
 
     @Test
