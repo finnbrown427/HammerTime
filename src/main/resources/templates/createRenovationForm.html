@@ -184,7 +184,8 @@ area.addEventListener('input', function () {
 
         // Function to add a new room
         function addRoomToList(roomName) {
-            const roomNameValidityRegex = /^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.'\s-]+$/;
+            const roomNameValidityRegex =  /^[\p{L}\d\s'-]*$/u;
+
 
             // Check if the room name matches the regex (before adding to list display)
             if (roomName !== "" && roomNameValidityRegex.test(roomName)) {

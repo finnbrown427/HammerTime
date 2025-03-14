@@ -26,7 +26,7 @@ public class EditRenovationController {
 
     private String originalName;
 
-    String nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.' -]+$"; //Allowed characters
+    String nameValidityRegex = "[\\p{L}\\d\\s'-]*$"; //Allowed characters
 
 
     @Autowired
@@ -86,7 +86,7 @@ public class EditRenovationController {
         List<String> rooms = renovationRecord.getRooms();
 
 
-        nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.' -]+$"; //Allowed characters
+        String nameValidityRegex = "[\\p{L}\\d\\s'-]*$"; //Allowed characters
 
         if (name == null || name.trim().isEmpty()) { //Check name isn't empty
             model.addAttribute("errorMessage", "Renovation record name cannot be empty");

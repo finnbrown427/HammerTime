@@ -24,7 +24,7 @@ public class CreateRenovationController {
 
     private final RenovationRecordService renovationRecordService;
 
-    String nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.' -]+$"; //Allowed characters
+    String nameValidityRegex = "[\\p{L}\\d\\s'-]*$"; //Allowed characters
 
 
     @Autowired
