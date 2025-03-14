@@ -2,7 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.controller.RegisterPageController;
+import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,12 +14,11 @@ import org.springframework.ui.Model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 public class RegisterControllerTest {
 
-    private RegisterPageController registerPageController;
+    private AccountController accountController;
     private AuthenticationManager authenticationManager;
     private AccountService accountService;
     private Model model;
@@ -39,7 +38,7 @@ public class RegisterControllerTest {
     void setUp() {
         accountService = Mockito.mock(AccountService.class);
         authenticationManager = Mockito.mock(AuthenticationManager.class);
-        registerPageController = new RegisterPageController(accountService, authenticationManager);
+        accountController = new AccountController(accountService, authenticationManager);
         model = Mockito.mock(Model.class);
         request = Mockito.mock(HttpServletRequest.class);
         authentication = Mockito.mock(Authentication.class);
@@ -49,14 +48,14 @@ public class RegisterControllerTest {
     @Test
     void testSubmitForm_validCredentialsEntered_redirectToProfilePageLoginSuccessful() {
         when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
-        String userDetails = registerPageController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
         assertEquals("redirect:/confirmationPage", userDetails);
     }
 
 
     @Test
     void testSubmitForm_leaveFirstNameEmpty_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = registerPageController.submitRegistrationForm(request, "", LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
+        String userDetails = accountController.submitRegistrationForm(request, "", LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
         verify(model).addAttribute("firstNameError", "First name cannot be empty");
         verify(model).addAttribute("firstNameClass", "is-invalid");
         verify(model).addAttribute("firstName", "");
@@ -67,7 +66,7 @@ public class RegisterControllerTest {
 
     @Test
     void testSubmitForm_invalidCharactersInFirstName_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = registerPageController.submitRegistrationForm(request, INVALID_CHARACTER_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
+        String userDetails = accountController.submitRegistrationForm(request, INVALID_CHARACTER_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
         verify(model).addAttribute("firstNameError", "First name must only include spaces, hyphens or apostrophes");
         verify(model).addAttribute("firstNameClass", "is-invalid");
         verify(model).addAttribute("firstName", INVALID_CHARACTER_NAME);
@@ -78,7 +77,7 @@ public class RegisterControllerTest {
 
     @Test
     void testSubmitForm_firstNameTooLong_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = registerPageController.submitRegistrationForm(request, LONG_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
+        String userDetails = accountController.submitRegistrationForm(request, LONG_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
         verify(model).addAttribute("firstNameError", "First name must be 64 characters long or less");
         verify(model).addAttribute("firstNameClass", "is-invalid");
         verify(model).addAttribute("firstName", LONG_NAME);
@@ -89,7 +88,7 @@ public class RegisterControllerTest {
 
     @Test
     void testSubmitForm_invalidCharactersInLastName_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = registerPageController.submitRegistrationForm(request, VALID_FIRST_NAME, INVALID_CHARACTER_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, INVALID_CHARACTER_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
         verify(model).addAttribute("lastNameError", "Last name must only include spaces, hyphens or apostrophes");
         verify(model).addAttribute("lastNameClass", "is-invalid");
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
@@ -100,7 +99,7 @@ public class RegisterControllerTest {
 
     @Test
     void testSubmitForm_lastNameTooLong_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = registerPageController.submitRegistrationForm(request, VALID_FIRST_NAME, LONG_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LONG_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
         verify(model).addAttribute("lastNameError", "Last name must be 64 characters long or less");
         verify(model).addAttribute("lastNameClass", "is-invalid");
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
@@ -112,15 +111,15 @@ public class RegisterControllerTest {
     @Test
     void testSubmitForm_lastNameEmpty_returnProfilePage() {
         when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
-        String userDetails = registerPageController.submitRegistrationForm(request, VALID_FIRST_NAME, "", VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, "", VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
         assertEquals("redirect:/confirmationPage", userDetails);
     }
 
     @Test
     void testSubmitForm_emailInputEmpty_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = registerPageController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, "", VALID_PASSWORD, VALID_PASSWORD, model);
-        verify(model).addAttribute("emailError", "Email address must be in the form 'jane@doe.nz'");
-        verify(model).addAttribute("emailClass", "is-invalid");
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, "", VALID_PASSWORD, VALID_PASSWORD, model);
+        verify(model, times(2)).addAttribute(eq("emailError"), eq("Email address must be in the form 'jane@doe.nz'"));
+        verify(model, times(2)).addAttribute(eq("emailClass"), eq("is-invalid"));
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
         verify(model).addAttribute("emailAddress", "");
@@ -132,9 +131,9 @@ public class RegisterControllerTest {
         when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
         accountService.addAccount(new Account(VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD));
         when(accountService.accountExists(VALID_EMAIL)).thenReturn(true);
-        String userDetails = registerPageController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
-        verify(model).addAttribute("emailError", "This email address is already in use");
-        verify(model).addAttribute("emailClass", "is-invalid");
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
+        verify(model, times(2)).addAttribute(eq("emailError"),eq( "This email address is already in use"));
+        verify(model, times(2)).addAttribute(eq("emailClass"), eq("is-invalid"));
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
         verify(model).addAttribute("emailAddress", VALID_EMAIL);
@@ -143,7 +142,7 @@ public class RegisterControllerTest {
 
     @Test
     void testSubmitForm_passwordAndConfirmPasswordDontMatch_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = registerPageController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, DIFFERENT_PASSWORD, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, DIFFERENT_PASSWORD, model);
         verify(model).addAttribute("passwordError", "Passwords do not match");
         verify(model).addAttribute("passwordClass", "is-invalid");
         verify(model).addAttribute("confirmPasswordClass", "is-invalid");
@@ -155,7 +154,7 @@ public class RegisterControllerTest {
 
     @Test
     void testSubmitForm_passwordWrongFormat_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = registerPageController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, INVALID_PASSWORD, INVALID_PASSWORD, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, INVALID_PASSWORD, INVALID_PASSWORD, model);
         verify(model).addAttribute("passwordError", "Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.");
         verify(model).addAttribute("passwordClass", "is-invalid");
         verify(model).addAttribute("confirmPasswordClass", "is-invalid");
@@ -167,9 +166,9 @@ public class RegisterControllerTest {
 
     @Test
     void testSubmitForm_emailInvalidFormat_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = registerPageController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, INVALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
-        verify(model).addAttribute("emailError", "Email address must be in the form 'jane@doe.nz'");
-        verify(model).addAttribute("emailClass", "is-invalid");
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, INVALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
+        verify(model, times(2)).addAttribute(eq("emailError"), eq("Email address must be in the form 'jane@doe.nz'"));
+        verify(model, times(2)).addAttribute(eq("emailClass"), eq("is-invalid"));
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
         verify(model).addAttribute("emailAddress", INVALID_EMAIL);

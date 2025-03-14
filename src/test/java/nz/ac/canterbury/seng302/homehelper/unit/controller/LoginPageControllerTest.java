@@ -1,7 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nz.ac.canterbury.seng302.homehelper.controller.LoginPageController;
+import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,7 +15,7 @@ import static org.mockito.Mockito.verify;
 
 public class LoginPageControllerTest {
 
-    private LoginPageController loginPageController;
+    private AccountController loginPageController;
     private AuthenticationManager authenticationManager;
     private AccountService accountService;
     private Model model;
@@ -26,7 +26,7 @@ public class LoginPageControllerTest {
         accountService = Mockito.mock(AccountService.class);
         accountService.addAccount(new Account("jane@email.com", "Jane", "Doe", "P@ssword123"));
         authenticationManager = Mockito.mock(AuthenticationManager.class);
-        loginPageController = new LoginPageController(accountService, authenticationManager);
+        loginPageController = new AccountController(accountService, authenticationManager);
         model = Mockito.mock(Model.class);
         request = Mockito.mock(HttpServletRequest.class);
     }

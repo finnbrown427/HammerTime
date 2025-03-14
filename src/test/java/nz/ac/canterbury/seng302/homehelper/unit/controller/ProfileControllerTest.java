@@ -1,12 +1,13 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
-import nz.ac.canterbury.seng302.homehelper.controller.ProfilePageController;
+import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -16,16 +17,18 @@ import java.time.LocalDate;
 
 public class ProfileControllerTest {
     private AccountService accountService;
-    private ProfilePageController profilePageController;
+    private AccountController profilePageController;
     private Model model;
     private Authentication authentication;
     private SecurityContext securityContext;
     private Account account;
+    private AuthenticationManager authenticationManager;
 
     @BeforeEach
     void setUp() {
         accountService = Mockito.mock(AccountService.class);
-        profilePageController = new ProfilePageController(accountService);
+        authenticationManager = Mockito.mock(AuthenticationManager.class);
+        profilePageController = new AccountController(accountService, authenticationManager);
         model = Mockito.mock(Model.class);
         authentication = Mockito.mock(Authentication.class);
         securityContext = Mockito.mock(SecurityContext.class);
