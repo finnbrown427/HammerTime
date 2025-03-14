@@ -22,6 +22,11 @@
             </button>
             <input type="file" id="fileInput" style="display:none;">
         </div>
+
+        <div th:if="${fileTypeError}" class="invalid-feedback" th:text="${fileTypeError}"></div>
+        <div th:if="${fileSizeError}" class="invalid-feedback" th:text="${fileSizeError}"></div>
+        <div th:if="${successMessage}" class="valid-feedback" th:text="${successMessage}"></div>
+
         <div class="modal-header p-5 pb-4 border-bottom-0">
             <div class="modal-body-d p-5 pt-0" >
 

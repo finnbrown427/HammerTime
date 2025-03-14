@@ -12,6 +12,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.Arrays;
+import java.util.List;
+
 /**
  * This is a basic spring boot controller, note the @link{Controller} annotation which defines this.
  * This controller defines endpoints as functions with specific HTTP mappings
@@ -20,6 +23,10 @@ import org.springframework.web.multipart.MultipartFile;
 public class ProfilePageController {
     Logger logger = LoggerFactory.getLogger(ProfilePageController.class);
     private final AccountService accountService;
+
+    private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
+    private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpg", "image/png", "image/svg");
+
 
     @Autowired
     public ProfilePageController(AccountService accountService) {
@@ -51,17 +58,25 @@ public class ProfilePageController {
     }
 
     @PostMapping("/image")
-    public String uploadProfilePicture(@RequestParam("image") MultipartFile file) {
+    public String uploadProfilePicture(@RequestParam("image") MultipartFile file, Model model) {
+
+        boolean errored = false; // true if the selected image is not valid, meaning it is either over 10MB or not of type png, jpg, or svg.
         if (file.isEmpty()) {
             return "No file uploaded";
+        } else if (!ALLOWED_TYPES.contains(file.getContentType())) {
+            errored = true;
+            model.addAttribute("fileTypeError", "Image must be of type png, jpg or svg");
+        } else if (file.getSize() / (1024 * 1024) > 10) {
+            errored = true;
+            model.addAttribute("fileSizeError", "Image must be less than 10MB");
         }
-        System.out.println("ok");
-
-        logger.info("Received file: " + file.getOriginalFilename());
-
         // Handle file storage (save to database, filesystem, or cloud storage)
-
-        return "Image uploaded successfully!";
+        if (errored) {
+            return "profilePage"; // don't upload to database
+        } else {
+            model.addAttribute("successMessage", "Success!");
+        }
+        return "profilePage";
     }
 }
 
