@@ -137,7 +137,7 @@ public class RegisterPageController {
         } else {
             Account account = new Account(email, firstName, lastName, password);
             account.grantAuthority("ROLE_USER");
-            accountService.addAccount(account);
+            accountService.addAccount(account); // TODO: alter this?
 
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), password, account.getAuthorities());
             Authentication authentication = authenticationManager.authenticate(token);
@@ -147,6 +147,13 @@ public class RegisterPageController {
             }
             model.addAttribute("account", account); // We need to pass the account through to the html to display info
             logger.debug("Account registered: First Name={}, Last Name={} Email={}", firstName, lastName, email);
+
+            // TODO: Add sending of confirmation email
+            // TODO: Hash confirmation code prior to saving but after sending email
+            // TODO: Spring security
+            System.out.print("Confirmation token for" + email + account.getConfirmationCode());
+            account.getConfirmationCode();
+
             return "redirect:/confirmationPage"; // Redirect so that url is updated
         }
     }
@@ -158,6 +165,19 @@ public class RegisterPageController {
     @GetMapping("/confirmationPage")
     public String confirmationPage() {
         logger.info("GET /confirmationPage");
+
+        return "confirmationPage";
+    }
+
+    @PostMapping("/submitConfirm")
+    public String submitRegistrationForm(HttpServletRequest request,
+                                         @RequestParam(name = "code") String code,
+                                         Model model) {
+        logger.info("POST /submitConfirm");
+
+        if (accountService.confirmAccount(code)) {
+            return "redirect:/profile";
+        }
 
         return "confirmationPage";
     }

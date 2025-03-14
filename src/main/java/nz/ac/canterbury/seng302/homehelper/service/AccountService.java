@@ -7,6 +7,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 
 /**
@@ -15,20 +16,22 @@ import java.time.LocalDateTime;
  */
 @Service
 public class AccountService {
-    private final AccountRepository accountRepository;
-
-    private final PasswordEncoder passwordEncoder;
+    private final AccountRepository ACCOUNT_REPOSITORY;
+    private final PasswordEncoder PASSWORD_ENCODER;
+    private static final String CONFIRMATION_CODE_CHARACTERS = "abcdefghijklmnopqrstuvwxyz123456789";
+    private static final int CONFIRMATION_CODE_LENGTH = 5;
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     @Autowired
-    public AccountService(AccountRepository accountRepository) {
-        this.accountRepository = accountRepository;
-        this.passwordEncoder = new BCryptPasswordEncoder();
+    public AccountService(AccountRepository accountrepository) {
+        this.ACCOUNT_REPOSITORY = accountrepository;
+        this.PASSWORD_ENCODER = new BCryptPasswordEncoder();
     }
 
     public Boolean validateAccount(String email, String password) {
-        Account account = accountRepository.findByEmail(email);
+        Account account = ACCOUNT_REPOSITORY.findByEmail(email);
         String accountHashedPassword = account.getPassword();
-        return passwordEncoder.matches(password, accountHashedPassword);
+        return PASSWORD_ENCODER.matches(password, accountHashedPassword);
     }
 
     /**
@@ -38,7 +41,7 @@ public class AccountService {
      */
     public Account getAccount(String email) {
         if (!(email == null || email.trim().isEmpty())) {
-            return accountRepository.findByEmail(email);
+            return ACCOUNT_REPOSITORY.findByEmail(email);
         }
         return null;
     }
@@ -48,9 +51,13 @@ public class AccountService {
      * @param account object to persist
      */
     public void addAccount(Account account) {
-        account.setPassword(passwordEncoder.encode(account.getPassword()));
+        account.setPassword(PASSWORD_ENCODER.encode(account.getPassword()));
         account.setCreatedTimestamp(LocalDateTime.now());
-        accountRepository.save(account);
+
+        String confirmationToken = getUniqueConfirmationCode();
+        account.setConfirmationToken(confirmationToken);
+
+        ACCOUNT_REPOSITORY.save(account);
     }
 
     /**
@@ -60,5 +67,41 @@ public class AccountService {
      */
     public boolean accountExists(String email) {
         return !(getAccount(email) == null);
+    }
+
+    /**
+     * Generates a random confirmation code that can then be used for user verification
+     * @return a random string of length CONFIRMATION_CODE_LENGTH of a-z,1-9 characters
+     */
+    public String generateConfirmationCode() {
+        StringBuilder code = new StringBuilder(CONFIRMATION_CODE_LENGTH);
+        for (int i = 0; i < CONFIRMATION_CODE_LENGTH; i++) {
+            int index = RANDOM.nextInt(CONFIRMATION_CODE_CHARACTERS.length());
+            code.append(CONFIRMATION_CODE_CHARACTERS.charAt(index));
+        }
+        return code.toString();
+    }
+
+    public String getUniqueConfirmationCode() {
+        String code = generateConfirmationCode();
+        while (ACCOUNT_REPOSITORY.findByConfirmationCode(code) != null) {
+            code = generateConfirmationCode();
+        }
+        return code;
+    }
+
+    public Account getAccountByConfirmationCode(String confirmationCode) {
+        return ACCOUNT_REPOSITORY.findByConfirmationCode(confirmationCode);
+    }
+
+    public boolean confirmAccount(String code) {
+        Account account = getAccountByConfirmationCode(code);
+        if (account != null && !account.isConfirmed()) {
+            account.setConfirmed(true);
+            account.setConfirmationToken(null);
+            ACCOUNT_REPOSITORY.save(account);
+            return true;
+        }
+        return false;
     }
 }

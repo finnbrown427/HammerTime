@@ -34,7 +34,13 @@ public class Account {
     private LocalDateTime createdTimestamp;
 
     @Column(nullable = false)
-    private String password;  //TODO NEED TO ADD PASSWORD HASHING
+    private String password;
+
+    @Column(nullable = true, unique = true)
+    private String confirmationCode;
+
+    @Column(nullable = false)
+    private boolean confirmed = false;
 
     @Column()
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
@@ -94,6 +100,22 @@ public class Account {
 
     public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
         this.createdTimestamp = createdTimestamp;
+    }
+
+    public String getConfirmationCode() {
+        return confirmationCode;
+    }
+
+    public void setConfirmationToken(String confirmationCode) {
+        this.confirmationCode = confirmationCode;
+    }
+
+    public boolean isConfirmed() {
+        return confirmed;
+    }
+
+    public void setConfirmed(boolean confirmed) {
+        this.confirmed = confirmed;
     }
 
     @Override

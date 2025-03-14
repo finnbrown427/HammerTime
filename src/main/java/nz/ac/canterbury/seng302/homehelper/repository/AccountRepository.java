@@ -17,4 +17,7 @@ public interface AccountRepository extends CrudRepository<Account, Long> {
     @Query("SELECT a FROM Account a where a.email = :email")
     Account findByEmail(@Param("email") String email);
 
+    @Query("SELECT a FROM Account a where a.confirmationCode = :confirmationCode")
+    Account findByConfirmationCode(String confirmationCode);
+
 }
