@@ -1,0 +1,63 @@
+<!--Image attribution for profile logo: <a href="https://www.freepik.com/icons/profile">Icon by Viktor Turchyn</a>-->
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org"
+      lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Home Helper | Profile</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+</head>
+<body>
+<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
+
+<div class="container mt-5 mb-5">
+    <div class="main-tile-container">
+        <div class="d-flex justify-content-center align-items-center m-lg-5">
+            <img src="/images/add_profile_image.png" alt="ProfileImage" width="150" height="150">
+        </div>
+        <div class="p-20 modal-container" style="position: relative;display: flex; justify-content: flex-start;">
+            <div class="modal-body-d p-3 pt-0" style="width: 100%; height: 100%;">
+                <form th:action="@{/editProfile}" method="post" style="width: 100%; height: 100%">
+                    <div style="margin-bottom: 20px; display: flex; align-items: center;">
+                        <h5 style="margin-right: 10px;">First Name:</h5>
+                        <div class="form-floating flex-grow-1">
+                            <input type="text" class="form-control rounded-3" id="firstName" name="firstName" th:placeholder="gdjhfgdkjhf" th:classappend="${firstNameClass}" th:value="${firstName}"/>
+                                <label for="firstName" th:text="${fNameText}"></label>
+                            <div class="invalid-feedback" th:text="${firstNameError}"></div>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 20px; display: flex; align-items: center;">
+                        <h5 style="margin-right: 10px;">Last Name:</h5>
+                        <div class="form-floating flex-grow-1">
+                            <input type="text" class="form-control rounded-3" id="lastName" name="lastName" th:placeholder="${lNameText}" th:classappend="${lastNameClass}" th:value="${lastName}"/>
+                                <label for="lastName" th:text="${lNameText}"></label>
+                            <div class="invalid-feedback" th:text="${lastNameError}"></div>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-2" style="display: flex; align-items: center; margin-bottom: 20px;width: 100%;">
+                        <h5 class="mb-0 me-3" style="flex-shrink: 0;">Email</h5>
+                        <div class="form-floating flex-grow-1">
+                            <input type="text" class="form-control rounded-3" id="emailAddress" name="username" th:placeholder="${emailText}" th:classappend="${emailClass}" th:value="${emailAddress}"/>
+                            <label for="emailAddress" th:text="${emailText}"></label> <!-- Keep label accessible but visually hidden -->
+                            <div class="invalid-feedback" th:text="${emailError}"></div>
+                        </div>
+                    </div>
+                </form>
+
+                <div class = "d-flex justify-content-between mt-5">
+                    <button type="submit" class="btn btn-primary mb-2 w-25" style="min-width: 100px;position: absolute; bottom: 20px; right: 0px;">Submit</button>
+                    <a class="btn btn-secondary mb-2 w-25" href="/profile" style="min-width: 100px;position: absolute; bottom: 20px; right: 200px;">Cancel</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

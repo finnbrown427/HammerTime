@@ -47,6 +47,38 @@ public class RegisterPageController {
         return "registrationPage";
     }
 
+    @PostMapping("editProfile")
+    public String submitEditProfileForm(HttpServletRequest request,
+                                        @RequestParam(name = "firstName") String firstName,
+                                        @RequestParam(name = "lastName") String lastName,
+                                        @RequestParam(name = "username") String email,
+                                        Model model) {
+        logger.info("POST /editProfile");
+        // TODO: implement validation logic
+        // TODO: implement updating Repository
+        return "redirect:/profile";
+    }
+
+    /**
+     * Gets editProfilePage to be displayed
+     * @return thymeleaf registerPage HTML
+     */
+    @GetMapping("/editProfile")
+    public String editProfile(Model model) {
+        logger.info("GET /editProfile");
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.isAuthenticated()) {
+
+            String username = authentication.getName();
+            Account account = accountService.getAccount(username);
+            model.addAttribute("fNameText", account.getFName());
+            model.addAttribute("lNameText", account.getLName());
+            model.addAttribute("emailText", account.getEmail());
+            model.addAttribute("account", account);
+        }
+        return "editProfilePage";
+    }
+
     /**
      * Submits registration form and validates user input
      * @param firstName user's first name

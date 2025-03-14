@@ -34,7 +34,6 @@ public class ProfilePageController {
         logger.info("GET /profilePage");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
         if (authentication != null && authentication.isAuthenticated()) {
 
             String username = authentication.getName();
@@ -43,9 +42,9 @@ public class ProfilePageController {
             model.addAttribute("lNameText", account.getLName());
             model.addAttribute("emailText", account.getEmail());
             model.addAttribute("createdTimestampText", account.getCreatedTimestamp());
+            model.addAttribute("account", account);
 
         }
-
         return "profilePage";
     }
 }
