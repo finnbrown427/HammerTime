@@ -332,6 +332,7 @@ public class AccountController {
             model.addAttribute("lNameText", account.getLName());
             model.addAttribute("emailText", account.getEmail());
             model.addAttribute("createdTimestampText", account.getCreatedTimestamp());
+            model.addAttribute("account", account);
         }
 
         return "profilePage";
