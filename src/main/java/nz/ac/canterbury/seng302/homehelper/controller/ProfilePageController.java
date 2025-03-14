@@ -9,7 +9,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * This is a basic spring boot controller, note the @link{Controller} annotation which defines this.
@@ -48,4 +49,19 @@ public class ProfilePageController {
 
         return "profilePage";
     }
+
+    @PostMapping("/image")
+    public String uploadProfilePicture(@RequestParam("image") MultipartFile file) {
+        if (file.isEmpty()) {
+            return "No file uploaded";
+        }
+        System.out.println("ok");
+
+        logger.info("Received file: " + file.getOriginalFilename());
+
+        // Handle file storage (save to database, filesystem, or cloud storage)
+
+        return "Image uploaded successfully!";
+    }
 }
+

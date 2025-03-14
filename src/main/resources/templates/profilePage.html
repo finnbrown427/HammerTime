@@ -65,38 +65,42 @@
     </div>
 </div>
 
+
+
+
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
+
+
         const fileInput = document.getElementById("fileInput");
 
         fileInput.addEventListener("change", function (event) {
             const file = event.target.files[0];
             if (file) {
-                // console.log("File selected:", file.name);
-                //
-                // const image = document.querySelector('img');
-                // image.src = URL.createObjectURL(file);
-                //
-                // // Send to backend
-                // const formData = new FormData();
-                // formData.append("image", file);
-                //
-                // fetch("/profile/uploadImage", {
-                //     method: "POST",
-                //     body: formData
-                // })
-                //     .then(response => {
-                //         if (response.ok) {
-                //             console.log("Image uploaded successfully!");
-                //         } else {
-                //             console.error("Image upload failed.");
-                //         }
-                //     })
-                //     .catch(error => {
-                //         console.error("Error uploading image:", error);
-                //     });
-                // todo: add photo to database as part of user
+                console.log("File selected:", file.name);
+
+                const image = document.querySelector('img');
+                image.src = URL.createObjectURL(file);
+
+                // Send to backend
+                const formData = new FormData();
+                formData.append("image", file);
+
+                fetch("/image", {
+                    method: "POST",
+                    body: formData
+                })
+                    .then(response => {
+                        if (response.ok) {
+                            console.log("Image uploaded successfully!");
+                        } else {
+                            console.error("Image upload failed.");
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error uploading image:", error);
+                    });
             }
         });
     });
