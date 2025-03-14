@@ -41,6 +41,9 @@ public class Account {
     @JoinColumn(name = "account_id")
     private List<Authority> accountRoles;
 
+    @Column
+    private String profilePicture;
+
     protected Account() {
         // JPA empty constructor
     }
@@ -95,6 +98,10 @@ public class Account {
     public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
         this.createdTimestamp = createdTimestamp;
     }
+
+    public String getProfilePicture() { return profilePicture; }
+
+    public void setProfilePicture(String profilePicture) { this.profilePicture = profilePicture; }
 
     @Override
     public String toString() {
