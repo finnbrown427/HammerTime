@@ -18,8 +18,8 @@
         <div class="d-flex justify-content-center align-items-center m-lg-5">
             <img src="/images/add_profile_image.png" alt="ProfileImage" width="150" height="150">
         </div>
-        <div class="p-20 modal-container" style="width: 100%; height: 100%;position: relative;display: flex; justify-content: flex-start;">
-            <div class="modal-body-d p-5 pt-0" style="width: 100%; height: 100%;">
+        <div class="p-20 modal-container" style="position: relative;display: flex; justify-content: flex-start;">
+            <div class="modal-body-d p-3 pt-0" style="width: 100%; height: 100%;">
                 <form th:action="@{/editProfile}" method="post" style="width: 100%; height: 100%">
                     <div style="margin-bottom: 20px; display: flex; align-items: center;">
                         <h5 style="margin-right: 10px;">First Name:</h5>
@@ -50,8 +50,8 @@
                 </form>
 
                 <div class = "d-flex justify-content-between mt-5">
-                    <button type="submit" class="btn btn-primary mb-2 w-25" style="min-width: 100px">Submit</button>
-                    <a class="btn btn-secondary mb-2 w-25" href="/profile" style="min-width: 100px">Cancel</a>
+                    <button type="submit" class="btn btn-primary mb-2 w-25" style="min-width: 100px;position: absolute; bottom: 20px; right: 0px;">Submit</button>
+                    <a class="btn btn-secondary mb-2 w-25" href="/profile" style="min-width: 100px;position: absolute; bottom: 20px; right: 200px;">Cancel</a>
                 </div>
 <!--                <a th:href="@{profile}" class="btn me-5" style="background-color: #6c757d; color: #FFFFFF; width:150px; position: absolute; bottom: 20px; right: 20px;">Submit</a>-->
 <!--                <a th:href="@{profile}" class="btn me-5" style="background-color: #6c757d; color: #FFFFFF; width:150px; position: absolute; bottom: 20px; right: 20px;">Cancel</a>-->
