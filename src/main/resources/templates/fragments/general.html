@@ -39,9 +39,9 @@
         </button>
 
         <div class="d-none d-lg-flex">
-            <a th:href="@{profile}" class="btn me-5" style="background-color: #6c757d; color: #FFFFFF; width:150px;">My Profile</a>
+            <a th:href="@{profile}" class="btn me-5 navbar-button">My Profile</a>
             <form th:action="@{/logout}" method="post"> <!-- Spring security requires a post request to realise that it needs to log out -->
-                <button type="submit" class="btn me-5" style="background-color: #6c757d; color: #FFFFFF; width:150px; max-height: 40px;">Log Out</button>
+                <button type="submit" class="btn me-5 navbar-button" >Log Out</button>
             </form>
         </div>
 
