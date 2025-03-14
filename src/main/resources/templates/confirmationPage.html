@@ -57,13 +57,23 @@
         //TODO: add paste ability for users to use as an option to enter their code, also add enter to submit and make sure tab works
         const inputs = document.querySelectorAll(".code-input");
         const hiddenInput = document.getElementById("full-code");
-        const form = document.getElementById("confirmation-form");
 
         function updateCodeToSubmit() {
             hiddenInput.value = Array.from(inputs).map(input => input.value).join("");
         }
 
         inputs.forEach((input, index) => {
+            input.addEventListener("paste", (event) => {
+                const pasteData = event.clipboardData.getData("text");
+                inputs.forEach((box, i) => {
+                    box.value = pasteData[i] || "";
+                });
+                updateCodeToSubmit();
+                if (pasteData.length > 0) {
+                    inputs[Math.min(pasteData.length-1, inputs.length-1)].focus();
+                }
+            });
+
             input.addEventListener("input", () => {
                 if (input.value.length === 1 && index < inputs.length - 1) {
                     inputs[index + 1].focus();
@@ -77,8 +87,6 @@
                 }
             });
         });
-
-        form.addEventListener("submit", updateCodeToSubmit);
     </script>
 </body>
 </html>
