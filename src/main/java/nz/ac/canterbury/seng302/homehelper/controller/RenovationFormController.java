@@ -261,9 +261,9 @@ public class RenovationFormController {
     }
 
     /**
-     * Adds room name to form, checks validity and sends message to AJAX request
-     * @param roomName room to be checked and added
-     * @return reponse entity
+     * Displays error message upon adding a room name, then sends response back to the JavaScript
+     * @param roomName room to be checked
+     * @return response entity
      * @author gho74
      */
     @PostMapping("/add-room")
