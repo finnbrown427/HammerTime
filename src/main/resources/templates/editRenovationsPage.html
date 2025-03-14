@@ -109,7 +109,7 @@
             <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
                 <span th:text="${errorMessage}"></span>
             </div>
-            <button type="submit" class="btn btn-primary">Confirm</button>
+            <button type="submit" class="btn btn-primary">Submit</button>
             <a th:href="@{/form/responses}" class="btn btn-danger">Cancel</a>
         </form>
     </div>
