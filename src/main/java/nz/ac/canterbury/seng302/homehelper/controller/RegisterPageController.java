@@ -18,6 +18,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.Arrays;
+import java.util.List;
+
 
 /**
  * Controller for Register Page.
@@ -149,10 +152,8 @@ public class RegisterPageController {
             logger.debug("Account registered: First Name={}, Last Name={} Email={}", firstName, lastName, email);
 
             // TODO: Add sending of confirmation email
-            // TODO: Hash confirmation code prior to saving but after sending email
             // TODO: Spring security
             System.out.print("Confirmation token for" + email + account.getConfirmationCode());
-            account.getConfirmationCode();
 
             return "redirect:/confirmationPage"; // Redirect so that url is updated
         }
@@ -170,15 +171,20 @@ public class RegisterPageController {
     }
 
     @PostMapping("/submitConfirm")
-    public String submitRegistrationForm(HttpServletRequest request,
+    public String submitConfirmationForm(HttpServletRequest request,
                                          @RequestParam(name = "code") String code,
                                          Model model) {
         logger.info("POST /submitConfirm");
 
-        if (accountService.confirmAccount(code)) {
-            return "redirect:/profile";
+        if (!accountService.confirmAccount(code)) {
+            List<String> codeInputs = Arrays.asList("code1", "code2", "code3", "code4", "code5");
+            for (int i = 0; i < codeInputs.size(); i++) {
+                model.addAttribute(codeInputs.get(i), code.charAt(i));
+            }
+
+            return "confirmationPage";
         }
 
-        return "confirmationPage";
+        return "redirect:/profile";
     }
 }
