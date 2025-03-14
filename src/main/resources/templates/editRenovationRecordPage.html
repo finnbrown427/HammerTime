@@ -20,7 +20,7 @@
     <p>
     <hr>
     </p>
-    <a th:href="@{/form/responses}" class="headerLink">
+    <a th:href="@{/myRenovations}" class="headerLink">
         <h2>My Renovations</h2>
     </a>
 </div>
@@ -32,7 +32,7 @@
         gap: 5px;
         width: 100%;
     }
-    #listofrooms {
+    #listOfRooms {
         vertical-align: top;
         width: 97%;
         height: 100%;
@@ -67,15 +67,13 @@
         <h4 class="card-title mb-4">Edit Renovation</h4>
 
         <!-- Form for editing renovation -->
-        <form action="#" method="post" th:action="@{/editForm/{id}/update(id=${renovationRecord.id})}" th:object="${renovationRecord}">
+        <form action="#" method="post" th:action="@{/editRenovationRecord/{id}/update(id=${renovationRecord.id})}" th:object="${renovationRecord}">
             <div class="mb-3">
                 <p>Name</p>
                 <input type="text" class="form-control" id="name" placeholder="Name"
                        th:field="*{name}" autofocus />
             </div>
             <div class="mb-3">
-<!--                <input type="text" class="form-control" id="renovationDescription" placeholder="Description"-->
-<!--                       th:field="*{renovationDescription}" required autofocus>-->
                 <label for="renovationDescription" class="form-label">Renovation Description</label>
                 <textarea class="form-control" id="renovationDescription" placeholder="Description"
                           th:name="renovationDescription" th:text="*{renovationDescription}" data-cy="renovationDescription"
@@ -87,7 +85,7 @@
             <div class="mb-3">
                 <label for="listOfRooms" class="form-label">List of Rooms</label>
                 <div class="ListOfRooms">
-                    <input type="text" class="form-control" id="listofrooms" placeholder="Room Name">
+                    <input type="text" class="form-control" id="listOfRooms" placeholder="Room Name">
                     <button type="button" class="btn btn-primary mt-2" id="addRoom" >Add Room</button>
                 </div>
                 <ul id="myUL">
@@ -99,10 +97,6 @@
                     </li>
 
                 </ul>
-
-
-
-
             </div>
 
             <!-- Error Messages -->
@@ -110,13 +104,9 @@
                 <span th:text="${errorMessage}"></span>
             </div>
             <button type="submit" class="btn btn-primary">Submit</button>
-            <a th:href="@{/form/responses}" class="btn btn-danger">Cancel</a>
+            <a th:href="@{/myRenovations}" class="btn btn-danger">Cancel</a>
         </form>
     </div>
-    <!--<div th:if="${errorMessage == null and displayName != null and #strings.trim(displayName) != ''}" class="mt-4">
-        <h4 class="text-success" th:text="'Welcome ' + ${displayName} +', ' + ${displayFavouriteLanguage} + ' is a pretty good language.'"></h4>
-        <h4 th:if="${isJava}" class="text-primary">Looks like Java is both our favourite language!</h4>
-    </div> -->
 
     <div class="mt-4">
         <a th:href="@{/home}" class="btn btn-secondary">Back to Home</a>
@@ -124,7 +114,6 @@
 </div>
 </body>
 </html>
-
 
 
 <script> //Logic for the active character count - help from chatGPT to debug
@@ -141,7 +130,7 @@ area.addEventListener('input', function () {
     document.addEventListener("DOMContentLoaded", function () {
 
         const roomList = document.querySelector('#myUL');
-        const roomInput = document.querySelector('#listofrooms');
+        const roomInput = document.querySelector('#listOfRooms');
         const addRoomButton = document.querySelector('#addRoom');
 
         document.querySelector('form').addEventListener('submit', function(event) {
@@ -161,7 +150,6 @@ area.addEventListener('input', function () {
             });
         });
 
-
         document.querySelectorAll("li").forEach(function(element){
             const span = document.createElement("SPAN");
             span.classList.add("close");
@@ -176,10 +164,6 @@ area.addEventListener('input', function () {
                 this.parentElement.remove();
             });
         });
-
-
-
-
 
         if (!roomList || !roomInput || !addRoomButton) return; // Check these exist
 

@@ -99,7 +99,7 @@ public class CreateRenovationControllerTest {
         Model model = Mockito.mock(Model.class);
         String viewName = demoFormController.submitForm("UniqueName", "Valid Description", Arrays.asList("Living Room", "Bedroom"), model);
 
-        Assertions.assertEquals("redirect:/form/responses", viewName);
+        Assertions.assertEquals("redirect:/myRenovations", viewName);
         Mockito.verify(renovationRecordServiceSpy).addFormResult(Mockito.any(RenovationRecord.class));
         Mockito.verify(model).addAttribute("displayName", "UniqueName");
         Mockito.verify(model).addAttribute("displayRenovationDescription", "Valid Description");
