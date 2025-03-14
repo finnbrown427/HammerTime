@@ -2,7 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.authentication.CustomAuthenticationProvider;
-import nz.ac.canterbury.seng302.homehelper.controller.LoginPageController;
+import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
@@ -22,7 +22,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 public class LoginAuthenticationTest {
 
     @Autowired
-    private LoginPageController loginPageController;
+    private AccountController loginPageController;
 
     private MockMvc mockMvc;
 
