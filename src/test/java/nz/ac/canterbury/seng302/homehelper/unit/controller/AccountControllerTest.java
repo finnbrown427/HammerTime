@@ -13,9 +13,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.ui.Model;
-
 import java.time.LocalDate;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -34,15 +32,12 @@ public class AccountControllerTest {
     private SecurityContext securityContext;
     private HttpServletRequest request;
     private Account account;
-    private String VALID_FIRST_NAME = "John";
-    private String INVALID_CHARACTER_NAME = "Doe+Doe";
-    private String LAST_NAME = "Doe";
-    private String VALID_EMAIL = "john.doe@uclive.ac.nz";
-    private String INVALID_EMAIL = "?!john.doeuclive.ac.nz";
-    private String VALID_PASSWORD = "aA1!1111";
-    private String DIFFERENT_PASSWORD = "1!aAaaaa";
-    private String INVALID_PASSWORD = "password";
-    private String LONG_NAME = "BobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBob";
+    private final String VALID_FIRST_NAME = "John";
+    private final String INVALID_CHARACTER_NAME = "Doe+Doe";
+    private final String LAST_NAME = "Doe";
+    private final String VALID_EMAIL = "john.doe@uclive.ac.nz";
+    private final String VALID_PASSWORD = "aA1!1111";
+    private final String LONG_NAME = "BobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBob";
 
     @BeforeEach
     void setUp() {
@@ -310,6 +305,7 @@ public class AccountControllerTest {
 
     @Test
     void testSubmitForm_passwordAndConfirmPasswordDontMatch_returnRegistrationPageLoginUnsuccessful() {
+        String DIFFERENT_PASSWORD = "1!aAaaaa";
         String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, DIFFERENT_PASSWORD, model);
         verify(model).addAttribute("passwordError", "Passwords do not match");
         verify(model).addAttribute("passwordClass", "is-invalid");
@@ -322,6 +318,7 @@ public class AccountControllerTest {
 
     @Test
     void testSubmitForm_passwordWrongFormat_returnRegistrationPageLoginUnsuccessful() {
+        String INVALID_PASSWORD = "password";
         String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, INVALID_PASSWORD, INVALID_PASSWORD, model);
         verify(model).addAttribute("passwordError", "Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.");
         verify(model).addAttribute("passwordClass", "is-invalid");
@@ -334,6 +331,7 @@ public class AccountControllerTest {
 
     @Test
     void testSubmitForm_emailInvalidFormat_returnRegistrationPageLoginUnsuccessful() {
+        String INVALID_EMAIL = "?!john.doeuclive.ac.nz";
         String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, INVALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
         verify(model, times(2)).addAttribute(eq("emailError"), eq("Email address must be in the form 'jane@doe.nz'"));
         verify(model, times(2)).addAttribute(eq("emailClass"), eq("is-invalid"));
@@ -341,5 +339,39 @@ public class AccountControllerTest {
         verify(model).addAttribute("lastName", LAST_NAME);
         verify(model).addAttribute("emailAddress", INVALID_EMAIL);
         assertEquals("registrationPage", userDetails);
+    }
+
+    @Test
+    void testSubmitEditProfileForm_emptyFirstName_returnEditProfileForm() {
+        String path = accountController.submitEditProfileForm(request, "", LAST_NAME, VALID_EMAIL, model);
+        verify(model).addAttribute("firstNameError", "First name cannot be empty");
+        verify(model).addAttribute("firstNameClass", "is-invalid");
+        verify(model).addAttribute("firstName", "");
+        verify(model).addAttribute("lastName", LAST_NAME);
+        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        assertEquals("editProfilePage", path);
+    }
+
+    @Test
+    void testSubmitEditProfileForm_invalidFirstName_returnEditProfileForm() {
+        String path = accountController.submitEditProfileForm(request, INVALID_CHARACTER_NAME, LAST_NAME, VALID_EMAIL, model);
+        verify(model).addAttribute("firstNameError", "First name must only include letters, spaces, hyphens or apostrophes");
+        verify(model).addAttribute("firstNameClass", "is-invalid");
+        verify(model).addAttribute("firstName", INVALID_CHARACTER_NAME);
+        verify(model).addAttribute("lastName", LAST_NAME);
+        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        assertEquals("editProfilePage", path);
+    }
+
+    @Test
+    void testSubmitEditProfileForm_emailExistsAndDoesntBelongToCurrentUser_returnEditProfileForm() {
+        when(accountService.accountExists(VALID_EMAIL)).thenReturn(true);
+        String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, model);
+        verify(model, times(1)).addAttribute(eq("emailError"),eq( "This email address is already in use"));
+        verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
+        verify(model).addAttribute("firstName", VALID_FIRST_NAME);
+        verify(model).addAttribute("lastName", LAST_NAME);
+        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        assertEquals("editProfilePage", path);
     }
 }
