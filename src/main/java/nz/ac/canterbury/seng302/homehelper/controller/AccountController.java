@@ -47,6 +47,14 @@ public class AccountController {
         return "registrationPage";
     }
 
+    /**
+     * Submits the edit profile form, updates user account details, re-authenticates user with new details and validates user input
+     * @param firstName user's first name
+     * @param lastName user's last name
+     * @param email user's email
+     * @param model model to pass data to the view
+     * @return thymeleaf profilePage HTML if successful, sends back to registrationPage HTML if errors, passing through the user's inputs
+     */
     @PostMapping("/editProfile")
     public String submitEditProfileForm(HttpServletRequest request,
                                         @RequestParam(name = "firstName") String firstName,
