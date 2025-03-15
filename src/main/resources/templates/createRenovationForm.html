@@ -12,17 +12,18 @@
 
 <nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-homepage}, '/')}"></nav>
 
-<div class="myRenovationsTitle">
-    <a th:href="@{/form/responses}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
-        <h2>My Renovations</h2>
-    </a>
-</div>
+
 
 
 
 
 <body>
 <div class="container mt-5" >
+    <div class="myRenovationsTitle">
+        <a th:href="@{/form/responses}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
+            <h2>My Renovations</h2>
+        </a>
+    </div>
     <div class="card p-4 shadow-sm">
         <h4 class="card-title mb-4" style="font-weight: bold;">Add New Renovation</h4>
         <form th:action="@{form}" method="post">
@@ -44,7 +45,7 @@
                 <label for="listOfRooms" class="form-label label-alternate">List of Rooms</label>
                 <div class="ListOfRooms">
                     <input type="text" class="form-control" id="listofrooms" placeholder="Room Name">
-                    <button type="button" class="btn btn-primary submission-button" id="addRoom" >Add Room</button>
+                    <button type="button" class="btn submission-button" id="addRoom" >Add Room</button>
                 </div>
                 <ul id="myUL">
                     <li th:each="room, iterStat : *{displayRooms}"
@@ -61,7 +62,7 @@
             <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
                 <span th:text="${errorMessage}"></span>
             </div>
-            <button type="submit" class="btn btn-primary submission-button" style="margin-right: 5px;">Create</button>
+            <button type="submit" class="btn submission-button" style="margin-right: 5px;">Create</button>
             <a th:href="@{form/responses}" class="btn secondary-button">Cancel</a>
         </form>
     </div>

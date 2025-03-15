@@ -11,11 +11,6 @@
 
 
 
-<div class="myRenovationsTitle">
-    <a th:href="@{/form/responses}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
-        <h2>My Renovations</h2>
-    </a>
-</div>
 
 
 
@@ -27,6 +22,12 @@
 </script>
 
 <div class="container mt-5">
+    <div class="myRenovationsTitle">
+        <a th:href="@{/form/responses}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
+            <h2>My Renovations</h2>
+        </a>
+    </div>
+
     <div class="card p-4 shadow-sm">
         <!-- Hidden field for form ID -->
         <input type="hidden" th:field="*{id}" th:value="${renovationRecord.id}" />
@@ -35,14 +36,14 @@
         <!-- Form for editing renovation -->
         <form action="#" method="post" th:action="@{/editForm/{id}/update(id=${renovationRecord.id})}" th:object="${renovationRecord}">
             <div class="mb-3">
-                <p class="label-alternate">Name</p>
+                <p class="label-alternate">Name: (must be unique)</p>
                 <input type="text" class="form-control" id="name" placeholder="Name"
                        th:field="*{name}" autofocus />
             </div>
             <div class="mb-3">
 <!--                <input type="text" class="form-control" id="renovationDescription" placeholder="Description"-->
 <!--                       th:field="*{renovationDescription}" required autofocus>-->
-                <label for="renovationDescription" class="form-label label-alternate">Renovation Description</label>
+                <label for="renovationDescription" class="form-label label-alternate">Renovation Description:</label>
                 <textarea class="form-control" id="renovationDescription" placeholder="Description"
                           th:name="renovationDescription" th:text="*{renovationDescription}" data-cy="renovationDescription"
                           autofocus></textarea>
@@ -51,10 +52,10 @@
                 </p>
             </div>
             <div class="mb-3">
-                <label for="listOfRooms" class="form-label label-alternate">List of Rooms</label>
+                <label for="listOfRooms" class="form-label label-alternate">List of Rooms:</label>
                 <div class="ListOfRooms">
                     <input type="text" class="form-control" id="listofrooms" placeholder="Room Name">
-                    <button type="button" class="btn btn-primary submission-button" id="addRoom" >Add Room</button>
+                    <button type="button" class="btn submission-button" id="addRoom" >Add Room</button>
                 </div>
                 <ul id="myUL">
                     <li th:each="room, iterStat : *{rooms}"

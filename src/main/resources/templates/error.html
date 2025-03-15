@@ -4,6 +4,7 @@
 
 <head>
   <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+  <link th:href="@{/css/styles.css}" rel="stylesheet"/>
   <style>
     table td{
       vertical-align:top;
@@ -19,7 +20,7 @@
 <body class="errorPage">
 <h1 th:text="'Error '+${status}+': '+${error}"></h1>
 <div class="mt-4 mb-4">
-  <a th:href="@{/home}" class="btn btn-primary">Back to Home</a>
+  <a th:href="@{/home}" class="btn submission-button">Back to Home</a>
 </div>
 <div class="mt-4 mb-4">
   <button id="toggleMoreInfo" class="btn bg-body-secondary">See More Info</button>
