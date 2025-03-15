@@ -11,7 +11,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.ArrayList;
 import java.util.List;
 
 
@@ -39,7 +38,7 @@ public class RenovationFormController {
      */
 
     @GetMapping("/createRenovationRecord")
-    public String form(@RequestParam(name="displayName", required = false, defaultValue = "") String displayName,
+    public String createRecord(@RequestParam(name="displayName", required = false, defaultValue = "") String displayName,
                        @RequestParam(name="displayRenovationDescription", required = false, defaultValue = "") String displayRenovationDescription,
                        @RequestParam(name="errorMessages", required = false) String errorMessage,
                        @RequestParam(name="displayRooms", required = false, defaultValue = "") String displayRooms,
@@ -59,16 +58,16 @@ public class RenovationFormController {
      * Returns a newly created renovation record
      * @param name name of house
      * @param renovationDescription users favourite programming language
-     * @param myUL the list of rooms
+     * @param roomList the list of rooms
      * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf,
      *              with values being set to relevant parameters provided
      * @return thymeleaf demoFormTemplate
      */
     @PostMapping("/createRenovationRecord") //TODO: rename to: createRenovationRecord
-    public String submitForm( @RequestParam(name="name") String name,
-                              @RequestParam(name = "renovationDescription") String renovationDescription,
-                              @RequestParam(name = "rooms", required = false) List<String> myUL,
-                              Model model) {
+    public String submitRecord(@RequestParam(name="name") String name,
+                               @RequestParam(name = "renovationDescription") String renovationDescription,
+                               @RequestParam(name = "rooms", required = false) List<String> roomList,
+                               Model model) {
         logger.info("POST /createRenovationRecord");
         model.addAttribute("nameValidityRegex", nameValidityRegex);
 
@@ -78,7 +77,7 @@ public class RenovationFormController {
 
             model.addAttribute("displayName", name);
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-            model.addAttribute("displayRooms", myUL);
+            model.addAttribute("displayRooms", roomList);
 
             return "createRenovationRecordPage";
         }
@@ -87,19 +86,19 @@ public class RenovationFormController {
 
             model.addAttribute("displayName", name);
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-            model.addAttribute("displayRooms", myUL);
+            model.addAttribute("displayRooms", roomList);
 
             return "createRenovationRecordPage";
         }
-        if (myUL != null) {
-            for (String ul : myUL) {
+        if (roomList != null) {
+            for (String ul : roomList) {
                 if (!ul.matches(nameValidityRegex)) {
                     model.addAttribute("errorMessage", "Room names must only include letters, " +
                             "numbers, spaces, dots, hyphens or apostrophes");
 
                     model.addAttribute("displayName", name);
                     model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-                    model.addAttribute("displayRooms", myUL);
+                    model.addAttribute("displayRooms", roomList);
 
                     return "createRenovationRecordPage";
                 }
@@ -112,7 +111,7 @@ public class RenovationFormController {
 
             model.addAttribute("displayName", name.trim());
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-            model.addAttribute("displayRooms", myUL);
+            model.addAttribute("displayRooms", roomList);
 
             return "createRenovationRecordPage";
         } else if (renovationDescription.length() > 512) { //Check if renovation description is longer than character limit then errors
@@ -121,45 +120,26 @@ public class RenovationFormController {
 
             model.addAttribute("displayName", name.trim());
             model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-            model.addAttribute("displayRooms", myUL);
+            model.addAttribute("displayRooms", roomList);
 
             return "createRenovationRecordPage";
         } else {
             try {
-                renovationRecordService.addFormResult(new RenovationRecord(name, renovationDescription, myUL));
+                renovationRecordService.addFormResult(new RenovationRecord(name, renovationDescription, roomList));
                 model.addAttribute("displayName", name);
                 model.addAttribute("displayRenovationDescription", renovationDescription);
-                model.addAttribute("displayRooms", myUL);
+                model.addAttribute("displayRooms", roomList);
                 model.addAttribute("isJava", renovationDescription.equalsIgnoreCase("java"));
                 return "redirect:/myRenovations";
             } catch (IllegalArgumentException e) {
                 logger.warn("Form submission error: " + e.getMessage());
                 model.addAttribute("name", name.trim());
                 model.addAttribute("renovationDescription", renovationDescription.trim());
-                model.addAttribute("rooms", myUL);
+                model.addAttribute("rooms", roomList);
                 model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
             }
             return "createRenovationRecordPage";
         }
-    }
-
-
-
-
-
-
-
-    /**
-     * Gets all form responses
-     * @param name optional string to search on name (partial matching)
-     * @param model (map-like) representation of results to be used by thymeleaf
-     * @return thymeleaf myRenovations template
-     */
-    @GetMapping("/editRenovationRecord/form/responses")
-    public String responses(@RequestParam(value = "name", required = false) String name, Model model) {
-        logger.info("GET /form/responses");
-        model.addAttribute("responses", renovationRecordService.getFormResults(name));
-        return "myRenovationsPage";
     }
 
     /**
