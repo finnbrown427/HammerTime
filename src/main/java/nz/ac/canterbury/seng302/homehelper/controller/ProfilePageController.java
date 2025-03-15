@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -13,7 +14,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * This is a basic spring boot controller, note the @link{Controller} annotation which defines this.
@@ -58,25 +61,31 @@ public class ProfilePageController {
     }
 
     @PostMapping("/image")
-    public String uploadProfilePicture(@RequestParam("image") MultipartFile file, Model model) {
+    @ResponseBody // Indicate this method returns JSON
+    public ResponseEntity<Map<String, String>> uploadProfilePicture(@RequestParam("image") MultipartFile file) {
+        Map<String, String> response = new HashMap<>();
 
-        boolean errored = false; // true if the selected image is not valid, meaning it is either over 10MB or not of type png, jpg, or svg.
+        boolean errored = false; // Flag for any errors
+
         if (file.isEmpty()) {
-            return "No file uploaded";
+            response.put("error", "No file uploaded");
+            return ResponseEntity.badRequest().body(response);
         } else if (!ALLOWED_TYPES.contains(file.getContentType())) {
             errored = true;
-            model.addAttribute("fileTypeError", "Image must be of type png, jpg or svg");
+            response.put("error", "Image must be of type png, jpg or svg");
         } else if (file.getSize() / (1024 * 1024) > 10) {
             errored = true;
-            model.addAttribute("fileSizeError", "Image must be less than 10MB");
+            response.put("error", "Image must be less than 10MB");
         }
-        // Handle file storage (save to database, filesystem, or cloud storage)
+
         if (errored) {
-            return "profilePage"; // don't upload to database
+            return ResponseEntity.badRequest().body(response);
         } else {
-            model.addAttribute("successMessage", "Success!");
+            response.put("success", "Success!");
+            // Handle file storage (save to database, filesystem, or cloud storage)
         }
-        return "profilePage";
+
+        return ResponseEntity.ok(response);
     }
 }
 
