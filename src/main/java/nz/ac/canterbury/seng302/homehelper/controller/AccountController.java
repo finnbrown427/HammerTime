@@ -177,14 +177,6 @@ public class AccountController {
             model.addAttribute("emailClass", "is-invalid");
             errored = true;
         }
-
-        // Email uniqueness validation
-        if (accountService.accountExists(email)) {
-            model.addAttribute("emailError", "This email address is already in use");
-            model.addAttribute("emailClass", "is-invalid");
-            logger.info("Duplicate email found: " + email);
-            errored = true;
-        }
         return errored;
     }
 
