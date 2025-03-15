@@ -4,54 +4,20 @@
     <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
     <title>Home Helper</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
 
-<style>
-    .headerLink {
-        text-decoration: none;
-        color: inherit;
-    }
-</style>
+<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-homepage}, '/')}"></nav>
 
-<div class="jumbotron text-center">
-    <a th:href="@{/home}" class="headerLink">
-        <h1>Home Helper</h1>
-    </a>
-    <p>
-    <hr>
-    </p>
-    <a th:href="@{/form/responses}" class="headerLink">
+
+
+<div class="myRenovationsTitle">
+    <a th:href="@{/form/responses}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
         <h2>My Renovations</h2>
     </a>
 </div>
 
-<style>
-    .ListOfRooms {
-        vertical-align: top;
-        display: flex;
-        gap: 5px;
-        width: 100%;
-    }
-    #listofrooms {
-        vertical-align: top;
-        width: 97%;
-        height: 100%;
-    }
-    #addRoom {
-        align-items: center;
-        vertical-align: top;
-        width: 10%;
-        height: 100%;
-    }
-    .close {
-        padding: 3px 5px 3px 5px;
-    }
 
-    .close:hover {
-        background-color: #f44336;
-        color: white;
-    }
-</style>
 
 <script>
     /* Resets cursor on load, more user-friendly */
@@ -64,31 +30,31 @@
     <div class="card p-4 shadow-sm">
         <!-- Hidden field for form ID -->
         <input type="hidden" th:field="*{id}" th:value="${renovationRecord.id}" />
-        <h4 class="card-title mb-4">Edit Renovation</h4>
+        <h4 class="card-title mb-4" style="font-weight: bold;">Edit Renovation</h4>
 
         <!-- Form for editing renovation -->
         <form action="#" method="post" th:action="@{/editForm/{id}/update(id=${renovationRecord.id})}" th:object="${renovationRecord}">
             <div class="mb-3">
-                <p>Name</p>
+                <p class="label-alternate">Name</p>
                 <input type="text" class="form-control" id="name" placeholder="Name"
                        th:field="*{name}" autofocus />
             </div>
             <div class="mb-3">
 <!--                <input type="text" class="form-control" id="renovationDescription" placeholder="Description"-->
 <!--                       th:field="*{renovationDescription}" required autofocus>-->
-                <label for="renovationDescription" class="form-label">Renovation Description</label>
+                <label for="renovationDescription" class="form-label label-alternate">Renovation Description</label>
                 <textarea class="form-control" id="renovationDescription" placeholder="Description"
                           th:name="renovationDescription" th:text="*{renovationDescription}" data-cy="renovationDescription"
                           autofocus></textarea>
-                <p class="character-count">
+                <p class="character-count label-alternate2">
                     <span id="char">0</span>/512
                 </p>
             </div>
             <div class="mb-3">
-                <label for="listOfRooms" class="form-label">List of Rooms</label>
+                <label for="listOfRooms" class="form-label label-alternate">List of Rooms</label>
                 <div class="ListOfRooms">
                     <input type="text" class="form-control" id="listofrooms" placeholder="Room Name">
-                    <button type="button" class="btn btn-primary mt-2" id="addRoom" >Add Room</button>
+                    <button type="button" class="btn btn-primary submission-button" id="addRoom" >Add Room</button>
                 </div>
                 <ul id="myUL">
                     <li th:each="room, iterStat : *{rooms}"
@@ -109,8 +75,8 @@
             <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
                 <span th:text="${errorMessage}"></span>
             </div>
-            <button type="submit" class="btn btn-primary">Confirm</button>
-            <a th:href="@{/form/responses}" class="btn btn-danger">Cancel</a>
+            <button type="submit" class="btn submission-button" style="margin-right: 5px;">Submit</button>
+            <a th:href="@{/form/responses}" class="btn btn-secondary">Cancel</a>
         </form>
     </div>
     <!--<div th:if="${errorMessage == null and displayName != null and #strings.trim(displayName) != ''}" class="mt-4">

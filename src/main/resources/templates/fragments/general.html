@@ -1,0 +1,60 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="headerfiles">
+    <meta charset="UTF-8"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet">
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+</head>
+<body>
+<div class="container mt-5">
+
+    <div th:fragment="navbar_general (content, link)">
+        <nav class="navbar navbar-expand-lg navbar-light" style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%);">
+            <div class="container-fluid">
+                <a class="navbar-brand" style="color: #FFFFFF; font-size: x-large; font-weight: bold" th:href="${link}">Home Helper</a>
+                <div th:if="${content != null}" th:replace="${content}"></div>
+            </div>
+        </nav>
+    </div>
+
+    <div th:fragment="navbar-buttons-homepage">
+        <button class="navbar-toggler" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: #D9D9D9;">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="d-none d-lg-flex">
+            <a th:href="@{register}" class="btn me-5 navbar-button">Register</a>
+            <a th:href="@{login}" class="btn me-5 navbar-button">Sign in</a>
+        </div>
+
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" th:href="@{register}">Register</a></li>
+            <li><a class="dropdown-item" th:href="@{login}">Sign in</a></li>
+        </ul>
+    </div>
+
+    <div th:fragment="navbar-buttons-loggedin">
+        <button class="navbar-toggler" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: #D9D9D9;">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="d-none d-lg-flex">
+            <a th:href="@{profile}" class="btn me-5 navbar-button">My Profile</a>
+            <form th:action="@{/logout}" method="post"> <!-- Spring security requires a post request to realise that it needs to log out -->
+                <button type="submit" class="btn me-5 navbar-button" >Log Out</button>
+            </form>
+        </div>
+
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" th:href="@{profile}">My Profile</a></li>
+            <li>
+                <form th:action="@{/logout}" method="post"> <!-- Spring security requires a post request to realise that it needs to log out -->
+                    <button class="dropdown-item" type="submit">Log Out</button>
+                </form>
+            </li>
+        </ul>
+    </div>
+
+</div>
+</body>
+</html>

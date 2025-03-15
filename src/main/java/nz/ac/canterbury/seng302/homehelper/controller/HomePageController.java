@@ -22,7 +22,7 @@ public class HomePageController {
     @GetMapping("/")
     public String home() {
         logger.info("GET /");
-        return "redirect:./demo";
+        return "redirect:./home";
     }
 
     /**

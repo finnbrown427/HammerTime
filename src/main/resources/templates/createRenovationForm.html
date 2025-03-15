@@ -1,80 +1,50 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+
 <head>
-    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
-    <title>Home Helper</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Renovations</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
-    <style>
-        .headerLink {
-            text-decoration: none;
-            color: inherit;
-        }
-    </style>
+    <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
-<div class="jumbotron text-center">
-    <a th:href="@{/home}" class="headerLink">
-        <h1>Home Helper</h1>
-    </a>
-    <p>
-    <hr>
-    </p>
-    <a th:href="@{/form/responses}" class="headerLink">
+
+<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-homepage}, '/')}"></nav>
+
+<div class="myRenovationsTitle">
+    <a th:href="@{/form/responses}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
         <h2>My Renovations</h2>
     </a>
 </div>
-<style>
-    .ListOfRooms {
-        vertical-align: top;
-        display: flex;
-        gap: 5px;
-        width: 100%;
-    }
-    #listofrooms {
-        vertical-align: top;
-        width: 97%;
-        height: 100%;
 
-    }
 
-    #addRoom {
-        align-items: center;
-        vertical-align: top;
-        width: 10%;
-        height: 100%;
-    }
-    .close {
-        padding: 3px 5px 3px 5px;
-    }
 
-    .close:hover {
-        background-color: #f44336;
-        color: white;
-    }
-</style>
+
 <body>
-<div class="container mt-5">
+<div class="container mt-5" >
     <div class="card p-4 shadow-sm">
-        <h4 class="card-title mb-4">Add New Renovation</h4>
+        <h4 class="card-title mb-4" style="font-weight: bold;">Add New Renovation</h4>
         <form th:action="@{form}" method="post">
             <div class="mb-3">
-                <label for="name" class="form-label">Name: (must be unique)</label>
+                <label for="name" class="form-label label-alternate">Name: (must be unique)</label>
                 <input type="text" class="form-control" id="name" placeholder="Name"
                        th:name="name" th:value="*{displayName}" data-cy="name" autofocus>
             </div>
             <div class="mb-3">
-                <label for="renovationDescription" class="form-label">Renovation Description</label>
+                <label for="renovationDescription" class="form-label label-alternate">Renovation Description</label>
                 <textarea class="form-control" id="renovationDescription" placeholder="Description"
                           th:name="renovationDescription" th:text="*{displayRenovationDescription}" data-cy="renovationDescription"
                           autofocus></textarea>
-                <p class="character-count">
-                    <span id="char">0</span>/512
+                <p class="character-count label-alternate2" >
+                    <span id="char" >0</span>/512
                 </p>
             </div>
             <div class="mb-3">
-                <label for="listOfRooms" class="form-label">List of Rooms</label>
+                <label for="listOfRooms" class="form-label label-alternate">List of Rooms</label>
                 <div class="ListOfRooms">
                     <input type="text" class="form-control" id="listofrooms" placeholder="Room Name">
-                    <button type="button" class="btn btn-primary mt-2" id="addRoom" >Add Room</button>
+                    <button type="button" class="btn btn-primary submission-button" id="addRoom" >Add Room</button>
                 </div>
                 <ul id="myUL">
                     <li th:each="room, iterStat : *{displayRooms}"
@@ -86,19 +56,13 @@
 
                 </ul>
 
-
-
-
-
-
-
             </div>
             <!-- Error Messages -->
             <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
                 <span th:text="${errorMessage}"></span>
             </div>
-            <button type="submit" class="btn btn-primary">Create</button>
-            <a th:href="@{form/responses}" class="btn btn-danger">Cancel</a>
+            <button type="submit" class="btn btn-primary submission-button" style="margin-right: 5px;">Create</button>
+            <a th:href="@{form/responses}" class="btn secondary-button">Cancel</a>
         </form>
     </div>
 
@@ -108,7 +72,7 @@
     </div> -->
 
     <div class="mt-4">
-        <a th:href="@{/home}" class="btn btn-secondary">Back to Home</a>
+        <a th:href="@{/home}" class="btn secondary-button">Back to Home</a>
     </div>
 </div>
 </body>
