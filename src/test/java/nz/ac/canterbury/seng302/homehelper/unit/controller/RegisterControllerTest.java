@@ -67,7 +67,7 @@ public class RegisterControllerTest {
     @Test
     void testSubmitForm_invalidCharactersInFirstName_returnRegistrationPageLoginUnsuccessful() {
         String userDetails = accountController.submitRegistrationForm(request, INVALID_CHARACTER_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
-        verify(model).addAttribute("firstNameError", "First name must only include spaces, hyphens or apostrophes");
+        verify(model).addAttribute("firstNameError", "First name must only include letters, spaces, hyphens or apostrophes");
         verify(model).addAttribute("firstNameClass", "is-invalid");
         verify(model).addAttribute("firstName", INVALID_CHARACTER_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
@@ -89,7 +89,7 @@ public class RegisterControllerTest {
     @Test
     void testSubmitForm_invalidCharactersInLastName_returnRegistrationPageLoginUnsuccessful() {
         String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, INVALID_CHARACTER_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
-        verify(model).addAttribute("lastNameError", "Last name must only include spaces, hyphens or apostrophes");
+        verify(model).addAttribute("lastNameError", "Last name must only include letters spaces, hyphens or apostrophes");
         verify(model).addAttribute("lastNameClass", "is-invalid");
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", INVALID_CHARACTER_NAME);
