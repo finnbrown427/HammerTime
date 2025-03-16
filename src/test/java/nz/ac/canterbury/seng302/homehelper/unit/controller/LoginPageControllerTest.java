@@ -8,7 +8,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.ui.Model;
+
+import java.util.Collection;
+import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
@@ -18,6 +25,8 @@ public class LoginPageControllerTest {
     private AccountController loginPageController;
     private AuthenticationManager authenticationManager;
     private AccountService accountService;
+    private Authentication authentication;
+    private SecurityContext securityContext;
     private Model model;
     private HttpServletRequest request;
 
@@ -26,6 +35,8 @@ public class LoginPageControllerTest {
         accountService = Mockito.mock(AccountService.class);
         accountService.addAccount(new Account("jane@email.com", "Jane", "Doe", "P@ssword123"));
         authenticationManager = Mockito.mock(AuthenticationManager.class);
+        authentication = Mockito.mock(Authentication.class);
+        securityContext = Mockito.mock(SecurityContext.class);
         loginPageController = new AccountController(accountService, authenticationManager);
         model = Mockito.mock(Model.class);
         request = Mockito.mock(HttpServletRequest.class);
@@ -33,7 +44,24 @@ public class LoginPageControllerTest {
 
     @Test
     void testLoginTemplate() {
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.when(authentication.isAuthenticated()).thenReturn(false);
+        Mockito.when(authentication.getAuthorities()).thenReturn(Collections.singletonList(null));
+
+        SecurityContextHolder.setContext(securityContext);
+
         assertEquals("loginPage", loginPageController.getLoginTemplate());
+    }
+
+    @Test
+    void testTryGetLoginTemplate_loggedInUser_UserRedirected() {
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.when(authentication.isAuthenticated()).thenReturn(true);
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
+
+        SecurityContextHolder.setContext(securityContext);
+
+        assertEquals("redirect:/main", loginPageController.getLoginTemplate());
     }
 
     @Test

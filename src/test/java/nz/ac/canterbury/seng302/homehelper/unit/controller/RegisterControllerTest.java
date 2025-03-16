@@ -5,12 +5,19 @@ import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.ui.Model;
+
+import java.util.Collection;
+import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.*;
@@ -20,6 +27,7 @@ public class RegisterControllerTest {
 
     private AccountController accountController;
     private AuthenticationManager authenticationManager;
+    private SecurityContext securityContext;
     private AccountService accountService;
     private Model model;
     private HttpServletRequest request;
@@ -39,6 +47,7 @@ public class RegisterControllerTest {
         accountService = Mockito.mock(AccountService.class);
         authenticationManager = Mockito.mock(AuthenticationManager.class);
         accountController = new AccountController(accountService, authenticationManager);
+        securityContext = Mockito.mock(SecurityContext.class);
         model = Mockito.mock(Model.class);
         request = Mockito.mock(HttpServletRequest.class);
         authentication = Mockito.mock(Authentication.class);
@@ -173,5 +182,66 @@ public class RegisterControllerTest {
         verify(model).addAttribute("lastName", LAST_NAME);
         verify(model).addAttribute("emailAddress", INVALID_EMAIL);
         assertEquals("registrationPage", userDetails);
+    }
+
+    @Test
+    void unconfirmedUser_UserRegisters_UserRedirectedToConfirmationPage() {
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.when(authentication.isAuthenticated()).thenReturn(true);
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_UNAUTHENTICATED")));
+
+        SecurityContextHolder.setContext(securityContext);
+
+        String viewName = accountController.confirmationPage();
+
+        Assertions.assertEquals("confirmationPage", viewName);
+    }
+
+    @Test
+    void unauthenticatedUser_UserTrysToNavigateToConfirmation_UserRedirectedToHomePage() {
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.when(authentication.isAuthenticated()).thenReturn(true);
+        Mockito.when(authentication.getAuthorities()).thenReturn(Collections.singletonList(null));
+
+        SecurityContextHolder.setContext(securityContext);
+
+        String viewName = accountController.confirmationPage();
+
+        Assertions.assertEquals("redirect:/home", viewName);
+    }
+
+    @Test
+    void AuthenticatedConfirmedUser_UserTrysToNavigateToConfirmation_UserRedirectedToMainPage() {
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.when(authentication.isAuthenticated()).thenReturn(true);
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
+
+        SecurityContextHolder.setContext(securityContext);
+
+        String viewName = accountController.confirmationPage();
+
+        Assertions.assertEquals("redirect:/main", viewName);
+    }
+
+    @Test
+    void testTryGetLoginTemplate_loggedOutUser_UserRedirected() {
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.when(authentication.isAuthenticated()).thenReturn(false);
+        Mockito.when(authentication.getAuthorities()).thenReturn(Collections.singletonList(null));
+
+        SecurityContextHolder.setContext(securityContext);
+
+        assertEquals("registrationPage", accountController.form());
+    }
+
+    @Test
+    void testTryGetLoginTemplate_loggedInUser_UserRedirected() {
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.when(authentication.isAuthenticated()).thenReturn(true);
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
+
+        SecurityContextHolder.setContext(securityContext);
+
+        assertEquals("redirect:/main", accountController.form());
     }
 }

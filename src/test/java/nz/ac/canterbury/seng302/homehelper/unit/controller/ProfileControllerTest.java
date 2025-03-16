@@ -18,6 +18,8 @@ import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Collections;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 public class ProfileControllerTest {
     private AccountService accountService;
     private AccountController profilePageController;
@@ -156,6 +158,19 @@ public class ProfileControllerTest {
 
         Assertions.assertEquals("redirect:/home", viewName);
         Mockito.verify(model, Mockito.never()).addAttribute(Mockito.anyString(), Mockito.any());
+    }
+
+    @Test
+    void unconfirmedUser_NavigatesToProfilePage_UserRedirectedToConfirmationPage() {
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.when(authentication.isAuthenticated()).thenReturn(true);
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_UNAUTHENTICATED")));
+
+        SecurityContextHolder.setContext(securityContext);
+
+        String viewName = profilePageController.profilePage(model);
+
+        Assertions.assertEquals("redirect:/confirmation", viewName);
     }
 
 }
