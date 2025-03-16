@@ -9,11 +9,14 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.ui.Model;
 
 import java.time.LocalDate;
+import java.util.Collection;
+import java.util.Collections;
 
 public class ProfileControllerTest {
     private AccountService accountService;
@@ -44,6 +47,7 @@ public class ProfileControllerTest {
 
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
@@ -68,6 +72,7 @@ public class ProfileControllerTest {
 
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED"))); // Assume logged in
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
@@ -92,6 +97,7 @@ public class ProfileControllerTest {
 
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
@@ -111,6 +117,7 @@ public class ProfileControllerTest {
     void noUserProvided_profileNavigatedTo_HtmlReflectsDetails() {
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
@@ -135,7 +142,7 @@ public class ProfileControllerTest {
 
         String viewName = profilePageController.profilePage(model);
 
-        Assertions.assertEquals("profilePage", viewName);
+        Assertions.assertEquals("redirect:/home", viewName);
         Mockito.verify(model, Mockito.never()).addAttribute(Mockito.anyString(), Mockito.any());
     }
 
@@ -147,7 +154,7 @@ public class ProfileControllerTest {
 
         String viewName = profilePageController.profilePage(model);
 
-        Assertions.assertEquals("profilePage", viewName);
+        Assertions.assertEquals("redirect:/home", viewName);
         Mockito.verify(model, Mockito.never()).addAttribute(Mockito.anyString(), Mockito.any());
     }
 

@@ -4,13 +4,9 @@ import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
-
-import java.util.Collection;
 
 /**
  * This is a basic spring boot controller, note the @link{Controller} annotation which defines this.
@@ -19,7 +15,7 @@ import java.util.Collection;
 @Controller
 public class HomePageController {
     Logger logger = LoggerFactory.getLogger(HomePageController.class);
-    AuthenticationService authenticationService;
+    AuthenticationService authenticationService = new AuthenticationService();
 
     /**
      * Redirects GET default url '/' to '/home'
