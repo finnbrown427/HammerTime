@@ -28,6 +28,8 @@ public class HomePageController {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
             return "redirect:/main";
+        } else if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
+            return "redirect:/confirmation";
         }
 
         return "redirect:/home";
@@ -45,6 +47,8 @@ public class HomePageController {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
             return "redirect:/main";
+        } else if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
+            return "redirect:/confirmation";
         }
 
         return "homePage";

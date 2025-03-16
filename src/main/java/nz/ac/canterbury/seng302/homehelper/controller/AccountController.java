@@ -46,8 +46,6 @@ public class AccountController {
     public String form() {
         logger.info("GET /register");
 
-
-
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
             return "redirect:/main";
@@ -78,6 +76,9 @@ public class AccountController {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
+                return "redirect:/confirmation";
+            }
             return "redirect:/home";
         }
 
@@ -256,7 +257,7 @@ public class AccountController {
             return "registrationPage";
         } else {
             Account account = new Account(email, firstName, lastName, password);
-            account.grantAuthority("ROLE_AUTHENTICATED");
+            account.grantAuthority("ROLE_UNAUTHENTICATED");
             accountService.addAccount(account);
 
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), password, account.getAuthorities());
@@ -279,14 +280,12 @@ public class AccountController {
     public String confirmationPage() {
         logger.info("GET /confirmationPage");
 
-        //TODO: add check for "Unauthenticated". This will make it work for register AND login redirects! on confirmation post request
-        // remember to only then authenticate the role then.
-
-//        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-//        if (authentication != null && authentication.isAuthenticated() &&
-//                authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_AUTHENTICATED"))) {
-//            return "redirect:/main";
-//        }
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
+            return "redirect:/home";
+        } else if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+            return "redirect:/main";
+        }
 
         return "confirmationPage";
     }
@@ -352,6 +351,9 @@ public class AccountController {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
+                return "redirect:/confirmation";
+            }
             return "redirect:/home";
         }
 

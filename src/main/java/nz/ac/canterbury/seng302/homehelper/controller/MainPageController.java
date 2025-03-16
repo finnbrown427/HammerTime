@@ -29,7 +29,11 @@ public class MainPageController {
         logger.info("GET /main");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
+                return "redirect:/confirmation";
+            }
             return "redirect:/home";
         }
 
