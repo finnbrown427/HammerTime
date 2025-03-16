@@ -70,62 +70,14 @@ public class RenovationFormController {
                                Model model) {
         logger.info("POST /createRenovationRecord");
         model.addAttribute("nameValidityRegex", nameValidityRegex);
+        model.addAttribute("originalName", name);
+        RenovationRecord renovationRecord = new RenovationRecord(name, renovationDescription, roomList);
 
-
-        if (name == null || name.trim().isEmpty()) { //Check name isn't empty
-            model.addAttribute("errorMessage", "Renovation record name cannot be empty");
-
-            model.addAttribute("displayName", name);
-            model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-            model.addAttribute("displayRooms", roomList);
-
-            return "createRenovationRecordPage";
-        }
-        if (!renovationRecordService.checkNameUniqueness(name)) {
-            model.addAttribute("errorMessage", "Renovation names must be unique");
-
-            model.addAttribute("displayName", name);
-            model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-            model.addAttribute("displayRooms", roomList);
-
-            return "createRenovationRecordPage";
-        }
-        if (roomList != null) {
-            for (String ul : roomList) {
-                if (!ul.matches(nameValidityRegex)) {
-                    model.addAttribute("errorMessage", "Room names must only include letters, " +
-                            "numbers, spaces, dots, hyphens or apostrophes");
-
-                    model.addAttribute("displayName", name);
-                    model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-                    model.addAttribute("displayRooms", roomList);
-
-                    return "createRenovationRecordPage";
-                }
-            }
-        }
-
-        if (!name.matches(nameValidityRegex)) { //Checks name against regular expression for character validation
-            model.addAttribute("errorMessage", "Renovation record name must only include letters, " +
-                    "numbers, spaces, dots, hyphens or apostrophes");
-
-            model.addAttribute("displayName", name.trim());
-            model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-            model.addAttribute("displayRooms", roomList);
-
-            return "createRenovationRecordPage";
-        } else if (renovationDescription.length() > 512) { //Check if renovation description is longer than character limit then errors
-            logger.warn("Renovation description is too long (max 512 characters)");
-            model.addAttribute("errorMessage", "Renovation record description must be 512 characters or less");
-
-            model.addAttribute("displayName", name.trim());
-            model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-            model.addAttribute("displayRooms", roomList);
-
+        if (!validityChecks(renovationRecord, model, true)) {
             return "createRenovationRecordPage";
         } else {
             try {
-                renovationRecordService.addFormResult(new RenovationRecord(name, renovationDescription, roomList));
+                renovationRecordService.addFormResult(renovationRecord);
                 model.addAttribute("displayName", name);
                 model.addAttribute("displayRenovationDescription", renovationDescription);
                 model.addAttribute("displayRooms", roomList);
@@ -151,7 +103,6 @@ public class RenovationFormController {
     @GetMapping("/editRenovationRecord/{id}")
     public String editForm(@PathVariable("id") Long id, Model model) {
         RenovationRecord renovationRecord = renovationRecordService.getFormResultById(id);
-        originalName = renovationRecord.getName();
         model.addAttribute("nameValidityRegex", nameValidityRegex);
 
         if (renovationRecord == null) {
@@ -170,74 +121,97 @@ public class RenovationFormController {
      * @return redirects to my renovations
      */
     @PostMapping("/editRenovationRecord/{id}/update")
-    public String updateForm(@PathVariable("id") Long id, @ModelAttribute("renovationRecord") RenovationRecord renovationRecord, RedirectAttributes redirectAttributes, Model model) {
+    public String updateForm(@PathVariable("id") Long id,
+                             @ModelAttribute("renovationRecord") RenovationRecord renovationRecord,
+                             @RequestParam(name = "originalName")
+                             RedirectAttributes redirectAttributes,
+                             Model model) {
+
         renovationRecord.setId(id);
+        model.addAttribute("originalName", originalName);
+        if (!validityChecks(renovationRecord, model, false)) {
+            return "editRenovationRecordPage";
+        } else {
+            logger.info("Updating Form with ID: " + renovationRecord.getId());
 
+            renovationRecordService.updateFormResult(renovationRecord);
+            redirectAttributes.addFlashAttribute("message", "Form updated successfully.");
+
+            return "redirect:/myRenovations";
+        }
+    }
+
+    /**
+     * Performs validity checks on the renovation record
+     * @param renovationRecord renovation record form to check
+     * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
+     * @return boolean success of the validity checks
+     */
+    private boolean validityChecks(RenovationRecord renovationRecord, Model model, boolean newRecord) {
         String name = renovationRecord.getName();
+        String originalName = (String) model.getAttribute("originalName");
         String renovationDescription = renovationRecord.getRenovationDescription();
-        List<String> rooms = renovationRecord.getRooms();
-
+        List<String> roomList = renovationRecord.getRooms();
         if (name == null || name.trim().isEmpty()) { //Check name isn't empty
             model.addAttribute("errorMessage", "Renovation record name cannot be empty");
+            model.addAttribute("displayName", name);
+            model.addAttribute("displayRenovationDescription", renovationDescription.trim());
+            model.addAttribute("displayRooms", roomList);
 
-            model.addAttribute("name", name);
-            model.addAttribute("renovationDescription", renovationDescription.trim());
-            model.addAttribute("rooms", rooms);
-
-            return "editRenovationRecordPage";
+            return false;
         }
-        if (!name.equals(originalName)) {
+        if (newRecord) {
             if (!renovationRecordService.checkNameUniqueness(name)) {
                 model.addAttribute("errorMessage", "Renovation names must be unique");
+                model.addAttribute("displayName", name);
+                model.addAttribute("displayRenovationDescription", renovationDescription.trim());
+                model.addAttribute("displayRooms", roomList);
 
-                model.addAttribute("name", name);
-                model.addAttribute("renovationDescription", renovationDescription.trim());
-                model.addAttribute("rooms", rooms);
+                return false;
+            }
+        } else {
+            if (!name.equals(originalName)) {
+                if (!renovationRecordService.checkNameUniqueness(name)) {
+                    model.addAttribute("errorMessage", "Renovation names must be unique");
+                    model.addAttribute("displayName", name);
+                    model.addAttribute("displayRenovationDescription", renovationDescription.trim());
+                    model.addAttribute("displayRooms", roomList);
 
-                return "editRenovationRecordPage";
+                    return false;
+                }
             }
         }
-
-        if (rooms != null) {
-            for (String room : rooms) {
-                if (!room.matches(nameValidityRegex)) {
+        if (roomList != null) {
+            for (String ul : roomList) {
+                if (!ul.matches(nameValidityRegex)) {
                     model.addAttribute("errorMessage", "Room names must only include letters, " +
                             "numbers, spaces, dots, hyphens or apostrophes");
+                    model.addAttribute("displayName", name);
+                    model.addAttribute("displayRenovationDescription", renovationDescription.trim());
+                    model.addAttribute("displayRooms", roomList);
 
-                    model.addAttribute("name", name);
-                    model.addAttribute("renovationDescription", renovationDescription.trim());
-                    model.addAttribute("rooms", rooms);
-
-                    return "editRenovationRecordPage";
+                    return false;
                 }
             }
         }
         if (!name.matches(nameValidityRegex)) { //Checks name against regular expression for character validation
             model.addAttribute("errorMessage", "Renovation record name must only include letters, " +
                     "numbers, spaces, dots, hyphens or apostrophes");
+            model.addAttribute("displayName", name.trim());
+            model.addAttribute("displayRenovationDescription", renovationDescription.trim());
+            model.addAttribute("displayRooms", roomList);
 
-            model.addAttribute("name", name);
-            model.addAttribute("renovationDescription", renovationDescription.trim());
-            model.addAttribute("rooms", rooms);
-
-            return "editRenovationRecordPage";
+            return false;
         } else if (renovationDescription.length() > 512) { //Check if renovation description is longer than character limit then errors
             logger.warn("Renovation description is too long (max 512 characters)");
             model.addAttribute("errorMessage", "Renovation record description must be 512 characters or less");
+            model.addAttribute("displayName", name.trim());
+            model.addAttribute("displayRenovationDescription", renovationDescription.trim());
+            model.addAttribute("displayRooms", roomList);
 
-            model.addAttribute("name", name);
-            model.addAttribute("renovationDescription", renovationDescription.trim());
-            model.addAttribute("rooms", rooms);
-
-            return "editRenovationRecordPage";
+            return false;
         }
-
-        logger.info("Updating Form with ID: " + renovationRecord.getId());
-
-        renovationRecordService.updateFormResult(renovationRecord);
-        redirectAttributes.addFlashAttribute("message", "Form updated successfully.");
-
-        return "redirect:/myRenovations";
+        return true;
     }
 
     /**
