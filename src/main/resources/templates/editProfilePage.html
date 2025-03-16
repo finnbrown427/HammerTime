@@ -23,20 +23,26 @@
                 <form th:action="@{/editProfile}" method="post" style="width: 100%;">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h5>First Name:</h5>
-                        <input type="text" class="form-control rounded-3 w-50" style="color: #686565;" id="firstName" name="firstName" th:value="${fNameText}" />
-                        <div class="invalid-feedback" th:text="${firstNameError}"></div>
+                        <div class="d-flex flex-column w-50">
+                            <input type="text" class="form-control rounded-3"  style="width: max-content; color: #686565;" id="firstName" name="firstName" th:value="${fNameText}" th:classappend="${firstNameClass}" />
+                            <div class="invalid-feedback d-block" th:if="${firstNameError}" th:text="${firstNameError}"></div>
+                        </div>
                     </div>
 
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h5>Last Name:</h5>
-                        <input type="text" class="form-control w-50" style="color: #686565;" id="lastName" name="lastName" th:value="${lNameText}" th:classappend="${lastNameClass}" />
-                        <div class="invalid-feedback" th:text="${lastNameError}"></div>
+                        <div class="d-flex flex-column w-50">
+                            <input type="text" class="form-control rounded-3"  style="width: max-content; color: #686565;" id="lastName" name="lastName" th:value="${lNameText}" th:classappend="${lastNameClass}" />
+                            <div class="invalid-feedback d-block" th:if="${lastNameError}" th:text="${lastNameError}"></div>
+                        </div>
                     </div>
 
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h5>Email:</h5>
-                        <input type="email" class="form-control" style="width: max-content; color: #686565;" id="emailAddress" name="emailAddress" th:value="${emailText}" th:classappend="${emailClass}" />
-                        <div class="invalid-feedback" th:text="${emailError}"></div>
+                        <div class="d-flex flex-column w-50">
+                            <input type="email" class="form-control rounded-3" style="width: max-content; color: #686565;" id="emailAddress" name="emailAddress" th:value="${emailText}" th:classappend="${emailClass}" />
+                            <div class="invalid-feedback d-block" th:if="${emailError}" th:text="${emailError}"></div>
+                        </div>
                     </div>
 
                     <div class = "d-flex justify-content-between pt-5">

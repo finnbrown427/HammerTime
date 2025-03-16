@@ -59,7 +59,7 @@ public class AccountController {
     public String submitEditProfileForm(HttpServletRequest request,
                                         @RequestParam(name = "firstName") String firstName,
                                         @RequestParam(name = "lastName") String lastName,
-                                        @RequestParam(name = "username") String email,
+                                        @RequestParam(name = "emailAddress") String email,
                                         Model model) {
         logger.info("POST /editProfile");
         boolean errored = false;
@@ -69,9 +69,9 @@ public class AccountController {
         errored = validateNames(firstName, lastName, model);
         errored = validateEmailForNewAccountsOrEditing(email, errored, model, true, currentUserEmail);
         if (errored) {
-            model.addAttribute("firstName", firstName); // This is how we pass through the users inputs to the refreshed page
-            model.addAttribute("lastName", lastName);
-            model.addAttribute("emailAddress", email);
+            model.addAttribute("fNameText", firstName); // This is how we pass through the users inputs to the refreshed page
+            model.addAttribute("lNameText", lastName);
+            model.addAttribute("emailText", email);
             return "editProfilePage";
         } else {
             logger.info("Current User is: {} ", currentUserEmail);
