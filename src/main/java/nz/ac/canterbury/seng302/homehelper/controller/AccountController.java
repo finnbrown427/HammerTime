@@ -257,7 +257,8 @@ public class AccountController {
             return "registrationPage";
         } else {
             Account account = new Account(email, firstName, lastName, password);
-            account.grantAuthority("ROLE_UNAUTHENTICATED");
+            // account.grantAuthority("ROLE_UNAUTHENTICATED"); TODO: bring this back when the rest of confirmation code validation is implemented
+            account.grantAuthority("ROLE_AUTHENTICATED");
             accountService.addAccount(account);
 
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), password, account.getAuthorities());
