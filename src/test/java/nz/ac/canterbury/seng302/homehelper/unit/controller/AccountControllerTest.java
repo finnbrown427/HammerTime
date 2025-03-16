@@ -346,9 +346,9 @@ public class AccountControllerTest {
         String path = accountController.submitEditProfileForm(request, "", LAST_NAME, VALID_EMAIL, model);
         verify(model).addAttribute("firstNameError", "First name cannot be empty");
         verify(model).addAttribute("firstNameClass", "is-invalid");
-        verify(model).addAttribute("firstName", "");
-        verify(model).addAttribute("lastName", LAST_NAME);
-        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("fNameText", "");
+        verify(model).addAttribute("lNameText", LAST_NAME);
+        verify(model).addAttribute("emailText", VALID_EMAIL);
         assertEquals("editProfilePage", path);
     }
 
@@ -357,9 +357,9 @@ public class AccountControllerTest {
         String path = accountController.submitEditProfileForm(request, INVALID_CHARACTER_NAME, LAST_NAME, VALID_EMAIL, model);
         verify(model).addAttribute("firstNameError", "First name must only include letters, spaces, hyphens or apostrophes");
         verify(model).addAttribute("firstNameClass", "is-invalid");
-        verify(model).addAttribute("firstName", INVALID_CHARACTER_NAME);
-        verify(model).addAttribute("lastName", LAST_NAME);
-        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("fNameText", INVALID_CHARACTER_NAME);
+        verify(model).addAttribute("lNameText", LAST_NAME);
+        verify(model).addAttribute("emailText", VALID_EMAIL);
         assertEquals("editProfilePage", path);
     }
 
@@ -367,11 +367,11 @@ public class AccountControllerTest {
     void testSubmitEditProfileForm_emailExistsAndDoesntBelongToCurrentUser_returnEditProfileForm() {
         when(accountService.accountExists(VALID_EMAIL)).thenReturn(true);
         String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, model);
-        verify(model, times(1)).addAttribute(eq("emailError"),eq( "This email address is already in use"));
+        verify(model, times(1)).addAttribute(eq("emailError"), eq("This email address is already in use"));
         verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
-        verify(model).addAttribute("firstName", VALID_FIRST_NAME);
-        verify(model).addAttribute("lastName", LAST_NAME);
-        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("fNameText", VALID_FIRST_NAME);
+        verify(model).addAttribute("lNameText", LAST_NAME);
+        verify(model).addAttribute("emailText", VALID_EMAIL);
         assertEquals("editProfilePage", path);
     }
 }
