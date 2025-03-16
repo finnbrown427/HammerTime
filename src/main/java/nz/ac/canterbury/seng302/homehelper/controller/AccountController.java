@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.validation.FormValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
@@ -26,6 +28,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class AccountController {
     Logger logger = LoggerFactory.getLogger(AccountController.class);
     FormValidation formValidation = new FormValidation();
+    AuthenticationService authenticationService;
     private final AccountService accountService;
     private final AuthenticationManager authenticationManager;
 
@@ -43,6 +46,13 @@ public class AccountController {
     @GetMapping("/register")
     public String form() {
         logger.info("GET /register");
+
+
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+            return "redirect:/main";
+        }
 
         return "registrationPage";
     }
@@ -67,15 +77,18 @@ public class AccountController {
     public String editProfile(Model model) {
         logger.info("GET /editProfile");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && authentication.isAuthenticated()) {
 
-            String username = authentication.getName();
-            Account account = accountService.getAccount(username);
-            model.addAttribute("fNameText", account.getFName());
-            model.addAttribute("lNameText", account.getLName());
-            model.addAttribute("emailText", account.getEmail());
-            model.addAttribute("account", account);
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+            return "redirect:/home";
         }
+
+        String username = authentication.getName();
+        Account account = accountService.getAccount(username);
+        model.addAttribute("fNameText", account.getFName());
+        model.addAttribute("lNameText", account.getLName());
+        model.addAttribute("emailText", account.getEmail());
+        model.addAttribute("account", account);
+
         return "editProfilePage";
     }
 
@@ -244,7 +257,7 @@ public class AccountController {
             return "registrationPage";
         } else {
             Account account = new Account(email, firstName, lastName, password);
-            account.grantAuthority("ROLE_USER");
+            account.grantAuthority("ROLE_AUTHENTICATED");
             accountService.addAccount(account);
 
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), password, account.getAuthorities());
@@ -267,6 +280,15 @@ public class AccountController {
     public String confirmationPage() {
         logger.info("GET /confirmationPage");
 
+        //TODO: add check for "Unauthenticated". This will make it work for register AND login redirects! on confirmation post request
+        // remember to only then authenticate the role then.
+
+//        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+//        if (authentication != null && authentication.isAuthenticated() &&
+//                authentication.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_AUTHENTICATED"))) {
+//            return "redirect:/main";
+//        }
+
         return "confirmationPage";
     }
 
@@ -278,6 +300,12 @@ public class AccountController {
     @GetMapping("/login")
     public String getLoginTemplate() {
         logger.info("GET /login");
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+            return "redirect:/main";
+        }
+
         return "loginPage";
     }
 
@@ -324,16 +352,17 @@ public class AccountController {
         logger.info("GET /profilePage");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
-        if (authentication != null && authentication.isAuthenticated()) {
-            String username = authentication.getName();
-            Account account = accountService.getAccount(username);
-            model.addAttribute("fNameText", account.getFName());
-            model.addAttribute("lNameText", account.getLName());
-            model.addAttribute("emailText", account.getEmail());
-            model.addAttribute("createdTimestampText", account.getCreatedTimestamp());
-            model.addAttribute("account", account);
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+            return "redirect:/home";
         }
+
+        String username = authentication.getName();
+        Account account = accountService.getAccount(username);
+        model.addAttribute("fNameText", account.getFName());
+        model.addAttribute("lNameText", account.getLName());
+        model.addAttribute("emailText", account.getEmail());
+        model.addAttribute("createdTimestampText", account.getCreatedTimestamp());
+        model.addAttribute("account", account);
 
         return "profilePage";
     }

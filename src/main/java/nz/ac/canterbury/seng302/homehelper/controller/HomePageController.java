@@ -1,9 +1,16 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+
+import java.util.Collection;
 
 /**
  * This is a basic spring boot controller, note the @link{Controller} annotation which defines this.
@@ -12,6 +19,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class HomePageController {
     Logger logger = LoggerFactory.getLogger(HomePageController.class);
+    AuthenticationService authenticationService;
 
     /**
      * Redirects GET default url '/' to '/home'
@@ -20,8 +28,15 @@ public class HomePageController {
     @GetMapping("/")
     public String home() {
         logger.info("GET /");
-        return "redirect:./home";
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+            return "redirect:/main";
+        }
+
+        return "redirect:/home";
     }
+
 
     /**
      * Gets the thymeleaf page representing the /home page
@@ -30,6 +45,12 @@ public class HomePageController {
     @GetMapping("/home")
     public String getHomeTemplate() {
         logger.info("GET /home");
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+            return "redirect:/main";
+        }
+
         return "homePage";
     }
 }
