@@ -281,10 +281,10 @@ public class AccountController {
         logger.info("GET /confirmationPage");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
-            return "redirect:/home";
-        } else if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
             return "redirect:/main";
+        } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
+            return "redirect:/home";
         }
 
         return "confirmationPage";
