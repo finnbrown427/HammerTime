@@ -18,41 +18,33 @@
         <div class="d-flex justify-content-center align-items-center m-lg-5">
             <img src="/images/add_profile_image.png" alt="ProfileImage" width="150" height="150">
         </div>
-        <div class="p-20 modal-container" style="position: relative;display: flex; justify-content: flex-start;">
-            <div class="modal-body-d p-3 pt-0" style="width: 100%; height: 100%;">
-                <form th:action="@{/editProfile}" method="post" style="width: 100%; height: 100%">
-                    <div style="margin-bottom: 20px; display: flex; align-items: center;">
-                        <h5 style="margin-right: 10px;">First Name:</h5>
-                        <div class="form-floating flex-grow-1">
-                            <input type="text" class="form-control rounded-3" id="firstName" name="firstName" th:placeholder="gdjhfgdkjhf" th:classappend="${firstNameClass}" th:value="${firstName}"/>
-                                <label for="firstName" th:text="${fNameText}"></label>
-                            <div class="invalid-feedback" th:text="${firstNameError}"></div>
-                        </div>
-                    </div>
-                    <div style="margin-bottom: 20px; display: flex; align-items: center;">
-                        <h5 style="margin-right: 10px;">Last Name:</h5>
-                        <div class="form-floating flex-grow-1">
-                            <input type="text" class="form-control rounded-3" id="lastName" name="lastName" th:placeholder="${lNameText}" th:classappend="${lastNameClass}" th:value="${lastName}"/>
-                                <label for="lastName" th:text="${lNameText}"></label>
-                            <div class="invalid-feedback" th:text="${lastNameError}"></div>
-                        </div>
+        <div class="p-20 modal-container" style="position: relative; display: flex; justify-content: center;">
+            <div class="modal-body-d pt-0 w-75">
+                <form th:action="@{/editProfile}" method="post" style="width: 100%;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5>First Name:</h5>
+                        <input type="text" class="form-control rounded-3 w-50" style="color: #686565;" id="firstName" name="firstName" th:value="${fNameText}" />
+                        <div class="invalid-feedback" th:text="${firstNameError}"></div>
                     </div>
 
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5>Last Name:</h5>
+                        <input type="text" class="form-control w-50" style="color: #686565;" id="lastName" name="lastName" th:value="${lNameText}" th:classappend="${lastNameClass}" />
+                        <div class="invalid-feedback" th:text="${lastNameError}"></div>
+                    </div>
 
-                    <div class="col-md-2" style="display: flex; align-items: center; margin-bottom: 20px;width: 100%;">
-                        <h5 class="mb-0 me-3" style="flex-shrink: 0;">Email</h5>
-                        <div class="form-floating flex-grow-1">
-                            <input type="text" class="form-control rounded-3" id="emailAddress" name="username" th:placeholder="${emailText}" th:classappend="${emailClass}" th:value="${emailAddress}"/>
-                            <label for="emailAddress" th:text="${emailText}"></label> <!-- Keep label accessible but visually hidden -->
-                            <div class="invalid-feedback" th:text="${emailError}"></div>
-                        </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5>Email:</h5>
+                        <input type="email" class="form-control" style="width: max-content; color: #686565;" id="emailAddress" name="emailAddress" th:value="${emailText}" th:classappend="${emailClass}" />
+                        <div class="invalid-feedback" th:text="${emailError}"></div>
                     </div>
-                    <div class = "d-flex justify-content-between mt-5">
-                        <button type="submit" class="btn btn-primary mb-2 w-25 submission-button" style="min-width: 100px;position: absolute; bottom: 20px; right: 0;">Submit</button>
-                        <a class="btn btn-secondary mb-2 w-25" href="/profile" style="min-width: 100px;position: absolute; bottom: 20px; right: 200px;">Cancel</a>
+
+                    <div class = "d-flex justify-content-between pt-5">
+                        <button type="submit" class="btn mb-2 w-25 submission-button" style="margin-top: 86px">Submit</button>
+                        <a class="btn mb-2 w-25 secondary-button" href="/profile" style="margin-top: 86px">Cancel</a>
                     </div>
+
                 </form>
-
             </div>
         </div>
     </div>
