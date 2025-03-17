@@ -21,12 +21,10 @@ public class RenovationFormController {
     private final RenovationRecordService renovationRecordService;
 
     private final String nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.' -]+$"; //Allowed characters
-    private String originalName;
 
     @Autowired
     public RenovationFormController(RenovationRecordService renovationRecordService) {
         this.renovationRecordService = renovationRecordService;
-        this.originalName = "";
     }
 
     /**
@@ -63,7 +61,7 @@ public class RenovationFormController {
      *              with values being set to relevant parameters provided
      * @return thymeleaf demoFormTemplate
      */
-    @PostMapping("/createRenovationRecord") //TODO: rename to: createRenovationRecord
+    @PostMapping("/createRenovationRecord")
     public String submitRecord(@RequestParam(name="name") String name,
                                @RequestParam(name = "renovationDescription") String renovationDescription,
                                @RequestParam(name = "rooms", required = false) List<String> roomList,
