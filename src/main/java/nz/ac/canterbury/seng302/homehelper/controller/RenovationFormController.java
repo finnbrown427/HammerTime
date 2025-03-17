@@ -152,18 +152,14 @@ public class RenovationFormController {
         List<String> roomList = renovationRecord.getRooms();
         if (name == null || name.trim().isEmpty()) { //Check name isn't empty
             model.addAttribute("errorMessage", "Renovation record name cannot be empty");
-            model.addAttribute("displayName", name);
-            model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-            model.addAttribute("displayRooms", roomList);
+            resetModel(model, name, renovationDescription, roomList);
 
             return false;
         }
         if (newRecord) {
             if (!renovationRecordService.checkNameUniqueness(name)) {
                 model.addAttribute("errorMessage", "Renovation names must be unique");
-                model.addAttribute("displayName", name);
-                model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-                model.addAttribute("displayRooms", roomList);
+                resetModel(model, name, renovationDescription, roomList);
 
                 return false;
             }
@@ -171,9 +167,7 @@ public class RenovationFormController {
             if (!name.equals(originalName)) {
                 if (!renovationRecordService.checkNameUniqueness(name)) {
                     model.addAttribute("errorMessage", "Renovation names must be unique");
-                    model.addAttribute("displayName", name);
-                    model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-                    model.addAttribute("displayRooms", roomList);
+                    resetModel(model, name, renovationDescription, roomList);
 
                     return false;
                 }
@@ -184,9 +178,7 @@ public class RenovationFormController {
                 if (!ul.matches(nameValidityRegex)) {
                     model.addAttribute("errorMessage", "Room names must only include letters, " +
                             "numbers, spaces, dots, hyphens or apostrophes");
-                    model.addAttribute("displayName", name);
-                    model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-                    model.addAttribute("displayRooms", roomList);
+                    resetModel(model, name, renovationDescription, roomList);
 
                     return false;
                 }
@@ -195,21 +187,29 @@ public class RenovationFormController {
         if (!name.matches(nameValidityRegex)) { //Checks name against regular expression for character validation
             model.addAttribute("errorMessage", "Renovation record name must only include letters, " +
                     "numbers, spaces, dots, hyphens or apostrophes");
-            model.addAttribute("displayName", name.trim());
-            model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-            model.addAttribute("displayRooms", roomList);
+            resetModel(model, name, renovationDescription, roomList);
 
             return false;
         } else if (renovationDescription.length() > 512) { //Check if renovation description is longer than character limit then errors
             logger.warn("Renovation description is too long (max 512 characters)");
             model.addAttribute("errorMessage", "Renovation record description must be 512 characters or less");
-            model.addAttribute("displayName", name.trim());
-            model.addAttribute("displayRenovationDescription", renovationDescription.trim());
-            model.addAttribute("displayRooms", roomList);
-
+            resetModel(model, name, renovationDescription, roomList);
             return false;
         }
         return true;
+    }
+
+    /**
+     * Resets attribute values of the model
+     * @param model renovation record model
+     * @param name renovation name
+     * @param renovationDescription renovation description
+     * @param roomList renovation room list
+     */
+    private void resetModel(Model model, String name, String renovationDescription, List<String> roomList) {
+        model.addAttribute("displayName", name.trim());
+        model.addAttribute("displayRenovationDescription", renovationDescription.trim());
+        model.addAttribute("displayRooms", roomList);
     }
 
     /**
