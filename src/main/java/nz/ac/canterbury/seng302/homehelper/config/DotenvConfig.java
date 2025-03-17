@@ -1,13 +1,14 @@
-package nz.ac.canterbury.seng302.homehelper;
+package nz.ac.canterbury.seng302.homehelper.config;
 
 import io.github.cdimascio.dotenv.Dotenv;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.stereotype.Controller;
 
 /**
  * Config class required for loading the .env file to store variables we don't want on gitlab
  */
-@Configuration
+@Controller
 public class DotenvConfig {
 
     /**
