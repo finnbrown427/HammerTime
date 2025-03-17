@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import io.github.cdimascio.dotenv.Dotenv;
 import jakarta.mail.AuthenticationFailedException;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -18,7 +17,6 @@ import org.springframework.stereotype.Service;
 @Service
 public class EmailService {
     private final JavaMailSender mailSender;
-    private final Dotenv dotenv;
     Logger logger = LoggerFactory.getLogger(EmailService.class);
 
     /**
@@ -26,9 +24,8 @@ public class EmailService {
      * @param mailSender the JavaMailSender used for sending the emails
      */
     @Autowired
-    public EmailService(JavaMailSender mailSender, Dotenv dotenv) {
+    public EmailService(JavaMailSender mailSender) {
         this.mailSender = mailSender;
-        this.dotenv = dotenv;
     }
 
     /**
