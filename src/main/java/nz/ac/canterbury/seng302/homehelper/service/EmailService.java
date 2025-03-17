@@ -53,15 +53,15 @@ public class EmailService {
             logger.info("Preparing message to send to {}", to);
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true);
-            helper.setFrom(dotenv.get("MAIL_USERNAME"));
+            helper.setFrom(System.getenv("MAIL_USERNAME"));
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(content, true);
             mailSender.send(message);
             logger.info("Email successfully sent to: {}", to);
         } catch (AuthenticationFailedException e) {
-            String username = System.getenv("EMAIL_USERNAME");
-            String password = System.getenv("EMAIL_PASSWORD");
+            String username = System.getenv("MAIL_USERNAME");
+            String password = System.getenv("MAIL_PASSWORD");
             logger.error("Authentication has failed. Attempted logging in using Username: {}, Password: {}", username, password);
             logger.error("More info: {}", e.getMessage());
         } catch (MessagingException e) {

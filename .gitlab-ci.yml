@@ -16,7 +16,7 @@ junit:
   stage: test
   script:
     - export MAIL_USERNAME=homehelper700@gmail.com
-    - export MAIL_PASSWORD=oztx ijwi jtpl yyzu
+    - export MAIL_PASSWORD="oztx ijwi jtpl yyzu"
     - printenv | grep MAIL
     - ./gradlew test
     # TODO: when configuring SonarQube to show code coverage in tests, you will need to add some lines here
