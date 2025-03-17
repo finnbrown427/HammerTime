@@ -151,7 +151,12 @@ public class RegisterPageController {
             }
             model.addAttribute("account", account); // We need to pass the account through to the html to display info
             logger.debug("Account registered: First Name={}, Last Name={} Email={}", firstName, lastName, email);
-            emailService.sendConfirmationEmail("calebcooper8812@gmail.com");
+            try {
+                logger.info("Sending email verification confirmation");
+                emailService.sendConfirmationEmail(email);
+            } catch (Exception e) {
+                logger.error("An error has occurred ");
+            }
             return "redirect:/profile"; // Redirect so that url is updated
         }
     }

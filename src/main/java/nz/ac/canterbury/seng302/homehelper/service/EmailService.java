@@ -2,7 +2,11 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import io.github.cdimascio.dotenv.Dotenv;
 import jakarta.mail.AuthenticationFailedException;
+import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import nz.ac.canterbury.seng302.homehelper.controller.RegisterPageController;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
@@ -14,6 +18,7 @@ import org.springframework.stereotype.Service;
 public class EmailService {
     private final JavaMailSender mailSender;
     private final Dotenv dotenv;
+    Logger logger = LoggerFactory.getLogger(EmailService.class);
 
     /**
      * Constructor for EmailService, takes in a JavaMailSender as input
@@ -43,6 +48,7 @@ public class EmailService {
      */
     private void sendEmail(String to, String subject, String content) {
         try {
+            logger.info("Preparing message to send to {}", to);
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true);
             helper.setFrom(dotenv.get("MAIL_USERNAME"));
@@ -50,13 +56,15 @@ public class EmailService {
             helper.setSubject(subject);
             helper.setText(content, true);
             mailSender.send(message);
+            logger.info("Email successfully sent to: {}", to);
         } catch (AuthenticationFailedException e) {
             String username = System.getenv("EMAIL_USERNAME");
             String password = System.getenv("EMAIL_PASSWORD");
-            System.err.println("Authentication failed. Username: " + username + ", Password: " + password);
-            e.printStackTrace();
-        } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("Authentication has failed. Attempted logging in using Username: {}, Password: {}", username, password);
+            logger.error("More info: {}", e.getMessage());
+        } catch (MessagingException e) {
+            logger.error("Failed to send email to {}", to);
+            logger.error("More info: {}", e.getMessage());
         }
     }
 }
