@@ -25,6 +25,7 @@ public class EmailService {
      * Constructor for EmailService, takes in a JavaMailSender as input
      * @param mailSender the JavaMailSender used for sending the emails
      */
+    @Autowired
     public EmailService(JavaMailSender mailSender, Dotenv dotenv) {
         this.mailSender = mailSender;
         this.dotenv = dotenv;
