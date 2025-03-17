@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.validation.FormValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class AccountController {
     Logger logger = LoggerFactory.getLogger(AccountController.class);
     FormValidation formValidation = new FormValidation();
+    AuthenticationService authenticationService = new AuthenticationService();
     private final AccountService accountService;
     private final AuthenticationManager authenticationManager;
 
@@ -44,20 +46,57 @@ public class AccountController {
     public String form() {
         logger.info("GET /register");
 
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+            return "redirect:/main";
+        }
+
         return "registrationPage";
     }
 
-    @PostMapping("editProfile")
+    /**
+     * Submits the edit profile form, updates user account details, re-authenticates user with new details and validates user input
+     * @param firstName user's first name
+     * @param lastName user's last name
+     * @param email user's email
+     * @param model model to pass data to the view
+     * @return thymeleaf profilePage HTML if successful, sends back to registrationPage HTML if errors, passing through the user's inputs
+     */
+    @PostMapping("/editProfile")
     public String submitEditProfileForm(HttpServletRequest request,
                                         @RequestParam(name = "firstName") String firstName,
                                         @RequestParam(name = "lastName") String lastName,
-                                        @RequestParam(name = "username") String email,
+                                        @RequestParam(name = "emailAddress") String email,
                                         Model model) {
         logger.info("POST /editProfile");
-        // TODO: implement validation logic
-        // TODO: implement updating Repository
-        return "redirect:/profile";
+        boolean errored = false;
+
+        email = email.toLowerCase();
+        String currentUserEmail = accountService.getCurrentUserAccount();
+        errored = validateNames(firstName, lastName, model);
+        errored = validateEmailForNewAccountsOrEditing(email, errored, model, true, currentUserEmail);
+        if (errored) {
+            model.addAttribute("fNameText", firstName); // This is how we pass through the users inputs to the refreshed page
+            model.addAttribute("lNameText", lastName);
+            model.addAttribute("emailText", email);
+            return "editProfilePage";
+        } else {
+            logger.info("Current User is: {} ", currentUserEmail);
+            Account account = accountService.updateAccount(firstName, lastName, email, currentUserEmail);
+            logger.info("Current User updated email to {} ", account.getEmail());
+            // make a new token for the new user credentials
+            UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
+            Authentication authentication = authenticationManager.authenticate(token);
+            if (authentication.isAuthenticated()) {
+                SecurityContextHolder.getContext().setAuthentication(authentication);
+                request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
+                model.addAttribute("account", account); // We need to pass the account through to the html to display info
+            }
+            logger.info("Account edited: First Name={}, Last Name={} Email={}", firstName, lastName, email);
+            return "redirect:/profile"; // Redirect so that url is updated
+        }
     }
+
 
     /**
      * Gets editProfilePage to be displayed
@@ -67,15 +106,21 @@ public class AccountController {
     public String editProfile(Model model) {
         logger.info("GET /editProfile");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && authentication.isAuthenticated()) {
 
-            String username = authentication.getName();
-            Account account = accountService.getAccount(username);
-            model.addAttribute("fNameText", account.getFName());
-            model.addAttribute("lNameText", account.getLName());
-            model.addAttribute("emailText", account.getEmail());
-            model.addAttribute("account", account);
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
+                return "redirect:/confirmation";
+            }
+            return "redirect:/home";
         }
+
+        String username = authentication.getName();
+        Account account = accountService.getAccount(username);
+        model.addAttribute("fNameText", account.getFName());
+        model.addAttribute("lNameText", account.getLName());
+        model.addAttribute("emailText", account.getEmail());
+        model.addAttribute("account", account);
+
         return "editProfilePage";
     }
 
@@ -94,7 +139,7 @@ public class AccountController {
             model.addAttribute("firstNameClass", "is-invalid"); // NOTE: is-invalid is a built-in class that sets the border of a form input to red and adds a little icon too
             errored = true;
         } else if (!formValidation.correctNameRequirements(firstName)) {
-            model.addAttribute("firstNameError", "First name must only include spaces, hyphens or apostrophes");
+            model.addAttribute("firstNameError", "First name must only include letters, spaces, hyphens or apostrophes");
             model.addAttribute("firstNameClass", "is-invalid");
             errored = true;
         } else if (formValidation.nameNotTooLong(firstName)) {
@@ -103,7 +148,7 @@ public class AccountController {
             errored = true;
         }
         if (!formValidation.inputEmpty(firstName) && !formValidation.correctNameRequirements(lastName)) {
-            model.addAttribute("lastNameError", "Last name must only include spaces, hyphens or apostrophes");
+            model.addAttribute("lastNameError", "Last name must only include letters spaces, hyphens or apostrophes");
             model.addAttribute("lastNameClass", "is-invalid");
             errored = true;
         } else if (formValidation.nameNotTooLong(lastName)) {
@@ -120,15 +165,16 @@ public class AccountController {
      * @param model Model to pass parameters through to the html
      * @return errored to main method
      */
-    private boolean validateEmailForNewAccountsOrEditing(String email, boolean errored, Model model) {
+    private boolean validateEmailForNewAccountsOrEditing(String email, boolean errored, Model model, boolean isUpdatingProfile, String currentUserEmail) {
         if (formValidation.inputEmpty(email) || !formValidation.correctEmailAddressFormat(email)) {
             model.addAttribute("emailError", "Email address must be in the form 'jane@doe.nz'");
             model.addAttribute("emailClass", "is-invalid");
             errored = true;
         }
 
-        // Email uniqueness validation
-        if (accountService.accountExists(email)) {
+        // Email uniqueness validation for registration
+        // When updating profile, the new email can match the current email only
+        if ((!isUpdatingProfile && accountService.accountExists(email)) || (isUpdatingProfile && accountService.accountExists(email) && !email.equals(currentUserEmail))) {
             model.addAttribute("emailError", "This email address is already in use");
             model.addAttribute("emailClass", "is-invalid");
             logger.info("Duplicate email found: " + email);
@@ -142,14 +188,6 @@ public class AccountController {
         if (formValidation.inputEmpty(email) || !formValidation.correctEmailAddressFormat(email)) {
             model.addAttribute("emailError", "Email address must be in the form 'jane@doe.nz'");
             model.addAttribute("emailClass", "is-invalid");
-            errored = true;
-        }
-
-        // Email uniqueness validation
-        if (accountService.accountExists(email)) {
-            model.addAttribute("emailError", "This email address is already in use");
-            model.addAttribute("emailClass", "is-invalid");
-            logger.info("Duplicate email found: " + email);
             errored = true;
         }
         return errored;
@@ -234,7 +272,7 @@ public class AccountController {
 
         email = email.toLowerCase();
         errored = validateNames(firstName, lastName, model);
-        errored = validateEmailForNewAccountsOrEditing(email, errored, model);
+        errored = validateEmailForNewAccountsOrEditing(email, errored, model, false, "");
         errored = validatePassword(password, confirmPassword, errored, model);
 
         if (errored) {
@@ -244,10 +282,11 @@ public class AccountController {
             return "registrationPage";
         } else {
             Account account = new Account(email, firstName, lastName, password);
-            account.grantAuthority("ROLE_USER");
+            // account.grantAuthority("ROLE_UNAUTHENTICATED"); TODO: bring this back when the rest of confirmation code validation is implemented
+            account.grantAuthority("ROLE_AUTHENTICATED");
             accountService.addAccount(account);
 
-            UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), password, account.getAuthorities());
+            UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
             Authentication authentication = authenticationManager.authenticate(token);
             if (authentication.isAuthenticated()) {
                 SecurityContextHolder.getContext().setAuthentication(authentication);
@@ -266,6 +305,13 @@ public class AccountController {
     @GetMapping("/confirmationPage")
     public String confirmationPage() {
         logger.info("GET /confirmationPage");
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+            return "redirect:/main";
+        } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
+            return "redirect:/home";
+        }
 
         return "confirmationPage";
     }
@@ -314,6 +360,12 @@ public class AccountController {
     @GetMapping("/login")
     public String getLoginTemplate() {
         logger.info("GET /login");
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+            return "redirect:/main";
+        }
+
         return "loginPage";
     }
 
@@ -351,6 +403,7 @@ public class AccountController {
         }
         return "loginPage";
     }
+
     /**
      * Navigates to profile page
      * @return profile page
@@ -360,16 +413,20 @@ public class AccountController {
         logger.info("GET /profilePage");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
-        if (authentication != null && authentication.isAuthenticated()) {
-            String username = authentication.getName();
-            Account account = accountService.getAccount(username);
-            model.addAttribute("fNameText", account.getFName());
-            model.addAttribute("lNameText", account.getLName());
-            model.addAttribute("emailText", account.getEmail());
-            model.addAttribute("createdTimestampText", account.getCreatedTimestamp());
-            model.addAttribute("account", account);
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
+                return "redirect:/confirmation";
+            }
+            return "redirect:/home";
         }
+
+        String username = authentication.getName();
+        Account account = accountService.getAccount(username);
+        model.addAttribute("fNameText", account.getFName());
+        model.addAttribute("lNameText", account.getLName());
+        model.addAttribute("emailText", account.getEmail());
+        model.addAttribute("createdTimestampText", account.getCreatedTimestamp());
+        model.addAttribute("account", account);
 
         return "profilePage";
     }
