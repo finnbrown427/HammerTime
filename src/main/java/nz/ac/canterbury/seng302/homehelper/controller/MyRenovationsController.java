@@ -41,7 +41,7 @@ public class MyRenovationsController {
     public String deleteForm(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         renovationRecordService.deleteFormResultByID(id);
         redirectAttributes.addFlashAttribute("message", "Form deleted successfully.");
-        return "redirect:/form/responses";
+        return "redirect:/myRenovationsPage";
     }
 
 
