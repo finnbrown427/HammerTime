@@ -112,8 +112,12 @@ public class EditRenovationController {
         if (rooms != null) {
             for (String room : rooms) {
                 if (!room.matches(nameValidityRegex)) {
-                    model.addAttribute("errorMessage", "Room names must only include letters, " +
-                            "numbers, spaces, dots, hyphens or apostrophes");
+                    try {
+                        model.addAttribute("errorMessage", "Renovation record room names must only " +
+                                "include letters, numbers, spaces, dots, hyphens or apostrophes");
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
 
                     model.addAttribute("name", name);
                     model.addAttribute("renovationDescription", renovationDescription.trim());
@@ -165,7 +169,8 @@ public class EditRenovationController {
         }
 
         if (!roomName.matches(nameValidityRegex)) {
-            return ResponseEntity.badRequest().body("Room names must only include letters, numbers, spaces, dots, hyphens, or apostrophes.");
+            return ResponseEntity.badRequest().body("Renovation record room names must only include letters, numbers, " +
+                    "spaces, dots, hyphens or apostrophes");
         }
 
         // Get the list of rooms from the model, or create a new list if it doesn't exist

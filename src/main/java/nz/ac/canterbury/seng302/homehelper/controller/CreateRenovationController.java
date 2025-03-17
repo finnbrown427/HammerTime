@@ -96,8 +96,8 @@ public class CreateRenovationController {
         if (myUL != null) {
             for (String ul : myUL) {
                 if (!ul.matches(nameValidityRegex)) {
-                    model.addAttribute("errorMessage", "Room names must only include letters, " +
-                            "numbers, spaces, dots, hyphens or apostrophes");
+                    model.addAttribute("errorMessage", "Renovation record room names must only " +
+                            "include letters, numbers, spaces, dots, hyphens or apostrophes");
 
                     model.addAttribute("displayName", name);
                     model.addAttribute("displayRenovationDescription", renovationDescription.trim());
@@ -184,7 +184,8 @@ public class CreateRenovationController {
             rooms.remove(roomName);  // This will remove the room from the list if it's there
 
             // Return error message
-            return ResponseEntity.badRequest().body("Room names must only include letters, numbers, spaces, dots, hyphens, or apostrophes.");
+            return ResponseEntity.badRequest().body("Renovation record room names must only include letters, numbers, " +
+                    "spaces, dots, hyphens or apostrophes");
         }
 
         // Add Room if Valid
