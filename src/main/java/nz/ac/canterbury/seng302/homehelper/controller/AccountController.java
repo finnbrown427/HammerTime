@@ -271,6 +271,42 @@ public class AccountController {
     }
 
     /**
+     * Gets editPassword page to be displayed
+     * @return thymeleaf editPasswordPage HTML
+     */
+    @GetMapping("/editPassword")
+    public String editPassword() {
+        logger.info("GET /editPasswordPage");
+
+        return "editPasswordPage";
+    }
+
+    /**
+     * Submits the form details from the editPasswordPage to the backend for validation.
+     * Old password is checked against hashed version in database.
+     * New Password is validated and details are updated in database.
+     * Confirmation email is sent to user.
+     */
+    @PostMapping("/editPassword")
+    public String updatePassword(HttpServletRequest request,
+                                 @RequestParam(name = "oldPassword") String oldPassword,
+                                 @RequestParam(name = "newPassword") String newPassword,
+                                 @RequestParam(name = "confirmPassword") String confirmPassword,
+                                 Model model) {
+        logger.info("POST /editPassword");
+
+        // TODO Check user's old password matches what's in the database
+        boolean errored = false;
+        errored = validatePassword(newPassword, confirmPassword, errored, model);
+
+        // TODO update password in database
+        // TODO send confirmation email
+        return null;
+    }
+
+
+
+    /**
      * Gets login page to be displayed
      *
      * @return thymeleaf loginPage HTML
