@@ -34,7 +34,7 @@ public class Account {
     private LocalDateTime createdTimestamp;
 
     @Column(nullable = false)
-    private String password;  //TODO NEED TO ADD PASSWORD HASHING
+    private String password;
 
     @Column()
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
