@@ -12,5 +12,13 @@
 <nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
+
+<div class="d-flex justify-content-center">
+    <div class="btn-group-vertical">
+        <a th:href="@{myRenovations}" class="btn submission-button">My Renovations</a>
+    </div>
+</div>
+
 </body>
 </html>
