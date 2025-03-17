@@ -106,6 +106,7 @@
                             console.error("Image upload failed:", data.error);
                         } else if (data.success) {
                             // Display the success message on the page
+                            document.querySelector('.invalid-feedback').innerText = null;
                             document.querySelector('.valid-feedback').innerText = data.success;
                             document.querySelector('.valid-feedback').style.display = 'block';
                             console.log("Image uploaded successfully!");

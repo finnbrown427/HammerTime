@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import org.apache.tomcat.util.codec.binary.Base64;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +14,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -28,7 +30,7 @@ public class ProfilePageController {
     private final AccountService accountService;
 
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
-    private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpg", "image/png", "image/svg");
+    private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpg", "image/jpeg", "image/png", "image/svg");
 
 
     @Autowired
@@ -54,7 +56,7 @@ public class ProfilePageController {
             model.addAttribute("lNameText", account.getLName());
             model.addAttribute("emailText", account.getEmail());
             model.addAttribute("createdTimestampText", account.getCreatedTimestamp());
-
+            model.addAttribute("profilePicture", account.getProfilePicture());
         }
 
         return "profilePage";
@@ -65,24 +67,36 @@ public class ProfilePageController {
     public ResponseEntity<Map<String, String>> uploadProfilePicture(@RequestParam("image") MultipartFile file) {
         Map<String, String> response = new HashMap<>();
 
-        boolean errored = false; // Flag for any errors
+//        boolean errored = false; // Flag for any errors
 
         if (file.isEmpty()) {
             response.put("error", "No file uploaded");
             return ResponseEntity.badRequest().body(response);
-        } else if (!ALLOWED_TYPES.contains(file.getContentType())) {
-            errored = true;
-            response.put("error", "Image must be of type png, jpg or svg");
-        } else if (file.getSize() / (1024 * 1024) > 10) {
-            errored = true;
-            response.put("error", "Image must be less than 10MB");
-        }
-
-        if (errored) {
-            return ResponseEntity.badRequest().body(response);
         } else {
-            response.put("success", "Success!");
-            // Handle file storage (save to database, filesystem, or cloud storage)
+            String type = file.getContentType();
+            if (!ALLOWED_TYPES.contains(type)) {
+                response.put("error", "Image must be of type png, jpg or svg");
+                return ResponseEntity.badRequest().body(response);
+            } else if (file.getSize() / (1024 * 1024) > 10) {
+                response.put("error", "Image must be less than 10MB");
+                return ResponseEntity.badRequest().body(response);
+            }
+        }
+        response.put("error", "");
+        // todo: Handle file storage (save to database, filesystem, or cloud storage)
+
+        String profilePicture;
+        try {
+            profilePicture = Base64.encodeBase64String(file.getBytes());
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.isAuthenticated()) {
+            String username = authentication.getName();
+            Account account = accountService.getAccount(username);
+            account.setProfilePicture(profilePicture);
+            accountService.addAccount(account); // updates existing account to include valid profile photo
         }
 
         return ResponseEntity.ok(response);

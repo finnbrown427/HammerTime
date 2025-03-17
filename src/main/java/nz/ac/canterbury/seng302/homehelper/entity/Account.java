@@ -1,13 +1,18 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+import org.apache.tomcat.util.codec.binary.Base64;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 
 /**
@@ -44,6 +49,8 @@ public class Account {
     @Column
     private String profilePicture;
 
+    private final String DEFAULT_PROFILE_PICTURE_PATH = "src/main/resources/static/images/add_profile_image.png";
+
     protected Account() {
         // JPA empty constructor
     }
@@ -53,6 +60,18 @@ public class Account {
         this.fname = fname;
         this.lname = lname;
         this.password = password;
+        try {
+            this.profilePicture = encodedDefaultImage();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private String encodedDefaultImage() throws IOException {
+//        String image = Objects.requireNonNull(getClass().getResource("/static/images/add_profile_picture.png")).getPath();
+        File imageFile = new File(DEFAULT_PROFILE_PICTURE_PATH);
+        byte[] imageBytes = Files.readAllBytes(imageFile.toPath());
+        return Base64.encodeBase64String(imageBytes);
     }
 
     public Long getId() {
