@@ -20,7 +20,7 @@ public class RenovationFormController {
 
     private final RenovationRecordService renovationRecordService;
 
-    private final String nameValidityRegex = "^[a-zA-Z0-9ßàèìòùÀÈÌÒÙáéíóúýÁÉÍÓÚÝâêîôûÂÊÎÔÛäëïöüÿÄËÏÖÜŸãñõÃÑÕåÅæÆœŒçÇðÐøØ_.' -]+$"; //Allowed characters
+    private final String nameValidityRegex = "[\\p{L}\\d\\s'-]*$"; //Allowed characters
 
     @Autowired
     public RenovationFormController(RenovationRecordService renovationRecordService) {

@@ -27,7 +27,7 @@ public class MyRenovationsController {
      */
     @GetMapping("/myRenovations")
     public String responses(@RequestParam(value = "name", required = false) String name, Model model) {
-        logger.info("GET /form/responses");
+        logger.info("GET /myRenovations");
         model.addAttribute("responses", renovationRecordService.getFormResults(name));
         return "myRenovationsPage";
     }
@@ -41,7 +41,7 @@ public class MyRenovationsController {
     public String deleteForm(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         renovationRecordService.deleteFormResultByID(id);
         redirectAttributes.addFlashAttribute("message", "Form deleted successfully.");
-        return "redirect:/form/responses";
+        return "redirect:/myRenovationsPage";
     }
 
 
