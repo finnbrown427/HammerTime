@@ -15,20 +15,20 @@
     <div class="container mt-5">
 
         <div class="myRenovationsTitle">
-            <a th:href="@{/form/responses}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
+            <a th:href="@{/myRenovations}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
                 <h2>My Renovations</h2>
             </a>
         </div>
 
 
         <div style="margin-bottom: 15px;">
-            <a th:href="@{/form}" class="btn submission-button">Create New Renovation Record!</a>
+            <a th:href="@{/createRenovationRecord}" class="btn submission-button">Create New Renovation Record!</a>
         </div>
 
         <div class="card p-4 shadow-sm">
             <h4 class="card-title mb-4">My Renovation Records:</h4>
 
-            <form method="get" th:action="@{/form/responses}" class="mb-3">
+            <form method="get" th:action="@{/myRenovations}" class="mb-3">
                 <div class="input-group">
                     <input type="text" name="name" th:value="${searchQuery}" class="form-control" placeholder="Search by Name">
                     <button type="submit" class="btn submission-button">Search</button>
@@ -56,11 +56,8 @@
                         <th class="header">Description</th>
                         <th class="header">List of Rooms</th>
                         <th class="editButton">
-                            <a th:href="@{/editForm/{id}(id=${response.id})}" class="btn submission-button">Edit</a>
+                            <a th:href="@{/editRenovationRecord/{id}(id=${response.id})}" class="btn submission-button">Edit</a>
                         </th>
-
-
-
                     </tr>
                     </thead>
                     <tbody>
@@ -72,12 +69,9 @@
                     </tbody>
                 </table>
                     </details>
-
                 <div class="mb-4"></div>
             </div>
         </div>
-
-
         <div class="mt-4">
             <a th:href="@{/home}" class="btn btn-secondary">Home</a>
         </div>

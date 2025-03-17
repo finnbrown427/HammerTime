@@ -1,54 +1,58 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-
-
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>My Renovations</title>
+    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
+    <title>Home Helper</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
 
 <nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-homepage}, '/')}"></nav>
 
+<script>
+    /* Resets cursor on load, more user-friendly */
+    window.onload = function() {
+        document.activeElement?.blur();
+    };
+</script>
 
-
-
-
-
-<body>
-<div class="container mt-5" >
+<div class="container mt-5">
     <div class="myRenovationsTitle">
-        <a th:href="@{/form/responses}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
+        <a th:href="@{/myRenovations}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
             <h2>My Renovations</h2>
         </a>
     </div>
+
     <div class="card p-4 shadow-sm">
-        <h4 class="card-title mb-4" style="font-weight: bold;">Add New Renovation</h4>
-        <form th:action="@{form}" method="post">
+        <!-- Hidden field for form ID -->
+        <input type="hidden" th:field="*{id}" th:value="${renovationRecord.id}" />
+        <h4 class="card-title mb-4" style="font-weight: bold;">Edit Renovation</h4>
+
+        <!-- Form for editing renovation -->
+        <form action="#" method="post" th:action="@{/editRenovationRecord/{id}/update(id=${renovationRecord.id})}" th:object="${renovationRecord}">
             <div class="mb-3">
-                <label for="name" class="form-label label-alternate">Name: (must be unique)</label>
+                <p class="label-alternate">Name: (must be unique)</p>
                 <input type="text" class="form-control" id="name" placeholder="Name"
-                       th:name="name" th:value="*{displayName}" data-cy="name" autofocus>
+                       th:field="*{name}" autofocus />
+                <input type="hidden" name="originalName" th:value="${renovationRecord.name}" /> <!--Storing original name as a hidden field - from ChatGPT-->
             </div>
             <div class="mb-3">
-                <label for="renovationDescription" class="form-label label-alternate">Renovation Description</label>
+                <label for="renovationDescription" class="form-label label-alternate">Renovation Description:</label>
                 <textarea class="form-control" id="renovationDescription" placeholder="Description"
-                          th:name="renovationDescription" th:text="*{displayRenovationDescription}" data-cy="renovationDescription"
+                          th:name="renovationDescription" th:text="*{renovationDescription}" data-cy="renovationDescription"
                           autofocus></textarea>
-                <p class="character-count label-alternate2" >
-                    <span id="char" >0</span>/512
+                <p class="character-count label-alternate2">
+                    <span id="char">0</span>/512
                 </p>
             </div>
             <div class="mb-3">
-                <label for="listOfRooms" class="form-label label-alternate">List of Rooms</label>
+                <label for="listOfRooms" class="form-label label-alternate">List of Rooms:</label>
                 <div class="ListOfRooms">
-                    <input type="text" class="form-control" id="listofrooms" placeholder="Room Name">
+                    <input type="text" class="form-control" id="listOfRooms" placeholder="Room Name">
                     <button type="button" class="btn submission-button" id="addRoom" >Add Room</button>
                 </div>
                 <ul id="myUL">
-                    <li th:each="room, iterStat : *{displayRooms}"
+                    <li th:each="room, iterStat : *{rooms}"
                         th:id="'room-' + ${room}"
                         th:if="${iterStat.index != 0 or (room != null and #strings.trim(room) != '' and (nameValidityRegex == null or room.matches(nameValidityRegex)))}">
                         <span th:text="${room}"></span>
@@ -56,24 +60,19 @@
                     </li>
 
                 </ul>
-
             </div>
+
             <!-- Error Messages -->
             <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
                 <span th:text="${errorMessage}"></span>
             </div>
-            <button type="submit" class="btn submission-button" style="margin-right: 5px;">Create</button>
-            <a th:href="@{form/responses}" class="btn secondary-button">Cancel</a>
+            <button type="submit" class="btn submission-button" style="margin-right: 5px;">Submit</button>
+            <a th:href="@{/myRenovations}" class="btn btn-secondary">Cancel</a>
         </form>
     </div>
 
-    <!-- <div th:if="${errorMessage == null and displayName != null and #strings.trim(displayName) != ''}" class="mt-4">
-        <h4 class="text-success" th:text="'Welcome ' + ${displayName} +', ' + ${displayrenovationDescription} + ' is a pretty good language.'"></h4>
-        <h4 th:if="${isJava}" class="text-primary">Looks like Java is both our renovationDescription!</h4>
-    </div> -->
-
     <div class="mt-4">
-        <a th:href="@{/home}" class="btn secondary-button">Back to Home</a>
+        <a th:href="@{/home}" class="btn btn-secondary">Back to Home</a>
     </div>
 </div>
 </body>
@@ -90,12 +89,11 @@ area.addEventListener('input', function () {
     char.textContent = this.value.length;
 });
 </script>
-
-
 <script>
     document.addEventListener("DOMContentLoaded", function () {
+
         const roomList = document.querySelector('#myUL');
-        const roomInput = document.querySelector('#listofrooms');
+        const roomInput = document.querySelector('#listOfRooms');
         const addRoomButton = document.querySelector('#addRoom');
 
         document.querySelector('form').addEventListener('submit', function(event) {
@@ -116,41 +114,25 @@ area.addEventListener('input', function () {
         });
 
         document.querySelectorAll("li").forEach(function(element){
-
             const span = document.createElement("SPAN");
-
             span.classList.add("close");
-
             span.textContent = "\u00D7";
-
             element.appendChild(span);
-
         });
-
-
 
         //Click on a 'x' button to close/remove the added room/s
-
         const close = document.querySelectorAll(".close");
-
         close.forEach(function(element){
-
             element.addEventListener("click", function(){
-
                 this.parentElement.remove();
-
             });
-
         });
-
-
 
         if (!roomList || !roomInput || !addRoomButton) return; // Check these exist
 
         // Function to add a new room
         function addRoomToList(roomName) {
             const roomNameValidityRegex =  /^[\p{L}\d\s'-]*$/u;
-
 
             // Check if the room name matches the regex (before adding to list display)
             if (roomName !== "" && roomNameValidityRegex.test(roomName)) {
@@ -178,7 +160,7 @@ area.addEventListener('input', function () {
 
 
         // Click event for adding a room
-        // chatpgt helped write this java script code, in particular the AJAX controller calls
+        // chatpgt helped write this JavaScript code, in particular the AJAX controller calls
         addRoomButton.addEventListener("click", function (event) {
             event.preventDefault(); // Prevent form submission
 
@@ -222,8 +204,6 @@ area.addEventListener('input', function () {
             // Reset input
             roomInput.value = '';
         });
-
-
     });
 
 </script>
