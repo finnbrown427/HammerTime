@@ -17,7 +17,7 @@ import java.util.Set;
  */
 public class LoggedOutFilter extends GenericFilterBean {
 
-    private final Set<String> restrictedPaths = Set.of("/profile", "/main");
+    private final Set<String> restrictedPaths = Set.of("/profile", "/main", "/editProfile");
 
     /**
      * This method checks if a user is logged out and redirects them to the home page if they are.
