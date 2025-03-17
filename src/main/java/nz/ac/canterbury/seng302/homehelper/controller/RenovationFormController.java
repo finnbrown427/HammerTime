@@ -123,7 +123,7 @@ public class RenovationFormController {
     @PostMapping("/editRenovationRecord/{id}/update")
     public String updateForm(@PathVariable("id") Long id,
                              @ModelAttribute("renovationRecord") RenovationRecord renovationRecord,
-                             @RequestParam(name = "originalName")
+                             @RequestParam(name = "originalName") String originalName,
                              RedirectAttributes redirectAttributes,
                              Model model) {
 
