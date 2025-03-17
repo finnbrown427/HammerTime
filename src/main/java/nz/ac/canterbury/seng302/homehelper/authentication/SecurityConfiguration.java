@@ -9,6 +9,7 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
@@ -35,7 +36,6 @@ public class SecurityConfiguration {
     public SecurityConfiguration(CustomAuthenticationProvider authProvider) {
         this.authProvider = authProvider;
     }
-
 
 
     /**
@@ -65,28 +65,12 @@ public class SecurityConfiguration {
         // See https://github.com/spring-projects/spring-security/issues/12546
 
         http
-                .addFilterBefore(new LoggedInFilter(), UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(new LoggedOutFilter(), UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new NoCacheFilter(), UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth.requestMatchers(AntPathRequestMatcher.antMatcher("/h2/**")).permitAll())
                 .headers(headers -> headers.frameOptions(Customizer.withDefaults()).disable())
                 .csrf(csrf -> csrf.ignoringRequestMatchers(AntPathRequestMatcher.antMatcher("/h2/**")))
-                .csrf(csrf -> csrf.ignoringRequestMatchers(AntPathRequestMatcher.antMatcher("/image")))
-                .authorizeHttpRequests(request ->
-                        // Allow "/", "/home", "/css/**", "/webjars/bootstrap/**, "/register", and "/login" to anyone (permitAll)
-                        request.requestMatchers(
-                                "/",
-                                "/home",
-                                "/register",
-                                "/login",
-                                "/css/**",
-                                "/webjars/bootstrap/**")
-                                .permitAll()
-                                 // Only allow admins to reach the "/admin" page
-//                                .requestMatchers("/admin")
-//                                .hasRole("ADMIN")
-                                 // Any other request requires authentication
-                                .anyRequest().permitAll() // required to get log out working, at the moment we do all filtering externally, if we want to change this, we must use user roles like how admin is implemented it seems
-//                                .authenticated()
+                .authorizeHttpRequests(auth -> auth
+                        .anyRequest().permitAll()
                 )
                 .logout(logout -> logout
                         .logoutUrl("/logout")

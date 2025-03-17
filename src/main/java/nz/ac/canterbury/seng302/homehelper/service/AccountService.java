@@ -3,6 +3,10 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -16,7 +20,6 @@ import java.time.LocalDateTime;
 @Service
 public class AccountService {
     private final AccountRepository accountRepository;
-
     private final PasswordEncoder passwordEncoder;
 
     @Autowired
@@ -42,6 +45,25 @@ public class AccountService {
         }
         return null;
     }
+
+    public String getCurrentUserAccount() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.isAuthenticated() && !(authentication instanceof AnonymousAuthenticationToken)) {
+            Object principal = authentication.getPrincipal();
+            if (principal instanceof UserDetails) {
+                return ((UserDetails) principal).getUsername();
+            }
+            return principal.toString();
+        }
+        return null;
+    }
+
+    public Account updateAccount(String firstName, String lastName, String newEmail, String oldEmail) {
+        accountRepository.updateAccountBy(firstName, lastName, newEmail, oldEmail);
+        Account account = this.getAccount(newEmail);
+        return account;
+    }
+
 
     /**
      * Adds an account to persistence

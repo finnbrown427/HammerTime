@@ -4,8 +4,15 @@
     padding: 20px;
     box-shadow: 0 0 10px 0 #00000019;
     max-width: 500px;
-    min-height: 300px;
     margin: auto; /* This centres the box along with the padding */
+}
+.modal-container {
+    width: 90%;
+    max-width: 600px;
+    min-height: 400px;
+    margin: auto;
+    align-content: start;
+    background-color: #fff;
 }
 
 body {
@@ -13,4 +20,36 @@ body {
 }
 label {
     color: #959595;
+}
+
+.navbar-button {
+    background: white;
+    color: black;
+    width: 130px;
+    box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
+}
+.navbar-button:hover {
+    background: #b3b3b3;
+}
+.submission-button {
+    min-width: 80px;
+    background: #7D1D25;
+    border: none;
+    box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
+    color: white;
+}
+.submission-button:hover {
+    background: #671920;
+    color: white;
+}
+.secondary-button {
+    min-width: 80px;
+    background-color: #6c757d;
+    border: none;
+    box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
+    color: white
+}
+.secondary-button:hover {
+    background: #5a6167;
+    color: white;
 }
