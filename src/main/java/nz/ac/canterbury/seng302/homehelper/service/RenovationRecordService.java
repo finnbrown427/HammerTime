@@ -45,13 +45,6 @@ public class RenovationRecordService {
      */
     public RenovationRecord addFormResult(RenovationRecord renovationRecord) throws IllegalArgumentException {
         List<String> errors = new ArrayList<>();
-
-//        if (renovationRecord.getName() == null || renovationRecord.getName().trim().isEmpty()) {
-//            errors.add("Please provide a valid name.");
-//        }
-//        if (renovationRecord.getRenovationDescription() == null || renovationRecord.getRenovationDescription().trim().isEmpty()) {
-//            errors.add("Please provide a valid language.");
-//        }
         if (!errors.isEmpty()) {
             throw new IllegalArgumentException(String.join(" ", errors));
         }
@@ -106,7 +99,8 @@ public class RenovationRecordService {
      * @author fbr42
      */
     public boolean checkNameUniqueness(String name) {
-        List<RenovationRecord> formList = renovationRecordRepository.findByNameContainingIgnoreCase(name);
+        List<RenovationRecord> formList = renovationRecordRepository
+                .findByNameContainingIgnoreCase(name);
         for (RenovationRecord renovationRecord : formList) {
             if (renovationRecord.getName().equals(name)) {
                 return false; // Name is not unique
