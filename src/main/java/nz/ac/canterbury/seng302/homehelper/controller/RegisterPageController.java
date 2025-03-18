@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import jakarta.mail.AuthenticationFailedException;
+import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
@@ -154,8 +156,12 @@ public class RegisterPageController {
             try {
                 logger.info("Sending email verification confirmation");
                 emailService.sendConfirmationEmail(email);
-            } catch (Exception e) {
-                logger.error("An error has occurred ");
+            } catch (AuthenticationFailedException e) {
+                logger.error("Authentication has failed while attempting to send email");
+                logger.error("More info: {}", e.getMessage());
+            } catch (MessagingException e) {
+                logger.error("Failed to send email");
+                logger.error("More info: {}", e.getMessage());
             }
             return "redirect:/profile"; // Redirect so that url is updated
         }

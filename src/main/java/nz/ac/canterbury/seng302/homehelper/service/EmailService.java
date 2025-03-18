@@ -1,12 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import jakarta.mail.AuthenticationFailedException;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
-import nz.ac.canterbury.seng302.homehelper.controller.RegisterPageController;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -35,7 +32,7 @@ public class EmailService {
      * Formats and sends a confirmation email to specified email
      * @param to the user's email address
      */
-    public void sendConfirmationEmail(String to) {
+    public void sendConfirmationEmail(String to) throws MessagingException {
         String subject = "Email Verification";
         String content = "Confirmation code and other info will go here.";
 
@@ -48,23 +45,15 @@ public class EmailService {
      * @param subject the subject of the email
      * @param content the content of the email
      */
-    private void sendEmail(String to, String subject, String content) {
-        try {
-            logger.info("Preparing message to send to {}", to);
-            MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true);
-            helper.setFrom(mailUsername);
-            helper.setTo(to);
-            helper.setSubject(subject);
-            helper.setText(content, true);
-            mailSender.send(message);
-            logger.info("Email successfully sent to: {}", to);
-        } catch (AuthenticationFailedException e) {
-            logger.error("Authentication has failed. Attempted logging in using Username: {}", mailUsername);
-            logger.error("More info: {}", e.getMessage());
-        } catch (MessagingException e) {
-            logger.error("Failed to send email to {}", to);
-            logger.error("More info: {}", e.getMessage());
-        }
+    public void sendEmail(String to, String subject, String content) throws MessagingException {
+        logger.info("Preparing message to send to {}", to);
+        MimeMessage message = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message, true);
+        helper.setFrom(mailUsername);
+        helper.setTo(to);
+        helper.setSubject(subject);
+        helper.setText(content, true);
+        mailSender.send(message);
+        logger.info("Email successfully sent to: {}", to);
     }
 }
