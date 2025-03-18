@@ -28,7 +28,15 @@ public class AccountService {
         this.passwordEncoder = new BCryptPasswordEncoder();
     }
 
-    public Boolean validateAccount(String email, String password) {
+    /**
+     * A method to retrieve a user's account in the database and validate a
+     * plaintext password against the hashed password in the database.
+     * If they don't match, false is returned
+     * @param email user's email address to look up user in database
+     * @param password user's plaintext passwords as entered in a login or edit password form
+     * @return true if the password matches, false otherwise
+     */
+    public Boolean isValidPassword(String email, String password) {
         Account account = accountRepository.findByEmail(email);
         String accountHashedPassword = account.getPassword();
         return passwordEncoder.matches(password, accountHashedPassword);
@@ -46,6 +54,10 @@ public class AccountService {
         return null;
     }
 
+    /**
+     * Returns the current user's email address or null if they aren't authenticated
+     * @return String email address
+     */
     public String getCurrentUserAccount() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.isAuthenticated() && !(authentication instanceof AnonymousAuthenticationToken)) {
@@ -58,10 +70,17 @@ public class AccountService {
         return null;
     }
 
+    /**
+     * Updates the user's details in the repository
+     * @param firstName user's first name
+     * @param lastName user's last name
+     * @param newEmail user's new email address
+     * @param oldEmail user's old email address, used to find user in database.
+     * @return returns the newly created account
+     */
     public Account updateAccount(String firstName, String lastName, String newEmail, String oldEmail) {
         accountRepository.updateAccountBy(firstName, lastName, newEmail, oldEmail);
-        Account account = this.getAccount(newEmail);
-        return account;
+        return this.getAccount(newEmail);
     }
 
 
