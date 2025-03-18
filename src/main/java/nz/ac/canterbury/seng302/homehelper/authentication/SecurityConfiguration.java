@@ -64,6 +64,8 @@ public class SecurityConfiguration {
         // See https://github.com/spring-projects/spring-security/issues/12546
 
         http
+                // This line ignores csrf token in the add room method - need to confirm if this is security liability
+                .csrf(csrf -> csrf.ignoringRequestMatchers(AntPathRequestMatcher.antMatcher("/add-room")))
                 .addFilterBefore(new NoCacheFilter(), UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth.requestMatchers(AntPathRequestMatcher.antMatcher("/h2/**")).permitAll())
                 .headers(headers -> headers.frameOptions(Customizer.withDefaults()).disable())
