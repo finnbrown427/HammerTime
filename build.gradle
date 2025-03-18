@@ -23,6 +23,8 @@ dependencies {
 	implementation 'org.webjars:webjars-locator:0.52'
 	implementation 'org.webjars:bootstrap:5.3.3'
 
+	implementation 'org.springframework.boot:spring-boot-starter-mail'
+
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 }

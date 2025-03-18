@@ -1,9 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import jakarta.mail.AuthenticationFailedException;
+import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.validation.FormValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,12 +33,14 @@ public class AccountController {
     AuthenticationService authenticationService = new AuthenticationService();
     private final AccountService accountService;
     private final AuthenticationManager authenticationManager;
+    private final EmailService emailService;
 
     @Autowired
-    public AccountController(AccountService accountService, AuthenticationManager authenticationManager) {
+    public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService) {
 
         this.accountService = accountService;
         this.authenticationManager = authenticationManager;
+        this.emailService = emailService;
     }
 
     /**
@@ -47,7 +52,7 @@ public class AccountController {
         logger.info("GET /register");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/main";
         }
 
@@ -107,8 +112,8 @@ public class AccountController {
         logger.info("GET /editProfile");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
-            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
                 return "redirect:/confirmation";
             }
             return "redirect:/home";
@@ -291,8 +296,10 @@ public class AccountController {
             return "registrationPage";
         } else {
             Account account = new Account(email, firstName, lastName, password);
-            // account.grantAuthority("ROLE_UNAUTHENTICATED"); TODO: bring this back when the rest of confirmation code validation is implemented
-            account.grantAuthority("ROLE_AUTHENTICATED");
+
+            // account.grantAuthority("ROLE_UNCONFIRMED"); TODO: bring this back when the rest of confirmation code validation is implemented
+            account.grantAuthority("ROLE_CONFIRMED"); // TODO: Redo addAccount to move logic out of the controller
+
             accountService.addAccount(account);
 
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
@@ -303,6 +310,16 @@ public class AccountController {
             }
             model.addAttribute("account", account); // We need to pass the account through to the html to display info
             logger.debug("Account registered: First Name={}, Last Name={} Email={}", firstName, lastName, email);
+            try {
+                logger.info("Sending email verification confirmation");
+                emailService.sendConfirmationEmail(email);
+            } catch (AuthenticationFailedException e) {
+                logger.error("Authentication has failed while attempting to send email");
+                logger.error("More info: {}", e.getMessage());
+            } catch (MessagingException e) {
+                logger.error("Failed to send email");
+                logger.error("More info: {}", e.getMessage());
+            }
             return "redirect:/confirmationPage"; // Redirect so that url is updated
         }
     }
@@ -316,9 +333,9 @@ public class AccountController {
         logger.info("GET /confirmationPage");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/main";
-        } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
+        } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
             return "redirect:/home";
         }
 
@@ -379,7 +396,7 @@ public class AccountController {
         logger.info("GET /login");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/main";
         }
 
@@ -430,8 +447,8 @@ public class AccountController {
         logger.info("GET /profilePage");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
-            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
                 return "redirect:/confirmation";
             }
             return "redirect:/home";

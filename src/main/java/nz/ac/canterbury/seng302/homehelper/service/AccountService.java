@@ -91,6 +91,7 @@ public class AccountService {
     public void addAccount(Account account) {
         account.setPassword(passwordEncoder.encode(account.getPassword()));
         account.setCreatedTimestamp(LocalDateTime.now());
+
         accountRepository.save(account);
     }
 
