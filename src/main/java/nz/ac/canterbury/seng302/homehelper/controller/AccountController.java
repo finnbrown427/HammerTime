@@ -1,9 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import jakarta.mail.AuthenticationFailedException;
+import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.validation.FormValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,12 +33,14 @@ public class AccountController {
     AuthenticationService authenticationService = new AuthenticationService();
     private final AccountService accountService;
     private final AuthenticationManager authenticationManager;
+    private final EmailService emailService;
 
     @Autowired
-    public AccountController(AccountService accountService, AuthenticationManager authenticationManager) {
+    public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService) {
 
         this.accountService = accountService;
         this.authenticationManager = authenticationManager;
+        this.emailService = emailService;
     }
 
     /**
@@ -294,6 +299,16 @@ public class AccountController {
             }
             model.addAttribute("account", account); // We need to pass the account through to the html to display info
             logger.debug("Account registered: First Name={}, Last Name={} Email={}", firstName, lastName, email);
+            try {
+                logger.info("Sending email verification confirmation");
+                emailService.sendConfirmationEmail(email);
+            } catch (AuthenticationFailedException e) {
+                logger.error("Authentication has failed while attempting to send email");
+                logger.error("More info: {}", e.getMessage());
+            } catch (MessagingException e) {
+                logger.error("Failed to send email");
+                logger.error("More info: {}", e.getMessage());
+            }
             return "redirect:/confirmationPage"; // Redirect so that url is updated
         }
     }
