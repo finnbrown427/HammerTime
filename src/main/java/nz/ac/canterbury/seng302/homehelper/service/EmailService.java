@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.controller.RegisterPageController;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
@@ -19,11 +20,13 @@ public class EmailService {
     private final JavaMailSender mailSender;
     Logger logger = LoggerFactory.getLogger(EmailService.class);
 
+    @Value("${spring.mail.username}")
+    private String mailUsername;
+
     /**
      * Constructor for EmailService, takes in a JavaMailSender as input
      * @param mailSender the JavaMailSender used for sending the emails
      */
-    @Autowired
     public EmailService(JavaMailSender mailSender) {
         this.mailSender = mailSender;
     }
@@ -50,16 +53,14 @@ public class EmailService {
             logger.info("Preparing message to send to {}", to);
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true);
-            helper.setFrom(System.getenv("MAIL_USERNAME"));
+            helper.setFrom(mailUsername);
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(content, true);
             mailSender.send(message);
             logger.info("Email successfully sent to: {}", to);
         } catch (AuthenticationFailedException e) {
-            String username = System.getenv("MAIL_USERNAME");
-            String password = System.getenv("MAIL_PASSWORD");
-            logger.error("Authentication has failed. Attempted logging in using Username: {}, Password: {}", username, password);
+            logger.error("Authentication has failed. Attempted logging in using Username: {}", mailUsername);
             logger.error("More info: {}", e.getMessage());
         } catch (MessagingException e) {
             logger.error("Failed to send email to {}", to);
