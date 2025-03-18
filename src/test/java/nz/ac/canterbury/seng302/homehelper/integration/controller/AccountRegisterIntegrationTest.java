@@ -2,7 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 
-import nz.ac.canterbury.seng302.homehelper.controller.RegisterPageController;
+import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
@@ -18,12 +18,11 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
 public class AccountRegisterIntegrationTest {
     @Autowired
-    private RegisterPageController registerPageController; //Autowire a real controller
+    private AccountController accountController; //Autowire a real controller
 
     private MockMvc mockMvc;
 
@@ -35,7 +34,7 @@ public class AccountRegisterIntegrationTest {
 
     //Manual setup of MockMvc
     @PostConstruct
-    public void setupMockMvc() {mockMvc = MockMvcBuilders.standaloneSetup(registerPageController).build();}
+    public void setupMockMvc() {mockMvc = MockMvcBuilders.standaloneSetup(accountController).build();}
 
 
     @Test
