@@ -113,7 +113,7 @@ public class AccountControllerTest {
 
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
-        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
@@ -138,7 +138,7 @@ public class AccountControllerTest {
 
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
-        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED"))); // Assume logged in
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED"))); // Assume logged in
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
@@ -163,7 +163,7 @@ public class AccountControllerTest {
 
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
-        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
@@ -183,7 +183,7 @@ public class AccountControllerTest {
     void noUserProvided_profileNavigatedTo_HtmlReflectsDetails() {
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
-        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);

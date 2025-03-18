@@ -25,13 +25,13 @@ public class MainPageController {
      * @return thymeleaf mainPage template
      */
     @GetMapping("/main")
-    public String getMainPage (Model model) {
+    public String getMainPage () {
         logger.info("GET /main");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
-            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
                 return "redirect:/confirmationPage";
             }
             return "redirect:/home";

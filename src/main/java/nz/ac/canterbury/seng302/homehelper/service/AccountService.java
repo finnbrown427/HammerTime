@@ -60,8 +60,7 @@ public class AccountService {
 
     public Account updateAccount(String firstName, String lastName, String newEmail, String oldEmail) {
         accountRepository.updateAccountBy(firstName, lastName, newEmail, oldEmail);
-        Account account = this.getAccount(newEmail);
-        return account;
+        return this.getAccount(newEmail);
     }
 
 
@@ -72,6 +71,10 @@ public class AccountService {
     public void addAccount(Account account) {
         account.setPassword(passwordEncoder.encode(account.getPassword()));
         account.setCreatedTimestamp(LocalDateTime.now());
+
+        // account.grantAuthority("ROLE_UNCONFIRMED"); TODO: bring this back when the rest of confirmation code validation is implemented
+        account.grantAuthority("ROLE_CONFIRMED");
+
         accountRepository.save(account);
     }
 
