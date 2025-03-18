@@ -68,6 +68,11 @@ public class AccountService {
         return account;
     }
 
+    public Account updateAccount(Account account) {
+        ACCOUNT_REPOSITORY.save(account);
+        return account;
+    }
+
 
     /**
      * Adds an account to persistence
@@ -122,6 +127,7 @@ public class AccountService {
         if (account != null && !account.isConfirmed()) {
             account.setConfirmed(true);
             account.setConfirmationToken(null);
+            account.grantAuthority("ROLE_AUTHENTICATED");
             ACCOUNT_REPOSITORY.save(account);
             return true;
         }

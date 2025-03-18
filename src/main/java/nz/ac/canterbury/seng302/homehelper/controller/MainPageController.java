@@ -32,7 +32,7 @@ public class MainPageController {
 
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
             if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
-                return "redirect:/confirmationPage";
+                return "redirect:/confirmation";
             }
             return "redirect:/home";
         }
