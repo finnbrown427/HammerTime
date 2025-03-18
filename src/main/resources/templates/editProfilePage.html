@@ -15,12 +15,21 @@
 
 <div class="container mt-5 mb-5">
     <div class="main-tile-container">
-        <div class="d-flex justify-content-center align-items-center m-lg-5">
-            <img src="/images/add_profile_image.png" alt="ProfileImage" width="150" height="150">
-        </div>
         <div class="p-20 modal-container" style="position: relative; display: flex; justify-content: center;">
             <div class="modal-body-d pt-0 w-75">
                 <form th:action="@{/editProfile}" method="post" style="width: 100%;">
+                    <div class="invalid-feedback" style="display: none;"></div>
+<!--                    <div class="valid-feedback" style="display: none;"></div>-->
+                    <!--        <div th:if="${fileTypeError}" class="invalid-feedback" th:text="${fileTypeError}"></div>-->
+                    <!--        <div th:if="${fileSizeError}" class="invalid-feedback" th:text="${fileSizeError}"></div>-->
+                    <!--        <div th:if="${successMessage}" class="valid-feedback" th:text="${successMessage}"></div>-->
+                    <div class="d-flex flex-column justify-content-center align-items-center m-lg-5">
+                        <img th:src="${profilePicturePath}" alt="ProfileImage" width="150" height="150">
+                        <button class="btn btn-outline-primary bottom-0 end-0 mt-6 rounded-circle" id="uploadProfilePicture" onclick="document.getElementById('fileInput').click();">
+                            +
+                        </button>
+                        <input type="file" id="fileInput" style="display:none;">
+                    </div>
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h5>First Name:</h5>
                         <div class="d-flex flex-column w-50">
@@ -64,5 +73,50 @@
 </div>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const fileInput = document.getElementById("fileInput");
+
+        fileInput.addEventListener("change", function (event) {
+            const file = event.target.files[0];
+            if (file) {
+                console.log("File selected:", file.name);
+
+                const image = document.querySelector('img');
+                image.src = URL.createObjectURL(file);
+
+                // Send to backend
+                const formData = new FormData();
+                formData.append("image", file);
+
+                fetch("/image", {
+                    method: "POST",
+                    body: formData
+                })
+                    .then(response => {
+                        return response.json(); // Parse JSON response
+                    })
+                    .then(data => {
+                        if (data.error) {
+                            // Display the error message on the page
+                            document.querySelector('.invalid-feedback').innerText = data.error; // assuming one feedback message
+                            document.querySelector('.invalid-feedback').style.display = 'block';
+                            console.error("Image upload failed:", data.error);
+                        } else if (data.success) {
+                            // Display the success message on the page
+                            document.querySelector('.invalid-feedback').innerText = null;
+                            document.querySelector('.valid-feedback').innerText = data.success;
+                            document.querySelector('.valid-feedback').style.display = 'block';
+                            console.log("Image uploaded successfully!");
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error uploading image:", error);
+                        // You may want to handle more specific errors here
+                    });
+            }
+        });
+    });
+</script>
 </body>
 </html>
