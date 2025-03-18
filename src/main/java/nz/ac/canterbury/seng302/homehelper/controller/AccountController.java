@@ -22,6 +22,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.Arrays;
+import java.util.List;
+
 
 /**
  * Controller for Register Page.
@@ -331,6 +334,24 @@ public class AccountController {
         return "confirmationPage";
     }
 
+    @PostMapping("/submitConfirm")
+    public String submitConfirmationForm(HttpServletRequest request,
+                                         @RequestParam(name = "code") String code,
+                                         Model model) {
+        logger.info("POST /submitConfirm");
+
+        if (!accountService.confirmAccount(code)) {
+            List<String> codeInputs = Arrays.asList("code1", "code2", "code3", "code4", "code5");
+            for (int i = 0; i < codeInputs.size(); i++) {
+                model.addAttribute(codeInputs.get(i), code.charAt(i));
+            }
+
+            return "confirmationPage";
+        }
+
+        return "redirect:/profile";
+    }
+
     /**
      * Gets editPassword page to be displayed
      * @return thymeleaf editPasswordPage HTML
@@ -364,8 +385,6 @@ public class AccountController {
         // TODO send confirmation email
         return null;
     }
-
-
 
     /**
      * Gets login page to be displayed

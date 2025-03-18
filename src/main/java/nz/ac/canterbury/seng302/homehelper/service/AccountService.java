@@ -63,7 +63,7 @@ public class AccountService {
     }
 
     public Account updateAccount(String firstName, String lastName, String newEmail, String oldEmail) {
-        accountRepository.updateAccountBy(firstName, lastName, newEmail, oldEmail);
+        ACCOUNT_REPOSITORY.updateAccountBy(firstName, lastName, newEmail, oldEmail);
         Account account = this.getAccount(newEmail);
         return account;
     }

@@ -7,6 +7,11 @@
         </encoder>
     </appender>
 
+    <!-- Root logger configuration -->
+    <root level="DEBUG">
+        <appender-ref ref="STDOUT" />
+    </root>
+
     <!-- Logger configuration for Spring Security -->
     <logger name="org.springframework.security" level="TRACE" additivity="false">
         <appender-ref ref="STDOUT" />
