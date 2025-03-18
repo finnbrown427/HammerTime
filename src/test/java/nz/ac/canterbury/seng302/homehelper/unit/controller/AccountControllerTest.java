@@ -389,4 +389,21 @@ public class AccountControllerTest {
         verify(model).addAttribute("emailText", VALID_EMAIL);
         assertEquals("editProfilePage", path);
     }
+
+//    @Test
+//    void testSubmitPasswordForm_newPasswordsDontMatch_returnEditProfileForm() {
+//        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+//        Mockito.when(authentication.isAuthenticated()).thenReturn(true);
+//        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
+//
+//        Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
+//        Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
+//        Mockito.when(accountService.isValidPassword("john.doe@example.com", VALID_PASSWORD)).thenReturn(true);
+//
+//        SecurityContextHolder.setContext(securityContext);
+//        String view = accountController.updatePassword(VALID_PASSWORD, "newPassword!", "anotherNewPassword!", model);
+//        verify(model).addAttribute("confirmPasswordError", "The new passwords do not match");
+//        verify(model).addAttribute("confirmPasswordClass", "is-invalid");
+//        assertEquals("editProfilePage", view);
+//    }
 }
