@@ -355,9 +355,9 @@ public class AccountController {
         Account account = accountService.getAccount(username);
 
         // check old password matches the password in database
-        boolean errored = !accountService.isValidPassword(account.getEmail(), oldPassword);
+        boolean match = accountService.isValidPassword(account.getEmail(), oldPassword);
         // validate password entries and pass error messages to html
-        errored = validatePassword(newPassword, confirmPassword, errored, true, model);
+        boolean errored = validatePassword(newPassword, confirmPassword, !match, true, model);
 
         if (errored) {
             return "editPasswordPage";
