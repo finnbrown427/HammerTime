@@ -4,8 +4,15 @@
     padding: 20px;
     box-shadow: 0 0 10px 0 #00000019;
     max-width: 500px;
-    min-height: 300px;
     margin: auto; /* This centres the box along with the padding */
+}
+.modal-container {
+    width: 90%;
+    max-width: 600px;
+    min-height: 400px;
+    margin: auto;
+    align-content: start;
+    background-color: #fff;
 }
 
 body {
@@ -45,4 +52,134 @@ label {
 .secondary-button:hover {
     background: #5a6167;
     color: white;
+}
+.headerLink {
+    text-decoration: none;
+    color: inherit;
+}
+
+
+
+/* Alternate styles for renovation records (gho74) */
+.label-alternate {
+    /* For renovation record forms (dark grey) */
+    color: #808080 ;
+    font-weight: bold;
+}
+.label-alternate2 {
+    /* For renovation record forms (light grey) */
+    color: #959595 ;
+    font-weight: bold;
+}
+.myRenovationsTitle {
+    margin-bottom: 30px;
+
+}
+
+ .ListOfRooms {
+     vertical-align: top;
+     display: flex;
+     gap: 5px;
+     width: 100%;
+ }
+#listofrooms {
+    vertical-align: top;
+    width: 97%;
+    height: 100%;
+
+}
+
+#addRoom {
+    align-items: center;
+    vertical-align: top;
+    width: 10%;
+    height: 100%;
+}
+
+/** Used by javascript to make x red on room deletion*/
+.close {
+    padding: 3px 5px 3px 5px;
+}
+
+.close:hover {
+    background-color: #f44336;
+    color: white;
+}
+
+.delete-button {
+    min-width: 80px;
+    background: #FFC107;
+    border: none;
+    box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
+    color: #671920;
+    font-weight: bold;
+}
+.delete-button:hover {
+    background: #671920;
+    color: white;
+}
+
+/* Style for table padding */
+.renovationDescription {
+    width: 60%;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+    vertical-align: center;
+}
+.renovationName{
+    width: 15%;
+    vertical-align: center;
+}
+.renovationRooms{
+    width: 20%;
+    align-content: center;
+    vertical-align: center;
+}
+.editButton{
+    width: 5%;
+    vertical-align: center;
+}
+.delButton{
+    width: 5%;
+    vertical-align: center;
+    margin-right: 10px;
+}
+.header{
+    align-content: center;
+}
+
+/* Basic table styling */
+.styled-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: Arial, sans-serif;
+}
+
+.styled-table th, .styled-table td {
+    padding: 12px 15px;
+    text-align: left;
+}
+
+.styled-table thead {
+    background-color: #333;
+    color: white;
+}
+
+.styled-table th, .styled-table td {
+    border: 1px solid #ddd;
+}
+
+
+
+
+.summary-bar {
+    cursor: pointer;
+    padding: 10px;
+    background: #671920;
+    border: 1px solid #aaa;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
