@@ -287,6 +287,10 @@ public class AccountController {
             return "registrationPage";
         } else {
             Account account = new Account(email, firstName, lastName, password);
+
+            // account.grantAuthority("ROLE_UNCONFIRMED"); TODO: bring this back when the rest of confirmation code validation is implemented
+            account.grantAuthority("ROLE_CONFIRMED"); // TODO: Redo addAccount to move logic out of the controller
+
             accountService.addAccount(account);
 
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());

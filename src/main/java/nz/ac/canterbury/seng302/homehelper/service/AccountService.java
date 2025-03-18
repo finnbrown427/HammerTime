@@ -72,9 +72,6 @@ public class AccountService {
         account.setPassword(passwordEncoder.encode(account.getPassword()));
         account.setCreatedTimestamp(LocalDateTime.now());
 
-        // account.grantAuthority("ROLE_UNCONFIRMED"); TODO: bring this back when the rest of confirmation code validation is implemented
-        account.grantAuthority("ROLE_CONFIRMED");
-
         accountRepository.save(account);
     }
 
