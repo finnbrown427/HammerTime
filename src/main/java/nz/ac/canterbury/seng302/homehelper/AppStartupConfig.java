@@ -28,8 +28,10 @@ public class AppStartupConfig implements ApplicationRunner {
             String USER_LNAME_1 = "j";
             String USER_FNAME_1 = "john";
             Account account = new Account(DEFAULT_EMAIl_1, USER_FNAME_1, USER_LNAME_1, PASSWORD_1);
-            account.grantAuthority("ROLE_AUTHENTICATED");
+            account.grantAuthority("ROLE_UNAUTHENTICATED");
             accountService.addAccount(account);
+            String confirmationCode = account.getConfirmationCode();
+            accountService.confirmAccount(confirmationCode);
         }
         String DEFAULT_EMAIl_2 = "jane@example.com";
         if (!accountService.accountExists(DEFAULT_EMAIl_2)) {
@@ -37,8 +39,10 @@ public class AppStartupConfig implements ApplicationRunner {
             String USER_LNAME_2 = "j";
             String USER_FNAME_2 = "jane";
             Account account = new Account(DEFAULT_EMAIl_2, USER_FNAME_2, USER_LNAME_2, PASSWORD_2);
-            account.grantAuthority("ROLE_AUTHENTICATED");
+            account.grantAuthority("ROLE_UNAUTHENTICATED");
             accountService.addAccount(account);
+            String confirmationCode = account.getConfirmationCode();
+            accountService.confirmAccount(confirmationCode);
         }
         String DEFAULT_EMAIl_3 = "bob@example.com";
         if (!accountService.accountExists(DEFAULT_EMAIl_3)) {
