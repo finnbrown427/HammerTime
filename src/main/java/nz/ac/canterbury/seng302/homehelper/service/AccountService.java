@@ -50,7 +50,7 @@ public class AccountService {
         return null;
     }
 
-    public String getCurrentUserAccount() {
+    public String getCurrentUserEmail() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.isAuthenticated() && !(authentication instanceof AnonymousAuthenticationToken)) {
             Object principal = authentication.getPrincipal();
@@ -122,9 +122,10 @@ public class AccountService {
         return ACCOUNT_REPOSITORY.findByConfirmationCode(confirmationCode);
     }
 
-    public boolean confirmAccount(String code) {
-        Account account = getAccountByConfirmationCode(code);
-        if (account != null && !account.isConfirmed()) {
+    public boolean confirmAccount(Account account, String code) {
+        Account accountMatchingConfirmationCode = getAccountByConfirmationCode(code);
+
+        if (accountMatchingConfirmationCode != null && accountMatchingConfirmationCode.getId() == account.getId()) {
             account.setConfirmed(true);
             account.setConfirmationToken(null);
             account.grantAuthority("ROLE_AUTHENTICATED");

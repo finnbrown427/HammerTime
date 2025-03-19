@@ -80,7 +80,7 @@ public class AccountController {
         boolean errored = false;
 
         email = email.toLowerCase();
-        String currentUserEmail = accountService.getCurrentUserAccount();
+        String currentUserEmail = accountService.getCurrentUserEmail();
         errored = validateNames(firstName, lastName, model);
         errored = validateEmailForNewAccountsOrEditing(email, errored, model, true, currentUserEmail);
         if (errored) {
@@ -340,7 +340,10 @@ public class AccountController {
                                          Model model) {
         logger.info("POST /submitConfirm");
 
-        if (!accountService.confirmAccount(code)) {
+        String currentUserEmail = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccount(currentUserEmail);
+
+        if (!accountService.confirmAccount(account, code)) {
             List<String> codeInputs = Arrays.asList("code1", "code2", "code3", "code4", "code5");
             for (int i = 0; i < codeInputs.size(); i++) {
                 if (i < code.length()) {
@@ -352,9 +355,6 @@ public class AccountController {
 
             return "confirmationPage";
         }
-
-        String currentUserEmail = accountService.getCurrentUserAccount();
-        Account account = accountService.getAccount(currentUserEmail);
 
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
         Authentication authentication = authenticationManager.authenticate(token);

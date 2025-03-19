@@ -31,7 +31,7 @@ public class AppStartupConfig implements ApplicationRunner {
             account.grantAuthority("ROLE_UNAUTHENTICATED");
             accountService.addAccount(account);
             String confirmationCode = account.getConfirmationCode();
-            accountService.confirmAccount(confirmationCode);
+            accountService.confirmAccount(account, confirmationCode);
         }
         String DEFAULT_EMAIl_2 = "jane@example.com";
         if (!accountService.accountExists(DEFAULT_EMAIl_2)) {
@@ -42,7 +42,7 @@ public class AppStartupConfig implements ApplicationRunner {
             account.grantAuthority("ROLE_UNAUTHENTICATED");
             accountService.addAccount(account);
             String confirmationCode = account.getConfirmationCode();
-            accountService.confirmAccount(confirmationCode);
+            accountService.confirmAccount(account, confirmationCode);
         }
         String DEFAULT_EMAIl_3 = "bob@example.com";
         if (!accountService.accountExists(DEFAULT_EMAIl_3)) {
