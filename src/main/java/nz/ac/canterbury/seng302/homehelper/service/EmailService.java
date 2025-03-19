@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 /**
@@ -57,5 +58,10 @@ public class EmailService {
         helper.setText(content, true);
         mailSender.send(message);
         logger.info("Email successfully sent to: {}", to);
+    }
+
+    @Scheduled(fixedRate = 30000)
+    private void checkUnconfirmedUserTimeout() {
+
     }
 }
