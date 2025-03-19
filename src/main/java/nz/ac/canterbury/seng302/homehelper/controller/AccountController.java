@@ -11,6 +11,8 @@ import nz.ac.canterbury.seng302.homehelper.validation.FormValidation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -24,12 +26,16 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 
 /**
  * Controller for Register Page.
  */
 @Controller
+@EnableScheduling
 public class AccountController {
     Logger logger = LoggerFactory.getLogger(AccountController.class);
     FormValidation formValidation = new FormValidation();
@@ -37,6 +43,8 @@ public class AccountController {
     private final AccountService accountService;
     private final AuthenticationManager authenticationManager;
     private final EmailService emailService;
+    private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
+
 
     @Autowired
     public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService) {
@@ -303,8 +311,10 @@ public class AccountController {
             logger.debug("Account registered: First Name={}, Last Name={} Email={}", firstName, lastName, email);
             try {
                 logger.info("Sending email verification confirmation");
+
                 String confirmationCode = account.getConfirmationCode();
                 emailService.sendConfirmationEmail(email, confirmationCode);
+
             } catch (AuthenticationFailedException e) {
                 logger.error("Authentication has failed while attempting to send email");
                 logger.error("More info: {}", e.getMessage());
@@ -479,5 +489,36 @@ public class AccountController {
         return "profilePage";
     }
 
+    /**
+     * Starts verification timeout, should be called after email sent
+     */
+    public void verificationTimeoutStart() {
+        scheduler.schedule(this::checkUnconfirmedUserTimeout, 30, TimeUnit.SECONDS);
+        logger.info("Email verification timed out called.");
+    }
+
+    /**
+     * Checks all users confirmation status and deletes unconfirmed users after 30 seconds
+     */
+    private void checkUnconfirmedUserTimeout() {
+        logger.info("Checking for unconfirmed user timeout");
+
+        List<Long> userIDs = accountService.getAllUserIds();
+
+
+        for (Long id : userIDs) {
+            if (!accountService.isAccountConfirmed(id)) {
+                accountService.deleteAccountById(id);
+            }
+        }
+
+        //todo: return to login page
+        //todo: bob might get deleted straight away (ask caleb if this needs to be fixed)
+        //todo: testing when these are implemented
+        //todo: add logging
+        //todo: add error messages to the verification html (if not part of other task)
+
+
+    }
 
 }

@@ -59,9 +59,4 @@ public class EmailService {
         mailSender.send(message);
         logger.info("Email successfully sent to: {}", to);
     }
-
-    @Scheduled(fixedRate = 30000)
-    private void checkUnconfirmedUserTimeout() {
-
-    }
 }

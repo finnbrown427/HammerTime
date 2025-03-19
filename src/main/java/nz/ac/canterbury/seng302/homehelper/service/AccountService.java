@@ -13,7 +13,10 @@ import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 /**
  * Service class for Users, defined by @link{Service} annotation/
@@ -56,6 +59,50 @@ public class AccountService {
             return ACCOUNT_REPOSITORY.findByEmail(email);
         }
         return null;
+    }
+
+    /**
+     * Gets user with inputted
+     * @param id id of user to retrieve
+     * @return an account or null if no account exists
+     */
+    public Account getAccountById(Long id) {
+        if (id != null) {
+            return ACCOUNT_REPOSITORY.findById(id).orElse(null);
+        }
+        return null;
+    }
+
+    /**
+     * Gets all ids of users
+     * co-pilot helped with this method
+     * @return a list of ids of all users
+     */
+    public List<Long> getAllUserIds() {
+        return StreamSupport.stream(ACCOUNT_REPOSITORY.findAll().spliterator(), false)
+                .map(Account::getId)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Gets user's confirmation status
+     * @param id id of user to retrieve
+     * @return confirmation status
+     */
+    public boolean isAccountConfirmed(Long id) {
+        Account account = getAccountById(id);
+        if (account != null) {
+            return account.isConfirmed();
+        }
+        return false;
+    }
+
+    /**
+     * Deletes an account with the given id
+     * @param id id of the account to delete
+     */
+    public void deleteAccountById(Long id) {
+        ACCOUNT_REPOSITORY.deleteById(id);
     }
 
 
