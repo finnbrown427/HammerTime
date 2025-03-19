@@ -115,10 +115,9 @@ public class AccountController {
         logger.info("GET /editProfile");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
-            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
-                return "redirect:/confirmation";
-            }
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
+            return "redirect:/confirmation";
+        } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
             return "redirect:/home";
         }
 
@@ -461,10 +460,9 @@ public class AccountController {
         logger.info("GET /profilePage");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED")) {
-            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
-                return "redirect:/confirmation";
-            }
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
+            return "redirect:/confirmation";
+        } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED")) {
             return "redirect:/home";
         }
 

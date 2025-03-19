@@ -149,6 +149,7 @@ public class AccountService {
         if (accountMatchingConfirmationCode != null && Objects.equals(accountMatchingConfirmationCode.getId(), account.getId())) {
             account.setConfirmed(true);
             account.setConfirmationCode(null);
+            account.revokeAuthority("ROLE_UNAUTHENTICATED");
             account.grantAuthority("ROLE_AUTHENTICATED");
             ACCOUNT_REPOSITORY.save(account);
             return true;
