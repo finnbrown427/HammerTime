@@ -93,6 +93,15 @@ public class RenovationFormController {
     }
 
     /**
+     * Returns the create task template
+     * @return
+     */
+    @GetMapping("/createRenovationTask")
+    public String createRenovationTask(){
+        return "createRenovationTaskPage";
+    }
+
+    /**
      * This method assists in edit form autofill
      * @param id from url, which determines form data to load
      * @param model model for accessing in html file

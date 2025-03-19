@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Renovations</title>
+  <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+  <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+</head>
+
+<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
+
+
+<body>
+<div class="container mt-5" >
+  <div class="myRenovationsTitle">
+    <a th:href="@{/myRenovations}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
+      <h2>My Renovations</h2>
+    </a>
+  </div>
+  <div class="card p-4 shadow-sm">
+    <h4 class="card-title mb-4" style="font-weight: bold;">Add New Renovation Task</h4>
+    <form th:action="@{createRenovationRecord}" method="post"> <!--TODO ADD POST METHOD HERE-->
+      <div class="mb-3">
+        <label for="name" class="form-label label-alternate">Name: </label>
+        <input type="text" class="form-control" id="name" placeholder="Name"
+               th:name="name" th:value="*{displayName}" data-cy="name" autofocus> <!--TODO change th value name-->
+      </div>
+      <div class="mb-3">
+        <label for="renovationDescription" class="form-label label-alternate">Task Description</label>
+        <textarea class="form-control" id="renovationDescription" placeholder="Description"
+                  th:name="renovationDescription" th:text="*{displayRenovationDescription}" data-cy="renovationDescription"
+        autofocus></textarea> <!--TODO change th value name-->
+        <p class="character-count label-alternate2" >
+          <span id="char" >0</span>/512
+        </p>
+      </div>
+      <div class="mb-3">
+        <label for="listOfRooms" class="form-label label-alternate">List of Rooms</label>
+        <div class="ListOfRooms">
+          <input type="text" class="form-control" id="listOfRooms" placeholder="Room Name">
+          <button type="button" class="btn submission-button" id="addRoom" >Select Room</button>
+        </div>
+        <ul id="myUL">
+          <li th:each="room, iterStat : *{displayRooms}"
+              th:id="'room-' + ${room}"
+              th:if="${iterStat.index != 0 or (room != null and #strings.trim(room) != '' and (nameValidityRegex == null or room.matches(nameValidityRegex)))}">
+            <span th:text="${room}"></span>
+            <input type="hidden" name="rooms" th:value="${room}" />
+          </li>
+        </ul>
+      </div>
+      <!-- Error Messages -->
+      <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
+        <span th:text="${errorMessage}"></span>
+      </div>
+      <button type="submit" class="btn submission-button" style="margin-right: 5px;">Create</button>
+      <a th:href="@{/myRenovations}" class="btn secondary-button">Cancel</a>
+    </form>
+  </div>
+  <div class="mt-4">
+    <a th:href="@{/home}" class="btn secondary-button">Back to Home</a>
+  </div>
+</div>
+</body>
+</html>
+
+<script> //Logic for the active character count - help from chatGPT to debug
+let area = document.getElementById('renovationDescription')
+let char = document.getElementById('char');
+
+char.textContent = area.value.length;
+
+area.addEventListener('input', function () {
+  char.textContent = this.value.length;
+});
+</script>
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const roomList = document.querySelector('#myUL');
+    const roomInput = document.querySelector('#listOfRooms');
+    const addRoomButton = document.querySelector('#addRoom');
+
+    document.querySelector('form').addEventListener('submit', function(event) {
+      // Collect rooms from the list before form submission
+      const rooms = [];
+      document.querySelectorAll('#myUL li').forEach(function(item) {
+        rooms.push(item.querySelector('input[name="rooms"]').value);
+      });
+
+      // Append rooms as hidden inputs to the form
+      rooms.forEach(function(room) {
+        const hiddenInput = document.createElement('input');
+        hiddenInput.type = 'hidden';
+        hiddenInput.name = 'rooms';
+        hiddenInput.value = room;
+        this.appendChild(hiddenInput);
+      });
+    });
+
+    document.querySelectorAll("li").forEach(function(element){
+
+      const span = document.createElement("SPAN");
+
+      span.classList.add("close");
+
+      span.textContent = "\u00D7";
+
+      element.appendChild(span);
+
+    });
+
+    //Click on a 'x' button to close/remove the added room/s
+
+    const close = document.querySelectorAll(".close");
+
+    close.forEach(function(element){
+
+      element.addEventListener("click", function(){
+
+        this.parentElement.remove();
+
+      });
+
+    });
+
+
+    if (!roomList || !roomInput || !addRoomButton) return; // Check these exist
+
+    // Function to add a new room
+    function addRoomToList(roomName) {
+      const roomNameValidityRegex =  /^[\p{L}\d\s'-]*$/u;
+
+
+      // Check if the room name matches the regex (before adding to list display)
+      if (roomName !== "" && roomNameValidityRegex.test(roomName)) {
+        const li = document.createElement('li');
+        li.textContent = roomName;
+
+        // Hidden input to store room data
+        const hiddenInput = document.createElement("input");
+        hiddenInput.type = "hidden";
+        hiddenInput.name = "rooms";
+        hiddenInput.value = roomName;
+        li.appendChild(hiddenInput);
+
+        const closeBtn = document.createElement("SPAN");
+        closeBtn.classList.add("close");
+        closeBtn.textContent = "\u00D7";
+        closeBtn.addEventListener("click", function () {
+          li.remove();
+        });
+
+        li.appendChild(closeBtn);
+        roomList.appendChild(li);
+      }
+    }
+
+
+    // Click event for adding a room
+    // chatpgt helped write this JavaScript code, in particular the AJAX controller calls
+    addRoomButton.addEventListener("click", function (event) {
+      event.preventDefault(); // Prevent form submission
+
+      const roomName = roomInput.value.trim();
+      if (!roomName) return;  // Don't add empty rooms
+
+      // Update UI
+      addRoomToList(roomName);
+
+      // Send to the controller using AJAX
+      fetch('/add-room', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ roomName })
+      })
+              .then(response => response.text())
+              .then(data => {
+                const errorMessageDiv = document.querySelector('.alert.alert-danger'); // Find existing error message div
+
+                if (data.includes("Room added successfully")) {
+                  console.log("Server response:", data); // Success message
+                  // Optionally update other parts of the page
+                } else {
+                  // If error message div exists, update its text content
+                  if (errorMessageDiv) {
+                    errorMessageDiv.textContent = data; // Set the error message in the div
+                  } else {
+                    // If no error message div exists, create and append one
+                    const errorDiv = document.createElement('div');
+                    errorDiv.classList.add('alert', 'alert-danger', 'mt-3');
+                    errorDiv.textContent = data;
+                    const formContainer = document.querySelector('.card'); // The container for your form
+
+                    // Append the error message directly above the Create button
+                    formContainer.querySelector('form').insertBefore(errorDiv, formContainer.querySelector('button[type="submit"]'));
+                  }
+                }
+              })
+              .catch(error => console.error("Error:", error));
+
+      // Reset input
+      roomInput.value = '';
+    });
+  });
+
+</script>
