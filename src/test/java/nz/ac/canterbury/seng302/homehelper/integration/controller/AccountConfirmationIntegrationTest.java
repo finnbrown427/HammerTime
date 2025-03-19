@@ -72,7 +72,7 @@ public class AccountConfirmationIntegrationTest {
 
     @Test
     void accountExistsButNotConfirmed_IncorrectCodeIsInputted_AccountIsNotCorrectlyConfirmedAndRoleNotAssigned() throws Exception {
-        Account account = new Account("jahnnnndoe@gmail.com", "John", "Doe", "P@ssword1");
+        Account account = new Account("scientology@gmail.com", "Tom", "Cruise", "P@ssword1");
         accountService.addAccount(account);
 
         SecurityContext securityContext = Mockito.mock(SecurityContext.class);
@@ -86,6 +86,30 @@ public class AccountConfirmationIntegrationTest {
 
         mockMvc.perform(post("/submitConfirm")
                 .param("code", "!!!!!"));
+
+        Account unconfirmedAccount = accountRepository.findByEmail("jahnnnndoe@gmail.com");
+        Assertions.assertNotNull(unconfirmedAccount);
+        Assertions.assertFalse(unconfirmedAccount.isConfirmed());
+        Assertions.assertFalse(unconfirmedAccount.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
+    }
+
+    @Test
+    void accountExistsButNotConfirmed_CodeForDifferentAccountIsInputted_AccountIsNotCorrectlyConfirmedAndRoleNotAssigned() throws Exception {
+        Account account = new Account("jahnnnndoe@gmail.com", "John", "Doe", "P@ssword1");
+        Account otherUnconfirmedAccount = new Account("bob@bob.com", "Bob", "Doe", "P@ssword1");
+        accountService.addAccount(account);
+
+        SecurityContext securityContext = Mockito.mock(SecurityContext.class);
+        Authentication authentication = Mockito.mock(Authentication.class);
+        User user = new User(account.getEmail(), account.getPassword(), Collections.singletonList(new SimpleGrantedAuthority("ROLE_UNAUTHENTICATED")));
+
+        Mockito.when(authentication.getPrincipal()).thenReturn(user);
+        Mockito.when(authentication.isAuthenticated()).thenReturn(true);
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        SecurityContextHolder.setContext(securityContext);
+
+        mockMvc.perform(post("/submitConfirm")
+                .param("code", otherUnconfirmedAccount.getConfirmationCode()));
 
         Account unconfirmedAccount = accountRepository.findByEmail("jahnnnndoe@gmail.com");
         Assertions.assertNotNull(unconfirmedAccount);

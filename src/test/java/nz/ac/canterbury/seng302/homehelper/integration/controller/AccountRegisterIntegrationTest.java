@@ -49,11 +49,11 @@ public class AccountRegisterIntegrationTest {
         mockMvc.perform(post("/register")
                 .param("firstName", "John")
                 .param("lastName", "Doe")
-                .param("username", "johndoe@gmail.com")
+                .param("username", "johnnydepp@gmail.com")
                 .param("password", "P@ssword1")
                 .param("confirmPassword", "P@ssword1"));
         //Check the account has been added to persistence and has correct values
-        Account retrievedUser = accountRepository.findByEmail("johndoe@gmail.com");
+        Account retrievedUser = accountRepository.findByEmail("johnnydepp@gmail.com");
         Assertions.assertNotNull(retrievedUser);
         Assertions.assertEquals("John", retrievedUser.getFName());
         Assertions.assertEquals("Doe", retrievedUser.getLName());
@@ -61,7 +61,7 @@ public class AccountRegisterIntegrationTest {
         Assertions.assertNotEquals("P@ssword1", retrievedUser.getPassword()); //get password shouldn't match as hashed
 
         // Verify that the email service was called with the correct parameters
-        Mockito.verify(emailService, Mockito.times(1)).sendConfirmationEmail(Mockito.eq("johndoe@gmail.com"), Mockito.eq(retrievedUser.getConfirmationCode()));
+        Mockito.verify(emailService, Mockito.times(1)).sendConfirmationEmail(Mockito.eq("johnnydepp@gmail.com"), Mockito.eq(retrievedUser.getConfirmationCode()));
     }
 
     @Test
@@ -78,10 +78,5 @@ public class AccountRegisterIntegrationTest {
         Assertions.assertNull(retrievedUser);
 
         Mockito.verify(emailService, Mockito.times(0)).sendConfirmationEmail(Mockito.eq("janedoe@gmail.com"), Mockito.anyString());
-    }
-
-    @AfterEach
-    void tearDown() {
-        Mockito.reset(emailService);
     }
 }

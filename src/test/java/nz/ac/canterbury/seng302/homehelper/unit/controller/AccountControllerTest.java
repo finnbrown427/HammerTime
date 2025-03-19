@@ -472,4 +472,27 @@ public class AccountControllerTest {
 
         assertEquals("confirmationPage", result);
     }
+
+    @Test
+    void testSubmitConfirmationCodeForm_CodeNotLongEnough_ReturnToConfirmationCodePage() {
+        String email = "bob@bob.com";
+        String confirmationCode = "abc12";
+        String incorrectCode = "123";
+        Account account = new Account(email, "John", "Doe", "password");
+        account.setConfirmationCode(confirmationCode);
+
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(email);
+        Mockito.when(accountService.getAccount(email)).thenReturn(account);
+        Mockito.when(accountService.confirmAccount(account, incorrectCode)).thenReturn(false);
+
+        String result = accountController.submitConfirmationForm(request, incorrectCode, model);
+
+        assertEquals("confirmationPage", result);
+        Mockito.verify(accountService).confirmAccount(account, incorrectCode);
+        Mockito.verify(model).addAttribute(eq("code1"), eq('1'));
+        Mockito.verify(model).addAttribute(eq("code2"), eq('2'));
+        Mockito.verify(model).addAttribute(eq("code3"), eq('3'));
+        Mockito.verify(model).addAttribute(eq("code4"), eq(""));
+        Mockito.verify(model).addAttribute(eq("code5"), eq(""));
+    }
 }
