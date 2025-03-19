@@ -23,7 +23,7 @@ import java.util.Objects;
 public class AccountService {
     private final AccountRepository ACCOUNT_REPOSITORY;
     private final PasswordEncoder PASSWORD_ENCODER;
-    private static final String CONFIRMATION_CODE_CHARACTERS = "abcdefghijklmnopqrstuvwxyz123456789";
+    private static final String CONFIRMATION_CODE_CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789";
     private static final int CONFIRMATION_CODE_LENGTH = 5;
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -98,7 +98,7 @@ public class AccountService {
         account.setCreatedTimestamp(LocalDateTime.now());
 
         String confirmationToken = getUniqueConfirmationCode();
-        account.setConfirmationToken(confirmationToken);
+        account.setConfirmationCode(confirmationToken);
 
         ACCOUNT_REPOSITORY.save(account);
     }
@@ -148,7 +148,7 @@ public class AccountService {
 
         if (accountMatchingConfirmationCode != null && Objects.equals(accountMatchingConfirmationCode.getId(), account.getId())) {
             account.setConfirmed(true);
-            account.setConfirmationToken(null);
+            account.setConfirmationCode(null);
             account.grantAuthority("ROLE_AUTHENTICATED");
             ACCOUNT_REPOSITORY.save(account);
             return true;

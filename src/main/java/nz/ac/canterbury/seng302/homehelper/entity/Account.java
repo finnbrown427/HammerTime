@@ -106,7 +106,7 @@ public class Account {
         return confirmationCode;
     }
 
-    public void setConfirmationToken(String confirmationCode) {
+    public void setConfirmationCode(String confirmationCode) {
         this.confirmationCode = confirmationCode;
     }
 
