@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,6 +42,10 @@ public class AccountControllerTest {
     private final String LAST_NAME = "Doe";
     private final String VALID_EMAIL = "john.doe@uclive.ac.nz";
     private final String VALID_PASSWORD = "aA1!1111";
+
+    private final String NEW_VALID_PASSWORD = "aA1!111!!";
+
+    private final String INVALID_PASSWORD = "password";
     private final String LONG_NAME = "BobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBob";
 
     @BeforeEach
@@ -48,7 +53,8 @@ public class AccountControllerTest {
         accountService = Mockito.mock(AccountService.class);
         accountService.addAccount(new Account("jane@email.com", "Jane", "Doe", "P@ssword123"));
         authenticationManager = Mockito.mock(AuthenticationManager.class);
-        accountController = new AccountController(accountService, authenticationManager);
+        EmailService emailService = Mockito.mock(EmailService.class);
+        accountController = new AccountController(accountService, authenticationManager, emailService);
         model = Mockito.mock(Model.class);
         request = Mockito.mock(HttpServletRequest.class);
         authentication = Mockito.mock(Authentication.class);
@@ -111,7 +117,7 @@ public class AccountControllerTest {
 
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
-        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
@@ -136,7 +142,7 @@ public class AccountControllerTest {
 
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
-        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED"))); // Assume logged in
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED"))); // Assume logged in
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
@@ -161,7 +167,7 @@ public class AccountControllerTest {
 
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
-        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
@@ -181,7 +187,7 @@ public class AccountControllerTest {
     void noUserProvided_profileNavigatedTo_HtmlReflectsDetails() {
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
-        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
@@ -322,8 +328,7 @@ public class AccountControllerTest {
     void testSubmitForm_passwordAndConfirmPasswordDontMatch_returnRegistrationPageLoginUnsuccessful() {
         String DIFFERENT_PASSWORD = "1!aAaaaa";
         String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, DIFFERENT_PASSWORD, model);
-        verify(model).addAttribute("passwordError", "Passwords do not match");
-        verify(model).addAttribute("passwordClass", "is-invalid");
+        verify(model).addAttribute("confirmPasswordError", "Passwords do not match");
         verify(model).addAttribute("confirmPasswordClass", "is-invalid");
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
@@ -388,5 +393,74 @@ public class AccountControllerTest {
         verify(model).addAttribute("lNameText", LAST_NAME);
         verify(model).addAttribute("emailText", VALID_EMAIL);
         assertEquals("editProfilePage", path);
+    }
+
+    @Test
+    void testSubmitPasswordForm_newPasswordsDontMatch_returnEditPasswordForm() {
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.when(authentication.isAuthenticated()).thenReturn(true);
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
+
+        Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
+        Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
+        Mockito.when(account.getEmail()).thenReturn("john@example.com");
+        Mockito.when(accountService.isValidPassword(account.getEmail(), VALID_PASSWORD)).thenReturn(true);
+
+        SecurityContextHolder.setContext(securityContext);
+        String view = accountController.updatePassword(VALID_PASSWORD, "newPassword1!", "1anotherNewPassword!", model);
+        verify(model).addAttribute("confirmPasswordError", "The new passwords do not match");
+        verify(model).addAttribute("confirmPasswordClass", "is-invalid");
+        assertEquals("editPasswordPage", view);
+    }
+
+    @Test
+    void testSubmitPasswordForm_newPasswordWrongFormat_returnEditPasswordForm() {
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.when(authentication.isAuthenticated()).thenReturn(true);
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
+
+        Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
+        Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
+        Mockito.when(account.getEmail()).thenReturn("john@example.com");
+        Mockito.when(accountService.isValidPassword(account.getEmail(), VALID_PASSWORD)).thenReturn(true);
+        SecurityContextHolder.setContext(securityContext);
+
+        String view = accountController.updatePassword(VALID_PASSWORD, INVALID_PASSWORD, INVALID_PASSWORD, model);
+        verify(model).addAttribute("passwordError", "Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.");
+        verify(model).addAttribute("passwordClass", "is-invalid");
+        assertEquals("editPasswordPage", view);
+    }
+
+    @Test
+    void testSubmitPasswordForm_oldPasswordDoesntMatch_returnEditPasswordForm() {
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.when(authentication.isAuthenticated()).thenReturn(true);
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
+
+        Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
+        Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
+        Mockito.when(account.getEmail()).thenReturn("john@example.com");
+        Mockito.when(accountService.isValidPassword(account.getEmail(), VALID_PASSWORD)).thenReturn(false);
+        SecurityContextHolder.setContext(securityContext);
+
+        String view = accountController.updatePassword(VALID_PASSWORD, INVALID_PASSWORD, INVALID_PASSWORD, model);
+        verify(model).addAttribute("oldPasswordError", "Your old password is incorrect");
+        verify(model).addAttribute("oldPasswordClass", "is-invalid");
+        assertEquals("editPasswordPage", view);
+    }
+
+    @Test
+    void testSubmitPasswordForm_validationSuccess_returnEditProfileForm() {
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.when(authentication.isAuthenticated()).thenReturn(true);
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
+
+        Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
+        Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
+        Mockito.when(account.getEmail()).thenReturn("john@example.com");
+        Mockito.when(accountService.isValidPassword(account.getEmail(), VALID_PASSWORD)).thenReturn(true);
+        SecurityContextHolder.setContext(securityContext);
+        String view = accountController.updatePassword(VALID_PASSWORD, NEW_VALID_PASSWORD, NEW_VALID_PASSWORD, model);
+        assertEquals("redirect:/editProfile", view);
     }
 }

@@ -90,7 +90,12 @@ area.addEventListener('input', function () {
     char.textContent = this.value.length;
 });
 </script>
-<script>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const csrf_token = /*[[${_csrf.token}]]*/ 'token';
+    /*]]>*/
+
+
     document.addEventListener("DOMContentLoaded", function () {
 
         const roomList = document.querySelector('#myUL');
@@ -174,7 +179,9 @@ area.addEventListener('input', function () {
             // Send to the controller using AJAX
             fetch('/add-room', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN':csrf_token
+                },
                 body: new URLSearchParams({ roomName })
             })
                 .then(response => response.text())
