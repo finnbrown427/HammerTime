@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 /**
  * Service class for Users, defined by @link{Service} annotation/
@@ -26,14 +27,21 @@ public class AccountService {
     private static final int CONFIRMATION_CODE_LENGTH = 5;
     private static final SecureRandom RANDOM = new SecureRandom();
 
+
     @Autowired
     public AccountService(AccountRepository accountrepository) {
         this.ACCOUNT_REPOSITORY = accountrepository;
         this.PASSWORD_ENCODER = new BCryptPasswordEncoder();
     }
 
+    /**
+     * On log in, verify that user's password matches the stored hashed value
+     * @param email email to match against / user entry
+     * @param password password to match against / user entry
+     * @return true if password and email match
+     */
     public Boolean validateAccount(String email, String password) {
-        Account account = ACCOUNT_REPOSITORY.findByEmail(email);
+        Account account = getAccount(email);
         String accountHashedPassword = account.getPassword();
         return PASSWORD_ENCODER.matches(password, accountHashedPassword);
     }
@@ -50,6 +58,11 @@ public class AccountService {
         return null;
     }
 
+
+    /**
+     * Returns current user's email
+     * @return email if found
+     */
     public String getCurrentUserEmail() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.isAuthenticated() && !(authentication instanceof AnonymousAuthenticationToken)) {
@@ -62,15 +75,17 @@ public class AccountService {
         return null;
     }
 
+    /**
+     * Updates an account with the given values
+     * @param firstName new first name that user entered
+     * @param lastName new last name that user entered
+     * @param newEmail new email that user entered
+     * @param oldEmail old email of user (to find account to update)
+     * @return new, updated account
+     */
     public Account updateAccount(String firstName, String lastName, String newEmail, String oldEmail) {
         ACCOUNT_REPOSITORY.updateAccountBy(firstName, lastName, newEmail, oldEmail);
-        Account account = this.getAccount(newEmail);
-        return account;
-    }
-
-    public Account updateAccount(Account account) {
-        ACCOUNT_REPOSITORY.save(account);
-        return account;
+        return this.getAccount(newEmail);
     }
 
 
@@ -122,10 +137,16 @@ public class AccountService {
         return ACCOUNT_REPOSITORY.findByConfirmationCode(confirmationCode);
     }
 
+    /**
+     * Checks if account has been confirmed from an email verification code that is linked to the account
+     * @param account account to be checked
+     * @param code verification code used to get the account matching the code (if any)
+     * @return true if matches, otherwise false
+     */
     public boolean confirmAccount(Account account, String code) {
         Account accountMatchingConfirmationCode = getAccountByConfirmationCode(code);
 
-        if (accountMatchingConfirmationCode != null && accountMatchingConfirmationCode.getId() == account.getId()) {
+        if (accountMatchingConfirmationCode != null && Objects.equals(accountMatchingConfirmationCode.getId(), account.getId())) {
             account.setConfirmed(true);
             account.setConfirmationToken(null);
             account.grantAuthority("ROLE_AUTHENTICATED");

@@ -127,12 +127,25 @@ public class Account {
                 '}';
     }
 
+    /**
+     * Adds a authority to a users roles
+     * @param authority authority to add to the list
+     */
     public void grantAuthority(String authority) {
         if ( accountRoles == null ) {
             accountRoles = new ArrayList<>();
         }
         accountRoles.add(new Authority(authority));
 
+    }
+
+    /**
+     * Removes an authority from a users list if it exists, else it remains unchanged
+     * @param authority authority to remove from the list
+     */
+    public void revokeAuthority(String authority) {
+        Authority authorityToRemove = new Authority(authority);
+        accountRoles.remove(authorityToRemove);
     }
 
     public void grantAuthorities(List<String> roles) {
@@ -144,6 +157,10 @@ public class Account {
         }
     }
 
+    /**
+     * Returns a list of the users list of roles (authorities)
+     * @return list of granted authorities for a user
+     */
     public List<GrantedAuthority> getAuthorities(){
         List<GrantedAuthority> authorities = new ArrayList<>();
         this.accountRoles.forEach(authority -> authorities.add(new SimpleGrantedAuthority(authority.getRole())));
