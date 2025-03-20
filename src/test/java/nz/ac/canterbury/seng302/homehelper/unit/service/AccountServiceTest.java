@@ -113,37 +113,6 @@ public class AccountServiceTest {
         assertEquals(testAccount1.getEmail(), returnedAccount.getEmail());
     }
 
-//    @Test
-//    public void usersNeedToConfirmAccounts_GenerateUniqueConfirmationCodes_AllCodesAreDefinitelyUnique() {
-//        AccountRepository accountRepositorySpy = Mockito.mock(AccountRepository.class);
-//        AccountService accountService = new AccountService(accountRepositorySpy);
-//        Set<String> storedCodes = new HashSet<>();
-//
-//        Mockito.when(accountRepositorySpy.findByConfirmationCode(Mockito.anyString()))
-//                .thenAnswer(invocation -> storedCodes.contains(invocation.getArgument(0)) ? new Account(null, null, null, null) : null);
-//
-//        Mockito.doAnswer(invocation -> {
-//            String code = invocation.getArgument(0);
-//            storedCodes.add(code);
-//            return null;
-//        }).when(accountRepositorySpy).save(Mockito.any());
-//
-//        int numberOfCodes = 10000;
-//        Set<String> confirmationCodes = new HashSet<>();
-//        for (int i = 0; i < numberOfCodes; i++) {
-//            String code = accountService.getUniqueConfirmationCode();
-//            Assertions.assertFalse(confirmationCodes.contains(code));
-//            confirmationCodes.add(code);
-//        }
-//
-//        Mockito.doAnswer(invocation -> {
-//            String code = invocation.getArgument(0);
-//            return confirmationCodes.contains(code) ? new Account(null, null, null, null) : null;
-//        }).when(accountRepositorySpy).findByConfirmationCode(Mockito.anyString());
-//
-//        assertEquals(numberOfCodes, confirmationCodes.size());
-//    }
-
     @Test
     public void userNeedsToConfirmAccount_GenerateUniqueConfirmationCode_CodeIsLength5() {
         AccountRepository accountRepositorySpy = Mockito.mock(AccountRepository.class);
