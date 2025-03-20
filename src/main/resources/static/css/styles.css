@@ -183,3 +183,10 @@ label {
     justify-content: space-between;
     align-items: center;
 }
+
+.profile-picture {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 50%;
+}

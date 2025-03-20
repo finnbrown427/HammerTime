@@ -452,7 +452,7 @@ public class AccountController {
     }
 
     @PostMapping("/image")
-    @ResponseBody // Indicate this method returns JSON
+    @ResponseBody
     public ResponseEntity<Map<String, String>> uploadProfilePicture(@RequestParam("image") MultipartFile file) {
         Map<String, String> response = new HashMap<>();
 
