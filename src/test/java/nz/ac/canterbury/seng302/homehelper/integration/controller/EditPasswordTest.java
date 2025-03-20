@@ -36,6 +36,9 @@ public class EditPasswordTest {
     @Autowired
     private AccountService accountService;
 
+    @MockBean
+    private EmailService emailService;
+
     //Manual setup of MockMvc
     @PostConstruct
     public void setupMockMvc() {mockMvc = MockMvcBuilders.standaloneSetup(accountController).build();}
@@ -46,8 +49,6 @@ public class EditPasswordTest {
     private final String VALID_EMAIL = "john.doe@uclive.ac.nz";
     private static final String VALID_OLD_PASSWORD = "P@ssword1";
     private static final String VALID_NEW_PASSWORD = "aA1!1111";
-    private final String INVALID_PASSWORD = "password";
-
 
     public Account retrievedUser;
 
