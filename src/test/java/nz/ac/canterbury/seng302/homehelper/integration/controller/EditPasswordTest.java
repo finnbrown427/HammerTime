@@ -21,6 +21,9 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -69,6 +72,10 @@ public class EditPasswordTest {
     @Test
     void submitForm_ValidInputs_UpdatesPassword() throws Exception {
         setupUser();
+        // prevents actual emails being sent when testing
+        doNothing().when(emailService).sendEmail(anyString(), anyString(), anyString());
+        String subject = "Password updated";
+        String body = "Your password has been updated successfully";
         mockMvc.perform(post("/editPassword")
                 .param( "oldPassword", VALID_OLD_PASSWORD)
                 .param("newPassword", VALID_NEW_PASSWORD)
@@ -76,6 +83,11 @@ public class EditPasswordTest {
                 .andExpect(status().is3xxRedirection()) // Check for a redirection
                 .andExpect(redirectedUrl("/editProfile"));
         assertTrue(accountService.isValidPassword(VALID_EMAIL, VALID_NEW_PASSWORD));
+        verify(emailService, times(1)).sendEmail(
+                eq(VALID_EMAIL),
+                eq(subject),
+                eq(body)
+        );
     }
 
     // AI helped me write these parameterized tests.
@@ -83,6 +95,10 @@ public class EditPasswordTest {
     @MethodSource("provideInvalidPasswordCombinations")
     void submitForm_InvalidInputs_doesntUpdatePassword(String oldPassword, String newPassword, String confirmPassword) throws Exception {
         setupUser();
+        // prevents actual emails being sent when testing
+        doNothing().when(emailService).sendEmail(anyString(), anyString(), anyString());
+        String subject = "Password updated";
+        String body = "Your password has been updated successfully";
         ResultActions result = mockMvc.perform(post("/editPassword")
                         .param("oldPassword", oldPassword)
                         .param("newPassword", newPassword)
@@ -95,6 +111,11 @@ public class EditPasswordTest {
         // Assert that the new password is invalid after submission
         assertFalse(accountService.isValidPassword(VALID_EMAIL, newPassword));
         assertTrue(accountService.isValidPassword(VALID_EMAIL, VALID_OLD_PASSWORD));
+        verify(emailService, times(0)).sendEmail(
+                eq(VALID_EMAIL),
+                eq(subject),
+                eq(body)
+        );
     }
 
     private static Stream<Arguments> provideInvalidPasswordCombinations() {

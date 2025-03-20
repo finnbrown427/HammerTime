@@ -377,8 +377,8 @@ public class AccountController {
 
         // retrieve user account from database
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-        Account account = accountService.getAccount(username);
+        String email = authentication.getName();
+        Account account = accountService.getAccount(email);
 
         // check old password matches the password in database
         boolean isMatch = accountService.isValidPassword(account.getEmail(), oldPassword);
@@ -391,7 +391,7 @@ public class AccountController {
         //update password in database
         accountService.updatePassword(newPassword, account.getEmail());
         // get the account again
-        account = accountService.getAccount(username);
+        account = accountService.getAccount(email);
         logger.info("Password has been updated");
         // make a new token for the new user credentials
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
@@ -401,7 +401,17 @@ public class AccountController {
             request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
             model.addAttribute("account", account); // We need to pass the account through to the html to display info
         }
-        // TODO send confirmation email
+
+        // send notification email
+        String content = "Your password has been updated successfully";
+        String subject = "Password updated";
+        try {
+            logger.info("Sending email to notify of password changes");
+            emailService.sendEmail(email, subject, content);
+        } catch (MessagingException e) {
+            logger.error("Failed to send email");
+            logger.error("More info: {}", e.getMessage());
+        }
         return "redirect:/editProfile";
     }
 
