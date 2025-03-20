@@ -5,9 +5,11 @@ import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.validation.FormValidation;
+import org.apache.tomcat.util.codec.binary.Base64;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -15,9 +17,22 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 
 /**
@@ -30,6 +45,9 @@ public class AccountController {
     AuthenticationService authenticationService = new AuthenticationService();
     private final AccountService accountService;
     private final AuthenticationManager authenticationManager;
+
+    private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
+    private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpg", "image/jpeg", "image/png", "image/svg");
 
     @Autowired
     public AccountController(AccountService accountService, AuthenticationManager authenticationManager) {
@@ -120,6 +138,7 @@ public class AccountController {
         model.addAttribute("lNameText", account.getLName());
         model.addAttribute("emailText", account.getEmail());
         model.addAttribute("account", account);
+        model.addAttribute("profilePicturePath", account.getProfilePicture());
 
         return "editProfilePage";
     }
@@ -427,9 +446,62 @@ public class AccountController {
         model.addAttribute("emailText", account.getEmail());
         model.addAttribute("createdTimestampText", account.getCreatedTimestamp());
         model.addAttribute("account", account);
+        model.addAttribute("profilePicturePath", account.getProfilePicture());
 
         return "profilePage";
     }
 
+    @PostMapping("/image")
+    @ResponseBody // Indicate this method returns JSON
+    public ResponseEntity<Map<String, String>> uploadProfilePicture(@RequestParam("image") MultipartFile file) {
+        Map<String, String> response = new HashMap<>();
+
+        if (file.isEmpty()) {
+            response.put("error", "No file uploaded");
+            return ResponseEntity.badRequest().body(response);
+        } else {
+            String type = file.getContentType();
+            if (!ALLOWED_TYPES.contains(type)) {
+                response.put("error", "Image must be of type png, jpg or svg");
+                return ResponseEntity.badRequest().body(response);
+            } else if (file.getSize() / (1024 * 1024) > 10) {
+                response.put("error", "Image must be less than 10MB");
+                return ResponseEntity.badRequest().body(response);
+            }
+        }
+        response.put("error", "");
+        // todo: Handle file storage (save to database, filesystem, or cloud storage)
+
+        String originalFileName = StringUtils.cleanPath(file.getOriginalFilename());
+        Path targetLocation = Paths.get("src/main/resources/static/images/" + originalFileName);
+        try {
+            Files.createDirectories(targetLocation.getParent());
+            file.transferTo(targetLocation);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+//        String targetDirectory = "src/main/resources/static/images/";
+//        Path targetPath = Paths.get(targetDirectory);
+//        if (!Files.exists(targetPath)) {
+//            Files.createDirectories(targetPath);
+//        }
+//        Path targetFilePath = targetPath.resolve(file.getOriginalFilename());
+//        String profilePicture;
+//        try {
+//            profilePicture = Base64.encodeBase64String(file.getBytes());
+//        } catch (IOException e) {
+//            throw new RuntimeException(e);
+//        }
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.isAuthenticated()) {
+            String username = authentication.getName();
+            Account account = accountService.getAccount(username);
+            account.setProfilePicture("/images/" + originalFileName);
+            accountService.addAccount(account); // updates existing account to include valid profile photo
+        }
+
+        return ResponseEntity.ok(response);
+    }
 
 }

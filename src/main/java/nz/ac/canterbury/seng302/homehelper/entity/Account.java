@@ -49,7 +49,7 @@ public class Account {
     @Column
     private String profilePicture;
 
-    private final String DEFAULT_PROFILE_PICTURE_PATH = "src/main/resources/static/images/add_profile_image.png";
+//    private final String DEFAULT_PROFILE_PICTURE_PATH = "src/main/resources/static/images/add_profile_image.png";
 
     protected Account() {
         // JPA empty constructor
@@ -60,19 +60,15 @@ public class Account {
         this.fname = fname;
         this.lname = lname;
         this.password = password;
-        try {
-            this.profilePicture = encodedDefaultImage();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+        this.profilePicture = "/images/add_profile_image.png";
     }
 
-    private String encodedDefaultImage() throws IOException {
-//        String image = Objects.requireNonNull(getClass().getResource("/static/images/add_profile_picture.png")).getPath();
-        File imageFile = new File(DEFAULT_PROFILE_PICTURE_PATH);
-        byte[] imageBytes = Files.readAllBytes(imageFile.toPath());
-        return Base64.encodeBase64String(imageBytes);
-    }
+//    private String encodedDefaultImage() throws IOException {
+////        String image = Objects.requireNonNull(getClass().getResource("/static/images/add_profile_picture.png")).getPath();
+//        File imageFile = new File(DEFAULT_PROFILE_PICTURE_PATH);
+//        byte[] imageBytes = Files.readAllBytes(imageFile.toPath());
+//        return Base64.encodeBase64String(imageBytes);
+//    }
 
     public Long getId() {
         return id;

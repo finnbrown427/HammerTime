@@ -9,12 +9,12 @@
 <div class="container mt-5">
 
     <div th:fragment="navbar_general (content, link)">
-      <nav class="navbar navbar-expand-lg navbar-light" style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%);">
-          <div class="container-fluid">
-              <a class="navbar-brand" style="color: #FFFFFF; font-size: x-large; font-weight: bold" th:href="${link}">Home Helper</a>
-              <div th:if="${content != null}" th:replace="${content}"></div>
-          </div>
-      </nav>
+        <nav class="navbar navbar-expand-lg navbar-light" style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%);">
+            <div class="container-fluid">
+                <a class="navbar-brand" style="color: #FFFFFF; font-size: x-large; font-weight: bold" th:href="${link}">Home Helper</a>
+                <div th:if="${content != null}" th:replace="${content}"></div>
+            </div>
+        </nav>
     </div>
 
     <div th:fragment="navbar-buttons-homepage">
