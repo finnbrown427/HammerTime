@@ -54,7 +54,7 @@ public class AccountConfirmationIntegrationTest {
 
         SecurityContext securityContext = Mockito.mock(SecurityContext.class);
         Authentication authentication = Mockito.mock(Authentication.class);
-        User user = new User(account.getEmail(), account.getPassword(), Collections.singletonList(new SimpleGrantedAuthority("ROLE_UNAUTHENTICATED")));
+        User user = new User(account.getEmail(), account.getPassword(), Collections.singletonList(new SimpleGrantedAuthority("ROLE_UNCONFIRMED")));
 
         Mockito.when(authentication.getPrincipal()).thenReturn(user);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
@@ -67,7 +67,7 @@ public class AccountConfirmationIntegrationTest {
         Account confirmedAccount = accountRepository.findByEmail("johndoe@gmail.com");
         Assertions.assertNotNull(confirmedAccount);
         Assertions.assertTrue(confirmedAccount.isConfirmed());
-        Assertions.assertTrue(confirmedAccount.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
+        Assertions.assertTrue(confirmedAccount.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
     }
 
     @Test
@@ -77,7 +77,7 @@ public class AccountConfirmationIntegrationTest {
 
         SecurityContext securityContext = Mockito.mock(SecurityContext.class);
         Authentication authentication = Mockito.mock(Authentication.class);
-        User user = new User(account.getEmail(), account.getPassword(), Collections.singletonList(new SimpleGrantedAuthority("ROLE_UNAUTHENTICATED")));
+        User user = new User(account.getEmail(), account.getPassword(), Collections.singletonList(new SimpleGrantedAuthority("ROLE_UNCONFIRMED")));
 
         Mockito.when(authentication.getPrincipal()).thenReturn(user);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
@@ -90,7 +90,7 @@ public class AccountConfirmationIntegrationTest {
         Account unconfirmedAccount = accountRepository.findByEmail("jahnnnndoe@gmail.com");
         Assertions.assertNotNull(unconfirmedAccount);
         Assertions.assertFalse(unconfirmedAccount.isConfirmed());
-        Assertions.assertFalse(unconfirmedAccount.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
+        Assertions.assertFalse(unconfirmedAccount.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
     }
 
     @Test
@@ -101,7 +101,7 @@ public class AccountConfirmationIntegrationTest {
 
         SecurityContext securityContext = Mockito.mock(SecurityContext.class);
         Authentication authentication = Mockito.mock(Authentication.class);
-        User user = new User(account.getEmail(), account.getPassword(), Collections.singletonList(new SimpleGrantedAuthority("ROLE_UNAUTHENTICATED")));
+        User user = new User(account.getEmail(), account.getPassword(), Collections.singletonList(new SimpleGrantedAuthority("ROLE_UNCONFIRMED")));
 
         Mockito.when(authentication.getPrincipal()).thenReturn(user);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
@@ -114,7 +114,7 @@ public class AccountConfirmationIntegrationTest {
         Account unconfirmedAccount = accountRepository.findByEmail("jahnnnndoe@gmail.com");
         Assertions.assertNotNull(unconfirmedAccount);
         Assertions.assertFalse(unconfirmedAccount.isConfirmed());
-        Assertions.assertFalse(unconfirmedAccount.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
+        Assertions.assertFalse(unconfirmedAccount.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
     }
 
     @AfterEach

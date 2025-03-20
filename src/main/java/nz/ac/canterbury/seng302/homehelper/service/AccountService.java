@@ -42,7 +42,7 @@ public class AccountService {
      * @param password user's plaintext passwords as entered in a login or edit password form
      * @return true if the password matches, false otherwise
      */
-    public Boolean validateAccount(String email, String password) {
+    public Boolean isValidPassword(String email, String password) {
         Account account = getAccount(email);
         String accountHashedPassword = account.getPassword();
         return PASSWORD_ENCODER.matches(password, accountHashedPassword);
@@ -64,7 +64,7 @@ public class AccountService {
      * Returns the current user's email address or null if they aren't authenticated
      * @return String email address
      */
-    public String getCurrentUserAccount() {
+    public String getCurrentUserEmail() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.isAuthenticated() && !(authentication instanceof AnonymousAuthenticationToken)) {
             Object principal = authentication.getPrincipal();
@@ -150,8 +150,8 @@ public class AccountService {
         if (accountMatchingConfirmationCode != null && Objects.equals(accountMatchingConfirmationCode.getId(), account.getId())) {
             account.setConfirmed(true);
             account.setConfirmationCode(null);
-            account.revokeAuthority("ROLE_UNAUTHENTICATED");
-            account.grantAuthority("ROLE_AUTHENTICATED");
+            account.revokeAuthority("ROLE_UNCONFIRMED");
+            account.grantAuthority("ROLE_CONFIRMED");
             ACCOUNT_REPOSITORY.save(account);
             return true;
         }
