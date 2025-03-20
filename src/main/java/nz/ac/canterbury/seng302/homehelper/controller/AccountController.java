@@ -347,9 +347,20 @@ public class AccountController {
      * @return thymeleaf editPasswordPage HTML
      */
     @GetMapping("/editPassword")
-    public String editPassword() {
+    public String editPassword(Model model) {
         logger.info("GET /editPasswordPage");
 
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
+                return "redirect:/confirmation";
+            }
+            return "redirect:/home";
+        }
+        String username = authentication.getName();
+        Account account = accountService.getAccount(username);
+        model.addAttribute("account", account);
         return "editPasswordPage";
     }
 
@@ -360,7 +371,8 @@ public class AccountController {
      * Confirmation email is sent to user.
      */
     @PostMapping("/editPassword")
-    public String updatePassword(@RequestParam(name = "oldPassword") String oldPassword,
+    public String updatePassword(HttpServletRequest request,
+                                 @RequestParam(name = "oldPassword") String oldPassword,
                                  @RequestParam(name = "newPassword") String newPassword,
                                  @RequestParam(name = "confirmPassword") String confirmPassword,
                                  Model model) {
@@ -372,14 +384,26 @@ public class AccountController {
         Account account = accountService.getAccount(username);
 
         // check old password matches the password in database
-        boolean match = accountService.isValidPassword(account.getEmail(), oldPassword);
+        boolean isMatch = accountService.isValidPassword(account.getEmail(), oldPassword);
         // validate password entries and pass error messages to html
-        boolean errored = validatePassword(newPassword, confirmPassword, !match, true, model);
+        boolean errored = validatePassword(newPassword, confirmPassword, !isMatch, true, model);
 
         if (errored) {
             return "editPasswordPage";
         }
-        // TODO update password in database
+        //update password in database
+        accountService.updatePassword(newPassword, account.getEmail());
+        // get the account again
+        account = accountService.getAccount(username);
+        logger.info("Password has been updated");
+        // make a new token for the new user credentials
+        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
+        authentication = authenticationManager.authenticate(token);
+        if (authentication.isAuthenticated()) {
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+            request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
+            model.addAttribute("account", account); // We need to pass the account through to the html to display info
+        }
         // TODO send confirmation email
         return "redirect:/editProfile";
     }
