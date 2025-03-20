@@ -68,8 +68,10 @@ public class SecurityConfiguration {
                 .addFilterBefore(new NoCacheFilter(), UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth.requestMatchers(AntPathRequestMatcher.antMatcher("/h2/**")).permitAll())
                 .headers(headers -> headers.frameOptions(Customizer.withDefaults()).disable())
-                .csrf(csrf -> csrf.ignoringRequestMatchers(AntPathRequestMatcher.antMatcher("/h2/**")))
-                .csrf(csrf -> csrf.ignoringRequestMatchers(AntPathRequestMatcher.antMatcher("/add-room")))
+                .csrf(csrf -> csrf.ignoringRequestMatchers(
+                        AntPathRequestMatcher.antMatcher("/h2/**"),
+                        AntPathRequestMatcher.antMatcher("/add-room"),
+                        AntPathRequestMatcher.antMatcher("/image")))
                 .authorizeHttpRequests(auth -> auth
                         .anyRequest().permitAll()
                 )
