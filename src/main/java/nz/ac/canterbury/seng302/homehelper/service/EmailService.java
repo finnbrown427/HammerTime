@@ -36,8 +36,8 @@ public class EmailService {
         String subject = "Email Verification";
         String content = "A new account has been created on HomeHelper. Please verify your email.<br><br>"
                 + "Your confirmation code is:<br><br>"
-                + "<div style=\"padding:20px;\"><b>" + confirmationCode + "</b></div>";
-
+                + "<div style=\"padding:20px;\"><b>" + confirmationCode + "</b></div>"
+                + "<br><br><small>If you didn’t register, ignore this email, and your account will be deleted in 10 minutes.</small>";
         sendEmail(to, subject, content);
     }
 
