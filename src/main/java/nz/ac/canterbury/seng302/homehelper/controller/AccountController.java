@@ -503,7 +503,7 @@ public class AccountController {
                 return ResponseEntity.badRequest().body(response);
             }
         }
-        response.put("error", "");
+        response.put("success", "");
         // todo: Handle file storage (save to database, filesystem, or cloud storage)
 
         String originalFileName = StringUtils.cleanPath(file.getOriginalFilename());
@@ -515,18 +515,6 @@ public class AccountController {
             throw new RuntimeException(e);
         }
 
-//        String targetDirectory = "src/main/resources/static/images/";
-//        Path targetPath = Paths.get(targetDirectory);
-//        if (!Files.exists(targetPath)) {
-//            Files.createDirectories(targetPath);
-//        }
-//        Path targetFilePath = targetPath.resolve(file.getOriginalFilename());
-//        String profilePicture;
-//        try {
-//            profilePicture = Base64.encodeBase64String(file.getBytes());
-//        } catch (IOException e) {
-//            throw new RuntimeException(e);
-//        }
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.isAuthenticated()) {
             String username = authentication.getName();
