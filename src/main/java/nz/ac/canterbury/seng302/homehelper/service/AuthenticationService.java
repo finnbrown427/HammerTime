@@ -8,7 +8,7 @@ public class AuthenticationService {
     /**
      * Checks if the user is authenticated and has the specified role.
      * @param auth the Authentication object representing the current user's authentication state
-     * @param role the role to check for (e.g., "ROLE_USER", "ROLE_AUTHENTICATED")
+     * @param role the role to check for (e.g., "ROLE_USER", "ROLE_CONFIRMED")
      * @return true if the user is authenticated and has the specified role, false otherwise
      */
     public Boolean checkUserAuthAndRole(Authentication auth, String role) {
