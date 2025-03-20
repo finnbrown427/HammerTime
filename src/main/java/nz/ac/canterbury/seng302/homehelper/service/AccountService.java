@@ -35,10 +35,12 @@ public class AccountService {
     }
 
     /**
-     * On log in, verify that user's password matches the stored hashed value
-     * @param email email to match against / user entry
-     * @param password password to match against / user entry
-     * @return true if password and email match
+     * A method to retrieve a user's account in the database and validate a
+     * plaintext password against the hashed password in the database.
+     * If they don't match, false is returned
+     * @param email user's email address to look up user in database
+     * @param password user's plaintext passwords as entered in a login or edit password form
+     * @return true if the password matches, false otherwise
      */
     public Boolean validateAccount(String email, String password) {
         Account account = getAccount(email);
@@ -58,12 +60,11 @@ public class AccountService {
         return null;
     }
 
-
     /**
-     * Returns current user's email
-     * @return email if found
+     * Returns the current user's email address or null if they aren't authenticated
+     * @return String email address
      */
-    public String getCurrentUserEmail() {
+    public String getCurrentUserAccount() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.isAuthenticated() && !(authentication instanceof AnonymousAuthenticationToken)) {
             Object principal = authentication.getPrincipal();
@@ -76,12 +77,12 @@ public class AccountService {
     }
 
     /**
-     * Updates an account with the given values
-     * @param firstName new first name that user entered
-     * @param lastName new last name that user entered
-     * @param newEmail new email that user entered
-     * @param oldEmail old email of user (to find account to update)
-     * @return new, updated account
+     * Updates the user's details in the repository
+     * @param firstName user's first name
+     * @param lastName user's last name
+     * @param newEmail user's new email address
+     * @param oldEmail user's old email address, used to find user in database.
+     * @return returns the newly created account
      */
     public Account updateAccount(String firstName, String lastName, String newEmail, String oldEmail) {
         ACCOUNT_REPOSITORY.updateAccountBy(firstName, lastName, newEmail, oldEmail);
