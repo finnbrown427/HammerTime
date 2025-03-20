@@ -315,6 +315,9 @@ public class AccountController {
                 String confirmationCode = account.getConfirmationCode();
                 emailService.sendConfirmationEmail(email, confirmationCode);
 
+                long accountID = account.getId();
+                verificationTimeoutStart(accountID);
+
             } catch (AuthenticationFailedException e) {
                 logger.error("Authentication has failed while attempting to send email");
                 logger.error("More info: {}", e.getMessage());
@@ -492,31 +495,28 @@ public class AccountController {
     /**
      * Starts verification timeout, should be called after email sent
      */
-    public void verificationTimeoutStart() {
-        scheduler.schedule(this::checkUnconfirmedUserTimeout, 30, TimeUnit.SECONDS);
+    public void verificationTimeoutStart(long id) {
+        // Create lamba to allow values to be passed into method
+        scheduler.schedule(() -> checkUnconfirmedUserTimeout(id), 30, TimeUnit.SECONDS);
         logger.info("Email verification timed out called.");
+        // todo: remove magic number from call, relocate this into service?
+        // todo: testing
     }
 
     /**
      * Checks all users confirmation status and deletes unconfirmed users after 30 seconds
      */
-    private void checkUnconfirmedUserTimeout() {
+    private void checkUnconfirmedUserTimeout(long id) {
         logger.info("Checking for unconfirmed user timeout");
 
-        List<Long> userIDs = accountService.getAllUserIds();
+        accountService.deleteAccountById(id);
 
-
-        for (Long id : userIDs) {
-            if (!accountService.isAccountConfirmed(id)) {
-                accountService.deleteAccountById(id);
-            }
-        }
-
-        //todo: return to login page
-        //todo: bob might get deleted straight away (ask caleb if this needs to be fixed)
+        //todo: return to login page (currently if you fail to register you are
+        // soft-locked to the verification page)
         //todo: testing when these are implemented
         //todo: add logging
         //todo: add error messages to the verification html (if not part of other task)
+        //todo: confirm that this method is not repeatably called every {amount} of seconds
 
 
     }
