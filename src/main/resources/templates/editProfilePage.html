@@ -26,6 +26,7 @@
                         <input type="file" id="fileInput" style="display:none;">
                     </div>
                     <div class="invalid-feedback" style="display: none;"></div>
+                    <div class="valid-feedback" style="display: none;"></div>
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h5>First Name:</h5>
                         <div class="d-flex flex-column w-50">
@@ -72,14 +73,15 @@
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         const defaultImageUrl = "/images/add_profile_image.png"
-        const fileInput = document.getElementById("fileInput");
-        const image = document.querySelector("img");
-        const feedback = document.querySelector(".invalid-feedback");
+        const fileInput = document.getElementById('fileInput');
 
         fileInput.addEventListener("change", function (event) {
             const file = event.target.files[0];
             if (file) {
                 console.log("File selected:", file.name);
+
+                const image = document.querySelector('img');
+                image.src = URL.createObjectURL(file);
 
                 // Send to backend
                 const formData = new FormData();
@@ -95,14 +97,16 @@
                     .then(data => {
                         if (data.error) {
                             // Display the error message on the page
-                            feedback.innerText = data.error; // assuming one feedback message
-                            feedback.style.display = 'block';
+                            document.querySelector('.invalid-feedback').innerText = data.error; // assuming one feedback message
+                            document.querySelector('.invalid-feedback').style.display = 'block';
+                            image.src = defaultImageUrl;
                             console.error("Image upload failed:", data.error);
                         } else if (data.success) {
                             // Clear error message
                             document.querySelector('.invalid-feedback').innerText = null;
-                            feedback.innerText = "";
-                            feedback.style.display = "none";
+                            document.querySelector('.invalid-feedback').style.display = 'none';
+                            document.querySelector('.valid-feedback').innerText = data.success;
+                            document.querySelector('.valid-feedback').style.display = 'none';
                             image.src = URL.createObjectURL(file); // Only image preview if valid
                             console.log("Image uploaded successfully!");
                         }
