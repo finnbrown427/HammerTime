@@ -4,36 +4,66 @@ import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Mockito;
+import org.mockito.*;
 import org.springframework.context.annotation.Import;
-
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.List;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 
 //Account service test code, adapted from formService test
 @Import (AccountService.class)
 public class AccountServiceTest {
 
-    Account testAccount1 = new Account("Jane.Doe@example.com", "Jane", "Doe", "P@ssword123");
-    Account testAccount2 = new Account("john.doe@example.com", "John", "Doe", "P@ssword123");
+    private PasswordEncoder passwordEncoder;
 
+    public static final String EMAIL_1 = "Jane.Doe@example.com";
+    public static final String FIRST_NAME_1 = "Jane";
+    public static final String LAST_NAME_1 = "Doe";
+    public static final String PASSWORD_1 = "P@ssword123";
+
+
+    public static final String EMAIL_2 = "john.doe@example.com";
+    public static final String FIRST_NAME_2 = "John";
+    public static final String LAST_NAME_2 = "Doe";
+    public static final String PASSWORD_2 = "P@ssword123";
+
+    public static final String DIFFERENT_PASSWORD = "aA1!1111";
+
+
+    public static final Account testAccount1 = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1);
+    public static final Account testAccount2 = new Account(EMAIL_2, FIRST_NAME_2, LAST_NAME_2, PASSWORD_2);
+
+
+    private AccountRepository accountRepositorySpy;
+
+    @InjectMocks
+    private AccountService accountService; // Assuming your method is in AccountService.
+
+    @BeforeEach
+    public void setUp() {
+        MockitoAnnotations.openMocks(this);
+        accountRepositorySpy = Mockito.mock(AccountRepository.class);
+        accountService = new AccountService(accountRepositorySpy);
+        passwordEncoder = new BCryptPasswordEncoder();
+    }
     @Test
     public void addAccountTest() {
-        //Mock (spy) setup
-        AccountRepository accountRepositorySpy = Mockito.mock(AccountRepository.class);
+
         Mockito.doAnswer(invocation -> invocation.getArgument(0)).when(accountRepositorySpy).save(Mockito.any(Account.class));
 
         //Actual test
-        AccountService accountService = new AccountService(accountRepositorySpy);
         accountService.addAccount(new Account("john.doe@example.com", "John", "Doe", "P@ssword123"));
 
         //Get argument passed to accountRepository.save()
         ArgumentCaptor<Account> accountArgumentCaptor = ArgumentCaptor.forClass(Account.class);
-        Mockito.verify(accountRepositorySpy).save(accountArgumentCaptor.capture());
+        verify(accountRepositorySpy).save(accountArgumentCaptor.capture());
 
         //validate argument is passed as expected
         Account capturedAccount = accountArgumentCaptor.getValue();
@@ -41,19 +71,18 @@ public class AccountServiceTest {
         Assertions.assertEquals("john.doe@example.com", capturedAccount.getEmail());
         Assertions.assertEquals("John",capturedAccount.getFName());
         Assertions.assertEquals("Doe",capturedAccount.getLName());
-        //TODO password check?
+        Assertions.assertNotEquals("P@ssword123", capturedAccount.getPassword());
 
         // validate timestamp is set and is recent \/
         Assertions.assertNotNull(capturedAccount.getCreatedTimestamp());
-        Assertions.assertTrue(capturedAccount.getCreatedTimestampAsLocalDateTime().isAfter(LocalDateTime.now().minusSeconds(1)));
-        Assertions.assertTrue(capturedAccount.getCreatedTimestampAsLocalDateTime().isBefore(LocalDateTime.now().plusSeconds(1)));
+        assertTrue(capturedAccount.getCreatedTimestampAsLocalDateTime().isAfter(LocalDateTime.now().minusSeconds(1)));
+        assertTrue(capturedAccount.getCreatedTimestampAsLocalDateTime().isBefore(LocalDateTime.now().plusSeconds(1)));
     }
 
     @Test
     public void getAccountTest_NullEmailGiven_NullReturned(){
-        //Mock the repository
-        AccountRepository accountRepositorySpy = Mockito.mock(AccountRepository.class);
-        Mockito.when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
+
+        when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
 
         //Add 2 accounts to the repository
         AccountService accountService = new AccountService(accountRepositorySpy);
@@ -66,9 +95,7 @@ public class AccountServiceTest {
 
     @Test
     public void getAccountTest_EmptyEmailGiven_NullReturned(){
-        //Mock the repository
-        AccountRepository accountRepositorySpy = Mockito.mock(AccountRepository.class);
-        Mockito.when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
+        when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
 
         //Add 2 accounts to the repository
         AccountService accountService = new AccountService(accountRepositorySpy);
@@ -81,9 +108,7 @@ public class AccountServiceTest {
 
     @Test
     public void getAccountTest_ValidEmailGiven_OneCorrectAccountReturned(){
-        //Mock the repository
-        AccountRepository accountRepositorySpy = Mockito.mock(AccountRepository.class);
-        Mockito.when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
+        when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
 
         //Add 2 accounts to the repository
         AccountService accountService = new AccountService(accountRepositorySpy);
@@ -98,9 +123,7 @@ public class AccountServiceTest {
 
     @Test
     public void getAccountTest_InvalidEmailGiven_EmptyListReturned(){
-        //Mock the repository
-        AccountRepository accountRepositorySpy = Mockito.mock(AccountRepository.class);
-        Mockito.when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
+        when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
 
         //Add 2 accounts to the repository
         AccountService accountService = new AccountService(accountRepositorySpy);
@@ -111,6 +134,32 @@ public class AccountServiceTest {
         Assertions.assertNotNull(returnedAccount);
         Assertions.assertEquals(testAccount1, returnedAccount);
         Assertions.assertEquals(testAccount1.getEmail(), returnedAccount.getEmail());
+    }
+
+    @Test
+    public void updateAccount_validValues_AccountUpdated(){
+        String newFirstName = "Sandra";
+        String newLastName = "Perry";
+        String newEmail = "Sandra@Perry.com";
+
+        accountService.updateAccount(newFirstName, newLastName, newEmail, EMAIL_1);
+        verify(accountRepositorySpy).updateAccountBy(newFirstName, newLastName, newEmail, EMAIL_1);
+    }
+
+    @Test
+    public void testIsValidPassword_ValidPassword_ReturnsTrue() {
+        testAccount1.setPassword(passwordEncoder.encode(PASSWORD_1));
+        when(accountRepositorySpy.findByEmail(EMAIL_1)).thenReturn(testAccount1);
+        Boolean matches = accountService.isValidPassword(EMAIL_1, PASSWORD_1);
+        assertTrue(matches);
+    }
+
+    @Test
+    public void testIsValidPassword_InvalidPassword_ReturnsFalse() {
+        testAccount1.setPassword(passwordEncoder.encode(PASSWORD_1));
+        when(accountRepositorySpy.findByEmail(EMAIL_1)).thenReturn(testAccount1);
+        Boolean matches = accountService.isValidPassword(EMAIL_1, DIFFERENT_PASSWORD);
+        assertFalse(matches);
     }
 
 }

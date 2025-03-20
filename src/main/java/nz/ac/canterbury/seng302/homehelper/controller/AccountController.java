@@ -358,9 +358,6 @@ public class AccountController {
             }
             return "redirect:/home";
         }
-        String username = authentication.getName();
-        Account account = accountService.getAccount(username);
-        model.addAttribute("account", account);
         return "editPasswordPage";
     }
 
