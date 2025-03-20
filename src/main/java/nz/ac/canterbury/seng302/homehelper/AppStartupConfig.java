@@ -6,11 +6,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableAsync;
 
 /**
  * This class is used to create a default account if one does not exist
  */
 @Configuration
+@EnableAsync
 public class AppStartupConfig implements ApplicationRunner {
 
     @Autowired

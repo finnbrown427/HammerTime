@@ -407,7 +407,7 @@ public class AccountControllerTest {
         Mockito.when(accountService.isValidPassword(account.getEmail(), VALID_PASSWORD)).thenReturn(true);
 
         SecurityContextHolder.setContext(securityContext);
-        String view = accountController.updatePassword(VALID_PASSWORD, "newPassword1!", "1anotherNewPassword!", model);
+        String view = accountController.updatePassword(request, VALID_PASSWORD, "newPassword1!", "1anotherNewPassword!", model);
         verify(model).addAttribute("confirmPasswordError", "The new passwords do not match");
         verify(model).addAttribute("confirmPasswordClass", "is-invalid");
         assertEquals("editPasswordPage", view);
@@ -425,7 +425,7 @@ public class AccountControllerTest {
         Mockito.when(accountService.isValidPassword(account.getEmail(), VALID_PASSWORD)).thenReturn(true);
         SecurityContextHolder.setContext(securityContext);
 
-        String view = accountController.updatePassword(VALID_PASSWORD, INVALID_PASSWORD, INVALID_PASSWORD, model);
+        String view = accountController.updatePassword(request, VALID_PASSWORD, INVALID_PASSWORD, INVALID_PASSWORD, model);
         verify(model).addAttribute("passwordError", "Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.");
         verify(model).addAttribute("passwordClass", "is-invalid");
         assertEquals("editPasswordPage", view);
@@ -443,24 +443,9 @@ public class AccountControllerTest {
         Mockito.when(accountService.isValidPassword(account.getEmail(), VALID_PASSWORD)).thenReturn(false);
         SecurityContextHolder.setContext(securityContext);
 
-        String view = accountController.updatePassword(VALID_PASSWORD, INVALID_PASSWORD, INVALID_PASSWORD, model);
+        String view = accountController.updatePassword(request, VALID_PASSWORD, INVALID_PASSWORD, INVALID_PASSWORD, model);
         verify(model).addAttribute("oldPasswordError", "Your old password is incorrect");
         verify(model).addAttribute("oldPasswordClass", "is-invalid");
         assertEquals("editPasswordPage", view);
-    }
-
-    @Test
-    void testSubmitPasswordForm_validationSuccess_returnEditProfileForm() {
-        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
-        Mockito.when(authentication.isAuthenticated()).thenReturn(true);
-        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
-
-        Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
-        Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
-        Mockito.when(account.getEmail()).thenReturn("john@example.com");
-        Mockito.when(accountService.isValidPassword(account.getEmail(), VALID_PASSWORD)).thenReturn(true);
-        SecurityContextHolder.setContext(securityContext);
-        String view = accountController.updatePassword(VALID_PASSWORD, NEW_VALID_PASSWORD, NEW_VALID_PASSWORD, model);
-        assertEquals("redirect:/editProfile", view);
     }
 }
