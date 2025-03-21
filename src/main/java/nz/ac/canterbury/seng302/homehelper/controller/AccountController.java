@@ -22,6 +22,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.Arrays;
+import java.util.List;
+
 
 /**
  * Controller for Account actions.
@@ -77,7 +80,7 @@ public class AccountController {
         boolean errored;
 
         email = email.toLowerCase();
-        String currentUserEmail = accountService.getCurrentUserAccount();
+        String currentUserEmail = accountService.getCurrentUserEmail();
         errored = validateNames(firstName, lastName, model);
         errored = validateEmailForNewAccountsOrEditing(email, errored, model, true, currentUserEmail);
         if (errored) {
@@ -112,10 +115,9 @@ public class AccountController {
         logger.info("GET /editProfile");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
-                return "redirect:/confirmation";
-            }
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
+            return "redirect:/confirmation";
+        } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/home";
         }
 
@@ -326,10 +328,7 @@ public class AccountController {
             return "registrationPage";
         } else {
             Account account = new Account(email, firstName, lastName, password);
-
-            // account.grantAuthority("ROLE_UNCONFIRMED"); TODO: bring this back when the rest of confirmation code validation is implemented
-            account.grantAuthority("ROLE_CONFIRMED"); // TODO: Redo addAccount to move logic out of the controller
-
+            account.grantAuthority("ROLE_UNCONFIRMED");
             accountService.addAccount(account);
 
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
@@ -342,7 +341,8 @@ public class AccountController {
             logger.debug("Account registered: First Name={}, Last Name={} Email={}", firstName, lastName, email);
             try {
                 logger.info("Sending email verification confirmation");
-                emailService.sendConfirmationEmail(email);
+                String confirmationCode = account.getConfirmationCode();
+                emailService.sendConfirmationEmail(email, confirmationCode);
             } catch (AuthenticationFailedException e) {
                 logger.error("Authentication has failed while attempting to send email");
                 logger.error("More info: {}", e.getMessage());
@@ -350,7 +350,7 @@ public class AccountController {
                 logger.error("Failed to send email");
                 logger.error("More info: {}", e.getMessage());
             }
-            return "redirect:/confirmationPage"; // Redirect so that url is updated
+            return "redirect:/confirmation"; // Redirect so that url is updated
         }
     }
 
@@ -358,9 +358,9 @@ public class AccountController {
      * Gets register page to be displayed
      * @return thymeleaf registerPage HTML
      */
-    @GetMapping("/confirmationPage")
+    @GetMapping("/confirmation")
     public String confirmationPage() {
-        logger.info("GET /confirmationPage");
+        logger.info("GET /confirmation");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
@@ -370,6 +370,38 @@ public class AccountController {
         }
 
         return "confirmationPage";
+    }
+
+    @PostMapping("/submitConfirm")
+    public String submitConfirmationForm(HttpServletRequest request,
+                                         @RequestParam(name = "code") String code,
+                                         Model model) {
+        logger.info("POST /submitConfirm");
+
+        String currentUserEmail = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccount(currentUserEmail);
+
+        if (!accountService.confirmAccount(account, code)) {
+            List<String> codeInputs = Arrays.asList("code1", "code2", "code3", "code4", "code5");
+            for (int i = 0; i < codeInputs.size(); i++) {
+                if (i < code.length()) {
+                    model.addAttribute(codeInputs.get(i), code.charAt(i));
+                } else {
+                    model.addAttribute(codeInputs.get(i), "");
+                }
+            }
+
+            return "confirmationPage";
+        }
+
+        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
+        Authentication authentication = authenticationManager.authenticate(token);
+        if (authentication.isAuthenticated()) {
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+            request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
+        }
+
+        return "redirect:/profile";
     }
 
     /**
@@ -445,8 +477,6 @@ public class AccountController {
         return "redirect:/editProfile";
     }
 
-
-
     /**
      * Gets login page to be displayed
      *
@@ -508,10 +538,9 @@ public class AccountController {
         logger.info("GET /profilePage");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
-                return "redirect:/confirmation";
-            }
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
+            return "redirect:/confirmation";
+        } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/home";
         }
 

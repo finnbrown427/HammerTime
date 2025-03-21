@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
@@ -233,7 +234,7 @@ public class AccountControllerTest {
     void testSubmitForm_validCredentialsEntered_redirectToProfilePageLoginSuccessful() {
         when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
         String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
-        assertEquals("redirect:/confirmationPage", userDetails);
+        assertEquals("redirect:/confirmation", userDetails);
     }
 
 
@@ -296,7 +297,7 @@ public class AccountControllerTest {
     void testSubmitForm_lastNameEmpty_returnProfilePage() {
         when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
         String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, "", VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
-        assertEquals("redirect:/confirmationPage", userDetails);
+        assertEquals("redirect:/confirmation", userDetails);
     }
 
     @Test
@@ -396,10 +397,113 @@ public class AccountControllerTest {
     }
 
     @Test
+    void testSubmitConfirmationCodeForm_CorrectCode_SendToLoginPage() {
+        String email = "bob@bob.com";
+        String confirmationCode = "12345";
+        Account account = new Account(email, "John", "Doe", "P@ssword1");
+        account.setConfirmationCode(confirmationCode);
+        account.grantAuthority("ROLE_UNCONFIRMED");
+
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(email);
+        Mockito.when(accountService.getAccount(email)).thenReturn(account);
+        Mockito.when(accountService.confirmAccount(account, confirmationCode)).thenReturn(true);
+        Mockito.when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
+        Mockito.when(authentication.isAuthenticated()).thenReturn(true);
+
+        HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
+        HttpSession session = Mockito.mock(HttpSession.class);
+        Mockito.when(request.getSession()).thenReturn(session);
+
+        String result = accountController.submitConfirmationForm(request, confirmationCode, model);
+
+        assertEquals("redirect:/profile", result); // TODO: change to login page in other task
+    }
+
+    @Test
+    void testSubmitConfirmationCodeForm_IncorrectCode_ReturnToConfirmationCodePage() {
+        String email = "bob@bob.com";
+        String confirmationCode = "abc12";
+        String incorrectCode = "123ab";
+        Account account = new Account(email, "John", "Doe", "password");
+        account.setConfirmationCode(confirmationCode);
+
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(email);
+        Mockito.when(accountService.getAccount(email)).thenReturn(account);
+        Mockito.when(accountService.confirmAccount(account, incorrectCode)).thenReturn(false);
+
+        String result = accountController.submitConfirmationForm(request, incorrectCode, model);
+
+        assertEquals("confirmationPage", result);
+        Mockito.verify(accountService).confirmAccount(account, incorrectCode);
+        Mockito.verify(model).addAttribute(eq("code1"), eq('1'));
+        Mockito.verify(model).addAttribute(eq("code2"), eq('2'));
+        Mockito.verify(model).addAttribute(eq("code3"), eq('3'));
+        Mockito.verify(model).addAttribute(eq("code4"), eq('a'));
+        Mockito.verify(model).addAttribute(eq("code5"), eq('b'));
+    }
+
+    @Test
+    void tryToAccessConfirmationCodePage_UserNotLoggedIn_RedirectToHomePage() {
+        Mockito.when(securityContext.getAuthentication()).thenReturn(null);
+        SecurityContextHolder.setContext(securityContext);
+
+        String result = accountController.confirmationPage();
+
+        assertEquals("redirect:/home", result);
+    }
+
+    @Test
+    void tryToAccessConfirmationCodePage_UserLoggedInAndAlreadyConfirmed_RedirectToLoginPage() {
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.when(authentication.isAuthenticated()).thenReturn(true);
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
+        SecurityContextHolder.setContext(securityContext);
+
+        String result = accountController.confirmationPage();
+
+        assertEquals("redirect:/main", result);
+    }
+
+    @Test
+    void tryToAccessConfirmationCodePage_UserLoggedInNotConfirmed_TakeToConfirmationPage() {
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.when(authentication.isAuthenticated()).thenReturn(true);
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_UNCONFIRMED")));
+        SecurityContextHolder.setContext(securityContext);
+
+        String result = accountController.confirmationPage();
+
+        assertEquals("confirmationPage", result);
+    }
+
+    @Test
+    void testSubmitConfirmationCodeForm_CodeNotLongEnough_ReturnToConfirmationCodePage() {
+        String email = "bob@bob.com";
+        String confirmationCode = "abc12";
+        String incorrectCode = "123";
+        Account account = new Account(email, "John", "Doe", "password");
+        account.setConfirmationCode(confirmationCode);
+
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(email);
+        Mockito.when(accountService.getAccount(email)).thenReturn(account);
+        Mockito.when(accountService.confirmAccount(account, incorrectCode)).thenReturn(false);
+
+        String result = accountController.submitConfirmationForm(request, incorrectCode, model);
+
+        assertEquals("confirmationPage", result);
+        Mockito.verify(accountService).confirmAccount(account, incorrectCode);
+        Mockito.verify(model).addAttribute(eq("code1"), eq('1'));
+        Mockito.verify(model).addAttribute(eq("code2"), eq('2'));
+        Mockito.verify(model).addAttribute(eq("code3"), eq('3'));
+        Mockito.verify(model).addAttribute(eq("code4"), eq(""));
+        Mockito.verify(model).addAttribute(eq("code5"), eq(""));
+    }
+
+    @Test
     void testSubmitPasswordForm_newPasswordsDontMatch_returnEditPasswordForm() {
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
-        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
@@ -417,7 +521,7 @@ public class AccountControllerTest {
     void testSubmitPasswordForm_newPasswordWrongFormat_returnEditPasswordForm() {
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
-        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
@@ -435,7 +539,7 @@ public class AccountControllerTest {
     void testSubmitPasswordForm_oldPasswordDoesntMatch_returnEditPasswordForm() {
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
-        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_AUTHENTICATED")));
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);

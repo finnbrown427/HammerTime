@@ -37,14 +37,15 @@
                 <p class="info-text">To verify your account, please input the confirmation code that has been sent to the provided email address</p>
             </div>
             <div class="modal-body p-5 pt-0">
-                <form th:action="@{/confirm}" method="post">
+                <form th:action="@{/submitConfirm}" method="post">
                     <div class="code-container">
-                        <input type="text" class="form-control code-input" maxlength="1" name="code1">
-                        <input type="text" class="form-control code-input" maxlength="1" name="code2">
-                        <input type="text" class="form-control code-input" maxlength="1" name="code3">
-                        <input type="text" class="form-control code-input" maxlength="1" name="code4">
-                        <input type="text" class="form-control code-input" maxlength="1" name="code5">
+                        <input type="text" class="form-control code-input" maxlength="1" name="code1" th:value="${code1}">
+                        <input type="text" class="form-control code-input" maxlength="1" name="code2" th:value="${code2}">
+                        <input type="text" class="form-control code-input" maxlength="1" name="code3" th:value="${code3}">
+                        <input type="text" class="form-control code-input" maxlength="1" name="code4" th:value="${code4}">
+                        <input type="text" class="form-control code-input" maxlength="1" name="code5" th:value="${code5}">
                     </div>
+                    <input type="hidden" name="code" id="full-code">
                     <div class = "d-flex justify-content-between" >
                         <button type="submit" class="btn btn-primary mb-2 submission-button" style="margin: 25px auto;">Verify</button>
                     </div>
@@ -52,5 +53,41 @@
             </div>
         </div>
     </div>
+    <script>
+        const inputs = document.querySelectorAll(".code-input");
+        const hiddenInput = document.getElementById("full-code");
+        const form = document.querySelector("form");
+        form.addEventListener("submit", updateCodeToSubmit);
+
+        function updateCodeToSubmit() {
+            hiddenInput.value = Array.from(inputs).map(input => input.value).join("");
+        }
+
+        inputs.forEach((input, index) => {
+            input.addEventListener("paste", (event) => {
+                const pasteData = event.clipboardData.getData("text");
+                inputs.forEach((box, i) => {
+                    box.value = pasteData[i] || "";
+                });
+                updateCodeToSubmit();
+                if (pasteData.length > 0) {
+                    inputs[Math.min(pasteData.length-1, inputs.length-1)].focus();
+                }
+            });
+
+            input.addEventListener("input", () => {
+                if (input.value.length === 1 && index < inputs.length - 1) {
+                    inputs[index + 1].focus();
+                }
+                updateCodeToSubmit();
+            });
+
+            input.addEventListener("keydown", (event) => {
+                if (event.key === "Backspace" && input.value === "" && index > 0) {
+                    inputs[index - 1].focus();
+                }
+            });
+        });
+    </script>
 </body>
 </html>

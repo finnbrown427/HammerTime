@@ -43,8 +43,9 @@ public class EmailServiceTest {
     @Test
     public void systemSendsConfirmationEmail_CorrectDetails_ConfirmationEmailSent() throws MessagingException {
         String recipient = "test@example.com";
+        String confirmationCode = "abc123";
 
-        emailService.sendConfirmationEmail(recipient);
+        emailService.sendConfirmationEmail(recipient, confirmationCode);
 
         ArgumentCaptor<MimeMessage> mimeMessageCaptor = ArgumentCaptor.forClass(MimeMessage.class);
         verify(mailSender, times(1)).send(mimeMessageCaptor.capture());
