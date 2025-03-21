@@ -148,6 +148,10 @@ public class Account {
         accountRoles.remove(authorityToRemove);
     }
 
+    /**
+     * Grants a list of authorities to a user
+     * @param roles list of roles to grant to a user
+     */
     public void grantAuthorities(List<String> roles) {
         if ( accountRoles == null ) {
             accountRoles = new ArrayList<>();
