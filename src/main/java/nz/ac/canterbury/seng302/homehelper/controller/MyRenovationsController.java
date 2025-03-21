@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,9 +16,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class MyRenovationsController {
     Logger logger = LoggerFactory.getLogger(MyRenovationsController.class);
     private final RenovationRecordService renovationRecordService;
+    private final AccountService accountService;
 
-    public MyRenovationsController(RenovationRecordService renovationRecordService) {
+
+    public MyRenovationsController(RenovationRecordService renovationRecordService, AccountService accountService) {
         this.renovationRecordService = renovationRecordService;
+        this.accountService = accountService;
     }
 
     /**
@@ -28,7 +33,12 @@ public class MyRenovationsController {
     @GetMapping("/myRenovations")
     public String responses(@RequestParam(value = "name", required = false) String name, Model model) {
         logger.info("GET /myRenovations");
-        model.addAttribute("responses", renovationRecordService.getFormResults(name));
+
+        String accountEmail = accountService.getCurrentUserAccount();
+        Account account = accountService.getAccount(accountEmail);
+        Long accountId = account.getId();
+
+        model.addAttribute("responses", renovationRecordService.getFormResults(accountId));
         return "myRenovationsPage";
     }
 

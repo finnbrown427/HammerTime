@@ -78,13 +78,12 @@ public class RenovationFormController {
 
         String accountEmail = accountService.getCurrentUserAccount();
         Account account = accountService.getAccount(accountEmail);
-        Long id = account.getId();
         
-        RenovationRecord renovationRecord = new RenovationRecord(name, renovationDescription, roomList, id);
+        RenovationRecord renovationRecord = new RenovationRecord(name, renovationDescription, roomList, account);
 
 
 
-        if (!validityChecks(renovationRecord, model, true)) {
+        if (!validityChecks(renovationRecord, model, true, account)) {
             return "createRenovationRecordPage";
         } else {
             try {
@@ -139,8 +138,10 @@ public class RenovationFormController {
                              Model model) {
 
         renovationRecord.setId(id);
+        String accountEmail = accountService.getCurrentUserAccount();
+        Account account = accountService.getAccount(accountEmail);
         model.addAttribute("originalName", originalName);
-        if (!validityChecks(renovationRecord, model, false)) {
+        if (!validityChecks(renovationRecord, model, false, account)) {
             return "editRenovationRecordPage";
         } else {
             logger.info("Updating Form with ID: " + renovationRecord.getId());
@@ -158,11 +159,13 @@ public class RenovationFormController {
      * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
      * @return boolean success of the validity checks
      */
-    private boolean validityChecks(RenovationRecord renovationRecord, Model model, boolean newRecord) {
+    private boolean validityChecks(RenovationRecord renovationRecord, Model model, boolean newRecord, Account account) {
         String name = renovationRecord.getName();
         String originalName = (String) model.getAttribute("originalName");
         String renovationDescription = renovationRecord.getRenovationDescription();
         List<String> roomList = renovationRecord.getRooms();
+
+
         if (name == null || name.trim().isEmpty()) { //Check name isn't empty
             model.addAttribute("errorMessage", "Renovation record name cannot be empty");
             resetModel(model, name, renovationDescription, roomList);
@@ -170,7 +173,7 @@ public class RenovationFormController {
             return false;
         }
         if (newRecord) {
-            if (!renovationRecordService.checkNameUniqueness(name)) {
+            if (!renovationRecordService.checkNameUniqueness(account.getId(), name)) {
                 model.addAttribute("errorMessage", "Renovation names must be unique");
                 resetModel(model, name, renovationDescription, roomList);
 
@@ -178,7 +181,7 @@ public class RenovationFormController {
             }
         } else {
             if (!name.equals(originalName)) {
-                if (!renovationRecordService.checkNameUniqueness(name)) {
+                if (!renovationRecordService.checkNameUniqueness(account.getId(),name)) {
                     model.addAttribute("errorMessage", "Renovation names must be unique");
                     resetModel(model, name, renovationDescription, roomList);
 

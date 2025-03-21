@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,14 +27,11 @@ public class RenovationRecordService {
     /**
      * Gets all FormResults from persistence
      *
-     * @param name string to search on name (partial matching)
+     * @param id account_id associated with user
      * @return all FormResults currently saved in persistence
      */
-    public List<RenovationRecord> getFormResults(String name) {
-        if (name == null || name.trim().isEmpty()) {
-            return renovationRecordRepository.findAll();
-        }
-        return renovationRecordRepository.findByNameContainingIgnoreCase(name);
+    public List<RenovationRecord> getFormResults(long id) {
+        return renovationRecordRepository.findByAccount(id);
     }
 
     /**
@@ -102,9 +98,9 @@ public class RenovationRecordService {
      * @author gho74
      * @author fbr42
      */
-    public boolean checkNameUniqueness(String name) {
+    public boolean checkNameUniqueness(Long id, String name) {
         List<RenovationRecord> formList = renovationRecordRepository
-                .findByNameContainingIgnoreCase(name);
+                .findByNameContainingIgnoreCase(name, id);
         for (RenovationRecord renovationRecord : formList) {
             if (renovationRecord.getName().equals(name)) {
                 return false; // Name is not unique

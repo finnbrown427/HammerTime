@@ -45,11 +45,11 @@ public class RenovationRecord {
      * @param rooms a list of rooms that can be optionally added
      */
 
-    public RenovationRecord(String name, String renovationDescription, List<String> rooms, Long accountID) {
+    public RenovationRecord(String name, String renovationDescription, List<String> rooms, Account account) {
         this.name = name;
         this.renovationDescription = renovationDescription;
         this.rooms = rooms;
-        this.id = accountID;
+        this.account = account;
     }
 
     // Getter and Setter for 'id'
