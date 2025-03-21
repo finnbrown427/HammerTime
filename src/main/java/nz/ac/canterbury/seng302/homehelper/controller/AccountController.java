@@ -347,4 +347,26 @@ public class AccountController {
         logger.info("GET /forgotPassword");
         return "forgotPasswordPage";
     }
+
+    /**
+     * Submits login form and validates user input     *
+     * @param email    user's email
+     * @param model    model to pass data to the view
+     * @return thymeleaf mainPage HTML if successful, sends back to loginPage HTML if errors, passing through the user's inputs
+     */
+    @PostMapping("/forgotPassword")
+    public String submitLoginForm(
+            HttpServletRequest request,
+            @RequestParam(name = "username") String email,
+            Model model) {
+        logger.info("POST /forgotPassword");
+        boolean errored = false;
+        email = email.toLowerCase();
+        errored = validateEmailForNewAccountsOrEditing(email, errored, model);
+        if (errored) {
+            model.addAttribute("emailAddress", email);
+            return "forgotPasswordPage";
+        }
+        return "forgotPasswordPage";
+    }
 }
