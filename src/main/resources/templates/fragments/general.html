@@ -9,12 +9,12 @@
 <div class="container mt-5">
 
     <div th:fragment="navbar_general (content, link)">
-      <nav class="navbar navbar-expand-lg navbar-light" style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%);">
-          <div class="container-fluid">
-              <a class="navbar-brand" style="color: #FFFFFF; font-size: x-large; font-weight: bold" th:href="${link}">Home Helper</a>
-              <div th:if="${content != null}" th:replace="${content}"></div>
-          </div>
-      </nav>
+        <nav class="navbar navbar-expand-lg navbar-light" style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%);">
+            <div class="container-fluid">
+                <a class="navbar-brand" style="color: #FFFFFF; font-size: x-large; font-weight: bold" th:href="${link}">Home Helper</a>
+                <div th:if="${content != null}" th:replace="${content}"></div>
+            </div>
+        </nav>
     </div>
 
     <div th:fragment="navbar-buttons-homepage">
@@ -39,13 +39,15 @@
         </button>
 
         <div class="d-none d-lg-flex">
-            <a th:href="@{profile}" class="btn me-5 navbar-button">My Profile</a>
+            <a th:href="@{myRenovationsPage}" class="btn me-5 navbar-button" style="min-width: 150px">My Renovations</a>
+            <a th:href="@{profile}" class="btn me-5 navbar-button" style="min-width: 150px">My Profile</a>
             <form th:action="@{/logout}" method="post"> <!-- Spring security requires a post request to realise that it needs to log out -->
-                <button type="submit" class="btn me-5 navbar-button" >Log Out</button>
+                <button type="submit" class="btn me-5 navbar-button" style="min-width: 150px" >Log Out</button>
             </form>
         </div>
 
         <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" th:href="@{myRenovationsPage}">My Renovations</a></li>
             <li><a class="dropdown-item" th:href="@{profile}">My Profile</a></li>
             <li>
                 <form th:action="@{/logout}" method="post"> <!-- Spring security requires a post request to realise that it needs to log out -->

@@ -1,0 +1,63 @@
+package nz.ac.canterbury.seng302.homehelper.service;
+
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.stereotype.Service;
+
+/**
+ * Service we will use to send the confirmation codes via email
+ */
+@Service
+@EnableAsync
+public class EmailService {
+    private final JavaMailSender mailSender;
+    Logger logger = LoggerFactory.getLogger(EmailService.class);
+
+    @Value("${spring.mail.username}")
+    private String mailUsername;
+
+    /**
+     * Constructor for EmailService, takes in a JavaMailSender as input
+     * @param mailSender the JavaMailSender used for sending the emails
+     */
+    public EmailService(JavaMailSender mailSender) {
+        this.mailSender = mailSender;
+    }
+
+    /**
+     * Formats and sends a confirmation email to specified email
+     * @param to the user's email address
+     */
+    public void sendConfirmationEmail(String to) throws MessagingException {
+        String subject = "Email Verification";
+        String content = "Confirmation code and other info will go here.";
+
+        sendEmail(to, subject, content);
+    }
+
+    /**
+     * Sends an email with the provided subject and content to the specified recipient.
+     * @param to the recipient's email address
+     * @param subject the subject of the email
+     * @param content the content of the email
+     */
+    @Async
+    public void sendEmail(String to, String subject, String content) throws MessagingException {
+        logger.info("Preparing message to send to {}", to);
+        MimeMessage message = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message, true);
+        helper.setFrom(mailUsername);
+        helper.setTo(to);
+        helper.setSubject(subject);
+        helper.setText(content, true);
+        mailSender.send(message);
+        logger.info("Email successfully sent to: {}", to);
+    }
+}

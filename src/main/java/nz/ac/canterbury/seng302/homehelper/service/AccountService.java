@@ -3,6 +3,10 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -16,7 +20,6 @@ import java.time.LocalDateTime;
 @Service
 public class AccountService {
     private final AccountRepository accountRepository;
-
     private final PasswordEncoder passwordEncoder;
 
     @Autowired
@@ -25,7 +28,15 @@ public class AccountService {
         this.passwordEncoder = new BCryptPasswordEncoder();
     }
 
-    public Boolean validateAccount(String email, String password) {
+    /**
+     * A method to retrieve a user's account in the database and validate a
+     * plaintext password against the hashed password in the database.
+     * If they don't match, false is returned
+     * @param email user's email address to look up user in database
+     * @param password user's plaintext passwords as entered in a login or edit password form
+     * @return true if the password matches, false otherwise
+     */
+    public Boolean isValidPassword(String email, String password) {
         Account account = accountRepository.findByEmail(email);
         String accountHashedPassword = account.getPassword();
         return passwordEncoder.matches(password, accountHashedPassword);
@@ -44,12 +55,54 @@ public class AccountService {
     }
 
     /**
+     * Returns the current user's email address or null if they aren't authenticated
+     * @return String email address
+     */
+    public String getCurrentUserAccount() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.isAuthenticated() && !(authentication instanceof AnonymousAuthenticationToken)) {
+            Object principal = authentication.getPrincipal();
+            if (principal instanceof UserDetails) {
+                return ((UserDetails) principal).getUsername();
+            }
+            return principal.toString();
+        }
+        return null;
+    }
+
+    /**
+     * Updates the user's details in the repository
+     * @param firstName user's first name
+     * @param lastName user's last name
+     * @param newEmail user's new email address
+     * @param oldEmail user's old email address, used to find user in database.
+     * @return returns the newly created account
+     */
+    public Account updateAccount(String firstName, String lastName, String newEmail, String oldEmail) {
+        accountRepository.updateAccountBy(firstName, lastName, newEmail, oldEmail);
+        return this.getAccount(newEmail);
+    }
+
+    /**
+     * Updates the User's password
+     * @param plaintextPassword new password in plaintext as retrieved from the form
+     * @param email User's email address
+     */
+    public void updatePassword(String plaintextPassword, String email) {
+        email = email.toLowerCase();
+        String hashedPassword = passwordEncoder.encode(plaintextPassword);
+        accountRepository.updatePassword(hashedPassword, email);
+    }
+
+
+    /**
      * Adds an account to persistence
      * @param account object to persist
      */
     public void addAccount(Account account) {
         account.setPassword(passwordEncoder.encode(account.getPassword()));
         account.setCreatedTimestamp(LocalDateTime.now());
+
         accountRepository.save(account);
     }
 

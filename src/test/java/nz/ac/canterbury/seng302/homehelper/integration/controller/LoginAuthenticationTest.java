@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
-import nz.ac.canterbury.seng302.homehelper.authentication.CustomAuthenticationProvider;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
@@ -22,20 +21,16 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 public class LoginAuthenticationTest {
 
     @Autowired
-    private AccountController loginPageController;
+    private AccountController accountController;
 
     private MockMvc mockMvc;
 
     @Autowired
     private AccountRepository accountRepository;
 
-    @Autowired
-    private CustomAuthenticationProvider customAuthenticationProvider;
-
-
     //Manual setup of MockMvc
     @PostConstruct
-    public void setupMockMvc() {mockMvc = MockMvcBuilders.standaloneSetup(loginPageController).build();}
+    public void setupMockMvc() {mockMvc = MockMvcBuilders.standaloneSetup(accountController).build();}
 
     private final String DEFAULT_EMAIl_1 = "john@example.com";
     private final String USER_FNAME_1 = "john";
