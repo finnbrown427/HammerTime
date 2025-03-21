@@ -32,7 +32,7 @@ import java.util.concurrent.TimeUnit;
 
 
 /**
- * Controller for Register Page.
+ * Controller for Account actions.
  */
 @Controller
 @EnableScheduling
@@ -63,7 +63,7 @@ public class AccountController {
         logger.info("GET /register");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/main";
         }
 
@@ -85,7 +85,7 @@ public class AccountController {
                                         @RequestParam(name = "emailAddress") String email,
                                         Model model) {
         logger.info("POST /editProfile");
-        boolean errored = false;
+        boolean errored;
 
         email = email.toLowerCase();
         String currentUserEmail = accountService.getCurrentUserEmail();
@@ -123,10 +123,9 @@ public class AccountController {
         logger.info("GET /editProfile");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
-            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
-                return "redirect:/confirmation";
-            }
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
+            return "redirect:/confirmation";
+        } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/home";
         }
 
@@ -230,7 +229,7 @@ public class AccountController {
         // Empty or incorrect password
         // account doesn't exist
         if (!errored) {
-            if (formValidation.inputEmpty(password) || !accountService.accountExists(email) || !accountService.validateAccount(email, password)) {
+            if (formValidation.inputEmpty(password) || !accountService.accountExists(email) || !accountService.isValidPassword(email, password)) {
                 model.addAttribute("generalError", "The email address is unknown, or the password is invalid");
                 model.addAttribute("emailClass", "is-invalid");
                 model.addAttribute("passwordClass", "is-invalid");
@@ -248,13 +247,22 @@ public class AccountController {
      * @param model Model to pass parameters through to the html
      * @return errored to main method
      */
-    private boolean validatePassword(String password,String confirmPassword, boolean errored, Model model) {
+    private boolean validatePassword(String password,String confirmPassword, boolean errored, boolean isUpdatingPassword, Model model) {
+        // if old password doesn't match saved password
+        if (errored && isUpdatingPassword) {
+            model.addAttribute("oldPasswordError", "Your old password is incorrect");
+            model.addAttribute("oldPasswordClass", "is-invalid");
+        }
         if (!formValidation.samePasswords(password, confirmPassword)) {
-            model.addAttribute("passwordError", "Passwords do not match");
-            model.addAttribute("passwordClass", "is-invalid");
+            if (isUpdatingPassword) {
+                model.addAttribute("confirmPasswordError", "The new passwords do not match");
+            } else {
+                model.addAttribute("confirmPasswordError", "Passwords do not match");
+            }
             model.addAttribute("confirmPasswordClass", "is-invalid");
             errored = true;
-        } else if (!formValidation.correctPasswordRequirements(password)) { // Matches regex in HTML, for source link, refer to HTML file
+        }
+        if (!formValidation.correctPasswordRequirements(password)) { // Matches regex in HTML, for source link, refer to HTML file
             model.addAttribute("passwordError", "Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.");
             model.addAttribute("passwordClass", "is-invalid");
             model.addAttribute("confirmPasswordClass", "is-invalid");
@@ -284,12 +292,12 @@ public class AccountController {
             Model model) {
         logger.info("POST /register");
 
-        boolean errored = false;
+        boolean errored;
 
         email = email.toLowerCase();
         errored = validateNames(firstName, lastName, model);
         errored = validateEmailForNewAccountsOrEditing(email, errored, model, false, "");
-        errored = validatePassword(password, confirmPassword, errored, model);
+        errored = validatePassword(password, confirmPassword, errored, false,model);
 
         if (errored) {
             model.addAttribute("firstName", firstName); // This is how we pass through the users inputs to the refreshed page
@@ -298,7 +306,7 @@ public class AccountController {
             return "registrationPage";
         } else {
             Account account = new Account(email, firstName, lastName, password);
-            account.grantAuthority("ROLE_UNAUTHENTICATED");
+            account.grantAuthority("ROLE_UNCONFIRMED");
             accountService.addAccount(account);
 
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
@@ -338,9 +346,9 @@ public class AccountController {
         logger.info("GET /confirmation");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/main";
-        } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
+        } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
             return "redirect:/home";
         }
 
@@ -397,20 +405,28 @@ public class AccountController {
      * Confirmation email is sent to user.
      */
     @PostMapping("/editPassword")
-    public String updatePassword(HttpServletRequest request,
-                                 @RequestParam(name = "oldPassword") String oldPassword,
+    public String updatePassword(@RequestParam(name = "oldPassword") String oldPassword,
                                  @RequestParam(name = "newPassword") String newPassword,
                                  @RequestParam(name = "confirmPassword") String confirmPassword,
                                  Model model) {
         logger.info("POST /editPassword");
 
-        // TODO Check user's old password matches what's in the database
-        boolean errored = false;
-        errored = validatePassword(newPassword, confirmPassword, errored, model);
+        // retrieve user account from database
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        Account account = accountService.getAccount(username);
 
+        // check old password matches the password in database
+        boolean match = accountService.isValidPassword(account.getEmail(), oldPassword);
+        // validate password entries and pass error messages to html
+        boolean errored = validatePassword(newPassword, confirmPassword, !match, true, model);
+
+        if (errored) {
+            return "editPasswordPage";
+        }
         // TODO update password in database
         // TODO send confirmation email
-        return null;
+        return "redirect:/editProfile";
     }
 
     /**
@@ -423,7 +439,7 @@ public class AccountController {
         logger.info("GET /login");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/main";
         }
 
@@ -474,10 +490,9 @@ public class AccountController {
         logger.info("GET /profilePage");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED")) {
-            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
-                return "redirect:/confirmation";
-            }
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
+            return "redirect:/confirmation";
+        } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/home";
         }
 

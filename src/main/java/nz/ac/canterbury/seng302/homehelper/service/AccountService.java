@@ -26,7 +26,7 @@ import java.util.stream.StreamSupport;
 public class AccountService {
     private final AccountRepository ACCOUNT_REPOSITORY;
     private final PasswordEncoder PASSWORD_ENCODER;
-    private static final String CONFIRMATION_CODE_CHARACTERS = "abcdefghijklmnopqrstuvwxyz123456789";
+    private static final String CONFIRMATION_CODE_CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789";
     private static final int CONFIRMATION_CODE_LENGTH = 5;
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -38,12 +38,14 @@ public class AccountService {
     }
 
     /**
-     * On log in, verify that user's password matches the stored hashed value
-     * @param email email to match against / user entry
-     * @param password password to match against / user entry
-     * @return true if password and email match
+     * A method to retrieve a user's account in the database and validate a
+     * plaintext password against the hashed password in the database.
+     * If they don't match, false is returned
+     * @param email user's email address to look up user in database
+     * @param password user's plaintext passwords as entered in a login or edit password form
+     * @return true if the password matches, false otherwise
      */
-    public Boolean validateAccount(String email, String password) {
+    public Boolean isValidPassword(String email, String password) {
         Account account = getAccount(email);
         String accountHashedPassword = account.getPassword();
         return PASSWORD_ENCODER.matches(password, accountHashedPassword);
@@ -107,8 +109,8 @@ public class AccountService {
 
 
     /**
-     * Returns current user's email
-     * @return email if found
+     * Returns the current user's email address or null if they aren't authenticated
+     * @return String email address
      */
     public String getCurrentUserEmail() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -123,12 +125,12 @@ public class AccountService {
     }
 
     /**
-     * Updates an account with the given values
-     * @param firstName new first name that user entered
-     * @param lastName new last name that user entered
-     * @param newEmail new email that user entered
-     * @param oldEmail old email of user (to find account to update)
-     * @return new, updated account
+     * Updates the user's details in the repository
+     * @param firstName user's first name
+     * @param lastName user's last name
+     * @param newEmail user's new email address
+     * @param oldEmail user's old email address, used to find user in database.
+     * @return returns the newly created account
      */
     public Account updateAccount(String firstName, String lastName, String newEmail, String oldEmail) {
         ACCOUNT_REPOSITORY.updateAccountBy(firstName, lastName, newEmail, oldEmail);
@@ -145,7 +147,7 @@ public class AccountService {
         account.setCreatedTimestamp(LocalDateTime.now());
 
         String confirmationToken = getUniqueConfirmationCode();
-        account.setConfirmationToken(confirmationToken);
+        account.setConfirmationCode(confirmationToken);
 
         ACCOUNT_REPOSITORY.save(account);
     }
@@ -195,8 +197,9 @@ public class AccountService {
 
         if (accountMatchingConfirmationCode != null && Objects.equals(accountMatchingConfirmationCode.getId(), account.getId())) {
             account.setConfirmed(true);
-            account.setConfirmationToken(null);
-            account.grantAuthority("ROLE_AUTHENTICATED");
+            account.setConfirmationCode(null);
+            account.revokeAuthority("ROLE_UNCONFIRMED");
+            account.grantAuthority("ROLE_CONFIRMED");
             ACCOUNT_REPOSITORY.save(account);
             return true;
         }

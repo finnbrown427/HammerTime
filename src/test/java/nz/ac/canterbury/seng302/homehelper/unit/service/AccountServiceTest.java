@@ -10,8 +10,8 @@ import org.mockito.Mockito;
 import org.springframework.context.annotation.Import;
 
 import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 
 //Account service test code, adapted from formService test
@@ -37,16 +37,16 @@ public class AccountServiceTest {
 
         //validate argument is passed as expected
         Account capturedAccount = accountArgumentCaptor.getValue();
-        Assertions.assertNotNull(capturedAccount);
-        Assertions.assertEquals("john.doe@example.com", capturedAccount.getEmail());
-        Assertions.assertEquals("John",capturedAccount.getFName());
-        Assertions.assertEquals("Doe",capturedAccount.getLName());
+        assertNotNull(capturedAccount);
+        assertEquals("john.doe@example.com", capturedAccount.getEmail());
+        assertEquals("John",capturedAccount.getFName());
+        assertEquals("Doe",capturedAccount.getLName());
         //TODO password check?
 
         // validate timestamp is set and is recent \/
-        Assertions.assertNotNull(capturedAccount.getCreatedTimestamp());
-        Assertions.assertTrue(capturedAccount.getCreatedTimestampAsLocalDateTime().isAfter(LocalDateTime.now().minusSeconds(1)));
-        Assertions.assertTrue(capturedAccount.getCreatedTimestampAsLocalDateTime().isBefore(LocalDateTime.now().plusSeconds(1)));
+        assertNotNull(capturedAccount.getCreatedTimestamp());
+        assertTrue(capturedAccount.getCreatedTimestampAsLocalDateTime().isAfter(LocalDateTime.now().minusSeconds(1)));
+        assertTrue(capturedAccount.getCreatedTimestampAsLocalDateTime().isBefore(LocalDateTime.now().plusSeconds(1)));
     }
 
     @Test
@@ -61,7 +61,7 @@ public class AccountServiceTest {
         accountService.addAccount(testAccount2);
 
         Account returnedAccount = accountService.getAccount(null);
-        Assertions.assertNull(returnedAccount);
+        assertNull(returnedAccount);
     }
 
     @Test
@@ -76,7 +76,7 @@ public class AccountServiceTest {
         accountService.addAccount(testAccount2);
 
         Account returnedAccount = accountService.getAccount("");
-        Assertions.assertNull(returnedAccount);
+        assertNull(returnedAccount);
     }
 
     @Test
@@ -91,9 +91,9 @@ public class AccountServiceTest {
         accountService.addAccount(testAccount2);
 
         Account returnedAccount = accountService.getAccount(testAccount1.getEmail());
-        Assertions.assertNotNull(returnedAccount);
-        Assertions.assertEquals(testAccount1, returnedAccount);
-        Assertions.assertEquals(testAccount1.getEmail(), returnedAccount.getEmail());
+        assertNotNull(returnedAccount);
+        assertEquals(testAccount1, returnedAccount);
+        assertEquals(testAccount1.getEmail(), returnedAccount.getEmail());
     }
 
     @Test
@@ -108,9 +108,31 @@ public class AccountServiceTest {
         accountService.addAccount(testAccount2);
 
         Account returnedAccount = accountService.getAccount(testAccount1.getEmail());
-        Assertions.assertNotNull(returnedAccount);
-        Assertions.assertEquals(testAccount1, returnedAccount);
-        Assertions.assertEquals(testAccount1.getEmail(), returnedAccount.getEmail());
+        assertNotNull(returnedAccount);
+        assertEquals(testAccount1, returnedAccount);
+        assertEquals(testAccount1.getEmail(), returnedAccount.getEmail());
     }
 
+    @Test
+    public void userNeedsToConfirmAccount_GenerateUniqueConfirmationCode_CodeIsLength5() {
+        AccountRepository accountRepositorySpy = Mockito.mock(AccountRepository.class);
+        AccountService accountService = new AccountService(accountRepositorySpy);
+
+        String code = accountService.getUniqueConfirmationCode();
+
+        assertEquals(5, code.length());
+    }
+
+    @Test
+    public void userNeedsToConfirmAccount_GenerateUniqueConfirmationCode_CodeContainsCorrectChars() {
+        AccountRepository accountRepositorySpy = Mockito.mock(AccountRepository.class);
+        AccountService accountService = new AccountService(accountRepositorySpy);
+
+        String code = accountService.getUniqueConfirmationCode();
+
+        String validChars = "abcdefghijklmnopqrstuvwxyz0123456789";
+        for (char c : code.toCharArray()) {
+            assertTrue(validChars.indexOf(c) >= 0);
+        }
+    }
 }

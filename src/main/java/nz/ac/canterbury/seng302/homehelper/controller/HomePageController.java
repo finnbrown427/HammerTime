@@ -26,9 +26,9 @@ public class HomePageController {
         logger.info("GET /");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/main";
-        } else if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
+        } else if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
             return "redirect:/confirmation";
         }
 
@@ -45,9 +45,9 @@ public class HomePageController {
         logger.info("GET /home");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_AUTHENTICATED") ) {
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/main";
-        } else if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNAUTHENTICATED") ) {
+        } else if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
             return "redirect:/confirmation";
         }
 

@@ -4,10 +4,12 @@ import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -26,6 +28,9 @@ public class EditProfileTest {
 
     @Autowired
     private AccountService accountService;
+
+    @MockBean
+    private EmailService emailService;
 
     //Manual setup of MockMvc
     @PostConstruct
@@ -50,8 +55,8 @@ public class EditProfileTest {
                 .andExpect(redirectedUrl("/profile"));
         // Check the account has been updated
         Account editedAccount = accountService.getAccount("jane@gmail.com");
-        assertEquals(editedAccount.getFName(), "Jane");
-        assertEquals(editedAccount.getLName(), "Bleep");
+        assertEquals("Jane", editedAccount.getFName());
+        assertEquals("Bleep", editedAccount.getLName());
         // ensure password and ID  haven't changed
         assertEquals(retrievedUser.getPassword(), editedAccount.getPassword());
         assertEquals(retrievedUser.getId(), editedAccount.getId());
@@ -77,8 +82,8 @@ public class EditProfileTest {
         // Check the account hasn't been updated
         Account editedAccount = accountService.getAccount("jane@gmail.com");
         assertNull(editedAccount);
-        assertEquals(retrievedUser.getEmail(), "johndoe@gmail.com");
-        assertEquals(retrievedUser.getLName(), "Doe");
-        assertEquals(retrievedUser.getFName(), "John");
+        assertEquals("johndoe@gmail.com", retrievedUser.getEmail());
+        assertEquals("Doe", retrievedUser.getLName());
+        assertEquals("John", retrievedUser.getFName());
     }
 }

@@ -106,7 +106,7 @@ public class Account {
         return confirmationCode;
     }
 
-    public void setConfirmationToken(String confirmationCode) {
+    public void setConfirmationCode(String confirmationCode) {
         this.confirmationCode = confirmationCode;
     }
 
@@ -144,8 +144,7 @@ public class Account {
      * @param authority authority to remove from the list
      */
     public void revokeAuthority(String authority) {
-        Authority authorityToRemove = new Authority(authority);
-        accountRoles.remove(authorityToRemove);
+        accountRoles.removeIf(auth -> auth.getRole().equals(authority));
     }
 
     public void grantAuthorities(List<String> roles) {
