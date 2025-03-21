@@ -10,9 +10,12 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.ui.Model;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -144,7 +147,7 @@ public class AccountService {
      * @param code verification code used to get the account matching the code (if any)
      * @return true if matches, otherwise false
      */
-    public boolean confirmAccount(Account account, String code) {
+    public boolean confirmAccount(Account account, String code, Model model) {
         Account accountMatchingConfirmationCode = getAccountByConfirmationCode(code);
 
         if (accountMatchingConfirmationCode != null && Objects.equals(accountMatchingConfirmationCode.getId(), account.getId())) {
@@ -155,6 +158,14 @@ public class AccountService {
             ACCOUNT_REPOSITORY.save(account);
             return true;
         }
+
+        List<String> codeInputs = Arrays.asList("code1Class", "code2Class", "code3Class", "code4Class", "code5Class");
+        for (String codeInput : codeInputs) {
+            model.addAttribute(codeInput, "custom-is-invalid");
+        }
+
+        model.addAttribute("codeError", "Signup code invalid");
+
         return false;
     }
 }

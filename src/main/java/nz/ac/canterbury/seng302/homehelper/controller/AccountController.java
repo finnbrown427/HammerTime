@@ -342,16 +342,16 @@ public class AccountController {
         return "confirmationPage";
     }
 
-    @PostMapping("/submitConfirm")
+    @PostMapping("/confirmation")
     public String submitConfirmationForm(HttpServletRequest request,
                                          @RequestParam(name = "code") String code,
                                          Model model) {
-        logger.info("POST /submitConfirm");
+        logger.info("POST /confirmation");
 
         String currentUserEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccount(currentUserEmail);
 
-        if (!accountService.confirmAccount(account, code)) {
+        if (!accountService.confirmAccount(account, code, model)) {
             List<String> codeInputs = Arrays.asList("code1", "code2", "code3", "code4", "code5");
             for (int i = 0; i < codeInputs.size(); i++) {
                 if (i < code.length()) {
