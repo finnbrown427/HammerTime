@@ -96,8 +96,8 @@ public class AccountService {
      */
     public void updatePassword(String plaintextPassword, String email) {
         email = email.toLowerCase();
-        String hashedPassword = passwordEncoder.encode(plaintextPassword);
-        accountRepository.updatePassword(hashedPassword, email);
+        String hashedPassword = PASSWORD_ENCODER.encode(plaintextPassword);
+        ACCOUNT_REPOSITORY.updatePassword(hashedPassword, email);
     }
 
 
