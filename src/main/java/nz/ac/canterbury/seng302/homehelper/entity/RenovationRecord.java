@@ -29,6 +29,10 @@ public class RenovationRecord {
     @Column
     private LocalDateTime createdTimestamp;
 
+    @ManyToOne
+    @JoinColumn(name = "account_id")
+    private Account account;
+
     /**
      * JPA required no-args constructor
      */
@@ -41,10 +45,11 @@ public class RenovationRecord {
      * @param rooms a list of rooms that can be optionally added
      */
 
-    public RenovationRecord(String name, String renovationDescription, List<String> rooms) {
+    public RenovationRecord(String name, String renovationDescription, List<String> rooms, Long accountID) {
         this.name = name;
         this.renovationDescription = renovationDescription;
         this.rooms = rooms;
+        this.id = accountID;
     }
 
     // Getter and Setter for 'id'
@@ -55,6 +60,8 @@ public class RenovationRecord {
     public void setId(Long id) {
         this.id = id;
     }
+
+
 
     // Getter and Setter for 'name'
     public String getName() {

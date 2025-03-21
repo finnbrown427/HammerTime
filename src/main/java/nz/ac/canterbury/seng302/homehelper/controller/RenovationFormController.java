@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,9 +24,14 @@ public class RenovationFormController {
 
     private final String nameValidityRegex = "[\\p{L}\\d\\s'-]*$"; //Allowed characters
 
+    private final AccountService accountService;
+
+
     @Autowired
-    public RenovationFormController(RenovationRecordService renovationRecordService) {
+    public RenovationFormController(RenovationRecordService renovationRecordService, AccountService accountService) {
         this.renovationRecordService = renovationRecordService;
+        this.accountService = accountService;
+
     }
 
     /**
@@ -68,7 +75,14 @@ public class RenovationFormController {
         logger.info("POST /createRenovationRecord");
         model.addAttribute("nameValidityRegex", nameValidityRegex);
         model.addAttribute("originalName", name);
-        RenovationRecord renovationRecord = new RenovationRecord(name, renovationDescription, roomList);
+
+        String accountEmail = accountService.getCurrentUserAccount();
+        Account account = accountService.getAccount(accountEmail);
+        Long id = account.getId();
+        
+        RenovationRecord renovationRecord = new RenovationRecord(name, renovationDescription, roomList, id);
+
+
 
         if (!validityChecks(renovationRecord, model, true)) {
             return "createRenovationRecordPage";
