@@ -144,13 +144,12 @@ public class Account {
      * @param authority authority to remove from the list
      */
     public void revokeAuthority(String authority) {
-        Authority authorityToRemove = new Authority(authority);
-        accountRoles.remove(authorityToRemove);
+        accountRoles.removeIf(auth -> auth.getRole().equals(authority));
     }
 
     /**
      * Grants a list of authorities to a user
-     * @param roles list of roles to grant to a user
+     * @param roles list of authorities to grant
      */
     public void grantAuthorities(List<String> roles) {
         if ( accountRoles == null ) {

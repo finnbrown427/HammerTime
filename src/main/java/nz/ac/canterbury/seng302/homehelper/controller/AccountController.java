@@ -232,6 +232,36 @@ public class AccountController {
         return errored;
     }
 
+    /**
+     * @param email User's email entered in registration form
+     * @param errored Boolean to control flow when the incorrect information is entered
+     * @param model Model to pass parameters through to the html
+     * @return errored to main method
+     */
+    private boolean validateEmailForPasswordReset(String email, boolean errored, Model model) {
+        if (formValidation.inputEmpty(email) || !formValidation.correctEmailAddressFormat(email)) {
+            model.addAttribute("emailError", "Email address must be in the form 'jane@doe.nz'");
+            model.addAttribute("emailClass", "is-invalid");
+            errored = true;
+        }
+
+        // Email uniqueness validation
+        if (!accountService.accountExists(email)) {
+            logger.info("Email not found in database: " + email);
+            errored = true;
+        }
+
+        // Email validation
+        // If empty or malformed (email needs prefix, second level domain and top level domain or has invalid characters)
+        // Regex acquired from https://regex-generator.olafneumann.org/?sampleText=jane%40doe.nz&flags=i&selection=0%7CRFC2822%20e-mail
+        // This regex meets the requirements of the RFC2822 email standard
+        if (formValidation.inputEmpty(email) || !formValidation.correctEmailAddressFormat(email)) {
+            model.addAttribute("emailError", "Email address must be in the form 'jane@doe.nz'");
+            model.addAttribute("emailClass", "is-invalid");
+            errored = true;
+        }
+        return errored;
+    }
 
     /**
      * Password validation. password needs 8+ characters, 1 uppercase, 1 lowercase, 1 number, 1 special character
@@ -378,9 +408,17 @@ public class AccountController {
      * @return thymeleaf editPasswordPage HTML
      */
     @GetMapping("/editPassword")
-    public String editPassword() {
+    public String editPassword(Model model) {
         logger.info("GET /editPasswordPage");
 
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
+                return "redirect:/confirmation";
+            }
+            return "redirect:/home";
+        }
         return "editPasswordPage";
     }
 
@@ -391,7 +429,8 @@ public class AccountController {
      * Confirmation email is sent to user.
      */
     @PostMapping("/editPassword")
-    public String updatePassword(@RequestParam(name = "oldPassword") String oldPassword,
+    public String updatePassword(HttpServletRequest request,
+                                 @RequestParam(name = "oldPassword") String oldPassword,
                                  @RequestParam(name = "newPassword") String newPassword,
                                  @RequestParam(name = "confirmPassword") String confirmPassword,
                                  Model model) {
@@ -399,19 +438,41 @@ public class AccountController {
 
         // retrieve user account from database
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-        Account account = accountService.getAccount(username);
+        String email = authentication.getName();
+        Account account = accountService.getAccount(email);
 
         // check old password matches the password in database
-        boolean match = accountService.isValidPassword(account.getEmail(), oldPassword);
+        boolean isMatch = accountService.isValidPassword(account.getEmail(), oldPassword);
         // validate password entries and pass error messages to html
-        boolean errored = validatePassword(newPassword, confirmPassword, !match, true, model);
+        boolean errored = validatePassword(newPassword, confirmPassword, !isMatch, true, model);
 
         if (errored) {
             return "editPasswordPage";
         }
-        // TODO update password in database
-        // TODO send confirmation email
+        //update password in database
+        accountService.updatePassword(newPassword, account.getEmail());
+        // get the account again
+        account = accountService.getAccount(email);
+        logger.info("Password has been updated");
+        // make a new token for the new user credentials
+        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
+        authentication = authenticationManager.authenticate(token);
+        if (authentication.isAuthenticated()) {
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+            request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
+            model.addAttribute("account", account); // We need to pass the account through to the html to display info
+        }
+
+        // send notification email
+        String content = "Your password has been updated successfully";
+        String subject = "Password updated";
+        try {
+            logger.info("Sending email to notify of password changes");
+            emailService.sendEmail(email, subject, content);
+        } catch (MessagingException e) {
+            logger.error("Failed to send email");
+            logger.error("More info: {}", e.getMessage());
+        }
         return "redirect:/editProfile";
     }
 
@@ -493,5 +554,35 @@ public class AccountController {
         return "profilePage";
     }
 
+    /**
+     * Gets forgot password page to be displayed
+     * @return thymeleaf forgotPasswordPage HTML
+     */
+    @GetMapping("/forgotPassword")
+    public String forgotPasswordPage() {
+        logger.info("GET /forgotPassword");
+        return "forgotPasswordPage";
+    }
 
+    /**
+     * Submits login form and validates user input     *
+     * @param email    user's email
+     * @param model    model to pass data to the view
+     * @return thymeleaf mainPage HTML if successful, sends back to loginPage HTML if errors, passing through the user's inputs
+     */
+    @PostMapping("/forgotPassword")
+    public String submitLoginForm(
+            HttpServletRequest request,
+            @RequestParam(name = "username") String email,
+            Model model) {
+        logger.info("POST /forgotPassword");
+        boolean errored = false;
+        email = email.toLowerCase();
+        errored = validateEmailForPasswordReset(email, errored, model);
+        if (errored) {
+            model.addAttribute("emailAddress", email);
+            return "forgotPasswordPage";
+        }
+        return "forgotPasswordPage";
+    }
 }

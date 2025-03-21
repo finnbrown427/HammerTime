@@ -92,6 +92,17 @@ public class AccountService {
         return this.getAccount(newEmail);
     }
 
+    /**
+     * Updates the User's password
+     * @param plaintextPassword new password in plaintext as retrieved from the form
+     * @param email User's email address
+     */
+    public void updatePassword(String plaintextPassword, String email) {
+        email = email.toLowerCase();
+        String hashedPassword = PASSWORD_ENCODER.encode(plaintextPassword);
+        ACCOUNT_REPOSITORY.updatePassword(hashedPassword, email);
+    }
+
 
     /**
      * Adds an account to persistence
@@ -129,6 +140,10 @@ public class AccountService {
         return code.toString();
     }
 
+    /**
+     * Generates a unique confirmation code that is not already in use
+     * @return a unique confirmation code
+     */
     public String getUniqueConfirmationCode() {
         String code = generateConfirmationCode();
         while (ACCOUNT_REPOSITORY.findByConfirmationCode(code) != null) {
@@ -137,6 +152,11 @@ public class AccountService {
         return code;
     }
 
+    /**
+     * Gets an account by the confirmation code
+     * @param confirmationCode the code to search by
+     * @return the account if it exists, otherwise null
+     */
     public Account getAccountByConfirmationCode(String confirmationCode) {
         return ACCOUNT_REPOSITORY.findByConfirmationCode(confirmationCode);
     }
