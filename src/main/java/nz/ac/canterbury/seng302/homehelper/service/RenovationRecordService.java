@@ -91,23 +91,23 @@ public class RenovationRecordService {
     }
 
 
-    /**
-     * Checks whether a renovations name is already included in the database
-     * @param name of the renovation
-     * @return boolean uniqueness result
-     * @author gho74
-     * @author fbr42
-     */
-    public boolean checkNameUniqueness(Long id, String name) {
-        List<RenovationRecord> formList = renovationRecordRepository
-                .findByNameContainingIgnoreCase(name, id);
-        for (RenovationRecord renovationRecord : formList) {
-            if (renovationRecord.getName().equals(name)) {
-                return false; // Name is not unique
-            }
-        }
-        return true; // Name is unique
-    }
+//    /**
+//     * Checks whether a renovations name is already included in the database
+//     * @param name of the renovation
+//     * @return boolean uniqueness result
+//     * @author gho74
+//     * @author fbr42
+//     */
+//    public boolean checkNameUniqueness(Long id, String name) {
+//        List<RenovationRecord> formList = renovationRecordRepository
+//                .findByNameContainingIgnoreCase(name, id);
+//        for (RenovationRecord renovationRecord : formList) {
+//            if (renovationRecord.getName().equals(name)) {
+//                return false; // Name is not unique
+//            }
+//        }
+//        return true; // Name is unique
+//    }
 
 }
 

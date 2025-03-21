@@ -172,23 +172,23 @@ public class RenovationFormController {
 
             return false;
         }
-        if (newRecord) {
-            if (!renovationRecordService.checkNameUniqueness(account.getId(), name)) {
-                model.addAttribute("errorMessage", "Renovation names must be unique");
-                resetModel(model, name, renovationDescription, roomList);
-
-                return false;
-            }
-        } else {
-            if (!name.equals(originalName)) {
-                if (!renovationRecordService.checkNameUniqueness(account.getId(),name)) {
-                    model.addAttribute("errorMessage", "Renovation names must be unique");
-                    resetModel(model, name, renovationDescription, roomList);
-
-                    return false;
-                }
-            }
-        }
+//        if (newRecord) {
+//            if (!renovationRecordService.checkNameUniqueness(account.getId(), name)) {
+//                model.addAttribute("errorMessage", "Renovation names must be unique");
+//                resetModel(model, name, renovationDescription, roomList);
+//
+//                return false;
+//            }
+//        } else {
+//            if (!name.equals(originalName)) {
+//                if (!renovationRecordService.checkNameUniqueness(account.getId(),name)) {
+//                    model.addAttribute("errorMessage", "Renovation names must be unique");
+//                    resetModel(model, name, renovationDescription, roomList);
+//
+//                    return false;
+//                }
+//            }
+//        }
         if (roomList != null) {
             for (String ul : roomList) {
                 if (!ul.matches(nameValidityRegex)) {
