@@ -137,6 +137,10 @@ public class AccountService {
         return code.toString();
     }
 
+    /**
+     * Generates a unique confirmation code that is not already in use
+     * @return a unique confirmation code
+     */
     public String getUniqueConfirmationCode() {
         String code = generateConfirmationCode();
         while (ACCOUNT_REPOSITORY.findByConfirmationCode(code) != null) {
@@ -145,6 +149,11 @@ public class AccountService {
         return code;
     }
 
+    /**
+     * Gets an account by the confirmation code
+     * @param confirmationCode the code to search by
+     * @return the account if it exists, otherwise null
+     */
     public Account getAccountByConfirmationCode(String confirmationCode) {
         return ACCOUNT_REPOSITORY.findByConfirmationCode(confirmationCode);
     }

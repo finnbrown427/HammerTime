@@ -147,6 +147,10 @@ public class Account {
         accountRoles.removeIf(auth -> auth.getRole().equals(authority));
     }
 
+    /**
+     * Grants a list of authorities to a user
+     * @param roles list of authorities to grant
+     */
     public void grantAuthorities(List<String> roles) {
         if ( accountRoles == null ) {
             accountRoles = new ArrayList<>();
