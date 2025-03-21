@@ -21,6 +21,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Arrays;
 import java.util.List;
@@ -345,7 +346,8 @@ public class AccountController {
     @PostMapping("/confirmation")
     public String submitConfirmationForm(HttpServletRequest request,
                                          @RequestParam(name = "code") String code,
-                                         Model model) {
+                                         Model model,
+                                         RedirectAttributes redirectAttributes) {
         logger.info("POST /confirmation");
 
         String currentUserEmail = accountService.getCurrentUserEmail();
@@ -364,14 +366,11 @@ public class AccountController {
             return "confirmationPage";
         }
 
-        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
-        Authentication authentication = authenticationManager.authenticate(token);
-        if (authentication.isAuthenticated()) {
-            SecurityContextHolder.getContext().setAuthentication(authentication);
-            request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
-        }
+        SecurityContextHolder.clearContext();
 
-        return "redirect:/profile";
+        redirectAttributes.addFlashAttribute("confirmationCodeSuccess", "Your account has been activated, please log in");
+
+        return "redirect:/login";
     }
 
     /**
@@ -426,7 +425,7 @@ public class AccountController {
         logger.info("GET /login");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/main";
         }
 
