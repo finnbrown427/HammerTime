@@ -89,6 +89,17 @@ public class AccountService {
         return this.getAccount(newEmail);
     }
 
+    /**
+     * Updates the User's password
+     * @param plaintextPassword new password in plaintext as retrieved from the form
+     * @param email User's email address
+     */
+    public void updatePassword(String plaintextPassword, String email) {
+        email = email.toLowerCase();
+        String hashedPassword = passwordEncoder.encode(plaintextPassword);
+        accountRepository.updatePassword(hashedPassword, email);
+    }
+
 
     /**
      * Adds an account to persistence
