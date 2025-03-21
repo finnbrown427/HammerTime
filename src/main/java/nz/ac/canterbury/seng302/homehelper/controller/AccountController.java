@@ -16,6 +16,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
@@ -476,7 +477,7 @@ public class AccountController {
             SecurityContextHolder.getContext().setAuthentication(authentication);
             request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
             logger.info("User logged in: Email={}", email);
-            return "redirect:/main";
+            return "redirect:/confirmation";
         }
         return "loginPage";
     }
@@ -523,8 +524,11 @@ public class AccountController {
      */
     private void checkUnconfirmedUserTimeout(long id) {
         logger.info("Checking for unconfirmed user timeout");
-
-        accountService.deleteAccountById(id);
+        // if user is actually unconfirmed still, delete
+        Account account = accountService.getAccountById(id);
+        if (account.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_UNCONFIRMED"))) {
+            accountService.deleteAccountById(id);
+        }
 
         //todo: return to login page (currently if you fail to register you are
         // soft-locked to the verification page)
