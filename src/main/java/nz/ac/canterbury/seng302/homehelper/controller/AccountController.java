@@ -229,6 +229,36 @@ public class AccountController {
         return errored;
     }
 
+    /**
+     * @param email User's email entered in registration form
+     * @param errored Boolean to control flow when the incorrect information is entered
+     * @param model Model to pass parameters through to the html
+     * @return errored to main method
+     */
+    private boolean validateEmailForPasswordReset(String email, boolean errored, Model model) {
+        if (formValidation.inputEmpty(email) || !formValidation.correctEmailAddressFormat(email)) {
+            model.addAttribute("emailError", "Email address must be in the form 'jane@doe.nz'");
+            model.addAttribute("emailClass", "is-invalid");
+            errored = true;
+        }
+
+        // Email uniqueness validation
+        if (!accountService.accountExists(email)) {
+            logger.info("Email not found in database: " + email);
+            errored = true;
+        }
+
+        // Email validation
+        // If empty or malformed (email needs prefix, second level domain and top level domain or has invalid characters)
+        // Regex acquired from https://regex-generator.olafneumann.org/?sampleText=jane%40doe.nz&flags=i&selection=0%7CRFC2822%20e-mail
+        // This regex meets the requirements of the RFC2822 email standard
+        if (formValidation.inputEmpty(email) || !formValidation.correctEmailAddressFormat(email)) {
+            model.addAttribute("emailError", "Email address must be in the form 'jane@doe.nz'");
+            model.addAttribute("emailClass", "is-invalid");
+            errored = true;
+        }
+        return errored;
+    }
 
     /**
      * Password validation. password needs 8+ characters, 1 uppercase, 1 lowercase, 1 number, 1 special character
@@ -520,7 +550,7 @@ public class AccountController {
         logger.info("POST /forgotPassword");
         boolean errored = false;
         email = email.toLowerCase();
-        errored = validateEmailForNewAccountsOrEditing(email, errored, model);
+        errored = validateEmailForPasswordReset(email, errored, model);
         if (errored) {
             model.addAttribute("emailAddress", email);
             return "forgotPasswordPage";
