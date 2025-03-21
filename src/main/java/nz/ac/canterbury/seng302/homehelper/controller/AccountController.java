@@ -496,5 +496,13 @@ public class AccountController {
         return "profilePage";
     }
 
-
+    /**
+     * Gets forgot password page to be displayed
+     * @return thymeleaf forgotPasswordPage HTML
+     */
+    @GetMapping("/forgotPassword")
+    public String forgotPasswordPage() {
+        logger.info("GET /forgotPassword");
+        return "forgotPasswordPage";
+    }
 }

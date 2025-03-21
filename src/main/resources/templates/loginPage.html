@@ -27,9 +27,11 @@
                         <label for="password">Password</label>
                         <div class="invalid-feedback" th:text="${generalError}"></div>
                     </div>
-                    <div style="margin-bottom: 20px;">
+                    <div style="margin-bottom: 1px;">
                         <a style="font-size:12px;" th:href="@{register}">Not registered? Create an account</a>
-
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <a style="font-size:12px;" th:href="@{forgotPassword}">Forgot your password?</a>
                     </div>
                     <div class = "d-flex justify-content-between" >
                         <button type="submit" class="btn mb-2 w-25 submission-button">Sign In</button>
