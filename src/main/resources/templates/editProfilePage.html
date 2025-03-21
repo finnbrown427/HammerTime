@@ -101,7 +101,7 @@
                             document.querySelector('.invalid-feedback').style.display = 'block';
                             image.src = defaultImageUrl;
                             console.error("Image upload failed:", data.error);
-                        } else if (data.success) {
+                        } else {
                             // Clear error message
                             document.querySelector('.invalid-feedback').innerText = null;
                             document.querySelector('.invalid-feedback').style.display = 'none';
