@@ -61,7 +61,7 @@ public class AccountConfirmationIntegrationTest {
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         SecurityContextHolder.setContext(securityContext);
 
-        mockMvc.perform(post("/submitConfirm")
+        mockMvc.perform(post("/confirmation")
                 .param("code", account.getConfirmationCode()));
 
         Account confirmedAccount = accountRepository.findByEmail("johndoe@gmail.com");
@@ -84,7 +84,7 @@ public class AccountConfirmationIntegrationTest {
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         SecurityContextHolder.setContext(securityContext);
 
-        mockMvc.perform(post("/submitConfirm")
+        mockMvc.perform(post("/confirmation")
                 .param("code", "!!!!!"));
 
         Account unconfirmedAccount = accountRepository.findByEmail("jahnnnndoe@gmail.com");
@@ -108,7 +108,7 @@ public class AccountConfirmationIntegrationTest {
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         SecurityContextHolder.setContext(securityContext);
 
-        mockMvc.perform(post("/submitConfirm")
+        mockMvc.perform(post("/confirmation")
                 .param("code", otherUnconfirmedAccount.getConfirmationCode()));
 
         Account unconfirmedAccount = accountRepository.findByEmail("jahnnnndoe@gmail.com");
