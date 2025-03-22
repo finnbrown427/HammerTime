@@ -169,7 +169,7 @@ public class AccountController {
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, null, accountExists, false, false, true);
-        errored = passwordValidator.validatePassword(password, confirmPassword, model, errored, false, false, false, false, true);
+        errored = passwordValidator.validatePassword(password, confirmPassword, model, errored, false, false, accountExists, false, true);
 
         if (errored) {
             model.addAttribute("firstName", firstName); // This is how we pass through the users inputs to the refreshed page
@@ -364,7 +364,7 @@ public class AccountController {
         errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, false, false );
         if (!errored) {
             boolean isValidPasswordForAccount = accountService.isValidPassword(email,password);
-            passwordValidator.validatePassword(password, "", model, errored, false, true, false, isValidPasswordForAccount, false);
+            errored = passwordValidator.validatePassword(password, "", model, errored, false, true, accountExists, isValidPasswordForAccount, false);
         }
         if (errored) {
             model.addAttribute("emailAddress", email); // This is how we pass through the users inputs to the refreshed page

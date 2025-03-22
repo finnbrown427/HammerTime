@@ -6,14 +6,18 @@ import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 @SpringBootTest
@@ -37,6 +41,7 @@ public class LoginAuthenticationTest {
     private final String USER_LNAME_1 = "j";
     private final String PASSWORD_1 = "P4$$word";
     private Account account;
+    private PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
 
     @Test
@@ -56,11 +61,13 @@ public class LoginAuthenticationTest {
 
     @Test
     void submitFormAuthenticatesUser_invalidInputs_LoginUnsuccessful() throws Exception {
+        account = Mockito.mock(Account.class);
         AccountService accountService = new AccountService(accountRepository);
-        if ( !accountService.accountExists(DEFAULT_EMAIl_1)) {
-            account = new Account(DEFAULT_EMAIl_1, USER_FNAME_1, USER_LNAME_1, PASSWORD_1);
-            accountService.addAccount(account);
-        }
+//        if ( !accountService.accountExists(DEFAULT_EMAIl_1)) {
+//            account = new Account(DEFAULT_EMAIl_1, USER_FNAME_1, USER_LNAME_1, PASSWORD_1);
+//            accountService.addAccount(account);
+//        }
+        when(account.getPassword()).thenReturn(passwordEncoder.encode(PASSWORD_1));
         SecurityContextHolder.getContext().setAuthentication(null);
         mockMvc.perform(post("/login")
                 .param("username", "another@email.com")

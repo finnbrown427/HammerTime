@@ -17,7 +17,7 @@ public class PasswordValidator {
      * @param isLoggingIn               True if the user is logging in
      * @param accountExists             True if the account associated with that email already exists
      * @param isValidPasswordForAccount True if the user's current saved password matches their provided password
-     * @param isRegistering
+     * @param isRegistering             True if the user is registering a new account
      * @return errored to main method
      */
     public boolean validatePassword(String password, String confirmPassword, Model model, boolean errored, boolean isUpdatingPassword, boolean isLoggingIn, boolean accountExists, boolean isValidPasswordForAccount, boolean isRegistering) {
@@ -35,7 +35,7 @@ public class PasswordValidator {
             model.addAttribute("confirmPasswordClass", "is-invalid");
             errored = true;
         }
-        if (!formValidation.correctPasswordRequirements(password)) { // Matches regex in HTML, for source link, refer to HTML file
+        if (!isLoggingIn && !formValidation.correctPasswordRequirements(password)) { // Matches regex in HTML, for source link, refer to HTML file
             model.addAttribute("passwordError", "Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.");
             model.addAttribute("passwordClass", "is-invalid");
             model.addAttribute("confirmPasswordClass", "is-invalid");
