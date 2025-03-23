@@ -44,6 +44,11 @@ public class MyRenovationsController {
 
     @GetMapping("/myRenovationsPage")
     public String showMyRenovationsPage(Model model) {
+        String accountEmail = accountService.getCurrentUserAccount();
+        Account account = accountService.getAccount(accountEmail);
+        Long accountId = account.getId();
+
+        model.addAttribute("responses", renovationRecordService.getFormResults(accountId));
         return "myRenovationsPage";
     }
 

@@ -91,7 +91,6 @@ public class RenovationFormController {
                 model.addAttribute("displayName", name);
                 model.addAttribute("displayRenovationDescription", renovationDescription);
                 model.addAttribute("displayRooms", roomList);
-                model.addAttribute("isJava", renovationDescription.equalsIgnoreCase("java"));
                 return "redirect:/myRenovations";
             } catch (IllegalArgumentException e) {
                 logger.warn("Form submission error: " + e.getMessage());

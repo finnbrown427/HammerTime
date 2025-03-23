@@ -22,7 +22,7 @@ public class RenovationRecord {
     private String renovationDescription;
 
     @ElementCollection
-    @CollectionTable(name = "form_result_rooms", joinColumns = @JoinColumn(name = "form_result_id"))
+    @CollectionTable(name = "renovation_record_rooms", joinColumns = @JoinColumn(name = "renovation_record_id"))
     @Column(name = "room")
     private List<String> rooms;
 
