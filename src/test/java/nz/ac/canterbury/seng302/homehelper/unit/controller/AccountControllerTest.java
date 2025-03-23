@@ -43,9 +43,6 @@ public class AccountControllerTest {
     private final String LAST_NAME = "Doe";
     private final String VALID_EMAIL = "john.doe@uclive.ac.nz";
     private final String VALID_PASSWORD = "aA1!1111";
-
-    private final String NEW_VALID_PASSWORD = "aA1!111!!";
-
     private final String INVALID_PASSWORD = "password";
     private final String LONG_NAME = "BobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBob";
 
@@ -303,8 +300,8 @@ public class AccountControllerTest {
     @Test
     void testSubmitForm_emailInputEmpty_returnRegistrationPageLoginUnsuccessful() {
         String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, "", VALID_PASSWORD, VALID_PASSWORD, model);
-        verify(model, times(2)).addAttribute(eq("emailError"), eq("Email address must be in the form 'jane@doe.nz'"));
-        verify(model, times(2)).addAttribute(eq("emailClass"), eq("is-invalid"));
+        verify(model, times(1)).addAttribute(eq("emailError"), eq("Email address must be in the form 'jane@doe.nz'"));
+        verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
         verify(model).addAttribute("emailAddress", "");
@@ -354,8 +351,8 @@ public class AccountControllerTest {
     void testSubmitForm_emailInvalidFormat_returnRegistrationPageLoginUnsuccessful() {
         String INVALID_EMAIL = "?!john.doeuclive.ac.nz";
         String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, INVALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
-        verify(model, times(2)).addAttribute(eq("emailError"), eq("Email address must be in the form 'jane@doe.nz'"));
-        verify(model, times(2)).addAttribute(eq("emailClass"), eq("is-invalid"));
+        verify(model, times(1)).addAttribute(eq("emailError"), eq("Email address must be in the form 'jane@doe.nz'"));
+        verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
         verify(model).addAttribute("emailAddress", INVALID_EMAIL);
