@@ -57,6 +57,11 @@ label {
     text-decoration: none;
     color: inherit;
 }
+.custom-is-invalid { /* Like bootstraps but without the symbol */
+    border-color: #dc3545;
+    padding-right: 0.75rem;
+    background: none;
+}
 
 
 

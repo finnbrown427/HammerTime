@@ -41,6 +41,12 @@ public class Account {
     @Column(nullable = false)
     private String password;
 
+    @Column(nullable = true, unique = true)
+    private String confirmationCode;
+
+    @Column(nullable = false)
+    private boolean confirmed = false;
+
     @Column()
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "account_id")
@@ -62,13 +68,6 @@ public class Account {
         this.password = password;
         this.profilePicture = "/images/add_profile_image.png";
     }
-
-//    private String encodedDefaultImage() throws IOException {
-////        String image = Objects.requireNonNull(getClass().getResource("/static/images/add_profile_picture.png")).getPath();
-//        File imageFile = new File(DEFAULT_PROFILE_PICTURE_PATH);
-//        byte[] imageBytes = Files.readAllBytes(imageFile.toPath());
-//        return Base64.encodeBase64String(imageBytes);
-//    }
 
     public Long getId() {
         return id;
@@ -118,6 +117,22 @@ public class Account {
 
     public void setProfilePicture(String profilePicture) { this.profilePicture = profilePicture; }
 
+    public String getConfirmationCode() {
+        return confirmationCode;
+    }
+
+    public void setConfirmationCode(String confirmationCode) {
+        this.confirmationCode = confirmationCode;
+    }
+
+    public boolean isConfirmed() {
+        return confirmed;
+    }
+
+    public void setConfirmed(boolean confirmed) {
+        this.confirmed = confirmed;
+    }
+
     @Override
     public String toString() {
         return "Account{" +
@@ -127,6 +142,10 @@ public class Account {
                 '}';
     }
 
+    /**
+     * Adds a authority to a users roles
+     * @param authority authority to add to the list
+     */
     public void grantAuthority(String authority) {
         if ( accountRoles == null ) {
             accountRoles = new ArrayList<>();
@@ -135,6 +154,18 @@ public class Account {
 
     }
 
+    /**
+     * Removes an authority from a users list if it exists, else it remains unchanged
+     * @param authority authority to remove from the list
+     */
+    public void revokeAuthority(String authority) {
+        accountRoles.removeIf(auth -> auth.getRole().equals(authority));
+    }
+
+    /**
+     * Grants a list of authorities to a user
+     * @param roles list of authorities to grant
+     */
     public void grantAuthorities(List<String> roles) {
         if ( accountRoles == null ) {
             accountRoles = new ArrayList<>();
@@ -144,6 +175,10 @@ public class Account {
         }
     }
 
+    /**
+     * Returns a list of the users list of roles (authorities)
+     * @return list of granted authorities for a user
+     */
     public List<GrantedAuthority> getAuthorities(){
         List<GrantedAuthority> authorities = new ArrayList<>();
         this.accountRoles.forEach(authority -> authorities.add(new SimpleGrantedAuthority(authority.getRole())));
