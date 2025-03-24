@@ -25,7 +25,6 @@ public class Room {
         this.renovationRecord = renovationRecord;
     }
 
-
     public Long getId() {
         return id;
     }

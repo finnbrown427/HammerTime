@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -24,5 +26,12 @@ public interface RenovationRecordRepository extends CrudRepository<RenovationRec
 //    @Query("SELECT f FROM RenovationRecord f WHERE f.account.id= :accountId")
 //    List<RenovationRecord> findByNameContainingIgnoreCase(@Param("name") String name, @Param("accountID") long accountID);
 
+    @Modifying
+    @Transactional
+    @Query("UPDATE RenovationRecord r SET " +
+            "r.renovationDescription = COALESCE(:description, r.renovationDescription), " +
+            "r.name = COALESCE(:name, r.name) " +
+            "WHERE r.id = :id")
+    void update(@Param("description") String description, @Param("name") String name, @Param("id") long id);
 
 }

@@ -1,7 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -17,10 +19,12 @@ import java.util.Objects;
 @Service
 public class RenovationRecordService {
     private final RenovationRecordRepository renovationRecordRepository;
+    private final RoomRepository roomRepository;
 
     @Autowired
-    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository) {
+    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository) {
         this.renovationRecordRepository = renovationRecordRepository;
+        this.roomRepository = roomRepository;
     }
 
 
@@ -64,7 +68,8 @@ public class RenovationRecordService {
         if (renovationRecord.getId() == null) {
             throw new IllegalArgumentException("RenovationRecord with ID not found.");
         }
-        renovationRecordRepository.save(renovationRecord);
+        renovationRecordRepository.update(renovationRecord.getRenovationDescription(), renovationRecord.getName(), renovationRecord.getId());
+        roomRepository.saveAll(renovationRecord.getRooms());
     }
 
     /**

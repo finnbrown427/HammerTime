@@ -63,6 +63,9 @@ public class RenovationRecord {
     }
 
 
+    public void setRooms(List<Room> rooms) {
+        this.rooms = rooms;
+    }
 
     // Getter and Setter for 'name'
     public String getName() {

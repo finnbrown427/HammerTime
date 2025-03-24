@@ -56,7 +56,7 @@
                     <li th:each="room, iterStat : *{rooms}"
                         th:id="'room-' + ${room.name}">
                         <span th:text="${room.name}"></span>
-                        <input type="hidden" name="rooms" th:value="${room.name}" />
+                        <input type="hidden" name="rooms" th:value="${#strings.isEmpty(room.name) ? '' : room.name}" />
                     </li>
 
                 </ul>
@@ -109,13 +109,13 @@ area.addEventListener('input', function () {
             });
 
             // Append rooms as hidden inputs to the form
-            rooms.forEach(function(room) {
-                const hiddenInput = document.createElement('input');
-                hiddenInput.type = 'hidden';
-                hiddenInput.name = 'rooms';
-                hiddenInput.value = room;
-                this.appendChild(hiddenInput);
-            });
+            // rooms.forEach(function(room) {
+            //     const hiddenInput = document.createElement('input');
+            //     hiddenInput.type = 'hidden';
+            //     hiddenInput.name = 'rooms';
+            //     hiddenInput.value = room;
+            //     this.appendChild(hiddenInput);
+            // });
         });
 
         document.querySelectorAll("li").forEach(function(element){

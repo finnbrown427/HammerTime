@@ -138,21 +138,22 @@ public class RenovationFormController {
      */
     @PostMapping("/editRenovationRecord/{id}/update")
     public String updateForm(@PathVariable("id") Long id,
+                             @RequestParam List<String> rooms,
                              @ModelAttribute("renovationRecord") RenovationRecord renovationRecord,
                              @RequestParam(name = "originalName") String originalName,
                              RedirectAttributes redirectAttributes,
                              Model model) {
 
         // toDo: implement this update using SQL query (similar to account Repo)
-        renovationRecord.setId(id);
-        RenovationRecord existingRecord = renovationRecordService.getRenovationRecordById(id);
-        List<Room> roomEntityList = existingRecord.getRooms();
+        List<Room> roomEntityList = roomService.convertToRooms(rooms);
+        renovationRecord.setRooms(roomEntityList);
+        renovationRecordService.updateRenovationRecord(renovationRecord);
         List<String> roomStringList = roomEntityList.stream().map(Room::getName).collect(Collectors.toList());
 
         String accountEmail = accountService.getCurrentUserAccount();
         Account account = accountService.getAccount(accountEmail);
         model.addAttribute("originalName", originalName);
-        if (!validityChecks(renovationRecord, roomStringList, model, true, account)) {
+        if (!validityChecks(renovationRecord, roomStringList, model, false, account)) {
             return "editRenovationRecordPage";
         } else {
             logger.info("Updating Form with ID: " + renovationRecord.getId());
