@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -30,27 +29,17 @@ public class RenovationRecordService {
      * @param id account_id associated with user
      * @return all FormResults currently saved in persistence
      */
-    public List<RenovationRecord> getFormResults(long id) {
+    public List<RenovationRecord> getRenovationRecord(long id) {
         return renovationRecordRepository.findByAccount(id);
     }
 
     /**
      * Adds a renovationRecord to persistence
-     *
      * @param renovationRecord object to persist
-     * @return the saved renovationRecord object
      */
-    public RenovationRecord addFormResult(RenovationRecord renovationRecord) throws IllegalArgumentException {
-        List<String> errors = new ArrayList<>();
-        if (!errors.isEmpty()) {
-            throw new IllegalArgumentException(String.join(" ", errors));
-        }
-
-
-        //renovationRecord.set(id);
-
+    public void addRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
         renovationRecord.setCreatedTimestamp(LocalDateTime.now());
-        return renovationRecordRepository.save(renovationRecord);
+        renovationRecordRepository.save(renovationRecord);
     }
 
     /**
@@ -59,7 +48,7 @@ public class RenovationRecordService {
      * @param id id of the reno form
      * @return data repo of form
      */
-    public RenovationRecord getFormResultById(Long id) {
+    public RenovationRecord getRenovationRecordById(Long id) {
         return renovationRecordRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("RenovationRecord with ID " + id + " not found"));
     }
@@ -70,7 +59,7 @@ public class RenovationRecordService {
      * @param renovationRecord is the result to replace existing result
      * @author gho74
      */
-    public void updateFormResult(RenovationRecord renovationRecord) {
+    public void updateRenovationRecord(RenovationRecord renovationRecord) {
         if (renovationRecord.getId() == null) {
             throw new IllegalArgumentException("RenovationRecord with ID not found.");
         }
@@ -83,7 +72,7 @@ public class RenovationRecordService {
      * @param id primary key of form
      * @author gho74
      */
-    public void deleteFormResultByID(Long id) {
+    public void deleteRenovationRecordById(Long id) {
         if (id == null) {
             throw new IllegalArgumentException("RenovationRecord with ID not found.");
         }
@@ -91,23 +80,24 @@ public class RenovationRecordService {
     }
 
 
-//    /**
-//     * Checks whether a renovations name is already included in the database
-//     * @param name of the renovation
-//     * @return boolean uniqueness result
-//     * @author gho74
-//     * @author fbr42
-//     */
-//    public boolean checkNameUniqueness(Long id, String name) {
-//        List<RenovationRecord> formList = renovationRecordRepository
-//                .findByNameContainingIgnoreCase(name, id);
-//        for (RenovationRecord renovationRecord : formList) {
-//            if (renovationRecord.getName().equals(name)) {
-//                return false; // Name is not unique
-//            }
-//        }
-//        return true; // Name is unique
-//    }
+    /**
+     * Checks whether a renovations name is already included in the database
+     * @param UserId account to check names against
+     * @param recordName of the renovation
+     * @return boolean uniqueness result
+     * @author gho74
+     * @author fbr42
+     */
+    public boolean checkRecordNameUniquenessWithinUser(Long UserId, String recordName) {
+        List<RenovationRecord> renovationRecords = renovationRecordRepository
+                .findByAccount(UserId);
+        for (RenovationRecord renovationRecord : renovationRecords) {
+            if (renovationRecord.getName().equals(recordName)) {
+                return false; // Name is not unique
+            }
+        }
+        return true; // Name is unique
+    }
 
 }
 

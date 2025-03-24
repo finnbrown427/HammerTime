@@ -65,7 +65,12 @@
                     <tr>
                         <td class="renovationName" th:text="${response.name}" ></td>
                         <td class="renovationDescription" th:text="${response.renovationDescription}"></td>
-                        <td colspan="3" class="renovationRooms" th:text="${response.rooms}"></td>
+                        <td colspan="3" class="renovationRooms">
+                            <span th:each="room, iterStat : ${response.rooms}">
+                                <span th:text="${room.name}"></span>
+                                <span th:if="${!iterStat.last}">, </span> <!-- Add comma separator except for the last item -->
+                            </span>
+                        </td>
                     </tr>
                     </tbody>
                 </table>

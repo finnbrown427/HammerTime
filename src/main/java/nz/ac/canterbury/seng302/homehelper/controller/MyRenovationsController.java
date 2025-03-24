@@ -38,7 +38,7 @@ public class MyRenovationsController {
         Account account = accountService.getAccount(accountEmail);
         Long accountId = account.getId();
 
-        model.addAttribute("responses", renovationRecordService.getFormResults(accountId));
+        model.addAttribute("responses", renovationRecordService.getRenovationRecord(accountId));
         return "myRenovationsPage";
     }
 
@@ -48,13 +48,13 @@ public class MyRenovationsController {
         Account account = accountService.getAccount(accountEmail);
         Long accountId = account.getId();
 
-        model.addAttribute("responses", renovationRecordService.getFormResults(accountId));
+        model.addAttribute("responses", renovationRecordService.getRenovationRecord(accountId));
         return "myRenovationsPage";
     }
 
     @GetMapping("/{id}/delete")
     public String deleteForm(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
-        renovationRecordService.deleteFormResultByID(id);
+        renovationRecordService.deleteRenovationRecordById(id);
         redirectAttributes.addFlashAttribute("message", "Form deleted successfully.");
         return "redirect:/myRenovationsPage";
     }

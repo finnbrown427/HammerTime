@@ -13,6 +13,7 @@ import java.util.List;
 public class RenovationRecord {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "renovation_record_id")
     private Long id;
 
     @Column(nullable = false)
@@ -21,10 +22,10 @@ public class RenovationRecord {
     @Column(nullable = false, length = 512)
     private String renovationDescription;
 
-    @ElementCollection
-    @CollectionTable(name = "renovation_record_rooms", joinColumns = @JoinColumn(name = "renovation_record_id"))
     @Column(name = "room")
-    private List<String> rooms;
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinColumn(name = "renovation_record_id")
+    private List<Room> rooms;
 
     @Column
     private LocalDateTime createdTimestamp;
@@ -42,13 +43,13 @@ public class RenovationRecord {
      * Creates a new RenovationRecord object
      * @param name name of user
      * @param renovationDescription user's favourite programming renovationDescription
-     * @param rooms a list of rooms that can be optionally added
+     * @param room a list of rooms that can be optionally added
      */
 
-    public RenovationRecord(String name, String renovationDescription, List<String> rooms, Account account) {
+    public RenovationRecord(String name, String renovationDescription, List<Room> room, Account account) {
         this.name = name;
         this.renovationDescription = renovationDescription;
-        this.rooms = rooms;
+        this.rooms = room;
         this.account = account;
     }
 
@@ -76,7 +77,7 @@ public class RenovationRecord {
             return createdTimestamp;
         }
 
-    public List<String> getRooms() {
+    public List<Room> getRooms() {
         return rooms;
     }
 

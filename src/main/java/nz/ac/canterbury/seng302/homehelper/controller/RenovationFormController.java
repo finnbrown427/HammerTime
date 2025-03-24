@@ -2,8 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.RoomService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +15,9 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 
 @Controller
@@ -21,6 +25,7 @@ public class RenovationFormController {
     Logger logger = LoggerFactory.getLogger(RenovationFormController.class);
 
     private final RenovationRecordService renovationRecordService;
+    private final RoomService roomService;
 
     private final String nameValidityRegex = "[\\p{L}\\d\\s'-]*$"; //Allowed characters
 
@@ -28,9 +33,10 @@ public class RenovationFormController {
 
 
     @Autowired
-    public RenovationFormController(RenovationRecordService renovationRecordService, AccountService accountService) {
+    public RenovationFormController(RenovationRecordService renovationRecordService, AccountService accountService, RoomService roomService) {
         this.renovationRecordService = renovationRecordService;
         this.accountService = accountService;
+        this.roomService = roomService;
 
     }
 
@@ -78,16 +84,17 @@ public class RenovationFormController {
 
         String accountEmail = accountService.getCurrentUserAccount();
         Account account = accountService.getAccount(accountEmail);
-        
-        RenovationRecord renovationRecord = new RenovationRecord(name, renovationDescription, roomList, account);
 
+        List<Room> roomEntities = roomService.convertToRooms(roomList);
+        RenovationRecord renovationRecord = new RenovationRecord(name, renovationDescription, roomEntities, account);
+        roomService.setRenovationRecords(roomEntities, renovationRecord);
 
-
-        if (!validityChecks(renovationRecord, model, true, account)) {
+        if (!validityChecks(renovationRecord, roomList, model, true, account)) {
             return "createRenovationRecordPage";
         } else {
             try {
-                renovationRecordService.addFormResult(renovationRecord);
+                renovationRecordService.addRenovationRecord(renovationRecord);
+                roomService.saveRoomList(roomEntities);
                 model.addAttribute("displayName", name);
                 model.addAttribute("displayRenovationDescription", renovationDescription);
                 model.addAttribute("displayRooms", roomList);
@@ -111,7 +118,7 @@ public class RenovationFormController {
      */
     @GetMapping("/editRenovationRecord/{id}")
     public String editForm(@PathVariable("id") Long id, Model model) {
-        RenovationRecord renovationRecord = renovationRecordService.getFormResultById(id);
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
         model.addAttribute("nameValidityRegex", nameValidityRegex);
 
         if (renovationRecord == null) {
@@ -136,16 +143,21 @@ public class RenovationFormController {
                              RedirectAttributes redirectAttributes,
                              Model model) {
 
+        // toDo: implement this update using SQL query (similar to account Repo)
         renovationRecord.setId(id);
+
+        List<Room> roomEntityList = renovationRecord.getRooms();
+        List<String> roomStringList = roomEntityList.stream().map(Room::getName).collect(Collectors.toList());
+
         String accountEmail = accountService.getCurrentUserAccount();
         Account account = accountService.getAccount(accountEmail);
         model.addAttribute("originalName", originalName);
-        if (!validityChecks(renovationRecord, model, false, account)) {
+        if (!validityChecks(renovationRecord, roomStringList, model, true, account)) {
             return "editRenovationRecordPage";
         } else {
             logger.info("Updating Form with ID: " + renovationRecord.getId());
 
-            renovationRecordService.updateFormResult(renovationRecord);
+            renovationRecordService.updateRenovationRecord(renovationRecord);
             redirectAttributes.addFlashAttribute("message", "Form updated successfully.");
 
             return "redirect:/myRenovations";
@@ -158,11 +170,10 @@ public class RenovationFormController {
      * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
      * @return boolean success of the validity checks
      */
-    private boolean validityChecks(RenovationRecord renovationRecord, Model model, boolean newRecord, Account account) {
+    private boolean validityChecks(RenovationRecord renovationRecord, List<String> roomList,  Model model, boolean newRecord, Account account) {
         String name = renovationRecord.getName();
         String originalName = (String) model.getAttribute("originalName");
         String renovationDescription = renovationRecord.getRenovationDescription();
-        List<String> roomList = renovationRecord.getRooms();
 
 
         if (name == null || name.trim().isEmpty()) { //Check name isn't empty
@@ -171,23 +182,23 @@ public class RenovationFormController {
 
             return false;
         }
-//        if (newRecord) {
-//            if (!renovationRecordService.checkNameUniqueness(account.getId(), name)) {
-//                model.addAttribute("errorMessage", "Renovation names must be unique");
-//                resetModel(model, name, renovationDescription, roomList);
-//
-//                return false;
-//            }
-//        } else {
-//            if (!name.equals(originalName)) {
-//                if (!renovationRecordService.checkNameUniqueness(account.getId(),name)) {
-//                    model.addAttribute("errorMessage", "Renovation names must be unique");
-//                    resetModel(model, name, renovationDescription, roomList);
-//
-//                    return false;
-//                }
-//            }
-//        }
+        if (newRecord) {
+            if (!renovationRecordService.checkRecordNameUniquenessWithinUser(account.getId(), name)) {
+                model.addAttribute("errorMessage", "Renovation names must be unique");
+                resetModel(model, name, renovationDescription, roomList);
+
+                return false;
+            }
+        } else {
+            if (!name.equals(originalName)) {
+                if (!renovationRecordService.checkRecordNameUniquenessWithinUser(account.getId(),name)) {
+                    model.addAttribute("errorMessage", "Renovation names must be unique");
+                    resetModel(model, name, renovationDescription, roomList);
+
+                    return false;
+                }
+            }
+        }
         if (roomList != null) {
             for (String ul : roomList) {
                 if (!ul.matches(nameValidityRegex)) {
