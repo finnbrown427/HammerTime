@@ -54,10 +54,9 @@
                 </div>
                 <ul id="myUL">
                     <li th:each="room, iterStat : *{rooms}"
-                        th:id="'room-' + ${room}"
-                        th:if="${iterStat.index != 0 or (room != null and #strings.trim(room) != '' and (nameValidityRegex == null or room.matches(nameValidityRegex)))}">
-                        <span th:text="${room}"></span>
-                        <input type="hidden" name="rooms" th:value="${room}" />
+                        th:id="'room-' + ${room.name}">
+                        <span th:text="${room.name}"></span>
+                        <input type="hidden" name="rooms" th:value="${room.name}" />
                     </li>
 
                 </ul>

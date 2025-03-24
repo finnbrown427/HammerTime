@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Service class for FormResults, defined by the @link{Service} annotation.
@@ -83,16 +84,16 @@ public class RenovationRecordService {
     /**
      * Checks whether a renovations name is already included in the database
      * @param UserId account to check names against
-     * @param recordName of the renovation
+     * @param renovationRecord of the renovation
      * @return boolean uniqueness result
      * @author gho74
      * @author fbr42
      */
-    public boolean checkRecordNameUniquenessWithinUser(Long UserId, String recordName) {
+    public boolean checkRecordNameUniquenessWithinUser(Long UserId, RenovationRecord renovationRecord) {
         List<RenovationRecord> renovationRecords = renovationRecordRepository
                 .findByAccount(UserId);
-        for (RenovationRecord renovationRecord : renovationRecords) {
-            if (renovationRecord.getName().equals(recordName)) {
+        for (RenovationRecord renovationRecord1 : renovationRecords) {
+            if (renovationRecord1.getName().equals(renovationRecord.getName()) && !Objects.equals(renovationRecord1.getId(), renovationRecord.getId())) {
                 return false; // Name is not unique
             }
         }

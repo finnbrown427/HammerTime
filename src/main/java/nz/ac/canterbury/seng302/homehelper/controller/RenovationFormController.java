@@ -145,8 +145,8 @@ public class RenovationFormController {
 
         // toDo: implement this update using SQL query (similar to account Repo)
         renovationRecord.setId(id);
-
-        List<Room> roomEntityList = renovationRecord.getRooms();
+        RenovationRecord existingRecord = renovationRecordService.getRenovationRecordById(id);
+        List<Room> roomEntityList = existingRecord.getRooms();
         List<String> roomStringList = roomEntityList.stream().map(Room::getName).collect(Collectors.toList());
 
         String accountEmail = accountService.getCurrentUserAccount();
@@ -183,7 +183,7 @@ public class RenovationFormController {
             return false;
         }
         if (newRecord) {
-            if (!renovationRecordService.checkRecordNameUniquenessWithinUser(account.getId(), name)) {
+            if (!renovationRecordService.checkRecordNameUniquenessWithinUser(account.getId(), renovationRecord)) {
                 model.addAttribute("errorMessage", "Renovation names must be unique");
                 resetModel(model, name, renovationDescription, roomList);
 
@@ -191,7 +191,7 @@ public class RenovationFormController {
             }
         } else {
             if (!name.equals(originalName)) {
-                if (!renovationRecordService.checkRecordNameUniquenessWithinUser(account.getId(),name)) {
+                if (!renovationRecordService.checkRecordNameUniquenessWithinUser(account.getId(),renovationRecord)) {
                     model.addAttribute("errorMessage", "Renovation names must be unique");
                     resetModel(model, name, renovationDescription, roomList);
 
