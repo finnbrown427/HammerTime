@@ -12,6 +12,30 @@
 
 <nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
+<style>
+  .parent {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  .div1 {
+    grid-column: span 2 / span 2;
+    grid-row: span 2 / span 2;
+  }
+
+  .div2 {
+    grid-column: span 2 / span 2;
+    grid-row: span 2 / span 2;
+    grid-column-start: 4;
+  }
+  .dropdown-menu {
+    max-height: 200px;
+    overflow-y: auto;
+  }
+</style>
+
 
 <body>
 <div class="container mt-5" >
@@ -37,6 +61,26 @@
           <span id="char" >0</span>/512
         </p>
       </div>
+      <div class="parent">
+        <div class="div1">
+          <label for="startDate">Start</label>
+          <input id="startDate" class="form-control" type="date" />
+        </div>
+        <div class="container mt-5">
+          <div class="dropdown">
+            <button class="btn btn-secondary dropdown-toggle" type="button" id="multiSelectDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+              Select Items
+            </button>
+            <ul class="dropdown-menu" aria-labelledby="multiSelectDropdown">
+              <li><input type="checkbox" class="dropdown-item" value="Option 1"> Option 1</li>
+              <li><input type="checkbox" class="dropdown-item" value="Option 2"> Option 2</li>
+              <li><input type="checkbox" class="dropdown-item" value="Option 3"> Option 3</li>
+              <li><input type="checkbox" class="dropdown-item" value="Option 4"> Option 4</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
       <div class="mb-3">
         <label for="listOfRooms" class="form-label label-alternate">List of Rooms</label>
         <div class="ListOfRooms">
@@ -64,8 +108,26 @@
     <a th:href="@{/home}" class="btn secondary-button">Back to Home</a>
   </div>
 </div>
-</body>
-</html>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const dropdownButton = document.getElementById("multiSelectDropdown");
+    const checkboxes = document.querySelectorAll(".dropdown-menu input[type='checkbox']");
+
+    checkboxes.forEach((checkbox) => {
+      checkbox.addEventListener("change", function () {
+        const selectedOptions = Array.from(checkboxes)
+                .filter((chk) => chk.checked)
+                .map((chk) => chk.value)
+                .join(", ");
+
+        dropdownButton.textContent = selectedOptions.length ? selectedOptions : "Select Items";
+      });
+    });
+  });
+</script>
 
 <script> //Logic for the active character count - help from chatGPT to debug
 let area = document.getElementById('renovationDescription')
@@ -209,3 +271,6 @@ area.addEventListener('input', function () {
   });
 
 </script>
+
+</body>
+</html>
