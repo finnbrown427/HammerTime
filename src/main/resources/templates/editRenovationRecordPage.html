@@ -26,7 +26,7 @@
 
     <div class="card p-4 shadow-sm">
         <!-- Hidden field for form ID -->
-        <input type="hidden" th:field="*{id}" th:value="${renovationRecord.id}" />
+        <input type="hidden" name="displayEditRooms" th:field="*{id}" th:value="${renovationRecord.id}" />
         <h4 class="card-title mb-4" style="font-weight: bold;">Edit Renovation</h4>
 
         <!-- Form for editing renovation -->
@@ -53,13 +53,13 @@
                     <button type="button" class="btn submission-button" id="addRoom" >Add Room</button>
                 </div>
                 <ul id="myUL">
-                    <li th:each="room, iterStat : *{rooms}"
-                        th:id="'room-' + ${room.name}">
-                        <span th:text="${room.name}"></span>
-                        <input type="hidden" name="rooms" th:value="${#strings.isEmpty(room.name) ? '' : room.name}" />
+                    <li th:each="roomName : ${displayEditRooms}" th:id="'room-' + ${roomName}">
+                        <span th:text="${roomName}"></span>
+                        <input type="hidden" name="displayEditRooms[${stat.index}]" th:value="${roomName}" />
                     </li>
-
                 </ul>
+
+
             </div>
 
             <!-- Error Messages -->
@@ -105,17 +105,17 @@ area.addEventListener('input', function () {
             // Collect rooms from the list before form submission
             const rooms = [];
             document.querySelectorAll('#myUL li').forEach(function(item) {
-                rooms.push(item.querySelector('input[name="rooms"]').value);
+                rooms.push(item.querySelector('input[name="displayEditRooms"]').value);
             });
 
-            // Append rooms as hidden inputs to the form
-            // rooms.forEach(function(room) {
-            //     const hiddenInput = document.createElement('input');
-            //     hiddenInput.type = 'hidden';
-            //     hiddenInput.name = 'rooms';
-            //     hiddenInput.value = room;
-            //     this.appendChild(hiddenInput);
-            // });
+            //Append rooms as hidden inputs to the form
+            rooms.forEach(function(room) {
+                const hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = 'displayEditRooms';
+                hiddenInput.value = room;
+                this.appendChild(hiddenInput);
+            });
         });
 
         document.querySelectorAll("li").forEach(function(element){
@@ -181,7 +181,10 @@ area.addEventListener('input', function () {
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded',
                     'X-CSRF-TOKEN':csrf_token
                 },
-                body: new URLSearchParams({ roomName })
+                body: new URLSearchParams({
+                    roomName: roomName,
+                    displayRooms: roomList // Send the full list
+                })
             })
                 .then(response => response.text())
                 .then(data => {

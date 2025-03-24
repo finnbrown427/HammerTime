@@ -119,6 +119,7 @@ public class RenovationFormController {
     @GetMapping("/editRenovationRecord/{id}")
     public String editForm(@PathVariable("id") Long id, Model model) {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
+
         model.addAttribute("nameValidityRegex", nameValidityRegex);
 
         if (renovationRecord == null) {
@@ -126,26 +127,41 @@ public class RenovationFormController {
             model.addAttribute("errorMessage", "Form not found.");
             return "errorPage"; // or redirect to an error page
         }
+
+        // Convert room entities back to string for display
+        List<Room> roomEntities = renovationRecord.getRooms();
+
+        // Extract the room names from the Room entities
+        List<String> displayEditRooms = renovationRecord.getRooms().stream()
+                .map(Room::getName)  // Extract the names of rooms
+                .collect(Collectors.toList());
+
+
+        // Pass the list of room names (as strings) to the model
+        model.addAttribute("displayEditRooms", displayEditRooms);
+
+
+
         model.addAttribute("renovationRecord", renovationRecord);
         return "editRenovationRecordPage"; // ensure this matches your template name
     }
 
     /**
      * Updates form with new data, calling interactions with database
-     * @param renovationRecord form result to
      * @param redirectAttributes redirected data
      * @return redirects to my renovations
      */
     @PostMapping("/editRenovationRecord/{id}/update")
     public String updateForm(@PathVariable("id") Long id,
-                             @RequestParam List<String> rooms,
-                             @ModelAttribute("renovationRecord") RenovationRecord renovationRecord,
+                             @RequestParam(name = "displayEditRooms", required = false) List<String> displayRooms,
                              @RequestParam(name = "originalName") String originalName,
                              RedirectAttributes redirectAttributes,
                              Model model) {
 
         // toDo: implement this update using SQL query (similar to account Repo)
-        List<Room> roomEntityList = roomService.convertToRooms(rooms);
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
+
+        List<Room> roomEntityList = roomService.convertToRooms(displayRooms);
         renovationRecord.setRooms(roomEntityList);
         renovationRecordService.updateRenovationRecord(renovationRecord);
         List<String> roomStringList = roomEntityList.stream().map(Room::getName).collect(Collectors.toList());
@@ -246,10 +262,21 @@ public class RenovationFormController {
      * @author gho74
      */
     @PostMapping("/add-room")
-    public ResponseEntity<String> roomError(@RequestParam String roomName) {
+    public ResponseEntity<String> roomError(@RequestParam String roomName,
+                                            @RequestParam(name = "displayRooms", required = false) List<String> displayRooms,
+                                            Model model) {
         if (!roomName.matches(nameValidityRegex)) {
             return ResponseEntity.badRequest().body("Renovation record room names must only include letters, numbers, spaces, dots, hyphens, or apostrophes.");
         }
+
+        if (displayRooms == null) {
+            displayRooms = new ArrayList<>();
+        }
+        displayRooms.add(roomName);
+
+        model.addAttribute("displayEditRooms", displayRooms);
+
+
         return ResponseEntity.ok("Room added successfully!"); // Success message
     }
 }
