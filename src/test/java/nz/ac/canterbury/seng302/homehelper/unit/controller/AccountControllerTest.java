@@ -16,6 +16,8 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.ui.Model;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Collections;
@@ -34,6 +36,7 @@ public class AccountControllerTest {
     private AccountService accountService;
     private Model model;
     private Authentication authentication;
+    private RedirectAttributes redirectAttributes;
 
     private SecurityContext securityContext;
     private HttpServletRequest request;
@@ -54,6 +57,8 @@ public class AccountControllerTest {
         EmailService emailService = Mockito.mock(EmailService.class);
         accountController = new AccountController(accountService, authenticationManager, emailService);
         model = Mockito.mock(Model.class);
+        redirectAttributes = Mockito.mock(RedirectAttributes.class);
+
         request = Mockito.mock(HttpServletRequest.class);
         authentication = Mockito.mock(Authentication.class);
         securityContext = Mockito.mock(SecurityContext.class);
@@ -403,7 +408,7 @@ public class AccountControllerTest {
 
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn(email);
         Mockito.when(accountService.getAccount(email)).thenReturn(account);
-        Mockito.when(accountService.confirmAccount(account, confirmationCode)).thenReturn(true);
+        Mockito.when(accountService.confirmAccount(account, confirmationCode, model)).thenReturn(true);
         Mockito.when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
 
@@ -411,9 +416,9 @@ public class AccountControllerTest {
         HttpSession session = Mockito.mock(HttpSession.class);
         Mockito.when(request.getSession()).thenReturn(session);
 
-        String result = accountController.submitConfirmationForm(request, confirmationCode, model);
+        String result = accountController.submitConfirmationForm(request, confirmationCode, model, redirectAttributes);
 
-        assertEquals("redirect:/profile", result); // TODO: change to login page in other task
+        assertEquals("redirect:/login", result);
     }
 
     @Test
@@ -426,12 +431,12 @@ public class AccountControllerTest {
 
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn(email);
         Mockito.when(accountService.getAccount(email)).thenReturn(account);
-        Mockito.when(accountService.confirmAccount(account, incorrectCode)).thenReturn(false);
+        Mockito.when(accountService.confirmAccount(account, incorrectCode, model)).thenReturn(false);
 
-        String result = accountController.submitConfirmationForm(request, incorrectCode, model);
+        String result = accountController.submitConfirmationForm(request, incorrectCode, model, redirectAttributes);
 
         assertEquals("confirmationPage", result);
-        Mockito.verify(accountService).confirmAccount(account, incorrectCode);
+        Mockito.verify(accountService).confirmAccount(account, incorrectCode, model);
         Mockito.verify(model).addAttribute(eq("code1"), eq('1'));
         Mockito.verify(model).addAttribute(eq("code2"), eq('2'));
         Mockito.verify(model).addAttribute(eq("code3"), eq('3'));
@@ -483,12 +488,12 @@ public class AccountControllerTest {
 
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn(email);
         Mockito.when(accountService.getAccount(email)).thenReturn(account);
-        Mockito.when(accountService.confirmAccount(account, incorrectCode)).thenReturn(false);
+        Mockito.when(accountService.confirmAccount(account, incorrectCode, model)).thenReturn(false);
 
-        String result = accountController.submitConfirmationForm(request, incorrectCode, model);
+        String result = accountController.submitConfirmationForm(request, incorrectCode, model, redirectAttributes);
 
         assertEquals("confirmationPage", result);
-        Mockito.verify(accountService).confirmAccount(account, incorrectCode);
+        Mockito.verify(accountService).confirmAccount(account, incorrectCode, model);
         Mockito.verify(model).addAttribute(eq("code1"), eq('1'));
         Mockito.verify(model).addAttribute(eq("code2"), eq('2'));
         Mockito.verify(model).addAttribute(eq("code3"), eq('3'));

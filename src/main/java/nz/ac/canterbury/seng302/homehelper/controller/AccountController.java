@@ -24,6 +24,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Arrays;
 import java.util.List;
@@ -222,16 +223,17 @@ public class AccountController {
         return "confirmationPage";
     }
 
-    @PostMapping("/submitConfirm")
+    @PostMapping("/confirmation")
     public String submitConfirmationForm(HttpServletRequest request,
                                          @RequestParam(name = "code") String code,
-                                         Model model) {
-        logger.info("POST /submitConfirm");
+                                         Model model,
+                                         RedirectAttributes redirectAttributes) {
+        logger.info("POST /confirmation");
 
         String currentUserEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccount(currentUserEmail);
 
-        if (!accountService.confirmAccount(account, code)) {
+        if (!accountService.confirmAccount(account, code, model)) {
             List<String> codeInputs = Arrays.asList("code1", "code2", "code3", "code4", "code5");
             for (int i = 0; i < codeInputs.size(); i++) {
                 if (i < code.length()) {
@@ -244,14 +246,11 @@ public class AccountController {
             return "confirmationPage";
         }
 
-        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
-        Authentication authentication = authenticationManager.authenticate(token);
-        if (authentication.isAuthenticated()) {
-            SecurityContextHolder.getContext().setAuthentication(authentication);
-            request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
-        }
+        SecurityContextHolder.clearContext();
 
-        return "redirect:/profile";
+        redirectAttributes.addFlashAttribute("confirmationCodeSuccess", "Your account has been activated, please log in");
+
+        return "redirect:/login";
     }
 
     /**
@@ -337,7 +336,7 @@ public class AccountController {
         logger.info("GET /login");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/main";
         }
 

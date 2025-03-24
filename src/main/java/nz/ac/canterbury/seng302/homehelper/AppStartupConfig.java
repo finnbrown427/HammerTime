@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.ui.Model;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableAsync;
 
@@ -33,7 +34,8 @@ public class AppStartupConfig implements ApplicationRunner {
             account.grantAuthority("ROLE_UNCONFIRMED");
             accountService.addAccount(account);
             String confirmationCode = account.getConfirmationCode();
-            accountService.confirmAccount(account, confirmationCode);
+            Model model = null;
+            accountService.confirmAccount(account, confirmationCode, model);
         }
         String DEFAULT_EMAIl_2 = "jane@example.com";
         if (!accountService.accountExists(DEFAULT_EMAIl_2)) {
@@ -44,7 +46,8 @@ public class AppStartupConfig implements ApplicationRunner {
             account.grantAuthority("ROLE_UNCONFIRMED");
             accountService.addAccount(account);
             String confirmationCode = account.getConfirmationCode();
-            accountService.confirmAccount(account, confirmationCode);
+            Model model = null;
+            accountService.confirmAccount(account, confirmationCode, model);
         }
         String DEFAULT_EMAIl_3 = "bob@example.com";
         if (!accountService.accountExists(DEFAULT_EMAIl_3)) {
