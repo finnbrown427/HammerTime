@@ -16,7 +16,7 @@
   .parent {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: repeat(5, 1fr);
+    grid-template-rows: repeat(1, 1fr);
     gap: 8px;
   }
 
@@ -24,21 +24,16 @@
     grid-column: span 2 / span 2;
     grid-row: span 2 / span 2;
   }
-
   .div2 {
     grid-column: span 2 / span 2;
     grid-row: span 2 / span 2;
     grid-column-start: 4;
   }
-  .dropdown-menu {
-    max-height: 200px;
-    overflow-y: auto;
-  }
 </style>
 
 
 <body>
-<div class="container mt-5" >
+<div class="container mt-5 pb-5" >
   <div class="myRenovationsTitle">
     <a th:href="@{/myRenovations}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
       <h2>My Renovations</h2>
@@ -48,7 +43,7 @@
     <h4 class="card-title mb-4" style="font-weight: bold;">Add New Renovation Task</h4>
     <form th:action="@{createRenovationRecord}" method="post"> <!--TODO ADD POST METHOD HERE-->
       <div class="mb-3">
-        <label for="name" class="form-label label-alternate">Name: </label>
+        <label for="name" class="form-label label-alternate">Name</label>
         <input type="text" class="form-control" id="name" placeholder="Name"
                th:name="name" th:value="*{displayName}" data-cy="name" autofocus> <!--TODO change th value name-->
       </div>
@@ -63,38 +58,15 @@
       </div>
       <div class="parent">
         <div class="div1">
-          <label for="startDate">Start</label>
+          <label for="startDate" class="form-label label-alternate">Due Date</label>
           <input id="startDate" class="form-control" type="date" />
         </div>
-        <div class="container mt-5">
-          <div class="dropdown">
-            <button class="btn btn-secondary dropdown-toggle" type="button" id="multiSelectDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-              Select Items
-            </button>
-            <ul class="dropdown-menu" aria-labelledby="multiSelectDropdown">
-              <li><input type="checkbox" class="dropdown-item" value="Option 1"> Option 1</li>
-              <li><input type="checkbox" class="dropdown-item" value="Option 2"> Option 2</li>
-              <li><input type="checkbox" class="dropdown-item" value="Option 3"> Option 3</li>
-              <li><input type="checkbox" class="dropdown-item" value="Option 4"> Option 4</li>
-            </ul>
+        <div class="div2">
+          <label for="roomSelection" class="form-label label-alternate">Select Rooms</label>
+          <div id="roomSelection" class="d-flex flex-column">
+            <!-- Room buttons get added here by the script-->
           </div>
         </div>
-      </div>
-
-      <div class="mb-3">
-        <label for="listOfRooms" class="form-label label-alternate">List of Rooms</label>
-        <div class="ListOfRooms">
-          <input type="text" class="form-control" id="listOfRooms" placeholder="Room Name">
-          <button type="button" class="btn submission-button" id="addRoom" >Select Room</button>
-        </div>
-        <ul id="myUL">
-          <li th:each="room, iterStat : *{displayRooms}"
-              th:id="'room-' + ${room}"
-              th:if="${iterStat.index != 0 or (room != null and #strings.trim(room) != '' and (nameValidityRegex == null or room.matches(nameValidityRegex)))}">
-            <span th:text="${room}"></span>
-            <input type="hidden" name="rooms" th:value="${room}" />
-          </li>
-        </ul>
       </div>
       <!-- Error Messages -->
       <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
@@ -104,27 +76,29 @@
       <a th:href="@{/myRenovations}" class="btn secondary-button">Cancel</a>
     </form>
   </div>
-  <div class="mt-4">
-    <a th:href="@{/home}" class="btn secondary-button">Back to Home</a>
-  </div>
 </div>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 
 <script>
   document.addEventListener("DOMContentLoaded", function () {
-    const dropdownButton = document.getElementById("multiSelectDropdown");
-    const checkboxes = document.querySelectorAll(".dropdown-menu input[type='checkbox']");
+    const roomSelection = document.getElementById("roomSelection");
+    const rooms = ["Room 1", "Room 2", "Room 3", "Room 4","Room 4","Room 4","Room 4","Room 4","Room 4Room 4Room 4Room 4Room 4Room 4","Room 4","Room 4","Room 4","Room 4","Room 4","Room 4","Room 4","Room 4"]; // Replace with dynamic room list
 
-    checkboxes.forEach((checkbox) => {
-      checkbox.addEventListener("change", function () {
-        const selectedOptions = Array.from(checkboxes)
-                .filter((chk) => chk.checked)
-                .map((chk) => chk.value)
-                .join(", ");
+    rooms.forEach((room, index) => {
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.className = "btn-check";
+      checkbox.id = `btn-check-${index}`;
+      checkbox.autocomplete = "off";
 
-        dropdownButton.textContent = selectedOptions.length ? selectedOptions : "Select Items";
-      });
+      const label = document.createElement("label");
+      label.className = "btn btn-outline-secondary mb-1";
+      label.htmlFor = `btn-check-${index}`;
+      label.textContent = room;
+
+      roomSelection.appendChild(checkbox);
+      roomSelection.appendChild(label);
     });
   });
 </script>
