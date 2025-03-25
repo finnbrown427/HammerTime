@@ -2,6 +2,7 @@
 //import nz.ac.canterbury.seng302.homehelper.controller.RenovationFormController;
 //import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 //import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+//import org.junit.jupiter.api.BeforeAll;
 //import org.junit.jupiter.api.Test;
 //import org.mockito.Mockito;
 //import org.springframework.http.ResponseEntity;
@@ -12,14 +13,21 @@
 //import static org.junit.jupiter.api.Assertions.assertEquals;
 //
 //public class RenovationFormControllerTest {
+//
+//    private static RenovationFormController renovationFormController;
+//    private static RenovationRecordService renovationRecordServiceSpy;
+//
+//    @BeforeAll
+//    static void initMockControoller()
+//    {
+//        renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
+//        renovationFormController = new RenovationFormController(renovationRecordServiceSpy());
+//    }
 //    @Test
 //    void testForm_DefaultValues() {
-//        RenovationRecordService renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
-//        RenovationFormController demoFormController = new RenovationFormController(renovationRecordServiceSpy);
-//
 //        Model model = Mockito.mock(Model.class);
 //
-//        String viewName = demoFormController.submitRecord("Reno1", " ", null, model);
+//        String viewName = renovationFormController.submitRecord("Reno1", " ", null, model);
 //
 //        assertEquals("createRenovationRecordPage", viewName);
 //        Mockito.verify(model).addAttribute("displayName", "Reno1");
@@ -29,12 +37,10 @@
 //
 //    @Test
 //    void testForm_WithParameters_RoomAdded() {
-//        RenovationRecordService renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
-//        RenovationFormController demoFormController = new RenovationFormController(renovationRecordServiceSpy);
 //
 //        Model model = Mockito.mock(Model.class);
 //
-//        String viewName = demoFormController.submitRecord("Renovation", "Example Description", List.of("Living Room, Bedroom"), model);
+//        String viewName = renovationFormController.submitRecord("Renovation", "Example Description", List.of("Living Room, Bedroom"), model);
 //
 //        assertEquals("createRenovationRecordPage", viewName);
 //        Mockito.verify(model).addAttribute("displayName", "Renovation");
@@ -44,12 +50,10 @@
 //
 //    @Test
 //    void testForm_WithParameters_NoRoomAdded() {
-//        RenovationRecordService renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
-//        RenovationFormController demoFormController = new RenovationFormController(renovationRecordServiceSpy);
 //
 //        Model model = Mockito.mock(Model.class);
 //
-//        String viewName = demoFormController.submitRecord("Renovation", "Example Description", null, model);
+//        String viewName = renovationFormController.submitRecord("Renovation", "Example Description", null, model);
 //
 //        assertEquals("createRenovationRecordPage", viewName);
 //        Mockito.verify(model).addAttribute("displayName", "Renovation");
@@ -60,12 +64,11 @@
 //
 //    @Test
 //    void testForm_WithParameters_ErrorMessage_DescriptionTrimmed() {
-//        RenovationRecordService renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
-//        RenovationFormController demoFormController = new RenovationFormController(renovationRecordServiceSpy);
+//
 //
 //        Model model = Mockito.mock(Model.class);
 //
-//        String viewName = demoFormController.submitRecord("Renovation", " ", null, model);
+//        String viewName = renovationFormController.submitRecord("Renovation", " ", null, model);
 //
 //        assertEquals("createRenovationRecordPage", viewName);
 //        Mockito.verify(model).addAttribute("displayName", "Renovation");
@@ -75,11 +78,9 @@
 //
 //    @Test
 //    void testSubmitForm() {
-//        RenovationRecordService renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
-//        RenovationFormController demoFormController = new RenovationFormController(renovationRecordServiceSpy);
 //
 //        Model model = Mockito.mock(Model.class);
-//        String viewName = demoFormController.submitRecord("John", "Example Description", null, model);
+//        String viewName = renovationFormController.submitRecord("John", "Example Description", null, model);
 //
 //        assertEquals("createRenovationRecordPage", viewName);
 //        Mockito.verify(model).addAttribute("displayName", "John");

@@ -54,7 +54,15 @@
                     <button type="button" class="btn submission-button" id="addRoom" >Add Room</button>
                 </div>
                 <ul id="myUL">
+                    <!-- load intial rooms -->
                     <li th:each="room, iterStat : ${displayEditRooms}"
+                        th:id="'room-' + ${room}"
+                        th:if="${iterStat.index != 0 or (room != null and #strings.trim(room) != '' and (nameValidityRegex == null or room.matches(nameValidityRegex)))}">
+                        <span th:text="${room}"></span>
+                        <input type="hidden" name="rooms" th:value="${room}" />
+                    </li>
+                    <!-- load rooms upon page refresh -->
+                    <li th:each="room, iterStat : ${displayRooms}"
                         th:id="'room-' + ${room}"
                         th:if="${iterStat.index != 0 or (room != null and #strings.trim(room) != '' and (nameValidityRegex == null or room.matches(nameValidityRegex)))}">
                         <span th:text="${room}"></span>

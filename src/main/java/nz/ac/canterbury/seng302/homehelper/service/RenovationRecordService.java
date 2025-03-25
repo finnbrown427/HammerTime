@@ -48,6 +48,10 @@ public class RenovationRecordService {
         renovationRecordRepository.save(renovationRecord);
     }
 
+    public void save(RenovationRecord renovationRecord) throws IllegalArgumentException {
+        renovationRecordRepository.save(renovationRecord);
+    }
+
     /**
      * calls the formRepo to find details of renovation record based on id. Throws error if ID not found
      *
@@ -120,6 +124,16 @@ public class RenovationRecordService {
             // Delete the room
             roomRepository.delete(room);
         }
+    }
+
+
+    public void saveEdits(RenovationRecord renovationRecord, String newName, String newDescription, List<Room> userEnteredRooms)
+    {
+        renovationRecord.getRooms().clear();
+        renovationRecord.getRooms().addAll(userEnteredRooms);
+        renovationRecord.setName(newName);
+        renovationRecord.setRenovationDescription(newDescription);
+        save(renovationRecord);
     }
 
 

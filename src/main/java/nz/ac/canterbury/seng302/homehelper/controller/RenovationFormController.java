@@ -139,7 +139,7 @@ public class RenovationFormController {
         model.addAttribute("displayEditRooms", displayEditRooms);
 
         model.addAttribute("renovationRecord", renovationRecord);
-        return "editRenovationRecordPage"; // ensure this matches your template name
+        return "editRenovationRecordPage";
     }
 
     /**
@@ -177,14 +177,21 @@ public class RenovationFormController {
         Account account = accountService.getAccount(accountEmail);
 
         model.addAttribute("originalName", originalName);
-        if (validityChecks(renovationRecord, displayRooms, model, false, account)) {
+
+        RenovationRecord validityRecordTest;
+        validityRecordTest = renovationRecord;
+        validityRecordTest.setRenovationDescription(newDescription);
+        validityRecordTest.setName(newName);
+
+
+        if (validityChecks(validityRecordTest, displayRooms, model, false, account)) {
+            model.addAttribute("renovationRecord", renovationRecord);
             return "editRenovationRecordPage";
         } else {
             logger.info("Updating Form with ID: " + renovationRecord.getId());
 
-            renovationRecord.setRooms(userEnteredRooms);
-            renovationRecord.setName(newName);
-            renovationRecord.setRenovationDescription(newDescription);
+            renovationRecordService.saveEdits(renovationRecord, newName,newDescription, userEnteredRooms);
+
 
             redirectAttributes.addFlashAttribute("message", "Form updated successfully.");
 
