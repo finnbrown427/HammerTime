@@ -96,8 +96,8 @@ public class RenovationFormController {
      * Returns the create task template
      * @return
      */
-    @GetMapping("/createRenovationTask")
-    public String createRenovationTask(){
+    @GetMapping("/createRenovationTask/{id}")
+    public String createRenovationTask(@PathVariable("id") Long id, Model model){
         return "createRenovationTaskPage";
     }
 
