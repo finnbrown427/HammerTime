@@ -23,7 +23,7 @@ public class RenovationRecord {
     private String renovationDescription;
 
     @Column(name = "room")
-    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "renovation_record_id")
     private List<Room> rooms;
 
@@ -62,6 +62,13 @@ public class RenovationRecord {
         this.id = id;
     }
 
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setRenovationDescription(String renovationDescription) {
+        this.renovationDescription = renovationDescription;
+    }
 
     public void setRooms(List<Room> rooms) {
         this.rooms = rooms;

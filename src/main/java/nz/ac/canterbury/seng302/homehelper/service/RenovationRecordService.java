@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Service class for FormResults, defined by the @link{Service} annotation.
@@ -99,11 +100,29 @@ public class RenovationRecordService {
                 .findByAccount(UserId);
         for (RenovationRecord renovationRecord1 : renovationRecords) {
             if (renovationRecord1.getName().equals(renovationRecord.getName()) && !Objects.equals(renovationRecord1.getId(), renovationRecord.getId())) {
-                return false; // Name is not unique
+                return true; // Name is not unique
             }
         }
-        return true; // Name is unique
+        return false; // Name is unique
     }
+
+
+    public void deleteRoomFromRenovationRecord(Long roomId, RenovationRecord renovationRecord) {
+        Optional<Room> roomOptional = roomRepository.findById(roomId);
+
+        if (roomOptional.isPresent()) {
+            Room room = roomOptional.get();
+
+            // Remove the room from the renovation record's collection
+            renovationRecord.getRooms().removeIf(r -> r.getId().equals(roomId));
+            renovationRecordRepository.save(renovationRecord);
+
+            // Delete the room
+            roomRepository.delete(room);
+        }
+    }
+
+
 
 }
 

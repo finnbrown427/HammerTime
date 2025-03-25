@@ -13,7 +13,7 @@ public class Room {
     private String name;
 
     @ManyToOne
-    @JoinColumn(name = "renovation_record_id", nullable = false)
+    @JoinColumn(name = "renovation_record_id")
     private RenovationRecord renovationRecord;
 
     /**
@@ -48,5 +48,8 @@ public class Room {
     public void setRenovationRecord(RenovationRecord renovationRecord) {
         this.renovationRecord = renovationRecord;
     }
+
+
+
 
 }

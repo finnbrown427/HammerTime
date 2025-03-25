@@ -15,7 +15,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -89,7 +88,7 @@ public class RenovationFormController {
         RenovationRecord renovationRecord = new RenovationRecord(name, renovationDescription, roomEntities, account);
         roomService.setRenovationRecords(roomEntities, renovationRecord);
 
-        if (!validityChecks(renovationRecord, roomList, model, true, account)) {
+        if (validityChecks(renovationRecord, roomList, model, true, account)) {
             return "createRenovationRecordPage";
         } else {
             try {
@@ -120,7 +119,6 @@ public class RenovationFormController {
     public String editForm(@PathVariable("id") Long id, Model model) {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
 
-        model.addAttribute("nameValidityRegex", nameValidityRegex);
 
         if (renovationRecord == null) {
             // Handle the case when the renovationRecord is not found
@@ -136,11 +134,9 @@ public class RenovationFormController {
                 .map(Room::getName)  // Extract the names of rooms
                 .collect(Collectors.toList());
 
-
+        model.addAttribute("nameValidityRegex", nameValidityRegex);
         // Pass the list of room names (as strings) to the model
         model.addAttribute("displayEditRooms", displayEditRooms);
-
-
 
         model.addAttribute("renovationRecord", renovationRecord);
         return "editRenovationRecordPage"; // ensure this matches your template name
@@ -153,28 +149,43 @@ public class RenovationFormController {
      */
     @PostMapping("/editRenovationRecord/{id}/update")
     public String updateForm(@PathVariable("id") Long id,
-                             @RequestParam(name = "displayEditRooms", required = false) List<String> displayRooms,
+                             @RequestParam(name = "name") String newName,
+                             @RequestParam(name = "renovationDescription") String newDescription,
+                             @RequestParam(name = "rooms", required = false) List<String> displayRooms,
                              @RequestParam(name = "originalName") String originalName,
                              RedirectAttributes redirectAttributes,
                              Model model) {
-
-        // toDo: implement this update using SQL query (similar to account Repo)
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
+        List<Room> userEnteredRooms = roomService.convertToRooms(displayRooms);
 
-        List<Room> roomEntityList = roomService.convertToRooms(displayRooms);
-        renovationRecord.setRooms(roomEntityList);
-        renovationRecordService.updateRenovationRecord(renovationRecord);
-        List<String> roomStringList = roomEntityList.stream().map(Room::getName).collect(Collectors.toList());
+        // Loop through previous existing rooms and delete them
+        // toDo: find a way to not change ids when room already exists - this might be difficult
+        List<Long> currentRoomIds = renovationRecord.getRooms().stream()
+                .map(Room::getId)
+                .collect(Collectors.toList());
+        for (Long roomId : currentRoomIds) {
+            renovationRecordService.deleteRoomFromRenovationRecord(roomId, renovationRecord);
+        }
+
+        // Save rooms to renovation and room repos
+        // toDo: move to after validation
+        roomService.setRenovationRecords(userEnteredRooms, renovationRecord);
+        roomService.saveRoomList(userEnteredRooms);
+
 
         String accountEmail = accountService.getCurrentUserAccount();
         Account account = accountService.getAccount(accountEmail);
+
         model.addAttribute("originalName", originalName);
-        if (!validityChecks(renovationRecord, roomStringList, model, false, account)) {
+        if (validityChecks(renovationRecord, displayRooms, model, false, account)) {
             return "editRenovationRecordPage";
         } else {
             logger.info("Updating Form with ID: " + renovationRecord.getId());
 
-            renovationRecordService.updateRenovationRecord(renovationRecord);
+            renovationRecord.setRooms(userEnteredRooms);
+            renovationRecord.setName(newName);
+            renovationRecord.setRenovationDescription(newDescription);
+
             redirectAttributes.addFlashAttribute("message", "Form updated successfully.");
 
             return "redirect:/myRenovations";
@@ -197,22 +208,22 @@ public class RenovationFormController {
             model.addAttribute("errorMessage", "Renovation record name cannot be empty");
             resetModel(model, name, renovationDescription, roomList);
 
-            return false;
+            return true;
         }
         if (newRecord) {
-            if (!renovationRecordService.checkRecordNameUniquenessWithinUser(account.getId(), renovationRecord)) {
+            if (renovationRecordService.checkRecordNameUniquenessWithinUser(account.getId(), renovationRecord)) {
                 model.addAttribute("errorMessage", "Renovation names must be unique");
                 resetModel(model, name, renovationDescription, roomList);
 
-                return false;
+                return true;
             }
         } else {
             if (!name.equals(originalName)) {
-                if (!renovationRecordService.checkRecordNameUniquenessWithinUser(account.getId(),renovationRecord)) {
+                if (renovationRecordService.checkRecordNameUniquenessWithinUser(account.getId(), renovationRecord)) {
                     model.addAttribute("errorMessage", "Renovation names must be unique");
                     resetModel(model, name, renovationDescription, roomList);
 
-                    return false;
+                    return true;
                 }
             }
         }
@@ -223,7 +234,7 @@ public class RenovationFormController {
                             "numbers, spaces, dots, hyphens or apostrophes");
                     resetModel(model, name, renovationDescription, roomList);
 
-                    return false;
+                    return true;
                 }
             }
         }
@@ -232,14 +243,14 @@ public class RenovationFormController {
                     "numbers, spaces, dots, hyphens or apostrophes");
             resetModel(model, name, renovationDescription, roomList);
 
-            return false;
+            return true;
         } else if (renovationDescription.length() > 512) { //Check if renovation description is longer than character limit then errors
             logger.warn("Renovation description is too long (max 512 characters)");
             model.addAttribute("errorMessage", "Renovation record description must be 512 characters or less");
             resetModel(model, name, renovationDescription, roomList);
-            return false;
+            return true;
         }
-        return true;
+        return false;
     }
 
     /**
@@ -263,18 +274,11 @@ public class RenovationFormController {
      */
     @PostMapping("/add-room")
     public ResponseEntity<String> roomError(@RequestParam String roomName,
-                                            @RequestParam(name = "displayRooms", required = false) List<String> displayRooms,
+                                            //@RequestParam(name = "displayRooms", required = false) List<String> displayRooms,
                                             Model model) {
         if (!roomName.matches(nameValidityRegex)) {
             return ResponseEntity.badRequest().body("Renovation record room names must only include letters, numbers, spaces, dots, hyphens, or apostrophes.");
         }
-
-        if (displayRooms == null) {
-            displayRooms = new ArrayList<>();
-        }
-        displayRooms.add(roomName);
-
-        model.addAttribute("displayEditRooms", displayRooms);
 
 
         return ResponseEntity.ok("Room added successfully!"); // Success message
