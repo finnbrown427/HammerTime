@@ -23,11 +23,12 @@
   .div1 {
     grid-column: span 2 / span 2;
     grid-row: span 2 / span 2;
+    grid-column-end: 1;
   }
   .div2 {
-    grid-column: span 2 / span 2;
+    grid-column: span 3 / span 3;
     grid-row: span 2 / span 2;
-    grid-column-start: 4;
+    grid-column-start: 2;
   }
 </style>
 
@@ -63,7 +64,7 @@
         </div>
         <div class="div2">
           <label for="roomSelection" class="form-label label-alternate">Select Rooms</label>
-          <div id="roomSelection" class="d-flex flex-column">
+          <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3" id="roomSelection">
             <!-- Room buttons get added here by the script-->
           </div>
         </div>
@@ -83,9 +84,12 @@
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     const roomSelection = document.getElementById("roomSelection");
-    const rooms = ["Room 1", "Room 2", "Room 3", "Room 4","Room 4","Room 4","Room 4","Room 4","Room 4Room 4Room 4Room 4Room 4Room 4","Room 4","Room 4","Room 4","Room 4","Room 4","Room 4","Room 4","Room 4"]; // Replace with dynamic room list
+    const rooms = ["Room 1", "Room 2", "Room 3", "Room 4", "Room 4", "Room 4", "Room 4", "Room 4", "Room 4", "Room 4", "Room 4", "Room 4"]; // Replace with dynamic room list
 
     rooms.forEach((room, index) => {
+      const colDiv = document.createElement("div");
+      colDiv.className = "col p-2"; // Add padding to the columns
+
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.className = "btn-check";
@@ -93,12 +97,13 @@
       checkbox.autocomplete = "off";
 
       const label = document.createElement("label");
-      label.className = "btn btn-outline-secondary mb-1";
+      label.className = "btn btn-outline-secondary w-100 mb-1";
       label.htmlFor = `btn-check-${index}`;
       label.textContent = room;
 
-      roomSelection.appendChild(checkbox);
-      roomSelection.appendChild(label);
+      colDiv.appendChild(checkbox);
+      colDiv.appendChild(label);
+      roomSelection.appendChild(colDiv);
     });
   });
 </script>
