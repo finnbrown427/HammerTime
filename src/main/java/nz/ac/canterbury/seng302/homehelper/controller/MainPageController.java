@@ -29,11 +29,9 @@ public class MainPageController {
         logger.info("GET /main");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
-        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
-                return "redirect:/confirmationPage";
-            }
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
+            return "redirect:/confirmation";
+        } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/home";
         }
 

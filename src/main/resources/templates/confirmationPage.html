@@ -36,15 +36,17 @@
             <div>
                 <p class="info-text">To verify your account, please input the confirmation code that has been sent to the provided email address</p>
             </div>
-            <div class="modal-body p-5 pt-0">
-                <form th:action="@{/confirm}" method="post">
+            <div class="modal-body pt-0">
+                <form th:action="@{/confirmation}" method="post">
                     <div class="code-container">
-                        <input type="text" class="form-control code-input" maxlength="1" name="code1">
-                        <input type="text" class="form-control code-input" maxlength="1" name="code2">
-                        <input type="text" class="form-control code-input" maxlength="1" name="code3">
-                        <input type="text" class="form-control code-input" maxlength="1" name="code4">
-                        <input type="text" class="form-control code-input" maxlength="1" name="code5">
+                        <input type="text" class="form-control code-input" maxlength="1" name="code1" th:classappend="${code1Class}" th:value="${code1}">
+                        <input type="text" class="form-control code-input" maxlength="1" name="code2" th:classappend="${code2Class}" th:value="${code2}">
+                        <input type="text" class="form-control code-input" maxlength="1" name="code3" th:classappend="${code3Class}" th:value="${code3}">
+                        <input type="text" class="form-control code-input" maxlength="1" name="code4" th:classappend="${code4Class}" th:value="${code4}">
+                        <input type="text" class="form-control code-input" maxlength="1" name="code5" th:classappend="${code5Class}" th:value="${code5}">
                     </div>
+                    <p id="error-message" class="text-danger ps-3 pt-1" th:text="${codeError}"></p>
+                    <input type="hidden" name="code" id="full-code">
                     <div class = "d-flex justify-content-between" >
                         <button type="submit" class="btn btn-primary mb-2 submission-button" style="margin: 25px auto;">Verify</button>
                     </div>
@@ -52,5 +54,58 @@
             </div>
         </div>
     </div>
+    <script>
+        const inputs = document.querySelectorAll(".code-input");
+        const hiddenInput = document.getElementById("full-code");
+        const form = document.querySelector("form");
+        const errorMessage = document.getElementById("error-message");
+
+        form.addEventListener("submit", updateCodeToSubmit);
+
+        function updateCodeToSubmit() {
+            hiddenInput.value = Array.from(inputs).map(input => input.value).join("");
+        }
+
+        inputs.forEach((input, index) => {
+            input.addEventListener("paste", (event) => {
+                const pasteData = event.clipboardData.getData("text");
+                inputs.forEach((box, i) => {
+                    box.value = pasteData[i] || "";
+                });
+                updateCodeToSubmit();
+                if (pasteData.length > 0) {
+                    inputs[Math.min(pasteData.length-1, inputs.length-1)].focus();
+                }
+                clearErrorMessage();
+            });
+
+            input.addEventListener("input", () => {
+                if (input.value.length === 1 && index < inputs.length - 1) {
+                    inputs[index + 1].focus();
+                }
+                updateCodeToSubmit();
+                clearErrorMessage();
+            });
+
+            input.addEventListener("keydown", (event) => {
+                if (event.key === "Backspace") {
+                    if (input.value === "" && index > 0) {
+                        inputs[index - 1].focus();
+                    } else {
+                        input.value = "";
+                        input.setSelectionRange(1, 1);
+                    }
+                    updateCodeToSubmit();
+                    clearErrorMessage();
+                    event.preventDefault();
+                }
+            });
+        });
+
+        function clearErrorMessage() {
+            errorMessage.style.display = "none";
+            inputs.forEach(input => input.classList.remove("custom-is-invalid"));
+        }
+    </script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>My Renovations</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
@@ -43,7 +44,7 @@
                                 <span th:utext="'<b>' + ${response.name} + '</b>    -  (click to drop down)'"></span>
                                 <span class="d-flex justify-content-end">
                                     <a th:href="@{/createRenovationTask/{id}(id=${response.id})}" class="btn btn-primary me-2">Add New Task</a>
-                                    <a href="#" class="btn btn-danger delete-btn"
+                                    <a href="#" class="btn btn-danger delete-btn" style="color: #FFC107"
                                        data-bs-toggle="modal"
                                        data-bs-target="#confirmModal"
                                        th:data-href="@{/{id}/delete(id=${response.id})}">Delete</a>
@@ -110,7 +111,7 @@
     document.addEventListener("DOMContentLoaded", function () {
         let deleteLink = document.getElementById("confirmDeleteBtn");
 
-        document.querySelectorAll(".delete-btn").forEach(button => {
+        document.querySelectorAll(".delete-button").forEach(button => {
             button.addEventListener("click", function () {
                 let href = this.getAttribute("data-href");
                 deleteLink.setAttribute("href", href);

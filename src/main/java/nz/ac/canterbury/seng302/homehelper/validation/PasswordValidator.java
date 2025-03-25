@@ -1,0 +1,54 @@
+package nz.ac.canterbury.seng302.homehelper.validation;
+
+import org.springframework.ui.Model;
+
+public class PasswordValidator {
+
+    FormValidation formValidation = new FormValidation();
+
+    /**
+     * Password validation. password needs 8+ characters, 1 uppercase, 1 lowercase, 1 number, 1 special character
+     *
+     * @param password                  password needs 8+ characters, 1 uppercase, 1 lowercase, 1 number, 1 special character
+     * @param confirmPassword           provided when registering or updating password only
+     * @param model                     Model to pass parameters through to the html
+     * @param errored                   Boolean to control flow when the incorrect information is entered
+     * @param isUpdatingPassword        True if the user is updating their password
+     * @param isLoggingIn               True if the user is logging in
+     * @param accountExists             True if the account associated with that email already exists
+     * @param isValidPasswordForAccount True if the user's current saved password matches their provided password
+     * @param isRegistering             True if the user is registering a new account
+     * @return errored to main method
+     */
+    public boolean validatePassword(String password, String confirmPassword, Model model, boolean errored, boolean isUpdatingPassword, boolean isLoggingIn, boolean accountExists, boolean isValidPasswordForAccount, boolean isRegistering) {
+        // if old password doesn't match saved password
+        if (errored && isUpdatingPassword) {
+            model.addAttribute("oldPasswordError", "Your old password is incorrect");
+            model.addAttribute("oldPasswordClass", "is-invalid");
+        }
+        if ((isUpdatingPassword || isRegistering) && !formValidation.samePasswords(password, confirmPassword)) {
+            if (isUpdatingPassword) {
+                model.addAttribute("confirmPasswordError", "The new passwords do not match");
+            } else {
+                model.addAttribute("confirmPasswordError", "Passwords do not match");
+            }
+            model.addAttribute("confirmPasswordClass", "is-invalid");
+            errored = true;
+        }
+        if (!isLoggingIn && !formValidation.correctPasswordRequirements(password)) { // Matches regex in HTML, for source link, refer to HTML file
+            model.addAttribute("passwordError", "Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.");
+            model.addAttribute("passwordClass", "is-invalid");
+            model.addAttribute("confirmPasswordClass", "is-invalid");
+            errored = true;
+        }
+        if (isLoggingIn) {
+            if (formValidation.inputEmpty(password) || !accountExists || !isValidPasswordForAccount) {
+                model.addAttribute("generalError", "The email address is unknown, or the password is invalid");
+                model.addAttribute("emailClass", "is-invalid");
+                model.addAttribute("passwordClass", "is-invalid");
+                errored = true;
+            }
+        }
+        return errored;
+    }
+}

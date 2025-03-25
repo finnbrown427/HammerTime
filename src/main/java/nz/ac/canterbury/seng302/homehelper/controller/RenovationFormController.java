@@ -38,14 +38,13 @@ public class RenovationFormController {
     @GetMapping("/createRenovationRecord")
     public String createRecord(@RequestParam(name="displayName", required = false, defaultValue = "") String displayName,
                        @RequestParam(name="displayRenovationDescription", required = false, defaultValue = "") String displayRenovationDescription,
-                       @RequestParam(name="errorMessages", required = false) String errorMessage,
+                       @RequestParam(name="errorMessages" , required = false, defaultValue = "") String errorMessage,
                        @RequestParam(name="displayRooms", required = false, defaultValue = "") String displayRooms,
                        Model model) {
         logger.info("GET /createRenovationRecord");
         model.addAttribute("nameValidityRegex", nameValidityRegex);
         model.addAttribute("displayName", displayName.trim());
         model.addAttribute("displayRenovationDescription", displayRenovationDescription.trim());
-        model.addAttribute("isJava", displayRenovationDescription.equalsIgnoreCase("java"));
         model.addAttribute("displayRooms", displayRooms.trim());
         model.addAttribute("errorMessage", errorMessage); // Make sure errors persist
 

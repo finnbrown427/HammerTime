@@ -55,8 +55,8 @@ public class EditProfileTest {
                 .andExpect(redirectedUrl("/profile"));
         // Check the account has been updated
         Account editedAccount = accountService.getAccount("jane@gmail.com");
-        assertEquals(editedAccount.getFName(), "Jane");
-        assertEquals(editedAccount.getLName(), "Bleep");
+        assertEquals("Jane", editedAccount.getFName());
+        assertEquals("Bleep", editedAccount.getLName());
         // ensure password and ID  haven't changed
         assertEquals(retrievedUser.getPassword(), editedAccount.getPassword());
         assertEquals(retrievedUser.getId(), editedAccount.getId());
@@ -82,8 +82,8 @@ public class EditProfileTest {
         // Check the account hasn't been updated
         Account editedAccount = accountService.getAccount("jane@gmail.com");
         assertNull(editedAccount);
-        assertEquals(retrievedUser.getEmail(), "johndoe@gmail.com");
-        assertEquals(retrievedUser.getLName(), "Doe");
-        assertEquals(retrievedUser.getFName(), "John");
+        assertEquals("johndoe@gmail.com", retrievedUser.getEmail());
+        assertEquals("Doe", retrievedUser.getLName());
+        assertEquals("John", retrievedUser.getFName());
     }
 }

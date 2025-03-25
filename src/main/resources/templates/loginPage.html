@@ -27,9 +27,12 @@
                         <label for="password">Password</label>
                         <div class="invalid-feedback" th:text="${generalError}"></div>
                     </div>
-                    <div style="margin-bottom: 20px;">
+                    <p id="confirmation-success-message" class="text-success ps-2 pt-1" th:text="${confirmationCodeSuccess}"></p>
+                    <div style="margin-bottom: 1px;">
                         <a style="font-size:12px;" th:href="@{register}">Not registered? Create an account</a>
-
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <a style="font-size:12px;" th:href="@{forgotPassword}">Forgot your password?</a>
                     </div>
                     <div class = "d-flex justify-content-between" >
                         <button type="submit" class="btn mb-2 w-25 submission-button">Sign In</button>
@@ -39,5 +42,25 @@
             </div>
         </div>
     </div>
+    <script>
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', function() {
+                this.classList.remove('is-invalid');
+                const feedback = this.nextElementSibling;
+                if (feedback && feedback.classList.contains('invalid-feedback')) {
+                    feedback.textContent = '';
+                }
+            });
+        });
+
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', function() {
+                const successMessage = document.getElementById('confirmation-success-message');
+                if (successMessage) {
+                    successMessage.textContent = '';
+                }
+            });
+        });
+    </script>
 </body>
 </html>
