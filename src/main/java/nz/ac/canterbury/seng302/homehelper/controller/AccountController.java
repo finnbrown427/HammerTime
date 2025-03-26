@@ -420,25 +420,41 @@ public class AccountController {
     }
 
     /**
-     * Submits login form and validates user input     *
+     * Submits Password reset request form and validates user input
      * @param email    user's email
      * @param model    model to pass data to the view
      * @return thymeleaf mainPage HTML if successful, sends back to loginPage HTML if errors, passing through the user's inputs
      */
     @PostMapping("/forgotPassword")
-    public String submitLoginForm(
+    public String submitPasswordResetRequest(
             HttpServletRequest request,
             @RequestParam(name = "username") String email,
-            Model model) {
+            Model model) throws MessagingException {
         logger.info("POST /forgotPassword");
         boolean errored = false;
         email = email.toLowerCase();
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, true, false);
+        //TODO: conformation message
         if (errored) {
             model.addAttribute("emailAddress", email);
             return "forgotPasswordPage";
         }
+        // Password rest Link + Unique token
+        // Send email with link
+        Account account = accountService.getAccount(email);
+        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
+        emailService.sendResetPasswordEmail(email, token.toString());
         return "forgotPasswordPage";
+    }
+
+    /**
+     * Gets reset password page to be displayed
+     * @return thymeleaf forgotPasswordPage HTML
+     */
+    @GetMapping("/resetPassword")
+    public String resetPasswordPage() {
+        logger.info("GET /resetPassword");
+        return "resetPasswordPage";
     }
 }
