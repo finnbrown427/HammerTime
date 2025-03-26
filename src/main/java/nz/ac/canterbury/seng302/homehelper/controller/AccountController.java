@@ -442,12 +442,15 @@ public class AccountController {
             model.addAttribute("emailAddress", email);
             return "forgotPasswordPage";
         }
+        model.addAttribute("confirmationMessage", "An email was sent to the address if it was recognised");
         if (accountExists) {
             Account account = accountService.getAccount(email);
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
+            System.out.println(token);
+            System.out.println(token.toString());
             emailService.sendResetPasswordEmail(email, token.toString());
         }
-        model.addAttribute("confirmationMessage", "An email was sent to the address if it was recognised");
+
         return "forgotPasswordPage";
     }
 
