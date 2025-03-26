@@ -11,6 +11,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import java.time.LocalDateTime;
+
+import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.verify;
@@ -74,7 +76,7 @@ public class AccountServiceTest {
         Assertions.assertNotEquals("P@ssword123", capturedAccount.getPassword());
 
         // validate timestamp is set and is recent \/
-        Assertions.assertNotNull(capturedAccount.getCreatedTimestamp());
+        assertNotNull(capturedAccount.getCreatedTimestamp());
         assertTrue(capturedAccount.getCreatedTimestampAsLocalDateTime().isAfter(LocalDateTime.now().minusSeconds(1)));
         assertTrue(capturedAccount.getCreatedTimestampAsLocalDateTime().isBefore(LocalDateTime.now().plusSeconds(1)));
     }
@@ -90,7 +92,7 @@ public class AccountServiceTest {
         accountService.addAccount(testAccount2);
 
         Account returnedAccount = accountService.getAccount(null);
-        Assertions.assertNull(returnedAccount);
+        assertNull(returnedAccount);
     }
 
     @Test
@@ -103,7 +105,7 @@ public class AccountServiceTest {
         accountService.addAccount(testAccount2);
 
         Account returnedAccount = accountService.getAccount("");
-        Assertions.assertNull(returnedAccount);
+        assertNull(returnedAccount);
     }
 
     @Test
@@ -116,9 +118,9 @@ public class AccountServiceTest {
         accountService.addAccount(testAccount2);
 
         Account returnedAccount = accountService.getAccount(testAccount1.getEmail());
-        Assertions.assertNotNull(returnedAccount);
-        Assertions.assertEquals(testAccount1, returnedAccount);
-        Assertions.assertEquals(testAccount1.getEmail(), returnedAccount.getEmail());
+        assertNotNull(returnedAccount);
+        assertEquals(testAccount1, returnedAccount);
+        assertEquals(testAccount1.getEmail(), returnedAccount.getEmail());
     }
 
     @Test
@@ -131,9 +133,19 @@ public class AccountServiceTest {
         accountService.addAccount(testAccount2);
 
         Account returnedAccount = accountService.getAccount(testAccount1.getEmail());
-        Assertions.assertNotNull(returnedAccount);
-        Assertions.assertEquals(testAccount1, returnedAccount);
-        Assertions.assertEquals(testAccount1.getEmail(), returnedAccount.getEmail());
+        assertNotNull(returnedAccount);
+        assertEquals(testAccount1, returnedAccount);
+        assertEquals(testAccount1.getEmail(), returnedAccount.getEmail());
+    }
+
+    @Test
+    public void userNeedsToConfirmAccount_GenerateUniqueConfirmationCode_CodeIsLength5() {
+        AccountRepository accountRepositorySpy = Mockito.mock(AccountRepository.class);
+        AccountService accountService = new AccountService(accountRepositorySpy);
+
+        String code = accountService.getUniqueConfirmationCode();
+
+        assertEquals(5, code.length());
     }
 
     @Test
@@ -162,4 +174,16 @@ public class AccountServiceTest {
         assertFalse(matches);
     }
 
+    @Test
+    public void userNeedsToConfirmAccount_GenerateUniqueConfirmationCode_CodeContainsCorrectChars() {
+        AccountRepository accountRepositorySpy = Mockito.mock(AccountRepository.class);
+        AccountService accountService = new AccountService(accountRepositorySpy);
+
+        String code = accountService.getUniqueConfirmationCode();
+
+        String validChars = "abcdefghijklmnopqrstuvwxyz0123456789";
+        for (char c : code.toCharArray()) {
+            assertTrue(validChars.indexOf(c) >= 0);
+        }
+    }
 }

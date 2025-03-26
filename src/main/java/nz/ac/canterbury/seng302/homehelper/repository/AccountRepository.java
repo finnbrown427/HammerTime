@@ -26,10 +26,11 @@ public interface AccountRepository extends CrudRepository<Account, Long> {
                         @Param("lastName") String lastName,
                         @Param("newEmail") String newEmail,
                         @Param("oldEmail") String oldEmail);
-
     @Modifying
     @Transactional
     @Query("update Account a set a.password = :password where a.email = :email")
     void updatePassword(@Param("password") String password,
-                       @Param("email") String email);
+                        @Param("email") String email);
+    @Query("SELECT a FROM Account a where a.confirmationCode = :confirmationCode")
+    Account findByConfirmationCode(String confirmationCode);
 }

@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.ui.Model;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableAsync;
 
@@ -30,8 +31,11 @@ public class AppStartupConfig implements ApplicationRunner {
             String USER_LNAME_1 = "j";
             String USER_FNAME_1 = "john";
             Account account = new Account(DEFAULT_EMAIl_1, USER_FNAME_1, USER_LNAME_1, PASSWORD_1);
-            account.grantAuthority("ROLE_CONFIRMED");
+            account.grantAuthority("ROLE_UNCONFIRMED");
             accountService.addAccount(account);
+            String confirmationCode = account.getConfirmationCode();
+            Model model = null;
+            accountService.confirmAccount(account, confirmationCode, model);
         }
         String DEFAULT_EMAIl_2 = "jane@example.com";
         if (!accountService.accountExists(DEFAULT_EMAIl_2)) {
@@ -39,8 +43,11 @@ public class AppStartupConfig implements ApplicationRunner {
             String USER_LNAME_2 = "j";
             String USER_FNAME_2 = "jane";
             Account account = new Account(DEFAULT_EMAIl_2, USER_FNAME_2, USER_LNAME_2, PASSWORD_2);
-            account.grantAuthority("ROLE_CONFIRMED");
+            account.grantAuthority("ROLE_UNCONFIRMED");
             accountService.addAccount(account);
+            String confirmationCode = account.getConfirmationCode();
+            Model model = null;
+            accountService.confirmAccount(account, confirmationCode, model);
         }
         String DEFAULT_EMAIl_3 = "bob@example.com";
         if (!accountService.accountExists(DEFAULT_EMAIl_3)) {

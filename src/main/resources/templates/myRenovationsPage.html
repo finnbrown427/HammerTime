@@ -40,13 +40,38 @@
             <div th:each="response : ${responses}">
                 <div>
                     <details>
-                            <summary class="summary-bar" style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%);">
-                                <span th:utext="'<b>' + ${response.name} + '</b>    -  (click to drop down)'"></span>
-                                <span class="delButton" style="margin-right: 45px; color: #FFC107">
-                                <a href="#" class="btn btn-danger delete-button"
+                        <summary class="summary-bar" style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%);">
+                            <span th:utext="'<b>' + ${response.name} + '</b>    -  (click to drop down)'"></span>
+                            <span class="d-flex justify-content-end">
+                                <a th:href="@{/createRenovationTask/{id}(id=${response.id})}" class="btn btn-primary me-2">Add New Task</a>
+                                <a href="#" class="btn btn-danger delete-btn" style="color: #FFC107"
                                    data-bs-toggle="modal"
                                    data-bs-target="#confirmModal"
                                    th:data-href="@{/{id}/delete(id=${response.id})}">Delete</a>
+                            </span>
+                        </summary>
+                        <!-- Table for each record -->
+                        <div class="table-responsive">
+                            <table class="styled-table">
+                                <thead class="table-light">
+                                <tr>
+                                    <th class="header">Name</th>
+                                    <th class="header">Description</th>
+                                    <th class="header">List of Rooms</th>
+                                    <th class="editButton">
+                                        <a th:href="@{/editRenovationRecord/{id}(id=${response.id})}" class="btn submission-button">Edit</a>
+                                    </th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr>
+                                    <td class="renovationName" th:text="${response.name}" ></td>
+                                    <td class="renovationDescription" th:text="${response.renovationDescription}"></td>
+                                    <td colspan="3" class="renovationRooms" th:text="${response.rooms}"></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
                                 </span>
                             </summary>
                 <!-- Table for each record -->

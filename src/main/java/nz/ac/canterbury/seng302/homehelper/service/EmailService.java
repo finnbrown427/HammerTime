@@ -35,10 +35,12 @@ public class EmailService {
      * Formats and sends a confirmation email to specified email
      * @param to the user's email address
      */
-    public void sendConfirmationEmail(String to) throws MessagingException {
+    public void sendConfirmationEmail(String to, String confirmationCode) throws MessagingException {
         String subject = "Email Verification";
-        String content = "Confirmation code and other info will go here.";
-
+        String content = "A new account has been created on HomeHelper. Please verify your email.<br><br>"
+                + "Your confirmation code is:<br><br>"
+                + "<div style=\"padding:20px;\"><b>" + confirmationCode + "</b></div>"
+                + "<br><br><small>If you didn’t register, ignore this email, and your account will be deleted in 10 minutes.</small>";
         sendEmail(to, subject, content);
     }
 

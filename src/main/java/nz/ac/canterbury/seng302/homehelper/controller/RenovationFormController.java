@@ -15,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -107,6 +108,21 @@ public class RenovationFormController {
             }
             return "createRenovationRecordPage";
         }
+    }
+
+    /**
+     * Returns the create task template
+     * @return
+     */
+    @GetMapping("/createRenovationTask/{id}")
+    public String createRenovationTask(@PathVariable("id") Long id, Model model){
+        List<String> rooms = Arrays.asList(
+                "Room 1", "Room 2", "Room 3", "Room 4",
+                "Room 5", "Room 6", "Room 7", "Room 8",
+                "Room 9", "Room 10Room 10Room 10Room 10Room 10Room 10Room 10Room 10"
+        );
+        model.addAttribute("rooms", rooms);
+        return "createRenovationTaskPage";
     }
 
     /**
