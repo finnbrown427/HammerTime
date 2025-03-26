@@ -32,6 +32,9 @@ public class RoomService {
     }
 
     public void setRenovationRecords(List<Room> rooms, RenovationRecord renovationRecord) {
+        if(rooms == null || rooms.isEmpty()) {
+            return;
+        }
         for (Room room : rooms) {
             room.setRenovationRecord(renovationRecord);
         }

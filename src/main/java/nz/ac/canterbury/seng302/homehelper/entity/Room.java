@@ -41,15 +41,16 @@ public class Room {
         this.name = name;
     }
 
-    public RenovationRecord getRenovationRecord() {
-        return renovationRecord;
-    }
-
     public void setRenovationRecord(RenovationRecord renovationRecord) {
         this.renovationRecord = renovationRecord;
     }
 
+    public Long getRenovationRecordID() {
+        return renovationRecord.getId();
+    }
 
 
-
+    public RenovationRecord getRenovationRecord() {
+        return renovationRecord;
+    }
 }

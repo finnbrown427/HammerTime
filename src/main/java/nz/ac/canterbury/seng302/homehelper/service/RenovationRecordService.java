@@ -8,12 +8,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Service class for FormResults, defined by the @link{Service} annotation.
+ * Service class for RenovationRecords, defined by the @link{Service} annotation.
  * This class links automatically with @link{RenovationRecordRepository}, see the @link{Autowired} annotation below
  *
  */
@@ -63,19 +64,6 @@ public class RenovationRecordService {
                 .orElseThrow(() -> new IllegalArgumentException("RenovationRecord with ID " + id + " not found"));
     }
 
-    /**
-     * Updates a form for editing
-     *
-     * @param renovationRecord is the result to replace existing result
-     * @author gho74
-     */
-    public void updateRenovationRecord(RenovationRecord renovationRecord) {
-        if (renovationRecord.getId() == null) {
-            throw new IllegalArgumentException("RenovationRecord with ID not found.");
-        }
-        renovationRecordRepository.update(renovationRecord.getRenovationDescription(), renovationRecord.getName(), renovationRecord.getId());
-        roomRepository.saveAll(renovationRecord.getRooms());
-    }
 
     /**
      * Deletes form entry from form ID
@@ -84,7 +72,7 @@ public class RenovationRecordService {
      * @author gho74
      */
     public void deleteRenovationRecordById(Long id) {
-        if (id == null) {
+        if (id == null || !renovationRecordRepository.existsById(id)) {
             throw new IllegalArgumentException("RenovationRecord with ID not found.");
         }
         renovationRecordRepository.deleteById(id);
@@ -117,12 +105,18 @@ public class RenovationRecordService {
         if (roomOptional.isPresent()) {
             Room room = roomOptional.get();
 
-            // Remove the room from the renovation record's collection
-            renovationRecord.getRooms().removeIf(r -> r.getId().equals(roomId));
-            renovationRecordRepository.save(renovationRecord);
+            // Check if the room is part of the renovation record
+            if (renovationRecord.getRooms().contains(room)) {
+                // Remove the room from the renovation record's collection
+                List<Room> modifiableRooms = new ArrayList<>(renovationRecord.getRooms());
+                modifiableRooms.removeIf(r -> r.getId().equals(roomId));
+                renovationRecord.setRooms(modifiableRooms);
 
-            // Delete the room
-            roomRepository.delete(room);
+                renovationRecordRepository.save(renovationRecord);
+
+                // Delete the room
+                roomRepository.delete(room);
+            }
         }
     }
 
@@ -130,7 +124,9 @@ public class RenovationRecordService {
     public void saveEdits(RenovationRecord renovationRecord, String newName, String newDescription, List<Room> userEnteredRooms)
     {
         renovationRecord.getRooms().clear();
-        renovationRecord.getRooms().addAll(userEnteredRooms);
+        if (userEnteredRooms != null) {
+            renovationRecord.getRooms().addAll(userEnteredRooms);
+        }
         renovationRecord.setName(newName);
         renovationRecord.setRenovationDescription(newDescription);
         save(renovationRecord);
