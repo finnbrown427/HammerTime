@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Renovations</title>
+  <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+  <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+</head>
+
+<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
+
+<body>
+<div class="container mt-5 pb-5" >
+  <div class="myRenovationsTitle">
+    <a th:href="@{/myRenovations}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
+      <h2>My Renovations</h2>
+    </a>
+  </div>
+  <div class="card p-4 shadow-sm">
+    <h4 class="card-title mb-4" style="font-weight: bold;">Add New Renovation Task</h4>
+    <form th:action="@{createRenovationRecord}" method="post"> <!--TODO ADD POST METHOD HERE-->
+      <div class="mb-3">
+        <label for="name" class="form-label label-alternate">Name</label>
+        <input type="text" class="form-control" id="name" placeholder="Name"
+               th:name="name" th:value="*{displayName}" data-cy="name" autofocus> <!--TODO change th value name-->
+      </div>
+      <div class="mb-3">
+        <label for="renovationDescription" class="form-label label-alternate">Task Description</label>
+        <textarea class="form-control" id="renovationDescription" placeholder="Description"
+                  th:name="renovationDescription" th:text="*{displayRenovationDescription}" data-cy="renovationDescription"
+        autofocus></textarea> <!--TODO change th value name-->
+        <p class="character-count label-alternate2" >
+          <span id="char" >0</span>/512
+        </p>
+      </div>
+      <div class="row g-3 pb-4">
+        <div class="col-md-6">
+          <label for="startDate" class="form-label">Due Date</label>
+          <input id="startDate" class="form-control" type="date" />
+        </div>
+        <div class="col-md-6">
+          <label for="roomSelection" class="form-label">Select Rooms</label>
+          <div class="dropdown" id="roomSelection">
+            <button class="btn btn-secondary dropdown-toggle w-100" type="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false">
+              Select Rooms
+            </button>
+            <div class="dropdown-menu w-100" style="overflow-y: auto; max-height: 200px;">
+              <div th:each="room, iterStat : ${rooms}" class="dropdown-item" style="height: 30px">
+                <div class="form-check w-100">
+                  <input class="form-check-input" type="checkbox" name="roomSelection" th:value="${room}" th:id="'roomSelection' + ${iterStat.index}" style="margin-right: 10px;">
+                  <label class="form-check-label w-100 user-select-none" th:for="'roomSelection' + ${iterStat.index}" th:text="${room}" style="padding-left: 10px;"></label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Error Messages -->
+      <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
+        <span th:text="${errorMessage}"></span>
+      </div>
+      <button type="submit" class="btn submission-button" style="margin-right: 5px;">Create</button>
+      <a th:href="@{/myRenovations}" class="btn secondary-button">Cancel</a>
+    </form>
+  </div>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
+<script> //Logic for the active character count - help from chatGPT to debug
+let area = document.getElementById('renovationDescription')
+let char = document.getElementById('char');
+
+char.textContent = area.value.length;
+
+area.addEventListener('input', function () {
+  char.textContent = this.value.length;
+});
+</script>
+
+</body>
+</html>
