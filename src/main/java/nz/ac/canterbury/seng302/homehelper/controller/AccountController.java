@@ -423,13 +423,13 @@ public class AccountController {
 
     /**
      * Submits Password reset request form and validates user input
+     *
      * @param email    user's email
      * @param model    model to pass data to the view
-     * @return thymeleaf mainPage HTML if successful, sends back to loginPage HTML if errors, passing through the user's inputs
+     * @return thymeleaf forgotPasswordPage HTML
      */
     @PostMapping("/forgotPassword")
     public String submitPasswordResetRequest(
-            HttpServletRequest request,
             @RequestParam(name = "username") String email,
             Model model) throws MessagingException {
         logger.info("POST /forgotPassword");
@@ -453,11 +453,23 @@ public class AccountController {
 
     /**
      * Gets reset password page to be displayed
-     * @return thymeleaf forgotPasswordPage HTML
+     * @return thymeleaf resetPasswordPage HTML
      */
     @GetMapping("/resetPassword")
     public String resetPasswordPage() {
         logger.info("GET /resetPassword");
         return "resetPasswordPage";
     }
+
+    /**
+     * Submits Password reset form
+     *
+     * @return thymeleaf accountPage HTML if successful, resetPasswordPage HTML if errors
+     */
+    @PostMapping("/resetPassword")
+    public String submitPasswordReset() {
+        logger.info("POST /resetPassword");
+        return "resetPasswordPage";
+    }
 }
+
