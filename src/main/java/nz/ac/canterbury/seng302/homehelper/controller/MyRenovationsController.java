@@ -42,6 +42,11 @@ public class MyRenovationsController {
         return "myRenovationsPage";
     }
 
+    /**
+     * Shows the myRenovationsPage
+     * @param model (map-like) representation of results to be used by thymeleaf
+     * @return thymeleaf myRenovationsPage
+     */
     @GetMapping("/myRenovationsPage")
     public String showMyRenovationsPage(Model model) {
         String accountEmail = accountService.getCurrentUserEmail();
@@ -52,6 +57,12 @@ public class MyRenovationsController {
         return "myRenovationsPage";
     }
 
+    /**
+     * Deletes a form response
+     * @param id id of form response to delete
+     * @param redirectAttributes used to pass messages to the redirected page
+     * @return redirect to /myRenovationsPage
+     */
     @GetMapping("/{id}/delete")
     public String deleteForm(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         renovationRecordService.deleteRenovationRecordById(id);

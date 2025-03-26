@@ -50,8 +50,6 @@ public class RoomService {
         }
     }
 
-
-
     /**
      * Saves a list of rooms to the database
      * @param rooms list of rooms
@@ -59,6 +57,4 @@ public class RoomService {
     public void saveRoomList(List<Room> rooms) {
         roomRepository.saveAll(rooms);
     }
-
-
 }

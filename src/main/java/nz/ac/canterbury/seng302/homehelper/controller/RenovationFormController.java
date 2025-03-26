@@ -112,7 +112,7 @@ public class RenovationFormController {
 
     /**
      * Returns the create task template
-     * @return
+     * @return thymeleaf createRenovationTaskPage
      */
     @GetMapping("/createRenovationTask/{id}")
     public String createRenovationTask(@PathVariable("id") Long id, Model model){
@@ -129,7 +129,6 @@ public class RenovationFormController {
      * This method assists in edit form autofill
      * @param id from url, which determines form data to load
      * @param model model for accessing in html file
-     * @author gho74
      */
     @GetMapping("/editRenovationRecord/{id}")
     public String editForm(@PathVariable("id") Long id, Model model) {
@@ -184,7 +183,6 @@ public class RenovationFormController {
         }
 
         // Save rooms to renovation and room repos
-        // toDo: move to after validation
         roomService.setRenovationRecords(userEnteredRooms, renovationRecord);
         roomService.saveRoomList(userEnteredRooms);
 
@@ -300,8 +298,6 @@ public class RenovationFormController {
         if (!roomName.matches(nameValidityRegex)) {
             return ResponseEntity.badRequest().body("Renovation record room names must only include letters, numbers, spaces, dots, hyphens, or apostrophes.");
         }
-
-
         return ResponseEntity.ok("Room added successfully!"); // Success message
     }
 }

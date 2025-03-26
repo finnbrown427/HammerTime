@@ -140,6 +140,8 @@ public class RoomServiceTest {
         roomService.setRenovationRecords(null, renovationRecord);
 
         // No exception should be thrown
+        assertTrue(renovationRecord.getRooms().isEmpty());
+
     }
 
 

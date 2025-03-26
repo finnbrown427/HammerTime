@@ -69,7 +69,6 @@ public class RenovationRecordService {
      * Deletes form entry from form ID
      *
      * @param id primary key of form
-     * @author gho74
      */
     public void deleteRenovationRecordById(Long id) {
         if (id == null || !renovationRecordRepository.existsById(id)) {
@@ -84,8 +83,6 @@ public class RenovationRecordService {
      * @param UserId account to check names against
      * @param renovationRecord of the renovation
      * @return boolean true if name is not unique, false if it is unique
-     * @author gho74
-     * @author fbr42
      */
     public boolean checkRecordNameUniquenessWithinUser(Long UserId, RenovationRecord renovationRecord) {
         List<RenovationRecord> renovationRecords = renovationRecordRepository
