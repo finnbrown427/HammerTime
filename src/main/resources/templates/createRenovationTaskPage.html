@@ -12,35 +12,6 @@
 
 <nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
-<style>
-  .parent {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: repeat(1, 1fr);
-    gap: 8px;
-  }
-  .form-check-label {
-    display: inline-block;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%; /* Ensures it adjusts dynamically */
-    flex: 1; /* Allows the label to take up remaining space */
-  }
-
-  .div1 {
-    grid-column: span 2 / span 2;
-    grid-row: span 2 / span 2;
-    grid-column-end: 1;
-  }
-  .div2 {
-    grid-column: span 3 / span 3;
-    grid-row: span 2 / span 2;
-    grid-column-start: 2;
-  }
-</style>
-
-
 <body>
 <div class="container mt-5 pb-5" >
   <div class="myRenovationsTitle">
@@ -76,8 +47,8 @@
             <button class="btn btn-secondary dropdown-toggle w-100" type="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false">
               Select Rooms
             </button>
-            <div class="dropdown-menu w-100" style="overflow-y: auto; max-height: 300px;">
-              <div th:each="room, iterStat : ${rooms}" class="dropdown-item">
+            <div class="dropdown-menu w-100" style="overflow-y: auto; max-height: 200px;">
+              <div th:each="room, iterStat : ${rooms}" class="dropdown-item" style="height: 30px">
                 <div class="form-check w-100">
                   <input class="form-check-input" type="checkbox" name="roomSelection" th:value="${room}" th:id="'roomSelection' + ${iterStat.index}">
                   <label class="form-check-label w-100 user-select-none" th:for="'roomSelection' + ${iterStat.index}" th:text="${room}"></label>
