@@ -414,8 +414,10 @@ public class AccountController {
      * @return thymeleaf forgotPasswordPage HTML
      */
     @GetMapping("/forgotPassword")
-    public String forgotPasswordPage() {
+    public String forgotPasswordPage(Model model) {
         logger.info("GET /forgotPassword");
+        // Clear any previous conformation message
+        model.addAttribute("confirmationMessage", null);
         return "forgotPasswordPage";
     }
 
@@ -434,17 +436,18 @@ public class AccountController {
         boolean errored = false;
         email = email.toLowerCase();
         boolean accountExists = accountService.accountExists(email);
-        errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, true, false);
+        errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, false, false);
         //TODO: conformation message
         if (errored) {
             model.addAttribute("emailAddress", email);
             return "forgotPasswordPage";
         }
-        // Password rest Link + Unique token
-        // Send email with link
-        Account account = accountService.getAccount(email);
-        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
-        emailService.sendResetPasswordEmail(email, token.toString());
+        if (accountExists) {
+            Account account = accountService.getAccount(email);
+            UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
+            emailService.sendResetPasswordEmail(email, token.toString());
+        }
+        model.addAttribute("confirmationMessage", "An email was sent to the address if it was recognised");
         return "forgotPasswordPage";
     }
 
