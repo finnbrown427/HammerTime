@@ -34,7 +34,7 @@ public class MyRenovationsController {
     public String responses(@RequestParam(value = "name", required = false) String name, Model model) {
         logger.info("GET /myRenovations");
 
-        String accountEmail = accountService.getCurrentUserAccount();
+        String accountEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccount(accountEmail);
         Long accountId = account.getId();
 
@@ -44,7 +44,7 @@ public class MyRenovationsController {
 
     @GetMapping("/myRenovationsPage")
     public String showMyRenovationsPage(Model model) {
-        String accountEmail = accountService.getCurrentUserAccount();
+        String accountEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccount(accountEmail);
         Long accountId = account.getId();
 

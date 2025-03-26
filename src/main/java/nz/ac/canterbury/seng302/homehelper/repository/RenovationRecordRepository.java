@@ -23,9 +23,6 @@ public interface RenovationRecordRepository extends CrudRepository<RenovationRec
     @Query("SELECT f FROM RenovationRecord f WHERE f.account.id = :accountID")
     List<RenovationRecord> findByAccount(@Param("accountID") long accountID);
 
-//    @Query("SELECT f FROM RenovationRecord f WHERE f.account.id= :accountId")
-//    List<RenovationRecord> findByNameContainingIgnoreCase(@Param("name") String name, @Param("accountID") long accountID);
-
     @Modifying
     @Transactional
     @Query("UPDATE RenovationRecord r SET " +

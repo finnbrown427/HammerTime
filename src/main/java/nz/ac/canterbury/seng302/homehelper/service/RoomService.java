@@ -18,6 +18,11 @@ public class RoomService {
         this.roomRepository = roomRepository;
     }
 
+    /**
+     * Converts a list of room names to a list of Room objects
+     * @param rooms list of room names
+     * @return list of Room objects
+     */
     public List<Room> convertToRooms(List<String> rooms) {
         if (rooms == null || rooms.isEmpty()) {
             return new ArrayList<>();
@@ -31,6 +36,11 @@ public class RoomService {
         return(roomList);
     }
 
+    /**
+     * Sets the renovation record for a list of rooms
+     * @param rooms list of rooms
+     * @param renovationRecord renovation record to set
+     */
     public void setRenovationRecords(List<Room> rooms, RenovationRecord renovationRecord) {
         if(rooms == null || rooms.isEmpty()) {
             return;
@@ -42,6 +52,10 @@ public class RoomService {
 
 
 
+    /**
+     * Saves a list of rooms to the database
+     * @param rooms list of rooms
+     */
     public void saveRoomList(List<Room> rooms) {
         roomRepository.saveAll(rooms);
     }

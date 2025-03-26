@@ -99,6 +99,11 @@ public class RenovationRecordService {
     }
 
 
+    /**
+     * Delete a room from a renovation record
+     * @param roomId room id to be deleted
+     * @param renovationRecord renovation record to delete the room from
+     */
     public void deleteRoomFromRenovationRecord(Long roomId, RenovationRecord renovationRecord) {
         Optional<Room> roomOptional = roomRepository.findById(roomId);
 
@@ -110,7 +115,12 @@ public class RenovationRecordService {
                 // Remove the room from the renovation record's collection
                 List<Room> modifiableRooms = new ArrayList<>(renovationRecord.getRooms());
                 modifiableRooms.removeIf(r -> r.getId().equals(roomId));
-                renovationRecord.setRooms(modifiableRooms);
+                renovationRecord.getRooms().clear();
+
+                // re-add rooms
+                // ToDO: This is a workaround, but room ids do change in the databse (should not behave like this)
+                renovationRecord.getRooms().addAll(modifiableRooms);
+
 
                 renovationRecordRepository.save(renovationRecord);
 
@@ -121,6 +131,13 @@ public class RenovationRecordService {
     }
 
 
+    /**
+     * Save the edits made to a renovation record
+     * @param renovationRecord renovation record to be edited
+     * @param newName new name of the renovation record
+     * @param newDescription new description of the renovation record
+     * @param userEnteredRooms new rooms to be added to the renovation record
+     */
     public void saveEdits(RenovationRecord renovationRecord, String newName, String newDescription, List<Room> userEnteredRooms)
     {
         renovationRecord.getRooms().clear();

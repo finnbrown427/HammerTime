@@ -1,18 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
-import nz.ac.canterbury.seng302.homehelper.controller.RenovationFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.RoomService;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.mockito.Mockito;
 
 import java.util.ArrayList;
@@ -46,7 +42,7 @@ public class RoomServiceTest {
 
         mockAccount = Mockito.mock(Account.class);
         when(mockAccount.getId()).thenReturn(accountId);
-        when(accountServiceSpy.getCurrentUserAccount()).thenReturn("test@example.com");
+        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
         when(accountServiceSpy.getAccount("test@example.com")).thenReturn(mockAccount);
     }
 

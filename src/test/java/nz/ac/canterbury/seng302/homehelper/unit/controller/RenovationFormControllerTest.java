@@ -50,7 +50,7 @@ public class RenovationFormControllerTest {
         // Mock account to associate fake account with record
         Account mockAccount = Mockito.mock(Account.class);
         when(mockAccount.getId()).thenReturn(accountId);
-        when(accountServiceSpy.getCurrentUserAccount()).thenReturn("test@example.com");
+        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
         when(accountServiceSpy.getAccount("test@example.com")).thenReturn(mockAccount);
     }
 

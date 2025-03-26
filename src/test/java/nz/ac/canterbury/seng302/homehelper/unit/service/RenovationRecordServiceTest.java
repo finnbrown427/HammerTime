@@ -13,19 +13,14 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.context.annotation.Import;
 
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 import static org.mockito.Mockito.verify;
 
@@ -34,7 +29,6 @@ import static org.mockito.Mockito.verify;
 
 public class RenovationRecordServiceTest {
 
-    private static RenovationFormController renovationFormController;
     private static RenovationRecordService renovationRecordService;
     private static AccountService accountServiceSpy;
     private static RoomService roomService;
@@ -50,7 +44,6 @@ public class RenovationRecordServiceTest {
     static void initMockControllers() {
         accountServiceSpy = Mockito.mock(AccountService.class);
         roomService = Mockito.mock(RoomService.class);
-        renovationFormController = new RenovationFormController(renovationRecordService, accountServiceSpy, roomService);
         renovationRecordRepositorySpy = Mockito.mock(RenovationRecordRepository.class);
         roomRepositorySpy = Mockito.mock(RoomRepository.class);
 
@@ -65,7 +58,7 @@ public class RenovationRecordServiceTest {
 
         mockAccount = Mockito.mock(Account.class);
         when(mockAccount.getId()).thenReturn(accountId);
-        when(accountServiceSpy.getCurrentUserAccount()).thenReturn("test@example.com");
+        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
         when(accountServiceSpy.getAccount("test@example.com")).thenReturn(mockAccount);
     }
 
@@ -103,7 +96,7 @@ public class RenovationRecordServiceTest {
     @Test
     public void testNonUniqueNameDifferentId_ReturnsTrue() {
         RenovationRecord existingRecord = new RenovationRecord("House", "Old description", null, mockAccount);
-        List<RenovationRecord> existingRecords = Arrays.asList(existingRecord);
+        List<RenovationRecord> existingRecords = List.of(existingRecord);
 
         Mockito.when(renovationRecordRepositorySpy.findByAccount(1L))
                 .thenReturn(existingRecords);
@@ -122,7 +115,7 @@ public class RenovationRecordServiceTest {
         when(mockAccount.getId()).thenReturn(1L);
 
         // Mock response with a single renovation record for the user
-        List<RenovationRecord> mockRenovationRecordResponse = Arrays.asList(
+        List<RenovationRecord> mockRenovationRecordResponse = List.of(
                 new RenovationRecord("House", "What a lovely house!", null, mockAccount)
         );
 
@@ -147,7 +140,7 @@ public class RenovationRecordServiceTest {
         RenovationRecord existingRecord = new RenovationRecord("House", "Old description", null, mockAccount);
         existingRecord.setId(1L); // Set the same ID
 
-        List<RenovationRecord> existingRecords = Arrays.asList(existingRecord);
+        List<RenovationRecord> existingRecords = List.of(existingRecord);
 
         Mockito.when(renovationRecordRepositorySpy.findByAccount(1L))
                 .thenReturn(existingRecords);
@@ -164,8 +157,6 @@ public class RenovationRecordServiceTest {
 
     @Test
     public void getRenovationRecordbyIDTest() {
-        RoomRepository roomRepositorySpy = Mockito.mock(RoomRepository.class);
-
         RenovationRecord renovationRecord = new RenovationRecord("House", "What a lovely house!", null, mockAccount);
         Long renoID = 1L; // Set a valid ID
         renovationRecord.setId(renoID); // Manually set the ID
@@ -176,8 +167,6 @@ public class RenovationRecordServiceTest {
         room2.setName("Bedroom");
         Room room3 = new Room(renovationRecord);
         room3.setName("Kitchen");
-
-        List<Room> mockRooms = Arrays.asList(room1, room2, room3);
 
         Mockito.when(renovationRecordRepositorySpy.findById(renoID))
                 .thenReturn(Optional.of(renovationRecord));
@@ -233,7 +222,7 @@ public class RenovationRecordServiceTest {
         Room room = new Room();
         room.setId(roomId);
 
-        RenovationRecord renovationRecord = new RenovationRecord("House", "Description", Arrays.asList(room), mockAccount);
+        RenovationRecord renovationRecord = new RenovationRecord("House", "Description", List.of(room), mockAccount);
         renovationRecord.setId(1L);
 
         when(roomRepositorySpy.findById(roomId)).thenReturn(Optional.of(room));

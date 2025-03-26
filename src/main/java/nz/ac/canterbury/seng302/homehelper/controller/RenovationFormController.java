@@ -82,7 +82,7 @@ public class RenovationFormController {
         model.addAttribute("nameValidityRegex", nameValidityRegex);
         model.addAttribute("originalName", name);
 
-        String accountEmail = accountService.getCurrentUserAccount();
+        String accountEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccount(accountEmail);
 
         List<Room> roomEntities = roomService.convertToRooms(roomList);
@@ -189,7 +189,7 @@ public class RenovationFormController {
         roomService.saveRoomList(userEnteredRooms);
 
 
-        String accountEmail = accountService.getCurrentUserAccount();
+        String accountEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccount(accountEmail);
 
         model.addAttribute("originalName", originalName);

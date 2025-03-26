@@ -67,46 +67,25 @@
                                 <tr>
                                     <td class="renovationName" th:text="${response.name}" ></td>
                                     <td class="renovationDescription" th:text="${response.renovationDescription}"></td>
-                                    <td colspan="3" class="renovationRooms" th:text="${response.rooms}"></td>
+                                    <td colspan="3" class="renovationRooms">
+                                    <span th:each="room, iterStat : ${response.rooms}">
+                                        <span th:text="${room.name}"></span>
+                                        <span th:if="${!iterStat.last}">, </span> <!-- Add comma separator except for the last item -->
+                                    </span>
+                                    </td>
                                 </tr>
                                 </tbody>
                             </table>
                         </div>
-                                </span>
-                            </summary>
-                <!-- Table for each record -->
-                <table class="styled-table">
-                    <thead class="table-light">
-                    <tr>
-                        <th class="header">Name</th>
-                        <th class="header">Description</th>
-                        <th class="header">List of Rooms</th>
-                        <th class="editButton">
-                            <a th:href="@{/editRenovationRecord/{id}(id=${response.id})}" class="btn submission-button">Edit</a>
-                        </th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr>
-                        <td class="renovationName" th:text="${response.name}" ></td>
-                        <td class="renovationDescription" th:text="${response.renovationDescription}"></td>
-                        <td colspan="3" class="renovationRooms">
-                            <span th:each="room, iterStat : ${response.rooms}">
-                                <span th:text="${room.name}"></span>
-                                <span th:if="${!iterStat.last}">, </span> <!-- Add comma separator except for the last item -->
-                            </span>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
                     </details>
-                <div class="mb-4"></div>
+                    <div class="mb-4"></div>
+                </div>
+            </div>
+            <div class="mt-4">
+                <a th:href="@{/home}" class="btn btn-secondary">Home</a>
             </div>
         </div>
-        <div class="mt-4">
-            <a th:href="@{/home}" class="btn btn-secondary">Home</a>
-        </div>
-    </div>
+
 
 
 </div>

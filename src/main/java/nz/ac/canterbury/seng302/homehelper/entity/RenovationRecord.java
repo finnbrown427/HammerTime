@@ -45,7 +45,6 @@ public class RenovationRecord {
      * @param renovationDescription user's favourite programming renovationDescription
      * @param room a list of rooms that can be optionally added
      */
-
     public RenovationRecord(String name, String renovationDescription, List<Room> room, Account account) {
         this.name = name;
         this.renovationDescription = renovationDescription;
