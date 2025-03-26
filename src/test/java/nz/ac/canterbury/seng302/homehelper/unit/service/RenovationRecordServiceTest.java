@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
-import nz.ac.canterbury.seng302.homehelper.controller.RenovationFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
@@ -216,26 +215,6 @@ public class RenovationRecordServiceTest {
         verify(renovationRecordRepositorySpy, never()).deleteById(anyLong());
     }
 
-    @Test
-    public void testDeleteRoomFromRenovationRecord() {
-        Long roomId = 1L;
-        Room room = new Room();
-        room.setId(roomId);
-
-        RenovationRecord renovationRecord = new RenovationRecord("House", "Description", List.of(room), mockAccount);
-        renovationRecord.setId(1L);
-
-        when(roomRepositorySpy.findById(roomId)).thenReturn(Optional.of(room));
-
-        renovationRecordService.deleteRoomFromRenovationRecord(roomId, renovationRecord);
-
-        ArgumentCaptor<RenovationRecord> renovationRecordCaptor = ArgumentCaptor.forClass(RenovationRecord.class);
-        verify(renovationRecordRepositorySpy).save(renovationRecordCaptor.capture());
-        RenovationRecord savedRenovationRecord = renovationRecordCaptor.getValue();
-
-        assertFalse(savedRenovationRecord.getRooms().contains(room));
-        verify(roomRepositorySpy).delete(room);
-    }
 
     @Test
     public void testDeleteRoomFromRenovationRecord_RoomNotFound() {
@@ -249,6 +228,25 @@ public class RenovationRecordServiceTest {
 
         verify(roomRepositorySpy, never()).delete(any(Room.class));
         verify(renovationRecordRepositorySpy, never()).save(any(RenovationRecord.class));
+    }
+
+    @Test
+    public void testDeleteRoomFromRenovationRecord_Success() {
+        Long roomId = 1L;
+        RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount);
+        renovationRecord.setId(1L);
+
+        Room room = new Room();
+        room.setId(roomId);
+        renovationRecord.getRooms().add(room);
+
+        when(roomRepositorySpy.findById(roomId)).thenReturn(Optional.of(room));
+
+        renovationRecordService.deleteRoomFromRenovationRecord(roomId, renovationRecord);
+
+        assertFalse(renovationRecord.getRooms().contains(room));
+        verify(roomRepositorySpy).delete(room);
+        verify(renovationRecordRepositorySpy).save(renovationRecord);
     }
 
     @Test
