@@ -55,8 +55,6 @@ public class Account {
     @Column
     private String profilePicture;
 
-//    private final String DEFAULT_PROFILE_PICTURE_PATH = "src/main/resources/static/images/add_profile_image.png";
-
     protected Account() {
         // JPA empty constructor
     }

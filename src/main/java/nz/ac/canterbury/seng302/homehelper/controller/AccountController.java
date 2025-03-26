@@ -438,11 +438,16 @@ public class AccountController {
             response.put("error", "No file uploaded");
             return ResponseEntity.badRequest().body(response);
         } else {
-            String type = file.getContentType();
+            try {
+                type = file.getContentType();
+            } catch (Exception e) {
+                response.put("error", "Invalid file");
+                return ResponseEntity.badRequest().body(response);
+            }
             if (!ALLOWED_TYPES.contains(type)) {
                 response.put("error", "Image must be of type png, jpg or svg");
                 return ResponseEntity.badRequest().body(response);
-            } else if (file.getSize() / (1024 * 1024) > 10) {
+            } else if (file.getSize() > MAX_FILE_SIZE) {
                 response.put("error", "Image must be less than 10MB");
                 return ResponseEntity.badRequest().body(response);
             }
@@ -463,8 +468,7 @@ public class AccountController {
         if (authentication != null && authentication.isAuthenticated()) {
             String username = authentication.getName();
             Account account = accountService.getAccount(username);
-            account.setProfilePicture("/images/" + originalFileName);
-            accountService.addAccount(account); // updates existing account to include valid profile photo
+            accountService.updateProfilePicture(account, "/images/" + fileExtension); // updates existing account to include valid profile photo
         }
 
         return ResponseEntity.ok(response);
