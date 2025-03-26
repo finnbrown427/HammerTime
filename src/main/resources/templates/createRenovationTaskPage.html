@@ -70,22 +70,6 @@
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const dropdownMenu = document.querySelector('.dropdown-menu');
-
-    dropdownMenu.addEventListener('click', function (e) {
-      const item = e.target.closest('.dropdown-item');
-      if (item) {
-        const checkbox = item.querySelector('.form-check-input');
-        if (e.target !== checkbox) {
-          checkbox.checked = !checkbox.checked;
-        }
-      }
-    });
-  });
-</script>
-
 <script> //Logic for the active character count - help from chatGPT to debug
 let area = document.getElementById('renovationDescription')
 let char = document.getElementById('char');
