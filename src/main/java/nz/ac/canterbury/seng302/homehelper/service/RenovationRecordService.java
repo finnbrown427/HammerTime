@@ -95,7 +95,7 @@ public class RenovationRecordService {
      * Checks whether a renovations name is already included in the database
      * @param UserId account to check names against
      * @param renovationRecord of the renovation
-     * @return boolean uniqueness result
+     * @return boolean true if name is not unique, false if it is unique
      * @author gho74
      * @author fbr42
      */

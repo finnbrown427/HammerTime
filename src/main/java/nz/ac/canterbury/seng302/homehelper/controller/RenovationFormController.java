@@ -280,9 +280,7 @@ public class RenovationFormController {
      * @author gho74
      */
     @PostMapping("/add-room")
-    public ResponseEntity<String> roomError(@RequestParam String roomName,
-                                            //@RequestParam(name = "displayRooms", required = false) List<String> displayRooms,
-                                            Model model) {
+    public ResponseEntity<String> roomError(@RequestParam String roomName) {
         if (!roomName.matches(nameValidityRegex)) {
             return ResponseEntity.badRequest().body("Renovation record room names must only include letters, numbers, spaces, dots, hyphens, or apostrophes.");
         }
