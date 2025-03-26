@@ -28,6 +28,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 
 
 /**
@@ -445,12 +446,10 @@ public class AccountController {
         model.addAttribute("confirmationMessage", "An email was sent to the address if it was recognised");
         if (accountExists) {
             Account account = accountService.getAccount(email);
-            UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
-            System.out.println(token);
-            System.out.println(token.toString());
-            emailService.sendResetPasswordEmail(email, token.toString());
+            String token = UUID.randomUUID().toString(); // UUID token idea from Chat-GPT
+            accountService.saveResetPasswordToken(account, token);
+            emailService.sendResetPasswordEmail(email, token);
         }
-
         return "forgotPasswordPage";
     }
 
