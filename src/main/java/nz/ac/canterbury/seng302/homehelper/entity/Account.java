@@ -50,6 +50,11 @@ public class Account {
     @JoinColumn(name = "account_id")
     private List<Authority> accountRoles;
 
+    @Column()
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinColumn(name = "account_id")
+    private List<RenovationRecord> renovationRecords;
+
     protected Account() {
         // JPA empty constructor
     }

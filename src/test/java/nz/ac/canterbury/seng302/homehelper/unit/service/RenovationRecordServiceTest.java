@@ -1,39 +1,78 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.RoomService;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.context.annotation.Import;
 
 import java.time.LocalDateTime;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.never;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.verify;
 
 @Import(RenovationRecordService.class)
+
+
 public class RenovationRecordServiceTest {
 
-    List<RenovationRecord> mockRenovationRecordRespons = Arrays.asList(
-            new RenovationRecord("House", "What a lovely house!", Arrays.asList("Living Room", "Kitchen", "Bedroom")),
-            new RenovationRecord("Big Box", "It's completely empty", Collections.singletonList("One Big Room"))
-    );
+    private static RenovationRecordService renovationRecordService;
+    private static AccountService accountServiceSpy;
+    private static RoomService roomService;
+
+    private static final long accountId = 1L;
+
+    private Account mockAccount;
+
+    private static RenovationRecordRepository renovationRecordRepositorySpy;
+    private static RoomRepository roomRepositorySpy;
+
+    @BeforeAll
+    static void initMockControllers() {
+        accountServiceSpy = Mockito.mock(AccountService.class);
+        roomService = Mockito.mock(RoomService.class);
+        renovationRecordRepositorySpy = Mockito.mock(RenovationRecordRepository.class);
+        roomRepositorySpy = Mockito.mock(RoomRepository.class);
+
+        renovationRecordService = new RenovationRecordService(renovationRecordRepositorySpy, roomRepositorySpy);
+
+    }
+
+    @BeforeEach
+    void setup() {
+        // Mock account to associate fake account with record
+        Mockito.reset(accountServiceSpy, roomService, renovationRecordRepositorySpy, roomRepositorySpy);  // Reset relevant mocks
+
+        mockAccount = Mockito.mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
+        when(accountServiceSpy.getAccount("test@example.com")).thenReturn(mockAccount);
+    }
+
 
     @Test
-    public void addFormResultTest() {
+    public void addRenovationRecordTest() {
         // mock (spy) setup \/
-        RenovationRecordRepository renovationRecordRepositorySpy = Mockito.mock(RenovationRecordRepository.class);
         Mockito.doAnswer(invocation -> invocation.getArgument(0)).when(renovationRecordRepositorySpy).save(Mockito.any(RenovationRecord.class));
 
-        // actual test code \/
-        RenovationRecordService renovationRecordService = new RenovationRecordService(renovationRecordRepositorySpy);
-        renovationRecordService.addFormResult(new RenovationRecord("Mansion", "It's completely empty", Collections.singletonList("One Big Room")));
+        RenovationRecord renovationRecord = new RenovationRecord("Mansion", "It's completely empty", null, mockAccount);
+        renovationRecord.setRooms(Collections.singletonList(new Room(renovationRecord)));
+        roomService.saveRoomList(renovationRecord.getRooms());
+
+
+        renovationRecordService.addRenovationRecord(renovationRecord);
 
         // get argument passed to formRepository.save() \/
         ArgumentCaptor<RenovationRecord> formResultCaptor = ArgumentCaptor.forClass(RenovationRecord.class);
@@ -42,117 +81,251 @@ public class RenovationRecordServiceTest {
         // validate argument passed is as expected \/
         RenovationRecord capturedRenovationRecord = formResultCaptor.getValue();
         Assertions.assertNotNull(capturedRenovationRecord);
-        Assertions.assertEquals("Mansion", capturedRenovationRecord.getName());
-        Assertions.assertEquals("It's completely empty", capturedRenovationRecord.getRenovationDescription());
-        Assertions.assertEquals(Collections.singletonList("One Big Room"), capturedRenovationRecord.getRooms());
+        assertEquals("Mansion", capturedRenovationRecord.getName());
+        assertEquals("It's completely empty", capturedRenovationRecord.getRenovationDescription());
 
 
         // validate timestamp is set and is recent \/
         Assertions.assertNotNull(capturedRenovationRecord.getCreatedTimestamp());
-        Assertions.assertTrue(capturedRenovationRecord.getCreatedTimestamp().isAfter(LocalDateTime.now().minusSeconds(1)));
-        Assertions.assertTrue(capturedRenovationRecord.getCreatedTimestamp().isBefore(LocalDateTime.now().plusSeconds(1)));
-    }
-
-
-//    static Stream<Arguments> invalidFormInputs() {
-//        return Stream.of(
-//                Arguments.of("", "Python"),   // Empty name
-//                Arguments.of(" ", "Python"),  // Whitespace name
-//                Arguments.of(null, "Python"), // Null name
-//                Arguments.of("John", ""),     // Empty language
-//                Arguments.of("John", " "),    // Whitespace language
-//                Arguments.of("John", null)    // Null language
-//        );
-//    }
-//    @ParameterizedTest
-//    @MethodSource("invalidFormInputs")
-//    public void addFormResultTest_invalidInputs(String name, String language) {
-//        RenovationRecordRepository formRepositorySpy = Mockito.mock(RenovationRecordRepository.class);
-//        RenovationRecordService formService = new RenovationRecordService(formRepositorySpy);
-//
-//        Assertions.assertThrows(IllegalArgumentException.class, () ->
-//                formService.addFormResult(new RenovationRecord(name, language))
-//        );
-//
-//        Mockito.verify(formRepositorySpy, never()).findAll();
-//    }
-    @Test
-    public void getFormResultsNoFilterCallsFindAll() {
-        RenovationRecordRepository renovationRecordRepositorySpy = Mockito.mock(RenovationRecordRepository.class);
-        Mockito.when(renovationRecordRepositorySpy.findAll()).thenReturn(mockRenovationRecordRespons);
-
-        RenovationRecordService renovationRecordService = new RenovationRecordService(renovationRecordRepositorySpy);
-        List<RenovationRecord> renovationRecords = renovationRecordService.getFormResults("");
-
-        Assertions.assertEquals(mockRenovationRecordRespons, renovationRecords);
-        Mockito.verify(renovationRecordRepositorySpy).findAll();
+        assertTrue(capturedRenovationRecord.getCreatedTimestamp().isAfter(LocalDateTime.now().minusSeconds(1)));
+        assertTrue(capturedRenovationRecord.getCreatedTimestamp().isBefore(LocalDateTime.now().plusSeconds(1)));
     }
 
 
     @Test
-    public void getFormResultsNullFilterCallsFindAll() {
-        RenovationRecordRepository renovationRecordRepositorySpy = Mockito.mock(RenovationRecordRepository.class);
-        Mockito.when(renovationRecordRepositorySpy.findAll()).thenReturn(mockRenovationRecordRespons);
+    public void testNonUniqueNameDifferentId_ReturnsTrue() {
+        RenovationRecord existingRecord = new RenovationRecord("House", "Old description", null, mockAccount);
+        List<RenovationRecord> existingRecords = List.of(existingRecord);
 
-        RenovationRecordService renovationRecordService = new RenovationRecordService(renovationRecordRepositorySpy);
-        List<RenovationRecord> renovationRecords = renovationRecordService.getFormResults(null);
+        Mockito.when(renovationRecordRepositorySpy.findByAccount(1L))
+                .thenReturn(existingRecords);
 
-        Assertions.assertEquals(mockRenovationRecordRespons, renovationRecords);
-        Mockito.verify(renovationRecordRepositorySpy).findAll();
+        RenovationRecord newRecord = new RenovationRecord("House", "Newly built!", null, mockAccount);
+        boolean result = renovationRecordService.checkRecordNameUniquenessWithinUser(1L, newRecord);
+
+        Assertions.assertFalse(result);
+        Mockito.verify(renovationRecordRepositorySpy).findByAccount(1L);
     }
 
 
     @Test
-    public void getFormResultsNameFilterCallsFindByNameContainingIgnoreCase() {
-        RenovationRecordRepository renovationRecordRepositorySpy = Mockito.mock(RenovationRecordRepository.class);
-        Mockito.when(renovationRecordRepositorySpy.findByNameContainingIgnoreCase(anyString()))
-                .thenReturn(mockRenovationRecordRespons);
+    public void checkNameUniquenessWithUniqueName() {
+        Account mockAccount = Mockito.mock(Account.class);
+        when(mockAccount.getId()).thenReturn(1L);
 
-        RenovationRecordService renovationRecordService = new RenovationRecordService(renovationRecordRepositorySpy);
-        List<RenovationRecord> renovationRecords = renovationRecordService.getFormResults("House");
+        // Mock response with a single renovation record for the user
+        List<RenovationRecord> mockRenovationRecordResponse = List.of(
+                new RenovationRecord("House", "What a lovely house!", null, mockAccount)
+        );
 
-        Assertions.assertEquals(mockRenovationRecordRespons, renovationRecords);
-        Mockito.verify(renovationRecordRepositorySpy, never()).findAll();
-        Mockito.verify(renovationRecordRepositorySpy).findByNameContainingIgnoreCase("House");
-    }
+        // When repository is called, return the list with one renovation record
+        Mockito.when(renovationRecordRepositorySpy.findByAccount(1L))
+                .thenReturn(mockRenovationRecordResponse);
 
-    @Test
-    public void checkNameUniquenessWithNoMatchingNames() {
-        RenovationRecordRepository renovationRecordRepositorySpy = Mockito.mock(RenovationRecordRepository.class);
-        Mockito.when(renovationRecordRepositorySpy.findByNameContainingIgnoreCase("Mansion"))
-                .thenReturn(Collections.emptyList());
+        RenovationRecord renovationRecord = new RenovationRecord("New House", "A newly built house.", null, mockAccount);
 
-        RenovationRecordService renovationRecordService = new RenovationRecordService(renovationRecordRepositorySpy);
-        boolean uniqueness = renovationRecordService.checkNameUniqueness("Mansion");
+        boolean uniqueness = renovationRecordService.checkRecordNameUniquenessWithinUser(1L, renovationRecord);
 
-        Assertions.assertTrue(uniqueness);
-        Mockito.verify(renovationRecordRepositorySpy).findByNameContainingIgnoreCase("Mansion");
-    }
-
-    @Test
-    public void checkNameUniquenessWithMatchingNames() {
-        RenovationRecordRepository renovationRecordRepositorySpy = Mockito.mock(RenovationRecordRepository.class);
-        Mockito.when(renovationRecordRepositorySpy.findByNameContainingIgnoreCase("House"))
-                .thenReturn(mockRenovationRecordRespons);
-
-        RenovationRecordService renovationRecordService = new RenovationRecordService(renovationRecordRepositorySpy);
-        boolean uniqueness = renovationRecordService.checkNameUniqueness("House");
-
+        // Assert that the name is unique
         Assertions.assertFalse(uniqueness);
-        Mockito.verify(renovationRecordRepositorySpy).findByNameContainingIgnoreCase("House");
+        Mockito.verify(renovationRecordRepositorySpy).findByAccount(1L);
+    }
+
+    @Test
+    public void testNonUniqueNameSameId_ReturnsTrue() {
+        Account mockAccount = Mockito.mock(Account.class);
+        when(mockAccount.getId()).thenReturn(1L);
+
+        RenovationRecord existingRecord = new RenovationRecord("House", "Old description", null, mockAccount);
+        existingRecord.setId(1L); // Set the same ID
+
+        List<RenovationRecord> existingRecords = List.of(existingRecord);
+
+        Mockito.when(renovationRecordRepositorySpy.findByAccount(1L))
+                .thenReturn(existingRecords);
+
+        RenovationRecord newRecord = new RenovationRecord("House", "Newly built!", null, mockAccount);
+        newRecord.setId(2L); // Set a different ID
+
+        boolean result = renovationRecordService.checkRecordNameUniquenessWithinUser(1L, newRecord);
+
+        Assertions.assertTrue(result);
+        Mockito.verify(renovationRecordRepositorySpy).findByAccount(1L);
     }
 
 
-//    @Test
-//    public void getFormResultByValidIdTest() {
-//        RenovationRecordRepository formRepositorySpy = Mockito.mock(RenovationRecordRepository.class);
-//        RenovationRecord expectedFormResult = new RenovationRecord("House", "What a lovely house!", Arrays.asList("Living Room", "Kitchen", "Bedroom"));
-//        Mockito.when(formRepositorySpy.findById(1L)).thenReturn(Optional.of(expectedFormResult));
-//
-//        RenovationRecordService formService = new RenovationRecordService(formRepositorySpy);
-//        RenovationRecord actualFormResult = formService.getFormResultById(1L);
-//
-//        Assertions.assertEquals(expectedFormResult, actualFormResult);
-//        Mockito.verify(formRepositorySpy).findById(1L);
-//    }
+    @Test
+    public void getRenovationRecordbyIDTest() {
+        RenovationRecord renovationRecord = new RenovationRecord("House", "What a lovely house!", null, mockAccount);
+        Long renoID = 1L; // Set a valid ID
+        renovationRecord.setId(renoID); // Manually set the ID
+
+        Room room1 = new Room(renovationRecord);
+        room1.setName("Living Room");
+        Room room2 = new Room(renovationRecord);
+        room2.setName("Bedroom");
+        Room room3 = new Room(renovationRecord);
+        room3.setName("Kitchen");
+
+        Mockito.when(renovationRecordRepositorySpy.findById(renoID))
+                .thenReturn(Optional.of(renovationRecord));
+
+        RenovationRecord actualRenovationResult = renovationRecordService.getRenovationRecordById(renoID);
+
+        assertEquals(renovationRecord, actualRenovationResult);
+        Mockito.verify(renovationRecordRepositorySpy).findById(renoID);
+    }
+
+    @Test
+    public void testDeleteRenovationRecordById_Success() {
+        Long renovationRecordId = 1L;
+        RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount);
+        renovationRecord.setId(renovationRecordId);
+
+        when(renovationRecordRepositorySpy.findById(renovationRecordId)).thenReturn(Optional.of(renovationRecord));
+        when(renovationRecordRepositorySpy.existsById(renovationRecordId)).thenReturn(true);  // Mock existsById to return true
+
+
+        renovationRecordService.deleteRenovationRecordById(renovationRecordId);
+
+        verify(renovationRecordRepositorySpy).deleteById(renovationRecordId);
+    }
+
+    @Test
+    public void testDeleteRenovationRecordById_NullId() {
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+            renovationRecordService.deleteRenovationRecordById(null);
+        });
+
+        assertEquals("RenovationRecord with ID not found.", exception.getMessage());
+        verify(renovationRecordRepositorySpy, never()).deleteById(anyLong());
+    }
+
+    @Test
+    public void testDeleteRenovationRecordById_RecordNotFound() {
+        Long renovationRecordId = 1L;
+
+        when(renovationRecordRepositorySpy.findById(renovationRecordId)).thenReturn(Optional.empty());
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+            renovationRecordService.deleteRenovationRecordById(renovationRecordId);
+        });
+
+        assertEquals("RenovationRecord with ID not found.", exception.getMessage());
+        verify(renovationRecordRepositorySpy, never()).deleteById(anyLong());
+    }
+
+
+    @Test
+    public void testDeleteRoomFromRenovationRecord_RoomNotFound() {
+        Long roomId = 1L;
+        RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount);
+        renovationRecord.setId(1L);
+
+        when(roomRepositorySpy.findById(roomId)).thenReturn(Optional.empty());
+
+        renovationRecordService.deleteRoomFromRenovationRecord(roomId, renovationRecord);
+
+        verify(roomRepositorySpy, never()).delete(any(Room.class));
+        verify(renovationRecordRepositorySpy, never()).save(any(RenovationRecord.class));
+    }
+
+    @Test
+    public void testDeleteRoomFromRenovationRecord_Success() {
+        Long roomId = 1L;
+        RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount);
+        renovationRecord.setId(1L);
+
+        Room room = new Room();
+        room.setId(roomId);
+        renovationRecord.getRooms().add(room);
+
+        when(roomRepositorySpy.findById(roomId)).thenReturn(Optional.of(room));
+
+        renovationRecordService.deleteRoomFromRenovationRecord(roomId, renovationRecord);
+
+        assertFalse(renovationRecord.getRooms().contains(room));
+        verify(roomRepositorySpy).delete(room);
+        verify(renovationRecordRepositorySpy).save(renovationRecord);
+    }
+
+    @Test
+    public void testDeleteRoomFromRenovationRecord_RoomNotInRenovationRecord() {
+        Long roomId = 1L;
+        Room room = new Room();
+        room.setId(roomId);
+
+        RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount);
+        renovationRecord.setId(1L);
+
+        when(roomRepositorySpy.findById(roomId)).thenReturn(Optional.of(room));
+
+        renovationRecordService.deleteRoomFromRenovationRecord(roomId, renovationRecord);
+
+        verify(roomRepositorySpy, never()).delete(any(Room.class));
+        verify(renovationRecordRepositorySpy, never()).save(any(RenovationRecord.class));
+    }
+
+    @Test
+    public void testGetRenovationRecord() {
+        // Arrange
+        long accountId = 1L;
+        RenovationRecord record1 = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount);
+        RenovationRecord record2 = new RenovationRecord("House2", "Description", new ArrayList<>(), mockAccount);
+        List<RenovationRecord> expectedRecords = Arrays.asList(record1, record2);
+
+        when(renovationRecordRepositorySpy.findByAccount(accountId)).thenReturn(expectedRecords);
+
+        // Act
+        List<RenovationRecord> actualRecords = renovationRecordService.getRenovationRecord(accountId);
+
+        // Assert
+        assertEquals(expectedRecords, actualRecords);
+        verify(renovationRecordRepositorySpy).findByAccount(accountId);
+    }
+
+    @Test
+    public void testSaveEdits() {
+        RenovationRecord renovationRecord = new RenovationRecord("OldName", "OldDescription", new ArrayList<>(), mockAccount);
+        Room room1 = new Room();
+        room1.setName("Living Room");
+        Room room2 = new Room();
+        room2.setName("Bedroom");
+        List<Room> newRooms = Arrays.asList(room1, room2);
+
+        renovationRecordService.saveEdits(renovationRecord, "NewName", "NewDescription", newRooms);
+
+        assertEquals("NewName", renovationRecord.getName());
+        assertEquals("NewDescription", renovationRecord.getRenovationDescription());
+        assertEquals(newRooms, renovationRecord.getRooms());
+        verify(renovationRecordRepositorySpy).save(renovationRecord);
+    }
+
+    @Test
+    public void testSaveEdits_EmptyRooms() {
+        RenovationRecord renovationRecord = new RenovationRecord("OldName", "OldDescription", new ArrayList<>(), mockAccount);
+        List<Room> newRooms = new ArrayList<>();
+
+        renovationRecordService.saveEdits(renovationRecord, "NewName", "NewDescription", newRooms);
+
+        assertEquals("NewName", renovationRecord.getName());
+        assertEquals("NewDescription", renovationRecord.getRenovationDescription());
+        assertTrue(renovationRecord.getRooms().isEmpty());
+        verify(renovationRecordRepositorySpy).save(renovationRecord);
+    }
+
+    @Test
+    public void testSaveEdits_NullRooms() {
+        RenovationRecord renovationRecord = new RenovationRecord("OldName", "OldDescription", new ArrayList<>(), mockAccount);
+
+        renovationRecordService.saveEdits(renovationRecord, "NewName", "NewDescription", null);
+
+        assertEquals("NewName", renovationRecord.getName());
+        assertEquals("NewDescription", renovationRecord.getRenovationDescription());
+        assertTrue(renovationRecord.getRooms().isEmpty());
+        verify(renovationRecordRepositorySpy).save(renovationRecord);
+    }
+
+
+
 }

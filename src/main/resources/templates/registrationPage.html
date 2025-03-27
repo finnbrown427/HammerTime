@@ -20,14 +20,14 @@
       <form th:action="@{/register}" method="post">
         <div class="row mb-3" style="margin-bottom: 20px;"> <!-- Contain the two name fields so they can be side by side -->
           <div class="col-md-6">
-            <div class="form-floating" style="margin-bottom: 20px;">
+            <div class="form-floating">
               <input type="text" class="form-control rounded-3" id="firstName" name="firstName" placeholder="Jane" th:classappend="${firstNameClass}" th:value="${firstName}"> <!-- The th:... stuff is how we assign values and classes, they are not required so use a null value if none are provided -->
               <label for="firstName">First Name</label>
               <div class="invalid-feedback" th:text="${firstNameError}"></div> <!-- Uses a bootstrap class for formatting to display error -->
             </div>
           </div>
           <div class="col-md-6">
-            <div class="form-floating" style="margin-bottom: 20px;">
+            <div class="form-floating">
               <input type="text" class="form-control rounded-3" id="lastName" name="lastName" placeholder="Doe" th:classappend="${lastNameClass}" th:value="${lastName}">
               <label for="lastName">Last Name</label>
               <div class="invalid-feedback" th:text="${lastNameError}"></div>
