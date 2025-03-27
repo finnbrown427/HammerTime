@@ -46,7 +46,7 @@ public class AccountConfirmationIntegrationTest {
     public void setupMockMvc() {
         mockMvc = MockMvcBuilders.standaloneSetup(accountController).build();
     }
-    private static final int TIMEOUT = 10;
+
     @Test
     void accountExistsButNotConfirmed_CorrectCodeIsInputted_AccountIsCorrectlyConfirmedAndRoleAssigned() throws Exception {
         Account account = new Account("johndoe@gmail.com", "John", "Doe", "P@ssword1");
