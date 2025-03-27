@@ -8,7 +8,7 @@
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
 
-<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
+<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-myRenovations}, '/main')}"></nav>
 
 <body>
 
@@ -67,19 +67,25 @@
                                 <tr>
                                     <td class="renovationName" th:text="${response.name}" ></td>
                                     <td class="renovationDescription" th:text="${response.renovationDescription}"></td>
-                                    <td colspan="3" class="renovationRooms" th:text="${response.rooms}"></td>
+                                    <td colspan="3" class="renovationRooms">
+                                    <span th:each="room, iterStat : ${response.rooms}">
+                                        <span th:text="${room.name}"></span>
+                                        <span th:if="${!iterStat.last}">, </span> <!-- Add comma separator except for the last item -->
+                                    </span>
+                                    </td>
                                 </tr>
                                 </tbody>
                             </table>
                         </div>
                     </details>
-                <div class="mb-4"></div>
+                    <div class="mb-4"></div>
+                </div>
+            </div>
+            <div class="mt-4">
+                <a th:href="@{/home}" class="btn btn-secondary">Home</a>
             </div>
         </div>
-        <div class="mt-4">
-            <a th:href="@{/home}" class="btn btn-secondary">Home</a>
-        </div>
-    </div>
+
 
 
 </div>
