@@ -8,7 +8,7 @@
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
 
-<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
+<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-myRenovations}, '/main')}"></nav>
 
 <script>
     /* Resets cursor on load, more user-friendly */
@@ -28,6 +28,7 @@
         <!-- Hidden field for form ID -->
         <input type="hidden" th:field="*{id}" th:value="${renovationRecord.id}" />
         <h4 class="card-title mb-4" style="font-weight: bold;">Edit Renovation</h4>
+
 
         <!-- Form for editing renovation -->
         <form action="#" method="post" th:action="@{/editRenovationRecord/{id}/update(id=${renovationRecord.id})}" th:object="${renovationRecord}">
@@ -53,7 +54,15 @@
                     <button type="button" class="btn submission-button" id="addRoom" >Add Room</button>
                 </div>
                 <ul id="myUL">
-                    <li th:each="room, iterStat : *{rooms}"
+                    <!-- load intial rooms -->
+                    <li th:each="room, iterStat : ${displayEditRooms}"
+                        th:id="'room-' + ${room}"
+                        th:if="${iterStat.index != 0 or (room != null and #strings.trim(room) != '' and (nameValidityRegex == null or room.matches(nameValidityRegex)))}">
+                        <span th:text="${room}"></span>
+                        <input type="hidden" name="rooms" th:value="${room}" />
+                    </li>
+                    <!-- load rooms upon page refresh -->
+                    <li th:each="room, iterStat : ${displayRooms}"
                         th:id="'room-' + ${room}"
                         th:if="${iterStat.index != 0 or (room != null and #strings.trim(room) != '' and (nameValidityRegex == null or room.matches(nameValidityRegex)))}">
                         <span th:text="${room}"></span>
@@ -61,6 +70,8 @@
                     </li>
 
                 </ul>
+
+
             </div>
 
             <!-- Error Messages -->
@@ -106,14 +117,14 @@ area.addEventListener('input', function () {
             // Collect rooms from the list before form submission
             const rooms = [];
             document.querySelectorAll('#myUL li').forEach(function(item) {
-                rooms.push(item.querySelector('input[name="rooms"]').value);
+                rooms.push(item.querySelector('input[name="displayEditRooms"]').value);
             });
 
-            // Append rooms as hidden inputs to the form
+            //Append rooms as hidden inputs to the form
             rooms.forEach(function(room) {
                 const hiddenInput = document.createElement('input');
                 hiddenInput.type = 'hidden';
-                hiddenInput.name = 'rooms';
+                hiddenInput.name = 'displayEditRooms';
                 hiddenInput.value = room;
                 this.appendChild(hiddenInput);
             });
@@ -182,7 +193,10 @@ area.addEventListener('input', function () {
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded',
                     'X-CSRF-TOKEN':csrf_token
                 },
-                body: new URLSearchParams({ roomName })
+                body: new URLSearchParams({
+                    roomName: roomName,
+                    displayRooms: roomList // Send the full list
+                })
             })
                 .then(response => response.text())
                 .then(data => {
