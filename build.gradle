@@ -44,7 +44,7 @@ tasks.named("check") {
 	dependsOn test, integration, cucumber
 }
 
-tasks.named('test') {
+tasks.named('test', Test) {
 	// Use JUnit Platform for unit tests.
 	useJUnitPlatform()
 	filter {
