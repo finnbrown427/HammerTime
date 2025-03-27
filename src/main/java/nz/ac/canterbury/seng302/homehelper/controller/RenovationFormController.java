@@ -37,7 +37,6 @@ public class RenovationFormController {
         this.renovationRecordService = renovationRecordService;
         this.accountService = accountService;
         this.roomService = roomService;
-
     }
 
     /**
@@ -134,7 +133,6 @@ public class RenovationFormController {
     public String editForm(@PathVariable("id") Long id, Model model) {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
 
-
         if (renovationRecord == null) {
             // Handle the case when the renovationRecord is not found
             model.addAttribute("errorMessage", "Form not found.");
@@ -186,7 +184,6 @@ public class RenovationFormController {
         roomService.setRenovationRecords(userEnteredRooms, renovationRecord);
         roomService.saveRoomList(userEnteredRooms);
 
-
         String accountEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccount(accountEmail);
 
@@ -197,18 +194,13 @@ public class RenovationFormController {
         validityRecordTest.setRenovationDescription(newDescription);
         validityRecordTest.setName(newName);
 
-
         if (validityChecks(validityRecordTest, displayRooms, model, false, account)) {
             model.addAttribute("renovationRecord", renovationRecord);
             return "editRenovationRecordPage";
         } else {
             logger.info("Updating Form with ID: " + renovationRecord.getId());
-
             renovationRecordService.saveEdits(renovationRecord, newName,newDescription, userEnteredRooms);
-
-
             redirectAttributes.addFlashAttribute("message", "Form updated successfully.");
-
             return "redirect:/myRenovations";
         }
     }
@@ -223,7 +215,6 @@ public class RenovationFormController {
         String name = renovationRecord.getName();
         String originalName = (String) model.getAttribute("originalName");
         String renovationDescription = renovationRecord.getRenovationDescription();
-
 
         if (name == null || name.trim().isEmpty()) { //Check name isn't empty
             model.addAttribute("errorMessage", "Renovation record name cannot be empty");
@@ -269,6 +260,7 @@ public class RenovationFormController {
             logger.warn("Renovation description is too long (max 512 characters)");
             model.addAttribute("errorMessage", "Renovation record description must be 512 characters or less");
             resetModel(model, name, renovationDescription, roomList);
+
             return true;
         }
         return false;

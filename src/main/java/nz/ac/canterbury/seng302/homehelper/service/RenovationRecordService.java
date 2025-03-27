@@ -29,7 +29,6 @@ public class RenovationRecordService {
         this.roomRepository = roomRepository;
     }
 
-
     /**
      * Gets all FormResults from persistence
      *
@@ -64,7 +63,6 @@ public class RenovationRecordService {
                 .orElseThrow(() -> new IllegalArgumentException("RenovationRecord with ID " + id + " not found"));
     }
 
-
     /**
      * Deletes form entry from form ID
      *
@@ -76,7 +74,6 @@ public class RenovationRecordService {
         }
         renovationRecordRepository.deleteById(id);
     }
-
 
     /**
      * Checks whether a renovations name is already included in the database
@@ -94,7 +91,6 @@ public class RenovationRecordService {
         }
         return false; // Name is unique
     }
-
 
     /**
      * Delete a room from a renovation record
@@ -127,7 +123,6 @@ public class RenovationRecordService {
         }
     }
 
-
     /**
      * Save the edits made to a renovation record
      * @param renovationRecord renovation record to be edited
@@ -145,8 +140,6 @@ public class RenovationRecordService {
         renovationRecord.setRenovationDescription(newDescription);
         save(renovationRecord);
     }
-
-
 
 }
 

@@ -52,7 +52,6 @@ public class Account {
     @JoinColumn(name = "account_id")
     private List<RenovationRecord> renovationRecords;
 
-
     protected Account() {
         // JPA empty constructor
     }

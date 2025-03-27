@@ -52,7 +52,6 @@ public class RenovationRecord {
         this.account = account;
     }
 
-    // Getter and Setter for 'id'
     public Long getId() {
         return id;
     }
@@ -73,7 +72,6 @@ public class RenovationRecord {
         this.rooms = rooms;
     }
 
-    // Getter and Setter for 'name'
     public String getName() {
         return name;
     }

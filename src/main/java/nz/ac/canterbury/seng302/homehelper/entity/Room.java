@@ -49,7 +49,6 @@ public class Room {
         return renovationRecord.getId();
     }
 
-
     public RenovationRecord getRenovationRecord() {
         return renovationRecord;
     }
