@@ -46,7 +46,7 @@ public class AccountConfirmationIntegrationTest {
     public void setupMockMvc() {
         mockMvc = MockMvcBuilders.standaloneSetup(accountController).build();
     }
-
+    private static final int TIMEOUT = 10;
     @Test
     void accountExistsButNotConfirmed_CorrectCodeIsInputted_AccountIsCorrectlyConfirmedAndRoleAssigned() throws Exception {
         Account account = new Account("johndoe@gmail.com", "John", "Doe", "P@ssword1");
@@ -115,6 +115,21 @@ public class AccountConfirmationIntegrationTest {
         Assertions.assertNotNull(unconfirmedAccount);
         Assertions.assertFalse(unconfirmedAccount.isConfirmed());
         Assertions.assertFalse(unconfirmedAccount.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
+    }
+
+    @Test
+    void unconfirmedAccountIsDeletedAfterTimeout() throws InterruptedException {
+        //TODO This test passes but it takes the entire 10 minutes to run. Can it be refactored to be faster?
+        Account account = new Account("timeout@example.com", "Timeout", "User", "P@ssword1");
+        account.grantAuthority("ROLE_UNCONFIRMED");
+        accountService.addAccount(account);
+
+        accountService.verificationTimeoutStart(account.getId());
+
+        Thread.sleep((TIMEOUT + 1) * 60 * 1000);
+
+        Account deletedAccount = accountRepository.findByEmail("timeout@example.com");
+        Assertions.assertNull(deletedAccount);
     }
 
     @AfterEach

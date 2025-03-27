@@ -369,7 +369,7 @@ public class AccountController {
                     model.addAttribute(codeInputs.get(i), "");
                 }
             }
-
+            model.addAttribute("error", "Signup code invalid");
             return "confirmationPage";
         }
 

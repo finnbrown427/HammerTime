@@ -224,7 +224,6 @@ public class AccountService {
     public void verificationTimeoutStart(long id) {
         // This starts the timeout for the user
         scheduler.schedule(() -> checkUnconfirmedUserTimeout(id), TIMEOUT, TimeUnit.MINUTES);
-        // todo: testing
     }
     /**
      * Checks all users confirmation status and deletes unconfirmed users after 30 seconds
@@ -235,12 +234,7 @@ public class AccountService {
         if (account.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_UNCONFIRMED"))) {
             deleteAccountById(id);
         }
-
-
-        //todo: testing when these are implemented
-        //todo: add error messages to the verification html
-        //todo: confirm that this method is not repeatably called every {amount} of seconds
-
-
+        //todo: check if the integration test for this method is correct and if it can be sped up (currently takes 10 minutes)
+        //todo: check if the validation border for when wrong code inputted is good enough
     }
 }

@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Import;
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 
 //Account service test code, adapted from formService test
@@ -20,7 +21,7 @@ public class AccountServiceTest {
 
     Account testAccount1 = new Account("Jane.Doe@example.com", "Jane", "Doe", "P@ssword123");
     Account testAccount2 = new Account("john.doe@example.com", "John", "Doe", "P@ssword123");
-
+    private static final int TIMEOUT = 10;
     @Test
     public void addAccountTest() {
         //Mock (spy) setup
@@ -135,4 +136,5 @@ public class AccountServiceTest {
             assertTrue(validChars.indexOf(c) >= 0);
         }
     }
+
 }
