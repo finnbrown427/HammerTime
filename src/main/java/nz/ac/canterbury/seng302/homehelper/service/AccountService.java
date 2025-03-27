@@ -220,9 +220,9 @@ public class AccountService {
     /**
      * Starts verification timeout, should be called after email sent
      */
-    public void verificationTimeoutStart(long id, int timeoutMins) {
+    public void verificationTimeoutStart(long id, int timeoutSecs) {
         // This starts the timeout for the user
-        scheduler.schedule(() -> checkUnconfirmedUserTimeout(id), timeoutMins, TimeUnit.MINUTES);
+        scheduler.schedule(() -> checkUnconfirmedUserTimeout(id), timeoutSecs, TimeUnit.SECONDS);
     }
     /**
      * Checks all users confirmation status and deletes unconfirmed users after 30 seconds

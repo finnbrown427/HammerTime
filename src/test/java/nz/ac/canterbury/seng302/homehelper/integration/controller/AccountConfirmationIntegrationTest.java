@@ -119,17 +119,15 @@ public class AccountConfirmationIntegrationTest {
 
     @Test
     void unconfirmedAccountIsDeletedAfterTimeout() throws InterruptedException {
-        //TODO This test passes but it takes the entire 10 minutes to run. Can it be refactored to be faster?
         Account account = new Account("timeout@example.com", "Timeout", "User", "P@ssword1");
         account.grantAuthority("ROLE_UNCONFIRMED");
         accountService.addAccount(account);
 
-        int testConfirmationTimeout = 1;
+        int testConfirmationTimeout = 5; // 5 sec timeout (though this represents a 10 minute timeout in the actual code)
         accountService.verificationTimeoutStart(account.getId(), testConfirmationTimeout);
-        int toMins = 60;
         int timeoutLeniency = 2;
         int toMillis = 1000;
-        Thread.sleep((testConfirmationTimeout * toMins + timeoutLeniency) * toMillis);
+        Thread.sleep((testConfirmationTimeout + timeoutLeniency) * toMillis);
 
         Account deletedAccount = accountRepository.findByEmail("timeout@example.com");
         Assertions.assertNull(deletedAccount);

@@ -40,7 +40,6 @@ public class AccountController {
     private final AccountService accountService;
     private final AuthenticationManager authenticationManager;
     private final EmailService emailService;
-    private static final int CONFIRMATIONTIMEOUT = 10;
 
 
     @Autowired
@@ -321,7 +320,8 @@ public class AccountController {
                 emailService.sendConfirmationEmail(email, confirmationCode);
 
                 long accountID = account.getId();
-                accountService.verificationTimeoutStart(accountID, CONFIRMATIONTIMEOUT);
+                int confirmationTimeout = 600; // 10 mins (60 * 10)
+                accountService.verificationTimeoutStart(accountID, confirmationTimeout);
 
             } catch (AuthenticationFailedException e) {
                 logger.error("Authentication has failed while attempting to send email");
