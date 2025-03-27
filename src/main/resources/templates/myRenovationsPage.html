@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>My Renovations</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
@@ -58,8 +58,8 @@
                                     <th class="header">Name</th>
                                     <th class="header">Description</th>
                                     <th class="header">List of Rooms</th>
-                                    <th class="editButton">
-                                        <a th:href="@{/editRenovationRecord/{id}(id=${response.id})}" class="btn submission-button">Edit</a>
+                                    <th class="editButton" style="width: 150px">
+                                        <a th:href="@{/editRenovationRecord/{id}(id=${response.id})}" class="btn submission-button" style="width:100%; padding: 8px">Edit</a>
                                     </th>
                                 </tr>
                                 </thead>
@@ -68,6 +68,29 @@
                                     <td class="renovationName" th:text="${response.name}" ></td>
                                     <td class="renovationDescription" th:text="${response.renovationDescription}"></td>
                                     <td colspan="3" class="renovationRooms" th:text="${response.rooms}"></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="styled-table">
+                                <thead class="table-light">
+                                <tr>
+                                    <th class="header">Name</th>
+                                    <th class="header">Task Description</th>
+                                    <th class="header">Due Date</th>
+                                    <th class="header">Task Rooms</th>
+                                    <th class="editButton" style="width: 150px">
+                                        <a th:href="@{/editRenovationRecord/{id}(id=${response.id})}" class="btn submission-button" style="width:100%; padding: 8px">Edit Task</a>
+                                    </th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr>
+                                    <td class="taskName"> <img src="/images/task_icons/wrench-adjustable-circle.svg" alt="Task Icon" style="width: 20px; height: 20px; margin-right: 10px;"> Task Name</td>
+                                    <td class="taskDescription">Task Description</td>
+                                    <td class="dueDate">Due Date</td>
+                                    <td colspan="3" class="taskRooms">Task Rooms</td>
                                 </tr>
                                 </tbody>
                             </table>
