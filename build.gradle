@@ -138,23 +138,23 @@ tasks.register("integrationTestReport", JacocoReport) { // Generate a report for
 	}
 }
 
-tasks.register("cucumberTestReport", JacocoReport) { // Generate a report for cucumber tests
-	group = 'verification'
-	onlyIf { // Allow the report to be skipped when -PskipTestReport is passed via commandline
-		return !project.hasProperty('skipTestReport')
-	}
-	dependsOn cucumber
-	executionData project.tasks.cucumber
-	sourceDirectories = project.files(project.sourceSets.main.allSource.srcDirs)
-	classDirectories = project.sourceSets.main.output
-	reports {
-		// The jacoco coverage report will ge generated in the destination below
-		html.destination file("${buildDir}/reports/coverage/cucumber")
-		xml.required = true
-		xml.destination file("${buildDir}/reports/coverage/cucumber.xml")
-	}
-}
+//tasks.register("cucumberTestReport", JacocoReport) { // Generate a report for cucumber tests
+//	group = 'verification'
+//	onlyIf { // Allow the report to be skipped when -PskipTestReport is passed via commandline
+//		return !project.hasProperty('skipTestReport')
+//	}
+//	dependsOn cucumber
+//	executionData project.tasks.cucumber
+//	sourceDirectories = project.files(project.sourceSets.main.allSource.srcDirs)
+//	classDirectories = project.sourceSets.main.output
+//	reports {
+//		// The jacoco coverage report will ge generated in the destination below
+//		html.destination file("${buildDir}/reports/coverage/cucumber")
+//		xml.required = true
+//		xml.destination file("${buildDir}/reports/coverage/cucumber.xml")
+//	}
+//}
 
 tasks.named("unitTestReport").configure { finalizedBy 'jacocoTestReport' }
 tasks.named("integrationTestReport").configure { finalizedBy 'jacocoTestReport' }
-tasks.named("cucumberTestReport").configure { finalizedBy 'jacocoTestReport' }
+//tasks.named("cucumberTestReport").configure { finalizedBy 'jacocoTestReport' }
