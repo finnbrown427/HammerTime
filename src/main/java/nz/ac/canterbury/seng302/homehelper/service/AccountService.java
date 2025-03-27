@@ -1,10 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -15,20 +19,28 @@ import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
+
 
 /**
  * Service class for Users, defined by @link{Service} annotation/
  * This class links automatically with @Link{UserRepository}, see @link{Autowired} below
  */
 @Service
+@EnableScheduling
 public class AccountService {
     private final AccountRepository ACCOUNT_REPOSITORY;
     private final PasswordEncoder PASSWORD_ENCODER;
     private static final String CONFIRMATION_CODE_CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789";
     private static final int CONFIRMATION_CODE_LENGTH = 5;
     private static final SecureRandom RANDOM = new SecureRandom();
+    private static final int TIMEOUT = 10;
+    private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
+
 
 
     @Autowired
@@ -204,5 +216,31 @@ public class AccountService {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Starts verification timeout, should be called after email sent
+     */
+    public void verificationTimeoutStart(long id) {
+        // This starts the timeout for the user
+        scheduler.schedule(() -> checkUnconfirmedUserTimeout(id), TIMEOUT, TimeUnit.MINUTES);
+        // todo: testing
+    }
+    /**
+     * Checks all users confirmation status and deletes unconfirmed users after 30 seconds
+     */
+    private void checkUnconfirmedUserTimeout(long id) {
+        // Deletes the account (by id) that is unconfirmed after the timeout has run
+        Account account = getAccountById(id);
+        if (account.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_UNCONFIRMED"))) {
+            deleteAccountById(id);
+        }
+
+
+        //todo: testing when these are implemented
+        //todo: add error messages to the verification html
+        //todo: confirm that this method is not repeatably called every {amount} of seconds
+
+
     }
 }
