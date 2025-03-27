@@ -108,6 +108,16 @@ public class RenovationFormController {
     }
 
     /**
+     * Returns the edit task template
+     * @return edit task template
+     */
+    @GetMapping("/editRenovationTask/{renovationId}{taskId}")
+    public String editRenovationTask(@PathVariable("renovationId") Long renovationId, @PathVariable("taskId") Long TaskId, Model model){
+
+        return "editRenovationTaskPage";
+    }
+
+    /**
      * This method assists in edit form autofill
      * @param id from url, which determines form data to load
      * @param model model for accessing in html file
