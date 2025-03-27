@@ -81,7 +81,8 @@
                                     <th style="width: 10%;" class="header">Due Date</th>
                                     <th style="width: 10%;" class="header">Task Rooms</th>
                                     <th style="width: 11%;" class="editButton" >
-                                        <a th:href="@{/editRenovationRecord/{id}(id=${response.id})}" class="btn submission-button" style="width:100%; padding: 8px">Edit Task</a>
+                                        <!--TODO ensure we get the task id correctly-->
+                                        <a th:href="@{/editRenovationRecord/{renovationId}(renovationId=${response.id})/editTask{taskId}(taskId=response.task.id)}" class="btn submission-button" style="width:100%; padding: 8px">Edit Task</a>
                                     </th>
                                 </tr>
                                 </thead>
