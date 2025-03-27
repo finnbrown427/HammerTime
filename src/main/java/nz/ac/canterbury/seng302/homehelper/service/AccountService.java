@@ -38,7 +38,6 @@ public class AccountService {
     private static final String CONFIRMATION_CODE_CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789";
     private static final int CONFIRMATION_CODE_LENGTH = 5;
     private static final SecureRandom RANDOM = new SecureRandom();
-    private static final int TIMEOUT = 10;
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
 
 
@@ -221,9 +220,9 @@ public class AccountService {
     /**
      * Starts verification timeout, should be called after email sent
      */
-    public void verificationTimeoutStart(long id) {
+    public void verificationTimeoutStart(long id, int timeoutMins) {
         // This starts the timeout for the user
-        scheduler.schedule(() -> checkUnconfirmedUserTimeout(id), TIMEOUT, TimeUnit.MINUTES);
+        scheduler.schedule(() -> checkUnconfirmedUserTimeout(id), timeoutMins, TimeUnit.MINUTES);
     }
     /**
      * Checks all users confirmation status and deletes unconfirmed users after 30 seconds

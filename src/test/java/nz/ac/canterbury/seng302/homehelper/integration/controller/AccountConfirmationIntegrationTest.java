@@ -124,9 +124,12 @@ public class AccountConfirmationIntegrationTest {
         account.grantAuthority("ROLE_UNCONFIRMED");
         accountService.addAccount(account);
 
-        accountService.verificationTimeoutStart(account.getId());
-
-        Thread.sleep((TIMEOUT + 1) * 60 * 1000);
+        int testConfirmationTimeout = 1;
+        accountService.verificationTimeoutStart(account.getId(), testConfirmationTimeout);
+        int toMins = 60;
+        int timeoutLeniency = 2;
+        int toMillis = 1000;
+        Thread.sleep((testConfirmationTimeout * toMins + timeoutLeniency) * toMillis);
 
         Account deletedAccount = accountRepository.findByEmail("timeout@example.com");
         Assertions.assertNull(deletedAccount);
