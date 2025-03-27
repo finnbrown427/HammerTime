@@ -23,13 +23,13 @@
         </button>
 
         <div class="d-none d-lg-flex">
-            <a th:href="@{register}" class="btn me-5 navbar-button">Register</a>
-            <a th:href="@{login}" class="btn me-5 navbar-button">Sign in</a>
+            <a th:href="@{/register}" class="btn me-5 navbar-button">Register</a>
+            <a th:href="@{/login}" class="btn me-5 navbar-button">Sign in</a>
         </div>
 
         <ul class="dropdown-menu dropdown-menu-end">
-            <li><a class="dropdown-item" th:href="@{register}">Register</a></li>
-            <li><a class="dropdown-item" th:href="@{login}">Sign in</a></li>
+            <li><a class="dropdown-item" th:href="@{/register}">Register</a></li>
+            <li><a class="dropdown-item" th:href="@{/login}">Sign in</a></li>
         </ul>
     </div>
 
@@ -39,16 +39,16 @@
         </button>
 
         <div class="d-none d-lg-flex">
-            <a th:href="@{myRenovationsPage}" class="btn me-5 navbar-button" style="min-width: 150px">My Renovations</a>
-            <a th:href="@{profile}" class="btn me-5 navbar-button" style="min-width: 150px">My Profile</a>
+            <a th:href="@{/myRenovationsPage}" class="btn me-5 navbar-button" style="min-width: 150px">My Renovations</a>
+            <a th:href="@{/profile}" class="btn me-5 navbar-button" style="min-width: 150px">My Profile</a>
             <form th:action="@{/logout}" method="post"> <!-- Spring security requires a post request to realise that it needs to log out -->
                 <button type="submit" class="btn me-5 navbar-button" style="min-width: 150px" >Log Out</button>
             </form>
         </div>
 
         <ul class="dropdown-menu dropdown-menu-end">
-            <li><a class="dropdown-item" th:href="@{myRenovationsPage}">My Renovations</a></li>
-            <li><a class="dropdown-item" th:href="@{profile}">My Profile</a></li>
+            <li><a class="dropdown-item" th:href="@{/myRenovationsPage}">My Renovations</a></li>
+            <li><a class="dropdown-item" th:href="@{/profile}">My Profile</a></li>
             <li>
                 <form th:action="@{/logout}" method="post"> <!-- Spring security requires a post request to realise that it needs to log out -->
                     <button class="dropdown-item" type="submit">Log Out</button>
@@ -63,14 +63,14 @@
         </button>
 
         <div class="d-none d-lg-flex">
-            <a th:href="@{profile}" class="btn me-5 navbar-button" style="min-width: 150px">My Profile</a>
+            <a th:href="@{/profile}" class="btn me-5 navbar-button" style="min-width: 150px">My Profile</a>
             <form th:action="@{/logout}" method="post"> <!-- Spring security requires a post request to realise that it needs to log out -->
                 <button type="submit" class="btn me-5 navbar-button" style="min-width: 150px" >Log Out</button>
             </form>
         </div>
 
         <ul class="dropdown-menu dropdown-menu-end">
-            <li><a class="dropdown-item" th:href="@{profile}">My Profile</a></li>
+            <li><a class="dropdown-item" th:href="@{/profile}">My Profile</a></li>
             <li>
                 <form th:action="@{/logout}" method="post"> <!-- Spring security requires a post request to realise that it needs to log out -->
                     <button class="dropdown-item" type="submit">Log Out</button>
