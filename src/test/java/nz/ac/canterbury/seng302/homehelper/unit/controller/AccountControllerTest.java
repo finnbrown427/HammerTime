@@ -40,6 +40,7 @@ public class AccountControllerTest {
     private Model model;
     private Authentication authentication;
     private RedirectAttributes redirectAttributes;
+    private EmailService emailService;
 
     private SecurityContext securityContext;
     private HttpServletRequest request;
@@ -57,7 +58,7 @@ public class AccountControllerTest {
         accountService = Mockito.mock(AccountService.class);
         accountService.addAccount(new Account("jane@email.com", "Jane", "Doe", "P@ssword123"));
         authenticationManager = Mockito.mock(AuthenticationManager.class);
-        EmailService emailService = Mockito.mock(EmailService.class);
+        emailService = Mockito.mock(EmailService.class);
         accountController = new AccountController(accountService, authenticationManager, emailService);
         model = Mockito.mock(Model.class);
         redirectAttributes = Mockito.mock(RedirectAttributes.class);
@@ -559,37 +560,56 @@ public class AccountControllerTest {
     }
 
     @Test
-    void testSubmitPasswordResetRequest_validEmailEntered_successfullyCallsMethods() {
+    void testSubmitPasswordResetRequest_validEmailThatExistsEntered_successfullyCallsMethods() throws MessagingException {
         String email = "john.doe@uclive.ac.nz";
-        Account account = new Account(email, "John", "Doe", "password");
+        Account account = new Account(email, "John", "Doe", "Password1!");
+
         Mockito.when(accountService.accountExists(email)).thenReturn(true);
         Mockito.when(accountService.getAccount(email)).thenReturn(account);
 
-        assertDoesNotThrow(() ->  accountController.submitPasswordResetRequest(email, model));
+        String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(email, model));
         Mockito.verify(accountService, times(1)).saveResetPasswordToken(eq(account), anyString());
+        Mockito.verify(emailService, times(1)).sendResetPasswordEmail(eq(email), anyString());
         Mockito.verify(model).addAttribute("confirmationMessage", "An email was sent to the address if it was recognised");
 
+        assertEquals("forgotPasswordPage", view);
     }
 
     @Test
-    void testSubmitPasswordResetRequest_invalidEmailEntered_doesNotCallFurtherLogic() throws MessagingException {
-        String invalidEmail = "invalid-email";
-//        Model model = Mockito.mock(Model.class);
-        EmailService emailService = Mockito.mock(EmailService.class);
-        EmailValidator emailValidator = Mockito.mock(EmailValidator.class);
+    void testSubmitPasswordResetRequest_validEmailThatDoesntExistEntered_doestCallMethods() throws MessagingException {
+        String email = "nonexistent@uclive.ac.nz";
+        Mockito.when(accountService.accountExists(email)).thenReturn(false);
 
-
-        Mockito.when(accountService.accountExists(invalidEmail)).thenReturn(false);
-        Mockito.when(emailValidator.validateEmail("invalid-email", false, model, "", false, false, false, false)).thenReturn(true);
-
-
-        String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(invalidEmail, model));
-
+        String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(email, model));
 
         Mockito.verify(accountService, Mockito.never()).getAccount(Mockito.anyString());
         Mockito.verify(accountService, Mockito.never()).saveResetPasswordToken(Mockito.any(Account.class), Mockito.anyString());
         Mockito.verify(emailService, Mockito.never()).sendResetPasswordEmail(Mockito.anyString(), Mockito.anyString());
 
         assertEquals("forgotPasswordPage", view);
+    }
+
+    @Test
+    void testSubmitPasswordResetRequest_invalidEmailEntered_doesNotCallFurtherLogic() throws MessagingException {
+        String invalidEmail = "invalid-email";
+        EmailValidator emailValidator = Mockito.mock(EmailValidator.class);
+
+        Mockito.when(accountService.accountExists(invalidEmail)).thenReturn(false);
+        Mockito.when(emailValidator.validateEmail("invalid-email", false, model, "", false, false, false, false)).thenReturn(true);
+
+        String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(invalidEmail, model));
+
+        Mockito.verify(accountService, Mockito.never()).getAccount(Mockito.anyString());
+        Mockito.verify(accountService, Mockito.never()).saveResetPasswordToken(Mockito.any(Account.class), Mockito.anyString());
+        Mockito.verify(emailService, Mockito.never()).sendResetPasswordEmail(Mockito.anyString(), Mockito.anyString());
+
+        assertEquals("forgotPasswordPage", view);
+    }
+
+    @Test
+    void testForgotPasswordPage_whenPageIsLoaded_clearsConfirmationMessage() {
+        String viewName = accountController.forgotPasswordPage(model);
+        assertEquals("forgotPasswordPage", viewName);
+        verify(model).addAttribute("confirmationMessage", null);
     }
 }
