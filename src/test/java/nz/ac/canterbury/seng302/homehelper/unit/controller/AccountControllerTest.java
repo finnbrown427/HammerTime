@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
+import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
@@ -22,6 +23,7 @@ import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Collections;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -553,5 +555,19 @@ public class AccountControllerTest {
         verify(model).addAttribute("oldPasswordError", "Your old password is incorrect");
         verify(model).addAttribute("oldPasswordClass", "is-invalid");
         assertEquals("editPasswordPage", view);
+    }
+
+    @Test
+    void testSubmitPasswordResetRequest_validEmailEntered_succesfullyCallsMethods() {
+        EmailService emailService = Mockito.mock(EmailService.class);
+        String email = "john.doe@uclive.ac.nz";
+        Account account = new Account(email, "John", "Doe", "password");
+        Mockito.when(accountService.accountExists(email)).thenReturn(true);
+        Mockito.when(accountService.getAccount(email)).thenReturn(account);
+
+        assertDoesNotThrow(() ->  accountController.submitPasswordResetRequest(email, model));
+
+        verify(accountService, times(1)).saveResetPasswordToken(eq(account), anyString());
+        assertDoesNotThrow(() -> emailService.sendResetPasswordEmail(eq(email), anyString()));
     }
 }

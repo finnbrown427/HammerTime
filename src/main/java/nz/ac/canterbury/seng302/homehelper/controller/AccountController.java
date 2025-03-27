@@ -438,7 +438,6 @@ public class AccountController {
         email = email.toLowerCase();
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, false, false);
-        //TODO: conformation message
         if (errored) {
             model.addAttribute("emailAddress", email);
             return "forgotPasswordPage";
