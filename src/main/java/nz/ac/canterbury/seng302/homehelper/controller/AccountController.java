@@ -468,9 +468,22 @@ public class AccountController {
      * @return thymeleaf accountPage HTML if successful, resetPasswordPage HTML if errors
      */
     @PostMapping("/resetPassword")
-    public String submitPasswordReset() {
+    public String submitPasswordReset(@RequestParam(name = "token") String token,
+                                      @RequestParam(name = "newPassword") String newPassword,
+                                      @RequestParam(name = "confirmPassword") String confirmPassword,
+                                      Model model) {
         logger.info("POST /resetPassword");
-        return "resetPasswordPage";
+//        boolean errored = PasswordValidator.validatePassword(newPassword, confirmPassword, model, false, true, false, true, true); - for password validation later
+        if (token == null) {
+            return "redirect:/login";
+        }
+        Account account = accountService.getAccountByResetPasswordToken(token);
+        if (account == null) {
+            return "redirect:/login";
+        }
+        accountService.updatePassword(newPassword, account.getEmail());
+        accountService.clearResetPasswordToken(account);
+        return "redirect:/login";
     }
 }
 
