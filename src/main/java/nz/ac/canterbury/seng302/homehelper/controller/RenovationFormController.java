@@ -52,7 +52,7 @@ public class RenovationFormController {
     public String createRecord(@RequestParam(name="displayName", required = false, defaultValue = "") String displayName,
                        @RequestParam(name="displayRenovationDescription", required = false, defaultValue = "") String displayRenovationDescription,
                        @RequestParam(name="errorMessages" , required = false, defaultValue = "") String errorMessage,
-                       @RequestParam(name="displayRooms", required = false, defaultValue = "") List<Room> displayRooms,
+                       @RequestParam(name="displayRooms", required = false, defaultValue = "") List<String> displayRooms,
                        Model model) {
         logger.info("GET /createRenovationRecord");
         model.addAttribute("nameValidityRegex", nameValidityRegex);

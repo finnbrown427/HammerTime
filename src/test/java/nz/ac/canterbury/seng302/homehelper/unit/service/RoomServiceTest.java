@@ -143,8 +143,4 @@ public class RoomServiceTest {
         assertTrue(renovationRecord.getRooms().isEmpty());
 
     }
-
-
-
-
 }

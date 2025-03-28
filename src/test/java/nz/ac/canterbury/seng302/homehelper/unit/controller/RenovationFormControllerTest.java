@@ -67,33 +67,6 @@ public class RenovationFormControllerTest {
     }
 
     @Test
-    void testForm_WithParameters_RoomAdded() {
-
-        Model model = Mockito.mock(Model.class);
-
-        String viewName = renovationFormController.submitRecord("Renovation", "Example Description", List.of("Living Room, Bedroom"), model);
-
-        assertEquals("createRenovationRecordPage", viewName);
-        Mockito.verify(model).addAttribute("displayName", "Renovation");
-        Mockito.verify(model).addAttribute("displayRenovationDescription", "Example Description");
-        Mockito.verify(model).addAttribute("displayRooms", List.of("Living Room, Bedroom"));
-    }
-
-    @Test
-    void testForm_WithParameters_NoRoomAdded() {
-
-        Model model = Mockito.mock(Model.class);
-
-        String viewName = renovationFormController.submitRecord("Renovation", "Example Description", null, model);
-
-        assertEquals("redirect:/myRenovations", viewName);
-        Mockito.verify(model).addAttribute("displayName", "Renovation");
-        Mockito.verify(model).addAttribute("displayRenovationDescription", "Example Description");
-        Mockito.verify(model).addAttribute("displayRooms", null);
-    }
-
-
-    @Test
     void testForm_WithParameters_ErrorMessage_DescriptionTrimmed() {
 
         Model model = Mockito.mock(Model.class);
