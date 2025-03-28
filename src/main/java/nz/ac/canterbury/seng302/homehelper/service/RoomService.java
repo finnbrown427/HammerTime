@@ -57,4 +57,12 @@ public class RoomService {
     public void saveRoomList(List<Room> rooms) {
         roomRepository.saveAll(rooms);
     }
+
+    /**
+     * Saves a room to the database
+     * @param room room to save
+     */
+    public void saveRoom(Room room) {
+        roomRepository.save(room);
+    }
 }

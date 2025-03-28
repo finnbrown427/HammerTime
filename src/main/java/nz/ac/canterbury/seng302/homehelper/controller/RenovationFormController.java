@@ -51,13 +51,13 @@ public class RenovationFormController {
     public String createRecord(@RequestParam(name="displayName", required = false, defaultValue = "") String displayName,
                        @RequestParam(name="displayRenovationDescription", required = false, defaultValue = "") String displayRenovationDescription,
                        @RequestParam(name="errorMessages" , required = false, defaultValue = "") String errorMessage,
-                       @RequestParam(name="displayRooms", required = false, defaultValue = "") String displayRooms,
+                       @RequestParam(name="displayRooms", required = false, defaultValue = "") List<Room> displayRooms,
                        Model model) {
         logger.info("GET /createRenovationRecord");
         model.addAttribute("nameValidityRegex", nameValidityRegex);
         model.addAttribute("displayName", displayName.trim());
         model.addAttribute("displayRenovationDescription", displayRenovationDescription.trim());
-        model.addAttribute("displayRooms", displayRooms.trim());
+        model.addAttribute("displayRooms", displayRooms);
         model.addAttribute("errorMessage", errorMessage); // Make sure errors persist
 
         return "createRenovationRecordPage";
@@ -88,15 +88,15 @@ public class RenovationFormController {
         RenovationRecord renovationRecord = new RenovationRecord(name, renovationDescription, roomEntities, account);
         roomService.setRenovationRecords(roomEntities, renovationRecord);
 
-        if (validityChecks(renovationRecord, roomList, model, true, account)) {
+        if (validityChecks(renovationRecord, roomEntities, model, true, account)) {
             return "createRenovationRecordPage";
         } else {
             try {
                 renovationRecordService.addRenovationRecord(renovationRecord);
                 roomService.saveRoomList(roomEntities);
-                model.addAttribute("displayName", name);
-                model.addAttribute("displayRenovationDescription", renovationDescription);
-                model.addAttribute("displayRooms", roomList);
+//                model.addAttribute("displayName", name);
+//                model.addAttribute("displayRenovationDescription", renovationDescription);
+//                model.addAttribute("displayRooms", roomEntities);
                 return "redirect:/myRenovations";
             } catch (IllegalArgumentException e) {
                 logger.warn("Form submission error: " + e.getMessage());
@@ -134,23 +134,14 @@ public class RenovationFormController {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
 
         if (renovationRecord == null) {
-            // Handle the case when the renovationRecord is not found
             model.addAttribute("errorMessage", "Form not found.");
-            return "errorPage"; // or redirect to an error page
+            return "errorPage";
         }
 
-        // Convert room entities back to string for display
         List<Room> roomEntities = renovationRecord.getRooms();
 
-        // Extract the room names from the Room entities
-        List<String> displayEditRooms = renovationRecord.getRooms().stream()
-                .map(Room::getName)  // Extract the names of rooms
-                .collect(Collectors.toList());
-
         model.addAttribute("nameValidityRegex", nameValidityRegex);
-        // Pass the list of room names (as strings) to the model
-        model.addAttribute("displayEditRooms", displayEditRooms);
-
+        model.addAttribute("displayEditRooms", roomEntities);
         model.addAttribute("renovationRecord", renovationRecord);
         return "editRenovationRecordPage";
     }
@@ -164,25 +155,24 @@ public class RenovationFormController {
     public String updateForm(@PathVariable("id") Long id,
                              @RequestParam(name = "name") String newName,
                              @RequestParam(name = "renovationDescription") String newDescription,
-                             @RequestParam(name = "rooms", required = false) List<String> displayRooms,
+                             @RequestParam(name = "rooms", required = false) List<Room> displayRooms,
                              @RequestParam(name = "originalName") String originalName,
                              RedirectAttributes redirectAttributes,
                              Model model) {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
-        List<Room> userEnteredRooms = roomService.convertToRooms(displayRooms);
 
         // Loop through previous existing rooms and delete them
         // toDo: find a way to not change ids when room already exists - this might be difficult
-        List<Long> currentRoomIds = renovationRecord.getRooms().stream()
-                .map(Room::getId)
-                .collect(Collectors.toList());
-        for (Long roomId : currentRoomIds) {
-            renovationRecordService.deleteRoomFromRenovationRecord(roomId, renovationRecord);
-        }
+//        List<Long> currentRoomIds = renovationRecord.getRooms().stream()
+//                .map(Room::getId)
+//                .collect(Collectors.toList());
+//        for (Long roomId : currentRoomIds) {
+//            renovationRecordService.deleteRoomFromRenovationRecord(roomId, renovationRecord);
+//        }
 
         // Save rooms to renovation and room repos
-        roomService.setRenovationRecords(userEnteredRooms, renovationRecord);
-        roomService.saveRoomList(userEnteredRooms);
+//        roomService.setRenovationRecords(displayRooms, renovationRecord);
+//        roomService.saveRoomList(displayRooms);
 
         String accountEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccount(accountEmail);
@@ -199,7 +189,7 @@ public class RenovationFormController {
             return "editRenovationRecordPage";
         } else {
             logger.info("Updating Form with ID: " + renovationRecord.getId());
-            renovationRecordService.saveEdits(renovationRecord, newName,newDescription, userEnteredRooms);
+            renovationRecordService.saveEdits(renovationRecord, newName,newDescription, displayRooms);
             redirectAttributes.addFlashAttribute("message", "Form updated successfully.");
             return "redirect:/myRenovations";
         }
@@ -211,7 +201,7 @@ public class RenovationFormController {
      * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
      * @return boolean success of the validity checks
      */
-    private boolean validityChecks(RenovationRecord renovationRecord, List<String> roomList,  Model model, boolean newRecord, Account account) {
+    private boolean validityChecks(RenovationRecord renovationRecord, List<Room> roomList,  Model model, boolean newRecord, Account account) {
         String name = renovationRecord.getName();
         String originalName = (String) model.getAttribute("originalName");
         String renovationDescription = renovationRecord.getRenovationDescription();
@@ -240,8 +230,8 @@ public class RenovationFormController {
             }
         }
         if (roomList != null) {
-            for (String ul : roomList) {
-                if (!ul.matches(nameValidityRegex)) {
+            for (Room room : roomList) {
+                if (!room.getName().matches(nameValidityRegex)) {
                     model.addAttribute("errorMessage", "Room names must only include letters, " +
                             "numbers, spaces, dots, hyphens or apostrophes");
                     resetModel(model, name, renovationDescription, roomList);
@@ -273,7 +263,7 @@ public class RenovationFormController {
      * @param renovationDescription renovation description
      * @param roomList renovation room list
      */
-    private void resetModel(Model model, String name, String renovationDescription, List<String> roomList) {
+    private void resetModel(Model model, String name, String renovationDescription, List<Room> roomList) {
         model.addAttribute("displayName", name.trim());
         model.addAttribute("displayRenovationDescription", renovationDescription.trim());
         model.addAttribute("displayRooms", roomList);
@@ -283,10 +273,21 @@ public class RenovationFormController {
      * Displays error message upon adding a room name, then sends response back to the JavaScript
      * @param roomName room to be checked
      * @return response entity
-     * @author gho74
      */
-    @PostMapping("/add-room")
-    public ResponseEntity<String> roomError(@RequestParam String roomName) {
+    @PostMapping("/add-room-edit")
+    public ResponseEntity<String> roomErrorEdit(@RequestParam String roomName, @RequestParam int renovationId ) {
+        if (!roomName.matches(nameValidityRegex)) {
+            return ResponseEntity.badRequest().body("Renovation record room names must only include letters, numbers, spaces, dots, hyphens, or apostrophes.");
+        }
+        Room room = new Room();
+        room.setName(roomName);
+        room.setRenovationRecord(renovationRecordService.getRenovationRecordById((long) renovationId));
+        roomService.saveRoom(room);
+        return ResponseEntity.ok("Room added successfully!");
+    }
+
+    @PostMapping("/add-room-create")
+    public ResponseEntity<String> roomErrorCreate(@RequestParam String roomName) {
         if (!roomName.matches(nameValidityRegex)) {
             return ResponseEntity.badRequest().body("Renovation record room names must only include letters, numbers, spaces, dots, hyphens, or apostrophes.");
         }
