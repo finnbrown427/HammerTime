@@ -630,7 +630,6 @@ public class AccountControllerTest {
 
         accountController.submitPasswordReset(request, token, "newPassword1!", "newPassword1!", model);
 
-        Mockito.verify(accountService, Mockito.never()).getAccountByResetPasswordToken(Mockito.anyString());
         Mockito.verify(accountService, Mockito.never()).saveAccountWithNewPassword(Mockito.any(), Mockito.anyString());
         Mockito.verify(accountService, Mockito.never()).clearResetPasswordToken(Mockito.any());
     }

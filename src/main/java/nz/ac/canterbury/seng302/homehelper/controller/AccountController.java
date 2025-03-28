@@ -476,12 +476,8 @@ public class AccountController {
                                       Model model) {
         logger.info("POST /resetPassword");
         Authentication authentication;
-//        boolean errored = PasswordValidator.validatePassword(newPassword, confirmPassword, model, false, true, false, true, true); - for password validation later
-        if (token == null) {
-            return "redirect:/login";
-        }
         Account account = accountService.getAccountByResetPasswordToken(token);
-        if (account == null) {
+        if (token == null || account == null) {
             return "redirect:/login";
         }
         accountService.saveAccountWithNewPassword(account, newPassword);
