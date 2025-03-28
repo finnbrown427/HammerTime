@@ -301,7 +301,7 @@ public class AccountController {
             return "editPasswordPage";
         }
         //update password in database
-        accountService.updatePassword(newPassword, account.getEmail());
+        accountService.saveAccountWithNewPassword(account, newPassword);
         // get the account again
         account = accountService.getAccount(email);
         logger.info("Password has been updated");

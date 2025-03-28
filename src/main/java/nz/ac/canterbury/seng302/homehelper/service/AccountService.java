@@ -99,17 +99,10 @@ public class AccountService {
     }
 
     /**
-     * Updates the User's password
-     * @param plaintextPassword new password in plaintext as retrieved from the form
-     * @param email User's email address
+     * sets the User's new password and saves the account to the database
+     * @param account User's account
+     * @param newPassword User's new password in plain text
      */
-    public void updatePassword(String plaintextPassword, String email) {
-        email = email.toLowerCase();
-        String hashedPassword = PASSWORD_ENCODER.encode(plaintextPassword);
-        logger.info("new hashed password: {}", hashedPassword);
-        ACCOUNT_REPOSITORY.updatePassword(hashedPassword, email);
-    }
-
     public void saveAccountWithNewPassword(Account account, String newPassword) {
         account.setPassword(PASSWORD_ENCODER.encode(newPassword));
         ACCOUNT_REPOSITORY.save(account);
