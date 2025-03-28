@@ -301,7 +301,7 @@ public class AccountController {
             return "editPasswordPage";
         }
         //update password in database
-        accountService.updatePassword(newPassword, account.getEmail());
+        accountService.saveAccountWithNewPassword(account, newPassword);
         // get the account again
         account = accountService.getAccount(email);
         logger.info("Password has been updated");
@@ -468,9 +468,23 @@ public class AccountController {
      * @return thymeleaf accountPage HTML if successful, resetPasswordPage HTML if errors
      */
     @PostMapping("/resetPassword")
-    public String submitPasswordReset() {
+    public String submitPasswordReset(
+            HttpServletRequest request,
+            @RequestParam(name = "token") String token,
+                                      @RequestParam(name = "newPassword") String newPassword,
+                                      @RequestParam(name = "confirmPassword") String confirmPassword,
+                                      Model model) {
         logger.info("POST /resetPassword");
-        return "resetPasswordPage";
+        Authentication authentication;
+        Account account = accountService.getAccountByResetPasswordToken(token);
+        if (token == null || account == null) {
+            return "redirect:/login";
+        }
+        accountService.saveAccountWithNewPassword(account, newPassword);
+        Account newAccount = accountService.getAccount(account.getEmail());
+        accountService.clearResetPasswordToken(newAccount);
+
+        return "redirect:/login";
     }
 }
 

@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.validation.FormValidation;
@@ -13,6 +14,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
@@ -31,6 +34,7 @@ public class AccountService {
     private static final String CONFIRMATION_CODE_CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789";
     private static final int CONFIRMATION_CODE_LENGTH = 5;
     private static final SecureRandom RANDOM = new SecureRandom();
+    Logger logger = LoggerFactory.getLogger(AccountController.class);
 
 
     @Autowired
@@ -95,14 +99,13 @@ public class AccountService {
     }
 
     /**
-     * Updates the User's password
-     * @param plaintextPassword new password in plaintext as retrieved from the form
-     * @param email User's email address
+     * sets the User's new password and saves the account to the database
+     * @param account User's account
+     * @param newPassword User's new password in plain text
      */
-    public void updatePassword(String plaintextPassword, String email) {
-        email = email.toLowerCase();
-        String hashedPassword = PASSWORD_ENCODER.encode(plaintextPassword);
-        ACCOUNT_REPOSITORY.updatePassword(hashedPassword, email);
+    public void saveAccountWithNewPassword(Account account, String newPassword) {
+        account.setPassword(PASSWORD_ENCODER.encode(newPassword));
+        ACCOUNT_REPOSITORY.save(account);
     }
 
 
