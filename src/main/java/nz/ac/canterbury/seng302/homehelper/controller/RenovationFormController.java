@@ -150,12 +150,11 @@ public class RenovationFormController {
             return "errorPage"; // or redirect to an error page
         }
 
-        // Convert room entities back to string for display
-        List<Room> roomEntities = renovationRecord.getRooms();
-
+        model.addAttribute("displayName", renovationRecord.getName());
+        model.addAttribute("renovationDescription", renovationRecord.getRenovationDescription());
         model.addAttribute("nameValidityRegex", nameValidityRegex);
-        model.addAttribute("displayEditRooms", roomEntities);
         model.addAttribute("renovationRecord", renovationRecord);
+        model.addAttribute("displayRooms", renovationRecord.getRooms());
         return "editRenovationRecordPage";
     }
 
@@ -200,15 +199,12 @@ public class RenovationFormController {
         errored = renovationNameValidator.isValidRenovationName(newName, model, false, isNotUniqueRecord, originalName);
         if (!errored) {
             errored = renovationDescriptionValidator.isValidDescription(newDescription, model);
-        } else {
-            resetModel(model, newName, newDescription, updatedRooms);
         }
         if (!errored) {
             errored = renovationRoomValidator.isValidRoom(model, updatedRooms);
-        } else {
-            resetModel(model, newName, newDescription, updatedRooms);
         }
         if (errored) {
+            resetModel(model, newName, newDescription, updatedRooms);
             model.addAttribute("renovationRecord", originalRenovationRecord);
             return "editRenovationRecordPage";
         } else {
@@ -229,6 +225,7 @@ public class RenovationFormController {
         model.addAttribute("displayName", name.trim());
         model.addAttribute("displayRenovationDescription", renovationDescription.trim());
         model.addAttribute("displayRooms", roomList);
+        model.addAttribute("nameValidityRegex", nameValidityRegex);
     }
 
     /**
