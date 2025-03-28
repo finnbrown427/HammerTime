@@ -115,12 +115,9 @@ public class RenovationFormController {
      * @return thymeleaf createRenovationTaskPage
      */
     @GetMapping("/createRenovationTask/{id}")
-    public String createRenovationTask(@PathVariable("id") Long id, Model model){
-        List<String> rooms = Arrays.asList(
-                "Room 1", "Room 2", "Room 3", "Room 4",
-                "Room 5", "Room 6", "Room 7", "Room 8",
-                "Room 9", "Room 10Room 10Room 10Room 10Room 10Room 10Room 10Room 10"
-        );
+    public String createRenovationTask(@PathVariable("id") Long renovationId, Model model){
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        List<Room> rooms = renovationRecord.getRooms();
         model.addAttribute("rooms", rooms);
         return "createRenovationTaskPage";
     }
