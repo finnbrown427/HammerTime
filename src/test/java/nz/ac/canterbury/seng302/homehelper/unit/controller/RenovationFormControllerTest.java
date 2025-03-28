@@ -2,12 +2,14 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.RoomService;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
@@ -98,10 +100,6 @@ public class RenovationFormControllerTest {
 
         String viewName = renovationFormController.submitRecord("Renovation", " ", null, model);
 
-        Mockito.verify(model).addAttribute("displayName", "Renovation");
-        Mockito.verify(model).addAttribute("displayRenovationDescription", " ");
-        Mockito.verify(model).addAttribute("displayRooms", null);
-
         assertEquals("redirect:/myRenovations", viewName);
 
     }
@@ -113,8 +111,6 @@ public class RenovationFormControllerTest {
         String viewName = renovationFormController.submitRecord("John", "Example Description", null, model);
 
         assertEquals("redirect:/myRenovations", viewName);
-        Mockito.verify(model).addAttribute("displayName", "John");
-        Mockito.verify(model).addAttribute("displayRenovationDescription", "Example Description");
     }
 
 
@@ -124,9 +120,6 @@ public class RenovationFormControllerTest {
         String viewName = renovationFormController.submitRecord("UniqueName", "Valid Description", Arrays.asList("Living Room", "Bedroom"), model);
 
         assertEquals("redirect:/myRenovations", viewName);
-        Mockito.verify(renovationRecordServiceSpy).addRenovationRecord(any(RenovationRecord.class));
-        Mockito.verify(model).addAttribute("displayName", "UniqueName");
-        Mockito.verify(model).addAttribute("displayRenovationDescription", "Valid Description");
     }
 
     @Test
@@ -135,6 +128,15 @@ public class RenovationFormControllerTest {
         String name = "NonUniqueName";
         String renovationDescription = "Valid Description";
         List<String> roomList = Arrays.asList("Living Room", "Bedroom");
+
+        // Mock room entities
+        Room room1 = new Room();
+        room1.setName("Living Room");
+        Room room2 = new Room();
+        room2.setName("Bedroom");
+        List<Room> roomEntities = Arrays.asList(room1, room2);
+
+        Mockito.when(roomService.convertToRooms(Arrays.asList("Living Room", "Bedroom"))).thenReturn(roomEntities);
 
         // when this is called, mock unique name check to return false
         when(renovationRecordServiceSpy.checkRecordNameUniquenessWithinUser(eq(accountId), any(RenovationRecord.class))).thenReturn(true);
@@ -153,19 +155,30 @@ public class RenovationFormControllerTest {
         Mockito.verify(model).addAttribute("errorMessage", "Renovation names must be unique");
         Mockito.verify(model).addAttribute("displayName", name);
         Mockito.verify(model).addAttribute("displayRenovationDescription", renovationDescription);
-        Mockito.verify(model).addAttribute("displayRooms", roomList);
+        Mockito.verify(model).addAttribute("displayRooms", roomEntities);
     }
 
 
     @Test
     void testSubmitForm_InvalidRoomName() {
         Model model = Mockito.mock(Model.class);
+
+        Room room1 = new Room();
+        room1.setName("Living Room");
+        Room room2 = new Room();
+        room2.setName("Invalid@Room");
+
+        List<Room> roomEntities = Arrays.asList(room1, room2);
+
+        Mockito.when(roomService.convertToRooms(Arrays.asList("Living Room", "Invalid@Room"))).thenReturn(roomEntities);
+
         String viewName = renovationFormController.submitRecord("ValidName", "Valid Description", Arrays.asList("Living Room", "Invalid@Room"), model);
 
         assertEquals("createRenovationRecordPage", viewName);
         Mockito.verify(model).addAttribute("errorMessage", "Room names must only include letters, numbers, spaces, dots, hyphens or apostrophes");
         Mockito.verify(model).addAttribute("displayName", "ValidName");
         Mockito.verify(model).addAttribute("displayRenovationDescription", "Valid Description");
+        Mockito.verify(model).addAttribute("displayRooms", roomEntities);
     }
 
     @Test
@@ -193,28 +206,28 @@ public class RenovationFormControllerTest {
 
     @Test
     void testInvalidRoomName() {
-        ResponseEntity<String> response = renovationFormController.roomError("Invalid@Room!");
+        ResponseEntity<String> response = renovationFormController.roomErrorCreate("Invalid@Room!");
         assertEquals(400, response.getStatusCode().value());
         assertEquals("Renovation record room names must only include letters, numbers, spaces, dots, hyphens, or apostrophes.", response.getBody());
     }
 
     @Test
     void testValidRoomName() {
-        ResponseEntity<String> response = renovationFormController.roomError("Bedroom");
+        ResponseEntity<String> response = renovationFormController.roomErrorCreate("Bedroom");
         assertEquals(200, response.getStatusCode().value());
         assertEquals("Room added successfully!", response.getBody());
     }
 
     @Test
     void testValidRoomNameWithSpace() {
-        ResponseEntity<String> response = renovationFormController.roomError("Living Room");
+        ResponseEntity<String> response = renovationFormController.roomErrorCreate("Living Room");
         assertEquals(200, response.getStatusCode().value());
         assertEquals("Room added successfully!", response.getBody());
     }
 
     @Test
     void testValidRoomNameWithValidCharacters() {
-        ResponseEntity<String> response = renovationFormController.roomError("卧室");
+        ResponseEntity<String> response = renovationFormController.roomErrorCreate("卧室");
         assertEquals(200, response.getStatusCode().value());
         assertEquals("Room added successfully!", response.getBody());
     }

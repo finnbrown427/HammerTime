@@ -95,9 +95,6 @@ public class RenovationFormController {
             try {
                 renovationRecordService.addRenovationRecord(renovationRecord);
                 roomService.saveRoomList(roomEntities);
-//                model.addAttribute("displayName", name);
-//                model.addAttribute("displayRenovationDescription", renovationDescription);
-//                model.addAttribute("displayRooms", roomEntities);
                 return "redirect:/myRenovations";
             } catch (IllegalArgumentException e) {
                 logger.warn("Form submission error: " + e.getMessage());
