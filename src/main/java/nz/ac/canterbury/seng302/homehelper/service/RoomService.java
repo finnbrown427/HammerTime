@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class RoomService {
@@ -64,5 +65,62 @@ public class RoomService {
      */
     public void saveRoom(Room room) {
         roomRepository.save(room);
+    }
+
+    /**
+     * Gets a room by its id
+     * @param id id of the room
+     * @return room with the given id if it exists
+     */
+    public Optional<Room> getRoomById(Long id) {
+        return roomRepository.findById(id);
+    }
+
+    /**
+     * Deletes a room by its id
+     * @param id id of the room to delete
+     */
+    public void deleteRoomById(Long id) {
+        roomRepository.deleteById(id);
+    }
+
+    /**
+     * Deletes a list of rooms by their ids
+     * @param removedRoomIds list of room ids to delete
+     */
+    public void deleteRemovedRooms(List<String> removedRoomIds) {
+        for (String roomIdStr : removedRoomIds) {
+            Long roomId = Long.parseLong(roomIdStr);
+            deleteRoomById(roomId);
+        }
+    }
+
+    /**
+     * Processes room data and returns a list of rooms
+     * @param roomData list of room data
+     * @param renovationRecord renovation record to set
+     * @param removedRoomIds list of room ids to remove
+     * @return list of rooms
+     */
+    public List<Room> processRoomData(List<String> roomData, RenovationRecord renovationRecord, List<String> removedRoomIds) {
+        List<Room> updatedRooms = new ArrayList<>();
+
+        for (String roomEntry : roomData) {
+            String[] roomParts = roomEntry.split(":"); // Expecting "roomName:id" format
+            String roomName = roomParts[0].trim();
+            Long roomId = (roomParts.length > 1 && !roomParts[1].equals("null")) ? Long.parseLong(roomParts[1]) : null;
+
+            if (roomId != null) {
+                getRoomById(roomId).ifPresent(updatedRooms::add);
+            } else {
+                Room newRoom = new Room();
+                newRoom.setName(roomName);
+                newRoom.setRenovationRecord(renovationRecord);
+                saveRoom(newRoom);
+                updatedRooms.add(newRoom);
+            }
+        }
+
+        return updatedRooms;
     }
 }

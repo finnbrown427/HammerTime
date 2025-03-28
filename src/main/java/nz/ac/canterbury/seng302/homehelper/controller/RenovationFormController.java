@@ -15,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -155,45 +156,42 @@ public class RenovationFormController {
     public String updateForm(@PathVariable("id") Long id,
                              @RequestParam(name = "name") String newName,
                              @RequestParam(name = "renovationDescription") String newDescription,
-                             @RequestParam(name = "rooms", required = false) List<Room> displayRooms,
+                             @RequestParam(name = "rooms", required = false) List<String> roomData,
                              @RequestParam(name = "originalName") String originalName,
                              RedirectAttributes redirectAttributes,
                              Model model) {
+
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
+        List<Room> existingRooms = renovationRecord.getRooms();
+        List<Room> updatedRooms = new ArrayList<>();
 
-        // Loop through previous existing rooms and delete them
-        // toDo: find a way to not change ids when room already exists - this might be difficult
-//        List<Long> currentRoomIds = renovationRecord.getRooms().stream()
-//                .map(Room::getId)
-//                .collect(Collectors.toList());
-//        for (Long roomId : currentRoomIds) {
-//            renovationRecordService.deleteRoomFromRenovationRecord(roomId, renovationRecord);
-//        }
+        List<String> removedRoomIds = existingRooms.stream()
+                .map(room -> String.valueOf(room.getId()))
+                .collect(Collectors.toList());
 
-        // Save rooms to renovation and room repos
-//        roomService.setRenovationRecords(displayRooms, renovationRecord);
-//        roomService.saveRoomList(displayRooms);
+        if (roomData != null) {
+            updatedRooms = roomService.processRoomData(roomData, renovationRecord, removedRoomIds);
+        }
 
-        String accountEmail = accountService.getCurrentUserEmail();
-        Account account = accountService.getAccount(accountEmail);
-
-        model.addAttribute("originalName", originalName);
+        if (!removedRoomIds.isEmpty()) {
+            roomService.deleteRemovedRooms(removedRoomIds);
+        }
 
         RenovationRecord validityRecordTest;
         validityRecordTest = renovationRecord;
         validityRecordTest.setRenovationDescription(newDescription);
         validityRecordTest.setName(newName);
 
-        if (validityChecks(validityRecordTest, displayRooms, model, false, account)) {
+        if (validityChecks(validityRecordTest, updatedRooms, model, false, accountService.getAccount(accountService.getCurrentUserEmail()))) {
             model.addAttribute("renovationRecord", renovationRecord);
             return "editRenovationRecordPage";
         } else {
-            logger.info("Updating Form with ID: " + renovationRecord.getId());
-            renovationRecordService.saveEdits(renovationRecord, newName,newDescription, displayRooms);
+            renovationRecordService.saveEdits(validityRecordTest, newName, newDescription, updatedRooms);
             redirectAttributes.addFlashAttribute("message", "Form updated successfully.");
             return "redirect:/myRenovations";
         }
     }
+
 
     /**
      * Performs validity checks on the renovation record
