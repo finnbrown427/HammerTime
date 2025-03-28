@@ -52,6 +52,17 @@ public class EmailServiceTest {
     }
 
     @Test
+    public void systemSendsResetPasswordEmail_CorrectDetails_ResetEmailSent() throws MessagingException {
+        String recipient = "test@example.com";
+        String token = "abc123";
+
+        emailService.sendResetPasswordEmail(recipient, token);
+
+        ArgumentCaptor<MimeMessage> mimeMessageCaptor = ArgumentCaptor.forClass(MimeMessage.class);
+        verify(mailSender, times(1)).send(mimeMessageCaptor.capture());
+    }
+
+    @Test
     public void systemSendsEmail_NoContentProvided_EmailSent() throws MessagingException {
         String recipient = "test@example.com";
         String subject = "Test Subject";

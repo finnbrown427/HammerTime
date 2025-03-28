@@ -6,6 +6,9 @@ import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.RoomService;
+import nz.ac.canterbury.seng302.homehelper.validation.RenovationDescriptionValidator;
+import nz.ac.canterbury.seng302.homehelper.validation.RenovationNameValidator;
+import nz.ac.canterbury.seng302.homehelper.validation.RenovationRoomValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +34,11 @@ public class RenovationFormController {
     private final String nameValidityRegex = "[\\p{L}\\d\\s'-]*$"; //Allowed characters
 
     private final AccountService accountService;
+    private final RenovationNameValidator renovationNameValidator = new RenovationNameValidator();
+    private final RenovationDescriptionValidator renovationDescriptionValidator = new RenovationDescriptionValidator();
+    private final RenovationRoomValidator renovationRoomValidator = new RenovationRoomValidator();
+    boolean errored;
+
 
 
     @Autowired
@@ -91,6 +99,17 @@ public class RenovationFormController {
 
         if (validityChecks(renovationRecord, roomEntities, model, true, account)) {
             return "createRenovationRecordPage";
+        errored = false;
+        boolean notUniqueForThisUser = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), renovationRecord);
+        errored = renovationNameValidator.isValidRenovationName(renovationRecord.getName(), model, true, notUniqueForThisUser, name);
+        if (!errored) {
+            errored = renovationDescriptionValidator.isValidDescription(renovationRecord.getRenovationDescription(), model);
+        }
+        if (!errored) {
+            errored = renovationRoomValidator.isValidRoom(model, roomList);
+        }
+        if (errored) {
+            resetModel(model, name, renovationDescription, roomList);
         } else {
             try {
                 renovationRecordService.addRenovationRecord(renovationRecord);
@@ -103,8 +122,8 @@ public class RenovationFormController {
                 model.addAttribute("rooms", roomList);
                 model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
             }
-            return "createRenovationRecordPage";
         }
+        return "createRenovationRecordPage";
     }
 
     /**
@@ -130,13 +149,16 @@ public class RenovationFormController {
 
         if (renovationRecord == null) {
             model.addAttribute("errorMessage", "Form not found.");
-            return "errorPage";
+            return "errorPage"; // or redirect to an error page
         }
 
+        // Convert room entities back to string for display
         List<Room> roomEntities = renovationRecord.getRooms();
 
         model.addAttribute("nameValidityRegex", nameValidityRegex);
-        model.addAttribute("displayEditRooms", roomEntities);
+        // Pass the list of room names (as strings) to the model
+        model.addAttribute("displayEditRooms", displayEditRooms);
+
         model.addAttribute("renovationRecord", renovationRecord);
         return "editRenovationRecordPage";
     }
@@ -150,7 +172,7 @@ public class RenovationFormController {
     public String updateForm(@PathVariable("id") Long id,
                              @RequestParam(name = "name") String newName,
                              @RequestParam(name = "renovationDescription") String newDescription,
-                             @RequestParam(name = "rooms", required = false) List<String> roomData,
+                             @RequestParam(name = "rooms", required = false) List<String> roomList,
                              @RequestParam(name = "originalName") String originalName,
                              RedirectAttributes redirectAttributes,
                              Model model) {
@@ -158,10 +180,58 @@ public class RenovationFormController {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
         List<Room> existingRooms = renovationRecord.getRooms();
         List<Room> updatedRooms = new ArrayList<>();
+        // get original reno record
+        RenovationRecord originalRenovationRecord = renovationRecordService.getRenovationRecordById(id);
+
+        // get user account
+        String accountEmail = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccount(accountEmail);
+
+        // validate new entries
+        errored = false;
+        boolean isNotUniqueRecord = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), originalRenovationRecord);
+        errored = renovationNameValidator.isValidRenovationName(newName, model, false, isNotUniqueRecord, originalName);
+        if (!errored) {
+            errored = renovationDescriptionValidator.isValidDescription(newDescription, model);
+        } else {
+            resetModel(model, newName, newDescription,roomList);
+        }
+        if (!errored) {
+            errored = renovationRoomValidator.isValidRoom(model, roomList);
+        } else {
+            resetModel(model, newName, newDescription,roomList);
+        }
+        if (errored) {
+            resetModel(model, newName, newDescription,roomList);
+            model.addAttribute("renovationRecord", originalRenovationRecord);
+            return "editRenovationRecordPage";
+        } else {
+            List<Room> userEnteredRooms = roomService.convertToRooms(roomList);
+            roomService.setRenovationRecords(userEnteredRooms, originalRenovationRecord);
 
         List<String> removedRoomIds = existingRooms.stream()
                 .map(room -> String.valueOf(room.getId()))
                 .collect(Collectors.toList());
+            // Loop through previous existing rooms and delete them
+            // toDo: find a way to not change ids when room already exists - this might be difficult
+            List<Long> currentRoomIds = originalRenovationRecord.getRooms().stream()
+                    .map(Room::getId)
+                    .collect(Collectors.toList());
+            for (Long roomId : currentRoomIds) {
+                renovationRecordService.deleteRoomFromRenovationRecord(roomId, originalRenovationRecord);
+            }
+
+            RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(id);
+            // set renovation record fields
+            updatedRenovationRecord.setRenovationDescription(newDescription);
+            updatedRenovationRecord.setName(newName);
+
+            // save to renovation record to repo
+            renovationRecordService.save(updatedRenovationRecord);
+
+            // set and save rooms to renovation and room repos
+            roomService.setRenovationRecords(userEnteredRooms, updatedRenovationRecord);
+            roomService.saveRoomList(userEnteredRooms);
 
         if (roomData != null) {
             updatedRooms = roomService.processRoomData(roomData, renovationRecord, removedRoomIds);
@@ -181,6 +251,8 @@ public class RenovationFormController {
             return "editRenovationRecordPage";
         } else {
             renovationRecordService.saveEdits(validityRecordTest, newName, newDescription, updatedRooms);
+            model.addAttribute("originalName", updatedRenovationRecord.getName());
+            logger.info("Updating Form with ID: " + originalRenovationRecord.getId());
             redirectAttributes.addFlashAttribute("message", "Form updated successfully.");
             return "redirect:/myRenovations";
         }

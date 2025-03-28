@@ -101,7 +101,7 @@ public class RenovationRecordServiceTest {
                 .thenReturn(existingRecords);
 
         RenovationRecord newRecord = new RenovationRecord("House", "Newly built!", null, mockAccount);
-        boolean result = renovationRecordService.checkRecordNameUniquenessWithinUser(1L, newRecord);
+        boolean result = renovationRecordService.recordNameNotUniqueForThisUser(1L, newRecord);
 
         Assertions.assertFalse(result);
         Mockito.verify(renovationRecordRepositorySpy).findByAccount(1L);
@@ -124,7 +124,7 @@ public class RenovationRecordServiceTest {
 
         RenovationRecord renovationRecord = new RenovationRecord("New House", "A newly built house.", null, mockAccount);
 
-        boolean uniqueness = renovationRecordService.checkRecordNameUniquenessWithinUser(1L, renovationRecord);
+        boolean uniqueness = renovationRecordService.recordNameNotUniqueForThisUser(1L, renovationRecord);
 
         // Assert that the name is unique
         Assertions.assertFalse(uniqueness);
@@ -147,7 +147,7 @@ public class RenovationRecordServiceTest {
         RenovationRecord newRecord = new RenovationRecord("House", "Newly built!", null, mockAccount);
         newRecord.setId(2L); // Set a different ID
 
-        boolean result = renovationRecordService.checkRecordNameUniquenessWithinUser(1L, newRecord);
+        boolean result = renovationRecordService.recordNameNotUniqueForThisUser(1L, newRecord);
 
         Assertions.assertTrue(result);
         Mockito.verify(renovationRecordRepositorySpy).findByAccount(1L);

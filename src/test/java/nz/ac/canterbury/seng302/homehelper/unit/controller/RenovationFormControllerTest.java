@@ -112,7 +112,7 @@ public class RenovationFormControllerTest {
         Mockito.when(roomService.convertToRooms(Arrays.asList("Living Room", "Bedroom"))).thenReturn(roomEntities);
 
         // when this is called, mock unique name check to return false
-        when(renovationRecordServiceSpy.checkRecordNameUniquenessWithinUser(eq(accountId), any(RenovationRecord.class))).thenReturn(true);
+        when(renovationRecordServiceSpy.recordNameNotUniqueForThisUser(eq(accountId), any(RenovationRecord.class))).thenReturn(true);
 
         // Mock the model to check attributes
         Model model = Mockito.mock(Model.class);

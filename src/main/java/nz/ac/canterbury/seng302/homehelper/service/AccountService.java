@@ -191,6 +191,32 @@ public class AccountService {
         return false;
     }
 
+    /**
+     * Saves a reset password token to the account
+     * @param account account to save the token to
+     * @param token the token to save
+     */
+    public void saveResetPasswordToken(Account account, String token) {
+        account.setResetPasswordToken(token);
+        ACCOUNT_REPOSITORY.save(account);
+    }
 
+    /**
+     * Gets an account by the reset password token
+     * @param token the token to search by
+     * @return the account if it exists, otherwise null
+     */
+    public Account getAccountByResetPasswordToken(String token) {
+        return ACCOUNT_REPOSITORY.findByResetPasswordToken(token);
+    }
+
+    /**
+     * Clears the reset password token from the account
+     * @param account account to clear the token from
+     */
+    public void clearResetPasswordToken(Account account) {
+        account.setResetPasswordToken(null);
+        ACCOUNT_REPOSITORY.save(account);
+}
 
 }

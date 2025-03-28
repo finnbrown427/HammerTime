@@ -81,7 +81,7 @@ public class RenovationRecordService {
      * @param renovationRecord of the renovation
      * @return boolean true if name is not unique, false if it is unique
      */
-    public boolean checkRecordNameUniquenessWithinUser(Long UserId, RenovationRecord renovationRecord) {
+    public boolean recordNameNotUniqueForThisUser(Long UserId, RenovationRecord renovationRecord) {
         List<RenovationRecord> renovationRecords = renovationRecordRepository
                 .findByAccount(UserId);
         for (RenovationRecord renovationRecord1 : renovationRecords) {
@@ -130,7 +130,7 @@ public class RenovationRecordService {
      * @param newDescription new description of the renovation record
      * @param userEnteredRooms new rooms to be added to the renovation record
      */
-    public void saveEdits(RenovationRecord renovationRecord, String newName, String newDescription, List<Room> userEnteredRooms)
+    public RenovationRecord saveEdits(RenovationRecord renovationRecord, String newName, String newDescription, List<Room> userEnteredRooms)
     {
         renovationRecord.getRooms().clear();
         if (userEnteredRooms != null) {
@@ -139,6 +139,7 @@ public class RenovationRecordService {
         renovationRecord.setName(newName);
         renovationRecord.setRenovationDescription(newDescription);
         save(renovationRecord);
+        return renovationRecord;
     }
 
     public List<RenovationRecord> getAllRenovationRecords() {

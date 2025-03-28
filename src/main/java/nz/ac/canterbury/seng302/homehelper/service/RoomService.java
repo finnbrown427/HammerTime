@@ -56,6 +56,9 @@ public class RoomService {
      * @param rooms list of rooms
      */
     public void saveRoomList(List<Room> rooms) {
+        if (rooms == null || rooms.isEmpty()) {
+            return;
+        }
         roomRepository.saveAll(rooms);
     }
 
