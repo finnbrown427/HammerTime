@@ -18,15 +18,16 @@ public class PasswordValidator {
      * @param accountExists             True if the account associated with that email already exists
      * @param isValidPasswordForAccount True if the user's current saved password matches their provided password
      * @param isRegistering             True if the user is registering a new account
+     *                                  True if the user is resetting their password
      * @return errored to main method
      */
-    public boolean validatePassword(String password, String confirmPassword, Model model, boolean errored, boolean isUpdatingPassword, boolean isLoggingIn, boolean accountExists, boolean isValidPasswordForAccount, boolean isRegistering) {
+    public boolean validatePassword(String password, String confirmPassword, Model model, boolean errored, boolean isUpdatingPassword, boolean isLoggingIn, boolean accountExists, boolean isValidPasswordForAccount, boolean isRegistering, boolean isResettingPassword) {
         // if old password doesn't match saved password
         if (errored && isUpdatingPassword) {
             model.addAttribute("oldPasswordError", "Your old password is incorrect");
             model.addAttribute("oldPasswordClass", "is-invalid");
         }
-        if ((isUpdatingPassword || isRegistering) && !formValidation.samePasswords(password, confirmPassword)) {
+        if ((isUpdatingPassword || isRegistering || isResettingPassword) && !formValidation.samePasswords(password, confirmPassword)) {
             if (isUpdatingPassword) {
                 model.addAttribute("confirmPasswordError", "The new passwords do not match");
             } else {
