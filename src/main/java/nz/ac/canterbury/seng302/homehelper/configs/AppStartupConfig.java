@@ -1,4 +1,4 @@
-package nz.ac.canterbury.seng302.homehelper;
+package nz.ac.canterbury.seng302.homehelper.configs;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;

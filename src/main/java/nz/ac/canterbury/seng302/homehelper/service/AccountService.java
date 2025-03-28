@@ -32,11 +32,32 @@ public class AccountService {
     private static final int CONFIRMATION_CODE_LENGTH = 5;
     private static final SecureRandom RANDOM = new SecureRandom();
 
+    private static final String CHARACTERS = "abcdefghijklmnopqrstuvwxyz";
+    private static final int DEFAULT_LENGTH = 3;
+    private static final SecureRandom secureRandom = new SecureRandom();
+
+
+
 
     @Autowired
     public AccountService(AccountRepository accountrepository) {
         this.ACCOUNT_REPOSITORY = accountrepository;
         this.PASSWORD_ENCODER = new BCryptPasswordEncoder();
+    }
+
+    /**
+     * Generate random unique extension for image
+     * @return unique random extension
+     */
+    public static String generateUniqueExtension() {
+        StringBuilder sb = new StringBuilder(DEFAULT_LENGTH);
+
+        for (int i = 0; i < DEFAULT_LENGTH; i++) {
+            int index = secureRandom.nextInt(CHARACTERS.length());
+            sb.append(CHARACTERS.charAt(index));
+        }
+
+        return sb.toString();
     }
 
     /**

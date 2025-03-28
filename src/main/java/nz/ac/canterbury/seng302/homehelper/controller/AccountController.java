@@ -15,6 +15,7 @@ import org.apache.tomcat.util.codec.binary.Base64;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -29,8 +30,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.Arrays;
-import java.util.List;
+import java.util.*;
+
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -40,9 +41,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 
 /**
@@ -56,11 +55,13 @@ public class AccountController {
     private final AccountService accountService;
     private final AuthenticationManager authenticationManager;
     private final EmailService emailService;
+
     private final PasswordValidator passwordValidator;
     private final EmailValidator emailValidator;
     private final NameValidator nameValidator;
 
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
+    private static final String IMAGE_RESOURCE_URL= "http://localhost:8080/images/";
     private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpg", "image/jpeg", "image/png", "image/svg", "image/svg+xml");
 
     @Autowired
@@ -345,6 +346,7 @@ public class AccountController {
         return "redirect:/editProfile";
     }
 
+
     /**
      * Gets login page to be displayed
      *
@@ -429,11 +431,17 @@ public class AccountController {
         return "profilePage";
     }
 
+    /**
+     * Uploads profile picture to user profile
+     * @param file image file to be uploaded
+     * @return error to be displayed or success message with no errors
+     */
     @PostMapping("/image")
     @ResponseBody
     public ResponseEntity<Map<String, String>> uploadProfilePicture(@RequestParam("image") MultipartFile file) {
         Map<String, String> response = new HashMap<>();
         String type;
+
         if (file.isEmpty()) {
             response.put("error", "No file uploaded");
             return ResponseEntity.badRequest().body(response);
@@ -453,26 +461,51 @@ public class AccountController {
             }
         }
         response.put("success", "");
-        // todo: Handle file storage (save to database, filesystem, or cloud storage)
 
-        String originalFileName = StringUtils.cleanPath(file.getOriginalFilename());
-        Path targetLocation = Paths.get("src/main/resources/static/images/" + originalFileName);
-        try {
-            Files.createDirectories(targetLocation.getParent());
-            file.transferTo(targetLocation);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+        // Extract original filename and generate unique name
+        String originalFileName = StringUtils.cleanPath(Objects.requireNonNull(file.getOriginalFilename()));
+        String extension = "";
+        int dotIndex = originalFileName.lastIndexOf(".");
+        if (dotIndex != -1) {
+            extension = originalFileName.substring(dotIndex);
+            originalFileName = originalFileName.substring(0, dotIndex);
         }
 
+        // Generate unique suffix
+        String uniqueSuffix = AccountService.generateUniqueExtension();
+        String newFileName = originalFileName + "_" + uniqueSuffix + extension;
+
+        // Store in "uploads/images/" instead of "src/main/resources/static/images/"
+        Path uploadDir = Paths.get("uploads/images/");
+        Path targetLocation = uploadDir.resolve(newFileName);
+
+        try {
+            Files.createDirectories(uploadDir);
+            file.transferTo(targetLocation);
+        } catch (IOException e) {
+            response.put("error", "Could not save file");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
+
+        // So the file is accessible from the frontend
+        String fileUrl = IMAGE_RESOURCE_URL + newFileName;
+
+        // Save URL to user's profile
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.isAuthenticated()) {
             String username = authentication.getName();
             Account account = accountService.getAccount(username);
-            accountService.updateProfilePicture(account, "/images/" + originalFileName); // updates existing account to include valid profile photo
+            accountService.updateProfilePicture(account, fileUrl);
         }
 
+        // Return the image URL in the response
+        response.put("success", "File uploaded successfully");
+        response.put("url", fileUrl);
         return ResponseEntity.ok(response);
     }
+
+
+
     /**
      * Gets forgot password page to be displayed
      * @return thymeleaf forgotPasswordPage HTML
