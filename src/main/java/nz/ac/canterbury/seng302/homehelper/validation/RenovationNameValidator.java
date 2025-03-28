@@ -33,10 +33,9 @@ public class RenovationNameValidator {
             return true;
         }
 
-        if (isNewRecord && recordIsNotUnique || !isNewRecord && !name.equals(originalName)) {
+        if (isNewRecord && recordIsNotUnique || !isNewRecord && recordIsNotUnique && !originalName.equals(renovationName)) {
             model.addAttribute("errorMessage", "Renovation names must be unique");
             return true;
-
         }
 
         String nameValidityRegex = "[\\p{L}\\d\\s'-]*$";
