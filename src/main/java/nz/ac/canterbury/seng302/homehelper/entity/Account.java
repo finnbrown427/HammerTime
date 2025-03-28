@@ -39,6 +39,9 @@ public class Account {
     @Column(nullable = true, unique = true)
     private String confirmationCode;
 
+    @Column(nullable = true, unique = true)
+    private String resetPasswordToken;
+
     @Column(nullable = false)
     private boolean confirmed = false;
 
@@ -113,6 +116,14 @@ public class Account {
 
     public void setConfirmationCode(String confirmationCode) {
         this.confirmationCode = confirmationCode;
+    }
+
+    public String getResetPasswordToken() {
+        return resetPasswordToken;
+    }
+
+    public void setResetPasswordToken(String resetPasswordToken) {
+        this.resetPasswordToken = resetPasswordToken;
     }
 
     public boolean isConfirmed() {

@@ -44,6 +44,14 @@ public class EmailService {
         sendEmail(to, subject, content);
     }
 
+    public void sendResetPasswordEmail(String to, String token) throws MessagingException {
+        String subject = "Password Reset Request";
+        String content = "A password reset request has been made for your account. If you did not make this request, please ignore this email.<br><br>"
+                + "To reset your password, click the link below:<br><br>"
+                + "<a href=\"http://localhost:8080/resetPassword?token=" + token + "\">Reset Password</a>";
+        sendEmail(to, subject, content);
+    }
+
     /**
      * Sends an email with the provided subject and content to the specified recipient.
      * @param to the recipient's email address

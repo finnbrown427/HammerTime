@@ -31,11 +31,6 @@ public class EmailValidator {
             model.addAttribute("emailClass", "is-invalid");
             errored = true;
         }
-        // Email uniqueness validation
-        if (isResettingPassword && !accountExists) {
-            errored = true;
-        }
-
         return errored;
     }
 }
