@@ -58,5 +58,17 @@ public class AppStartupConfig implements ApplicationRunner {
             account.grantAuthority("ROLE_UNCONFIRMED");
             accountService.addAccount(account);
         }
+        String DEFAULT_EMAIl_4 = "finnbrown427@gmail.com";
+        if (!accountService.accountExists(DEFAULT_EMAIl_4)) {
+            String PASSWORD_4 = "Password1!";
+            String USER_LNAME_4 = "finn";
+            String USER_FNAME_4 = "jane";
+            Account account = new Account(DEFAULT_EMAIl_4, USER_FNAME_4, USER_LNAME_4, PASSWORD_4);
+            account.grantAuthority("ROLE_CONFIRMED");
+            accountService.addAccount(account);
+            String confirmationCode = account.getConfirmationCode();
+            Model model = null;
+            accountService.confirmAccount(account, confirmationCode, model);
+        }
     }
 }
