@@ -33,7 +33,7 @@ public class AccountService {
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private static final String CHARACTERS = "abcdefghijklmnopqrstuvwxyz";
-    private static final int DEFAULT_LENGTH = 3;
+    private static final int DEFAULT_LENGTH = 15;
     private static final SecureRandom secureRandom = new SecureRandom();
 
 
