@@ -229,7 +229,7 @@ public class RenovationFormController {
     }
 
     /**
-     * Displays error message upon adding a room name, then sends response back to the JavaScript
+     * Displays error message upon adding a room name, then sends response back to the JavaScript (used by edit)
      * @param roomName room to be checked
      * @return response entity
      */
@@ -245,6 +245,11 @@ public class RenovationFormController {
         return ResponseEntity.ok("Room added successfully!");
     }
 
+    /**
+     * Displays error message upon adding a room name, then sends response back to the JavaScript (used by create)
+     * @param roomName room to be checked
+     * @return response entity
+     */
     @PostMapping("/add-room-create")
     public ResponseEntity<String> roomErrorCreate(@RequestParam String roomName) {
         if (!roomName.matches(nameValidityRegex)) {
