@@ -118,8 +118,8 @@ public class AccountConfirmationIntegrationTest {
     }
 
     @Test
-    void unconfirmedAccountIsDeletedAfterTimeout() throws InterruptedException {
-        Account account = new Account("timeout@example.com", "Timeout", "User", "P@ssword1");
+    void accountExistsButNotConfirmed_NoCodeInputtedAndTimeoutTimePassed_AccountIsDeleted() throws InterruptedException {
+        Account account = new Account("timeoutDeleted@example.com", "Timeout", "User", "P@ssword1");
         account.grantAuthority("ROLE_UNCONFIRMED");
         accountService.addAccount(account);
 
@@ -129,8 +129,39 @@ public class AccountConfirmationIntegrationTest {
         int toMillis = 1000;
         Thread.sleep((testConfirmationTimeout + timeoutLeniency) * toMillis);
 
-        Account deletedAccount = accountRepository.findByEmail("timeout@example.com");
+        Account deletedAccount = accountRepository.findByEmail("timeoutDeleted@example.com");
         Assertions.assertNull(deletedAccount);
+    }
+
+    @Test
+    void accountExistsAndIsConfirmed_CorrectCodeInputtedAndTimeoutTimePassed_AccountIsNotDeleted() throws Exception {
+        Account account = new Account("timeout@example.com", "Timeout", "User", "P@ssword1");
+        accountService.addAccount(account);
+        SecurityContext securityContext = Mockito.mock(SecurityContext.class);
+        Authentication authentication = Mockito.mock(Authentication.class);
+        User user = new User(account.getEmail(), account.getPassword(), Collections.singletonList(new SimpleGrantedAuthority("ROLE_UNCONFIRMED")));
+
+
+        int testConfirmationTimeout = 5; // 5 sec timeout (though this represents a 10 minute timeout in the actual code)
+        accountService.verificationTimeoutStart(account.getId(), testConfirmationTimeout);
+        int timeoutLeniency = 2;
+        int toMillis = 1000;
+
+        Mockito.when(authentication.getPrincipal()).thenReturn(user);
+        Mockito.when(authentication.isAuthenticated()).thenReturn(true);
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        SecurityContextHolder.setContext(securityContext);
+
+        mockMvc.perform(post("/submitConfirm")
+                .param("code", account.getConfirmationCode()));
+
+        Thread.sleep((testConfirmationTimeout + timeoutLeniency) * toMillis);
+
+        Account confirmedAccount = accountRepository.findByEmail("timeout@example.com");
+        Assertions.assertNotNull(confirmedAccount);
+        Assertions.assertTrue(confirmedAccount.isConfirmed());
+        Assertions.assertTrue(confirmedAccount.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
+
     }
 
     @AfterEach
