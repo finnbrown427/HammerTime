@@ -191,6 +191,17 @@ public class AccountService {
         return false;
     }
 
+    /**
+     * Updates the user's details in the repository
+     * @param account user's first name
+     * @param profilePicture user's last name
+     */
+    public void updateProfilePicture(Account account, String profilePicture) {
+        account.setProfilePicture(profilePicture);
+        ACCOUNT_REPOSITORY.save(account);
+    }
+
+
 
 
 }

@@ -61,7 +61,7 @@ public class AccountController {
     private final NameValidator nameValidator;
 
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
-    private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpg", "image/jpeg", "image/png", "image/svg");
+    private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpg", "image/jpeg", "image/png", "image/svg", "image/svg+xml");
 
     @Autowired
     public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService) {
@@ -433,7 +433,7 @@ public class AccountController {
     @ResponseBody
     public ResponseEntity<Map<String, String>> uploadProfilePicture(@RequestParam("image") MultipartFile file) {
         Map<String, String> response = new HashMap<>();
-
+        String type;
         if (file.isEmpty()) {
             response.put("error", "No file uploaded");
             return ResponseEntity.badRequest().body(response);
@@ -468,7 +468,7 @@ public class AccountController {
         if (authentication != null && authentication.isAuthenticated()) {
             String username = authentication.getName();
             Account account = accountService.getAccount(username);
-            accountService.updateProfilePicture(account, "/images/" + fileExtension); // updates existing account to include valid profile photo
+            accountService.updateProfilePicture(account, "/images/" + originalFileName); // updates existing account to include valid profile photo
         }
 
         return ResponseEntity.ok(response);
