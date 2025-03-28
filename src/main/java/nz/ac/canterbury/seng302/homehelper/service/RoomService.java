@@ -89,6 +89,9 @@ public class RoomService {
      * @param removedRoomIds list of room ids to delete
      */
     public void deleteRemovedRooms(List<String> removedRoomIds) {
+        if (removedRoomIds == null || removedRoomIds.isEmpty()) {
+            return;
+        }
         for (String roomIdStr : removedRoomIds) {
             Long roomId = Long.parseLong(roomIdStr);
             deleteRoomById(roomId);
@@ -104,6 +107,9 @@ public class RoomService {
      */
     public List<Room> processRoomData(List<String> roomData, RenovationRecord renovationRecord, List<String> removedRoomIds) {
         List<Room> updatedRooms = new ArrayList<>();
+        if (roomData == null || roomData.isEmpty()) {
+            return updatedRooms;
+        }
 
         for (String roomEntry : roomData) {
             String[] roomParts = roomEntry.split(":"); // Expecting "roomName:id" format
