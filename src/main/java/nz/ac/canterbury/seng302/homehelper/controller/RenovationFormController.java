@@ -184,42 +184,47 @@ public class RenovationFormController {
                              @RequestParam(name = "originalName") String originalName,
                              RedirectAttributes redirectAttributes,
                              Model model) {
+
         RenovationRecord originalRenovationRecord = renovationRecordService.getRenovationRecordById(id);
         List<Room> userEnteredRooms = roomService.convertToRooms(roomList);
 
+        // Loop through previous existing rooms and delete them
+        // toDo: find a way to not change ids when room already exists - this might be difficult
+        List<Long> currentRoomIds = originalRenovationRecord.getRooms().stream()
+                .map(Room::getId)
+                .collect(Collectors.toList());
+        for (Long roomId : currentRoomIds) {
+            renovationRecordService.deleteRoomFromRenovationRecord(roomId, originalRenovationRecord);
+        }
+
+        // Save rooms to renovation and room repos
+        roomService.setRenovationRecords(userEnteredRooms, originalRenovationRecord);
+        roomService.saveRoomList(userEnteredRooms);
+
         String accountEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccount(accountEmail);
+
+        model.addAttribute("originalName", originalName);
 
         errored = false;
         boolean isUniqueRecord = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), originalRenovationRecord);
         errored = renovationNameValidator.isValidRenovationName(newName, model, false, isUniqueRecord, originalName);
         if (!errored) {
             errored = renovationDescriptionValidator.isValidDescription(newDescription, model);
+        } else {
+            resetModel(model, newName, newDescription,roomList);
         }
         if (!errored) {
             errored = renovationRoomValidator.isValidRoom(model, roomList);
+        } else {
+            resetModel(model, newName, newDescription,roomList);
         }
         if (errored) {
             resetModel(model, newName, newDescription,roomList);
             model.addAttribute("renovationRecord", originalRenovationRecord);
             return "editRenovationRecordPage";
         } else {
-            // Loop through previous existing rooms and delete them
-            // toDo: find a way to not change ids when room already exists - this might be difficult
-            List<Long> currentRoomIds = originalRenovationRecord.getRooms().stream()
-                    .map(Room::getId)
-                    .collect(Collectors.toList());
-            for (Long roomId : currentRoomIds) {
-                renovationRecordService.deleteRoomFromRenovationRecord(roomId, originalRenovationRecord);
-            }
-            // Save rooms to renovation and room repos
-            roomService.setRenovationRecords(userEnteredRooms, originalRenovationRecord);
-            roomService.saveRoomList(userEnteredRooms);
-
-            model.addAttribute("originalName", originalName);
             logger.info("Updating Form with ID: " + originalRenovationRecord.getId());
-            RenovationRecord updatedRecord =  renovationRecordService.saveEdits(originalRenovationRecord, newName,newDescription, userEnteredRooms);
-            model.addAttribute("renovationRecord", updatedRecord);
             redirectAttributes.addFlashAttribute("message", "Form updated successfully.");
             return "redirect:/myRenovations";
         }
