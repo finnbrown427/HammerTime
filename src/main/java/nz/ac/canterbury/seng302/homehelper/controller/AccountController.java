@@ -484,15 +484,9 @@ public class AccountController {
         if (account == null) {
             return "redirect:/login";
         }
-        logger.info("old password: {}", account.getPassword());
-
         accountService.saveAccountWithNewPassword(account, newPassword);
-        account = accountService.getAccount(account.getEmail());
-
-        logger.info("new password: {}", account.getPassword());
-
-        accountService.clearResetPasswordToken(account);
-        logger.info("Password has been updated");
+        Account newAccount = accountService.getAccount(account.getEmail());
+        accountService.clearResetPasswordToken(newAccount);
 
         return "redirect:/login";
     }
