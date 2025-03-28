@@ -468,12 +468,10 @@ public class AccountController {
      * @return thymeleaf accountPage HTML if successful, resetPasswordPage HTML if errors
      */
     @PostMapping("/resetPassword")
-    public String submitPasswordReset(HttpServletRequest request,
-                                      @RequestParam(name = "token") String token,
+    public String submitPasswordReset(@RequestParam(name = "token") String token,
                                       @RequestParam(name = "newPassword") String newPassword,
                                       @RequestParam(name = "confirmPassword") String confirmPassword,
-                                      Model model,
-                                      RedirectAttributes redirectAttributes) {
+                                      Model model) {
         logger.info("POST /resetPassword");
         boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, false, false, false, false, false, true, true);
         if (errored) {
