@@ -141,6 +141,10 @@ public class RenovationRecordService {
         save(renovationRecord);
     }
 
+    public List<RenovationRecord> getAllRenovationRecords() {
+        return renovationRecordRepository.findAll();
+    }
+
 }
 
 
