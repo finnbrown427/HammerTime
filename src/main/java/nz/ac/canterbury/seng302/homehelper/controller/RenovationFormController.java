@@ -3,9 +3,11 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.RoomService;
+import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationDescriptionValidator;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationNameValidator;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationRoomValidator;
@@ -18,6 +20,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -30,6 +33,7 @@ public class RenovationFormController {
 
     private final RenovationRecordService renovationRecordService;
     private final RoomService roomService;
+    private final TaskService taskService;
 
     private final String nameValidityRegex = "[\\p{L}\\d\\s'-]*$"; //Allowed characters
 
@@ -42,10 +46,12 @@ public class RenovationFormController {
 
 
     @Autowired
-    public RenovationFormController(RenovationRecordService renovationRecordService, AccountService accountService, RoomService roomService) {
+    public RenovationFormController(RenovationRecordService renovationRecordService, AccountService accountService, RoomService roomService,
+                                    TaskService taskService) {
         this.renovationRecordService = renovationRecordService;
         this.accountService = accountService;
         this.roomService = roomService;
+        this.taskService = taskService;
     }
 
     /**
@@ -133,9 +139,35 @@ public class RenovationFormController {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
         List<Room> rooms = renovationRecord.getRooms();
         model.addAttribute("rooms", rooms);
+        model.addAttribute("renovationRecord", renovationRecord);
         return "createRenovationTaskPage";
     }
 
+    /**
+     * Completes validation of the create renovation task
+     * and submits it to the database
+     * @param renovationId id of parent renovation record
+     * @param taskName name of task to submit
+     * @param taskDescription description of task to submit
+     * @param rooms list of rooms of task to submit
+     * @param dueDate due date to submit in LocalDate format
+     * @param model model
+     * @return page to redirect to once form submitted
+     */
+    @PostMapping("/createRenovationTask/{id}")
+    public String submitRenovationTask(@PathVariable("id") Long renovationId,
+                                       @RequestParam(name = "name")String taskName,
+                                       @RequestParam(name = "taskDescription") String taskDescription,
+                                       @RequestParam(name = "roomsSelection", required = false) List<Room> rooms, //Not sure of this type atm
+                                       @RequestParam(name = "taskDueDate") LocalDate dueDate,
+                                       Model model){
+        logger.info("POST /createRenovationTask/{id}");
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        // Validation here
+        Task newTask = new Task(renovationRecord, taskName, taskDescription,rooms, dueDate);
+        taskService.saveTask(newTask);
+        return "redirect:/myRenovations";
+    }
     /**
      * This method assists in edit form autofill
      * @param id from url, which determines form data to load
@@ -167,7 +199,7 @@ public class RenovationFormController {
     public String updateForm(@PathVariable("id") Long id,
                              @RequestParam(name = "name") String newName,
                              @RequestParam(name = "renovationDescription") String newDescription,
-                             @RequestParam(name = "rooms", required = false) List<String> roomList,
+                             @RequestParam(name = "rooms", required = false) List<String> roomList, //TODO Noticed this is still string?
                              @RequestParam(name = "originalName") String originalName,
                              RedirectAttributes redirectAttributes,
                              Model model) {
