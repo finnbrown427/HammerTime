@@ -186,4 +186,21 @@ public class AccountServiceTest {
             assertTrue(validChars.indexOf(c) >= 0);
         }
     }
+
+    @Test
+    public void userUploadsProfilePicture_ValidFilePath_AccountUpdated() {
+        String newProfilePicture = "/images/new_profile_picture.png";
+
+        when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
+
+        accountService.updateProfilePicture(testAccount1, newProfilePicture);
+
+        assertEquals(newProfilePicture, testAccount1.getProfilePicture());
+    }
+
+    @Test
+    public void generateUniqueExtension_ValidExtension_ValidStringGenerated() {
+        String newExtension = accountService.generateUniqueExtension();
+        assertEquals(15, newExtension.length());
+    }
 }

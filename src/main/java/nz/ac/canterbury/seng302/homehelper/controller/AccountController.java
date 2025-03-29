@@ -472,7 +472,7 @@ public class AccountController {
         }
 
         // Generate unique suffix
-        String uniqueSuffix = AccountService.generateUniqueExtension();
+        String uniqueSuffix = accountService.generateUniqueExtension();
         String newFileName = originalFileName + "_" + uniqueSuffix + extension;
 
         // Store in "uploads/images/" instead of "src/main/resources/static/images/"

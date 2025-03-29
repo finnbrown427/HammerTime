@@ -49,7 +49,7 @@ public class AccountService {
      * Generate random unique extension for image
      * @return unique random extension
      */
-    public static String generateUniqueExtension() {
+    public String generateUniqueExtension() {
         StringBuilder sb = new StringBuilder(DEFAULT_LENGTH);
 
         for (int i = 0; i < DEFAULT_LENGTH; i++) {
