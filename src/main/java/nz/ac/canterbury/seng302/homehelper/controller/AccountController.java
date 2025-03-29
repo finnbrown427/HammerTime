@@ -464,6 +464,10 @@ public class AccountController {
 
     /**
      * Submits Password reset form
+     * @param token the user's unique password reset token
+     * @param newPassword the new password
+     * @param confirmPassword the new password confirmation
+     * @param model model to pass data to the view
      *
      * @return thymeleaf accountPage HTML if successful, resetPasswordPage HTML if errors
      */
@@ -478,12 +482,8 @@ public class AccountController {
             model.addAttribute( "token", token);
             return "resetPasswordPage";
         }
-
-        if (token == null) {
-            return "redirect:/login";
-        }
         Account account = accountService.getAccountByResetPasswordToken(token);
-        if (account == null) {
+        if (token == null || account == null) {
             return "redirect:/login";
         }
         accountService.saveAccountWithNewPassword(account, newPassword);
