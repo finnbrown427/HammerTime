@@ -18,7 +18,7 @@ public class PasswordValidator {
      * @param accountExists             True if the account associated with that email already exists
      * @param isValidPasswordForAccount True if the user's current saved password matches their provided password
      * @param isRegistering             True if the user is registering a new account
-     *                                  True if the user is resetting their password
+     * @param isResettingPassword       True if the user is resetting their password
      * @return errored to main method
      */
     public boolean validatePassword(String password, String confirmPassword, Model model, boolean errored, boolean isUpdatingPassword, boolean isLoggingIn, boolean accountExists, boolean isValidPasswordForAccount, boolean isRegistering, boolean isResettingPassword) {
