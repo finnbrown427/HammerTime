@@ -66,7 +66,7 @@ public class RenovationFormController {
         model.addAttribute("nameValidityRegex", nameValidityRegex);
         model.addAttribute("displayName", displayName.trim());
         model.addAttribute("displayRenovationDescription", displayRenovationDescription.trim());
-        model.addAttribute("displayRooms", displayRooms);
+//        model.addAttribute("displayRooms", displayRooms);
         model.addAttribute("errorMessage", errorMessage); // Make sure errors persist
 
         return "createRenovationRecordPage";
@@ -122,18 +122,6 @@ public class RenovationFormController {
             }
         }
         return "createRenovationRecordPage";
-    }
-
-    /**
-     * Returns the create task template
-     * @return thymeleaf createRenovationTaskPage
-     */
-    @GetMapping("/createRenovationTask/{id}")
-    public String createRenovationTask(@PathVariable("id") Long renovationId, Model model){
-        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
-        List<Room> rooms = renovationRecord.getRooms();
-        model.addAttribute("rooms", rooms);
-        return "createRenovationTaskPage";
     }
 
     /**
