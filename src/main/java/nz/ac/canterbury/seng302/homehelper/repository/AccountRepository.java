@@ -22,11 +22,17 @@ public interface AccountRepository extends CrudRepository<Account, Long> {
     @Modifying
     @Transactional
     @Query("update Account a set a.fname = :firstName, a.lname = :lastName, a.email = :newEmail where a.email = :oldEmail")
-    int updateAccountBy(@Param("firstName") String firstName,
+    void updateAccountBy(@Param("firstName") String firstName,
                         @Param("lastName") String lastName,
                         @Param("newEmail") String newEmail,
                         @Param("oldEmail") String oldEmail);
+    @Modifying
+    @Transactional
+    @Query("update Account a set a.password = :password where a.email = :email")
+    void updatePassword(@Param("password") String password,
+                        @Param("email") String email);
     @Query("SELECT a FROM Account a where a.confirmationCode = :confirmationCode")
     Account findByConfirmationCode(String confirmationCode);
-
+    @Query("SELECT a FROM Account a where a.resetPasswordToken = :resetPasswordToken")
+    Account findByResetPasswordToken(String resetPasswordToken);
 }

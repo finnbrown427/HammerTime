@@ -3,6 +3,8 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
+import nz.ac.canterbury.seng302.homehelper.validation.FormValidation;
+import nz.ac.canterbury.seng302.homehelper.validation.PasswordValidator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -14,10 +16,14 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.ui.Model;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Arrays;
 import java.util.Objects;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -40,6 +46,7 @@ public class AccountService {
     private static final SecureRandom RANDOM = new SecureRandom();
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
 
+    Logger logger = LoggerFactory.getLogger(AccountController.class);
 
 
     @Autowired
@@ -148,6 +155,16 @@ public class AccountService {
         return this.getAccount(newEmail);
     }
 
+    /**
+     * sets the User's new password and saves the account to the database
+     * @param account User's account
+     * @param newPassword User's new password in plain text
+     */
+    public void saveAccountWithNewPassword(Account account, String newPassword) {
+        account.setPassword(PASSWORD_ENCODER.encode(newPassword));
+        ACCOUNT_REPOSITORY.save(account);
+    }
+
 
     /**
      * Adds an account to persistence
@@ -185,6 +202,10 @@ public class AccountService {
         return code.toString();
     }
 
+    /**
+     * Generates a unique confirmation code that is not already in use
+     * @return a unique confirmation code
+     */
     public String getUniqueConfirmationCode() {
         String code = generateConfirmationCode();
         while (ACCOUNT_REPOSITORY.findByConfirmationCode(code) != null) {
@@ -193,6 +214,11 @@ public class AccountService {
         return code;
     }
 
+    /**
+     * Gets an account by the confirmation code
+     * @param confirmationCode the code to search by
+     * @return the account if it exists, otherwise null
+     */
     public Account getAccountByConfirmationCode(String confirmationCode) {
         return ACCOUNT_REPOSITORY.findByConfirmationCode(confirmationCode);
     }
@@ -203,7 +229,7 @@ public class AccountService {
      * @param code verification code used to get the account matching the code (if any)
      * @return true if matches, otherwise false
      */
-    public boolean confirmAccount(Account account, String code) {
+    public boolean confirmAccount(Account account, String code, Model model) {
         Account accountMatchingConfirmationCode = getAccountByConfirmationCode(code);
 
         if (accountMatchingConfirmationCode != null && Objects.equals(accountMatchingConfirmationCode.getId(), account.getId())) {
@@ -214,6 +240,14 @@ public class AccountService {
             ACCOUNT_REPOSITORY.save(account);
             return true;
         }
+
+        List<String> codeInputs = Arrays.asList("code1Class", "code2Class", "code3Class", "code4Class", "code5Class");
+        for (String codeInput : codeInputs) {
+            model.addAttribute(codeInput, "custom-is-invalid");
+        }
+
+        model.addAttribute("codeError", "Signup code invalid");
+
         return false;
     }
 
@@ -236,4 +270,33 @@ public class AccountService {
         //todo: check if the integration test for this method is correct and if it can be sped up (currently takes 10 minutes)
         //todo: check if the validation border for when wrong code inputted is good enough
     }
+
+    /**
+     * Saves a reset password token to the account
+     * @param account account to save the token to
+     * @param token the token to save
+     */
+    public void saveResetPasswordToken(Account account, String token) {
+        account.setResetPasswordToken(token);
+        ACCOUNT_REPOSITORY.save(account);
+    }
+
+    /**
+     * Gets an account by the reset password token
+     * @param token the token to search by
+     * @return the account if it exists, otherwise null
+     */
+    public Account getAccountByResetPasswordToken(String token) {
+        return ACCOUNT_REPOSITORY.findByResetPasswordToken(token);
+    }
+
+    /**
+     * Clears the reset password token from the account
+     * @param account account to clear the token from
+     */
+    public void clearResetPasswordToken(Account account) {
+        account.setResetPasswordToken(null);
+        ACCOUNT_REPOSITORY.save(account);
+}
+
 }

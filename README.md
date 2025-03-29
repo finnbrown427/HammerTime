@@ -1,8 +1,9 @@
-# SENG302 Home Helper Project - Team Z
+# SENG302 Home Helper Project - Team 700
 Welcome to Home Helper! This is a basic project using ```gradle```, ```Spring Boot```, ```Thymeleaf```, and ```GitLab CI```.
 
 ## Contributors
 
+- SENG302 teaching team
 - Julia Clade
 - Alex McLauchlan
 - Caleb Cooper
@@ -34,10 +35,11 @@ By default, the application will run on local port 8080 [http://localhost:8080](
 ### 2 - Using the application
  
 #### Default User Credentials
-| Username         | Password | Role |
-|------------------|----------|------|
-| john@example.com | P4$$word | USER |
-| jane@example.com | P4$$word | USER |
+| Username         | Password | Role  | Authority        |
+|------------------|----------|-------|------------------|
+| jane@example.com | P4$$word | USER  | ROLE_CONFIRMED   |
+| john@example.com | P4$$word | USER  | ROLE_CONFIRMED   |
+| bob@example.com  | P4$$word | USER  | ROLE_UNCONFIRMED |
 
 
 #### Link to Home Page
@@ -51,7 +53,6 @@ When the application is built using */.gradlew build*, all tests are automatical
 
 ## Known Issues
 - Dropdown menu stays open on resizing window from small to large
-- On Linux machines, if app is restarted while user is logged in, an error will be thrown when the user navigates to the profile page. The user needs to delete cookies and cache to get app working again.
 
 ## References
 
@@ -59,6 +60,9 @@ When the application is built using */.gradlew build*, all tests are automatical
 - [Spring JPA docs](https://docs.spring.io/spring-data/jpa/docs/current/reference/html/)
 - [Thymeleaf Docs](https://www.thymeleaf.org/documentation.html)
 - [Learn resources](https://learn.canterbury.ac.nz/course/view.php?id=17797&section=8)
+
+## License
+HomeHelper-Team700 © 2025 by Julia Clade, Alex McLauchlan, Caleb Cooper, Steven Leishman, Gordon Homewood, Jack Kuruvilla, Finn Brown is licensed under CC BY-NC-SA 4.0
 
 ## Information about included build files/scripts
 Whilst these scripts and files will not be of use until later in the course when you set up continuous integration (CI) we have included files with default behaviour, and some for reference.

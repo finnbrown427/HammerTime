@@ -8,12 +8,15 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.stereotype.Service;
 
 /**
  * Service we will use to send the confirmation codes via email
  */
 @Service
+@EnableAsync
 public class EmailService {
     private final JavaMailSender mailSender;
     Logger logger = LoggerFactory.getLogger(EmailService.class);
@@ -42,12 +45,21 @@ public class EmailService {
         sendEmail(to, subject, content);
     }
 
+    public void sendResetPasswordEmail(String to, String token) throws MessagingException {
+        String subject = "Password Reset Request";
+        String content = "A password reset request has been made for your account. If you did not make this request, please ignore this email.<br><br>"
+                + "To reset your password, click the link below:<br><br>"
+                + "<a href=\"http://localhost:8080/resetPassword?token=" + token + "\">Reset Password</a>";
+        sendEmail(to, subject, content);
+    }
+
     /**
      * Sends an email with the provided subject and content to the specified recipient.
      * @param to the recipient's email address
      * @param subject the subject of the email
      * @param content the content of the email
      */
+    @Async
     public void sendEmail(String to, String subject, String content) throws MessagingException {
         logger.info("Preparing message to send to {}", to);
         MimeMessage message = mailSender.createMimeMessage();

@@ -7,7 +7,10 @@ import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
+import nz.ac.canterbury.seng302.homehelper.validation.EmailValidator;
 import nz.ac.canterbury.seng302.homehelper.validation.FormValidation;
+import nz.ac.canterbury.seng302.homehelper.validation.NameValidator;
+import nz.ac.canterbury.seng302.homehelper.validation.PasswordValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,9 +25,11 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 
@@ -40,7 +45,9 @@ public class AccountController {
     private final AccountService accountService;
     private final AuthenticationManager authenticationManager;
     private final EmailService emailService;
-
+    private final PasswordValidator passwordValidator;
+    private final EmailValidator emailValidator;
+    private final NameValidator nameValidator;
 
     @Autowired
     public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService) {
@@ -48,6 +55,9 @@ public class AccountController {
         this.accountService = accountService;
         this.authenticationManager = authenticationManager;
         this.emailService = emailService;
+        this.passwordValidator = new PasswordValidator();
+        this.emailValidator = new EmailValidator();
+        this.nameValidator = new NameValidator();
     }
 
     /**
@@ -85,8 +95,9 @@ public class AccountController {
 
         email = email.toLowerCase();
         String currentUserEmail = accountService.getCurrentUserEmail();
-        errored = validateNames(firstName, lastName, model);
-        errored = validateEmailForNewAccountsOrEditing(email, errored, model, true, currentUserEmail);
+        errored = nameValidator.validateNames(firstName, lastName, model);
+        boolean accountExists = accountService.accountExists(email);
+        errored = emailValidator.validateEmail(email, errored, model, currentUserEmail, accountExists, true, false, false );
         if (errored) {
             model.addAttribute("fNameText", firstName); // This is how we pass through the users inputs to the refreshed page
             model.addAttribute("lNameText", lastName);
@@ -135,137 +146,6 @@ public class AccountController {
         return "editProfilePage";
     }
 
-    /**
-     * Name validation
-     * blank, non-alphabetical except hyphen, space or apostrophe or too long
-     * @param firstName User's first name as entered in registration form. Cannot be blank, non-alphabetical except hyphen, space or apostrophe or too long
-     * @param lastName  User's last name as entered in registration form. Cannot be non-alphabetical except hyphen, space or apostrophe or too long
-     * @param model Model to pass information back through to the html
-     * @return boolean
-     */
-    private boolean validateNames(String firstName, String lastName, Model model) {
-        boolean errored = false;
-        if (formValidation.inputEmpty(firstName)) {
-            model.addAttribute("firstNameError", "First name cannot be empty"); // This is how we pass through an error message to the input field
-            model.addAttribute("firstNameClass", "is-invalid"); // NOTE: is-invalid is a built-in class that sets the border of a form input to red and adds a little icon too
-            errored = true;
-        } else if (!formValidation.correctNameRequirements(firstName)) {
-            model.addAttribute("firstNameError", "First name must only include letters, spaces, hyphens or apostrophes");
-            model.addAttribute("firstNameClass", "is-invalid");
-            errored = true;
-        } else if (formValidation.nameNotTooLong(firstName)) {
-            model.addAttribute("firstNameError", "First name must be 64 characters long or less");
-            model.addAttribute("firstNameClass", "is-invalid");
-            errored = true;
-        }
-        if (!formValidation.inputEmpty(firstName) && !formValidation.correctNameRequirements(lastName)) {
-            model.addAttribute("lastNameError", "Last name must only include letters spaces, hyphens or apostrophes");
-            model.addAttribute("lastNameClass", "is-invalid");
-            errored = true;
-        } else if (formValidation.nameNotTooLong(lastName)) {
-            model.addAttribute("lastNameError", "Last name must be 64 characters long or less");
-            model.addAttribute("lastNameClass", "is-invalid");
-            errored = true;
-        }
-        return errored;
-    }
-
-    /**
-     * @param email User's email entered in registration form
-     * @param errored Boolean to control flow when the incorrect information is entered
-     * @param model Model to pass parameters through to the html
-     * @return errored to main method
-     */
-    private boolean validateEmailForNewAccountsOrEditing(String email, boolean errored, Model model, boolean isUpdatingProfile, String currentUserEmail) {
-        if (formValidation.inputEmpty(email) || !formValidation.correctEmailAddressFormat(email)) {
-            model.addAttribute("emailError", "Email address must be in the form 'jane@doe.nz'");
-            model.addAttribute("emailClass", "is-invalid");
-            errored = true;
-        }
-
-        // Email uniqueness validation for registration
-        // When updating profile, the new email can match the current email only
-        if ((!isUpdatingProfile && accountService.accountExists(email)) || (isUpdatingProfile && accountService.accountExists(email) && !email.equals(currentUserEmail))) {
-            model.addAttribute("emailError", "This email address is already in use");
-            model.addAttribute("emailClass", "is-invalid");
-            logger.info("Duplicate email found: " + email);
-            errored = true;
-        }
-
-        // Email validation
-        // If empty or malformed (email needs prefix, second level domain and top level domain or has invalid characters)
-        // Regex acquired from https://regex-generator.olafneumann.org/?sampleText=jane%40doe.nz&flags=i&selection=0%7CRFC2822%20e-mail
-        // This regex meets the requirements of the RFC2822 email standard
-        if (formValidation.inputEmpty(email) || !formValidation.correctEmailAddressFormat(email)) {
-            model.addAttribute("emailError", "Email address must be in the form 'jane@doe.nz'");
-            model.addAttribute("emailClass", "is-invalid");
-            errored = true;
-        }
-        return errored;
-    }
-
-    /**
-     *
-     * @param email user's email
-     * @param password user's password
-     * @param errored Boolean to control flow when the incorrect information is entered
-     * @param model Model to pass parameters through to the html
-     * @return errored to main method
-     */
-    private boolean validateEmailAndPasswordForLogin(String email, String password, boolean errored, Model model) {
-        // Email validation
-        // Malformed or unknown
-        if (formValidation.inputEmpty(email) || !formValidation.correctEmailAddressFormat(email)) {
-            model.addAttribute("emailError", "Email address must be in the form 'jane@doe.nz'"); // This is how we pass through an error message to the input field
-            model.addAttribute("emailClass", "is-invalid"); // NOTE: is-invalid is a built-in class that sets the border of a form input to red and adds a little icon too
-            errored = true;
-        }
-
-        // Password invalid
-        // Empty or incorrect password
-        // account doesn't exist
-        if (!errored) {
-            if (formValidation.inputEmpty(password) || !accountService.accountExists(email) || !accountService.isValidPassword(email, password)) {
-                model.addAttribute("generalError", "The email address is unknown, or the password is invalid");
-                model.addAttribute("emailClass", "is-invalid");
-                model.addAttribute("passwordClass", "is-invalid");
-                errored = true;
-            }
-        }
-        return errored;
-    }
-
-
-    /**
-     * Password validation. password needs 8+ characters, 1 uppercase, 1 lowercase, 1 number, 1 special character
-     * @param password password needs 8+ characters, 1 uppercase, 1 lowercase, 1 number, 1 special character
-     * @param errored Boolean to control flow when the incorrect information is entered
-     * @param model Model to pass parameters through to the html
-     * @return errored to main method
-     */
-    private boolean validatePassword(String password,String confirmPassword, boolean errored, boolean isUpdatingPassword, Model model) {
-        // if old password doesn't match saved password
-        if (errored && isUpdatingPassword) {
-            model.addAttribute("oldPasswordError", "Your old password is incorrect");
-            model.addAttribute("oldPasswordClass", "is-invalid");
-        }
-        if (!formValidation.samePasswords(password, confirmPassword)) {
-            if (isUpdatingPassword) {
-                model.addAttribute("confirmPasswordError", "The new passwords do not match");
-            } else {
-                model.addAttribute("confirmPasswordError", "Passwords do not match");
-            }
-            model.addAttribute("confirmPasswordClass", "is-invalid");
-            errored = true;
-        }
-        if (!formValidation.correctPasswordRequirements(password)) { // Matches regex in HTML, for source link, refer to HTML file
-            model.addAttribute("passwordError", "Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.");
-            model.addAttribute("passwordClass", "is-invalid");
-            model.addAttribute("confirmPasswordClass", "is-invalid");
-            errored = true;
-        }
-        return errored;
-    }
 
 
     /**
@@ -291,9 +171,10 @@ public class AccountController {
         boolean errored;
 
         email = email.toLowerCase();
-        errored = validateNames(firstName, lastName, model);
-        errored = validateEmailForNewAccountsOrEditing(email, errored, model, false, "");
-        errored = validatePassword(password, confirmPassword, errored, false,model);
+        errored = nameValidator.validateNames(firstName, lastName, model);
+        boolean accountExists = accountService.accountExists(email);
+        errored = emailValidator.validateEmail(email, errored, model, null, accountExists, false, false, true);
+        errored = passwordValidator.validatePassword(password, confirmPassword, model, errored, false, false, accountExists, false, true);
 
         if (errored) {
             model.addAttribute("firstName", firstName); // This is how we pass through the users inputs to the refreshed page
@@ -315,7 +196,6 @@ public class AccountController {
             logger.debug("Account registered: First Name={}, Last Name={} Email={}", firstName, lastName, email);
             try {
                 logger.info("Sending email verification confirmation");
-
                 String confirmationCode = account.getConfirmationCode();
                 emailService.sendConfirmationEmail(email, confirmationCode);
 
@@ -352,16 +232,17 @@ public class AccountController {
         return "confirmationPage";
     }
 
-    @PostMapping("/submitConfirm")
+    @PostMapping("/confirmation")
     public String submitConfirmationForm(HttpServletRequest request,
                                          @RequestParam(name = "code") String code,
-                                         Model model) {
-        logger.info("POST /submitConfirm");
+                                         Model model,
+                                         RedirectAttributes redirectAttributes) {
+        logger.info("POST /confirmation");
 
         String currentUserEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccount(currentUserEmail);
 
-        if (!accountService.confirmAccount(account, code)) {
+        if (!accountService.confirmAccount(account, code, model)) {
             List<String> codeInputs = Arrays.asList("code1", "code2", "code3", "code4", "code5");
             for (int i = 0; i < codeInputs.size(); i++) {
                 if (i < code.length()) {
@@ -374,14 +255,11 @@ public class AccountController {
             return "confirmationPage";
         }
 
-        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
-        Authentication authentication = authenticationManager.authenticate(token);
-        if (authentication.isAuthenticated()) {
-            SecurityContextHolder.getContext().setAuthentication(authentication);
-            request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
-        }
+        SecurityContextHolder.clearContext();
 
-        return "redirect:/profile";
+        redirectAttributes.addFlashAttribute("confirmationCodeSuccess", "Your account has been activated, please log in");
+
+        return "redirect:/login";
     }
 
     /**
@@ -389,9 +267,17 @@ public class AccountController {
      * @return thymeleaf editPasswordPage HTML
      */
     @GetMapping("/editPassword")
-    public String editPassword() {
+    public String editPassword(Model model) {
         logger.info("GET /editPasswordPage");
 
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
+                return "redirect:/confirmation";
+            }
+            return "redirect:/home";
+        }
         return "editPasswordPage";
     }
 
@@ -402,7 +288,8 @@ public class AccountController {
      * Confirmation email is sent to user.
      */
     @PostMapping("/editPassword")
-    public String updatePassword(@RequestParam(name = "oldPassword") String oldPassword,
+    public String updatePassword(HttpServletRequest request,
+                                 @RequestParam(name = "oldPassword") String oldPassword,
                                  @RequestParam(name = "newPassword") String newPassword,
                                  @RequestParam(name = "confirmPassword") String confirmPassword,
                                  Model model) {
@@ -410,19 +297,41 @@ public class AccountController {
 
         // retrieve user account from database
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-        Account account = accountService.getAccount(username);
+        String email = authentication.getName();
+        Account account = accountService.getAccount(email);
 
         // check old password matches the password in database
-        boolean match = accountService.isValidPassword(account.getEmail(), oldPassword);
+        boolean isMatch = accountService.isValidPassword(account.getEmail(), oldPassword);
         // validate password entries and pass error messages to html
-        boolean errored = validatePassword(newPassword, confirmPassword, !match, true, model);
+        boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, !isMatch, true, false, false, false, false);
 
         if (errored) {
             return "editPasswordPage";
         }
-        // TODO update password in database
-        // TODO send confirmation email
+        //update password in database
+        accountService.saveAccountWithNewPassword(account, newPassword);
+        // get the account again
+        account = accountService.getAccount(email);
+        logger.info("Password has been updated");
+        // make a new token for the new user credentials
+        UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
+        authentication = authenticationManager.authenticate(token);
+        if (authentication.isAuthenticated()) {
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+            request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
+            model.addAttribute("account", account); // We need to pass the account through to the html to display info
+        }
+
+        // send notification email
+        String content = "Your password has been updated successfully";
+        String subject = "Password updated";
+        try {
+            logger.info("Sending email to notify of password changes");
+            emailService.sendEmail(email, subject, content);
+        } catch (MessagingException e) {
+            logger.error("Failed to send email");
+            logger.error("More info: {}", e.getMessage());
+        }
         return "redirect:/editProfile";
     }
 
@@ -436,7 +345,7 @@ public class AccountController {
         logger.info("GET /login");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/main";
         }
 
@@ -459,7 +368,12 @@ public class AccountController {
         logger.info("POST /login");
         boolean errored = false;
         email = email.toLowerCase();
-        errored = validateEmailAndPasswordForLogin(email, password, errored, model);
+        boolean accountExists = accountService.accountExists(email);
+        errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, false, false );
+        if (!errored) {
+            boolean isValidPasswordForAccount = accountService.isValidPassword(email,password);
+            errored = passwordValidator.validatePassword(password, "", model, errored, false, true, accountExists, isValidPasswordForAccount, false);
+        }
         if (errored) {
             model.addAttribute("emailAddress", email); // This is how we pass through the users inputs to the refreshed page
             return "loginPage";
@@ -504,8 +418,81 @@ public class AccountController {
         return "profilePage";
     }
 
+    /**
+     * Gets forgot password page to be displayed
+     * @return thymeleaf forgotPasswordPage HTML
+     */
+    @GetMapping("/forgotPassword")
+    public String forgotPasswordPage(Model model) {
+        logger.info("GET /forgotPassword");
+        // Clear any previous conformation message
+        model.addAttribute("confirmationMessage", null);
+        return "forgotPasswordPage";
+    }
 
+    /**
+     * Submits Password reset request form and validates user input
+     *
+     * @param email    user's email
+     * @param model    model to pass data to the view
+     * @return thymeleaf forgotPasswordPage HTML
+     */
+    @PostMapping("/forgotPassword")
+    public String submitPasswordResetRequest(
+            @RequestParam(name = "username") String email,
+            Model model) throws MessagingException {
+        logger.info("POST /forgotPassword");
+        boolean errored = false;
+        email = email.toLowerCase();
+        boolean accountExists = accountService.accountExists(email);
+        errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, false, false);
+        if (errored) {
+            model.addAttribute("emailAddress", email);
+            return "forgotPasswordPage";
+        }
+        model.addAttribute("confirmationMessage", "An email was sent to the address if it was recognised");
+        if (accountExists) {
+            Account account = accountService.getAccount(email);
+            String token = UUID.randomUUID().toString(); // UUID token idea from Chat-GPT
+            accountService.saveResetPasswordToken(account, token);
+            emailService.sendResetPasswordEmail(email, token);
+        }
+        return "forgotPasswordPage";
+    }
 
+    /**
+     * Gets reset password page to be displayed
+     * @return thymeleaf resetPasswordPage HTML
+     */
+    @GetMapping("/resetPassword")
+    public String resetPasswordPage() {
+        logger.info("GET /resetPassword");
+        return "resetPasswordPage";
+    }
 
+    /**
+     * Submits Password reset form
+     *
+     * @return thymeleaf accountPage HTML if successful, resetPasswordPage HTML if errors
+     */
+    @PostMapping("/resetPassword")
+    public String submitPasswordReset(
+            HttpServletRequest request,
+            @RequestParam(name = "token") String token,
+                                      @RequestParam(name = "newPassword") String newPassword,
+                                      @RequestParam(name = "confirmPassword") String confirmPassword,
+                                      Model model) {
+        logger.info("POST /resetPassword");
+        Authentication authentication;
+        Account account = accountService.getAccountByResetPasswordToken(token);
+        if (token == null || account == null) {
+            return "redirect:/login";
+        }
+        accountService.saveAccountWithNewPassword(account, newPassword);
+        Account newAccount = accountService.getAccount(account.getEmail());
+        accountService.clearResetPasswordToken(newAccount);
 
+        return "redirect:/login";
+    }
 }
+

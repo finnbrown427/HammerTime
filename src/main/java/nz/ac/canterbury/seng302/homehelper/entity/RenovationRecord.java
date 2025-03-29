@@ -13,6 +13,7 @@ import java.util.List;
 public class RenovationRecord {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "renovation_record_id")
     private Long id;
 
     @Column(nullable = false)
@@ -21,13 +22,17 @@ public class RenovationRecord {
     @Column(nullable = false, length = 512)
     private String renovationDescription;
 
-    @ElementCollection
-    @CollectionTable(name = "form_result_rooms", joinColumns = @JoinColumn(name = "form_result_id"))
     @Column(name = "room")
-    private List<String> rooms;
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "renovation_record_id")
+    private List<Room> rooms;
 
     @Column
     private LocalDateTime createdTimestamp;
+
+    @ManyToOne
+    @JoinColumn(name = "account_id")
+    private Account account;
 
     /**
      * JPA required no-args constructor
@@ -38,16 +43,15 @@ public class RenovationRecord {
      * Creates a new RenovationRecord object
      * @param name name of user
      * @param renovationDescription user's favourite programming renovationDescription
-     * @param rooms a list of rooms that can be optionally added
+     * @param room a list of rooms that can be optionally added
      */
-
-    public RenovationRecord(String name, String renovationDescription, List<String> rooms) {
+    public RenovationRecord(String name, String renovationDescription, List<Room> room, Account account) {
         this.name = name;
         this.renovationDescription = renovationDescription;
-        this.rooms = rooms;
+        this.rooms = room;
+        this.account = account;
     }
 
-    // Getter and Setter for 'id'
     public Long getId() {
         return id;
     }
@@ -56,7 +60,18 @@ public class RenovationRecord {
         this.id = id;
     }
 
-    // Getter and Setter for 'name'
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setRenovationDescription(String renovationDescription) {
+        this.renovationDescription = renovationDescription;
+    }
+
+    public void setRooms(List<Room> rooms) {
+        this.rooms = rooms;
+    }
+
     public String getName() {
         return name;
     }
@@ -69,7 +84,7 @@ public class RenovationRecord {
             return createdTimestamp;
         }
 
-    public List<String> getRooms() {
+    public List<Room> getRooms() {
         return rooms;
     }
 
