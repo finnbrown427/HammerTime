@@ -41,7 +41,7 @@
             <div class="mb-3">
                 <label for="renovationDescription" class="form-label label-alternate">Renovation Description:</label>
                 <textarea class="form-control" id="renovationDescription" placeholder="Description"
-                          th:name="renovationDescription" th:text="${displayRenovationDescription}" data-cy="renovationDescription"
+                          th:name="renovationDescription" th:text="${renovationRecord.renovationDescription}" data-cy="renovationDescription"
                           autofocus></textarea>
                 <p class="character-count label-alternate2">
                     <span id="char">0</span>/512
