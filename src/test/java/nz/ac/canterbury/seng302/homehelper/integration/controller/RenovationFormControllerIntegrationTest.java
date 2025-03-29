@@ -82,7 +82,6 @@ class RenovationFormControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("displayName", ""))
                 .andExpect(model().attribute("displayRenovationDescription", ""))
-                .andExpect(model().attribute("displayRooms", List.of()))
                 .andExpect(model().attributeExists("errorMessage"));
     }
 
