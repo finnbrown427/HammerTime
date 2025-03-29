@@ -88,6 +88,9 @@ public class AccountServiceTest {
 
         //Add 2 accounts to the repository
         AccountService accountService = new AccountService(accountRepositorySpy);
+        Long accountId = accountService.addAccount(testAccount1);
+        Long accountId2 = accountService.addAccount(testAccount2);
+
         accountService.addAccount(testAccount1);
         accountService.addAccount(testAccount2);
 

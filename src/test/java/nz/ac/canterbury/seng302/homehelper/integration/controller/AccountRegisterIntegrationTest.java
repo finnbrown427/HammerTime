@@ -60,7 +60,9 @@ public class AccountRegisterIntegrationTest {
 
     //Manual setup of MockMvc
     @PostConstruct
-    public void setupMockMvc() {mockMvc = MockMvcBuilders.standaloneSetup(accountController).build();}
+    public void setupMockMvc() {
+        mockMvc = MockMvcBuilders.standaloneSetup(accountController).build();
+    }
 
 
     @Test
@@ -100,28 +102,4 @@ public class AccountRegisterIntegrationTest {
         Mockito.verify(emailService, Mockito.times(0)).sendConfirmationEmail(Mockito.eq("janedoe@gmail.com"), Mockito.anyString());
     }
 
-    @Test
-    //FAILING TEST CHECK ISSUES WITH BEFORE TIMEOUT CALL GET ID IN ACCOUNT CONTROLLER
-    //TEST IS SAME AS UNIT TEST WITH SAME NAME AS WAS TRYING BOTH TYPES
-    public void testSubmitForm_validCredentialsEntered_redirectToConfirmationPageAndStartTimeout() throws Exception {
-        when(accountServiceMock.accountExists("test@example.com")).thenReturn(false);
-
-        Authentication authentication = mock(Authentication.class);
-        when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
-
-
-        mockMvc.perform(post("/register")
-                        .param("firstName", "John")
-                        .param("lastName", "Doe")
-                        .param("username", "test@example.com")
-                        .param("password", "P@ssword1")
-                        .param("confirmPassword", "P@ssword1"))
-                .andExpect(status().isOk())  // Expecting redirection after success
-                .andExpect(redirectedUrl("/confirmation"));  // Redirect to confirmation page
-
-
-
-        verify(accountServiceMock, times(1)).addAccount(any(Account.class));
-        verify(emailService, times(1)).sendConfirmationEmail(eq("test@example.com"), anyString());
-    }
 }

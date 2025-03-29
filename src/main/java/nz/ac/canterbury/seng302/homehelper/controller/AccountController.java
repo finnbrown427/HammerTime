@@ -184,7 +184,7 @@ public class AccountController {
         } else {
             Account account = new Account(email, firstName, lastName, password);
             account.grantAuthority("ROLE_UNCONFIRMED");
-            accountService.addAccount(account);
+            long accountID = accountService.addAccount(account);
 
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
             Authentication authentication = authenticationManager.authenticate(token);
@@ -199,7 +199,6 @@ public class AccountController {
                 String confirmationCode = account.getConfirmationCode();
                 emailService.sendConfirmationEmail(email, confirmationCode);
 
-                long accountID = account.getId();
                 int confirmationTimeout = 600; // 10 mins (60 * 10)
                 accountService.verificationTimeoutStart(accountID, confirmationTimeout);
 

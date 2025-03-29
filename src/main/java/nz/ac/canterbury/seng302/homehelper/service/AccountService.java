@@ -170,14 +170,13 @@ public class AccountService {
      * Adds an account to persistence
      * @param account object to persist
      */
-    public void addAccount(Account account) {
+    public Long addAccount(Account account) {
         account.setPassword(PASSWORD_ENCODER.encode(account.getPassword()));
         account.setCreatedTimestamp(LocalDateTime.now());
-
         String confirmationToken = getUniqueConfirmationCode();
         account.setConfirmationCode(confirmationToken);
 
-        ACCOUNT_REPOSITORY.save(account);
+        return ACCOUNT_REPOSITORY.save(account).getId();
     }
 
     /**

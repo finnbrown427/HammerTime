@@ -244,25 +244,13 @@ public class AccountControllerTest {
     //TEST IS SAME AS UNIT TEST WITH SAME NAME AS WAS TRYING BOTH TYPES
     @Test
     void testSubmitForm_validCredentialsEntered_redirectToConfirmationPageAndStartTimeout() {
-        // Arrange
-        String firstName = "John";
-        String lastName = "Doe";
-        String email = "john.doe@example.com";
-        String password = "P@ssword1";
-        String confirmPassword = "P@ssword1";
-        Mockito.when(securityContext.getAuthentication()).thenReturn(null);
+        when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
+        when(accountService.addAccount(any(Account.class))).thenReturn(1L);
 
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
+
+        assertEquals("redirect:/confirmation", userDetails);
         SecurityContextHolder.setContext(securityContext);
-        // Create a mock account with a non-null ID
-        Account mockAccount = new Account(email, firstName, lastName, password);
-        mockAccount.setId(1L); // Set the ID manually for testing
-
-        Mockito.when(accountService.accountExists(email)).thenReturn(false);
-        // Act
-        String viewName = accountController.submitRegistrationForm(request, firstName, lastName, email, password, confirmPassword, model);
-
-        // Assert
-        assertEquals("redirect:/confirmation", viewName);
         verify(accountService, times(1)).verificationTimeoutStart(eq(1L), eq(600)); // Ensure the ID is correctly passed
     }
 
@@ -326,6 +314,7 @@ public class AccountControllerTest {
     @Test
     void testSubmitForm_lastNameEmpty_returnProfilePage() {
         when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
+        when(accountService.addAccount(any(Account.class))).thenReturn(1L);
         String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, "", VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
         assertEquals("redirect:/confirmation", userDetails);
     }
