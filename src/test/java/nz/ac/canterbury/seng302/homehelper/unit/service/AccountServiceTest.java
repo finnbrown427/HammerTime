@@ -186,4 +186,36 @@ public class AccountServiceTest {
             assertTrue(validChars.indexOf(c) >= 0);
         }
     }
+
+    @Test
+    public void testSaveResetPasswordToken_validToken_tokenSaved() {
+        Account account = new Account("john.doe@example.com", "John", "Doe", "P@ssword123");
+        String token = "resetToken123";
+
+        accountService.saveResetPasswordToken(account, token);
+
+        ArgumentCaptor<Account> accountArgumentCaptor = ArgumentCaptor.forClass(Account.class);
+        verify(accountRepositorySpy).save(accountArgumentCaptor.capture());
+
+        Account capturedAccount = accountArgumentCaptor.getValue();
+        assertNotNull(capturedAccount);
+        assertEquals(token, capturedAccount.getResetPasswordToken());
+    }
+
+    @Test
+    public void testSaveAccountWithNewPassword_validAccountAndPassword_detailsSaved() {
+        Account account = new Account("john.doe@example.com", "John", "Doe", "oldPassword1!");
+        String newPassword = "newPassword123!";
+
+        accountService.saveAccountWithNewPassword(account, newPassword);
+
+        ArgumentCaptor<Account> accountArgumentCaptor = ArgumentCaptor.forClass(Account.class);
+        verify(accountRepositorySpy).save(accountArgumentCaptor.capture());
+
+        Account capturedAccount = accountArgumentCaptor.getValue();
+
+        assertNotEquals("oldPassword1!", capturedAccount.getPassword());
+        assertNotEquals(newPassword, capturedAccount.getPassword());
+        assertTrue(passwordEncoder.matches(newPassword, capturedAccount.getPassword()));
+    }
 }

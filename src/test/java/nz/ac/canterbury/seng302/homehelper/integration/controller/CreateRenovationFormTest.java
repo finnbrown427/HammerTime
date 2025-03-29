@@ -1,11 +1,15 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+
+import java.util.Arrays;
+import java.util.List;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -31,7 +35,7 @@ public class CreateRenovationFormTest {
                 // Check variables are set correctly
                 .andExpect(model().attribute("displayName", "56 Brighton Street"))
                 .andExpect(model().attribute("displayRenovationDescription", "This is a lovely house"))
-                .andExpect(model().attribute("displayRooms", "Living Room"))
+                .andExpect(model().attribute("displayRooms", List.of("Living Room")))
                 .andExpect(model().attribute("errorMessage", "Invalid input"));
     }
 
@@ -42,14 +46,8 @@ public class CreateRenovationFormTest {
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(model().attribute("displayName", ""))
                 .andExpect(model().attribute("displayRenovationDescription", ""))
-                .andExpect(model().attribute("displayRooms", ""))
+                .andExpect(model().attribute("displayRooms", List.of()))
                 .andExpect(model().attribute("errorMessage", ""));
 
     }
-
-
-
-
-
-
 }

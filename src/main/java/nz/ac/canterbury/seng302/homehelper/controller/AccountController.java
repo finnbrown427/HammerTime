@@ -28,6 +28,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 
 
 /**
@@ -300,7 +301,7 @@ public class AccountController {
             return "editPasswordPage";
         }
         //update password in database
-        accountService.updatePassword(newPassword, account.getEmail());
+        accountService.saveAccountWithNewPassword(account, newPassword);
         // get the account again
         account = accountService.getAccount(email);
         logger.info("Password has been updated");
@@ -414,31 +415,76 @@ public class AccountController {
      * @return thymeleaf forgotPasswordPage HTML
      */
     @GetMapping("/forgotPassword")
-    public String forgotPasswordPage() {
+    public String forgotPasswordPage(Model model) {
         logger.info("GET /forgotPassword");
+        // Clear any previous conformation message
+        model.addAttribute("confirmationMessage", null);
         return "forgotPasswordPage";
     }
 
     /**
-     * Submits login form and validates user input     *
+     * Submits Password reset request form and validates user input
+     *
      * @param email    user's email
      * @param model    model to pass data to the view
-     * @return thymeleaf mainPage HTML if successful, sends back to loginPage HTML if errors, passing through the user's inputs
+     * @return thymeleaf forgotPasswordPage HTML
      */
     @PostMapping("/forgotPassword")
-    public String submitLoginForm(
-            HttpServletRequest request,
+    public String submitPasswordResetRequest(
             @RequestParam(name = "username") String email,
-            Model model) {
+            Model model) throws MessagingException {
         logger.info("POST /forgotPassword");
         boolean errored = false;
         email = email.toLowerCase();
         boolean accountExists = accountService.accountExists(email);
-        errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, true, false);
+        errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, false, false);
         if (errored) {
             model.addAttribute("emailAddress", email);
             return "forgotPasswordPage";
         }
+        model.addAttribute("confirmationMessage", "An email was sent to the address if it was recognised");
+        if (accountExists) {
+            Account account = accountService.getAccount(email);
+            String token = UUID.randomUUID().toString(); // UUID token idea from Chat-GPT
+            accountService.saveResetPasswordToken(account, token);
+            emailService.sendResetPasswordEmail(email, token);
+        }
         return "forgotPasswordPage";
     }
+
+    /**
+     * Gets reset password page to be displayed
+     * @return thymeleaf resetPasswordPage HTML
+     */
+    @GetMapping("/resetPassword")
+    public String resetPasswordPage() {
+        logger.info("GET /resetPassword");
+        return "resetPasswordPage";
+    }
+
+    /**
+     * Submits Password reset form
+     *
+     * @return thymeleaf accountPage HTML if successful, resetPasswordPage HTML if errors
+     */
+    @PostMapping("/resetPassword")
+    public String submitPasswordReset(
+            HttpServletRequest request,
+            @RequestParam(name = "token") String token,
+                                      @RequestParam(name = "newPassword") String newPassword,
+                                      @RequestParam(name = "confirmPassword") String confirmPassword,
+                                      Model model) {
+        logger.info("POST /resetPassword");
+        Authentication authentication;
+        Account account = accountService.getAccountByResetPasswordToken(token);
+        if (token == null || account == null) {
+            return "redirect:/login";
+        }
+        accountService.saveAccountWithNewPassword(account, newPassword);
+        Account newAccount = accountService.getAccount(account.getEmail());
+        accountService.clearResetPasswordToken(newAccount);
+
+        return "redirect:/login";
+    }
 }
+

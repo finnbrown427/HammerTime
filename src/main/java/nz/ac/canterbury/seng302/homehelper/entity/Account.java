@@ -39,6 +39,9 @@ public class Account {
     @Column(nullable = true, unique = true)
     private String confirmationCode;
 
+    @Column(nullable = true, unique = true)
+    private String resetPasswordToken;
+
     @Column(nullable = false)
     private boolean confirmed = false;
 
@@ -46,6 +49,11 @@ public class Account {
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "account_id")
     private List<Authority> accountRoles;
+
+    @Column()
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinColumn(name = "account_id")
+    private List<RenovationRecord> renovationRecords;
 
     protected Account() {
         // JPA empty constructor
@@ -110,6 +118,14 @@ public class Account {
         this.confirmationCode = confirmationCode;
     }
 
+    public String getResetPasswordToken() {
+        return resetPasswordToken;
+    }
+
+    public void setResetPasswordToken(String resetPasswordToken) {
+        this.resetPasswordToken = resetPasswordToken;
+    }
+
     public boolean isConfirmed() {
         return confirmed;
     }
@@ -170,5 +186,8 @@ public class Account {
         return authorities;
     }
 
+    public void setId(long id) {
+        this.id = id;
+    }
 }
 

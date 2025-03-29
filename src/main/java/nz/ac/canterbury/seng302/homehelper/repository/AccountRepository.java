@@ -33,4 +33,6 @@ public interface AccountRepository extends CrudRepository<Account, Long> {
                         @Param("email") String email);
     @Query("SELECT a FROM Account a where a.confirmationCode = :confirmationCode")
     Account findByConfirmationCode(String confirmationCode);
+    @Query("SELECT a FROM Account a where a.resetPasswordToken = :resetPasswordToken")
+    Account findByResetPasswordToken(String resetPasswordToken);
 }

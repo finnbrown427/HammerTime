@@ -1,7 +1,5 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-
-
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,12 +8,7 @@
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
 
-<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
-
-
-
-
-
+<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-myRenovations}, '/main')}"></nav>
 
 <body>
 <div class="container mt-5" >
@@ -111,31 +104,19 @@ area.addEventListener('input', function () {
         });
 
         document.querySelectorAll("li").forEach(function(element){
-
             const span = document.createElement("SPAN");
-
             span.classList.add("close");
-
             span.textContent = "\u00D7";
-
             element.appendChild(span);
-
         });
 
         //Click on a 'x' button to close/remove the added room/s
-
         const close = document.querySelectorAll(".close");
-
         close.forEach(function(element){
-
             element.addEventListener("click", function(){
-
                 this.parentElement.remove();
-
             });
-
         });
-
 
         if (!roomList || !roomInput || !addRoomButton) return; // Check these exist
 
@@ -168,7 +149,6 @@ area.addEventListener('input', function () {
             }
         }
 
-
         // Click event for adding a room
         // chatpgt helped write this JavaScript code, in particular the AJAX controller calls
         addRoomButton.addEventListener("click", function (event) {
@@ -181,7 +161,7 @@ area.addEventListener('input', function () {
             addRoomToList(roomName);
 
             // Send to the controller using AJAX
-            fetch('/add-room', {
+            fetch('/add-room-create', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded',
                     'X-CSRF-TOKEN':csrf_token
@@ -190,7 +170,7 @@ area.addEventListener('input', function () {
             })
                 .then(response => response.text())
                 .then(data => {
-                    const errorMessageDiv = document.querySelector('.alert.alert-danger'); // Find existing error message div
+                    const errorMessageDiv = document.querySelector('.alert-danger');
 
                     if (data.includes("Room added successfully")) {
                         console.log("Server response:", data); // Success message
@@ -200,7 +180,6 @@ area.addEventListener('input', function () {
                         if (errorMessageDiv) {
                             errorMessageDiv.textContent = data; // Set the error message in the div
                         } else {
-                            // If no error message div exists, create and append one
                             const errorDiv = document.createElement('div');
                             errorDiv.classList.add('alert', 'alert-danger', 'mt-3');
                             errorDiv.textContent = data;
@@ -213,7 +192,6 @@ area.addEventListener('input', function () {
                 })
                 .catch(error => console.error("Error:", error));
 
-            // Reset input
             roomInput.value = '';
         });
     });
