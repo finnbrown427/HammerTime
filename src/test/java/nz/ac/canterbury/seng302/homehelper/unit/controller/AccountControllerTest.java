@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.validation.EmailValidator;
@@ -20,6 +21,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.lang.reflect.Field;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Collections;
@@ -35,6 +37,7 @@ import static org.mockito.Mockito.times;
 public class AccountControllerTest {
 
     private AccountController accountController;
+    private AccountRepository accountRepository;
     private AuthenticationManager authenticationManager;
     private AccountService accountService;
     private Model model;
@@ -55,6 +58,8 @@ public class AccountControllerTest {
 
     @BeforeEach
     void setUp() {
+
+
         accountService = Mockito.mock(AccountService.class);
         accountService.addAccount(new Account("jane@email.com", "Jane", "Doe", "P@ssword123"));
         authenticationManager = Mockito.mock(AuthenticationManager.class);
@@ -235,13 +240,32 @@ public class AccountControllerTest {
         Mockito.verify(model, Mockito.never()).addAttribute(Mockito.anyString(), Mockito.any());
     }
 
-
+    //FAILING TEST CHECK ISSUES WITH BEFORE TIMEOUT CALL GET ID IN ACCOUNT CONTROLLER
+    //TEST IS SAME AS UNIT TEST WITH SAME NAME AS WAS TRYING BOTH TYPES
     @Test
-    void testSubmitForm_validCredentialsEntered_redirectToProfilePageLoginSuccessful() {
-        when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
-        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
-        assertEquals("redirect:/confirmation", userDetails);
+    void testSubmitForm_validCredentialsEntered_redirectToConfirmationPageAndStartTimeout() {
+        // Arrange
+        String firstName = "John";
+        String lastName = "Doe";
+        String email = "john.doe@example.com";
+        String password = "P@ssword1";
+        String confirmPassword = "P@ssword1";
+        Mockito.when(securityContext.getAuthentication()).thenReturn(null);
+
+        SecurityContextHolder.setContext(securityContext);
+        // Create a mock account with a non-null ID
+        Account mockAccount = new Account(email, firstName, lastName, password);
+        mockAccount.setId(1L); // Set the ID manually for testing
+
+        Mockito.when(accountService.accountExists(email)).thenReturn(false);
+        // Act
+        String viewName = accountController.submitRegistrationForm(request, firstName, lastName, email, password, confirmPassword, model);
+
+        // Assert
+        assertEquals("redirect:/confirmation", viewName);
+        verify(accountService, times(1)).verificationTimeoutStart(eq(1L), eq(600)); // Ensure the ID is correctly passed
     }
+
 
 
     @Test
@@ -298,7 +322,7 @@ public class AccountControllerTest {
         verify(model).addAttribute("emailAddress", VALID_EMAIL);
         assertEquals("registrationPage", userDetails);
     }
-
+    //FAILING TEST CHECK ISSUES WITH BEFORE TIMEOUT CALL GET ID IN ACCOUNT CONTROLLER
     @Test
     void testSubmitForm_lastNameEmpty_returnProfilePage() {
         when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
