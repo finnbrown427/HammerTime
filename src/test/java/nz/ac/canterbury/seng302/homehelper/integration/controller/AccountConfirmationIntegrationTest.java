@@ -152,7 +152,7 @@ public class AccountConfirmationIntegrationTest {
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         SecurityContextHolder.setContext(securityContext);
 
-        mockMvc.perform(post("/submitConfirm")
+        mockMvc.perform(post("/confirmation")
                 .param("code", account.getConfirmationCode()));
 
         Thread.sleep((testConfirmationTimeout + timeoutLeniency) * toMillis);
