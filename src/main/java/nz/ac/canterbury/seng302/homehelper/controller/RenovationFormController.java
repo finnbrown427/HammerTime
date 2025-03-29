@@ -142,7 +142,7 @@ public class RenovationFormController {
      */
     @GetMapping("/editRenovationRecord/{renovationId}/editTask/{taskId}")
     public String editRenovationTask(@PathVariable("renovationId") Long renovationId, @PathVariable("taskId") Long TaskId, Model model){
-        RenovationRecord renovationRecord = renovationRecordService.getFormResultById(renovationId);
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
         if (renovationRecord == null) {
             // Handle the case when the renovationRecord is not found
             model.addAttribute("errorMessage", "Form not found.");
