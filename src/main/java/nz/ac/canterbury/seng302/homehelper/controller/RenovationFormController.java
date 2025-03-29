@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.RoomService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import nz.ac.canterbury.seng302.homehelper.validation.DateFormatValidation;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationDescriptionValidator;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationNameValidator;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationRoomValidator;
@@ -22,7 +23,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -41,6 +41,8 @@ public class RenovationFormController {
     private final RenovationNameValidator renovationNameValidator = new RenovationNameValidator();
     private final RenovationDescriptionValidator renovationDescriptionValidator = new RenovationDescriptionValidator();
     private final RenovationRoomValidator renovationRoomValidator = new RenovationRoomValidator();
+
+    private final DateFormatValidation dateFormatValidation = new DateFormatValidation();
     boolean errored;
 
 
@@ -105,12 +107,12 @@ public class RenovationFormController {
 
         errored = false;
         boolean notUniqueForThisUser = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), renovationRecord);
-        errored = renovationNameValidator.isValidRenovationName(renovationRecord.getName(), model, true, notUniqueForThisUser, name);
+        errored = renovationNameValidator.isValidRenovationName(renovationRecord.getName(), model, true, notUniqueForThisUser, name, false);
         if (!errored) {
-            errored = renovationDescriptionValidator.isValidDescription(renovationRecord.getRenovationDescription(), model);
+            errored = renovationDescriptionValidator.isInvalidRenovationDescription(renovationRecord.getRenovationDescription(), model);
         }
         if (!errored) {
-            errored = renovationRoomValidator.isValidRoom(model, roomEntities);
+            errored = renovationRoomValidator.isInvalidRoom(model, roomEntities);
         }
         if (errored) {
             resetModel(model, name, renovationDescription, roomEntities);
@@ -159,12 +161,27 @@ public class RenovationFormController {
                                        @RequestParam(name = "name")String taskName,
                                        @RequestParam(name = "taskDescription") String taskDescription,
                                        @RequestParam(name = "roomsSelection", required = false) List<Room> rooms, //Not sure of this type atm
-                                       @RequestParam(name = "taskDueDate") LocalDate dueDate,
+                                       @RequestParam(name = "taskDueDate") String dueDate, // date comes to the controller as a string initially
                                        Model model){
         logger.info("POST /createRenovationTask/{id}");
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+
         // Validation here
-        Task newTask = new Task(renovationRecord, taskName, taskDescription,rooms, dueDate);
+        boolean errored;
+        LocalDate parsedDueDate = null;
+        errored = renovationNameValidator.isValidRenovationName(taskName, model, false, false, "", true);
+        errored = renovationDescriptionValidator.isInvalidTaskDescription(taskDescription, model);
+        errored = dateFormatValidation.isValidDDMMYYYYDate(dueDate, model);
+        if (!errored){
+            parsedDueDate = LocalDate.parse(dueDate);
+        }
+        errored = dateFormatValidation.isDateInPast(parsedDueDate, model);
+        if (errored) {
+            // TODO: logic flow if validation fails
+            return "";
+        }
+
+        Task newTask = new Task(renovationRecord, taskName, taskDescription,rooms, parsedDueDate);
         taskService.saveTask(newTask);
         return "redirect:/myRenovations";
     }
@@ -228,12 +245,12 @@ public class RenovationFormController {
         // validate new entries
         errored = false;
         boolean isNotUniqueRecord = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), originalRenovationRecord);
-        errored = renovationNameValidator.isValidRenovationName(newName, model, false, isNotUniqueRecord, originalName);
+        errored = renovationNameValidator.isValidRenovationName(newName, model, false, isNotUniqueRecord, originalName, false);
         if (!errored) {
-            errored = renovationDescriptionValidator.isValidDescription(newDescription, model);
+            errored = renovationDescriptionValidator.isInvalidRenovationDescription(newDescription, model);
         }
         if (!errored) {
-            errored = renovationRoomValidator.isValidRoom(model, updatedRooms);
+            errored = renovationRoomValidator.isInvalidRoom(model, updatedRooms);
         }
         if (errored) {
             resetModel(model, newName, newDescription, updatedRooms);

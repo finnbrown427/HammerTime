@@ -22,13 +22,15 @@
         <form th:action="@{createRenovationRecord}" method="post">
             <div class="mb-3">
                 <label for="name" class="form-label label-alternate">Name: (must be unique)</label>
+                <div class="invalid-feedback" th:text="${nameError}"></div>
                 <input type="text" class="form-control" id="name" placeholder="Name"
-                       th:name="name" th:value="*{displayName}" data-cy="name" autofocus>
+                       th:name="name" th:value="*{displayName}" th:classappend="${nameClass}" data-cy="name" autofocus>
             </div>
             <div class="mb-3">
                 <label for="renovationDescription" class="form-label label-alternate">Renovation Description</label>
+                <div class="invalid-feedback" th:text="${descriptionError}"></div>
                 <textarea class="form-control" id="renovationDescription" placeholder="Description"
-                          th:name="renovationDescription" th:text="*{displayRenovationDescription}" data-cy="renovationDescription"
+                          th:name="renovationDescription" th:text="*{displayRenovationDescription}" th:classappend="${descriptionClass}" data-cy="renovationDescription"
                           autofocus></textarea>
                 <p class="character-count label-alternate2" >
                     <span id="char" >0</span>/512
@@ -36,8 +38,9 @@
             </div>
             <div class="mb-3">
                 <label for="listOfRooms" class="form-label label-alternate">List of Rooms</label>
+                <div class="invalid-feedback" th:text="${roomError}"></div>
                 <div class="ListOfRooms">
-                    <input type="text" class="form-control" id="listOfRooms" placeholder="Room Name">
+                    <input type="text" class="form-control" id="listOfRooms" th:classappend="${roomClass}" placeholder="Room Name">
                     <button type="button" class="btn submission-button" id="addRoom" >Add Room</button>
                 </div>
                 <ul id="myUL">
