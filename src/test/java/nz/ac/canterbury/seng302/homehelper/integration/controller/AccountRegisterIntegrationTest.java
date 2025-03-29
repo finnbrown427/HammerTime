@@ -45,12 +45,6 @@ public class AccountRegisterIntegrationTest {
     private EmailService emailService;
     private HttpServletRequest request;
 
-    @MockBean
-    private AccountService accountServiceMock;
-
-    @MockBean
-    private AuthenticationManager authenticationManager;
-
     private final String VALID_FIRST_NAME = "John";
     private final String LAST_NAME = "Doe";
     private final String VALID_EMAIL = "john.doe@example.com";
@@ -64,7 +58,6 @@ public class AccountRegisterIntegrationTest {
         mockMvc = MockMvcBuilders.standaloneSetup(accountController).build();
     }
 
-
     @Test
     void submitFormCreatesAccount_ValidInputs_EmailSentAndAccountExists() throws Exception {
         // Perform the registration request
@@ -74,15 +67,16 @@ public class AccountRegisterIntegrationTest {
                 .param("username", "johnnydepp@gmail.com")
                 .param("password", "P@ssword1")
                 .param("confirmPassword", "P@ssword1"));
-        //Check the account has been added to persistence and has correct values
+
+//        //Check the account has been added to persistence and has correct values
         Account retrievedUser = accountRepository.findByEmail("johnnydepp@gmail.com");
         Assertions.assertNotNull(retrievedUser);
         Assertions.assertEquals("John", retrievedUser.getFName());
         Assertions.assertEquals("Doe", retrievedUser.getLName());
         //Email doesn't need checking as retrieval was succesful (or test failed)
         Assertions.assertNotEquals("P@ssword1", retrievedUser.getPassword()); //get password shouldn't match as hashed
-
-        // Verify that the email service was called with the correct parameters
+//
+//        // Verify that the email service was called with the correct parameters
         Mockito.verify(emailService, Mockito.times(1)).sendConfirmationEmail(Mockito.eq("johnnydepp@gmail.com"), Mockito.eq(retrievedUser.getConfirmationCode()));
     }
 
