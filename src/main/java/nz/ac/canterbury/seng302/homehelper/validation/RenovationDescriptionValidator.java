@@ -19,7 +19,7 @@ public class RenovationDescriptionValidator {
     public boolean isInvalidRenovationDescription(String description, Model model) {
         String renovationDescription = description.trim();
         if (renovationDescription.length() > MAX_DESCRIPTION_LENGTH) { //Check if renovation description is longer than character limit then errors
-            model.addAttribute("descriptionError", "Renovation record description must be 512 characters or less");
+            model.addAttribute("errorMessage", "Renovation record description must be 512 characters or less");
             model.addAttribute("descriptionClass", "is-invalid");
             return true;
         }
@@ -34,12 +34,12 @@ public class RenovationDescriptionValidator {
      */
     public boolean isInvalidTaskDescription(String description, Model model) {
         if (description == null || description.isBlank() || description. isEmpty()) {
-            model.addAttribute("descriptionError", "Task description cannot be empty.");
+            model.addAttribute("errorMessage", "Task description cannot be empty.");
             model.addAttribute("descriptionClass", "is-invalid");
             return true;
         }
         if (description.length() > MAX_DESCRIPTION_LENGTH) {
-            model.addAttribute("descriptionError", "Task description must be 512 characters or less");
+            model.addAttribute("errorMessage", "Task description must be 512 characters or less");
             model.addAttribute("descriptionClass", "is-invalid");
             return true;
         }

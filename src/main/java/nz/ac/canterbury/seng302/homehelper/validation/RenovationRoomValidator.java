@@ -22,7 +22,7 @@ public class RenovationRoomValidator {
         }
         for (Room room : rooms) {
             if (!room.getName().matches(roomValidityRegex)) {
-                model.addAttribute("roomError", "Room names must only include letters, " +
+                model.addAttribute("errorMessage", "Room names must only include letters, " +
                         "numbers, spaces, dots, hyphens or apostrophes");
                 model.addAttribute("roomClass", "is-invalid");
 
