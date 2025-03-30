@@ -14,9 +14,11 @@ import org.mockito.Mockito;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.*;
 
 public class RoomServiceTest {
     private static RoomRepository roomRepositorySpy;
@@ -38,8 +40,6 @@ public class RoomServiceTest {
     @BeforeEach
     void setup() {
         Mockito.reset(roomRepositorySpy);
-
-
         mockAccount = Mockito.mock(Account.class);
         when(mockAccount.getId()).thenReturn(accountId);
         when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
@@ -144,7 +144,80 @@ public class RoomServiceTest {
 
     }
 
+    @Test
+    public void deleteRemovedRooms_EmptyList() {
+        List<String> removedRoomIds = new ArrayList<>();
+        roomService.deleteRemovedRooms(removedRoomIds);
+        verify(roomRepositorySpy, never()).deleteById(anyLong());
+    }
+
+    @Test
+    public void deleteRemovedRooms_NullList() {
+        roomService.deleteRemovedRooms(null);
+        verify(roomRepositorySpy, never()).deleteById(anyLong());
+    }
 
 
+    @Test
+    public void deleteRemovedRooms_ValidIds() {
+        List<String> removedRoomIds = Arrays.asList("1", "2", "3");
+        roomService.deleteRemovedRooms(removedRoomIds);
+        verify(roomRepositorySpy, times(1)).deleteById(1L);
+        verify(roomRepositorySpy, times(1)).deleteById(2L);
+        verify(roomRepositorySpy, times(1)).deleteById(3L);
+    }
 
+    @Test
+    public void processRoomData_EmptyRoomData() {
+        RenovationRecord renovationRecord = new RenovationRecord("test", "test", new ArrayList<>(), mockAccount);
+        List<String> roomData = new ArrayList<>();
+        List<String> removedRoomIds = new ArrayList<>();
+
+        List<Room> result = roomService.processRoomData(roomData, renovationRecord, removedRoomIds);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void processRoomData_NullRoomData() {
+        RenovationRecord renovationRecord = new RenovationRecord("test", "test", new ArrayList<>(), mockAccount);
+        List<String> removedRoomIds = new ArrayList<>();
+
+        List<Room> result = roomService.processRoomData(null, renovationRecord, removedRoomIds);
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void processRoomData_ValidRoomData() {
+        RenovationRecord renovationRecord = new RenovationRecord("test", "test", new ArrayList<>(), mockAccount);
+        List<String> roomData = Arrays.asList("Living Room:null", "Bedroom:1");
+        List<String> removedRoomIds = new ArrayList<>();
+
+        Room existingRoom = new Room();
+        existingRoom.setId(1L);
+        existingRoom.setName("Bedroom");
+        when(roomRepositorySpy.findById(1L)).thenReturn(Optional.of(existingRoom));
+
+        List<Room> result = roomService.processRoomData(roomData, renovationRecord, removedRoomIds);
+
+        assertEquals(2, result.size());
+        assertEquals("Living Room", result.get(0).getName());
+        assertEquals("Bedroom", result.get(1).getName());
+        assertEquals(renovationRecord, result.get(0).getRenovationRecord());
+        assertEquals(existingRoom, result.get(1));
+    }
+
+    @Test
+    public void processRoomData_InvalidRoomId() {
+        RenovationRecord renovationRecord = new RenovationRecord("test", "test", new ArrayList<>(), mockAccount);
+        List<String> roomData = Arrays.asList("Living Room:null", "Bedroom:999");
+        List<String> removedRoomIds = new ArrayList<>();
+
+        when(roomRepositorySpy.findById(999L)).thenReturn(Optional.empty());
+
+        List<Room> result = roomService.processRoomData(roomData, renovationRecord, removedRoomIds);
+
+        assertEquals(1, result.size());
+        assertEquals("Living Room", result.get(0).getName());
+        assertEquals(renovationRecord, result.get(0).getRenovationRecord());
+    }
 }

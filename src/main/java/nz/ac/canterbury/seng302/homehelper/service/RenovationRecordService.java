@@ -142,6 +142,14 @@ public class RenovationRecordService {
         return renovationRecord;
     }
 
+    /**
+     * Get all renovation records
+     * @return all renovation records
+     */
+    public List<RenovationRecord> getAllRenovationRecords() {
+        return renovationRecordRepository.findAll();
+    }
+
 }
 
 
