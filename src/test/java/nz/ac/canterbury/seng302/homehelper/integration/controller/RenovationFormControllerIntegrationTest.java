@@ -157,7 +157,7 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccount("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account);
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -205,7 +205,7 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccount("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account);
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -251,7 +251,7 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccount("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account);
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -291,7 +291,7 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccount("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account);
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Long existingRenovationRecordId = renovationRecord.getId();

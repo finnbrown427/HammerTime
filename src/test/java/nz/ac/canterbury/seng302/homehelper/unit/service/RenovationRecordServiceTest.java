@@ -67,7 +67,7 @@ public class RenovationRecordServiceTest {
         // mock (spy) setup \/
         Mockito.doAnswer(invocation -> invocation.getArgument(0)).when(renovationRecordRepositorySpy).save(Mockito.any(RenovationRecord.class));
 
-        RenovationRecord renovationRecord = new RenovationRecord("Mansion", "It's completely empty", null, mockAccount);
+        RenovationRecord renovationRecord = new RenovationRecord("Mansion", "It's completely empty", null, mockAccount, null);
         renovationRecord.setRooms(Collections.singletonList(new Room(renovationRecord)));
         roomService.saveRoomList(renovationRecord.getRooms());
 
@@ -94,13 +94,13 @@ public class RenovationRecordServiceTest {
 
     @Test
     public void testNonUniqueNameDifferentId_ReturnsTrue() {
-        RenovationRecord existingRecord = new RenovationRecord("House", "Old description", null, mockAccount);
+        RenovationRecord existingRecord = new RenovationRecord("House", "Old description", null, mockAccount, null);
         List<RenovationRecord> existingRecords = List.of(existingRecord);
 
         Mockito.when(renovationRecordRepositorySpy.findByAccount(1L))
                 .thenReturn(existingRecords);
 
-        RenovationRecord newRecord = new RenovationRecord("House", "Newly built!", null, mockAccount);
+        RenovationRecord newRecord = new RenovationRecord("House", "Newly built!", null, mockAccount, null);
         boolean result = renovationRecordService.recordNameNotUniqueForThisUser(1L, newRecord);
 
         Assertions.assertFalse(result);
@@ -115,14 +115,14 @@ public class RenovationRecordServiceTest {
 
         // Mock response with a single renovation record for the user
         List<RenovationRecord> mockRenovationRecordResponse = List.of(
-                new RenovationRecord("House", "What a lovely house!", null, mockAccount)
+                new RenovationRecord("House", "What a lovely house!", null, mockAccount, null)
         );
 
         // When repository is called, return the list with one renovation record
         Mockito.when(renovationRecordRepositorySpy.findByAccount(1L))
                 .thenReturn(mockRenovationRecordResponse);
 
-        RenovationRecord renovationRecord = new RenovationRecord("New House", "A newly built house.", null, mockAccount);
+        RenovationRecord renovationRecord = new RenovationRecord("New House", "A newly built house.", null, mockAccount, null);
 
         boolean uniqueness = renovationRecordService.recordNameNotUniqueForThisUser(1L, renovationRecord);
 
@@ -136,7 +136,7 @@ public class RenovationRecordServiceTest {
         Account mockAccount = Mockito.mock(Account.class);
         when(mockAccount.getId()).thenReturn(1L);
 
-        RenovationRecord existingRecord = new RenovationRecord("House", "Old description", null, mockAccount);
+        RenovationRecord existingRecord = new RenovationRecord("House", "Old description", null, mockAccount, null);
         existingRecord.setId(1L); // Set the same ID
 
         List<RenovationRecord> existingRecords = List.of(existingRecord);
@@ -144,7 +144,7 @@ public class RenovationRecordServiceTest {
         Mockito.when(renovationRecordRepositorySpy.findByAccount(1L))
                 .thenReturn(existingRecords);
 
-        RenovationRecord newRecord = new RenovationRecord("House", "Newly built!", null, mockAccount);
+        RenovationRecord newRecord = new RenovationRecord("House", "Newly built!", null, mockAccount, null);
         newRecord.setId(2L); // Set a different ID
 
         boolean result = renovationRecordService.recordNameNotUniqueForThisUser(1L, newRecord);
@@ -156,7 +156,7 @@ public class RenovationRecordServiceTest {
 
     @Test
     public void getRenovationRecordbyIDTest() {
-        RenovationRecord renovationRecord = new RenovationRecord("House", "What a lovely house!", null, mockAccount);
+        RenovationRecord renovationRecord = new RenovationRecord("House", "What a lovely house!", null, mockAccount, null);
         Long renoID = 1L; // Set a valid ID
         renovationRecord.setId(renoID); // Manually set the ID
 
@@ -179,7 +179,7 @@ public class RenovationRecordServiceTest {
     @Test
     public void testDeleteRenovationRecordById_Success() {
         Long renovationRecordId = 1L;
-        RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount);
+        RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount, null);
         renovationRecord.setId(renovationRecordId);
 
         when(renovationRecordRepositorySpy.findById(renovationRecordId)).thenReturn(Optional.of(renovationRecord));
@@ -219,7 +219,7 @@ public class RenovationRecordServiceTest {
     @Test
     public void testDeleteRoomFromRenovationRecord_RoomNotFound() {
         Long roomId = 1L;
-        RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount);
+        RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount, null);
         renovationRecord.setId(1L);
 
         when(roomRepositorySpy.findById(roomId)).thenReturn(Optional.empty());
@@ -233,7 +233,7 @@ public class RenovationRecordServiceTest {
     @Test
     public void testDeleteRoomFromRenovationRecord_Success() {
         Long roomId = 1L;
-        RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount);
+        RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount, null);
         renovationRecord.setId(1L);
 
         Room room = new Room();
@@ -255,7 +255,7 @@ public class RenovationRecordServiceTest {
         Room room = new Room();
         room.setId(roomId);
 
-        RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount);
+        RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount, null);
         renovationRecord.setId(1L);
 
         when(roomRepositorySpy.findById(roomId)).thenReturn(Optional.of(room));
@@ -270,8 +270,8 @@ public class RenovationRecordServiceTest {
     public void testGetRenovationRecord() {
         // Arrange
         long accountId = 1L;
-        RenovationRecord record1 = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount);
-        RenovationRecord record2 = new RenovationRecord("House2", "Description", new ArrayList<>(), mockAccount);
+        RenovationRecord record1 = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount, null);
+        RenovationRecord record2 = new RenovationRecord("House2", "Description", new ArrayList<>(), mockAccount, null);
         List<RenovationRecord> expectedRecords = Arrays.asList(record1, record2);
 
         when(renovationRecordRepositorySpy.findByAccount(accountId)).thenReturn(expectedRecords);
@@ -286,7 +286,7 @@ public class RenovationRecordServiceTest {
 
     @Test
     public void testSaveEdits() {
-        RenovationRecord renovationRecord = new RenovationRecord("OldName", "OldDescription", new ArrayList<>(), mockAccount);
+        RenovationRecord renovationRecord = new RenovationRecord("OldName", "OldDescription", new ArrayList<>(), mockAccount, null);
         Room room1 = new Room();
         room1.setName("Living Room");
         Room room2 = new Room();
@@ -303,7 +303,7 @@ public class RenovationRecordServiceTest {
 
     @Test
     public void testSaveEdits_EmptyRooms() {
-        RenovationRecord renovationRecord = new RenovationRecord("OldName", "OldDescription", new ArrayList<>(), mockAccount);
+        RenovationRecord renovationRecord = new RenovationRecord("OldName", "OldDescription", new ArrayList<>(), mockAccount, null);
         List<Room> newRooms = new ArrayList<>();
 
         renovationRecordService.saveEdits(renovationRecord, "NewName", "NewDescription", newRooms);
@@ -316,7 +316,7 @@ public class RenovationRecordServiceTest {
 
     @Test
     public void testSaveEdits_NullRooms() {
-        RenovationRecord renovationRecord = new RenovationRecord("OldName", "OldDescription", new ArrayList<>(), mockAccount);
+        RenovationRecord renovationRecord = new RenovationRecord("OldName", "OldDescription", new ArrayList<>(), mockAccount, null);
 
         renovationRecordService.saveEdits(renovationRecord, "NewName", "NewDescription", null);
 
