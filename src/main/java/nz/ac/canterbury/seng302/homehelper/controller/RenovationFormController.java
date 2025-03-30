@@ -150,7 +150,6 @@ public class RenovationFormController {
 
         String currentUser = accountService.getCurrentUserEmail();
         Account account = accountService.getAccount(currentUser);
-
         if (!accountService.checkRenovationRecordBelongsToUser(account, renovationId)) {
             throw new IllegalArgumentException("Renovation record does not belong to logged in user, please try another record");
         }
@@ -168,8 +167,8 @@ public class RenovationFormController {
      * and submits it to the database
      * @param renovationId id of parent renovation record
      * @param taskName name of task to submit
+     * @param roomList list of rooms to add
      * @param taskDescription description of task to submit
-//     * @param rooms list of rooms of task to submit
      * @param dueDate due date to submit in LocalDate format
      * @param model model
      * @return page to redirect to once form submitted
@@ -260,7 +259,6 @@ public class RenovationFormController {
 
         String currentUser = accountService.getCurrentUserEmail();
         Account account = accountService.getAccount(currentUser);
-
         if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
             throw new IllegalArgumentException("Renovation record does not belong to logged in user, please try another record");
         }
