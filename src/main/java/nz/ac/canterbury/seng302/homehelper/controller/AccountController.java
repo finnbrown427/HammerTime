@@ -471,49 +471,56 @@ public class AccountController {
         }
         response.put("success", "");
 
-        // Extract original filename and generate unique name
-        String originalFileName = StringUtils.cleanPath(Objects.requireNonNull(file.getOriginalFilename()));
-        String extension = "";
-        int dotIndex = originalFileName.lastIndexOf(".");
-        if (dotIndex != -1) {
-            extension = originalFileName.substring(dotIndex);
-            originalFileName = originalFileName.substring(0, dotIndex);
-        }
-
-        // Generate unique suffix
-        String uniqueSuffix = accountService.generateUniqueExtension();
-        String newFileName = originalFileName + "_" + uniqueSuffix + extension;
-
-        // Store in "uploads/images/" instead of "src/main/resources/static/images/"
-        Path uploadDir = Paths.get("uploads/images/");
-        Path targetLocation = uploadDir.resolve(newFileName);
-
-        try {
-            Files.createDirectories(uploadDir);
-            file.transferTo(targetLocation);
-        } catch (IOException e) {
-            response.put("error", "Could not save file");
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
-        }
-
-        // So the file is accessible from the frontend
-        String fileUrl = IMAGE_RESOURCE_URL + newFileName;
-
-        // Save URL to user's profile
+        // Get the user's ID and set the filename to user_{id}.extension
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.isAuthenticated()) {
             String username = authentication.getName();
             Account account = accountService.getAccount(username);
-            accountService.updateProfilePicture(account, fileUrl);
+            Long userId = account.getId();
+
+            // Extract original filename and extension
+            String originalFileName = StringUtils.cleanPath(Objects.requireNonNull(file.getOriginalFilename()));
+            String extension = "";
+            int dotIndex = originalFileName.lastIndexOf(".");
+            if (dotIndex != -1) {
+                extension = originalFileName.substring(dotIndex);
+            }
+
+            // Set the new filename as user_{id}.extension
+            String newFileName = "user_" + userId + extension;
+
+            // Store in "uploads/images/" instead of "src/main/resources/static/images/"
+            Path uploadDir = Paths.get("uploads/images/");
+            Path targetLocation = uploadDir.resolve(newFileName);
+
+            try {
+                Files.createDirectories(uploadDir);
+
+                String oldFilePath = account.getProfilePicture();
+                if (oldFilePath != null && !oldFilePath.isEmpty()) {
+                    Path oldFile = Paths.get(oldFilePath);
+                    if (Files.exists(oldFile)) {
+                        Files.delete(oldFile);
+                    }
+                }
+
+                // Save the new file
+                file.transferTo(targetLocation);
+                String fileUrl = IMAGE_RESOURCE_URL + newFileName;
+                accountService.updateProfilePicture(account, fileUrl);
+
+                response.put("success", "File uploaded successfully");
+                response.put("url", fileUrl);
+                return ResponseEntity.ok(response);
+            } catch (IOException e) {
+                response.put("error", "Could not save file");
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+            }
+        } else {
+            response.put("error", "User not authenticated");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
         }
-
-        // Return the image URL in the response
-        response.put("success", "File uploaded successfully");
-        response.put("url", fileUrl);
-        return ResponseEntity.ok(response);
     }
-
-
 
     /**
      * Gets forgot password page to be displayed

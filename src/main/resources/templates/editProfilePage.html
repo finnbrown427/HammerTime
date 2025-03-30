@@ -104,7 +104,7 @@
                             document.querySelector('.invalid-feedback').style.display = 'none';
                             document.querySelector('.valid-feedback').innerText = data.success;
                             document.querySelector('.valid-feedback').style.display = 'none';
-                            image.src = URL.createObjectURL(file); // Only image preview if valid
+                            image.src = data.url; // Only image preview if valid
                             console.log("Image uploaded successfully!");
                         }
                     })

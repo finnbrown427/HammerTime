@@ -574,56 +574,58 @@ public class AccountControllerTest {
         assertEquals("editPasswordPage", view);
     }
 
-
     @Test
-    void testUploadProfilePicture_jpgImage_updateSuccessful() {
+    void testUploadProfilePicture_jpgImage_updateSuccessful() throws Exception {
         MockMultipartFile jpgFile = new MockMultipartFile("image", "profile.jpg", "image/jpeg", "test image content".getBytes());
         Account account = new Account("jane@email.com", "Jane", "Doe", "P@ssword123");
+        account.setId(123L);
+        account.setProfilePicture("uploads/images/user_123.jpg"); // Simulating an existing profile picture
 
         when(securityContext.getAuthentication()).thenReturn(authentication);
         when(authentication.isAuthenticated()).thenReturn(true);
         when(authentication.getName()).thenReturn("jane@email.com");
         when(accountService.getAccount("jane@email.com")).thenReturn(account);
-        when(accountService.generateUniqueExtension()).thenReturn("abc123");
 
         ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(jpgFile);
 
         assertEquals(200, response.getStatusCodeValue());
-        verify(accountService).updateProfilePicture(account, "http://localhost:8080/images/profile_abc123.jpg");
+        verify(accountService).updateProfilePicture(account, "http://localhost:8080/images/user_123.jpg");
     }
 
     @Test
-    void testUploadProfilePicture_svgImage_updateSuccessful() {
+    void testUploadProfilePicture_svgImage_updateSuccessful() throws Exception {
         MockMultipartFile svgFile = new MockMultipartFile("image", "profile.svg", "image/svg+xml", "test image content".getBytes());
         Account account = new Account("jane@email.com", "Jane", "Doe", "P@ssword123");
+        account.setId(456L);
+        account.setProfilePicture("uploads/images/user_456.svg");
 
         when(securityContext.getAuthentication()).thenReturn(authentication);
         when(authentication.isAuthenticated()).thenReturn(true);
         when(authentication.getName()).thenReturn("jane@email.com");
         when(accountService.getAccount("jane@email.com")).thenReturn(account);
-        when(accountService.generateUniqueExtension()).thenReturn("abc123");
 
         ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(svgFile);
 
         assertEquals(200, response.getStatusCodeValue());
-        verify(accountService).updateProfilePicture(account, "http://localhost:8080/images/profile_abc123.svg");
+        verify(accountService).updateProfilePicture(account, "http://localhost:8080/images/user_456.svg");
     }
 
     @Test
-    void testUploadProfilePicture_pngImage_updateSuccessful() {
+    void testUploadProfilePicture_pngImage_updateSuccessful() throws Exception {
         MockMultipartFile pngFile = new MockMultipartFile("image", "profile.png", "image/png", "test image content".getBytes());
         Account account = new Account("jane@email.com", "Jane", "Doe", "P@ssword123");
+        account.setId(789L);
+        account.setProfilePicture("uploads/images/user_789.png");
 
         when(securityContext.getAuthentication()).thenReturn(authentication);
         when(authentication.isAuthenticated()).thenReturn(true);
         when(authentication.getName()).thenReturn("jane@email.com");
         when(accountService.getAccount("jane@email.com")).thenReturn(account);
-        when(accountService.generateUniqueExtension()).thenReturn("abc123");
 
         ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(pngFile);
 
         assertEquals(200, response.getStatusCodeValue());
-        verify(accountService).updateProfilePicture(account, "http://localhost:8080/images/profile_abc123.png");
+        verify(accountService).updateProfilePicture(account, "http://localhost:8080/images/user_789.png");
     }
 
    @Test
