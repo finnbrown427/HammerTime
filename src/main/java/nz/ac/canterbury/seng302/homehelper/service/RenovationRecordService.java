@@ -40,15 +40,19 @@ public class RenovationRecordService {
     }
 
     /**
-     * Adds a renovationRecord to persistence
+     * Adds a renovationRecord to persistence, adds a timestamp for creation time
      * @param renovationRecord object to persist
      */
-    public void addRenovationRecord(RenovationRecord renovationRecord) throws IllegalArgumentException {
+    public void addRenovationRecord(RenovationRecord renovationRecord) {
         renovationRecord.setCreatedTimestamp(LocalDateTime.now());
         renovationRecordRepository.save(renovationRecord);
     }
 
-    public void save(RenovationRecord renovationRecord) throws IllegalArgumentException {
+    /**
+     * Saves a renovation record to Repository (does not set new timestamp)
+     * @param renovationRecord object to save
+     */
+    public void save(RenovationRecord renovationRecord) {
         renovationRecordRepository.save(renovationRecord);
     }
 

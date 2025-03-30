@@ -60,7 +60,6 @@ public class RenovationFormController {
      * Gets form to be displayed, includes the ability to display results of previous form when linked to from POST form
      * @param displayName previous name entered into form to be displayed
      * @param displayRenovationDescription description of renovation to be displayed
-     * @param displayRooms display the actual list of rooms
      * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
      */
 
@@ -68,13 +67,11 @@ public class RenovationFormController {
     public String createRecord(@RequestParam(name="displayName", required = false, defaultValue = "") String displayName,
                        @RequestParam(name="displayRenovationDescription", required = false, defaultValue = "") String displayRenovationDescription,
                        @RequestParam(name="errorMessages" , required = false, defaultValue = "") String errorMessage,
-                       @RequestParam(name="displayRooms", required = false, defaultValue = "") List<String> displayRooms,
                        Model model) {
         logger.info("GET /createRenovationRecord");
         model.addAttribute("nameValidityRegex", nameValidityRegex);
         model.addAttribute("displayName", displayName.trim());
         model.addAttribute("displayRenovationDescription", displayRenovationDescription.trim());
-        model.addAttribute("displayRooms", displayRooms);
         model.addAttribute("errorMessage", errorMessage); // Make sure errors persist
 
         return "createRenovationRecordPage";

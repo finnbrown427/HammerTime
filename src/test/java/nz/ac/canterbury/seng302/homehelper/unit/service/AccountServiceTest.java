@@ -42,7 +42,6 @@ public class AccountServiceTest {
     public static final Account testAccount1 = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1);
     public static final Account testAccount2 = new Account(EMAIL_2, FIRST_NAME_2, LAST_NAME_2, PASSWORD_2);
 
-
     private AccountRepository accountRepositorySpy;
 
     @InjectMocks
@@ -83,8 +82,9 @@ public class AccountServiceTest {
 
     @Test
     public void getAccountTest_NullEmailGiven_NullReturned(){
-
         when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
+        when(accountRepositorySpy.save(testAccount1)).thenReturn(testAccount1);
+        when(accountRepositorySpy.save(testAccount2)).thenReturn(testAccount2);
 
         //Add 2 accounts to the repository
         AccountService accountService = new AccountService(accountRepositorySpy);
@@ -98,6 +98,8 @@ public class AccountServiceTest {
     @Test
     public void getAccountTest_EmptyEmailGiven_NullReturned(){
         when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
+        when(accountRepositorySpy.save(testAccount1)).thenReturn(testAccount1);
+        when(accountRepositorySpy.save(testAccount2)).thenReturn(testAccount2);
 
         //Add 2 accounts to the repository
         AccountService accountService = new AccountService(accountRepositorySpy);
@@ -111,6 +113,8 @@ public class AccountServiceTest {
     @Test
     public void getAccountTest_ValidEmailGiven_OneCorrectAccountReturned(){
         when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
+        when(accountRepositorySpy.save(testAccount1)).thenReturn(testAccount1);
+        when(accountRepositorySpy.save(testAccount2)).thenReturn(testAccount2);
 
         //Add 2 accounts to the repository
         AccountService accountService = new AccountService(accountRepositorySpy);
@@ -126,6 +130,8 @@ public class AccountServiceTest {
     @Test
     public void getAccountTest_InvalidEmailGiven_EmptyListReturned(){
         when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
+        when(accountRepositorySpy.save(testAccount1)).thenReturn(testAccount1);
+        when(accountRepositorySpy.save(testAccount2)).thenReturn(testAccount2);
 
         //Add 2 accounts to the repository
         AccountService accountService = new AccountService(accountRepositorySpy);

@@ -25,8 +25,7 @@ public class CreateRenovationFormTest {
         mockMvc.perform(MockMvcRequestBuilders.get("/createRenovationRecord")
                         .param("displayName", "56 Brighton Street")
                         .param("displayRenovationDescription", "This is a lovely house")
-                        .param("errorMessages", "Invalid input")
-                        .param("displayRooms", "Living Room"))
+                        .param("errorMessages", "Invalid input"))
                 .andExpect(status().isOk()) // Expect HTTP 200 OK status
 
                 // Ensure the correct link is returned
@@ -35,7 +34,6 @@ public class CreateRenovationFormTest {
                 // Check variables are set correctly
                 .andExpect(model().attribute("displayName", "56 Brighton Street"))
                 .andExpect(model().attribute("displayRenovationDescription", "This is a lovely house"))
-                .andExpect(model().attribute("displayRooms", List.of("Living Room")))
                 .andExpect(model().attribute("errorMessage", "Invalid input"));
     }
 
@@ -46,7 +44,6 @@ public class CreateRenovationFormTest {
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(model().attribute("displayName", ""))
                 .andExpect(model().attribute("displayRenovationDescription", ""))
-                .andExpect(model().attribute("displayRooms", List.of()))
                 .andExpect(model().attribute("errorMessage", ""));
 
     }
