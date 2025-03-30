@@ -127,6 +127,14 @@ area.addEventListener('input', function () {
         function addRoomToList(roomName) {
             const roomNameValidityRegex =  /^[\p{L}\d\s'-]*$/u;
 
+            // Check if room name matches regex
+            if (!roomNameValidityRegex.test(roomName)) {
+                // Add the 'invalid-input' class to the input field if the room name doesn't match the regex
+                roomInput.classList.add('is-invalid');
+            } else {
+                // If the input is valid, remove the 'invalid-input' class
+                roomInput.classList.remove('is-invalid');
+            }
 
             // Check if the room name matches the regex (before adding to list display)
             if (roomName !== "" && roomNameValidityRegex.test(roomName)) {

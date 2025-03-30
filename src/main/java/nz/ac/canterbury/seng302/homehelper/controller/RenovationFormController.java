@@ -137,11 +137,22 @@ public class RenovationFormController {
      * @return thymeleaf createRenovationTaskPage
      */
     @GetMapping("/createRenovationTask/{id}")
-    public String createRenovationTask(@PathVariable("id") Long renovationId, Model model){
+    public String createRenovationTask(@PathVariable("id") Long renovationId,
+                                       @RequestParam(name="displayName", required = false, defaultValue = "") String displayName,
+                                       @RequestParam(name="displayTaskDescription", required = false, defaultValue = "") String displayTaskDescription,
+                                       @RequestParam(name="errorMessages" , required = false, defaultValue = "") String errorMessage,
+                                       @RequestParam(name="displayRooms", required = false, defaultValue = "") List<String> displayRooms,
+                                       @RequestParam(name="displayDate",required = false, defaultValue = "DD/MM/YYYY") String displayDate,
+                                       Model model){
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
         List<Room> rooms = renovationRecord.getRooms();
         model.addAttribute("rooms", rooms);
         model.addAttribute("renovationRecord", renovationRecord);
+        model.addAttribute("displayName", displayName.trim());
+        model.addAttribute("displayTaskDescription", displayTaskDescription.trim());
+        model.addAttribute("displayRooms", displayRooms);
+        model.addAttribute("displayDate", displayDate);
+        model.addAttribute("errorMessage", errorMessage);
         return "createRenovationTaskPage";
     }
 
@@ -160,7 +171,7 @@ public class RenovationFormController {
     public String submitRenovationTask(@PathVariable("id") Long renovationId,
                                        @RequestParam(name = "name")String taskName,
                                        @RequestParam(name = "taskDescription") String taskDescription,
-                                       @RequestParam(name = "roomsSelection", required = false) List<Room> rooms, //Not sure of this type atm
+                                       @RequestParam(name = "roomsSelection", required = false) List<String> rooms, //Not sure of this type atm
                                        @RequestParam(name = "taskDueDate") String dueDate, // date comes to the controller as a string initially
                                        Model model){
         logger.info("POST /createRenovationTask/{id}");
@@ -171,17 +182,19 @@ public class RenovationFormController {
         LocalDate parsedDueDate = null;
         errored = renovationNameValidator.isValidRenovationName(taskName, model, false, false, "", true);
         errored = renovationDescriptionValidator.isInvalidTaskDescription(taskDescription, model);
-        errored = dateFormatValidation.isValidDDMMYYYYDate(dueDate, model);
+        errored = dateFormatValidation.isInvalidYYYYMMDDDate(dueDate, model);
         if (!errored){
             parsedDueDate = LocalDate.parse(dueDate);
         }
         errored = dateFormatValidation.isDateInPast(parsedDueDate, model);
+        List<Room> roomEntities = roomService.convertToRooms(rooms);
         if (errored) {
             // TODO: logic flow if validation fails
-            return "";
+            resetModel(model, taskName, taskDescription, roomEntities);
+            model.addAttribute("renovationRecord", renovationRecord);
+            return "createRenovationTaskPage";
         }
-
-        Task newTask = new Task(renovationRecord, taskName, taskDescription,rooms, parsedDueDate);
+        Task newTask = new Task(renovationRecord, taskName, taskDescription,roomEntities, parsedDueDate);
         taskService.saveTask(newTask);
         return "redirect:/myRenovations";
     }

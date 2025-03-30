@@ -9,18 +9,19 @@ import java.time.format.DateTimeParseException;
 public class DateFormatValidation {
 
     public String errorMessage = "Date is not in valid format, DD/MM/YYYY";
-    public String datePattern = "dd/MM/yyyy";
+    public String datePattern = "yyyy-MM-dd";
 
     /**
+     * HTML submits a datestring of the form YYYY-MM-DD
      * Validates Date Format is of form ""DD/MM/YYYY" and is able to parse to LocalDate
      * ChatGPT helped with this
      * @param model to pass error messages to the html
      * @param dateString due date as it is entered in the create task html
      * @return boolean false if the string conforms to formatting
      */
-    public boolean isValidDDMMYYYYDate(String dateString, Model model) {
-        String regex = "^(0[1-9]|[12][0-9]|3[01])/(0[1-9]|1[0-2])/(\\d{4})$";
-        if (!dateString.matches(regex)) {
+    public boolean isInvalidYYYYMMDDDate(String dateString, Model model) {
+        String regex = "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$";
+        if (dateString == null || !dateString.matches(regex)) {
             model.addAttribute("dateError", "is-invalid");
             model.addAttribute("errorMessage", "Date is not in valid format, DD/MM/YYYY");
             return true;
@@ -29,7 +30,7 @@ public class DateFormatValidation {
 
         // Try to parse the date to ensure it's a valid date
         try {
-            LocalDate parsedDate = LocalDate.parse(dateString, formatter);
+            LocalDate.parse(dateString, formatter);
             return false; // If parsing is successful, the date is valid
         } catch (DateTimeParseException e) {
             model.addAttribute("dateError", "is-invalid");
@@ -47,9 +48,12 @@ public class DateFormatValidation {
      */
     public boolean isDateInPast(LocalDate date, Model model) {
         if (date == null) {
+            return true;
+        }
+        boolean isPastDate = date.isBefore(LocalDate.now());
+        if (isPastDate) {
             model.addAttribute("dateError", "is-invalid");
             model.addAttribute("errorMessage", "Due date must be in the future");
-            return true;
         }
         return date.isBefore(LocalDate.now());
     }
