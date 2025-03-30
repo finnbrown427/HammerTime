@@ -266,8 +266,6 @@ public class AccountService {
         if (account.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_UNCONFIRMED"))) {
             deleteAccountById(id);
         }
-        //todo: check if the integration test for this method is correct and if it can be sped up (currently takes 10 minutes)
-        //todo: check if the validation border for when wrong code inputted is good enough
     }
 
     /**
