@@ -4,10 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.service.AccountService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.RoomService;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validation.DateFormatValidation;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationDescriptionValidator;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationNameValidator;
@@ -16,6 +13,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -34,6 +33,7 @@ public class RenovationFormController {
     private final RenovationRecordService renovationRecordService;
     private final RoomService roomService;
     private final TaskService taskService;
+    private final AuthenticationService authenticationService = new AuthenticationService();
 
     private final String nameValidityRegex = "[\\p{L}\\d\\s'-]*$"; //Allowed characters
 
@@ -44,7 +44,6 @@ public class RenovationFormController {
 
     private final DateFormatValidation dateFormatValidation = new DateFormatValidation();
     boolean errored;
-
 
 
     @Autowired
@@ -69,6 +68,12 @@ public class RenovationFormController {
                        @RequestParam(name="errorMessages" , required = false, defaultValue = "") String errorMessage,
                        Model model) {
         logger.info("GET /createRenovationRecord");
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            return "redirect:/home";
+        }
+
         model.addAttribute("nameValidityRegex", nameValidityRegex);
         model.addAttribute("displayName", displayName.trim());
         model.addAttribute("displayRenovationDescription", displayRenovationDescription.trim());
@@ -136,6 +141,20 @@ public class RenovationFormController {
     @GetMapping("/createRenovationTask/{id}")
     public String createRenovationTask(@PathVariable("id") Long renovationId,
                                        Model model){
+        logger.info("GET /createRenovationTask/{}", renovationId);
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            return "redirect:/home";
+        }
+
+        String currentUser = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccount(currentUser);
+
+        if (!accountService.checkRenovationRecordBelongsToUser(account, renovationId)) {
+            throw new IllegalArgumentException("Renovation record does not belong to logged in user, please try another record");
+        }
+
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
         List<Room> rooms = renovationRecord.getRooms();
         model.addAttribute("rooms", rooms);
@@ -232,12 +251,21 @@ public class RenovationFormController {
      */
     @GetMapping("/editRenovationRecord/{id}")
     public String editForm(@PathVariable("id") Long id, Model model) {
-        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
+        logger.info("GET /editRenovationRecord/{}", id);
 
-        if (renovationRecord == null) {
-            model.addAttribute("errorMessage", "Form not found.");
-            return "errorPage"; // or redirect to an error page
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            return "redirect:/home";
         }
+
+        String currentUser = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccount(currentUser);
+
+        if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
+            throw new IllegalArgumentException("Renovation record does not belong to logged in user, please try another record");
+        }
+
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
 
         model.addAttribute("displayName", renovationRecord.getName());
         model.addAttribute("renovationDescription", renovationRecord.getRenovationDescription());
@@ -317,13 +345,20 @@ public class RenovationFormController {
         model.addAttribute("nameValidityRegex", nameValidityRegex);
     }
 
+    /**
+     * Resets attribute values of the task model
+     * @param model task record model
+     * @param taskName renovation task name
+     * @param taskDescription renovation task description
+     * @param dueDate renovation task due date
+     * @param selectedRooms renovation task room list
+     */
     private void resetTaskModel(Model model, String taskName, String taskDescription, String dueDate, List<Room> selectedRooms) {
         model.addAttribute("displayName", taskName.trim());
         model.addAttribute("displayTaskDescription", taskDescription.trim());
         model.addAttribute("displayDate", dueDate);
         model.addAttribute("selectedRooms", selectedRooms);
     }
-
 
     /**
      * Displays error message upon adding a room name, then sends response back to the JavaScript (used by edit)

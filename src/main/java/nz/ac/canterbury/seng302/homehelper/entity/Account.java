@@ -193,5 +193,9 @@ public class Account {
     public void setId(long id) {
         this.id = id;
     }
+
+    public List<RenovationRecord> getRenovationRecords() {
+        return renovationRecords;
+    }
 }
 

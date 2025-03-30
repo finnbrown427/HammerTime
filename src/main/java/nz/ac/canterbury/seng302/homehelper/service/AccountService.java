@@ -298,6 +298,9 @@ public class AccountService {
     public void clearResetPasswordToken(Account account) {
         account.setResetPasswordToken(null);
         ACCOUNT_REPOSITORY.save(account);
-}
+    }
 
+    public boolean checkRenovationRecordBelongsToUser(Account account, Long renovationId) {
+        return account.getRenovationRecords().stream().anyMatch(renovationRecord -> renovationRecord.getId().equals(renovationId));
+    }
 }
