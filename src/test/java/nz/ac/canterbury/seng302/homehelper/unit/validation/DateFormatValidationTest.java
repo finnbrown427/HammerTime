@@ -44,7 +44,7 @@ public class DateFormatValidationTest {
         String invalidDateString = "20-12-2031";
         boolean isInvalid = dateFormatValidation.isInvalidYYYYMMDDDate(invalidDateString, model);
         assertTrue(isInvalid);
-        verify(model).addAttribute("dateError", "is-invalid");
+        verify(model).addAttribute("dateClass", "is-invalid");
         verify(model).addAttribute("errorMessage", "Date is not in valid format, DD/MM/YYYY");
     }
 
@@ -53,17 +53,22 @@ public class DateFormatValidationTest {
         String invalidDateString = "not a date";
         boolean isInvalid = dateFormatValidation.isInvalidYYYYMMDDDate(invalidDateString, model);
         assertTrue(isInvalid);
-        verify(model).addAttribute("dateError", "is-invalid");
+        verify(model).addAttribute("dateClass", "is-invalid");
         verify(model).addAttribute("errorMessage", "Date is not in valid format, DD/MM/YYYY");
     }
 
     @Test
-    public void validateDate_invalidDateFormatNullEntered_returnsTrue() {
+    public void validateDate_nullEntered_returnsFalse() {
         String invalidDateString = null;
         boolean isInvalid = dateFormatValidation.isInvalidYYYYMMDDDate(invalidDateString, model);
-        assertTrue(isInvalid);
-        verify(model).addAttribute("dateError", "is-invalid");
-        verify(model).addAttribute("errorMessage", "Date is not in valid format, DD/MM/YYYY");
+        assertFalse(isInvalid);
+    }
+
+    @Test
+    public void validateDate_emptyString_returnsFalse() {
+        String invalidDateString = "";
+        boolean isInvalid = dateFormatValidation.isInvalidYYYYMMDDDate(invalidDateString, model);
+        assertFalse(isInvalid);
     }
 
     @Test
@@ -72,7 +77,7 @@ public class DateFormatValidationTest {
         LocalDate parsedDueDate = LocalDate.parse(pastDateString);
         boolean isInvalid = dateFormatValidation.isDateInPast(parsedDueDate, model);
         assertTrue(isInvalid);
-        verify(model).addAttribute("dateError", "is-invalid");
+        verify(model).addAttribute("dateClass", "is-invalid");
         verify(model).addAttribute("errorMessage", "Due date must be in the future");
     }
 

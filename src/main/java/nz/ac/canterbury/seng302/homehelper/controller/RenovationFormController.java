@@ -102,7 +102,7 @@ public class RenovationFormController {
         Account account = accountService.getAccount(accountEmail);
 
         List<Room> roomEntities = roomService.convertToRooms(roomList);
-        RenovationRecord renovationRecord = new RenovationRecord(name, renovationDescription, roomEntities, account);
+        RenovationRecord renovationRecord = new RenovationRecord(name, renovationDescription, roomEntities, account, List.of());
         roomService.setRenovationRecords(roomEntities, renovationRecord);
 
         errored = false;
@@ -141,7 +141,6 @@ public class RenovationFormController {
                                        @RequestParam(name="displayName", required = false, defaultValue = "") String displayName,
                                        @RequestParam(name="displayTaskDescription", required = false, defaultValue = "") String displayTaskDescription,
                                        @RequestParam(name="errorMessages" , required = false, defaultValue = "") String errorMessage,
-                                       @RequestParam(name="displayRooms", required = false, defaultValue = "") List<String> displayRooms,
                                        @RequestParam(name="displayDate",required = false, defaultValue = "DD/MM/YYYY") String displayDate,
                                        Model model){
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
@@ -150,7 +149,6 @@ public class RenovationFormController {
         model.addAttribute("renovationRecord", renovationRecord);
         model.addAttribute("displayName", displayName.trim());
         model.addAttribute("displayTaskDescription", displayTaskDescription.trim());
-        model.addAttribute("displayRooms", displayRooms);
         model.addAttribute("displayDate", displayDate);
         model.addAttribute("errorMessage", errorMessage);
         return "createRenovationTaskPage";
@@ -162,7 +160,7 @@ public class RenovationFormController {
      * @param renovationId id of parent renovation record
      * @param taskName name of task to submit
      * @param taskDescription description of task to submit
-     * @param rooms list of rooms of task to submit
+//     * @param rooms list of rooms of task to submit
      * @param dueDate due date to submit in LocalDate format
      * @param model model
      * @return page to redirect to once form submitted
@@ -170,31 +168,39 @@ public class RenovationFormController {
     @PostMapping("/createRenovationTask/{id}")
     public String submitRenovationTask(@PathVariable("id") Long renovationId,
                                        @RequestParam(name = "name")String taskName,
-                                       @RequestParam(name = "taskDescription") String taskDescription,
-                                       @RequestParam(name = "roomsSelection", required = false) List<String> rooms, //Not sure of this type atm
+                                       @RequestParam(name = "taskDescription") String taskDescription,//
                                        @RequestParam(name = "taskDueDate") String dueDate, // date comes to the controller as a string initially
                                        Model model){
         logger.info("POST /createRenovationTask/{id}");
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        List<Room> rooms = renovationRecord.getRooms();
 
         // Validation here
-        boolean errored;
+        boolean errored = false;
         LocalDate parsedDueDate = null;
         errored = renovationNameValidator.isValidRenovationName(taskName, model, false, false, "", true);
-        errored = renovationDescriptionValidator.isInvalidTaskDescription(taskDescription, model);
-        errored = dateFormatValidation.isInvalidYYYYMMDDDate(dueDate, model);
-        if (!errored){
+        if (!errored) {
+            errored = renovationDescriptionValidator.isInvalidTaskDescription(taskDescription, model);
+        }
+        if(!errored && dueDate != null && !dueDate.isEmpty()) {
+            errored = dateFormatValidation.isInvalidYYYYMMDDDate(dueDate, model);
+        }
+        if (!errored && dueDate != null && !dueDate.isEmpty()){
             parsedDueDate = LocalDate.parse(dueDate);
         }
-        errored = dateFormatValidation.isDateInPast(parsedDueDate, model);
-        List<Room> roomEntities = roomService.convertToRooms(rooms);
+        if (!errored  && dueDate != null && !dueDate.isEmpty()) {
+            errored = dateFormatValidation.isDateInPast(parsedDueDate, model);
+        }
+
         if (errored) {
-            // TODO: logic flow if validation fails
-            resetModel(model, taskName, taskDescription, roomEntities);
+            resetModel(model, taskName, taskDescription, rooms);
             model.addAttribute("renovationRecord", renovationRecord);
+            model.addAttribute("rooms", rooms);
             return "createRenovationTaskPage";
         }
-        Task newTask = new Task(renovationRecord, taskName, taskDescription,roomEntities, parsedDueDate);
+
+        // ToDo: Saving currently doesn't work right: Error500: Found shared references to a collection: nz.ac.canterbury.seng302.homehelper.entity.Task.rooms
+        Task newTask = new Task(renovationRecord, taskName, taskDescription,rooms, parsedDueDate);
         taskService.saveTask(newTask);
         return "redirect:/myRenovations";
     }

@@ -19,7 +19,7 @@ public class Task {
     @Column(nullable = false)
     private String description;
 
-    @Column
+    @Column(nullable = true)
     private LocalDate date;
 
     @ManyToMany // This creates a new table named renovation_record

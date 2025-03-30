@@ -24,7 +24,14 @@ public class RenovationNameValidator {
     public boolean isValidRenovationName(String renovationName, Model model, boolean isNewRecord, boolean recordIsNotUnique, String originalName, boolean isTask) {
         String name = renovationName;
 
-        if (name == null || name.trim().isEmpty()) { //Check name isn't empty
+        //Check name isn't empty
+        if (name == null || name.trim().isEmpty()) {
+            if (isTask) {
+                model.addAttribute("errorMessage", "Task name cannot be empty and must only include letters, numbers, " +
+                        "spaces, dots, hyphens or apostrophes");
+                model.addAttribute("nameClass", "is-invalid");
+                return true;
+            }
             model.addAttribute("errorMessage", "Renovation record name cannot be empty");
             model.addAttribute("nameClass", "is-invalid");
             return true;
