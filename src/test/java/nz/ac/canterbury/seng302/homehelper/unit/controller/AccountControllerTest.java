@@ -635,7 +635,7 @@ public class AccountControllerTest {
     }
 
     @Test
-    void testSubmitPasswordReset_tokenAssociatedWithAccount_methodsCalled() {
+    void testSubmitPasswordReset_tokenAssociatedWithAccount_methodsCalled() throws MessagingException {
         String token = "valid-token";
         String newPassword = "NewPassword1!";
         String confirmPassword = "NewPassword1!";
@@ -649,6 +649,7 @@ public class AccountControllerTest {
 
         Mockito.verify(accountService).saveAccountWithNewPassword(account, newPassword);
         Mockito.verify(accountService).clearResetPasswordToken(newAccount);
+        Mockito.verify(emailService).sendPasswordResetConfirmationEmail(newAccount.getEmail());
         assertEquals("redirect:/login", view);
     }
 }
