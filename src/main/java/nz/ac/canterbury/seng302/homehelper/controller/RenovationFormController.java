@@ -173,7 +173,10 @@ public class RenovationFormController {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
         List<Room> rooms = renovationRecord.getRooms();
 
-        List<Room> chosenRooms = roomService.filterRoomsByNames(rooms, roomList);
+        List<Long> roomIds = roomList.stream()
+                .map(Long::parseLong)
+                .toList();
+        List<Room> chosenRooms = roomService.getRoomsByIds(roomIds);
 
         // Validation here
         boolean errored = false;
@@ -222,10 +225,6 @@ public class RenovationFormController {
         taskService.saveTask(newTask);
         return "redirect:/myRenovations";
     }
-
-    /**
-     * I want to have submission set up, correctly handle rooms with room ids and display saved tasks under each record tonight.
-     */
 
     /**
      * This method assists in edit form autofill

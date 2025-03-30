@@ -146,4 +146,18 @@ public class RoomService {
 
         return updatedRooms;
     }
+
+    /**
+     * Gets a list of rooms by their ids
+     * @param roomIds list of room ids
+     * @return list of rooms with the given ids
+     */
+    public List<Room> getRoomsByIds(List<Long> roomIds) {
+        List<Room> rooms = new ArrayList<>();
+        for (Long roomId : roomIds) {
+            Optional<Room> room = getRoomById(roomId);
+            room.ifPresent(rooms::add);
+        }
+        return rooms;
+    }
 }

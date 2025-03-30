@@ -55,7 +55,7 @@
             <div class="dropdown-menu w-100" style="overflow-y: auto; max-height: 200px;">
               <div th:each="room, iterStat : ${rooms}" class="dropdown-item" style="height: 30px" th:unless="${#lists.isEmpty(rooms)}">
                 <div class="form-check w-100">
-                  <input class="form-check-input" type="checkbox" name="roomSelection" th:value="${room.name}" th:id="'roomSelection' + ${iterStat.index}" style="margin-right: 10px;">
+                  <input class="form-check-input" type="checkbox" name="roomSelection" th:value="${room.id}" th:id="'roomSelection' + ${iterStat.index}" style="margin-right: 10px;">
                   <label class="form-check-label w-100 user-select-none" th:for="'roomSelection' + ${iterStat.index}" th:text="${room.name}" style="padding-left: 10px;"></label>
                 </div>
               </div>
