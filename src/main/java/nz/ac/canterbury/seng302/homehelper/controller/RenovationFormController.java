@@ -157,7 +157,7 @@ public class RenovationFormController {
     @PostMapping("/createRenovationTask/{id}")
     public String submitRenovationTask(@PathVariable("id") Long renovationId,
                                        @RequestParam(name = "name")String taskName,
-                                       @RequestParam(name="roomSelection") List<String> roomList,
+                                       @RequestParam(name="roomSelection", required = false) List<String> roomList,
                                        @RequestParam(name = "taskDescription") String taskDescription,//
                                        @RequestParam(name = "taskDueDate") String dueDate, // date comes to the controller as a string initially
                                        Model model){
@@ -165,10 +165,16 @@ public class RenovationFormController {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
         List<Room> rooms = renovationRecord.getRooms();
 
-        List<Long> roomIds = roomList.stream()
-                .map(Long::parseLong)
-                .toList();
-        List<Room> chosenRooms = roomService.getRoomsByIds(roomIds);
+        List<Room> chosenRooms;
+        if (roomList != null) {
+            List<Long> roomIds = roomList.stream()
+                    .map(Long::parseLong)
+                    .toList();
+             chosenRooms = roomService.getRoomsByIds(roomIds);
+        } else {
+            chosenRooms = null;
+        }
+
 
         // Validation here
         boolean errored = false;
@@ -200,18 +206,19 @@ public class RenovationFormController {
         newTaskList.add(newTask);
         renovationRecord.setTasks(newTaskList);
         renovationRecordService.save(renovationRecord);
-
-        // add task to each room's task list
-        for (Room room : chosenRooms) {
-            List<Task> roomTasks;
-            if (room.getTasks() == null) {
-                roomTasks = new ArrayList<>();
-            } else {
-                roomTasks = room.getTasks();
+        if (chosenRooms != null) {
+            // add task to each room's task list
+            for (Room room : chosenRooms) {
+                List<Task> roomTasks;
+                if (room.getTasks() == null) {
+                    roomTasks = new ArrayList<>();
+                } else {
+                    roomTasks = room.getTasks();
+                }
+                roomTasks.add(newTask);
+                room.setTasks(roomTasks);
+                roomService.saveRoom(room);
             }
-            roomTasks.add(newTask);
-            room.setTasks(roomTasks);
-            roomService.saveRoom(room);
         }
         taskService.saveTask(newTask);
         return "redirect:/myRenovations";
