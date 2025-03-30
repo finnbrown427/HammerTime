@@ -169,6 +169,7 @@ public class AccountService {
     /**
      * Adds an account to persistence
      * @param account object to persist
+     * @return returns the id of the newly created account
      */
     public Long addAccount(Account account) {
         account.setPassword(PASSWORD_ENCODER.encode(account.getPassword()));
@@ -251,14 +252,17 @@ public class AccountService {
     }
 
     /**
-     * Starts verification timeout, should be called after email sent
-     */
+      * Starts verification timeout, should be called after email sent
+      * @param id the id of the user
+      * @param timeoutSecs the timeout duration in seconds
+      */
     public void verificationTimeoutStart(long id, int timeoutSecs) {
         // This starts the timeout for the user
         scheduler.schedule(() -> checkUnconfirmedUserTimeout(id), timeoutSecs, TimeUnit.SECONDS);
     }
     /**
      * Checks all users confirmation status and deletes unconfirmed users after 30 seconds
+     * @param id the id of the user
      */
     private void checkUnconfirmedUserTimeout(long id) {
         // Deletes the account (by id) that is unconfirmed after the timeout has run

@@ -68,15 +68,15 @@ public class AccountRegisterIntegrationTest {
                 .param("password", "P@ssword1")
                 .param("confirmPassword", "P@ssword1"));
 
-//        //Check the account has been added to persistence and has correct values
+        //Check the account has been added to persistence and has correct values
         Account retrievedUser = accountRepository.findByEmail("johnnydepp@gmail.com");
         Assertions.assertNotNull(retrievedUser);
         Assertions.assertEquals("John", retrievedUser.getFName());
         Assertions.assertEquals("Doe", retrievedUser.getLName());
         //Email doesn't need checking as retrieval was succesful (or test failed)
         Assertions.assertNotEquals("P@ssword1", retrievedUser.getPassword()); //get password shouldn't match as hashed
-//
-//        // Verify that the email service was called with the correct parameters
+
+        // Verify that the email service was called with the correct parameters
         Mockito.verify(emailService, Mockito.times(1)).sendConfirmationEmail(Mockito.eq("johnnydepp@gmail.com"), Mockito.eq(retrievedUser.getConfirmationCode()));
     }
 

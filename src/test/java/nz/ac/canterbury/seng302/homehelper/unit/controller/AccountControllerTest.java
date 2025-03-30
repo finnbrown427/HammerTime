@@ -310,7 +310,7 @@ public class AccountControllerTest {
         verify(model).addAttribute("emailAddress", VALID_EMAIL);
         assertEquals("registrationPage", userDetails);
     }
-    //FAILING TEST CHECK ISSUES WITH BEFORE TIMEOUT CALL GET ID IN ACCOUNT CONTROLLER
+
     @Test
     void testSubmitForm_lastNameEmpty_returnProfilePage() {
         when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
