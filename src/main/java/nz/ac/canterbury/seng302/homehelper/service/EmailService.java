@@ -58,6 +58,17 @@ public class EmailService {
     }
 
     /**
+     * Formats and sends a password reset confirmation email to specified email
+     * @param email the user's email address
+     */
+    @Async
+    public void sendPasswordResetConfirmationEmail(String email) throws MessagingException {
+        String subject = "Password Reset Confirmation";
+        String content = "Your password has been successfully reset.";
+        sendEmail(email, subject, content);
+    }
+
+    /**
      * Sends an email with the provided subject and content to the specified recipient.
      * @param to the recipient's email address
      * @param subject the subject of the email
