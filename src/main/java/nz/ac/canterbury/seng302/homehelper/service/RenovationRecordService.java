@@ -69,7 +69,7 @@ public class RenovationRecordService {
      * @param id primary key of form
      */
     public void deleteRenovationRecordById(Long id) {
-        if (id == null || !renovationRecordRepository.existsById(id)) {
+        if (id == null || !(renovationRecordRepository.existsById(id))) {
             throw new IllegalArgumentException("RenovationRecord with ID not found.");
         }
         renovationRecordRepository.deleteById(id);
