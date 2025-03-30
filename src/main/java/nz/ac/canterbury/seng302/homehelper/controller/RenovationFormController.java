@@ -135,19 +135,11 @@ public class RenovationFormController {
      */
     @GetMapping("/createRenovationTask/{id}")
     public String createRenovationTask(@PathVariable("id") Long renovationId,
-                                       @RequestParam(name="displayName", required = false, defaultValue = "") String displayName,
-                                       @RequestParam(name="displayTaskDescription", required = false, defaultValue = "") String displayTaskDescription,
-                                       @RequestParam(name="errorMessages" , required = false, defaultValue = "") String errorMessage,
-                                       @RequestParam(name="displayDate",required = false, defaultValue = "DD/MM/YYYY") String displayDate,
                                        Model model){
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
         List<Room> rooms = renovationRecord.getRooms();
         model.addAttribute("rooms", rooms);
         model.addAttribute("renovationRecord", renovationRecord);
-        model.addAttribute("displayName", displayName.trim());
-        model.addAttribute("displayTaskDescription", displayTaskDescription.trim());
-        model.addAttribute("displayDate", displayDate);
-        model.addAttribute("errorMessage", errorMessage);
         return "createRenovationTaskPage";
     }
 
@@ -194,7 +186,6 @@ public class RenovationFormController {
         if (!errored  && dueDate != null && !dueDate.isEmpty()) {
             errored = dateFormatValidation.isDateInPast(parsedDueDate, model);
         }
-
         if (errored) {
             resetModel(model, taskName, taskDescription, rooms);
             model.addAttribute("renovationRecord", renovationRecord);
