@@ -190,5 +190,8 @@ public class Account {
         return authorities;
     }
 
+    public void setId(long id) {
+        this.id = id;
+    }
 }
 
