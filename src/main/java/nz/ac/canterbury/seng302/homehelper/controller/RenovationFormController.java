@@ -140,6 +140,7 @@ public class RenovationFormController {
         List<Room> rooms = renovationRecord.getRooms();
         model.addAttribute("rooms", rooms);
         model.addAttribute("renovationRecord", renovationRecord);
+        model.addAttribute("selectedRooms", new ArrayList<>());
         return "createRenovationTaskPage";
     }
 
@@ -175,7 +176,6 @@ public class RenovationFormController {
             chosenRooms = null;
         }
 
-
         // Validation here
         boolean errored = false;
         LocalDate parsedDueDate = null;
@@ -193,9 +193,10 @@ public class RenovationFormController {
             errored = dateFormatValidation.isDateInPast(parsedDueDate, model);
         }
         if (errored) {
-            resetModel(model, taskName, taskDescription, rooms);
+            resetTaskModel(model, taskName, taskDescription, dueDate, chosenRooms);
             model.addAttribute("renovationRecord", renovationRecord);
             model.addAttribute("rooms", rooms);
+            model.addAttribute("selectedRooms", chosenRooms == null ? new ArrayList<>() : chosenRooms);
             return "createRenovationTaskPage";
         }
 
@@ -315,6 +316,14 @@ public class RenovationFormController {
         model.addAttribute("displayRooms", roomList);
         model.addAttribute("nameValidityRegex", nameValidityRegex);
     }
+
+    private void resetTaskModel(Model model, String taskName, String taskDescription, String dueDate, List<Room> selectedRooms) {
+        model.addAttribute("displayName", taskName.trim());
+        model.addAttribute("displayTaskDescription", taskDescription.trim());
+        model.addAttribute("displayDate", dueDate);
+        model.addAttribute("selectedRooms", selectedRooms);
+    }
+
 
     /**
      * Displays error message upon adding a room name, then sends response back to the JavaScript (used by edit)

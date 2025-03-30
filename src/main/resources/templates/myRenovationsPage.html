@@ -97,7 +97,7 @@
                                 <tr th:each="task, iterStat : ${response.tasks}">
                                     <td class="taskName" th:text="${task.name}" ></td>
                                     <td class="taskDescription" th:text="${task.description}"></td>
-                                    <td class="taskDates" th:text="${task.date}"></td>
+                                    <td class="taskDates" th:text="${#temporals.format(task.date, 'dd/MM/yyyy')}"></td> <!-- Format date to dd/MM/yyyy https://stackoverflow.com/questions/39860643/formatting-date-in-thymeleaf -->
                                     <td class="taskRooms">
                                     <span th:each="room, iterStat : ${task.rooms}">
                                         <span th:text="${room.name}"></span>

@@ -34,7 +34,7 @@
         <label for="taskDescription" class="form-label label-alternate">Task Description</label>
         <div class="invalid-feedback" th:text="${descriptionError}"></div>
         <textarea class="form-control" id="taskDescription" placeholder="Description"
-                  th:name="taskDescription" th:value="*{displayTaskDescription}" th:classappend="${descriptionClass}" data-cy="taskDescription"
+                  th:name="taskDescription" th:text="*{displayTaskDescription}" th:classappend="${descriptionClass}" data-cy="taskDescription"
         autofocus></textarea> <!--TODO change th value name-->
         <p class="character-count label-alternate2" >
           <span id="char" >0</span>/512
@@ -55,7 +55,8 @@
             <div class="dropdown-menu w-100" style="overflow-y: auto; max-height: 200px;">
               <div th:each="room, iterStat : ${rooms}" class="dropdown-item" style="height: 30px" th:unless="${#lists.isEmpty(rooms)}">
                 <div class="form-check w-100">
-                  <input class="form-check-input" type="checkbox" name="roomSelection" th:value="${room.id}" th:id="'roomSelection' + ${iterStat.index}" style="margin-right: 10px;">
+                  <input class="form-check-input" type="checkbox" name="roomSelection" th:value="${room.id}" th:id="'roomSelection' + ${iterStat.index}" style="margin-right: 10px;"
+                         th:checked="${#lists.contains(selectedRooms, room)}">
                   <label class="form-check-label w-100 user-select-none" th:for="'roomSelection' + ${iterStat.index}" th:text="${room.name}" style="padding-left: 10px;"></label>
                 </div>
               </div>
