@@ -78,7 +78,7 @@
                             </table>
                         </div>
 
-                        <div class="table-responsive">
+                        <div class="table-responsive" th:if="${!response.tasks.isEmpty()}">
                             <table class="styled-table">
                                 <thead class="table-light">
                                 <tr>
@@ -93,6 +93,19 @@
 <!--                                    </th>-->
                                 </tr>
                                 </thead>
+                                <tbody>
+                                <tr th:each="task, iterStat : ${response.tasks}">
+                                    <td class="taskName" th:text="${task.name}" ></td>
+                                    <td class="taskDescription" th:text="${task.description}"></td>
+                                    <td class="taskDates" th:text="${task.date}"></td>
+                                    <td class="taskRooms">
+                                    <span th:each="room, iterStat : ${task.rooms}">
+                                        <span th:text="${room.name}"></span>
+                                        <span th:if="${!iterStat.last}">, </span> <!-- Add comma separator except for the last item -->
+                                    </span>
+                                    </td>
+                                </tr>
+                                </tbody>
                             </table>
                         </div>
                     </details>
