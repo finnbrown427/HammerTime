@@ -7,7 +7,7 @@ import org.springframework.ui.Model;
  */
 public class RenovationDescriptionValidator {
 
-    public int MAX_DESCRIPTION_LENGTH = 512;
+    private final int MAX_DESCRIPTION_LENGTH = 512;
 
 
     /**
