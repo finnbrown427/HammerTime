@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -22,11 +23,13 @@ import java.util.Optional;
 public class RenovationRecordService {
     private final RenovationRecordRepository renovationRecordRepository;
     private final RoomRepository roomRepository;
+    private final TaskRepository taskRepository;
 
     @Autowired
-    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository) {
+    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository, TaskRepository taskRepository) {
         this.renovationRecordRepository = renovationRecordRepository;
         this.roomRepository = roomRepository;
+        this.taskRepository = taskRepository;
     }
 
     /**
@@ -71,6 +74,13 @@ public class RenovationRecordService {
     public void deleteRenovationRecordById(Long id) {
         if (id == null || !(renovationRecordRepository.existsById(id))) {
             throw new IllegalArgumentException("RenovationRecord with ID not found.");
+        }
+        RenovationRecord renovationRecord = getRenovationRecordById(id);
+        if (!renovationRecord.getRooms().isEmpty()) {
+            roomRepository.deleteAll(renovationRecord.getRooms());
+        }
+        if (! renovationRecord.getTasks().isEmpty()) {
+            taskRepository.deleteAll(renovationRecord.getTasks());
         }
         renovationRecordRepository.deleteById(id);
     }
