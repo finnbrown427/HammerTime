@@ -489,6 +489,11 @@ public class AccountController {
         accountService.saveAccountWithNewPassword(account, newPassword);
         Account newAccount = accountService.getAccount(account.getEmail());
         accountService.clearResetPasswordToken(newAccount);
+        try {
+            emailService.sendPasswordResetConfirmationEmail(account.getEmail());
+        } catch (MessagingException e) {
+            logger.error(String.valueOf(e));
+        }
 
         return "redirect:/login";
     }

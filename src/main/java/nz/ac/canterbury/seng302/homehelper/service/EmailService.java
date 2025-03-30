@@ -15,7 +15,6 @@ import org.springframework.stereotype.Service;
  * Service we will use to send the confirmation codes via email
  */
 @Service
-@EnableAsync
 public class EmailService {
     private final JavaMailSender mailSender;
     Logger logger = LoggerFactory.getLogger(EmailService.class);
@@ -35,6 +34,7 @@ public class EmailService {
      * Formats and sends a confirmation email to specified email
      * @param to the user's email address
      */
+    @Async
     public void sendConfirmationEmail(String to, String confirmationCode) throws MessagingException {
         String subject = "Email Verification";
         String content = "A new account has been created on HomeHelper. Please verify your email.<br><br>"
@@ -44,6 +44,11 @@ public class EmailService {
         sendEmail(to, subject, content);
     }
 
+    /**
+     * Formats and sends a password reset email to specified email
+     * @param to the user's email address
+     */
+    @Async
     public void sendResetPasswordEmail(String to, String token) throws MessagingException {
         String subject = "Password Reset Request";
         String content = "A password reset request has been made for your account. If you did not make this request, please ignore this email.<br><br>"
@@ -53,12 +58,22 @@ public class EmailService {
     }
 
     /**
+     * Formats and sends a password reset confirmation email to specified email
+     * @param email the user's email address
+     */
+    @Async
+    public void sendPasswordResetConfirmationEmail(String email) throws MessagingException {
+        String subject = "Password Reset Confirmation";
+        String content = "Your password has been successfully reset.";
+        sendEmail(email, subject, content);
+    }
+
+    /**
      * Sends an email with the provided subject and content to the specified recipient.
      * @param to the recipient's email address
      * @param subject the subject of the email
      * @param content the content of the email
      */
-    @Async
     public void sendEmail(String to, String subject, String content) throws MessagingException {
         logger.info("Preparing message to send to {}", to);
         MimeMessage message = mailSender.createMimeMessage();
