@@ -300,6 +300,12 @@ public class AccountService {
         ACCOUNT_REPOSITORY.save(account);
     }
 
+    /**
+     * Checks if renovation record belongs to the user
+     * @param account the account to check
+     * @param renovationId the renovation record id to check
+     * @return true if the renovation record belongs to the user, false otherwise
+     */
     public boolean checkRenovationRecordBelongsToUser(Account account, Long renovationId) {
         return account.getRenovationRecords().stream().anyMatch(renovationRecord -> renovationRecord.getId().equals(renovationId));
     }

@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import org.junit.jupiter.api.Assertions;
@@ -11,6 +13,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -223,5 +226,27 @@ public class AccountServiceTest {
         assertNotEquals("oldPassword1!", capturedAccount.getPassword());
         assertNotEquals(newPassword, capturedAccount.getPassword());
         assertTrue(passwordEncoder.matches(newPassword, capturedAccount.getPassword()));
+    }
+
+    @Test
+    void testCheckRenovationRecordOwnedByUser_RecordIsOwned_TrueReturned() {
+        Account account = Mockito.mock(Account.class);
+        RenovationRecord renovationRecord = new RenovationRecord("Home Reno", "Description", List.of(), account, List.of());
+        renovationRecord.setId(1L); // Set the ID of the renovation record
+
+        Mockito.when(account.getRenovationRecords()).thenReturn(List.of(renovationRecord));
+
+        assertTrue(accountService.checkRenovationRecordBelongsToUser(account, renovationRecord.getId()));
+    }
+
+    @Test
+    void testCheckRenovationRecordOwnedByUser_RecordIsNotOwned_FalseReturned() {
+        Account account = Mockito.mock(Account.class);
+        RenovationRecord renovationRecord = new RenovationRecord("Home Reno", "Description", List.of(), account, List.of());
+        renovationRecord.setId(1L); // Set the ID of the renovation record
+
+        when(account.getRenovationRecords()).thenReturn(List.of(renovationRecord));
+
+        assertFalse(accountService.checkRenovationRecordBelongsToUser(account, renovationRecord.getId() + 200));
     }
 }
