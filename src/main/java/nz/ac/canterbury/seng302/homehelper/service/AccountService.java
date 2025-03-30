@@ -6,8 +6,11 @@ import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.validation.FormValidation;
 import nz.ac.canterbury.seng302.homehelper.validation.PasswordValidator;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -19,21 +22,30 @@ import org.slf4j.LoggerFactory;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.List;
+import java.util.Arrays;
 import java.util.Objects;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
+
 
 /**
  * Service class for Users, defined by @link{Service} annotation/
  * This class links automatically with @Link{UserRepository}, see @link{Autowired} below
  */
 @Service
+@EnableScheduling
 public class AccountService {
     private final AccountRepository ACCOUNT_REPOSITORY;
     private final PasswordEncoder PASSWORD_ENCODER;
     private static final String CONFIRMATION_CODE_CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789";
     private static final int CONFIRMATION_CODE_LENGTH = 5;
     private static final SecureRandom RANDOM = new SecureRandom();
+    private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
+
     Logger logger = LoggerFactory.getLogger(AccountController.class);
 
 
@@ -68,6 +80,51 @@ public class AccountService {
         }
         return null;
     }
+
+    /**
+     * Gets user with inputted
+     * @param id id of user to retrieve
+     * @return an account or null if no account exists
+     */
+    public Account getAccountById(Long id) {
+        if (id != null) {
+            return ACCOUNT_REPOSITORY.findById(id).orElse(null);
+        }
+        return null;
+    }
+
+    /**
+     * Gets all ids of users
+     * co-pilot helped with this method
+     * @return a list of ids of all users
+     */
+    public List<Long> getAllUserIds() {
+        return StreamSupport.stream(ACCOUNT_REPOSITORY.findAll().spliterator(), false)
+                .map(Account::getId)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Gets user's confirmation status
+     * @param id id of user to retrieve
+     * @return confirmation status
+     */
+    public boolean isAccountConfirmed(Long id) {
+        Account account = getAccountById(id);
+        if (account != null) {
+            return account.isConfirmed();
+        }
+        return false;
+    }
+
+    /**
+     * Deletes an account with the given id
+     * @param id id of the account to delete
+     */
+    public void deleteAccountById(Long id) {
+        ACCOUNT_REPOSITORY.deleteById(id);
+    }
+
 
     /**
      * Returns the current user's email address or null if they aren't authenticated
@@ -112,15 +169,15 @@ public class AccountService {
     /**
      * Adds an account to persistence
      * @param account object to persist
+     * @return returns the id of the newly created account
      */
-    public void addAccount(Account account) {
+    public Long addAccount(Account account) {
         account.setPassword(PASSWORD_ENCODER.encode(account.getPassword()));
         account.setCreatedTimestamp(LocalDateTime.now());
-
         String confirmationToken = getUniqueConfirmationCode();
         account.setConfirmationCode(confirmationToken);
 
-        ACCOUNT_REPOSITORY.save(account);
+        return ACCOUNT_REPOSITORY.save(account).getId();
     }
 
     /**
@@ -192,6 +249,27 @@ public class AccountService {
         model.addAttribute("codeError", "Signup code invalid");
 
         return false;
+    }
+
+    /**
+      * Starts verification timeout, should be called after email sent
+      * @param id the id of the user
+      * @param timeoutSecs the timeout duration in seconds
+      */
+    public void verificationTimeoutStart(long id, int timeoutSecs) {
+        // This starts the timeout for the user
+        scheduler.schedule(() -> checkUnconfirmedUserTimeout(id), timeoutSecs, TimeUnit.SECONDS);
+    }
+    /**
+     * Checks all users confirmation status and deletes unconfirmed users after 30 seconds
+     * @param id the id of the user
+     */
+    private void checkUnconfirmedUserTimeout(long id) {
+        // Deletes the account (by id) that is unconfirmed after the timeout has run
+        Account account = getAccountById(id);
+        if (account.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_UNCONFIRMED"))) {
+            deleteAccountById(id);
+        }
     }
 
     /**
