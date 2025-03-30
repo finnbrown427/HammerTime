@@ -177,8 +177,11 @@ area.addEventListener('input', function () {
 
                     if (data.includes("Room added successfully")) {
                         console.log("Server response:", data); // Success message
+                        roomInput.value = '';
                         roomInput.classList.remove('is-invalid');
-                        // Optionally update other parts of the page
+                        if (errorMessageDiv) {
+                            errorMessageDiv.remove();
+                        }
                     } else {
                         // If error message div exists, update its text content
                         if (errorMessageDiv) {
