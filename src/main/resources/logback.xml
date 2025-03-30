@@ -1,3 +1,4 @@
+
 <configuration>
 
     <!-- Capture internal Logback events for debugging -->
@@ -17,7 +18,6 @@
             <pattern>%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n</pattern>
         </encoder>
     </appender>
-
     <!-- Root logger configuration -->
     <root level="DEBUG">
         <appender-ref ref="STDOUT" />

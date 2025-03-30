@@ -1,56 +1,59 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 /**
- * Service class for FormResults, defined by the @link{Service} annotation.
+ * Service class for RenovationRecords, defined by the @link{Service} annotation.
  * This class links automatically with @link{RenovationRecordRepository}, see the @link{Autowired} annotation below
  *
  */
 @Service
 public class RenovationRecordService {
     private final RenovationRecordRepository renovationRecordRepository;
+    private final RoomRepository roomRepository;
 
     @Autowired
-    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository) {
+    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository) {
         this.renovationRecordRepository = renovationRecordRepository;
+        this.roomRepository = roomRepository;
     }
-
 
     /**
      * Gets all FormResults from persistence
      *
-     * @param name string to search on name (partial matching)
+     * @param id account_id associated with user
      * @return all FormResults currently saved in persistence
      */
-    public List<RenovationRecord> getFormResults(String name) {
-        if (name == null || name.trim().isEmpty()) {
-            return renovationRecordRepository.findAll();
-        }
-        return renovationRecordRepository.findByNameContainingIgnoreCase(name);
+    public List<RenovationRecord> getRenovationRecord(long id) {
+        return renovationRecordRepository.findByAccount(id);
     }
 
     /**
-     * Adds a renovationRecord to persistence
-     *
+     * Adds a renovationRecord to persistence, adds a timestamp for creation time
      * @param renovationRecord object to persist
-     * @return the saved renovationRecord object
      */
-    public RenovationRecord addFormResult(RenovationRecord renovationRecord) throws IllegalArgumentException {
-        List<String> errors = new ArrayList<>();
-        if (!errors.isEmpty()) {
-            throw new IllegalArgumentException(String.join(" ", errors));
-        }
-
+    public void addRenovationRecord(RenovationRecord renovationRecord) {
         renovationRecord.setCreatedTimestamp(LocalDateTime.now());
-        return renovationRecordRepository.save(renovationRecord);
+        renovationRecordRepository.save(renovationRecord);
+    }
+
+    /**
+     * Saves a renovation record to Repository (does not set new timestamp)
+     * @param renovationRecord object to save
+     */
+    public void save(RenovationRecord renovationRecord) {
+        renovationRecordRepository.save(renovationRecord);
     }
 
     /**
@@ -59,54 +62,96 @@ public class RenovationRecordService {
      * @param id id of the reno form
      * @return data repo of form
      */
-    public RenovationRecord getFormResultById(Long id) {
+    public RenovationRecord getRenovationRecordById(Long id) {
         return renovationRecordRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("RenovationRecord with ID " + id + " not found"));
-    }
-
-    /**
-     * Updates a form for editing
-     *
-     * @param renovationRecord is the result to replace existing result
-     * @author gho74
-     */
-    public void updateFormResult(RenovationRecord renovationRecord) {
-        if (renovationRecord.getId() == null) {
-            throw new IllegalArgumentException("RenovationRecord with ID not found.");
-        }
-        renovationRecordRepository.save(renovationRecord);
     }
 
     /**
      * Deletes form entry from form ID
      *
      * @param id primary key of form
-     * @author gho74
      */
-    public void deleteFormResultByID(Long id) {
-        if (id == null) {
+    public void deleteRenovationRecordById(Long id) {
+        if (id == null || !renovationRecordRepository.existsById(id)) {
             throw new IllegalArgumentException("RenovationRecord with ID not found.");
         }
         renovationRecordRepository.deleteById(id);
     }
 
-
     /**
      * Checks whether a renovations name is already included in the database
-     * @param name of the renovation
-     * @return boolean uniqueness result
-     * @author gho74
-     * @author fbr42
+     * @param UserId account to check names against
+     * @param renovationRecord of the renovation
+     * @return boolean true if name is not unique, false if it is unique
      */
-    public boolean checkNameUniqueness(String name) {
-        List<RenovationRecord> formList = renovationRecordRepository
-                .findByNameContainingIgnoreCase(name);
-        for (RenovationRecord renovationRecord : formList) {
-            if (renovationRecord.getName().equals(name)) {
-                return false; // Name is not unique
+    public boolean recordNameNotUniqueForThisUser(Long UserId, RenovationRecord renovationRecord) {
+        List<RenovationRecord> renovationRecords = renovationRecordRepository
+                .findByAccount(UserId);
+        for (RenovationRecord renovationRecord1 : renovationRecords) {
+            if (renovationRecord1.getName().equals(renovationRecord.getName()) && !Objects.equals(renovationRecord1.getId(), renovationRecord.getId())) {
+                return true; // Name is not unique
             }
         }
-        return true; // Name is unique
+        return false; // Name is unique
+    }
+
+    /**
+     * Delete a room from a renovation record
+     * @param roomId room id to be deleted
+     * @param renovationRecord renovation record to delete the room from
+     */
+    public void deleteRoomFromRenovationRecord(Long roomId, RenovationRecord renovationRecord) {
+        Optional<Room> roomOptional = roomRepository.findById(roomId);
+
+        if (roomOptional.isPresent()) {
+            Room room = roomOptional.get();
+
+            // Check if the room is part of the renovation record
+            if (renovationRecord.getRooms().contains(room)) {
+                // Remove the room from the renovation record's collection
+                List<Room> modifiableRooms = new ArrayList<>(renovationRecord.getRooms());
+                modifiableRooms.removeIf(r -> r.getId().equals(roomId));
+                renovationRecord.getRooms().clear();
+
+                // re-add rooms
+                // ToDO: This is a workaround, but room ids do change in the databse (should not behave like this)
+                renovationRecord.getRooms().addAll(modifiableRooms);
+
+
+                renovationRecordRepository.save(renovationRecord);
+
+                // Delete the room
+                roomRepository.delete(room);
+            }
+        }
+    }
+
+    /**
+     * Save the edits made to a renovation record
+     * @param renovationRecord renovation record to be edited
+     * @param newName new name of the renovation record
+     * @param newDescription new description of the renovation record
+     * @param userEnteredRooms new rooms to be added to the renovation record
+     */
+    public RenovationRecord saveEdits(RenovationRecord renovationRecord, String newName, String newDescription, List<Room> userEnteredRooms)
+    {
+        renovationRecord.getRooms().clear();
+        if (userEnteredRooms != null) {
+            renovationRecord.getRooms().addAll(userEnteredRooms);
+        }
+        renovationRecord.setName(newName);
+        renovationRecord.setRenovationDescription(newDescription);
+        save(renovationRecord);
+        return renovationRecord;
+    }
+
+    /**
+     * Get all renovation records
+     * @return all renovation records
+     */
+    public List<RenovationRecord> getAllRenovationRecords() {
+        return renovationRecordRepository.findAll();
     }
 
 }

@@ -44,6 +44,9 @@ public class Account {
     @Column(nullable = true, unique = true)
     private String confirmationCode;
 
+    @Column(nullable = true, unique = true)
+    private String resetPasswordToken;
+
     @Column(nullable = false)
     private boolean confirmed = false;
 
@@ -55,6 +58,11 @@ public class Account {
     @Column
     private String profilePicture;
 
+    @Column()
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinColumn(name = "account_id")
+    private List<RenovationRecord> renovationRecords;
+
     protected Account() {
         // JPA empty constructor
     }
@@ -65,6 +73,10 @@ public class Account {
         this.lname = lname;
         this.password = password;
         this.profilePicture = "/images/add_profile_image.png";
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public Long getId() {
@@ -121,6 +133,14 @@ public class Account {
 
     public void setConfirmationCode(String confirmationCode) {
         this.confirmationCode = confirmationCode;
+    }
+
+    public String getResetPasswordToken() {
+        return resetPasswordToken;
+    }
+
+    public void setResetPasswordToken(String resetPasswordToken) {
+        this.resetPasswordToken = resetPasswordToken;
     }
 
     public boolean isConfirmed() {
@@ -183,5 +203,8 @@ public class Account {
         return authorities;
     }
 
+    public void setId(long id) {
+        this.id = id;
+    }
 }
 
