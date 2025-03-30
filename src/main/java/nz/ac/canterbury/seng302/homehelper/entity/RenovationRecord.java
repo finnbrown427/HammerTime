@@ -70,6 +70,14 @@ public class RenovationRecord {
         this.name = name;
     }
 
+    public List<Task> getTasks() {
+        return tasks;
+    }
+
+    public void setTasks(List<Task> tasks) {
+        this.tasks = tasks;
+    }
+
     public void setRenovationDescription(String renovationDescription) {
         this.renovationDescription = renovationDescription;
     }

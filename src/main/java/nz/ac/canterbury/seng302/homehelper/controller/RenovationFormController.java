@@ -168,12 +168,15 @@ public class RenovationFormController {
     @PostMapping("/createRenovationTask/{id}")
     public String submitRenovationTask(@PathVariable("id") Long renovationId,
                                        @RequestParam(name = "name")String taskName,
+                                       @RequestParam(name="roomSelection") List<String> roomList,
                                        @RequestParam(name = "taskDescription") String taskDescription,//
                                        @RequestParam(name = "taskDueDate") String dueDate, // date comes to the controller as a string initially
                                        Model model){
         logger.info("POST /createRenovationTask/{id}");
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
         List<Room> rooms = renovationRecord.getRooms();
+
+        List<Room> chosenRooms = roomService.filterRoomsByNames(rooms, roomList);
 
         // Validation here
         boolean errored = false;
@@ -199,8 +202,26 @@ public class RenovationFormController {
             return "createRenovationTaskPage";
         }
 
-        // ToDo: Saving currently doesn't work right: Error500: Found shared references to a collection: nz.ac.canterbury.seng302.homehelper.entity.Task.rooms
-        Task newTask = new Task(renovationRecord, taskName, taskDescription,rooms, parsedDueDate);
+        Task newTask = new Task(renovationRecord, taskName, taskDescription, chosenRooms, parsedDueDate);
+
+        // add task to reno record
+        List<Task> newTaskList = renovationRecord.getTasks();
+        newTaskList.add(newTask);
+        renovationRecord.setTasks(newTaskList);
+        renovationRecordService.save(renovationRecord);
+
+        // add task to each room's task list
+        for (Room room : chosenRooms) {
+            List<Task> roomTasks;
+            if (room.getTasks() == null) {
+                roomTasks = new ArrayList<>();
+            } else {
+                roomTasks = room.getTasks();
+            }
+            roomTasks.add(newTask);
+            room.setTasks(roomTasks);
+            roomService.saveRoom(room);
+        }
         taskService.saveTask(newTask);
         return "redirect:/myRenovations";
     }

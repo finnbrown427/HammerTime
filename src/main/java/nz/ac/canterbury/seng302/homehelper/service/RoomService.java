@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class RoomService {
@@ -60,6 +61,19 @@ public class RoomService {
             return;
         }
         roomRepository.saveAll(rooms);
+    }
+
+    /**
+     * Filter function to find all the room objects in one list that match the name strings from another.
+     * Used when a renovation task is created and the input from the html only provides a list of room strings but we need to save and update the real objects
+     * @param rooms room objects
+     * @param roomNames name strings
+     * @return a list of room objects that have matching names in the rooms list.
+     */
+    public List<Room> filterRoomsByNames(List<Room> rooms, List<String> roomNames) {
+        return rooms.stream()
+                .filter(room -> roomNames.contains(room.getName()))
+                .collect(Collectors.toList());
     }
 
     /**
