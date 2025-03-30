@@ -25,7 +25,7 @@ public class DateFormatValidation {
             return false;
         }
         if (!dateString.matches(regex)) {
-            model.addAttribute("dateClass", "datepicker-invalid");
+            model.addAttribute("dateClass", "is-invalid");
             model.addAttribute("errorMessage", "Date is not in valid format, DD/MM/YYYY");
             return true;
         }
@@ -36,7 +36,7 @@ public class DateFormatValidation {
             LocalDate.parse(dateString, formatter);
             return false; // If parsing is successful, the date is valid
         } catch (DateTimeParseException e) {
-            model.addAttribute("dateClass", "datepicker-invalid");
+            model.addAttribute("dateClass", "is-invalid");
             model.addAttribute("errorMessage", "Date is not in valid format, DD/MM/YYYY");
             return true; // If parsing fails, the date is invalid (e.g., invalid day/month)
         }

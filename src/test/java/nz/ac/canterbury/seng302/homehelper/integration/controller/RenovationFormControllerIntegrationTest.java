@@ -22,6 +22,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -77,6 +78,7 @@ class RenovationFormControllerIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = "CONFIRMED")
     void testGetCreateRenovationForm_DefaultValues() throws Exception {
         mockMvc.perform(get("/createRenovationRecord"))
                 .andExpect(status().isOk())

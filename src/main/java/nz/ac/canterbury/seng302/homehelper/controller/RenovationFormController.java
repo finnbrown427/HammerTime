@@ -61,7 +61,6 @@ public class RenovationFormController {
      * @param displayRenovationDescription description of renovation to be displayed
      * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
      */
-
     @GetMapping("/createRenovationRecord")
     public String createRecord(@RequestParam(name="displayName", required = false, defaultValue = "") String displayName,
                        @RequestParam(name="displayRenovationDescription", required = false, defaultValue = "") String displayRenovationDescription,
