@@ -15,12 +15,19 @@ public class EmailValidator {
      * @param isUpdatingProfile   True if the user is updating their profile
      * @param isResettingPassword True if the user is resetting their password
      * @param isRegistering       True if the user is registering
+     * @param isLoggingIn
      * @return errored to main method
      */
-    public boolean validateEmail(String email, boolean errored, Model model, String currentUserEmail, boolean accountExists, boolean isUpdatingProfile, boolean isResettingPassword, boolean isRegistering) {
+    public boolean validateEmail(String email, boolean errored, Model model, String currentUserEmail, boolean accountExists, boolean isUpdatingProfile, boolean isResettingPassword, boolean isRegistering, boolean isLoggingIn) {
         if (formValidation.inputEmpty(email) || !formValidation.correctEmailAddressFormat(email)) {
             model.addAttribute("emailError", "Email address must be in the form 'jane@doe.nz'");
             model.addAttribute("emailClass", "is-invalid");
+            errored = true;
+        }
+        if (isLoggingIn && !accountExists) {
+            model.addAttribute("generalError", "The email address is unknown, or the password is invalid");
+            model.addAttribute("emailClass", "is-invalid");
+            model.addAttribute("passwordClass", "is-invalid");
             errored = true;
         }
 

@@ -21,7 +21,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.lang.reflect.Field;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Collections;
@@ -90,7 +89,7 @@ public class AccountControllerTest {
     void testSubmitForm_blankEmailEntered_returnLoginPageUnsuccessful() {
         String userDetails = accountController.submitLoginForm(request, "", "", model);
         verify(model).addAttribute("emailError", "Email address must be in the form 'jane@doe.nz'");
-        verify(model).addAttribute("emailClass", "is-invalid");
+        verify(model, times(2)).addAttribute("emailClass", "is-invalid");
         assertEquals("loginPage", userDetails);
     }
 
@@ -98,7 +97,7 @@ public class AccountControllerTest {
     void testSubmitForm_invalidEmailEntered_returnLoginPageUnsuccessful() {
         String userDetails = accountController.submitLoginForm(request, "a!bad?email@blah.test", "S0meVal!dPassword", model);
         verify(model).addAttribute("emailError", "Email address must be in the form 'jane@doe.nz'");
-        verify(model).addAttribute("emailClass", "is-invalid");
+        verify(model, times(2)).addAttribute("emailClass", "is-invalid");
         assertEquals("loginPage", userDetails);
     }
 
@@ -608,7 +607,7 @@ public class AccountControllerTest {
         EmailValidator emailValidator = Mockito.mock(EmailValidator.class);
 
         Mockito.when(accountService.accountExists(invalidEmail)).thenReturn(false);
-        Mockito.when(emailValidator.validateEmail("invalid-email", false, model, "", false, false, false, false)).thenReturn(true);
+        Mockito.when(emailValidator.validateEmail("invalid-email", false, model, "", false, false, false, false, false)).thenReturn(true);
 
         String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(invalidEmail, model));
 
