@@ -7,14 +7,10 @@ import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -46,26 +42,19 @@ public class EditProfileTest {
     public void setupMockMvc() {mockMvc = MockMvcBuilders.standaloneSetup(accountController).build();}
 
     @Test
-    @WithMockUser(username = "johndoe@gmail.com", password = "P@ssword1", roles = "CONFIRMED")
+    @WithMockUser(username = "jackdoe@gmail.com", password = "P@ssword1", roles = "CONFIRMED")
     void submitForm_ValidInputs_EditsProfile() throws Exception {
-        Account retrievedUser = new Account("johndoe@gmail.com", "John", "Doe", "P@ssword1");
+        Account retrievedUser = new Account("jackdoe@gmail.com", "John", "Doe", "P@ssword1");
         accountService.addAccount(retrievedUser);
-        // Mock update behavior
-//        Mockito.doAnswer(invocation -> {
-//            retrievedUser.setFName("Jane");
-//            retrievedUser.setLName("Bleep");
-//            retrievedUser.setEmail("jane@gmail.com");
-//            return retrievedUser;
-//        }).when(accountRepository).updateAccountBy("Jane", "Bleep", "jane@gmail.com", "johndoe@gmail.com");
 
         mockMvc.perform(post("/editProfile")
                 .param("firstName", "Jane")
                 .param("lastName", "Bleep")
-                .param("emailAddress", "jane@gmail.com"))
+                .param("emailAddress", "jim@gmail.com"))
                 .andExpect(status().is3xxRedirection()) // Check for a redirection
                 .andExpect(redirectedUrl("/profile"));
         // Check the account has been updated
-        Account editedAccount = accountService.getAccount("jane@gmail.com");
+        Account editedAccount = accountService.getAccount("jim@gmail.com");
         assertEquals("Jane", editedAccount.getFName());
         assertEquals("Bleep", editedAccount.getLName());
         // ensure password and ID  haven't changed

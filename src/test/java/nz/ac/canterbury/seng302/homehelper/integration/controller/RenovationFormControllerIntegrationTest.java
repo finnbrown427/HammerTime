@@ -309,6 +309,7 @@ class RenovationFormControllerIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = "CONFIRMED")
     void testGetCreateRenovationRecordTask_RenovationExists_CorrectDataDisplayed() throws Exception {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
         accountRepository.save(account);
