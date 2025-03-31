@@ -457,6 +457,8 @@ public class AccountController {
 
     /**
      * Gets reset password page to be displayed
+     * @param token reset password token of the user to reset
+     * @param redirectAttributes passes error attribute to the login page
      * @return thymeleaf resetPasswordPage HTML
      */
     @GetMapping("/resetPassword")
@@ -477,7 +479,7 @@ public class AccountController {
      * @param newPassword the new password
      * @param confirmPassword the new password confirmation
      * @param model model to pass data to the view
-     *
+     * @param redirectAttributes passes error attribute to the login page
      * @return thymeleaf accountPage HTML if successful, resetPasswordPage HTML if errors
      */
     @PostMapping("/resetPassword")
