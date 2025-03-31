@@ -248,15 +248,33 @@ public class RenovationFormController {
      * Returns the edit task template
      * @return edit task template
      */
-    @GetMapping("/editRenovationRecord/{renovationId}/editTask/{taskId}")
-    public String editRenovationTask(@PathVariable("renovationId") Long renovationId, @PathVariable("taskId") Long TaskId, Model model){
-        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
-        if (renovationRecord == null) {
-            // Handle the case when the renovationRecord is not found
-            model.addAttribute("errorMessage", "Form not found.");
-            return "errorPage"; // or redirect to an error page
+    @GetMapping("/editRenovationTask/{id}")
+    public String editRenovationTask(@PathVariable("id") Long taskId,
+                                       Model model){
+        logger.info("GET /editRenovationTask/{}", taskId);
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            return "redirect:/home";
         }
 
+        String currentUser = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountByEmail(currentUser);
+//        if (!accountService.checkRenovationRecordBelongsToUser(account, renovationId)) {
+//            throw new IllegalArgumentException("Renovation record does not belong to logged in user, please try another record");
+//        }
+
+//        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(taskID);
+        Task renovationTask = taskService.getTaskById(taskId);
+        RenovationRecord renovationRecord = renovationTask.getRenovationRecord();
+        List<Room> allRooms = renovationRecord.getRooms();
+
+        model.addAttribute("rooms", allRooms);
+        model.addAttribute("renovationTask", renovationTask);
+        model.addAttribute("selectedRooms", renovationTask.getRooms());
+        model.addAttribute("displayName", renovationTask.getName());
+        model.addAttribute("displayTaskDescription", renovationTask.getDescription());
+        model.addAttribute("displayDate", renovationTask.getDate());
         return "editRenovationTaskPage";
     }
 
@@ -309,13 +327,22 @@ public class RenovationFormController {
         List<Room> existingRooms = originalRenovationRecord.getRooms();
         List<Room> updatedRooms = new ArrayList<>();
 
-        List<String> removedRoomIds = existingRooms.stream()
+        List<String> existingRoomIds = existingRooms.stream()
+                .filter(room -> room.getId() != null && room.getId() > 0) // Exclude new rooms
                 .map(room -> String.valueOf(room.getId()))
                 .collect(Collectors.toList());
 
         if (roomList != null) {
-            updatedRooms = roomService.processRoomData(roomList, originalRenovationRecord, removedRoomIds);
+            updatedRooms = roomService.processRoomData(roomList, originalRenovationRecord, new ArrayList<>());
         }
+
+        List<String> updatedRoomIds = updatedRooms.stream()
+                .map(room -> String.valueOf(room.getId()))
+                .collect(Collectors.toList());
+
+        List<String> removedRoomIds = existingRoomIds.stream()
+                .filter(roomId -> !updatedRoomIds.contains(roomId))
+                .collect(Collectors.toList());
 
         if (!removedRoomIds.isEmpty()) {
             roomService.deleteRemovedRooms(removedRoomIds);

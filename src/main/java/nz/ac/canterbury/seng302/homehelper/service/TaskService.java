@@ -42,4 +42,13 @@ public class TaskService {
         Hibernate.initialize(task.getRooms()); // Initialize the collection
         return task;
     }
+
+    /**
+     * Finds a task by its ID
+     * @param taskId ID of the task to find
+     * @return the task with the given ID
+     */
+    public Task getTaskById(Long taskId) {
+        return TASK_REPOSITORY.findById(taskId).orElseThrow(() -> new EntityNotFoundException("Task not found"));
+    }
 }
