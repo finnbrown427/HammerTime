@@ -273,6 +273,26 @@ public class AccountService {
     }
 
     /**
+     * Starts the reset password token timeout
+     * @param token the token to start the timeout for
+     * @param timeoutSecs the timeout duration in seconds
+     */
+    public void resetPasswordTokenTimeoutStart(String token, int timeoutSecs) {
+        scheduler.schedule(() -> checkResetPasswordTokenTimeout(token), timeoutSecs, TimeUnit.SECONDS);
+    }
+
+    /**
+     * Checks if the reset password token has timed out and clears it if it has
+     * @param token the token to check
+     */
+    public void checkResetPasswordTokenTimeout(String token) {
+        Account account = getAccountByResetPasswordToken(token);
+        if (account != null) {
+            clearResetPasswordToken(account);
+        }
+    }
+
+    /**
      * Saves a reset password token to the account
      * @param account account to save the token to
      * @param token the token to save
