@@ -71,10 +71,28 @@
     document.addEventListener("DOMContentLoaded", function () {
         let currentImageUrl = document.querySelector('img').src;
         const fileInput = document.getElementById('fileInput');
+        const maxFileSize = 10 * 1024 * 1024;
+        const allowedTypes = ['image/png', 'image/jpeg', 'image/svg', 'image/jpg', 'image/svg+xml'];
 
         fileInput.addEventListener("change", function (event) {
             const file = event.target.files[0];
             if (file) {
+                if (!allowedTypes.includes(file.type)) {
+                    const errorMessage = `Image must be of type png, jpg or svg`;
+                    document.querySelector('.invalid-feedback').innerText = errorMessage;
+                    document.querySelector('.invalid-feedback').style.display = 'block';
+                    console.error(errorMessage);
+                    return;
+                }
+
+                if (file.size > maxFileSize) {
+                    const errorMessage = `Image must be less than 10MB`;
+                    document.querySelector('.invalid-feedback').innerText = errorMessage;
+                    document.querySelector('.invalid-feedback').style.display = 'block';
+                    console.error(errorMessage);
+                    return;
+                }
+
                 console.log("File selected:", file.name);
 
                 const image = document.querySelector('img');
@@ -89,18 +107,11 @@
                     body: formData
                 })
                     .then(response => {
-                        if (!response.ok) {
-                            // Check if the response is not OK (e.g., 400 or 500 error)
-                            return response.json().then(errorData => {
-                                throw new Error(errorData.message);  // Throw the error message from the server
-                            });
-                        }
                         return response.json();
                     })
                     .then(data => {
                         if (data.error) {
-                            // Display the error message on the page
-                            document.querySelector('.invalid-feedback').innerText = data.error; // assuming one feedback message
+                            document.querySelector('.invalid-feedback').innerText = data.error;
                             document.querySelector('.invalid-feedback').style.display = 'block';
                             image.src = currentImageUrl
                             console.error("Image upload failed:", data.error);
@@ -119,7 +130,7 @@
                         console.error("Error uploading image:", error);
                         feedback.innerText = "Unexpected error. Please try again.";
                         feedback.style.display = "block";
-                        image.src = currentImageUrl; // Reset to default image
+                        image.src = currentImageUrl; // Reset to previous image
                     });
             }
         });

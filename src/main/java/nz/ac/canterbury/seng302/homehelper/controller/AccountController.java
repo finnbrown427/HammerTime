@@ -47,6 +47,8 @@ import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 
+import static org.apache.commons.lang3.StringUtils.substring;
+
 
 /**
  * Controller for Account actions.
@@ -493,10 +495,14 @@ public class AccountController {
             Path uploadDir = Paths.get("uploads/images/");
             Path targetLocation = uploadDir.resolve(newFileName);
 
+
             try {
                 Files.createDirectories(uploadDir);
 
                 String oldFilePath = account.getProfilePicture();
+                oldFilePath = oldFilePath.substring(oldFilePath.lastIndexOf('/') + 1);
+                oldFilePath = "uploads/images/" + oldFilePath;
+
                 if (oldFilePath != null && !oldFilePath.isEmpty()) {
                     Path oldFile = Paths.get(oldFilePath);
                     if (Files.exists(oldFile)) {
@@ -504,7 +510,6 @@ public class AccountController {
                     }
                 }
 
-                // Save the new file
                 file.transferTo(targetLocation);
                 String fileUrl = IMAGE_RESOURCE_URL + newFileName;
                 accountService.updateProfilePicture(account, fileUrl);
