@@ -196,7 +196,7 @@ public class AccountServiceTest {
     @Test
     public void testSaveResetPasswordToken_validToken_tokenSaved() {
         Account account = new Account("john.doe@example.com", "John", "Doe", "P@ssword123");
-        String token = "resetToken123";
+        String token = "resetToken";
 
         accountService.saveResetPasswordToken(account, token);
 
@@ -204,7 +204,6 @@ public class AccountServiceTest {
         verify(accountRepositorySpy).save(accountArgumentCaptor.capture());
 
         Account capturedAccount = accountArgumentCaptor.getValue();
-        assertNotNull(capturedAccount);
         assertEquals(token, capturedAccount.getResetPasswordToken());
     }
 
@@ -223,5 +222,32 @@ public class AccountServiceTest {
         assertNotEquals("oldPassword1!", capturedAccount.getPassword());
         assertNotEquals(newPassword, capturedAccount.getPassword());
         assertTrue(passwordEncoder.matches(newPassword, capturedAccount.getPassword()));
+    }
+
+    @Test
+    public void testGetAccountByResetPasswordToken_validToken_accountReturned() {
+        String token = "resetToken";
+        Account account = new Account("john@example.com", "John", "Doe", "P@ssword123");
+        account.setResetPasswordToken(token);
+
+        when(accountRepositorySpy.findByResetPasswordToken(token)).thenReturn(account);
+
+        Account returnedAccount = accountService.getAccountByResetPasswordToken(token);
+        assertEquals(token, returnedAccount.getResetPasswordToken());
+    }
+
+    @Test
+    public void testClearResetPasswordToken_validAccount_tokenCleared() {
+        String token = "resetToken";
+        Account account = new Account("john@example.com", "John", "Doe", "P@ssword123");
+        account.setResetPasswordToken(token);
+
+        accountService.clearResetPasswordToken(account);
+
+        ArgumentCaptor<Account> accountArgumentCaptor = ArgumentCaptor.forClass(Account.class);
+        verify(accountRepositorySpy).save(accountArgumentCaptor.capture());
+
+        Account capturedAccount = accountArgumentCaptor.getValue();
+        assertNull(capturedAccount.getResetPasswordToken());
     }
 }

@@ -665,4 +665,37 @@ public class AccountControllerTest {
         Mockito.verify(emailService).sendPasswordResetConfirmationEmail(newAccount.getEmail());
         assertEquals("redirect:/login", view);
     }
+
+    @Test
+    void testResetPasswordPage_ValidToken_resetPasswordPageReturned() {
+        String token = "valid-token";
+        Account account = new Account("john.doe@example.com", "John", "Doe", "password");
+        Mockito.when(accountService.getAccountByResetPasswordToken(token)).thenReturn(account);
+
+        String viewName = accountController.resetPasswordPage(token, model, redirectAttributes);
+
+        assertEquals("resetPasswordPage", viewName);
+        Mockito.verify(model).addAttribute("token", token);
+    }
+
+    @Test
+    void testResetPasswordPage_NullToken_loginPageReturned() {
+        String token = null;
+
+        String viewName = accountController.resetPasswordPage(token, model, redirectAttributes);
+
+        assertEquals("redirect:/login", viewName);
+        Mockito.verify(redirectAttributes).addFlashAttribute("tokenError", "Reset password link has expired");
+    }
+
+    @Test
+    void testResetPasswordPage_InvalidToken_loginPageReturned() {
+        String token = "invalid-token";
+        Mockito.when(accountService.getAccountByResetPasswordToken(token)).thenReturn(null);
+
+        String viewName = accountController.resetPasswordPage(token, model, redirectAttributes);
+
+        assertEquals("redirect:/login", viewName);
+        Mockito.verify(redirectAttributes).addFlashAttribute("tokenError", "Reset password link has expired");
+    }
 }

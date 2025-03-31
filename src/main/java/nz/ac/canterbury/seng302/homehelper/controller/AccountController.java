@@ -451,7 +451,7 @@ public class AccountController {
         if (accountExists) {
             Account account = accountService.getAccount(email);
             String token = UUID.randomUUID().toString(); // UUID token idea from Chat-GPT
-            accountService.resetPasswordTokenTimeoutStart(token, 50);
+            accountService.resetPasswordTokenTimeoutStart(token, TIMEOUT);
             accountService.saveResetPasswordToken(account, token);
             emailService.sendResetPasswordEmail(email, token);
         }
