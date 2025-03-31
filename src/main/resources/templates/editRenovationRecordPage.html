@@ -35,13 +35,15 @@
             <div class="mb-3">
                 <p class="label-alternate">Name: (must be unique)</p>
                 <input type="text" class="form-control" id="name" placeholder="Name"
-                       th:name="name" th:value="${displayName}" autofocus />
+                       th:name="name" th:value="${displayName}"  th:classappend="${nameClass}" autofocus />
+                <div class="invalid-feedback" th:text="${nameError}"></div>
                 <input type="hidden" name="originalName" th:value="${renovationRecord.name}" /> <!--Storing original name as a hidden field - from ChatGPT-->
             </div>
             <div class="mb-3">
                 <label for="renovationDescription" class="form-label label-alternate">Renovation Description:</label>
+                <div class="invalid-feedback" th:text="${descriptionError}"></div>
                 <textarea class="form-control" id="renovationDescription" placeholder="Description"
-                          th:name="renovationDescription" th:text="${renovationRecord.renovationDescription}" data-cy="renovationDescription"
+                          th:name="renovationDescription" th:text="${renovationRecord.renovationDescription}" th:classappend="${descriptionClass}" data-cy="renovationDescription"
                           autofocus></textarea>
                 <p class="character-count label-alternate2">
                     <span id="char">0</span>/512
@@ -49,8 +51,9 @@
             </div>
             <div class="mb-3">
                 <label for="listOfRooms" class="form-label label-alternate">List of Rooms:</label>
+                <div class="invalid-feedback" th:text="${roomError}"></div>
                 <div class="ListOfRooms">
-                    <input type="text" class="form-control" id="listOfRooms" placeholder="Room Name">
+                    <input type="text" class="form-control" id="listOfRooms" th:classappend="${roomClass}" placeholder="Room Name">
                     <button type="button" class="btn submission-button" id="addRoom" >Add Room</button>
                 </div>
                 <ul id="myUL">
@@ -140,6 +143,8 @@ area.addEventListener('input', function () {
             const roomName = roomInput.value.trim();
             if (!roomName) return; // Don't add empty rooms
 
+            const roomNameValidityRegex =  /^[\p{L}\d\s'-]*$/u;
+
             // Send to the controller using AJAX
             fetch('/add-room-edit', {
                 method: 'POST',
@@ -162,6 +167,7 @@ area.addEventListener('input', function () {
                         rooms.push({ name: roomName, id: null });
                         updateRoomListUI();
                         roomInput.value = '';
+                        roomInput.classList.remove('is-invalid');
                         if (errorMessageDiv) {
                             errorMessageDiv.remove();
                         }
@@ -170,6 +176,7 @@ area.addEventListener('input', function () {
                         if (errorMessageDiv) {
                             errorMessageDiv.textContent = data; // Set the error message in the div
                         } else {
+                            roomInput.classList.add('is-invalid');
                             // If no error message div exists, create and append one
                             const errorDiv = document.createElement('div');
                             errorDiv.classList.add('alert', 'alert-danger', 'mt-3');

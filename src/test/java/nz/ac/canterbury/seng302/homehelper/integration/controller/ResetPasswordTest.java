@@ -22,6 +22,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -110,20 +111,44 @@ public class ResetPasswordTest {
     }
 
     @Test
-    void testSubmitPasswordReset_InvalidToken() throws Exception {
+    void testSubmitPasswordReset_InvalidToken_doesNotUpdatePassword() throws Exception {
         mockMvc.perform(post("/resetPassword")
                         .param("token", "invalid-token")
                         .param("newPassword", "NewPassword1!")
                         .param("confirmPassword", "NewPassword1!"))
                 .andExpect(redirectedUrl("/login"));
+
+        Account accountFromDB = accountRepository.findById(account.getId()).orElse(null);
+        String passwordFromAccount = accountFromDB.getPassword();
+        assertEquals(passwordFromAccount, oldPasswordHash);
     }
 
     @Test
-    void testSubmitPasswordReset_NullToken() throws Exception {
+    void testSubmitPasswordReset_NullToken_doesNotUpdatePassword() throws Exception {
         mockMvc.perform(post("/resetPassword")
                         .param("token", "")
                         .param("newPassword", "NewPassword1!")
                         .param("confirmPassword", "NewPassword1!"))
                 .andExpect(redirectedUrl("/login"));
+
+        Account accountFromDB = accountRepository.findById(account.getId()).orElse(null);
+        String passwordFromAccount = accountFromDB.getPassword();
+        assertEquals(passwordFromAccount, oldPasswordHash);
+    }
+
+    @Test
+    void testLoadPasswordResetPage_expiredToken_redirectsToLogin() throws Exception {
+        int timeoutSecs = 2; // Set the timeout to 3 seconds for testing
+        int timeoutLeniency = 1;
+        int toMilliseconds = 1000;
+
+        String token = UUID.randomUUID().toString();
+
+        accountService.resetPasswordTokenTimeoutStart(token, timeoutSecs);
+
+        Thread.sleep((timeoutSecs + timeoutLeniency) * toMilliseconds); // Wait for the token to expire
+
+        mockMvc.perform(get("/resetPassword")
+                .param("token", token)).andExpect(redirectedUrl("/login"));
     }
 }

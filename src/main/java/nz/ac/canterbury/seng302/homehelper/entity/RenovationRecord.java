@@ -30,9 +30,22 @@ public class RenovationRecord {
     @Column
     private LocalDateTime createdTimestamp;
 
+    public Account getAccount() {
+        return account;
+    }
+
+    public void setAccount(Account account) {
+        this.account = account;
+    }
+
     @ManyToOne
     @JoinColumn(name = "account_id")
     private Account account;
+
+    @Column(name = "task")
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "renovation_record_id")
+    private List<Task> tasks;
 
     /**
      * JPA required no-args constructor
@@ -45,11 +58,12 @@ public class RenovationRecord {
      * @param renovationDescription user's favourite programming renovationDescription
      * @param room a list of rooms that can be optionally added
      */
-    public RenovationRecord(String name, String renovationDescription, List<Room> room, Account account) {
+    public RenovationRecord(String name, String renovationDescription, List<Room> room, Account account, List<Task> tasks) {
         this.name = name;
         this.renovationDescription = renovationDescription;
         this.rooms = room;
         this.account = account;
+        this.tasks = tasks;
     }
 
     public Long getId() {
@@ -62,6 +76,14 @@ public class RenovationRecord {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public List<Task> getTasks() {
+        return tasks;
+    }
+
+    public void setTasks(List<Task> tasks) {
+        this.tasks = tasks;
     }
 
     public void setRenovationDescription(String renovationDescription) {

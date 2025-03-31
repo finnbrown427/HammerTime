@@ -2,6 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 
+import java.util.List;
+
 @Entity
 @Table(name = "renovation_record_room")
 public class Room {
@@ -16,10 +18,21 @@ public class Room {
     @JoinColumn(name = "renovation_record_id")
     private RenovationRecord renovationRecord;
 
+    @ManyToMany(cascade = CascadeType.ALL)
+    private List<Task> tasks;
+
     /**
      * JPA required no-args constructor
      */
     public Room() {}
+
+    public List<Task> getTasks() {
+        return tasks;
+    }
+
+    public void setTasks(List<Task> tasks) {
+        this.tasks = tasks;
+    }
 
     public Room(RenovationRecord renovationRecord) {
         this.renovationRecord = renovationRecord;

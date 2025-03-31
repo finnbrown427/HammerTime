@@ -9,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.validation.EmailValidator;
+import nz.ac.canterbury.seng302.homehelper.validation.PasswordValidator;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,7 +24,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.lang.reflect.Field;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Collections;
@@ -47,6 +47,7 @@ public class AccountControllerTest {
     private Authentication authentication;
     private RedirectAttributes redirectAttributes;
     private EmailService emailService;
+    private PasswordValidator passwordValidator;
 
     private SecurityContext securityContext;
     private HttpServletRequest request;
@@ -68,6 +69,7 @@ public class AccountControllerTest {
         accountController = new AccountController(accountService, authenticationManager, emailService);
         model = Mockito.mock(Model.class);
         redirectAttributes = Mockito.mock(RedirectAttributes.class);
+        passwordValidator = Mockito.mock(PasswordValidator.class);
 
         request = Mockito.mock(HttpServletRequest.class);
         authentication = Mockito.mock(Authentication.class);
@@ -92,7 +94,7 @@ public class AccountControllerTest {
     void testSubmitForm_blankEmailEntered_returnLoginPageUnsuccessful() {
         String userDetails = accountController.submitLoginForm(request, "", "", model);
         verify(model).addAttribute("emailError", "Email address must be in the form 'jane@doe.nz'");
-        verify(model).addAttribute("emailClass", "is-invalid");
+        verify(model, times(2)).addAttribute("emailClass", "is-invalid");
         assertEquals("loginPage", userDetails);
     }
 
@@ -100,7 +102,7 @@ public class AccountControllerTest {
     void testSubmitForm_invalidEmailEntered_returnLoginPageUnsuccessful() {
         String userDetails = accountController.submitLoginForm(request, "a!bad?email@blah.test", "S0meVal!dPassword", model);
         verify(model).addAttribute("emailError", "Email address must be in the form 'jane@doe.nz'");
-        verify(model).addAttribute("emailClass", "is-invalid");
+        verify(model, times(2)).addAttribute("emailClass", "is-invalid");
         assertEquals("loginPage", userDetails);
     }
 
@@ -134,7 +136,7 @@ public class AccountControllerTest {
         Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
-        Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
 
         SecurityContextHolder.setContext(securityContext);
 
@@ -159,7 +161,7 @@ public class AccountControllerTest {
         Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED"))); // Assume logged in
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
-        Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
 
         SecurityContextHolder.setContext(securityContext);
 
@@ -184,7 +186,7 @@ public class AccountControllerTest {
         Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
-        Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
 
         SecurityContextHolder.setContext(securityContext);
 
@@ -204,7 +206,7 @@ public class AccountControllerTest {
         Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
-        Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
 
         SecurityContextHolder.setContext(securityContext);
 
@@ -426,7 +428,7 @@ public class AccountControllerTest {
         account.grantAuthority("ROLE_UNCONFIRMED");
 
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn(email);
-        Mockito.when(accountService.getAccount(email)).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail(email)).thenReturn(account);
         Mockito.when(accountService.confirmAccount(account, confirmationCode, model)).thenReturn(true);
         Mockito.when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
@@ -449,7 +451,7 @@ public class AccountControllerTest {
         account.setConfirmationCode(confirmationCode);
 
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn(email);
-        Mockito.when(accountService.getAccount(email)).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail(email)).thenReturn(account);
         Mockito.when(accountService.confirmAccount(account, incorrectCode, model)).thenReturn(false);
 
         String result = accountController.submitConfirmationForm(request, incorrectCode, model, redirectAttributes);
@@ -506,7 +508,7 @@ public class AccountControllerTest {
         account.setConfirmationCode(confirmationCode);
 
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn(email);
-        Mockito.when(accountService.getAccount(email)).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail(email)).thenReturn(account);
         Mockito.when(accountService.confirmAccount(account, incorrectCode, model)).thenReturn(false);
 
         String result = accountController.submitConfirmationForm(request, incorrectCode, model, redirectAttributes);
@@ -527,7 +529,7 @@ public class AccountControllerTest {
         Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
-        Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
         Mockito.when(account.getEmail()).thenReturn("john@example.com");
         Mockito.when(accountService.isValidPassword(account.getEmail(), VALID_PASSWORD)).thenReturn(true);
 
@@ -545,7 +547,7 @@ public class AccountControllerTest {
         Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
-        Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
         Mockito.when(account.getEmail()).thenReturn("john@example.com");
         Mockito.when(accountService.isValidPassword(account.getEmail(), VALID_PASSWORD)).thenReturn(true);
         SecurityContextHolder.setContext(securityContext);
@@ -563,7 +565,7 @@ public class AccountControllerTest {
         Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
-        Mockito.when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
         Mockito.when(account.getEmail()).thenReturn("john@example.com");
         Mockito.when(accountService.isValidPassword(account.getEmail(), VALID_PASSWORD)).thenReturn(false);
         SecurityContextHolder.setContext(securityContext);
@@ -676,7 +678,7 @@ public class AccountControllerTest {
         Account account = new Account(email, "John", "Doe", "Password1!");
 
         Mockito.when(accountService.accountExists(email)).thenReturn(true);
-        Mockito.when(accountService.getAccount(email)).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail(email)).thenReturn(account);
 
         String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(email, model));
         Mockito.verify(accountService, times(1)).saveResetPasswordToken(eq(account), anyString());
@@ -693,7 +695,7 @@ public class AccountControllerTest {
 
         String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(email, model));
 
-        Mockito.verify(accountService, Mockito.never()).getAccount(Mockito.anyString());
+        Mockito.verify(accountService, Mockito.never()).getAccountByEmail(Mockito.anyString());
         Mockito.verify(accountService, Mockito.never()).saveResetPasswordToken(Mockito.any(Account.class), Mockito.anyString());
         Mockito.verify(emailService, Mockito.never()).sendResetPasswordEmail(Mockito.anyString(), Mockito.anyString());
 
@@ -706,11 +708,11 @@ public class AccountControllerTest {
         EmailValidator emailValidator = Mockito.mock(EmailValidator.class);
 
         Mockito.when(accountService.accountExists(invalidEmail)).thenReturn(false);
-        Mockito.when(emailValidator.validateEmail("invalid-email", false, model, "", false, false, false, false)).thenReturn(true);
+        Mockito.when(emailValidator.validateEmail("invalid-email", false, model, "", false, false, false, false, false)).thenReturn(true);
 
         String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(invalidEmail, model));
 
-        Mockito.verify(accountService, Mockito.never()).getAccount(Mockito.anyString());
+        Mockito.verify(accountService, Mockito.never()).getAccountByEmail(Mockito.anyString());
         Mockito.verify(accountService, Mockito.never()).saveResetPasswordToken(Mockito.any(Account.class), Mockito.anyString());
         Mockito.verify(emailService, Mockito.never()).sendResetPasswordEmail(Mockito.anyString(), Mockito.anyString());
 
@@ -729,7 +731,7 @@ public class AccountControllerTest {
         String token = "invalid-token";
         Mockito.when(accountService.getAccountByResetPasswordToken(token)).thenReturn(null);
 
-        accountController.submitPasswordReset(token,"newPassword1!", "newPassword1!", model);
+        accountController.submitPasswordReset(token,"newPassword1!", "newPassword1!", model, redirectAttributes);
 
         Mockito.verify(accountService, Mockito.never()).saveAccountWithNewPassword(Mockito.any(), Mockito.anyString());
         Mockito.verify(accountService, Mockito.never()).clearResetPasswordToken(Mockito.any());
@@ -739,7 +741,7 @@ public class AccountControllerTest {
     void testSubmitPasswordReset_TokenIsNull_methodsNotCalled() {
         String token = null;
 
-        accountController.submitPasswordReset(token, "newPassword1!", "newPassword1!", model);
+        accountController.submitPasswordReset(token, "newPassword1!", "newPassword1!", model, redirectAttributes);
 
         Mockito.verify(accountService, Mockito.never()).saveAccountWithNewPassword(Mockito.any(), Mockito.anyString());
         Mockito.verify(accountService, Mockito.never()).clearResetPasswordToken(Mockito.any());
@@ -754,13 +756,62 @@ public class AccountControllerTest {
         Account newAccount = new Account("john.doe@example.com", "John", "Doe", "NewPassword1!");
 
         Mockito.when(accountService.getAccountByResetPasswordToken(token)).thenReturn(account);
-        Mockito.when(accountService.getAccount(account.getEmail())).thenReturn(newAccount);
+        Mockito.when(accountService.getAccountByEmail(account.getEmail())).thenReturn(newAccount);
 
-        String view = accountController.submitPasswordReset(token, newPassword, confirmPassword, model);
+        String view = accountController.submitPasswordReset(token, newPassword, confirmPassword, model, redirectAttributes);
 
         Mockito.verify(accountService).saveAccountWithNewPassword(account, newPassword);
         Mockito.verify(accountService).clearResetPasswordToken(newAccount);
         Mockito.verify(emailService).sendPasswordResetConfirmationEmail(newAccount.getEmail());
         assertEquals("redirect:/login", view);
+    }
+
+    @Test
+    void testSubmitPasswordReset_PasswordValidationFails_ReturnsResetPasswordPage() {
+        String token = "valid-token";
+        String newPassword = "short";
+        String confirmPassword = "short";
+        Account account = new Account("john.doe@example.com", "John", "Doe", "OldPassword1!");
+
+        Mockito.when(accountService.getAccountByResetPasswordToken(token)).thenReturn(account);
+        Mockito.when(passwordValidator.validatePassword(newPassword, confirmPassword, model, false, false, false, false, false, true, true)).thenReturn(true);
+
+        String viewName = accountController.submitPasswordReset(token, newPassword, confirmPassword, model, redirectAttributes);
+
+        assertEquals("resetPasswordPage", viewName);
+        Mockito.verify(model).addAttribute("token", token);
+    }
+
+    @Test
+    void testResetPasswordPage_ValidToken_resetPasswordPageReturned() {
+        String token = "valid-token";
+        Account account = new Account("john.doe@example.com", "John", "Doe", "password");
+        Mockito.when(accountService.getAccountByResetPasswordToken(token)).thenReturn(account);
+
+        String viewName = accountController.resetPasswordPage(token, model, redirectAttributes);
+
+        assertEquals("resetPasswordPage", viewName);
+        Mockito.verify(model).addAttribute("token", token);
+    }
+
+    @Test
+    void testResetPasswordPage_NullToken_loginPageReturned() {
+        String token = null;
+
+        String viewName = accountController.resetPasswordPage(token, model, redirectAttributes);
+
+        assertEquals("redirect:/login", viewName);
+        Mockito.verify(redirectAttributes).addFlashAttribute("tokenError", "Reset password link has expired");
+    }
+
+    @Test
+    void testResetPasswordPage_InvalidToken_loginPageReturned() {
+        String token = "invalid-token";
+        Mockito.when(accountService.getAccountByResetPasswordToken(token)).thenReturn(null);
+
+        String viewName = accountController.resetPasswordPage(token, model, redirectAttributes);
+
+        assertEquals("redirect:/login", viewName);
+        Mockito.verify(redirectAttributes).addFlashAttribute("tokenError", "Reset password link has expired");
     }
 }

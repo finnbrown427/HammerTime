@@ -1,0 +1,97 @@
+package nz.ac.canterbury.seng302.homehelper.entity;
+
+
+import jakarta.persistence.*;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.util.List;
+
+@Entity
+@Table(name = "renovation_record_task")
+public class Task {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false)
+    private String description;
+
+    @Column(nullable = true)
+    private LocalDate date;
+
+    @ManyToMany // This creates a new table named renovation_record
+    private List<Room> rooms;
+
+    @ManyToOne
+    @JoinColumn(name = "renovation_record_id")
+    private RenovationRecord renovationRecord;
+
+    /**
+     * JPA required no-args constructor
+     */
+    public Task() {}
+
+    public Task(RenovationRecord renovationRecord) {
+        this.renovationRecord = renovationRecord;
+    }
+
+    public Task(RenovationRecord rec, String taskName, String taskDescription, List<Room> rooms, LocalDate dueDate) {
+        this.renovationRecord = rec;
+        this.name = taskName;
+        this.description = taskDescription;
+        this.date = dueDate;
+        this.rooms = rooms;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public LocalDate getDate() {
+        return date;
+    }
+
+    public void setDate(LocalDate date) {
+        this.date = date;
+    }
+
+    public List<Room> getRooms() {
+        return rooms;
+    }
+
+    public void setRooms(List<Room> rooms) {
+        this.rooms = rooms;
+    }
+
+    public RenovationRecord getRenovationRecord() {
+        return renovationRecord;
+    }
+
+    public void setId(Long id) {this.id = id;}
+
+    public Long getId() {return id;}
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setRenovationRecord(RenovationRecord renovationRecord) {
+        this.renovationRecord = renovationRecord;
+    }
+
+    public Long getRenovationRecordID() {
+        return renovationRecord.getId();
+    }
+}
