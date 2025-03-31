@@ -143,7 +143,6 @@ public class RenovationRecordService {
                 // ToDO: This is a workaround, but room ids do change in the databse (should not behave like this)
                 renovationRecord.getRooms().addAll(modifiableRooms);
 
-
                 renovationRecordRepository.save(renovationRecord);
 
                 // Delete the room

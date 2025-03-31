@@ -283,7 +283,7 @@ public class RenovationFormController {
     public String updateForm(@PathVariable("id") Long id,
                              @RequestParam(name = "name") String newName,
                              @RequestParam(name = "renovationDescription") String newDescription,
-                             @RequestParam(name = "rooms", required = false) List<String> roomList, //TODO Noticed this is still string?
+                             @RequestParam(name = "rooms", required = false) List<String> roomList,
                              @RequestParam(name = "originalName") String originalName,
                              RedirectAttributes redirectAttributes,
                              Model model) {
