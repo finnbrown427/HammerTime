@@ -2,9 +2,13 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
+import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,10 +18,12 @@ import java.util.stream.Collectors;
 @Service
 public class RoomService {
     private final RoomRepository roomRepository;
+    private final TaskRepository taskRepository;
 
     @Autowired
-    public RoomService(RoomRepository roomRepository) {
+    public RoomService(RoomRepository roomRepository, TaskRepository taskRepository) {
         this.roomRepository = roomRepository;
+        this.taskRepository = taskRepository;
     }
 
     /**
@@ -103,15 +109,32 @@ public class RoomService {
 
     /**
      * Deletes a list of rooms by their ids
+     * ChatGPT helped turn the function into a transactional method so that the task table is loaded correctly
      * @param removedRoomIds list of room ids to delete
      */
+    @Transactional
     public void deleteRemovedRooms(List<String> removedRoomIds) {
         if (removedRoomIds == null || removedRoomIds.isEmpty()) {
             return;
         }
         for (String roomIdStr : removedRoomIds) {
             Long roomId = Long.parseLong(roomIdStr);
-            deleteRoomById(roomId);
+            Optional<Room> roomOptional = getRoomById(roomId);
+            if (roomOptional.isPresent()) {
+                Room room = roomOptional.get();
+
+                Hibernate.initialize(room.getTasks()); // Ensure tasks are loaded
+
+                List<Task> tasks = room.getTasks();
+                if (tasks != null) {
+                    for (Task task : tasks) {
+                        Hibernate.initialize(task.getRooms()); // Ensure rooms list is loaded
+                        task.getRooms().remove(room);
+                        taskRepository.save(task);
+                    }
+                }
+                deleteRoomById(roomId);
+            }
         }
     }
 

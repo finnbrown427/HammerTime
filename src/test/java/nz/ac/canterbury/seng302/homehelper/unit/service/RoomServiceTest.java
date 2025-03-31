@@ -3,7 +3,9 @@ package nz.ac.canterbury.seng302.homehelper.unit.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RoomService;
 import org.junit.jupiter.api.BeforeAll;
@@ -33,7 +35,8 @@ public class RoomServiceTest {
     static void initMockControllers() {
         roomRepositorySpy = Mockito.mock(RoomRepository.class);
         accountServiceSpy = Mockito.mock(AccountService.class);
-        roomService = new RoomService(roomRepositorySpy);
+        TaskRepository taskRepositorySpy = Mockito.mock(TaskRepository.class);
+        roomService = new RoomService(roomRepositorySpy, taskRepositorySpy);
 
     }
 
@@ -161,7 +164,23 @@ public class RoomServiceTest {
     @Test
     public void deleteRemovedRooms_ValidIds() {
         List<String> removedRoomIds = Arrays.asList("1", "2", "3");
+
+        Room mockRoom1 = Mockito.mock(Room.class);
+        Room mockRoom2 = Mockito.mock(Room.class);
+        Room mockRoom3 = Mockito.mock(Room.class);
+
+        List<Task> emptyTaskList = new ArrayList<>();
+
+        Mockito.when(mockRoom1.getTasks()).thenReturn(emptyTaskList);
+        Mockito.when(mockRoom2.getTasks()).thenReturn(emptyTaskList);
+        Mockito.when(mockRoom3.getTasks()).thenReturn(emptyTaskList);
+
+        Mockito.when(roomRepositorySpy.findById(1L)).thenReturn(Optional.of(mockRoom1));
+        Mockito.when(roomRepositorySpy.findById(2L)).thenReturn(Optional.of(mockRoom2));
+        Mockito.when(roomRepositorySpy.findById(3L)).thenReturn(Optional.of(mockRoom3));
+
         roomService.deleteRemovedRooms(removedRoomIds);
+
         verify(roomRepositorySpy, times(1)).deleteById(1L);
         verify(roomRepositorySpy, times(1)).deleteById(2L);
         verify(roomRepositorySpy, times(1)).deleteById(3L);
