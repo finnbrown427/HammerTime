@@ -207,12 +207,6 @@ public class AccountServiceTest {
         assertEquals(newProfilePicture, testAccount1.getProfilePicture());
     }
 
-//    @Test
-//    public void generateUniqueExtension_ValidExtension_ValidStringGenerated() {
-//        String newExtension = accountService.generateUniqueExtension();
-//        assertEquals(15, newExtension.length());
-//    }
-
     @Test
     public void testSaveResetPasswordToken_validToken_tokenSaved() {
         Account account = new Account("john.doe@example.com", "John", "Doe", "P@ssword123");

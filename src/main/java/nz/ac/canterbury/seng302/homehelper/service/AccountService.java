@@ -61,21 +61,6 @@ public class AccountService {
         this.PASSWORD_ENCODER = new BCryptPasswordEncoder();
     }
 
-//    /**
-//     * Generate random unique extension for image
-//     * @return unique random extension
-//     */
-//    public String generateUniqueExtension() {
-//        StringBuilder sb = new StringBuilder(DEFAULT_LENGTH);
-//
-//        for (int i = 0; i < DEFAULT_LENGTH; i++) {
-//            int index = secureRandom.nextInt(CHARACTERS.length());
-//            sb.append(CHARACTERS.charAt(index));
-//        }
-//
-//        return sb.toString();
-//    }
-
     /**
      * A method to retrieve a user's account in the database and validate a
      * plaintext password against the hashed password in the database.

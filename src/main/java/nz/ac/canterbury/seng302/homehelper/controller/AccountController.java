@@ -471,7 +471,7 @@ public class AccountController {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.isAuthenticated()) {
             String username = authentication.getName();
-            Account account = accountService.getAccount(username);
+            Account account = accountService.getAccountByEmail(username);
             Long userId = account.getId();
 
             // Extract original filename and extension
