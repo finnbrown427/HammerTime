@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import org.junit.jupiter.api.Assertions;
@@ -11,6 +13,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -91,12 +94,12 @@ public class AccountServiceTest {
         accountService.addAccount(testAccount1);
         accountService.addAccount(testAccount2);
 
-        Account returnedAccount = accountService.getAccount(null);
+        Account returnedAccount = accountService.getAccountByEmail(null);
         assertNull(returnedAccount);
     }
 
     @Test
-    public void getAccountTest_EmptyEmailGiven_NullReturned(){
+    public void getAccountByEmailTest_EmptyEmailGiven_NullReturned(){
         when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
         when(accountRepositorySpy.save(testAccount1)).thenReturn(testAccount1);
         when(accountRepositorySpy.save(testAccount2)).thenReturn(testAccount2);
@@ -106,7 +109,7 @@ public class AccountServiceTest {
         accountService.addAccount(testAccount1);
         accountService.addAccount(testAccount2);
 
-        Account returnedAccount = accountService.getAccount("");
+        Account returnedAccount = accountService.getAccountByEmail("");
         assertNull(returnedAccount);
     }
 
@@ -121,14 +124,14 @@ public class AccountServiceTest {
         accountService.addAccount(testAccount1);
         accountService.addAccount(testAccount2);
 
-        Account returnedAccount = accountService.getAccount(testAccount1.getEmail());
+        Account returnedAccount = accountService.getAccountByEmail(testAccount1.getEmail());
         assertNotNull(returnedAccount);
         assertEquals(testAccount1, returnedAccount);
         assertEquals(testAccount1.getEmail(), returnedAccount.getEmail());
     }
 
     @Test
-    public void getAccountTest_InvalidEmailGiven_EmptyListReturned(){
+    public void getAccountByEmailTest_InvalidEmailGiven_EmptyListReturned(){
         when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
         when(accountRepositorySpy.save(testAccount1)).thenReturn(testAccount1);
         when(accountRepositorySpy.save(testAccount2)).thenReturn(testAccount2);
@@ -138,7 +141,7 @@ public class AccountServiceTest {
         accountService.addAccount(testAccount1);
         accountService.addAccount(testAccount2);
 
-        Account returnedAccount = accountService.getAccount(testAccount1.getEmail());
+        Account returnedAccount = accountService.getAccountByEmail(testAccount1.getEmail());
         assertNotNull(returnedAccount);
         assertEquals(testAccount1, returnedAccount);
         assertEquals(testAccount1.getEmail(), returnedAccount.getEmail());
@@ -204,6 +207,7 @@ public class AccountServiceTest {
         verify(accountRepositorySpy).save(accountArgumentCaptor.capture());
 
         Account capturedAccount = accountArgumentCaptor.getValue();
+        assertNotNull(capturedAccount);
         assertEquals(token, capturedAccount.getResetPasswordToken());
     }
 
@@ -249,5 +253,27 @@ public class AccountServiceTest {
 
         Account capturedAccount = accountArgumentCaptor.getValue();
         assertNull(capturedAccount.getResetPasswordToken());
+    }
+
+    @Test
+    void testCheckRenovationRecordOwnedByUser_RecordIsOwned_TrueReturned() {
+        Account account = Mockito.mock(Account.class);
+        RenovationRecord renovationRecord = new RenovationRecord("Home Reno", "Description", List.of(), account, List.of());
+        renovationRecord.setId(1L); // Set the ID of the renovation record
+
+        Mockito.when(account.getRenovationRecords()).thenReturn(List.of(renovationRecord));
+
+        assertTrue(accountService.checkRenovationRecordBelongsToUser(account, renovationRecord.getId()));
+    }
+
+    @Test
+    void testCheckRenovationRecordOwnedByUser_RecordIsNotOwned_FalseReturned() {
+        Account account = Mockito.mock(Account.class);
+        RenovationRecord renovationRecord = new RenovationRecord("Home Reno", "Description", List.of(), account, List.of());
+        renovationRecord.setId(1L); // Set the ID of the renovation record
+
+        when(account.getRenovationRecords()).thenReturn(List.of(renovationRecord));
+
+        assertFalse(accountService.checkRenovationRecordBelongsToUser(account, renovationRecord.getId() + 200));
     }
 }

@@ -39,7 +39,7 @@
         </button>
 
         <div class="d-none d-lg-flex">
-            <a th:href="@{/myRenovationsPage}" class="btn me-5 navbar-button" style="min-width: 150px">My Renovations</a>
+            <a th:href="@{/myRenovations}" class="btn me-5 navbar-button" style="min-width: 150px">My Renovations</a>
             <a th:href="@{/profile}" class="btn me-5 navbar-button" style="min-width: 150px">My Profile</a>
             <form th:action="@{/logout}" method="post"> <!-- Spring security requires a post request to realise that it needs to log out -->
                 <button type="submit" class="btn me-5 navbar-button" style="min-width: 150px" >Log Out</button>
@@ -47,7 +47,7 @@
         </div>
 
         <ul class="dropdown-menu dropdown-menu-end">
-            <li><a class="dropdown-item" th:href="@{/myRenovationsPage}">My Renovations</a></li>
+            <li><a class="dropdown-item" th:href="@{/myRenovations}">My Renovations</a></li>
             <li><a class="dropdown-item" th:href="@{/profile}">My Profile</a></li>
             <li>
                 <form th:action="@{/logout}" method="post"> <!-- Spring security requires a post request to realise that it needs to log out -->

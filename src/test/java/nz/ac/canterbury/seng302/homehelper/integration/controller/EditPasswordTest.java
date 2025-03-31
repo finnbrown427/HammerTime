@@ -6,15 +6,20 @@ import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
@@ -46,7 +51,6 @@ public class EditPasswordTest {
     @PostConstruct
     public void setupMockMvc() {mockMvc = MockMvcBuilders.standaloneSetup(accountController).build();}
 
-
     private final String VALID_FIRST_NAME = "John";
     private final String LAST_NAME = "Doe";
     private final String VALID_EMAIL = "john.doe@uclive.ac.nz";
@@ -55,7 +59,8 @@ public class EditPasswordTest {
 
     public Account retrievedUser;
 
-    private void setupUser() throws Exception {
+    @BeforeEach
+    public void setupUser() throws Exception {
         // First a user is registered
         mockMvc.perform(post("/register")
                 .param("firstName", VALID_FIRST_NAME)
@@ -64,14 +69,21 @@ public class EditPasswordTest {
                 .param("password", VALID_OLD_PASSWORD)
                 .param("confirmPassword", VALID_OLD_PASSWORD));
         // Check the account has been added to persistence and has correct values
-        retrievedUser = accountService.getAccount(VALID_EMAIL);
+        retrievedUser = accountService.getAccountByEmail(VALID_EMAIL);
         assertEquals(retrievedUser.getFName(), VALID_FIRST_NAME);
         assertEquals(retrievedUser.getLName(), LAST_NAME);
+
+        SecurityContext securityContext = Mockito.mock(SecurityContext.class);
+        Authentication authentication = Mockito.mock(Authentication.class);
+
+        Mockito.when(authentication.getName()).thenReturn(VALID_EMAIL);
+        Mockito.when(authentication.isAuthenticated()).thenReturn(true);
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        SecurityContextHolder.setContext(securityContext);
     }
 
     @Test
     void submitForm_ValidInputs_UpdatesPassword() throws Exception {
-        setupUser();
         // prevents actual emails being sent when testing
         doNothing().when(emailService).sendEmail(anyString(), anyString(), anyString());
         String subject = "Password updated";
@@ -94,7 +106,6 @@ public class EditPasswordTest {
     @ParameterizedTest
     @MethodSource("provideInvalidPasswordCombinations")
     void submitForm_InvalidInputs_doesntUpdatePassword(String oldPassword, String newPassword, String confirmPassword) throws Exception {
-        setupUser();
         // prevents actual emails being sent when testing
         doNothing().when(emailService).sendEmail(anyString(), anyString(), anyString());
         String subject = "Password updated";
@@ -107,7 +118,7 @@ public class EditPasswordTest {
                 .andExpect(MockMvcResultMatchers.view().name("editPasswordPage"));
         result.andExpect(status().is2xxSuccessful())
                 .andExpect(view().name("editPasswordPage"));
-        Account newAccount = accountService.getAccount(VALID_EMAIL);
+        Account newAccount = accountService.getAccountByEmail(VALID_EMAIL);
         // Assert that the new password is invalid after submission
         assertFalse(accountService.isValidPassword(VALID_EMAIL, newPassword));
         assertTrue(accountService.isValidPassword(VALID_EMAIL, VALID_OLD_PASSWORD));

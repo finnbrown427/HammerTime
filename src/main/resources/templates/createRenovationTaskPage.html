@@ -20,26 +20,31 @@
     </a>
   </div>
   <div class="card p-4 shadow-sm">
+    <!-- Hidden field for form ID -->
+    <input type="hidden" th:field="*{id}" th:value="${renovationRecord.id}" />
     <h4 class="card-title mb-4" style="font-weight: bold;">Add New Renovation Task</h4>
-    <form th:action="@{createRenovationRecord}" method="post"> <!--TODO ADD POST METHOD HERE-->
+    <form th:action="@{/createRenovationTask/{id}(id=${renovationRecord.id})}" method="post">
       <div class="mb-3">
         <label for="name" class="form-label label-alternate">Name</label>
+        <div class="invalid-feedback" th:text="${nameError}"></div>
         <input type="text" class="form-control" id="name" placeholder="Name"
-               th:name="name" th:value="*{displayName}" data-cy="name" autofocus> <!--TODO change th value name-->
+               th:name="name" th:value="*{displayName}" th:classappend="${nameClass}" data-cy="name" autofocus>
       </div>
       <div class="mb-3">
-        <label for="renovationDescription" class="form-label label-alternate">Task Description</label>
-        <textarea class="form-control" id="renovationDescription" placeholder="Description"
-                  th:name="renovationDescription" th:text="*{displayRenovationDescription}" data-cy="renovationDescription"
-        autofocus></textarea> <!--TODO change th value name-->
+        <label for="taskDescription" class="form-label label-alternate">Task Description</label>
+        <div class="invalid-feedback" th:text="${descriptionError}"></div>
+        <textarea class="form-control" id="taskDescription" placeholder="Description"
+                  th:name="taskDescription" th:text="*{displayTaskDescription}" th:classappend="${descriptionClass}" data-cy="taskDescription"
+        autofocus></textarea>
         <p class="character-count label-alternate2" >
           <span id="char" >0</span>/512
         </p>
       </div>
       <div class="row g-3 pb-4">
         <div class="col-md-6">
-          <label for="startDate" class="form-label">Due Date</label>
-          <input id="startDate" class="form-control" type="date" />
+          <label for="taskDueDate" class="form-label">Due Date</label>
+          <div class="invalid-feedback" th:text="${dateError}"></div>
+          <input id="taskDueDate" name="taskDueDate" class="form-control" th:value="*{displayDate}" th:name="taskDueDate" th:classappend="${dateClass}" type="date" />
         </div>
         <div class="col-md-6">
           <label for="roomSelection" class="form-label">Select Rooms</label>
@@ -50,7 +55,8 @@
             <div class="dropdown-menu w-100" style="overflow-y: auto; max-height: 200px;">
               <div th:each="room, iterStat : ${rooms}" class="dropdown-item" style="height: 30px" th:unless="${#lists.isEmpty(rooms)}">
                 <div class="form-check w-100">
-                  <input class="form-check-input" type="checkbox" name="roomSelection" th:value="${room.name}" th:id="'roomSelection' + ${iterStat.index}" style="margin-right: 10px;">
+                  <input class="form-check-input" type="checkbox" name="roomSelection" th:value="${room.id}" th:id="'roomSelection' + ${iterStat.index}" style="margin-right: 10px;"
+                         th:checked="${#lists.contains(selectedRooms, room)}">
                   <label class="form-check-label w-100 user-select-none" th:for="'roomSelection' + ${iterStat.index}" th:text="${room.name}" style="padding-left: 10px;"></label>
                 </div>
               </div>
@@ -71,7 +77,7 @@
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 
 <script> //Logic for the active character count - help from chatGPT to debug
-let area = document.getElementById('renovationDescription')
+let area = document.getElementById('taskDescription')
 let char = document.getElementById('char');
 
 char.textContent = area.value.length;
@@ -79,6 +85,7 @@ char.textContent = area.value.length;
 area.addEventListener('input', function () {
   char.textContent = this.value.length;
 });
+
 </script>
 
 </body>

@@ -2,9 +2,12 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,6 +20,7 @@ public class MyRenovationsController {
     Logger logger = LoggerFactory.getLogger(MyRenovationsController.class);
     private final RenovationRecordService renovationRecordService;
     private final AccountService accountService;
+    private final AuthenticationService authenticationService = new AuthenticationService();
 
 
     public MyRenovationsController(RenovationRecordService renovationRecordService, AccountService accountService) {
@@ -34,23 +38,13 @@ public class MyRenovationsController {
     public String responses(@RequestParam(value = "name", required = false) String name, Model model) {
         logger.info("GET /myRenovations");
 
-        String accountEmail = accountService.getCurrentUserEmail();
-        Account account = accountService.getAccount(accountEmail);
-        Long accountId = account.getId();
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            return "redirect:/home";
+        }
 
-        model.addAttribute("responses", renovationRecordService.getRenovationRecord(accountId));
-        return "myRenovationsPage";
-    }
-
-    /**
-     * Shows the myRenovationsPage
-     * @param model (map-like) representation of results to be used by thymeleaf
-     * @return thymeleaf myRenovationsPage
-     */
-    @GetMapping("/myRenovationsPage")
-    public String showMyRenovationsPage(Model model) {
         String accountEmail = accountService.getCurrentUserEmail();
-        Account account = accountService.getAccount(accountEmail);
+        Account account = accountService.getAccountByEmail(accountEmail);
         Long accountId = account.getId();
 
         model.addAttribute("responses", renovationRecordService.getRenovationRecord(accountId));
@@ -61,16 +55,25 @@ public class MyRenovationsController {
      * Deletes a form response
      * @param id id of form response to delete
      * @param redirectAttributes used to pass messages to the redirected page
-     * @return redirect to /myRenovationsPage
+     * @return redirect to /myRenovations
      */
     @GetMapping("/{id}/delete")
     public String deleteForm(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+        logger.info("GET /{}/delete", id);
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            return "redirect:/home";
+        }
+
+        String currentUser = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountByEmail(currentUser);
+        if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
+            throw new IllegalArgumentException("Renovation record does not belong to logged in user, please try another record");
+        }
+
         renovationRecordService.deleteRenovationRecordById(id);
         redirectAttributes.addFlashAttribute("message", "Form deleted successfully.");
-        return "redirect:/myRenovationsPage";
+        return "redirect:/myRenovations";
     }
-
-
-
-
 }

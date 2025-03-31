@@ -106,6 +106,14 @@ public class Account {
         return createdTimestamp.toLocalDate();
     }
 
+    public List<RenovationRecord> getRenovationRecords() {
+        return renovationRecords;
+    }
+
+    public void setRenovationRecords(List<RenovationRecord> renovationRecords) {
+        this.renovationRecords = renovationRecords;
+    }
+
     public LocalDateTime getCreatedTimestampAsLocalDateTime() {
         return createdTimestamp;
     }

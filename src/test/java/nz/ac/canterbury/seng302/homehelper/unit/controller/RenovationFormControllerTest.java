@@ -6,10 +6,10 @@ import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.RoomService;
+import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
@@ -30,6 +30,7 @@ public class RenovationFormControllerTest {
     private static RenovationRecordService renovationRecordServiceSpy;
     private static AccountService accountServiceSpy;
     private static RoomService roomService;
+    private static TaskService taskService;
 
     private static final long accountId = 1L;
 
@@ -40,7 +41,9 @@ public class RenovationFormControllerTest {
         renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
         accountServiceSpy = Mockito.mock(AccountService.class);
         roomService = Mockito.mock(RoomService.class);
-        renovationFormController = new RenovationFormController(renovationRecordServiceSpy, accountServiceSpy, roomService);
+        taskService = Mockito.mock(TaskService.class);
+
+        renovationFormController = new RenovationFormController(renovationRecordServiceSpy, accountServiceSpy, roomService, taskService);
     }
 
     @BeforeEach
@@ -53,7 +56,7 @@ public class RenovationFormControllerTest {
         Account mockAccount = Mockito.mock(Account.class);
         when(mockAccount.getId()).thenReturn(accountId);
         when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
-        when(accountServiceSpy.getAccount("test@example.com")).thenReturn(mockAccount);
+        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
     }
 
 
