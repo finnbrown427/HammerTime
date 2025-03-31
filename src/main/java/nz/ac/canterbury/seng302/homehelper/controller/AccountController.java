@@ -340,12 +340,10 @@ public class AccountController {
     @GetMapping("/login")
     public String getLoginTemplate() {
         logger.info("GET /login");
-
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/main";
         }
-
         return "loginPage";
     }
 
@@ -396,7 +394,6 @@ public class AccountController {
     @GetMapping("/profile")
     public String profilePage(Model model) {
         logger.info("GET /profilePage");
-
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
             return "redirect:/confirmation";
@@ -451,6 +448,7 @@ public class AccountController {
         if (accountExists) {
             Account account = accountService.getAccount(email);
             String token = UUID.randomUUID().toString(); // UUID token idea from Chat-GPT
+            accountService.resetPasswordTokenTimeoutStart(token, TIMEOUT);
             accountService.saveResetPasswordToken(account, token);
             emailService.sendResetPasswordEmail(email, token);
         }
@@ -459,11 +457,19 @@ public class AccountController {
 
     /**
      * Gets reset password page to be displayed
+     * @param token reset password token of the user to reset
+     * @param redirectAttributes passes error attribute to the login page
      * @return thymeleaf resetPasswordPage HTML
      */
     @GetMapping("/resetPassword")
-    public String resetPasswordPage() {
+    public String resetPasswordPage(@RequestParam(name = "token") String token, Model model, RedirectAttributes redirectAttributes) {
         logger.info("GET /resetPassword");
+        Account account = accountService.getAccountByResetPasswordToken(token);
+        if (token == null || account == null) {
+            redirectAttributes.addFlashAttribute("tokenError", "Reset password link has expired");
+            return "redirect:/login";
+        }
+        model.addAttribute("token", token);
         return "resetPasswordPage";
     }
 
@@ -473,24 +479,29 @@ public class AccountController {
      * @param newPassword the new password
      * @param confirmPassword the new password confirmation
      * @param model model to pass data to the view
-     *
+     * @param redirectAttributes passes error attribute to the login page
      * @return thymeleaf accountPage HTML if successful, resetPasswordPage HTML if errors
      */
     @PostMapping("/resetPassword")
     public String submitPasswordReset(@RequestParam(name = "token") String token,
                                       @RequestParam(name = "newPassword") String newPassword,
                                       @RequestParam(name = "confirmPassword") String confirmPassword,
-                                      Model model) {
+                                      Model model, RedirectAttributes redirectAttributes) {
         logger.info("POST /resetPassword");
+        Account account = accountService.getAccountByResetPasswordToken(token);
+        logger.info("account: {}", account);
+
+        if (token == null || account == null) {
+            redirectAttributes.addFlashAttribute("tokenError", "Reset password link has expired");
+            return "redirect:/login";
+        }
+
         boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, false, false, false, false, false, true, true);
         if (errored) {
             model.addAttribute( "token", token);
             return "resetPasswordPage";
         }
-        Account account = accountService.getAccountByResetPasswordToken(token);
-        if (token == null || account == null) {
-            return "redirect:/login";
-        }
+
         accountService.saveAccountWithNewPassword(account, newPassword);
         Account newAccount = accountService.getAccount(account.getEmail());
         accountService.clearResetPasswordToken(newAccount);

@@ -38,6 +38,9 @@
                         <button type="submit" class="btn mb-2 w-25 submission-button">Sign In</button>
                         <a th:href="@{home}" class="btn mb-2 w-25 secondary-button">Cancel</a>
                     </div>
+                    <div style = "height: 10px;">
+                        <p class="text-danger" th:text="${tokenError}"></p>
+                    </div>
                 </form>
             </div>
         </div>
