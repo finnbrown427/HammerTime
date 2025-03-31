@@ -3,8 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
-import nz.ac.canterbury.seng302.homehelper.validation.FormValidation;
-import nz.ac.canterbury.seng302.homehelper.validation.PasswordValidator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -52,7 +50,7 @@ public class AccountService {
      * @return true if the password matches, false otherwise
      */
     public Boolean isValidPassword(String email, String password) {
-        Account account = getAccount(email);
+        Account account = getAccountByEmail(email);
         String accountHashedPassword = account.getPassword();
         return PASSWORD_ENCODER.matches(password, accountHashedPassword);
     }
@@ -62,11 +60,23 @@ public class AccountService {
      * @param email email of user to retrieve
      * @return an account or null if no account exists
      */
-    public Account getAccount(String email) {
+    public Account getAccountByEmail(String email) {
         if (!(email == null || email.trim().isEmpty())) {
             return ACCOUNT_REPOSITORY.findByEmail(email);
         }
         return null;
+    }
+
+    /**
+     * Gets user with inputted id from persistence
+     * @param id email of user to retrieve
+     * @return an account or null if no account exists
+     */
+    public Account getAccountById(Long id) {
+        if (id == null) {
+            return null;
+        }
+        return ACCOUNT_REPOSITORY.findById(id).orElse(null);
     }
 
     /**
@@ -95,7 +105,7 @@ public class AccountService {
      */
     public Account updateAccount(String firstName, String lastName, String newEmail, String oldEmail) {
         ACCOUNT_REPOSITORY.updateAccountBy(firstName, lastName, newEmail, oldEmail);
-        return this.getAccount(newEmail);
+        return this.getAccountByEmail(newEmail);
     }
 
     /**
@@ -129,7 +139,7 @@ public class AccountService {
      * @return true if account exists
      */
     public boolean accountExists(String email) {
-        return !(getAccount(email) == null);
+        return !(getAccountByEmail(email) == null);
     }
 
     /**

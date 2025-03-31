@@ -46,7 +46,7 @@ public class EditProfileTest {
                 .param("password", "P@ssword1")
                 .param("confirmPassword", "P@ssword1"));
         // Check the account has been added to persistence and has correct values
-        Account retrievedUser = accountService.getAccount("johndoe@gmail.com");
+        Account retrievedUser = accountService.getAccountByEmail("johndoe@gmail.com");
         mockMvc.perform(post("/editProfile")
                 .param("firstName", "Jane")
                 .param("lastName", "Bleep")
@@ -54,7 +54,7 @@ public class EditProfileTest {
                 .andExpect(status().is3xxRedirection()) // Check for a redirection
                 .andExpect(redirectedUrl("/profile"));
         // Check the account has been updated
-        Account editedAccount = accountService.getAccount("jane@gmail.com");
+        Account editedAccount = accountService.getAccountByEmail("jane@gmail.com");
         assertEquals("Jane", editedAccount.getFName());
         assertEquals("Bleep", editedAccount.getLName());
         // ensure password and ID  haven't changed
@@ -72,7 +72,7 @@ public class EditProfileTest {
                 .param("password", "P@ssword1")
                 .param("confirmPassword", "P@ssword1"));
         // Check the account has been added to persistence and has correct values
-        Account retrievedUser = accountService.getAccount("johndoe@gmail.com");
+        Account retrievedUser = accountService.getAccountByEmail("johndoe@gmail.com");
         mockMvc.perform(post("/editProfile")
                         .param("firstName", "")
                         .param("lastName", "Bleep")
@@ -80,7 +80,7 @@ public class EditProfileTest {
                         .andExpect(status().is2xxSuccessful())
                         .andExpect(view().name("editProfilePage"));
         // Check the account hasn't been updated
-        Account editedAccount = accountService.getAccount("jane@gmail.com");
+        Account editedAccount = accountService.getAccountByEmail("jane@gmail.com");
         assertNull(editedAccount);
         assertEquals("johndoe@gmail.com", retrievedUser.getEmail());
         assertEquals("Doe", retrievedUser.getLName());
