@@ -55,11 +55,11 @@
                             <table class="styled-table">
                                 <thead class="table-light">
                                 <tr>
-                                    <th class="header">Name</th>
-                                    <th class="header">Description</th>
-                                    <th class="header">List of Rooms</th>
-                                    <th class="editButton">
-                                        <a th:href="@{/editRenovationRecord/{id}(id=${response.id})}" class="btn submission-button">Edit</a>
+                                    <th style="width: 16%;" class="header">Name</th>
+                                    <th style="width: 63%;" class="header">Description</th>
+                                    <th style="width: 10%;" class="header">List of Rooms</th>
+                                    <th style="width: 11%;" class="editButton">
+                                    <a th:href="@{/editRenovationRecord/{id}(id=${response.id})}" class="btn submission-button" style="width:100%; padding: 8px">Edit</a>
                                     </th>
                                 </tr>
                                 </thead>
@@ -78,20 +78,34 @@
                             </table>
                         </div>
 
-                        <div class="table-responsive">
+                        <div class="table-responsive" th:if="${!response.tasks.isEmpty()}">
                             <table class="styled-table">
                                 <thead class="table-light">
                                 <tr>
-                                    <th class="header">Tasks</th>
-                                    <th class="header">Task Description</th>
-                                    <th class="header">Due Date</th>
-                                    <th class="header">Task Rooms</th>
-                                    <th class="header"></th>
+                                    <th style="width: 16%;" class="header">Task</th>
+                                    <th style="width: 53%;" class="header">Task Description</th>
+                                    <th style="width: 10%;" class="header">Due Date</th>
+                                    <th style="width: 10%;" class="header">Task Rooms</th>
+
+                                    <th  style="width: 11%;" class="header"></th>
 <!--                                    <th class="editButton">-->
 <!--                                        <a th:href="@{/editRenovationRecord/{id}(id=${response.id})}" class="btn submission-button">Edit Task</a>-->
 <!--                                    </th>-->
                                 </tr>
                                 </thead>
+                                <tbody>
+                                <tr th:each="task, iterStat : ${response.tasks}">
+                                    <td class="taskName" th:text="${task.name}" ></td>
+                                    <td class="taskDescription" th:text="${task.description}"></td>
+                                    <td class="taskDates" th:text="${#temporals.format(task.date, 'dd/MM/yyyy')}"></td> <!-- Format date to dd/MM/yyyy https://stackoverflow.com/questions/39860643/formatting-date-in-thymeleaf -->
+                                    <td class="taskRooms">
+                                    <span th:each="room, iterStat : ${task.rooms}">
+                                        <span th:text="${room.name}"></span>
+                                        <span th:if="${!iterStat.last}">, </span> <!-- Add comma separator except for the last item -->
+                                    </span>
+                                    </td>
+                                </tr>
+                                </tbody>
                             </table>
                         </div>
                     </details>
@@ -136,7 +150,7 @@
     document.addEventListener("DOMContentLoaded", function () {
         let deleteLink = document.getElementById("confirmDeleteBtn");
 
-        document.querySelectorAll(".delete-button").forEach(button => {
+        document.querySelectorAll(".delete-btn").forEach(button => {
             button.addEventListener("click", function () {
                 let href = this.getAttribute("data-href");
                 deleteLink.setAttribute("href", href);

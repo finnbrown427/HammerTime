@@ -38,6 +38,11 @@
             font-size: 16px;
             margin-left: 20px;
         }
+        .error-message {
+            color: red;
+            text-align: center;
+            margin-top: 20px;
+        }
     </style>
 </head>
 <body>
@@ -61,7 +66,7 @@
                     </div>
                     <p id="error-message" class="text-danger ps-3 pt-1" th:text="${codeError}"></p>
                     <input type="hidden" name="code" id="full-code">
-                    <div class = "d-flex justify-content-between" >
+                    <div class="d-flex justify-content-between">
                         <button type="submit" class="btn btn-primary mb-2 submission-button" style="margin: 25px auto;">Verify</button>
                     </div>
                 </form>

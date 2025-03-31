@@ -1,32 +1,31 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.PostConstruct;
-import net.minidev.json.JSONArray;
-import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.RoomService;
+import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -61,6 +60,9 @@ class RenovationFormControllerIntegrationTest {
     private RoomRepository roomRepository;
 
     @Autowired
+    private TaskService taskService;
+
+    @Autowired
     private RenovationFormController renovationFormController;
 
     // Set up MockMvc manually
@@ -77,12 +79,12 @@ class RenovationFormControllerIntegrationTest {
     }
 
     @Test
+    @WithMockUser(roles = "CONFIRMED")
     void testGetCreateRenovationForm_DefaultValues() throws Exception {
         mockMvc.perform(get("/createRenovationRecord"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("displayName", ""))
                 .andExpect(model().attribute("displayRenovationDescription", ""))
-                .andExpect(model().attribute("displayRooms", List.of()))
                 .andExpect(model().attributeExists("errorMessage"));
     }
 
@@ -91,7 +93,7 @@ class RenovationFormControllerIntegrationTest {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccount("bob@email.com")).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
         Room room1 = new Room();
         room1.setName("Living Room");
@@ -119,7 +121,7 @@ class RenovationFormControllerIntegrationTest {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccount("bob@email.com")).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "John")
@@ -140,7 +142,7 @@ class RenovationFormControllerIntegrationTest {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccount("bob@email.com")).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", (String) null)
@@ -155,9 +157,9 @@ class RenovationFormControllerIntegrationTest {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccount("bob@email.com")).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account);
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -203,9 +205,9 @@ class RenovationFormControllerIntegrationTest {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccount("bob@email.com")).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account);
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -249,9 +251,9 @@ class RenovationFormControllerIntegrationTest {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccount("bob@email.com")).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account);
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -289,9 +291,9 @@ class RenovationFormControllerIntegrationTest {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccount("bob@email.com")).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account);
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Long existingRenovationRecordId = renovationRecord.getId();
@@ -304,5 +306,115 @@ class RenovationFormControllerIntegrationTest {
                         .param("originalName", "John"))
                 .andExpect(status().is4xxClientError())
                 .andExpect(redirectedUrl(null));
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testGetCreateRenovationRecordTask_RenovationExists_CorrectDataDisplayed() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        renovationRecordRepository.save(renovationRecord);
+
+        Long existingRenovationRecordId = renovationRecord.getId();
+
+        Mockito.when(accountService.checkRenovationRecordBelongsToUser(account, existingRenovationRecordId))
+                .thenReturn(true);
+
+        mockMvc.perform(get("/createRenovationTask/{id}", existingRenovationRecordId))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("rooms"))
+                .andExpect(model().attributeExists("renovationRecord"))
+                .andExpect(model().attribute("selectedRooms", new ArrayList<>()));
+    }
+
+    @Test
+    void testCreateRenovationRecordTask_NoDueDateOrRoomsSelected_UserRedirectedAndTaskCreated() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        renovationRecordRepository.save(renovationRecord);
+
+        Long existingRenovationRecordId = renovationRecord.getId();
+        mockMvc.perform(post("/createRenovationTask/{id}", existingRenovationRecordId)
+                        .param("name", "Bathroom tiles")
+                        .param("taskDescription", "New tiles in bathroom")
+                        .param("roomSelection", (String) null)
+                        .param("taskDueDate", ""))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/myRenovations"));
+
+        RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
+        Long newTaskId = updatedRenovationRecord.getTasks().getLast().getId();
+        Task newTask = taskService.getTaskWithRooms(newTaskId);
+        Assertions.assertEquals("Bathroom tiles", newTask.getName());
+        Assertions.assertEquals("New tiles in bathroom", newTask.getDescription());
+        Assertions.assertNull(newTask.getDate());
+        Assertions.assertEquals(0, newTask.getRooms().size());
+    }
+
+    @Test
+    void testCreateRenovationRecordTask_InvalidInputs_UserNotRedirected() throws Exception { // Or error messages?
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        renovationRecordRepository.save(renovationRecord);
+
+        Long existingRenovationRecordId = renovationRecord.getId();
+        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationTask/{id}", existingRenovationRecordId)
+                        .param("name", (String) null)
+                        .param("renovationDescription", (String) null)
+                        .param("rooms", (String) null))
+                .andExpect(status().is4xxClientError())
+                .andExpect(redirectedUrl(null));
+    }
+
+
+    @Test
+    void testCreateRenovationRecordTask_AllInputsProvidedAndValid_UserRedirectedAndTaskCreated() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        renovationRecordRepository.save(renovationRecord);
+
+        Room room1 = new Room();
+        room1.setName("Living Room");
+        room1.setRenovationRecord(renovationRecord);
+        Room room2 = new Room();
+        room2.setName("Bedroom");
+        room2.setRenovationRecord(renovationRecord);
+        roomService.saveRoom(room1);
+        roomService.saveRoom(room2);
+        List<Long> roomList = List.of(room1.getId(), room2.getId());
+
+        Long existingRenovationRecordId = renovationRecord.getId();
+        mockMvc.perform(post("/createRenovationTask/{id}", existingRenovationRecordId)
+                        .param("name", "Bathroom tiles")
+                        .param("taskDescription", "New tiles in bathroom")
+                        .param("roomSelection", roomList.get(0).toString(), roomList.get(1).toString())
+                        .param("taskDueDate", "2025-11-10"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/myRenovations"));
+
+        RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
+        Long newTaskId = updatedRenovationRecord.getTasks().getLast().getId();
+        Task newTask = taskService.getTaskWithRooms(newTaskId);
+        Assertions.assertEquals("Bathroom tiles", newTask.getName());
+        Assertions.assertEquals("New tiles in bathroom", newTask.getDescription());
+        Assertions.assertEquals("2025-11-10", newTask.getDate().toString());
+        Assertions.assertEquals(2, newTask.getRooms().size());
     }
 }

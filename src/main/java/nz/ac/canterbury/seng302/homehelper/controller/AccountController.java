@@ -45,6 +45,8 @@ public class AccountController {
     private final PasswordValidator passwordValidator;
     private final EmailValidator emailValidator;
     private final NameValidator nameValidator;
+    private final int TIMEOUT = 600;
+
 
     @Autowired
     public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService) {
@@ -94,7 +96,7 @@ public class AccountController {
         String currentUserEmail = accountService.getCurrentUserEmail();
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
-        errored = emailValidator.validateEmail(email, errored, model, currentUserEmail, accountExists, true, false, false );
+        errored = emailValidator.validateEmail(email, errored, model, currentUserEmail, accountExists, true, false, false, false);
         if (errored) {
             model.addAttribute("fNameText", firstName); // This is how we pass through the users inputs to the refreshed page
             model.addAttribute("lNameText", lastName);
@@ -134,7 +136,7 @@ public class AccountController {
         }
 
         String username = authentication.getName();
-        Account account = accountService.getAccount(username);
+        Account account = accountService.getAccountByEmail(username);
         model.addAttribute("fNameText", account.getFName());
         model.addAttribute("lNameText", account.getLName());
         model.addAttribute("emailText", account.getEmail());
@@ -170,8 +172,8 @@ public class AccountController {
         email = email.toLowerCase();
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
-        errored = emailValidator.validateEmail(email, errored, model, null, accountExists, false, false, true);
-        errored = passwordValidator.validatePassword(password, confirmPassword, model, errored, false, false, accountExists, false, true);
+        errored = emailValidator.validateEmail(email, errored, model, null, accountExists, false, false, true, false);
+        errored = passwordValidator.validatePassword(password, confirmPassword, model, errored, false, false, accountExists, false, true, false);
 
         if (errored) {
             model.addAttribute("firstName", firstName); // This is how we pass through the users inputs to the refreshed page
@@ -181,7 +183,7 @@ public class AccountController {
         } else {
             Account account = new Account(email, firstName, lastName, password);
             account.grantAuthority("ROLE_UNCONFIRMED");
-            accountService.addAccount(account);
+            long accountID = accountService.addAccount(account);
 
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
             Authentication authentication = authenticationManager.authenticate(token);
@@ -195,6 +197,9 @@ public class AccountController {
                 logger.info("Sending email verification confirmation");
                 String confirmationCode = account.getConfirmationCode();
                 emailService.sendConfirmationEmail(email, confirmationCode);
+
+                accountService.verificationTimeoutStart(accountID, TIMEOUT);
+
             } catch (AuthenticationFailedException e) {
                 logger.error("Authentication has failed while attempting to send email");
                 logger.error("More info: {}", e.getMessage());
@@ -232,7 +237,7 @@ public class AccountController {
         logger.info("POST /confirmation");
 
         String currentUserEmail = accountService.getCurrentUserEmail();
-        Account account = accountService.getAccount(currentUserEmail);
+        Account account = accountService.getAccountByEmail(currentUserEmail);
 
         if (!accountService.confirmAccount(account, code, model)) {
             List<String> codeInputs = Arrays.asList("code1", "code2", "code3", "code4", "code5");
@@ -243,7 +248,7 @@ public class AccountController {
                     model.addAttribute(codeInputs.get(i), "");
                 }
             }
-
+            model.addAttribute("error", "Signup code invalid");
             return "confirmationPage";
         }
 
@@ -290,12 +295,12 @@ public class AccountController {
         // retrieve user account from database
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
-        Account account = accountService.getAccount(email);
+        Account account = accountService.getAccountByEmail(email);
 
         // check old password matches the password in database
         boolean isMatch = accountService.isValidPassword(account.getEmail(), oldPassword);
         // validate password entries and pass error messages to html
-        boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, !isMatch, true, false, false, false, false);
+        boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, !isMatch, true, false, false, false, false, false);
 
         if (errored) {
             return "editPasswordPage";
@@ -303,7 +308,7 @@ public class AccountController {
         //update password in database
         accountService.saveAccountWithNewPassword(account, newPassword);
         // get the account again
-        account = accountService.getAccount(email);
+        account = accountService.getAccountByEmail(email);
         logger.info("Password has been updated");
         // make a new token for the new user credentials
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
@@ -335,12 +340,10 @@ public class AccountController {
     @GetMapping("/login")
     public String getLoginTemplate() {
         logger.info("GET /login");
-
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/main";
         }
-
         return "loginPage";
     }
 
@@ -361,16 +364,16 @@ public class AccountController {
         boolean errored = false;
         email = email.toLowerCase();
         boolean accountExists = accountService.accountExists(email);
-        errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, false, false );
-        if (!errored) {
+        errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, false, false, true);
+        if (!errored && accountExists) {
             boolean isValidPasswordForAccount = accountService.isValidPassword(email,password);
-            errored = passwordValidator.validatePassword(password, "", model, errored, false, true, accountExists, isValidPasswordForAccount, false);
+            errored = passwordValidator.validatePassword(password, "", model, errored, false, true, accountExists, isValidPasswordForAccount, false, false);
         }
         if (errored) {
             model.addAttribute("emailAddress", email); // This is how we pass through the users inputs to the refreshed page
             return "loginPage";
         }
-        Account account = accountService.getAccount(email);
+        Account account = accountService.getAccountByEmail(email);
 
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(email, password, account.getAuthorities());
         Authentication authentication = authenticationManager.authenticate(token);
@@ -379,7 +382,7 @@ public class AccountController {
             SecurityContextHolder.getContext().setAuthentication(authentication);
             request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
             logger.info("User logged in: Email={}", email);
-            return "redirect:/main";
+            return "redirect:/confirmation";
         }
         return "loginPage";
     }
@@ -391,7 +394,6 @@ public class AccountController {
     @GetMapping("/profile")
     public String profilePage(Model model) {
         logger.info("GET /profilePage");
-
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
             return "redirect:/confirmation";
@@ -400,7 +402,7 @@ public class AccountController {
         }
 
         String username = authentication.getName();
-        Account account = accountService.getAccount(username);
+        Account account = accountService.getAccountByEmail(username);
         model.addAttribute("fNameText", account.getFName());
         model.addAttribute("lNameText", account.getLName());
         model.addAttribute("emailText", account.getEmail());
@@ -437,15 +439,16 @@ public class AccountController {
         boolean errored = false;
         email = email.toLowerCase();
         boolean accountExists = accountService.accountExists(email);
-        errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, false, false);
+        errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, false, false, false);
         if (errored) {
             model.addAttribute("emailAddress", email);
             return "forgotPasswordPage";
         }
         model.addAttribute("confirmationMessage", "An email was sent to the address if it was recognised");
         if (accountExists) {
-            Account account = accountService.getAccount(email);
+            Account account = accountService.getAccountByEmail(email);
             String token = UUID.randomUUID().toString(); // UUID token idea from Chat-GPT
+            accountService.resetPasswordTokenTimeoutStart(token, TIMEOUT);
             accountService.saveResetPasswordToken(account, token);
             emailService.sendResetPasswordEmail(email, token);
         }
@@ -454,35 +457,59 @@ public class AccountController {
 
     /**
      * Gets reset password page to be displayed
+     * @param token reset password token of the user to reset
+     * @param redirectAttributes passes error attribute to the login page
      * @return thymeleaf resetPasswordPage HTML
      */
     @GetMapping("/resetPassword")
-    public String resetPasswordPage() {
+    public String resetPasswordPage(@RequestParam(name = "token") String token, Model model, RedirectAttributes redirectAttributes) {
         logger.info("GET /resetPassword");
+        Account account = accountService.getAccountByResetPasswordToken(token);
+        if (token == null || account == null) {
+            redirectAttributes.addFlashAttribute("tokenError", "Reset password link has expired");
+            return "redirect:/login";
+        }
+        model.addAttribute("token", token);
         return "resetPasswordPage";
     }
 
     /**
      * Submits Password reset form
-     *
+     * @param token the user's unique password reset token
+     * @param newPassword the new password
+     * @param confirmPassword the new password confirmation
+     * @param model model to pass data to the view
+     * @param redirectAttributes passes error attribute to the login page
      * @return thymeleaf accountPage HTML if successful, resetPasswordPage HTML if errors
      */
     @PostMapping("/resetPassword")
-    public String submitPasswordReset(
-            HttpServletRequest request,
-            @RequestParam(name = "token") String token,
+    public String submitPasswordReset(@RequestParam(name = "token") String token,
                                       @RequestParam(name = "newPassword") String newPassword,
                                       @RequestParam(name = "confirmPassword") String confirmPassword,
-                                      Model model) {
+                                      Model model, RedirectAttributes redirectAttributes) {
         logger.info("POST /resetPassword");
-        Authentication authentication;
         Account account = accountService.getAccountByResetPasswordToken(token);
+        logger.info("account: {}", account);
+
         if (token == null || account == null) {
+            redirectAttributes.addFlashAttribute("tokenError", "Reset password link has expired");
             return "redirect:/login";
         }
+
+        boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, false, false, false, false, false, true, true);
+        if (errored) {
+            model.addAttribute( "token", token);
+            return "resetPasswordPage";
+        }
+
         accountService.saveAccountWithNewPassword(account, newPassword);
-        Account newAccount = accountService.getAccount(account.getEmail());
+        Account newAccount = accountService.getAccountByEmail(account.getEmail());
         accountService.clearResetPasswordToken(newAccount);
+        try {
+            emailService.sendPasswordResetConfirmationEmail(account.getEmail());
+        } catch (MessagingException e) {
+            logger.error(String.valueOf(e));
+        }
 
         return "redirect:/login";
     }

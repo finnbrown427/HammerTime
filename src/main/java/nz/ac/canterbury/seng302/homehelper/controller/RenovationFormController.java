@@ -3,9 +3,9 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.service.AccountService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.RoomService;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.service.*;
+import nz.ac.canterbury.seng302.homehelper.validation.DateFormatValidation;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationDescriptionValidator;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationNameValidator;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationRoomValidator;
@@ -13,13 +13,16 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -30,6 +33,8 @@ public class RenovationFormController {
 
     private final RenovationRecordService renovationRecordService;
     private final RoomService roomService;
+    private final TaskService taskService;
+    private final AuthenticationService authenticationService = new AuthenticationService();
 
     private final String nameValidityRegex = "[\\p{L}\\d\\s'-]*$"; //Allowed characters
 
@@ -37,36 +42,41 @@ public class RenovationFormController {
     private final RenovationNameValidator renovationNameValidator = new RenovationNameValidator();
     private final RenovationDescriptionValidator renovationDescriptionValidator = new RenovationDescriptionValidator();
     private final RenovationRoomValidator renovationRoomValidator = new RenovationRoomValidator();
+
+    private final DateFormatValidation dateFormatValidation = new DateFormatValidation();
     boolean errored;
 
 
-
     @Autowired
-    public RenovationFormController(RenovationRecordService renovationRecordService, AccountService accountService, RoomService roomService) {
+    public RenovationFormController(RenovationRecordService renovationRecordService, AccountService accountService, RoomService roomService,
+                                    TaskService taskService) {
         this.renovationRecordService = renovationRecordService;
         this.accountService = accountService;
         this.roomService = roomService;
+        this.taskService = taskService;
     }
 
     /**
      * Gets form to be displayed, includes the ability to display results of previous form when linked to from POST form
      * @param displayName previous name entered into form to be displayed
      * @param displayRenovationDescription description of renovation to be displayed
-     * @param displayRooms display the actual list of rooms
      * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf
      */
-
     @GetMapping("/createRenovationRecord")
     public String createRecord(@RequestParam(name="displayName", required = false, defaultValue = "") String displayName,
                        @RequestParam(name="displayRenovationDescription", required = false, defaultValue = "") String displayRenovationDescription,
                        @RequestParam(name="errorMessages" , required = false, defaultValue = "") String errorMessage,
-                       @RequestParam(name="displayRooms", required = false, defaultValue = "") List<String> displayRooms,
                        Model model) {
         logger.info("GET /createRenovationRecord");
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            return "redirect:/home";
+        }
+
         model.addAttribute("nameValidityRegex", nameValidityRegex);
         model.addAttribute("displayName", displayName.trim());
         model.addAttribute("displayRenovationDescription", displayRenovationDescription.trim());
-        model.addAttribute("displayRooms", displayRooms);
         model.addAttribute("errorMessage", errorMessage); // Make sure errors persist
 
         return "createRenovationRecordPage";
@@ -91,20 +101,20 @@ public class RenovationFormController {
         model.addAttribute("originalName", name);
 
         String accountEmail = accountService.getCurrentUserEmail();
-        Account account = accountService.getAccount(accountEmail);
+        Account account = accountService.getAccountByEmail(accountEmail);
 
         List<Room> roomEntities = roomService.convertToRooms(roomList);
-        RenovationRecord renovationRecord = new RenovationRecord(name, renovationDescription, roomEntities, account);
+        RenovationRecord renovationRecord = new RenovationRecord(name, renovationDescription, roomEntities, account, List.of());
         roomService.setRenovationRecords(roomEntities, renovationRecord);
 
         errored = false;
         boolean notUniqueForThisUser = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), renovationRecord);
-        errored = renovationNameValidator.isValidRenovationName(renovationRecord.getName(), model, true, notUniqueForThisUser, name);
+        errored = renovationNameValidator.isValidRenovationName(renovationRecord.getName(), model, true, notUniqueForThisUser, name, false);
         if (!errored) {
-            errored = renovationDescriptionValidator.isValidDescription(renovationRecord.getRenovationDescription(), model);
+            errored = renovationDescriptionValidator.isInvalidRenovationDescription(renovationRecord.getRenovationDescription(), model);
         }
         if (!errored) {
-            errored = renovationRoomValidator.isValidRoom(model, roomEntities);
+            errored = renovationRoomValidator.isInvalidRoom(model, roomEntities);
         }
         if (errored) {
             resetModel(model, name, renovationDescription, roomEntities);
@@ -129,11 +139,109 @@ public class RenovationFormController {
      * @return thymeleaf createRenovationTaskPage
      */
     @GetMapping("/createRenovationTask/{id}")
-    public String createRenovationTask(@PathVariable("id") Long renovationId, Model model){
+    public String createRenovationTask(@PathVariable("id") Long renovationId,
+                                       Model model){
+        logger.info("GET /createRenovationTask/{}", renovationId);
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            return "redirect:/home";
+        }
+
+        String currentUser = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountByEmail(currentUser);
+        if (!accountService.checkRenovationRecordBelongsToUser(account, renovationId)) {
+            throw new IllegalArgumentException("Renovation record does not belong to logged in user, please try another record");
+        }
+
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
         List<Room> rooms = renovationRecord.getRooms();
         model.addAttribute("rooms", rooms);
+        model.addAttribute("renovationRecord", renovationRecord);
+        model.addAttribute("selectedRooms", new ArrayList<>());
         return "createRenovationTaskPage";
+    }
+
+    /**
+     * Completes validation of the create renovation task
+     * and submits it to the database
+     * @param renovationId id of parent renovation record
+     * @param taskName name of task to submit
+     * @param roomList list of rooms to add
+     * @param taskDescription description of task to submit
+     * @param dueDate due date to submit in LocalDate format
+     * @param model model
+     * @return page to redirect to once form submitted
+     */
+    @PostMapping("/createRenovationTask/{id}")
+    @Transactional
+    public String submitRenovationTask(@PathVariable("id") Long renovationId,
+                                       @RequestParam(name = "name")String taskName,
+                                       @RequestParam(name="roomSelection", required = false) List<String> roomList,
+                                       @RequestParam(name = "taskDescription") String taskDescription,//
+                                       @RequestParam(name = "taskDueDate") String dueDate, // date comes to the controller as a string initially
+                                       Model model){
+        logger.info("POST /createRenovationTask/{id}");
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        List<Room> rooms = renovationRecord.getRooms();
+
+        List<Room> chosenRooms;
+        if (roomList != null) {
+            List<Long> roomIds = roomList.stream()
+                    .map(Long::parseLong)
+                    .toList();
+             chosenRooms = roomService.getRoomsByIds(roomIds);
+        } else {
+            chosenRooms = null;
+        }
+
+        // Validation here
+        boolean errored = false;
+        LocalDate parsedDueDate = null;
+        errored = renovationNameValidator.isValidRenovationName(taskName, model, false, false, "", true);
+        if (!errored) {
+            errored = renovationDescriptionValidator.isInvalidTaskDescription(taskDescription, model);
+        }
+        if(!errored && dueDate != null && !dueDate.isEmpty()) {
+            errored = dateFormatValidation.isInvalidYYYYMMDDDate(dueDate, model);
+        }
+        if (!errored && dueDate != null && !dueDate.isEmpty()){
+            parsedDueDate = LocalDate.parse(dueDate);
+        }
+        if (!errored  && dueDate != null && !dueDate.isEmpty()) {
+            errored = dateFormatValidation.isDateInPast(parsedDueDate, model);
+        }
+        if (errored) {
+            resetTaskModel(model, taskName, taskDescription, dueDate, chosenRooms);
+            model.addAttribute("renovationRecord", renovationRecord);
+            model.addAttribute("rooms", rooms);
+            model.addAttribute("selectedRooms", chosenRooms == null ? new ArrayList<>() : chosenRooms);
+            return "createRenovationTaskPage";
+        }
+
+        Task newTask = new Task(renovationRecord, taskName, taskDescription, chosenRooms, parsedDueDate);
+
+        // add task to reno record
+        List<Task> newTaskList = renovationRecord.getTasks();
+        newTaskList.add(newTask);
+        renovationRecord.setTasks(newTaskList);
+        renovationRecordService.save(renovationRecord);
+        if (chosenRooms != null) {
+            // add task to each room's task list
+            for (Room room : chosenRooms) {
+                List<Task> roomTasks;
+                if (room.getTasks() == null) {
+                    roomTasks = new ArrayList<>();
+                } else {
+                    roomTasks = room.getTasks();
+                }
+                roomTasks.add(newTask);
+                room.setTasks(roomTasks);
+                roomService.saveRoom(room);
+            }
+        }
+        taskService.saveTask(newTask);
+        return "redirect:/myRenovations";
     }
 
     /**
@@ -159,12 +267,20 @@ public class RenovationFormController {
      */
     @GetMapping("/editRenovationRecord/{id}")
     public String editForm(@PathVariable("id") Long id, Model model) {
-        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
+        logger.info("GET /editRenovationRecord/{}", id);
 
-        if (renovationRecord == null) {
-            model.addAttribute("errorMessage", "Form not found.");
-            return "errorPage"; // or redirect to an error page
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            return "redirect:/home";
         }
+
+        String currentUser = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountByEmail(currentUser);
+        if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
+            throw new IllegalArgumentException("Renovation record does not belong to logged in user, please try another record");
+        }
+
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
 
         model.addAttribute("displayName", renovationRecord.getName());
         model.addAttribute("renovationDescription", renovationRecord.getRenovationDescription());
@@ -207,17 +323,17 @@ public class RenovationFormController {
 
         // get user account
         String accountEmail = accountService.getCurrentUserEmail();
-        Account account = accountService.getAccount(accountEmail);
+        Account account = accountService.getAccountByEmail(accountEmail);
 
         // validate new entries
         errored = false;
         boolean isNotUniqueRecord = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), originalRenovationRecord);
-        errored = renovationNameValidator.isValidRenovationName(newName, model, false, isNotUniqueRecord, originalName);
+        errored = renovationNameValidator.isValidRenovationName(newName, model, false, isNotUniqueRecord, originalName, false);
         if (!errored) {
-            errored = renovationDescriptionValidator.isValidDescription(newDescription, model);
+            errored = renovationDescriptionValidator.isInvalidRenovationDescription(newDescription, model);
         }
         if (!errored) {
-            errored = renovationRoomValidator.isValidRoom(model, updatedRooms);
+            errored = renovationRoomValidator.isInvalidRoom(model, updatedRooms);
         }
         if (errored) {
             resetModel(model, newName, newDescription, updatedRooms);
@@ -242,6 +358,21 @@ public class RenovationFormController {
         model.addAttribute("displayRenovationDescription", renovationDescription.trim());
         model.addAttribute("displayRooms", roomList);
         model.addAttribute("nameValidityRegex", nameValidityRegex);
+    }
+
+    /**
+     * Resets attribute values of the task model
+     * @param model task record model
+     * @param taskName renovation task name
+     * @param taskDescription renovation task description
+     * @param dueDate renovation task due date
+     * @param selectedRooms renovation task room list
+     */
+    private void resetTaskModel(Model model, String taskName, String taskDescription, String dueDate, List<Room> selectedRooms) {
+        model.addAttribute("displayName", taskName.trim());
+        model.addAttribute("displayTaskDescription", taskDescription.trim());
+        model.addAttribute("displayDate", dueDate);
+        model.addAttribute("selectedRooms", selectedRooms);
     }
 
     /**

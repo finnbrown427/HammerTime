@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import org.junit.jupiter.api.Test;
@@ -10,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -32,29 +34,27 @@ public class EditProfileTest {
     @MockBean
     private EmailService emailService;
 
+    @Autowired
+    private AccountRepository accountRepository; // Mock the repository
+
     //Manual setup of MockMvc
     @PostConstruct
     public void setupMockMvc() {mockMvc = MockMvcBuilders.standaloneSetup(accountController).build();}
 
     @Test
+    @WithMockUser(username = "jackdoe@gmail.com", password = "P@ssword1", roles = "CONFIRMED")
     void submitForm_ValidInputs_EditsProfile() throws Exception {
-        //Form is submitted with valid data
-        mockMvc.perform(post("/register")
-                .param("firstName", "John")
-                .param("lastName", "Doe")
-                .param("username", "johndoe@gmail.com")
-                .param("password", "P@ssword1")
-                .param("confirmPassword", "P@ssword1"));
-        // Check the account has been added to persistence and has correct values
-        Account retrievedUser = accountService.getAccount("johndoe@gmail.com");
+        Account retrievedUser = new Account("jackdoe@gmail.com", "John", "Doe", "P@ssword1");
+        accountService.addAccount(retrievedUser);
+
         mockMvc.perform(post("/editProfile")
                 .param("firstName", "Jane")
                 .param("lastName", "Bleep")
-                .param("emailAddress", "jane@gmail.com"))
+                .param("emailAddress", "jim@gmail.com"))
                 .andExpect(status().is3xxRedirection()) // Check for a redirection
                 .andExpect(redirectedUrl("/profile"));
         // Check the account has been updated
-        Account editedAccount = accountService.getAccount("jane@gmail.com");
+        Account editedAccount = accountService.getAccountByEmail("jim@gmail.com");
         assertEquals("Jane", editedAccount.getFName());
         assertEquals("Bleep", editedAccount.getLName());
         // ensure password and ID  haven't changed
@@ -72,7 +72,7 @@ public class EditProfileTest {
                 .param("password", "P@ssword1")
                 .param("confirmPassword", "P@ssword1"));
         // Check the account has been added to persistence and has correct values
-        Account retrievedUser = accountService.getAccount("johndoe@gmail.com");
+        Account retrievedUser = accountService.getAccountByEmail("johndoe@gmail.com");
         mockMvc.perform(post("/editProfile")
                         .param("firstName", "")
                         .param("lastName", "Bleep")
@@ -80,7 +80,7 @@ public class EditProfileTest {
                         .andExpect(status().is2xxSuccessful())
                         .andExpect(view().name("editProfilePage"));
         // Check the account hasn't been updated
-        Account editedAccount = accountService.getAccount("jane@gmail.com");
+        Account editedAccount = accountService.getAccountByEmail("jane@gmail.com");
         assertNull(editedAccount);
         assertEquals("johndoe@gmail.com", retrievedUser.getEmail());
         assertEquals("Doe", retrievedUser.getLName());

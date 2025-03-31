@@ -66,6 +66,10 @@ public class Account {
         this.password = password;
     }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     public Long getId() {
         return id;
     }
@@ -100,6 +104,14 @@ public class Account {
 
     public LocalDate getCreatedTimestamp() {
         return createdTimestamp.toLocalDate();
+    }
+
+    public List<RenovationRecord> getRenovationRecords() {
+        return renovationRecords;
+    }
+
+    public void setRenovationRecords(List<RenovationRecord> renovationRecords) {
+        this.renovationRecords = renovationRecords;
     }
 
     public LocalDateTime getCreatedTimestampAsLocalDateTime() {
