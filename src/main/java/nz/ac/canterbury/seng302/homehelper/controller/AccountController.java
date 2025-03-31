@@ -17,7 +17,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
@@ -30,8 +29,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
 
 
 /**
@@ -99,7 +96,7 @@ public class AccountController {
         String currentUserEmail = accountService.getCurrentUserEmail();
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
-        errored = emailValidator.validateEmail(email, errored, model, currentUserEmail, accountExists, true, false, false );
+        errored = emailValidator.validateEmail(email, errored, model, currentUserEmail, accountExists, true, false, false, false);
         if (errored) {
             model.addAttribute("fNameText", firstName); // This is how we pass through the users inputs to the refreshed page
             model.addAttribute("lNameText", lastName);
@@ -175,7 +172,7 @@ public class AccountController {
         email = email.toLowerCase();
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
-        errored = emailValidator.validateEmail(email, errored, model, null, accountExists, false, false, true);
+        errored = emailValidator.validateEmail(email, errored, model, null, accountExists, false, false, true, false);
         errored = passwordValidator.validatePassword(password, confirmPassword, model, errored, false, false, accountExists, false, true, false);
 
         if (errored) {
@@ -367,8 +364,8 @@ public class AccountController {
         boolean errored = false;
         email = email.toLowerCase();
         boolean accountExists = accountService.accountExists(email);
-        errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, false, false );
-        if (!errored) {
+        errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, false, false, true);
+        if (!errored && accountExists) {
             boolean isValidPasswordForAccount = accountService.isValidPassword(email,password);
             errored = passwordValidator.validatePassword(password, "", model, errored, false, true, accountExists, isValidPasswordForAccount, false, false);
         }
@@ -442,7 +439,7 @@ public class AccountController {
         boolean errored = false;
         email = email.toLowerCase();
         boolean accountExists = accountService.accountExists(email);
-        errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, false, false);
+        errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, false, false, false);
         if (errored) {
             model.addAttribute("emailAddress", email);
             return "forgotPasswordPage";
