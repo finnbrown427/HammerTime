@@ -19,7 +19,7 @@ public class Task {
     @Column(nullable = false)
     private String description;
 
-    @Column
+    @Column(nullable = true)
     private LocalDate date;
 
     @ManyToMany // This creates a new table named renovation_record
@@ -44,6 +44,34 @@ public class Task {
         this.description = taskDescription;
         this.date = dueDate;
         this.rooms = rooms;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public LocalDate getDate() {
+        return date;
+    }
+
+    public void setDate(LocalDate date) {
+        this.date = date;
+    }
+
+    public List<Room> getRooms() {
+        return rooms;
+    }
+
+    public void setRooms(List<Room> rooms) {
+        this.rooms = rooms;
+    }
+
+    public RenovationRecord getRenovationRecord() {
+        return renovationRecord;
     }
 
     public void setId(Long id) {this.id = id;}

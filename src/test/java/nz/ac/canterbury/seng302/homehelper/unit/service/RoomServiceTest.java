@@ -43,13 +43,13 @@ public class RoomServiceTest {
         mockAccount = Mockito.mock(Account.class);
         when(mockAccount.getId()).thenReturn(accountId);
         when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
-        when(accountServiceSpy.getAccount("test@example.com")).thenReturn(mockAccount);
+        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
     }
 
     @Test
     public void convertToRooms_ValidValues()
     {
-        RenovationRecord fakeRenovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount);
+        RenovationRecord fakeRenovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount, null);
         fakeRenovationRecord.setId(1L);
 
         List<String> roomList = (Arrays.asList("Room1", "Room2", "Room3"));
@@ -73,7 +73,7 @@ public class RoomServiceTest {
     @Test
     public void convertToRooms_NullValues_ReturnsEmptyList()
     {
-        RenovationRecord fakeRenovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount);
+        RenovationRecord fakeRenovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount, null);
         fakeRenovationRecord.setId(1L);
 
         List<Room> actualRooms = roomService.convertToRooms(null);
@@ -84,7 +84,7 @@ public class RoomServiceTest {
     @Test
     public void convertToRooms_NullList_ReturnsEmptyList()
     {
-        RenovationRecord fakeRenovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount);
+        RenovationRecord fakeRenovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount, null);
         fakeRenovationRecord.setId(1L);
 
         List<String> emptyRooms = new ArrayList<>();
@@ -96,7 +96,7 @@ public class RoomServiceTest {
     @Test
     public void convertToRooms_ListWithNullValues_ReturnsEmptyList()
     {
-        RenovationRecord fakeRenovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount);
+        RenovationRecord fakeRenovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount, null);
         fakeRenovationRecord.setId(1L);
 
         List<String> emptyRooms = new ArrayList<>();
@@ -107,7 +107,7 @@ public class RoomServiceTest {
 
     @Test
     public void setRenovationRecords_ValidRooms() {
-        RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount);
+        RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount, null);
         renovationRecord.setId(1L);
 
         Room room1 = new Room();
@@ -122,7 +122,7 @@ public class RoomServiceTest {
 
     @Test
     public void setRenovationRecords_EmptyRooms() {
-        RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount);
+        RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount, null);
         renovationRecord.setId(1L);
 
         List<Room> rooms = new ArrayList<>();
@@ -134,7 +134,7 @@ public class RoomServiceTest {
 
     @Test
     public void setRenovationRecords_NullRooms() {
-        RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount);
+        RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount, null);
         renovationRecord.setId(1L);
 
         roomService.setRenovationRecords(null, renovationRecord);
@@ -169,7 +169,7 @@ public class RoomServiceTest {
 
     @Test
     public void processRoomData_EmptyRoomData() {
-        RenovationRecord renovationRecord = new RenovationRecord("test", "test", new ArrayList<>(), mockAccount);
+        RenovationRecord renovationRecord = new RenovationRecord("test", "test", new ArrayList<>(), mockAccount, null);
         List<String> roomData = new ArrayList<>();
         List<String> removedRoomIds = new ArrayList<>();
 
@@ -179,7 +179,7 @@ public class RoomServiceTest {
 
     @Test
     public void processRoomData_NullRoomData() {
-        RenovationRecord renovationRecord = new RenovationRecord("test", "test", new ArrayList<>(), mockAccount);
+        RenovationRecord renovationRecord = new RenovationRecord("test", "test", new ArrayList<>(), mockAccount, null);
         List<String> removedRoomIds = new ArrayList<>();
 
         List<Room> result = roomService.processRoomData(null, renovationRecord, removedRoomIds);
@@ -188,7 +188,7 @@ public class RoomServiceTest {
 
     @Test
     public void processRoomData_ValidRoomData() {
-        RenovationRecord renovationRecord = new RenovationRecord("test", "test", new ArrayList<>(), mockAccount);
+        RenovationRecord renovationRecord = new RenovationRecord("test", "test", new ArrayList<>(), mockAccount, null);
         List<String> roomData = Arrays.asList("Living Room:null", "Bedroom:1");
         List<String> removedRoomIds = new ArrayList<>();
 
@@ -208,7 +208,7 @@ public class RoomServiceTest {
 
     @Test
     public void processRoomData_InvalidRoomId() {
-        RenovationRecord renovationRecord = new RenovationRecord("test", "test", new ArrayList<>(), mockAccount);
+        RenovationRecord renovationRecord = new RenovationRecord("test", "test", new ArrayList<>(), mockAccount, null);
         List<String> roomData = Arrays.asList("Living Room:null", "Bedroom:999");
         List<String> removedRoomIds = new ArrayList<>();
 

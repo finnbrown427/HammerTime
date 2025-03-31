@@ -91,12 +91,12 @@ public class AccountServiceTest {
         accountService.addAccount(testAccount1);
         accountService.addAccount(testAccount2);
 
-        Account returnedAccount = accountService.getAccount(null);
+        Account returnedAccount = accountService.getAccountByEmail(null);
         assertNull(returnedAccount);
     }
 
     @Test
-    public void getAccountTest_EmptyEmailGiven_NullReturned(){
+    public void getAccountByEmailTest_EmptyEmailGiven_NullReturned(){
         when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
 
         //Add 2 accounts to the repository
@@ -104,7 +104,7 @@ public class AccountServiceTest {
         accountService.addAccount(testAccount1);
         accountService.addAccount(testAccount2);
 
-        Account returnedAccount = accountService.getAccount("");
+        Account returnedAccount = accountService.getAccountByEmail("");
         assertNull(returnedAccount);
     }
 
@@ -117,14 +117,14 @@ public class AccountServiceTest {
         accountService.addAccount(testAccount1);
         accountService.addAccount(testAccount2);
 
-        Account returnedAccount = accountService.getAccount(testAccount1.getEmail());
+        Account returnedAccount = accountService.getAccountByEmail(testAccount1.getEmail());
         assertNotNull(returnedAccount);
         assertEquals(testAccount1, returnedAccount);
         assertEquals(testAccount1.getEmail(), returnedAccount.getEmail());
     }
 
     @Test
-    public void getAccountTest_InvalidEmailGiven_EmptyListReturned(){
+    public void getAccountByEmailTest_InvalidEmailGiven_EmptyListReturned(){
         when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
 
         //Add 2 accounts to the repository
@@ -132,7 +132,7 @@ public class AccountServiceTest {
         accountService.addAccount(testAccount1);
         accountService.addAccount(testAccount2);
 
-        Account returnedAccount = accountService.getAccount(testAccount1.getEmail());
+        Account returnedAccount = accountService.getAccountByEmail(testAccount1.getEmail());
         assertNotNull(returnedAccount);
         assertEquals(testAccount1, returnedAccount);
         assertEquals(testAccount1.getEmail(), returnedAccount.getEmail());
