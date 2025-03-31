@@ -16,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -173,6 +174,7 @@ public class RenovationFormController {
      * @return page to redirect to once form submitted
      */
     @PostMapping("/createRenovationTask/{id}")
+    @Transactional
     public String submitRenovationTask(@PathVariable("id") Long renovationId,
                                        @RequestParam(name = "name")String taskName,
                                        @RequestParam(name="roomSelection", required = false) List<String> roomList,

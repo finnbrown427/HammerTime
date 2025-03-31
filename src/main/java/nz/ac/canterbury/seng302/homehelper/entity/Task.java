@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 
 import jakarta.persistence.*;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
