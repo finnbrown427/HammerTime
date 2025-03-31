@@ -67,7 +67,7 @@ public class MyRenovationsController {
         }
 
         String currentUser = accountService.getCurrentUserEmail();
-        Account account = accountService.getAccount(currentUser);
+        Account account = accountService.getAccountByEmail(currentUser);
         if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
             throw new IllegalArgumentException("Renovation record does not belong to logged in user, please try another record");
         }
