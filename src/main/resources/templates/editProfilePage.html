@@ -69,7 +69,7 @@
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        const defaultImageUrl = "/images/add_profile_image.png"
+        let currentImageUrl = document.querySelector('img').src;
         const fileInput = document.getElementById('fileInput');
 
         fileInput.addEventListener("change", function (event) {
@@ -78,7 +78,7 @@
                 console.log("File selected:", file.name);
 
                 const image = document.querySelector('img');
-                image.src = URL.createObjectURL(file);
+                image.src = currentImageUrl // Set the image source to the current image
 
                 // Send to backend
                 const formData = new FormData();
@@ -89,6 +89,12 @@
                     body: formData
                 })
                     .then(response => {
+                        if (!response.ok) {
+                            // Check if the response is not OK (e.g., 400 or 500 error)
+                            return response.json().then(errorData => {
+                                throw new Error(errorData.message);  // Throw the error message from the server
+                            });
+                        }
                         return response.json();
                     })
                     .then(data => {
@@ -96,7 +102,7 @@
                             // Display the error message on the page
                             document.querySelector('.invalid-feedback').innerText = data.error; // assuming one feedback message
                             document.querySelector('.invalid-feedback').style.display = 'block';
-                            image.src = defaultImageUrl;
+                            image.src = currentImageUrl
                             console.error("Image upload failed:", data.error);
                         } else {
                             // Clear error message
@@ -105,6 +111,7 @@
                             document.querySelector('.valid-feedback').innerText = data.success;
                             document.querySelector('.valid-feedback').style.display = 'none';
                             image.src = data.url; // Only image preview if valid
+                            currentImageUrl = data.url; // Update current image URL
                             console.log("Image uploaded successfully!");
                         }
                     })
@@ -112,7 +119,7 @@
                         console.error("Error uploading image:", error);
                         feedback.innerText = "Unexpected error. Please try again.";
                         feedback.style.display = "block";
-                        image.src = defaultImageUrl;
+                        image.src = currentImageUrl; // Reset to default image
                     });
             }
         });
