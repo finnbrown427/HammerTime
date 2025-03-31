@@ -15,6 +15,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -37,7 +38,7 @@ public class EditProfileTest {
     @MockBean
     private EmailService emailService;
 
-    @MockBean
+    @Autowired
     private AccountRepository accountRepository; // Mock the repository
 
     //Manual setup of MockMvc
@@ -45,32 +46,17 @@ public class EditProfileTest {
     public void setupMockMvc() {mockMvc = MockMvcBuilders.standaloneSetup(accountController).build();}
 
     @Test
+    @WithMockUser(username = "johndoe@gmail.com", password = "P@ssword1", roles = "CONFIRMED")
     void submitForm_ValidInputs_EditsProfile() throws Exception {
-        //Form is submitted with valid data
-        mockMvc.perform(post("/register")
-                .param("firstName", "John")
-                .param("lastName", "Doe")
-                .param("username", "johndoe@gmail.com")
-                .param("password", "P@ssword1")
-                .param("confirmPassword", "P@ssword1"));
-        // Check the account has been added to persistence and has correct values
-        Account retrievedUser = accountService.getAccount("johndoe@gmail.com");
-
-        SecurityContext securityContext = Mockito.mock(SecurityContext.class);
-        Authentication authentication = Mockito.mock(Authentication.class);
-
-        Mockito.when(authentication.getPrincipal()).thenReturn(retrievedUser);
-        Mockito.when(authentication.isAuthenticated()).thenReturn(true);
-        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
-        SecurityContextHolder.setContext(securityContext);
-
+        Account retrievedUser = new Account("johndoe@gmail.com", "John", "Doe", "P@ssword1");
+        accountService.addAccount(retrievedUser);
         // Mock update behavior
-        Mockito.doAnswer(invocation -> {
-            retrievedUser.setFName("Jane");
-            retrievedUser.setLName("Bleep");
-            retrievedUser.setEmail("jane@gmail.com");
-            return retrievedUser;
-        }).when(accountRepository).updateAccountBy("Jane", "Bleep", "jane@gmail.com", "johndoe@gmail.com");
+//        Mockito.doAnswer(invocation -> {
+//            retrievedUser.setFName("Jane");
+//            retrievedUser.setLName("Bleep");
+//            retrievedUser.setEmail("jane@gmail.com");
+//            return retrievedUser;
+//        }).when(accountRepository).updateAccountBy("Jane", "Bleep", "jane@gmail.com", "johndoe@gmail.com");
 
         mockMvc.perform(post("/editProfile")
                 .param("firstName", "Jane")

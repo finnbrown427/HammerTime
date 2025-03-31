@@ -152,7 +152,7 @@ public class AccountService {
      */
     public Account updateAccount(String firstName, String lastName, String newEmail, String oldEmail) {
         ACCOUNT_REPOSITORY.updateAccountBy(firstName, lastName, newEmail, oldEmail);
-        return this.getAccount(newEmail);
+        return getAccount(newEmail);
     }
 
     /**
