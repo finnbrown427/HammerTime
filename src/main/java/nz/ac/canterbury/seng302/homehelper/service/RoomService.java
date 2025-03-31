@@ -10,9 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -117,25 +115,30 @@ public class RoomService {
         if (removedRoomIds == null || removedRoomIds.isEmpty()) {
             return;
         }
-        for (String roomIdStr : removedRoomIds) {
-            Long roomId = Long.parseLong(roomIdStr);
-            Optional<Room> roomOptional = getRoomById(roomId);
-            if (roomOptional.isPresent()) {
-                Room room = roomOptional.get();
 
-                Hibernate.initialize(room.getTasks()); // Ensure tasks are loaded
+        // Step 1: Convert room ID strings to Longs and fetch all rooms
+        List<Long> roomIds = removedRoomIds.stream()
+                .map(Long::parseLong)
+                .collect(Collectors.toList());
 
-                List<Task> tasks = room.getTasks();
-                if (tasks != null) {
-                    for (Task task : tasks) {
-                        Hibernate.initialize(task.getRooms()); // Ensure rooms list is loaded
-                        task.getRooms().remove(room);
-                        taskRepository.save(task);
-                    }
-                }
-                deleteRoomById(roomId);
-            }
+        List<Room> roomsToDelete = (List<Room>) roomRepository.findAllById(roomIds);
+
+        // Step 2: Collect all affected tasks
+        Set<Task> affectedTasks = new HashSet<>();
+        for (Room room : roomsToDelete) {
+            Hibernate.initialize(room.getTasks());
+            affectedTasks.addAll(room.getTasks());
         }
+
+        // Step 3: Remove room references from tasks
+        for (Task task : affectedTasks) {
+            Hibernate.initialize(task.getRooms());
+            task.getRooms().removeIf(room -> roomIds.contains(room.getId()));
+            taskRepository.save(task);
+        }
+
+        // Step 4: Delete the rooms in a batch
+        roomRepository.deleteAll(roomsToDelete);
     }
 
     /**
