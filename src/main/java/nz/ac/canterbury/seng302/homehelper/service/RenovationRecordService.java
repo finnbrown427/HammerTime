@@ -85,12 +85,17 @@ public class RenovationRecordService {
             throw new IllegalArgumentException("RenovationRecord with ID not found.");
         }
         RenovationRecord renovationRecord = getRenovationRecordById(renovationId);
+
+        // get the account the renovation record belongs to
         Account account = accountService.getAccountById(renovationRecord.getAccount().getId());
         List<RenovationRecord> renoRecs = account.getRenovationRecords();
+
+        // remove this renovation record from the account, update the account and save
         renoRecs.remove(renovationRecord);
         account.setRenovationRecords(renoRecs);
         accountRepository.save(account);
 
+        // now we can safely remove the renovation record
         renovationRecordRepository.deleteById(renovationId);
 
     }

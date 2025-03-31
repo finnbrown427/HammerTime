@@ -19,9 +19,6 @@ public interface AccountRepository extends CrudRepository<Account, Long> {
     @Query("SELECT a FROM Account a where a.email = :email")
     Account findByEmail(@Param("email") String email);
 
-    @Query("Select a from Account a where a.id = :id")
-    Account findById(@Param("id") long id);
-
     @Modifying
     @Transactional
     @Query("update Account a set a.fname = :firstName, a.lname = :lastName, a.email = :newEmail where a.email = :oldEmail")
@@ -29,13 +26,10 @@ public interface AccountRepository extends CrudRepository<Account, Long> {
                         @Param("lastName") String lastName,
                         @Param("newEmail") String newEmail,
                         @Param("oldEmail") String oldEmail);
-    @Modifying
-    @Transactional
-    @Query("update Account a set a.password = :password where a.email = :email")
-    void updatePassword(@Param("password") String password,
-                        @Param("email") String email);
+
     @Query("SELECT a FROM Account a where a.confirmationCode = :confirmationCode")
     Account findByConfirmationCode(String confirmationCode);
+
     @Query("SELECT a FROM Account a where a.resetPasswordToken = :resetPasswordToken")
     Account findByResetPasswordToken(String resetPasswordToken);
 }
