@@ -82,7 +82,7 @@ public class AccountControllerTest {
 
         SecurityContextHolder.setContext(securityContext);
 
-        assertEquals("loginPage", accountController.getLoginTemplate());
+        assertEquals("loginPage", accountController.getLoginTemplate(null, model));
     }
 
 
