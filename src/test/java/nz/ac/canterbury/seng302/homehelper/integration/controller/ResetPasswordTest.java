@@ -110,7 +110,7 @@ public class ResetPasswordTest {
     }
 
     @Test
-    void testSubmitPasswordReset_InvalidToken() throws Exception {
+    void testSubmitPasswordReset_InvalidToken_doesNotUpdatePassword() throws Exception {
         mockMvc.perform(post("/resetPassword")
                         .param("token", "invalid-token")
                         .param("newPassword", "NewPassword1!")
@@ -119,7 +119,20 @@ public class ResetPasswordTest {
     }
 
     @Test
-    void testSubmitPasswordReset_NullToken() throws Exception {
+    void testSubmitPasswordReset_NullToken_doesNotUpdatePassword() throws Exception {
+        mockMvc.perform(post("/resetPassword")
+                        .param("token", "")
+                        .param("newPassword", "NewPassword1!")
+                        .param("confirmPassword", "NewPassword1!"))
+                .andExpect(redirectedUrl("/login"));
+    }
+
+    @Test
+    void testSubmitPasswordReset_ExpiredToken_doesNotUpdatePassword() throws Exception {
+        // Simulate an expired token by setting the token to null
+        account.setResetPasswordToken(null);
+        accountRepository.save(account);
+
         mockMvc.perform(post("/resetPassword")
                         .param("token", "")
                         .param("newPassword", "NewPassword1!")

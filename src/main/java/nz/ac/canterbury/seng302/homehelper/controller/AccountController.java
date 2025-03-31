@@ -341,16 +341,11 @@ public class AccountController {
      * @return thymeleaf loginPage HTML
      */
     @GetMapping("/login")
-    public String getLoginTemplate(@RequestParam(name = "error", required = false) String error, Model model) {
+    public String getLoginTemplate() {
         logger.info("GET /login");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/main";
-        }
-        if (error != null) {
-            if (error.equals("expired")) {
-                model.addAttribute("tokenError", "Reset password link has expired");
-            }
         }
         return "loginPage";
     }
@@ -456,7 +451,7 @@ public class AccountController {
         if (accountExists) {
             Account account = accountService.getAccount(email);
             String token = UUID.randomUUID().toString(); // UUID token idea from Chat-GPT
-            accountService.resetPasswordTokenTimeoutStart(token, TIMEOUT);
+            accountService.resetPasswordTokenTimeoutStart(token, 50);
             accountService.saveResetPasswordToken(account, token);
             emailService.sendResetPasswordEmail(email, token);
         }
@@ -468,11 +463,12 @@ public class AccountController {
      * @return thymeleaf resetPasswordPage HTML
      */
     @GetMapping("/resetPassword")
-    public String resetPasswordPage(@RequestParam(name = "token") String token, Model model) {
+    public String resetPasswordPage(@RequestParam(name = "token") String token, Model model, RedirectAttributes redirectAttributes) {
         logger.info("GET /resetPassword");
         Account account = accountService.getAccountByResetPasswordToken(token);
         if (token == null || account == null) {
-            return "redirect:/login?error=expired";
+            redirectAttributes.addFlashAttribute("tokenError", "Reset password link has expired");
+            return "redirect:/login";
         }
         model.addAttribute("token", token);
         return "resetPasswordPage";
@@ -491,13 +487,14 @@ public class AccountController {
     public String submitPasswordReset(@RequestParam(name = "token") String token,
                                       @RequestParam(name = "newPassword") String newPassword,
                                       @RequestParam(name = "confirmPassword") String confirmPassword,
-                                      Model model) {
+                                      Model model, RedirectAttributes redirectAttributes) {
         logger.info("POST /resetPassword");
         Account account = accountService.getAccountByResetPasswordToken(token);
         logger.info("account: {}", account);
 
         if (token == null || account == null) {
-            return "redirect:/login?error=expired";
+            redirectAttributes.addFlashAttribute("tokenError", "Reset password link has expired");
+            return "redirect:/login";
         }
 
         boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, false, false, false, false, false, true, true);

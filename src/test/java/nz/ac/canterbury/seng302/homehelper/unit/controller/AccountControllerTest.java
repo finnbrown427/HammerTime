@@ -82,7 +82,7 @@ public class AccountControllerTest {
 
         SecurityContextHolder.setContext(securityContext);
 
-        assertEquals("loginPage", accountController.getLoginTemplate(null, model));
+        assertEquals("loginPage", accountController.getLoginTemplate());
     }
 
 
@@ -631,7 +631,7 @@ public class AccountControllerTest {
         String token = "invalid-token";
         Mockito.when(accountService.getAccountByResetPasswordToken(token)).thenReturn(null);
 
-        accountController.submitPasswordReset(token,"newPassword1!", "newPassword1!", model);
+        accountController.submitPasswordReset(token,"newPassword1!", "newPassword1!", model, redirectAttributes);
 
         Mockito.verify(accountService, Mockito.never()).saveAccountWithNewPassword(Mockito.any(), Mockito.anyString());
         Mockito.verify(accountService, Mockito.never()).clearResetPasswordToken(Mockito.any());
@@ -641,7 +641,7 @@ public class AccountControllerTest {
     void testSubmitPasswordReset_TokenIsNull_methodsNotCalled() {
         String token = null;
 
-        accountController.submitPasswordReset(token, "newPassword1!", "newPassword1!", model);
+        accountController.submitPasswordReset(token, "newPassword1!", "newPassword1!", model, redirectAttributes);
 
         Mockito.verify(accountService, Mockito.never()).saveAccountWithNewPassword(Mockito.any(), Mockito.anyString());
         Mockito.verify(accountService, Mockito.never()).clearResetPasswordToken(Mockito.any());
@@ -658,7 +658,7 @@ public class AccountControllerTest {
         Mockito.when(accountService.getAccountByResetPasswordToken(token)).thenReturn(account);
         Mockito.when(accountService.getAccount(account.getEmail())).thenReturn(newAccount);
 
-        String view = accountController.submitPasswordReset(token, newPassword, confirmPassword, model);
+        String view = accountController.submitPasswordReset(token, newPassword, confirmPassword, model, redirectAttributes);
 
         Mockito.verify(accountService).saveAccountWithNewPassword(account, newPassword);
         Mockito.verify(accountService).clearResetPasswordToken(newAccount);
