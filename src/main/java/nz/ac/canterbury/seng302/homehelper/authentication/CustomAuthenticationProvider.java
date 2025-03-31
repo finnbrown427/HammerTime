@@ -48,7 +48,7 @@ public class CustomAuthenticationProvider implements AuthenticationProvider {
             throw new BadCredentialsException("Bad Credentials");
         }
 
-        Account a = accountService.getAccount(email);
+        Account a = accountService.getAccountByEmail(email);
         if (a == null) {
             throw new BadCredentialsException("Invalid username or password");
         }

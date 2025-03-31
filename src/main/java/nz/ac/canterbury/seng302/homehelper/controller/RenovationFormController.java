@@ -99,7 +99,7 @@ public class RenovationFormController {
         model.addAttribute("originalName", name);
 
         String accountEmail = accountService.getCurrentUserEmail();
-        Account account = accountService.getAccount(accountEmail);
+        Account account = accountService.getAccountByEmail(accountEmail);
 
         List<Room> roomEntities = roomService.convertToRooms(roomList);
         RenovationRecord renovationRecord = new RenovationRecord(name, renovationDescription, roomEntities, account, List.of());
@@ -280,7 +280,7 @@ public class RenovationFormController {
 
         // get user account
         String accountEmail = accountService.getCurrentUserEmail();
-        Account account = accountService.getAccount(accountEmail);
+        Account account = accountService.getAccountByEmail(accountEmail);
 
         // validate new entries
         errored = false;

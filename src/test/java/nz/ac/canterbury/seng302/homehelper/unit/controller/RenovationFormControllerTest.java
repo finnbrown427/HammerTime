@@ -10,7 +10,6 @@ import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
@@ -57,7 +56,7 @@ public class RenovationFormControllerTest {
         Account mockAccount = Mockito.mock(Account.class);
         when(mockAccount.getId()).thenReturn(accountId);
         when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
-        when(accountServiceSpy.getAccount("test@example.com")).thenReturn(mockAccount);
+        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
     }
 
 

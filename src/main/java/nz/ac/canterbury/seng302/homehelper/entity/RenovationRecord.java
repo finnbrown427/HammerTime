@@ -30,6 +30,14 @@ public class RenovationRecord {
     @Column
     private LocalDateTime createdTimestamp;
 
+    public Account getAccount() {
+        return account;
+    }
+
+    public void setAccount(Account account) {
+        this.account = account;
+    }
+
     @ManyToOne
     @JoinColumn(name = "account_id")
     private Account account;
