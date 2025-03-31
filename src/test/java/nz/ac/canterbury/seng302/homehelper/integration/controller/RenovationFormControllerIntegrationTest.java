@@ -93,7 +93,7 @@ class RenovationFormControllerIntegrationTest {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccount("bob@email.com")).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
         Room room1 = new Room();
         room1.setName("Living Room");
@@ -121,7 +121,7 @@ class RenovationFormControllerIntegrationTest {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccount("bob@email.com")).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "John")
@@ -142,7 +142,7 @@ class RenovationFormControllerIntegrationTest {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccount("bob@email.com")).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", (String) null)
@@ -157,7 +157,7 @@ class RenovationFormControllerIntegrationTest {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccount("bob@email.com")).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
         RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
@@ -205,7 +205,7 @@ class RenovationFormControllerIntegrationTest {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccount("bob@email.com")).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
         RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
@@ -251,7 +251,7 @@ class RenovationFormControllerIntegrationTest {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccount("bob@email.com")).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
         RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
@@ -291,7 +291,7 @@ class RenovationFormControllerIntegrationTest {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccount("bob@email.com")).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
         RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);

@@ -69,7 +69,7 @@ public class EditPasswordTest {
                 .param("password", VALID_OLD_PASSWORD)
                 .param("confirmPassword", VALID_OLD_PASSWORD));
         // Check the account has been added to persistence and has correct values
-        retrievedUser = accountService.getAccount(VALID_EMAIL);
+        retrievedUser = accountService.getAccountByEmail(VALID_EMAIL);
         assertEquals(retrievedUser.getFName(), VALID_FIRST_NAME);
         assertEquals(retrievedUser.getLName(), LAST_NAME);
 
@@ -118,7 +118,7 @@ public class EditPasswordTest {
                 .andExpect(MockMvcResultMatchers.view().name("editPasswordPage"));
         result.andExpect(status().is2xxSuccessful())
                 .andExpect(view().name("editPasswordPage"));
-        Account newAccount = accountService.getAccount(VALID_EMAIL);
+        Account newAccount = accountService.getAccountByEmail(VALID_EMAIL);
         // Assert that the new password is invalid after submission
         assertFalse(accountService.isValidPassword(VALID_EMAIL, newPassword));
         assertTrue(accountService.isValidPassword(VALID_EMAIL, VALID_OLD_PASSWORD));

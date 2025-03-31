@@ -43,7 +43,7 @@ public class RoomServiceTest {
         mockAccount = Mockito.mock(Account.class);
         when(mockAccount.getId()).thenReturn(accountId);
         when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
-        when(accountServiceSpy.getAccount("test@example.com")).thenReturn(mockAccount);
+        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
     }
 
     @Test

@@ -1,11 +1,16 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -22,11 +27,16 @@ import java.util.Optional;
 public class RenovationRecordService {
     private final RenovationRecordRepository renovationRecordRepository;
     private final RoomRepository roomRepository;
+    private final AccountService accountService;
+    private final AccountRepository accountRepository;
+    Logger logger = LoggerFactory.getLogger(RenovationRecordService.class);
 
     @Autowired
-    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository) {
+    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository, AccountService accountService, AccountRepository accountRepository) {
         this.renovationRecordRepository = renovationRecordRepository;
         this.roomRepository = roomRepository;
+        this.accountService = accountService;
+        this.accountRepository = accountRepository;
     }
 
     /**
@@ -68,15 +78,30 @@ public class RenovationRecordService {
     }
 
     /**
-     * Deletes form entry from form ID
+     * Ensures the Renovation record is removed from the account first and then deletes the renovation record from the repository
      *
-     * @param id primary key of form
+     * @param renovationId renovationId
      */
-    public void deleteRenovationRecordById(Long id) {
-        if (id == null || !renovationRecordRepository.existsById(id)) {
+    @Transactional
+    public void deleteRenovationRecordById(Long renovationId) {
+
+        if (renovationId == null || !(renovationRecordRepository.existsById(renovationId))) {
             throw new IllegalArgumentException("RenovationRecord with ID not found.");
         }
-        renovationRecordRepository.deleteById(id);
+        RenovationRecord renovationRecord = getRenovationRecordById(renovationId);
+
+        // get the account the renovation record belongs to
+        Account account = accountService.getAccountById(renovationRecord.getAccount().getId());
+        List<RenovationRecord> renoRecs = account.getRenovationRecords();
+
+        // remove this renovation record from the account, update the account and save
+        renoRecs.remove(renovationRecord);
+        account.setRenovationRecords(renoRecs);
+        accountRepository.save(account);
+
+        // now we can safely remove the renovation record
+        renovationRecordRepository.deleteById(renovationId);
+
     }
 
     /**

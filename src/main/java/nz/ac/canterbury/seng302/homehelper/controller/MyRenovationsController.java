@@ -44,7 +44,7 @@ public class MyRenovationsController {
         }
 
         String accountEmail = accountService.getCurrentUserEmail();
-        Account account = accountService.getAccount(accountEmail);
+        Account account = accountService.getAccountByEmail(accountEmail);
         Long accountId = account.getId();
 
         model.addAttribute("responses", renovationRecordService.getRenovationRecord(accountId));

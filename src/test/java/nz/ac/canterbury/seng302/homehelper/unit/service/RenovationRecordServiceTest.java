@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
@@ -38,6 +39,7 @@ public class RenovationRecordServiceTest {
 
     private static RenovationRecordRepository renovationRecordRepositorySpy;
     private static RoomRepository roomRepositorySpy;
+    private static AccountRepository accountRepositorySpy;
 
     @BeforeAll
     static void initMockControllers() {
@@ -45,8 +47,8 @@ public class RenovationRecordServiceTest {
         roomService = Mockito.mock(RoomService.class);
         renovationRecordRepositorySpy = Mockito.mock(RenovationRecordRepository.class);
         roomRepositorySpy = Mockito.mock(RoomRepository.class);
-
-        renovationRecordService = new RenovationRecordService(renovationRecordRepositorySpy, roomRepositorySpy);
+        accountRepositorySpy = Mockito.mock(AccountRepository.class);
+        renovationRecordService = new RenovationRecordService(renovationRecordRepositorySpy, roomRepositorySpy, accountServiceSpy, accountRepositorySpy);
 
     }
 
@@ -58,7 +60,7 @@ public class RenovationRecordServiceTest {
         mockAccount = Mockito.mock(Account.class);
         when(mockAccount.getId()).thenReturn(accountId);
         when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
-        when(accountServiceSpy.getAccount("test@example.com")).thenReturn(mockAccount);
+        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
     }
 
 
@@ -184,6 +186,7 @@ public class RenovationRecordServiceTest {
 
         when(renovationRecordRepositorySpy.findById(renovationRecordId)).thenReturn(Optional.of(renovationRecord));
         when(renovationRecordRepositorySpy.existsById(renovationRecordId)).thenReturn(true);  // Mock existsById to return true
+        when(accountServiceSpy.getAccountById(renovationRecordId)).thenReturn(mockAccount);
 
 
         renovationRecordService.deleteRenovationRecordById(renovationRecordId);

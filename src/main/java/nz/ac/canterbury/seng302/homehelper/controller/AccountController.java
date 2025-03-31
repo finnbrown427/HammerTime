@@ -139,7 +139,7 @@ public class AccountController {
         }
 
         String username = authentication.getName();
-        Account account = accountService.getAccount(username);
+        Account account = accountService.getAccountByEmail(username);
         model.addAttribute("fNameText", account.getFName());
         model.addAttribute("lNameText", account.getLName());
         model.addAttribute("emailText", account.getEmail());
@@ -240,7 +240,7 @@ public class AccountController {
         logger.info("POST /confirmation");
 
         String currentUserEmail = accountService.getCurrentUserEmail();
-        Account account = accountService.getAccount(currentUserEmail);
+        Account account = accountService.getAccountByEmail(currentUserEmail);
 
         if (!accountService.confirmAccount(account, code, model)) {
             List<String> codeInputs = Arrays.asList("code1", "code2", "code3", "code4", "code5");
@@ -298,7 +298,7 @@ public class AccountController {
         // retrieve user account from database
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
-        Account account = accountService.getAccount(email);
+        Account account = accountService.getAccountByEmail(email);
 
         // check old password matches the password in database
         boolean isMatch = accountService.isValidPassword(account.getEmail(), oldPassword);
@@ -311,7 +311,7 @@ public class AccountController {
         //update password in database
         accountService.saveAccountWithNewPassword(account, newPassword);
         // get the account again
-        account = accountService.getAccount(email);
+        account = accountService.getAccountByEmail(email);
         logger.info("Password has been updated");
         // make a new token for the new user credentials
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
@@ -378,7 +378,7 @@ public class AccountController {
             model.addAttribute("emailAddress", email); // This is how we pass through the users inputs to the refreshed page
             return "loginPage";
         }
-        Account account = accountService.getAccount(email);
+        Account account = accountService.getAccountByEmail(email);
 
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(email, password, account.getAuthorities());
         Authentication authentication = authenticationManager.authenticate(token);
@@ -408,7 +408,7 @@ public class AccountController {
         }
 
         String username = authentication.getName();
-        Account account = accountService.getAccount(username);
+        Account account = accountService.getAccountByEmail(username);
         model.addAttribute("fNameText", account.getFName());
         model.addAttribute("lNameText", account.getLName());
         model.addAttribute("emailText", account.getEmail());
@@ -452,7 +452,7 @@ public class AccountController {
         }
         model.addAttribute("confirmationMessage", "An email was sent to the address if it was recognised");
         if (accountExists) {
-            Account account = accountService.getAccount(email);
+            Account account = accountService.getAccountByEmail(email);
             String token = UUID.randomUUID().toString(); // UUID token idea from Chat-GPT
             accountService.saveResetPasswordToken(account, token);
             emailService.sendResetPasswordEmail(email, token);
@@ -495,7 +495,7 @@ public class AccountController {
             return "redirect:/login";
         }
         accountService.saveAccountWithNewPassword(account, newPassword);
-        Account newAccount = accountService.getAccount(account.getEmail());
+        Account newAccount = accountService.getAccountByEmail(account.getEmail());
         accountService.clearResetPasswordToken(newAccount);
         try {
             emailService.sendPasswordResetConfirmationEmail(account.getEmail());
