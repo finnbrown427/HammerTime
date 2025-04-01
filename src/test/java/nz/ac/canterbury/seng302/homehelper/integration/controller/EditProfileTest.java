@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -91,16 +92,30 @@ public class EditProfileTest {
 
     @Test
     void uploadProfilePicture_ValidFile_UpdatesProfilePicture() throws Exception {
+        mockMvc.perform(post("/register")
+                .param("firstName", "John")
+                .param("lastName", "Doe")
+                .param("username", "johndoe@gmail.com")
+                .param("password", "P@ssword1")
+                .param("confirmPassword", "P@ssword1"));
+        Account retrievedUser = accountService.getAccountByEmail("johndoe@gmail.com");
+        assertNotNull(retrievedUser);
+
         MockMultipartFile imageFile = new MockMultipartFile(
                 "image",
                 "profile_picture.png",
                 "image/png",
                 "fake-image-content".getBytes()
         );
-        mockMvc.perform(multipart("/image")
-                        .file(imageFile))
+
+        mockMvc.perform(multipart("/image").file(imageFile)
+                        .with(user("johndoe@gmail.com").roles("USER"))) // Mock authentication
                 .andExpect(status().is2xxSuccessful())
                 .andExpect(jsonPath("$.success").value("File uploaded successfully"));
+
+        Account updatedUser = accountService.getAccountByEmail("johndoe@gmail.com");
+        assertNotNull(updatedUser);
+        assertFalse(updatedUser.getProfilePicture() == "/images/profile_picture.png");
     }
 
     @Test
