@@ -61,9 +61,6 @@ When the application is built using */.gradlew build*, all tests are automatical
 - [Thymeleaf Docs](https://www.thymeleaf.org/documentation.html)
 - [Learn resources](https://learn.canterbury.ac.nz/course/view.php?id=17797&section=8)
 
-## License
-HomeHelper-Team700 © 2025 by Julia Clade, Alex McLauchlan, Caleb Cooper, Steven Leishman, Gordon Homewood, Jack Kuruvilla, Finn Brown is licensed under CC BY-NC-SA 4.0
-
 ## Information about included build files/scripts
 Whilst these scripts and files will not be of use until later in the course when you set up continuous integration (CI) we have included files with default behaviour, and some for reference.
 - `deployment-files-fyi/nginx/sites-available.conf`
