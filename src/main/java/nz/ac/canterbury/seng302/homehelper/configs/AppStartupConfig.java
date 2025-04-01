@@ -1,13 +1,29 @@
 package nz.ac.canterbury.seng302.homehelper.configs;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.RoomService;
+import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.ui.Model;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableAsync;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Random;
 
 /**
  * This class is used to create a default account if one does not exist
@@ -19,44 +35,100 @@ public class AppStartupConfig implements ApplicationRunner {
     @Autowired
     private AccountService accountService;
 
+    @Autowired
+    private RenovationRecordService renovationRecordService;
+
+    @Autowired
+    private RoomService roomService;
+
+    @Autowired
+    private TaskService taskService;
+
+
     /**
      * Creates a default account if one does not exist
      * @param args command line arguments (required for override but never used)
      */
     @Override
     public void run(ApplicationArguments args) {
-        String DEFAULT_EMAIl_1 = "john@example.com";
-        if (!accountService.accountExists(DEFAULT_EMAIl_1)) {
-            String PASSWORD_1 = "P4$$word";
-            String USER_LNAME_1 = "j";
-            String USER_FNAME_1 = "john";
-            Account account = new Account(DEFAULT_EMAIl_1, USER_FNAME_1, USER_LNAME_1, PASSWORD_1);
-            account.grantAuthority("ROLE_UNCONFIRMED");
+        Account account1 = addDefaultAccount("john@example.com", "john", "j", "P4$$word", "ROLE_CONFIRMED");
+        Account account2 = addDefaultAccount("jane@example.com", "jane", "j", "P4$$word", "ROLE_CONFIRMED");
+        addDefaultAccount("bob@example.com", "bob", "b", "P4$$word", "ROLE_UNCONFIRMED");
+
+        addTestData(account1);
+        addTestData(account2);
+    }
+
+    /**
+     * Adds a default account if one does not exist
+     * @param email the email address of the account
+     * @param firstName the first name of the account
+     * @param lastName the last name of the account
+     * @param password the password of the account
+     * @param role the role to give the account
+     */
+    private Account addDefaultAccount(String email, String firstName, String lastName, String password, String role) {
+        if (!accountService.accountExists(email)) {
+            Account account = new Account(email, firstName, lastName, password);
+            account.grantAuthority(role);
             accountService.addAccount(account);
-            String confirmationCode = account.getConfirmationCode();
-            Model model = null;
-            accountService.confirmAccount(account, confirmationCode, model);
+            if (role.equals("ROLE_CONFIRMED")) {
+                String confirmationCode = account.getConfirmationCode();
+                Model model = null;
+                accountService.confirmAccount(account, confirmationCode, model);
+            }
+            return account;
         }
-        String DEFAULT_EMAIl_2 = "jane@example.com";
-        if (!accountService.accountExists(DEFAULT_EMAIl_2)) {
-            String PASSWORD_2 = "P4$$word";
-            String USER_LNAME_2 = "j";
-            String USER_FNAME_2 = "jane";
-            Account account = new Account(DEFAULT_EMAIl_2, USER_FNAME_2, USER_LNAME_2, PASSWORD_2);
-            account.grantAuthority("ROLE_UNCONFIRMED");
-            accountService.addAccount(account);
-            String confirmationCode = account.getConfirmationCode();
-            Model model = null;
-            accountService.confirmAccount(account, confirmationCode, model);
-        }
-        String DEFAULT_EMAIl_3 = "bob@example.com";
-        if (!accountService.accountExists(DEFAULT_EMAIl_3)) {
-            String PASSWORD_3 = "P4$$word";
-            String USER_LNAME_3 = "b";
-            String USER_FNAME_3 = "bob";
-            Account account = new Account(DEFAULT_EMAIl_3, USER_FNAME_3, USER_LNAME_3, PASSWORD_3);
-            account.grantAuthority("ROLE_UNCONFIRMED");
-            accountService.addAccount(account);
+        return null;
+    }
+
+    private void addTestData(Account account) {
+        List<String> recordNames = Arrays.asList("Kitchen Renovation", "Bathroom Upgrade", "Living Room Remodel", "Bedroom Makeover", "Garage Conversion");
+        List<String> roomNames = Arrays.asList("Kitchen", "Bathroom", "Living Room", "Bedroom", "Garage");
+        List<String> taskDescriptions = Arrays.asList("Paint walls", "Install new flooring", "Replace cabinets", "Upgrade lighting", "Add new furniture");
+        List<String> taskNames = Arrays.asList("Painting", "Flooring", "Cabinets", "Lighting", "Furniture");
+        List<LocalDate> localDate = Arrays.asList(LocalDate.parse("2026-11-12"), LocalDate.parse("2027-11-12"), LocalDate.parse("2027-08-02"), LocalDate.parse("2028-01-01"), LocalDate.parse("2029-01-01"), LocalDate.parse("2029-05-01"));
+
+        Random random = new Random();
+
+        for (int i = 0; i < 5; i++) {
+            RenovationRecord renovationRecord = new RenovationRecord(recordNames.get(random.nextInt(recordNames.size())), "Renovation Record Description Goes Here", new ArrayList<>(), account, List.of());
+            List<Room> rooms = new ArrayList<>();
+            List<Task> tasks = new ArrayList<>();
+            for (int j = 0; j < 5; j++) {
+                Room room = new Room();
+                room.setName(roomNames.get(random.nextInt(roomNames.size())));
+                room.setRenovationRecord(renovationRecord);
+                rooms.add(room);
+            }
+
+            for (int k = 0; k < 5; k++) {
+                Task task = new Task();
+                task.setName(taskNames.get(random.nextInt(taskDescriptions.size())));
+                task.setDescription(taskDescriptions.get(random.nextInt(taskDescriptions.size())));
+                task.setRenovationRecord(renovationRecord);
+                task.setRooms(rooms);
+                task.setDate(localDate.get(random.nextInt(localDate.size())));
+                tasks.add(task);
+            }
+
+            for (Room room : rooms) {
+                room.setTasks(tasks);
+            }
+
+            renovationRecord.setRooms(rooms);
+            renovationRecord.setTasks(tasks);
+
+            renovationRecordService.save(renovationRecord);
+            for (Room room : rooms) {
+                roomService.saveRoom(room);
+            }
+            for (Task task : tasks) {
+                taskService.saveTask(task);
+            }
+            for (Room room : rooms) {
+                roomService.saveRoom(room);
+            }
         }
     }
 }
