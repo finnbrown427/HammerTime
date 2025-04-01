@@ -260,11 +260,6 @@ public class RenovationFormController {
 
         String currentUser = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(currentUser);
-//        if (!accountService.checkRenovationRecordBelongsToUser(account, renovationId)) {
-//            throw new IllegalArgumentException("Renovation record does not belong to logged in user, please try another record");
-//        }
-
-//        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(taskID);
         Task renovationTask = taskService.getTaskById(taskId);
         RenovationRecord renovationRecord = renovationTask.getRenovationRecord();
         List<Room> allRooms = renovationRecord.getRooms();
