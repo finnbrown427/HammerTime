@@ -774,7 +774,7 @@ public class AccountControllerTest {
         Account account = new Account("john.doe@example.com", "John", "Doe", "OldPassword1!");
 
         Mockito.when(accountService.getAccountByResetPasswordToken(token)).thenReturn(account);
-        Mockito.when(passwordValidator.validatePassword(newPassword, confirmPassword, model, false, false, false, false, false, true, true)).thenReturn(true);
+        Mockito.when(passwordValidator.validatePassword(newPassword, confirmPassword, model, account, false, false, false, false, false, true, true)).thenReturn(true);
 
         String viewName = accountController.submitPasswordReset(token, newPassword, confirmPassword, model, redirectAttributes);
 
