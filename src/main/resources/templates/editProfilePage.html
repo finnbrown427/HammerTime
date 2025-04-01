@@ -46,7 +46,7 @@
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h5>Email:</h5>
                         <div class="d-flex flex-column w-50">
-                            <input type="email" class="form-control rounded-3" style="width: max-content; color: #686565;" id="emailAddress" name="emailAddress" th:value="${emailText}" th:classappend="${emailClass}" />
+                            <input type="text" class="form-control rounded-3" style="width: max-content; color: #686565;" id="emailAddress" name="emailAddress" th:value="${emailText}" th:classappend="${emailClass}" />
                             <div class="invalid-feedback d-block" th:if="${emailError}" th:text="${emailError}"></div>
                         </div>
                     </div>

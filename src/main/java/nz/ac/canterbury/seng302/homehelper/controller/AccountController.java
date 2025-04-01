@@ -115,6 +115,18 @@ public class AccountController {
 
         email = email.toLowerCase();
         String currentUserEmail = accountService.getCurrentUserEmail();
+
+        // Get the user's ID and set the filename to user_{id}.extension
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Account account;
+        String profilePicturePath = "/images/add_profile_image.png";
+        if (authentication != null && authentication.isAuthenticated()) {
+            String username = authentication.getName();
+            account = accountService.getAccountByEmail(username);
+            profilePicturePath = account.getProfilePicture();
+        }
+
+
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, currentUserEmail, accountExists, true, false, false, false);
@@ -122,14 +134,14 @@ public class AccountController {
             model.addAttribute("fNameText", firstName); // This is how we pass through the users inputs to the refreshed page
             model.addAttribute("lNameText", lastName);
             model.addAttribute("emailText", email);
+            model.addAttribute("profilePicturePath", profilePicturePath);
             return "editProfilePage";
         } else {
             logger.info("Current User is: {} ", currentUserEmail);
-            Account account = accountService.updateAccount(firstName, lastName, email, currentUserEmail);
+            account = accountService.updateAccount(firstName, lastName, email, currentUserEmail);
             logger.info("Current User updated email to {} ", account.getEmail());
             // make a new token for the new user credentials
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
-            Authentication authentication = authenticationManager.authenticate(token);
             if (authentication.isAuthenticated()) {
                 SecurityContextHolder.getContext().setAuthentication(authentication);
                 request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
@@ -139,6 +151,7 @@ public class AccountController {
             return "redirect:/profile"; // Redirect so that url is updated
         }
     }
+
 
 
     /**
