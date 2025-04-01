@@ -175,15 +175,11 @@ public class RoomServiceTest {
         Mockito.when(mockRoom2.getTasks()).thenReturn(emptyTaskList);
         Mockito.when(mockRoom3.getTasks()).thenReturn(emptyTaskList);
 
-        Mockito.when(roomRepositorySpy.findById(1L)).thenReturn(Optional.of(mockRoom1));
-        Mockito.when(roomRepositorySpy.findById(2L)).thenReturn(Optional.of(mockRoom2));
-        Mockito.when(roomRepositorySpy.findById(3L)).thenReturn(Optional.of(mockRoom3));
+        Mockito.when(roomRepositorySpy.findAllById(List.of(1L, 2L, 3L))).thenReturn(List.of(mockRoom1, mockRoom2, mockRoom3));
 
         roomService.deleteRemovedRooms(removedRoomIds);
 
-        verify(roomRepositorySpy, times(1)).deleteById(1L);
-        verify(roomRepositorySpy, times(1)).deleteById(2L);
-        verify(roomRepositorySpy, times(1)).deleteById(3L);
+        verify(roomRepositorySpy, times(1)).deleteAll(List.of(mockRoom1, mockRoom2, mockRoom3));
     }
 
     @Test

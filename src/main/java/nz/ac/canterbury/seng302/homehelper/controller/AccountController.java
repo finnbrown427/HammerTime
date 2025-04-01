@@ -195,7 +195,7 @@ public class AccountController {
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, null, accountExists, false, false, true, false);
-        errored = passwordValidator.validatePassword(password, confirmPassword, model, errored, false, false, accountExists, false, true, false);
+        errored = passwordValidator.validatePassword(password, confirmPassword, model, null, errored, false, false, accountExists, false, true, false);
 
         if (errored) {
             model.addAttribute("firstName", firstName); // This is how we pass through the users inputs to the refreshed page
@@ -322,7 +322,7 @@ public class AccountController {
         // check old password matches the password in database
         boolean isMatch = accountService.isValidPassword(account.getEmail(), oldPassword);
         // validate password entries and pass error messages to html
-        boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, !isMatch, true, false, false, false, false, false);
+        boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, null, !isMatch, true, false, false, false, false, false);
 
         if (errored) {
             return "editPasswordPage";
@@ -390,7 +390,7 @@ public class AccountController {
         errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, false, false, true);
         if (!errored && accountExists) {
             boolean isValidPasswordForAccount = accountService.isValidPassword(email,password);
-            errored = passwordValidator.validatePassword(password, "", model, errored, false, true, accountExists, isValidPasswordForAccount, false, false);
+            errored = passwordValidator.validatePassword(password, "", model, null, errored, false, true, accountExists, isValidPasswordForAccount, false, false);
         }
         if (errored) {
             model.addAttribute("emailAddress", email); // This is how we pass through the users inputs to the refreshed page
@@ -605,7 +605,7 @@ public class AccountController {
             return "redirect:/login";
         }
 
-        boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, false, false, false, false, false, true, true);
+        boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, account, false, false, false, false, false, true, true);
         if (errored) {
             model.addAttribute( "token", token);
             return "resetPasswordPage";
