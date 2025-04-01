@@ -109,6 +109,14 @@ public class FormValidationTest {
     }
 
     @Test
+    public void formSubmitted_NoPasswordGiven_PasswordMeetsRequirementsNotReturned() {
+        FormValidation formValidation = new FormValidation();
+        String password = "";
+        boolean result = formValidation.correctPasswordRequirements(password);
+        assertFalse(result);
+    }
+
+    @Test
     public void formSubmitted_PasswordsDoMatch_PasswordsMatchReturned() {
         FormValidation formValidation = new FormValidation();
         String password1 = "password";
