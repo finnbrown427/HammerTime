@@ -9,6 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -50,5 +52,18 @@ public class TaskService {
      */
     public Task getTaskById(Long taskId) {
         return TASK_REPOSITORY.findById(taskId).orElseThrow(() -> new EntityNotFoundException("Task not found"));
+    }
+
+    /**
+     * Saves an edited task to the database
+     * @param task task to update
+     */
+    public void saveEdits(Task task, String name, String description, LocalDate dueDate, List<Room> rooms) {
+        task.setName(name);
+        task.setDescription(description);
+        task.setDate(dueDate);
+        task.setRooms(rooms);
+
+        TASK_REPOSITORY.save(task);
     }
 }

@@ -363,9 +363,42 @@ public class RenovationFormController {
             return "editRenovationRecordPage";
         } else {
             renovationRecordService.saveEdits(originalRenovationRecord, newName, newDescription, updatedRooms);
-            redirectAttributes.addFlashAttribute("message", "Form updated successfully.");
             return "redirect:/myRenovations";
         }
+    }
+    /**
+     * Updates form with new data, calling interactions with database
+     * @param id id of task to update
+     * @return redirects to my renovations
+     */
+    @PostMapping("/editRenovationTask/{id}/update")
+    public String updateTask(@PathVariable("id") Long id,
+                             @RequestParam(name = "name") String newName,
+                             @RequestParam(name = "taskDescription") String newDescription,
+                             @RequestParam(name = "roomSelection", required = false) List<String> roomsSelected,
+                             @RequestParam(name = "taskDueDate") String newDate,
+                             Model model) {
+        logger.info("POST /editRenovationTask/{id}/update");
+
+        Task originalTask = taskService.getTaskById(id);
+        List<Long> roomsSelectedIds;
+        if (roomsSelected != null) {
+            roomsSelectedIds = roomsSelected.stream()
+                    .map(Long::parseLong)
+                    .toList();
+        } else {
+            roomsSelectedIds = new ArrayList<>();
+        }
+        List<Room> updatedRooms = roomService.getRoomsByIds(roomsSelectedIds);
+
+        LocalDate parsedDueDate = null;
+        if (newDate != null && !newDate.isEmpty()) {
+            parsedDueDate = LocalDate.parse(newDate);
+        }
+
+        taskService.saveEdits(originalTask, newName, newDescription, parsedDueDate, updatedRooms);
+
+        return "redirect:/myRenovations";
     }
 
     /**

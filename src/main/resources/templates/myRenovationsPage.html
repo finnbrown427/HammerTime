@@ -91,7 +91,8 @@
                                 </thead>
                                 <tbody>
                                 <tr th:each="task, iterStat : ${response.tasks}">
-                                    <td class="taskName"> <img src="/images/task_icons/wrench-adjustable-circle.svg" alt="Task Icon" style="width: 20px; height: 20px; margin-right: 10px;"> Task Name</td>                                    <td class="taskDescription" th:text="${task.description}"></td>
+                                    <td class="taskName"><img src="/images/task_icons/wrench-adjustable-circle.svg" alt="Task Icon" style="width: 20px; height: 20px; margin-right: 10px;"><span th:text="${task.name}"></span></td>
+                                    <td class="taskDescription" th:text="${task.description}"></td>
                                     <td class="taskDates" th:text="${#temporals.format(task.date, 'dd/MM/yyyy')}"></td> <!-- Format date to dd/MM/yyyy https://stackoverflow.com/questions/39860643/formatting-date-in-thymeleaf -->
                                     <td class="taskRooms">
                                     <span th:each="room, iterStat : ${task.rooms}">
@@ -100,7 +101,7 @@
                                     </span>
                                     </td>
                                     <td class="editButton">
-                                        <a th:href="@{/editRenovationTask/{id}(id=${task.id})}" class="btn submission-button">Edit Task</a>
+                                        <a th:href="@{/editRenovationTask/{id}(id=${task.id})}" class="btn submission-button" style="width:100%; padding: 8px">Edit Task</a>
                                     </td>
                                 </tr>
                                 </tbody>
@@ -128,6 +129,7 @@
                 </div>
                 <div class="modal-body">
                     Are you sure you want to delete this renovation record?
+
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>

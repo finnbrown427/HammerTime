@@ -114,7 +114,7 @@ public class RenovationRecordService {
         List<RenovationRecord> renovationRecords = renovationRecordRepository
                 .findByAccount(UserId);
         for (RenovationRecord renovationRecord1 : renovationRecords) {
-            if (renovationRecord1.getName().equals(renovationRecord.getName()) && !Objects.equals(renovationRecord1.getId(), renovationRecord.getId())) {
+            if (renovationRecord1.getName().toLowerCase().equals(renovationRecord.getName().toLowerCase()) && !Objects.equals(renovationRecord1.getId(), renovationRecord.getId())) {
                 return true; // Name is not unique
             }
         }

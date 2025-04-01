@@ -22,8 +22,8 @@
   <div class="card p-4 shadow-sm">
     <!-- Hidden field for form ID -->
     <input type="hidden" th:field="*{id}" th:value="${renovationTask.id}" />
-    <h4 class="card-title mb-4" style="font-weight: bold;">Add New Renovation Task</h4>
-    <form th:action="@{/editRenovationTask/{id}(id=${renovationTask.id})}" method="post">
+    <h4 class="card-title mb-4" style="font-weight: bold;">Edit Renovation Task</h4>
+    <form th:action="@{/editRenovationTask/{id}/update(id=${renovationTask.id})}" method="post">
       <div class="mb-3">
         <label for="name" class="form-label label-alternate">Name</label>
         <div class="invalid-feedback" th:text="${nameError}"></div>
@@ -68,7 +68,7 @@
       <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
         <span th:text="${errorMessage}"></span>
       </div>
-      <button type="submit" class="btn submission-button" style="margin-right: 5px;">Create</button>
+      <button type="submit" class="btn submission-button" style="margin-right: 5px;">Submit</button>
       <a th:href="@{/myRenovations}" class="btn secondary-button">Cancel</a>
     </form>
   </div>
