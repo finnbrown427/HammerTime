@@ -113,14 +113,13 @@ label {
 
 .delete-button {
     min-width: 80px;
-    background: #FFC107;
+    background: #ff0000;
     border: none;
     box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
-    color: #671920;
-    font-weight: bold;
+    color: #ffffff;
 }
 .delete-button:hover {
-    background: #671920;
+    background: #c8001b;
     color: white;
 }
 
