@@ -83,9 +83,8 @@
                                 <thead class="table-light">
                                 <tr>
                                     <th style="width: 16%;" class="header">Task</th>
-                                    <th style="width: 53%;" class="header">Task Description</th>
+                                    <th style="width: 63%;" class="header">Task Description</th>
                                     <th style="width: 10%;" class="header">Due Date</th>
-                                    <th style="width: 10%;" class="header">Task Rooms</th>
                                     <th  style="width: 11%;" class="header"></th>
                                 </tr>
                                 </thead>
@@ -94,12 +93,6 @@
                                     <td class="taskName"><img src="/images/task_icons/wrench-adjustable-circle.svg" alt="Task Icon" style="width: 20px; height: 20px; margin-right: 10px;"><span th:text="${task.name}"></span></td>
                                     <td class="taskDescription" th:text="${task.description}"></td>
                                     <td class="taskDates" th:text="${#temporals.format(task.date, 'dd/MM/yyyy')}"></td> <!-- Format date to dd/MM/yyyy https://stackoverflow.com/questions/39860643/formatting-date-in-thymeleaf -->
-                                    <td class="taskRooms">
-                                    <span th:each="room, iterStat : ${task.rooms}">
-                                        <span th:text="${room.name}"></span>
-                                        <span th:if="${!iterStat.last}">, </span> <!-- Add comma separator except for the last item -->
-                                    </span>
-                                    </td>
                                     <td class="editButton">
                                         <a th:href="@{/editRenovationTask/{id}(id=${task.id})}" class="btn submission-button" style="width:100%; padding: 8px">Edit Task</a>
                                     </td>
