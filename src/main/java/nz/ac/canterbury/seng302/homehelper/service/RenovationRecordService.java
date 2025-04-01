@@ -1,0 +1,185 @@
+package nz.ac.canterbury.seng302.homehelper.service;
+
+import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Service class for RenovationRecords, defined by the @link{Service} annotation.
+ * This class links automatically with @link{RenovationRecordRepository}, see the @link{Autowired} annotation below
+ *
+ */
+@Service
+public class RenovationRecordService {
+    private final RenovationRecordRepository renovationRecordRepository;
+    private final RoomRepository roomRepository;
+    private final AccountService accountService;
+    private final AccountRepository accountRepository;
+    Logger logger = LoggerFactory.getLogger(RenovationRecordService.class);
+
+    @Autowired
+    public RenovationRecordService(RenovationRecordRepository renovationRecordRepository, RoomRepository roomRepository, AccountService accountService, AccountRepository accountRepository) {
+        this.renovationRecordRepository = renovationRecordRepository;
+        this.roomRepository = roomRepository;
+        this.accountService = accountService;
+        this.accountRepository = accountRepository;
+    }
+
+    /**
+     * Gets all FormResults from persistence
+     *
+     * @param id account_id associated with user
+     * @return all FormResults currently saved in persistence
+     */
+    public List<RenovationRecord> getRenovationRecord(long id) {
+        return renovationRecordRepository.findByAccount(id);
+    }
+
+    /**
+     * Adds a renovationRecord to persistence, adds a timestamp for creation time
+     * @param renovationRecord object to persist
+     */
+    public void addRenovationRecord(RenovationRecord renovationRecord) {
+        renovationRecord.setCreatedTimestamp(LocalDateTime.now());
+        renovationRecordRepository.save(renovationRecord);
+    }
+
+    /**
+     * Saves a renovation record to Repository (does not set new timestamp)
+     * @param renovationRecord object to save
+     */
+    public void save(RenovationRecord renovationRecord) {
+        renovationRecordRepository.save(renovationRecord);
+    }
+
+    /**
+     * calls the formRepo to find details of renovation record based on id. Throws error if ID not found
+     *
+     * @param id id of the reno form
+     * @return data repo of form
+     */
+    public RenovationRecord getRenovationRecordById(Long id) {
+        return renovationRecordRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("RenovationRecord with ID " + id + " not found"));
+    }
+
+    /**
+     * Ensures the Renovation record is removed from the account first and then deletes the renovation record from the repository
+     *
+     * @param renovationId renovationId
+     */
+    @Transactional
+    public void deleteRenovationRecordById(Long renovationId) {
+
+        if (renovationId == null || !(renovationRecordRepository.existsById(renovationId))) {
+            throw new IllegalArgumentException("RenovationRecord with ID not found.");
+        }
+        RenovationRecord renovationRecord = getRenovationRecordById(renovationId);
+
+        // get the account the renovation record belongs to
+        Account account = accountService.getAccountById(renovationRecord.getAccount().getId());
+        List<RenovationRecord> renoRecs = account.getRenovationRecords();
+
+        // remove this renovation record from the account, update the account and save
+        renoRecs.remove(renovationRecord);
+        account.setRenovationRecords(renoRecs);
+        accountRepository.save(account);
+
+        // now we can safely remove the renovation record
+        renovationRecordRepository.deleteById(renovationId);
+
+    }
+
+    /**
+     * Checks whether a renovations name is already included in the database
+     * @param UserId account to check names against
+     * @param renovationRecord of the renovation
+     * @return boolean true if name is not unique, false if it is unique
+     */
+    public boolean recordNameNotUniqueForThisUser(Long UserId, RenovationRecord renovationRecord) {
+        List<RenovationRecord> renovationRecords = renovationRecordRepository
+                .findByAccount(UserId);
+        for (RenovationRecord renovationRecord1 : renovationRecords) {
+            if (renovationRecord1.getName().toLowerCase().equals(renovationRecord.getName().toLowerCase()) && !Objects.equals(renovationRecord1.getId(), renovationRecord.getId())) {
+                return true; // Name is not unique
+            }
+        }
+        return false; // Name is unique
+    }
+
+    /**
+     * Delete a room from a renovation record
+     * @param roomId room id to be deleted
+     * @param renovationRecord renovation record to delete the room from
+     */
+    public void deleteRoomFromRenovationRecord(Long roomId, RenovationRecord renovationRecord) {
+        Optional<Room> roomOptional = roomRepository.findById(roomId);
+
+        if (roomOptional.isPresent()) {
+            Room room = roomOptional.get();
+
+            // Check if the room is part of the renovation record
+            if (renovationRecord.getRooms().contains(room)) {
+                // Remove the room from the renovation record's collection
+                List<Room> modifiableRooms = new ArrayList<>(renovationRecord.getRooms());
+                modifiableRooms.removeIf(r -> r.getId().equals(roomId));
+                renovationRecord.getRooms().clear();
+
+                // re-add rooms
+                // ToDO: This is a workaround, but room ids do change in the databse (should not behave like this)
+                renovationRecord.getRooms().addAll(modifiableRooms);
+
+                renovationRecordRepository.save(renovationRecord);
+
+                // Delete the room
+                roomRepository.delete(room);
+            }
+        }
+    }
+
+    /**
+     * Save the edits made to a renovation record
+     * @param renovationRecord renovation record to be edited
+     * @param newName new name of the renovation record
+     * @param newDescription new description of the renovation record
+     * @param userEnteredRooms new rooms to be added to the renovation record
+     */
+    public RenovationRecord saveEdits(RenovationRecord renovationRecord, String newName, String newDescription, List<Room> userEnteredRooms)
+    {
+        renovationRecord.getRooms().clear();
+        if (userEnteredRooms != null) {
+            renovationRecord.getRooms().addAll(userEnteredRooms);
+        }
+        renovationRecord.setName(newName);
+        renovationRecord.setRenovationDescription(newDescription);
+        save(renovationRecord);
+        return renovationRecord;
+    }
+
+    /**
+     * Get all renovation records
+     * @return all renovation records
+     */
+    public List<RenovationRecord> getAllRenovationRecords() {
+        return renovationRecordRepository.findAll();
+    }
+
+}
+
+
+
+

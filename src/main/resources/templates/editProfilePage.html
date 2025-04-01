@@ -1,0 +1,141 @@
+<!--Image attribution for profile logo: <a href="https://www.freepik.com/icons/profile">Icon by Viktor Turchyn</a>-->
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org"
+      lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Home Helper | Profile</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+</head>
+<body>
+<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
+
+<div class="container mt-5 mb-5">
+    <div class="main-tile-container">
+        <div class="p-20 modal-container" style="position: relative; display: flex; justify-content: center;">
+            <div class="modal-body-d pt-0 w-75">
+                <form th:action="@{/editProfile}" method="post" style="width: 100%;">
+                    <div class="d-flex flex-column justify-content-center align-items-center m-lg-5">
+                        <img th:src="${profilePicturePath}" alt="ProfileImage" class="profile-picture">
+                        <button type="button" class="btn btn-outline-primary bottom-0 end-0 mt-6 rounded-circle" id="uploadProfilePicture" onclick="document.getElementById('fileInput').click();">
+                            +
+                        </button>
+                        <input type="file" id="fileInput" style="display:none;">
+                    </div>
+                    <div class="invalid-feedback" style="display: none;"></div>
+                    <div class="valid-feedback" style="display: none;"></div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5>First Name:</h5>
+                        <div class="d-flex flex-column w-50">
+                            <input type="text" class="form-control rounded-3"  style="width: max-content; color: #686565;" id="firstName" name="firstName" th:value="${fNameText}" th:classappend="${firstNameClass}" />
+                            <div class="invalid-feedback d-block" th:if="${firstNameError}" th:text="${firstNameError}"></div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5>Last Name:</h5>
+                        <div class="d-flex flex-column w-50">
+                            <input type="text" class="form-control rounded-3"  style="width: max-content; color: #686565;" id="lastName" name="lastName" th:value="${lNameText}" th:classappend="${lastNameClass}" />
+                            <div class="invalid-feedback d-block" th:if="${lastNameError}" th:text="${lastNameError}"></div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5>Email:</h5>
+                        <div class="d-flex flex-column w-50">
+                            <input type="text" class="form-control rounded-3" style="width: max-content; color: #686565;" id="emailAddress" name="emailAddress" th:value="${emailText}" th:classappend="${emailClass}" />
+                            <div class="invalid-feedback d-block" th:if="${emailError}" th:text="${emailError}"></div>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0 me-3" style="flex-shrink: 0;">Password</h5>
+                        <div class="d-flex flex-column w-50">
+                            <a class="btn btn-secondary mb-2 w-25" href="/editPassword" style="min-width: 200px;">Edit Password</a>
+                        </div>
+                    </div>
+                    <div class = "d-flex justify-content-between pt-5">
+                        <button type="submit" class="btn mb-2 w-25 submission-button" style="margin-top: 86px">Submit</button>
+                        <a class="btn mb-2 w-25 secondary-button" href="/profile" style="margin-top: 86px">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        let currentImageUrl = document.querySelector('img').src;
+        const fileInput = document.getElementById('fileInput');
+        const maxFileSize = 10 * 1024 * 1024;
+        const allowedTypes = ['image/png', 'image/jpeg', 'image/svg', 'image/jpg', 'image/svg+xml'];
+
+        fileInput.addEventListener("change", function (event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (!allowedTypes.includes(file.type)) {
+                    const errorMessage = `Image must be of type png, jpg or svg`;
+                    document.querySelector('.invalid-feedback').innerText = errorMessage;
+                    document.querySelector('.invalid-feedback').style.display = 'block';
+                    console.error(errorMessage);
+                    return;
+                }
+
+                if (file.size > maxFileSize) {
+                    const errorMessage = `Image must be less than 10MB`;
+                    document.querySelector('.invalid-feedback').innerText = errorMessage;
+                    document.querySelector('.invalid-feedback').style.display = 'block';
+                    console.error(errorMessage);
+                    return;
+                }
+
+                console.log("File selected:", file.name);
+
+                const image = document.querySelector('img');
+                image.src = currentImageUrl // Set the image source to the current image
+
+                // Send to backend
+                const formData = new FormData();
+                formData.append("image", file);
+
+                fetch("/image", {
+                    method: "POST",
+                    body: formData
+                })
+                    .then(response => {
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.error) {
+                            document.querySelector('.invalid-feedback').innerText = data.error;
+                            document.querySelector('.invalid-feedback').style.display = 'block';
+                            image.src = currentImageUrl
+                            console.error("Image upload failed:", data.error);
+                        } else {
+                            // Clear error message
+                            document.querySelector('.invalid-feedback').innerText = null;
+                            document.querySelector('.invalid-feedback').style.display = 'none';
+                            document.querySelector('.valid-feedback').innerText = data.success;
+                            document.querySelector('.valid-feedback').style.display = 'none';
+                            image.src = data.url; // Only image preview if valid
+                            currentImageUrl = data.url; // Update current image URL
+                            window.location.reload();
+                            console.log("Image uploaded successfully!");
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error uploading image:", error);
+                        feedback.innerText = "Unexpected error. Please try again.";
+                        feedback.style.display = "block";
+                        image.src = currentImageUrl; // Reset to previous image
+                    });
+            }
+        });
+    });
+</script>
+</body>
+</html>

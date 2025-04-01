@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Home Helper</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+</head>
+
+<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-myRenovations}, '/main')}"></nav>
+
+<script>
+    /* Resets cursor on load, more user-friendly */
+    window.onload = function() {
+        document.activeElement?.blur();
+    };
+</script>
+
+<body>
+<div class="container mt-5">
+    <div class="myRenovationsTitle">
+        <a th:href="@{/myRenovations}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
+            <h2>My Renovations</h2>
+        </a>
+    </div>
+
+    <div class="card p-4 shadow-sm">
+        <!-- Hidden field for form ID -->
+        <input type="hidden" th:field="*{id}" th:value="${renovationRecord.id}" />
+        <h4 class="card-title mb-4" style="font-weight: bold;">Edit Renovation</h4>
+
+        <!-- Form for editing renovation -->
+        <form action="#" method="post" th:action="@{/editRenovationRecord/{id}/update(id=${renovationRecord.id})}" th:object="${renovationRecord}">
+            <div class="mb-3">
+                <p class="label-alternate">Name: (must be unique)</p>
+                <input type="text" class="form-control" id="name" placeholder="Name"
+                       th:name="name" th:value="${displayName}"  th:classappend="${nameClass}" autofocus />
+                <div class="invalid-feedback" th:text="${nameError}"></div>
+                <input type="hidden" name="originalName" th:value="${renovationRecord.name}" /> <!--Storing original name as a hidden field - from ChatGPT-->
+            </div>
+            <div class="mb-3">
+                <label for="renovationDescription" class="form-label label-alternate">Renovation Description:</label>
+                <div class="invalid-feedback" th:text="${descriptionError}"></div>
+                <textarea class="form-control" id="renovationDescription" placeholder="Description"
+                          th:name="renovationDescription" th:text="${renovationRecord.renovationDescription}" th:classappend="${descriptionClass}" data-cy="renovationDescription"
+                          autofocus></textarea>
+                <p class="character-count label-alternate2">
+                    <span id="char">0</span>/512
+                </p>
+            </div>
+            <div class="mb-3">
+                <label for="listOfRooms" class="form-label label-alternate">List of Rooms:</label>
+                <div class="invalid-feedback" th:text="${roomError}"></div>
+                <div class="ListOfRooms">
+                    <input type="text" class="form-control" id="listOfRooms" th:classappend="${roomClass}" placeholder="Room Name">
+                    <button type="button" class="btn submission-button" id="addRoom" >Add Room</button>
+                </div>
+                <ul id="myUL">
+                    <li th:each="room, iterStat : ${displayRooms}"
+                        th:id="'room-' + ${room.id}"
+                        th:if="${iterStat.index != 0 or (room != null and #strings.trim(room.name) != '' and (nameValidityRegex == null or room.name.matches(nameValidityRegex)))}">
+                        <span th:text="${room.name}"></span>
+                        <input type="hidden" name="rooms" th:value="${room.name + ':' + room.id}" />
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Error Messages -->
+            <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
+                <span th:text="${errorMessage}"></span>
+            </div>
+            <button type="submit" class="btn submission-button" style="margin-right: 5px;">Submit</button>
+            <a th:href="@{/myRenovations}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+
+    <div class="mt-4">
+        <a th:href="@{/home}" class="btn btn-secondary">Back to Home</a>
+    </div>
+</div>
+
+<script> //Logic for the active character count - help from chatGPT to debug
+let area = document.getElementById('renovationDescription')
+let char = document.getElementById('char');
+
+char.textContent = area.value.length;
+
+area.addEventListener('input', function () {
+    char.textContent = this.value.length;
+});
+</script>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const csrf_token = /*[[${_csrf.token}]]*/ 'token';
+    /*]]>*/
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const roomList = document.querySelector("#myUL");
+        const roomInput = document.querySelector("#listOfRooms");
+        const addRoomButton = document.querySelector("#addRoom");
+
+        let rooms = [];
+
+        /* Using ThymeLeaf variables to get the initial rooms correctly in the rooms array (Luke from team 1200 helped) */
+        /*[# th:each="room : ${displayRooms}"]*/
+        rooms.push({
+            name: `[(${room.getName()})]`,
+            id: `[(${room.getId()})]`,
+        });
+        /*[/]*/
+
+        function updateRoomListUI() {
+            roomList.innerHTML = ""; // Clear UI list
+
+            rooms.forEach((room, index) => {
+                const li = document.createElement("li");
+                li.textContent = room.name;
+                li.setAttribute("data-room-id", room.id || "null");
+
+                const hiddenInput = document.createElement("input");
+                hiddenInput.type = "hidden";
+                hiddenInput.name = "rooms";
+                hiddenInput.value = `${room.name}:${room.id || "null"}`;
+                li.appendChild(hiddenInput);
+
+                const closeBtn = document.createElement("SPAN");
+                closeBtn.classList.add("close");
+                closeBtn.textContent = "\u00D7";
+                closeBtn.addEventListener("click", function () {
+                    rooms = rooms.filter(r => r !== room);
+                    li.remove();
+                });
+
+                li.appendChild(closeBtn);
+                roomList.appendChild(li);
+            });
+        }
+
+        addRoomButton.addEventListener("click", function (event) {
+            event.preventDefault(); // Prevent form submission
+            const roomName = roomInput.value.trim();
+            if (!roomName) return; // Don't add empty rooms
+
+            const roomNameValidityRegex =  /^[\p{L}\d\s'-]*$/u;
+
+            // Send to the controller using AJAX
+            fetch('/add-room-edit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN': csrf_token
+                },
+                body: new URLSearchParams({
+                    roomName: roomName,
+                    renovationId: /*[[${renovationRecord.id}]]*/ `${renovationRecord.id}`
+                })
+            })
+                .then(response => response.text())
+                .then(data => {
+                    const errorMessageDiv = document.querySelector('.alert.alert-danger'); // Find existing error message div
+
+                    if (data.includes("Room added successfully")) {
+                        console.log("Server response:", data);
+
+                        rooms.push({ name: roomName, id: null });
+                        updateRoomListUI();
+                        roomInput.value = '';
+                        roomInput.classList.remove('is-invalid');
+                        if (errorMessageDiv) {
+                            errorMessageDiv.remove();
+                        }
+                    } else {
+                        // If error message div exists, update its text content
+                        if (errorMessageDiv) {
+                            errorMessageDiv.textContent = data; // Set the error message in the div
+                        } else {
+                            roomInput.classList.add('is-invalid');
+                            // If no error message div exists, create and append one
+                            const errorDiv = document.createElement('div');
+                            errorDiv.classList.add('alert', 'alert-danger', 'mt-3');
+                            errorDiv.textContent = data;
+                            const formContainer = document.querySelector('.card');
+                            formContainer.querySelector('form').insertBefore(errorDiv, formContainer.querySelector('button[type="submit"]'));
+                        }
+                    }
+                })
+                .catch(error => console.error("Error:", error));
+        });
+
+        // Initialize UI with existing rooms
+        updateRoomListUI();
+    });
+
+</script>
+
+</body>
+</html>

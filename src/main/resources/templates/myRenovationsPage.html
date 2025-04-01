@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Renovations</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+</head>
+
+<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-myRenovations}, '/main')}"></nav>
+
+<body>
+
+<div>
+    <div class="container mt-5">
+
+        <div class="myRenovationsTitle">
+            <a th:href="@{/myRenovations}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
+                <h2>My Renovations</h2>
+            </a>
+        </div>
+
+
+        <div style="margin-bottom: 15px;">
+            <a th:href="@{/createRenovationRecord}" class="btn submission-button">Create new renovation record</a>
+        </div>
+
+        <div class="card p-4 shadow-sm">
+            <h4 class="card-title mb-4">My Renovation Records:</h4>
+
+            <form method="get" th:action="@{/myRenovations}" class="mb-3">
+                <div class="input-group">
+                    <input type="text" name="name" th:value="${searchQuery}" class="form-control" placeholder="Search by Name">
+                    <button type="submit" class="btn submission-button">Search</button>
+                </div>
+            </form>
+
+
+            <div th:each="response : ${responses}">
+                <div>
+                    <details>
+                        <summary class="summary-bar" style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%);">
+                            <span th:utext="'<b>' + ${response.name} + '</b>    -  (click to drop down)'"></span>
+                            <span class="d-flex justify-content-end">
+                                <a th:href="@{/createRenovationTask/{id}(id=${response.id})}" class="btn btn-primary me-2" style="box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);">Add New Task</a>
+                                <a href="#" class="btn btn-danger delete-button"
+                                   data-bs-toggle="modal"
+                                   data-bs-target="#confirmModal"
+                                   th:data-href="@{/{id}/delete(id=${response.id})}">Delete</a>
+                            </span>
+                        </summary>
+                        <!-- Table for each record -->
+                        <div class="table-responsive">
+                            <table class="styled-table">
+                                <thead class="table-light">
+                                <tr>
+                                    <th style="width: 16%;" class="header">Name</th>
+                                    <th style="width: 63%;" class="header">Description</th>
+                                    <th style="width: 10%;" class="header">List of Rooms</th>
+                                    <th style="width: 11%;" class="editButton">
+                                    <a th:href="@{/editRenovationRecord/{id}(id=${response.id})}" class="btn submission-button" style="width:100%; padding: 8px">Edit</a>
+                                    </th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr>
+                                    <td class="renovationName" th:text="${response.name}" ></td>
+                                    <td class="renovationDescription" th:text="${response.renovationDescription}"></td>
+                                    <td colspan="3" class="renovationRooms">
+                                    <span th:each="room, iterStat : ${response.rooms}">
+                                        <span th:text="${room.name}"></span>
+                                        <span th:if="${!iterStat.last}">, </span> <!-- Add comma separator except for the last item -->
+                                    </span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="table-responsive" th:if="${!response.tasks.isEmpty()}">
+                            <table class="styled-table">
+                                <thead class="table-light">
+                                <tr>
+                                    <th style="width: 16%;" class="header">Task</th>
+                                    <th style="width: 63%;" class="header">Task Description</th>
+                                    <th style="width: 10%;" class="header">Due Date</th>
+                                    <th  style="width: 11%;" class="header"></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="task, iterStat : ${response.tasks}">
+                                    <td class="taskName"><img src="/images/task_icons/wrench-adjustable-circle.svg" alt="Task Icon" style="width: 20px; height: 20px; margin-right: 10px;"><span th:text="${task.name}"></span></td>
+                                    <td class="taskDescription" th:text="${task.description}"></td>
+                                    <td class="taskDates" th:text="${#temporals.format(task.date, 'dd/MM/yyyy')}"></td> <!-- Format date to dd/MM/yyyy https://stackoverflow.com/questions/39860643/formatting-date-in-thymeleaf -->
+                                    <td class="editButton">
+                                        <a th:href="@{/editRenovationTask/{id}(id=${task.id})}" class="btn submission-button" style="width:100%; padding: 8px">Edit Task</a>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                    <div class="mb-4"></div>
+                </div>
+            </div>
+            <div class="mt-4">
+                <a th:href="@{/home}" class="btn btn-secondary">Home</a>
+            </div>
+        </div>
+
+
+
+</div>
+    <!-- Uses bootstrap mogul plugin for custom deletion confirmation box -->
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm Deletion</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to delete this renovation record?
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <a id="confirmDeleteBtn" href="#" class="btn btn-danger">Delete</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
+<script>
+    // chat-gpt assisted in making this script for triggering pop up on button delete - gho74
+    document.addEventListener("DOMContentLoaded", function () {
+        let deleteLink = document.getElementById("confirmDeleteBtn");
+
+        document.querySelectorAll(".delete-btn").forEach(button => {
+            button.addEventListener("click", function () {
+                let href = this.getAttribute("data-href");
+                deleteLink.setAttribute("href", href);
+            });
+        });
+    });
+</script>
+
+

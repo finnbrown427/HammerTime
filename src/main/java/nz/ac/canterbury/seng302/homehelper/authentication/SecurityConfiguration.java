@@ -11,7 +11,11 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.util.Arrays;
 /**
  * Custom Security Configuration
  * Such functionality was previously handled by WebSecurityConfigurerAdapter
@@ -36,7 +40,6 @@ public class SecurityConfiguration {
     }
 
 
-
     /**
      * Create an Authentication Manager with our {@link CustomAuthenticationProvider}
      * @param http http security configuration object from Spring
@@ -50,8 +53,6 @@ public class SecurityConfiguration {
         return authenticationManagerBuilder.build();
 
     }
-
-
     /**
      *
      * @param http http security configuration object from Spring (beaned in)
@@ -64,27 +65,14 @@ public class SecurityConfiguration {
         // See https://github.com/spring-projects/spring-security/issues/12546
 
         http
-                .addFilterBefore(new LoggedInFilter(), UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(new LoggedOutFilter(), UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new NoCacheFilter(), UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth.requestMatchers(AntPathRequestMatcher.antMatcher("/h2/**")).permitAll())
                 .headers(headers -> headers.frameOptions(Customizer.withDefaults()).disable())
-                .csrf(csrf -> csrf.ignoringRequestMatchers(AntPathRequestMatcher.antMatcher("/h2/**")))
-                .authorizeHttpRequests(request ->
-                        // Allow "/", "/home", "/css/**", "/webjars/bootstrap/**, "/register", and "/login" to anyone (permitAll)
-                        request.requestMatchers(
-                                "/",
-                                "/home",
-                                "/register",
-                                "/login",
-                                "/css/**",
-                                "/webjars/bootstrap/**")
-                                .permitAll()
-                                 // Only allow admins to reach the "/admin" page
-//                                .requestMatchers("/admin")
-//                                .hasRole("ADMIN")
-                                 // Any other request requires authentication
-                                .anyRequest().permitAll() // required to get log out working, at the moment we do all filtering externally, if we want to change this, we must use user roles like how admin is implemented it seems
-//                                .authenticated()
+                .csrf(csrf -> csrf.ignoringRequestMatchers(
+                        AntPathRequestMatcher.antMatcher("/h2/**"),
+                        AntPathRequestMatcher.antMatcher("/image")))
+                .authorizeHttpRequests(auth -> auth
+                        .anyRequest().permitAll()
                 )
                 .logout(logout -> logout
                         .logoutUrl("/logout")
@@ -92,8 +80,23 @@ public class SecurityConfiguration {
                         .invalidateHttpSession(true)
                         .deleteCookies("JSESSIONID")
                         .permitAll()
-                );
+                )
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()));
         return http.build();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        configuration.setAllowedOrigins(Arrays.asList("http://localhost:8080"));
+        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(Arrays.asList("*")); // Allow all headers
+        configuration.setAllowCredentials(true); // If you want to also allow credentials (cookies, HTTP authentication)
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration); // Apply the CORS config to all endpoints
+
+        return source;
     }
 }
 

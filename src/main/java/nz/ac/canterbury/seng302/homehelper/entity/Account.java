@@ -1,13 +1,18 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+import org.apache.tomcat.util.codec.binary.Base64;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 
 /**
@@ -34,12 +39,29 @@ public class Account {
     private LocalDateTime createdTimestamp;
 
     @Column(nullable = false)
-    private String password;  //TODO NEED TO ADD PASSWORD HASHING
+    private String password;
+
+    @Column(nullable = true, unique = true)
+    private String confirmationCode;
+
+    @Column(nullable = true, unique = true)
+    private String resetPasswordToken;
+
+    @Column(nullable = false)
+    private boolean confirmed = false;
 
     @Column()
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "account_id")
     private List<Authority> accountRoles;
+
+    @Column
+    private String profilePicture;
+
+    @Column()
+    @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinColumn(name = "account_id")
+    private List<RenovationRecord> renovationRecords;
 
     protected Account() {
         // JPA empty constructor
@@ -50,6 +72,11 @@ public class Account {
         this.fname = fname;
         this.lname = lname;
         this.password = password;
+        this.profilePicture = "/images/add_profile_image.png";
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public Long getId() {
@@ -88,12 +115,48 @@ public class Account {
         return createdTimestamp.toLocalDate();
     }
 
+    public List<RenovationRecord> getRenovationRecords() {
+        return renovationRecords;
+    }
+
+    public void setRenovationRecords(List<RenovationRecord> renovationRecords) {
+        this.renovationRecords = renovationRecords;
+    }
+
     public LocalDateTime getCreatedTimestampAsLocalDateTime() {
         return createdTimestamp;
     }
 
     public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
         this.createdTimestamp = createdTimestamp;
+    }
+
+    public String getProfilePicture() { return profilePicture; }
+
+    public void setProfilePicture(String profilePicture) { this.profilePicture = profilePicture; }
+
+    public String getConfirmationCode() {
+        return confirmationCode;
+    }
+
+    public void setConfirmationCode(String confirmationCode) {
+        this.confirmationCode = confirmationCode;
+    }
+
+    public String getResetPasswordToken() {
+        return resetPasswordToken;
+    }
+
+    public void setResetPasswordToken(String resetPasswordToken) {
+        this.resetPasswordToken = resetPasswordToken;
+    }
+
+    public boolean isConfirmed() {
+        return confirmed;
+    }
+
+    public void setConfirmed(boolean confirmed) {
+        this.confirmed = confirmed;
     }
 
     @Override
@@ -105,6 +168,10 @@ public class Account {
                 '}';
     }
 
+    /**
+     * Adds a authority to a users roles
+     * @param authority authority to add to the list
+     */
     public void grantAuthority(String authority) {
         if ( accountRoles == null ) {
             accountRoles = new ArrayList<>();
@@ -113,6 +180,18 @@ public class Account {
 
     }
 
+    /**
+     * Removes an authority from a users list if it exists, else it remains unchanged
+     * @param authority authority to remove from the list
+     */
+    public void revokeAuthority(String authority) {
+        accountRoles.removeIf(auth -> auth.getRole().equals(authority));
+    }
+
+    /**
+     * Grants a list of authorities to a user
+     * @param roles list of authorities to grant
+     */
     public void grantAuthorities(List<String> roles) {
         if ( accountRoles == null ) {
             accountRoles = new ArrayList<>();
@@ -122,11 +201,18 @@ public class Account {
         }
     }
 
+    /**
+     * Returns a list of the users list of roles (authorities)
+     * @return list of granted authorities for a user
+     */
     public List<GrantedAuthority> getAuthorities(){
         List<GrantedAuthority> authorities = new ArrayList<>();
         this.accountRoles.forEach(authority -> authorities.add(new SimpleGrantedAuthority(authority.getRole())));
         return authorities;
     }
 
+    public void setId(long id) {
+        this.id = id;
+    }
 }
 
