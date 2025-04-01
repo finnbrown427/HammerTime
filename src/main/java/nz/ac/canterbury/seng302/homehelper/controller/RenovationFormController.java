@@ -381,6 +381,9 @@ public class RenovationFormController {
         logger.info("POST /editRenovationTask/{id}/update");
 
         Task originalTask = taskService.getTaskById(id);
+        long renovationRecordID = originalTask.getRenovationRecordID();
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationRecordID);
+
         List<Long> roomsSelectedIds;
         if (roomsSelected != null) {
             roomsSelectedIds = roomsSelected.stream()
@@ -391,10 +394,35 @@ public class RenovationFormController {
         }
         List<Room> updatedRooms = roomService.getRoomsByIds(roomsSelectedIds);
 
+        // Validation here
+        boolean errored = false;
         LocalDate parsedDueDate = null;
-        if (newDate != null && !newDate.isEmpty()) {
+        errored = renovationNameValidator.isValidRenovationName(newName, model, false, false, "", true);
+        if (!errored) {
+            errored = renovationDescriptionValidator.isInvalidTaskDescription(newDescription, model);
+        }
+        if(!errored && newDate != null && !newDate.isEmpty()) {
+            errored = dateFormatValidation.isInvalidYYYYMMDDDate(newDate, model);
+        }
+        if (!errored && newDate != null && !newDate.isEmpty()){
             parsedDueDate = LocalDate.parse(newDate);
         }
+        if (!errored  && newDate != null && !newDate.isEmpty()) {
+            errored = dateFormatValidation.isDateInPast(parsedDueDate, model);
+        }
+        if (errored) {
+            resetTaskModel(model, newName, newDescription, newDate, updatedRooms);
+            model.addAttribute("renovationTask", originalTask);
+            model.addAttribute("rooms", renovationRecord.getRooms());
+            model.addAttribute("selectedRooms", roomsSelected);
+            model.addAttribute("displayName", newName);
+            model.addAttribute("displayTaskDescription", newDescription);
+            model.addAttribute("displayDate", newDate);
+
+//            model.addAttribute("selectedRooms", roomsSelected == null ? new ArrayList<>() : roomsSelected);
+            return "editRenovationTaskPage";
+        }
+
 
         taskService.saveEdits(originalTask, newName, newDescription, parsedDueDate, updatedRooms);
 
