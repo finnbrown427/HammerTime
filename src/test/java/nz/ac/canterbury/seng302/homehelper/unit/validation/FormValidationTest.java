@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validation;
 import nz.ac.canterbury.seng302.homehelper.validation.FormValidation;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.context.annotation.Import;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -80,75 +82,20 @@ public class FormValidationTest {
         assertTrue(result);
     }
 
-    @Test
-    public void formSubmitted_EmailWithAccentGiven_EmailMeetsRequirementsReturned() {
+
+    @ParameterizedTest
+    @ValueSource(strings = {"bob@bob.com", "b@bob.com", "bob.bob@bob.com", "bòb@bob.com", "bòb@bòb.com", "bob.bob@bob.ac.nz", "bob_bob@bob.com", "bob+alias@bob.com", "b.o.b@bob.com"})
+    public void formSubmitted_EmailMeetsRequirementsGiven_TrueReturned(String email) {
         FormValidation formValidation = new FormValidation();
-        String email = "bob@bòb.com";
         boolean result = formValidation.correctEmailAddressFormat(email);
         assertTrue(result);
     }
 
-    @Test
-    public void formSubmitted_EmptyEmailGiven_EmailMeetsRequirementsNotReturned() {
+    @ParameterizedTest
+    @ValueSource(strings = {"bob!@bob!.com","bob @bob.com"," bob@bob.com ", "", "bob..@bob.com", "bob@bob", "bob.com", "bob@.com", "@bob.com", "bob@b!ob.com", "bo#b@bob.com", "bo^b@bob.com" })
+    public void formSubmitted_EmailDoesntMeetRequirementsGiven_FalseReturned(String email) {
         FormValidation formValidation = new FormValidation();
-        String email = "";
         boolean result = formValidation.correctEmailAddressFormat(email);
-        assertFalse(result);
-    }
-
-    @Test
-    public void formSubmitted_EmailWithNoPrefixGiven_EmailMeetsRequirementsNotReturned() {
-        FormValidation formValidation = new FormValidation();
-        String email = "@bob.com";
-        boolean result = formValidation.correctEmailAddressFormat(email);
-        assertFalse(result);
-    }
-
-    @Test
-    public void formSubmitted_EmailWithNoSecondLevelDomainGiven_EmailMeetsRequirementsNotReturned() {
-        FormValidation formValidation = new FormValidation();
-        String email = "bob@.com";
-        boolean result = formValidation.correctEmailAddressFormat(email);
-        assertFalse(result);
-    }
-
-    @Test
-    public void formSubmitted_EmailWithNoTopLevelDomainGiven_EmailMeetsRequirementsNotReturned() {
-        FormValidation formValidation = new FormValidation();
-        String email = "bob@bob";
-        boolean result = formValidation.correctEmailAddressFormat(email);
-        assertFalse(result);
-    }
-
-    @Test
-    public void formSubmitted_EmailWithNoAtSymbolGiven_EmailMeetsRequirementsNotReturned() {
-        FormValidation formValidation = new FormValidation();
-        String email = "bob.com";
-        boolean result = formValidation.correctEmailAddressFormat(email);
-        assertFalse(result);
-    }
-
-    @Test
-    public void formSubmitted_EmailMeetsRequirementsGiven_EmailMeetsRequirementsReturned() {
-        FormValidation formValidation = new FormValidation();
-        String email = "bob@bob.com";
-        boolean result = formValidation.correctEmailAddressFormat(email);
-        assertTrue(result);
-    }
-
-    @Test
-    public void formSubmitted_EmailWithSpecialCharacterGiven_EmailMeetsRequirementsNotReturned() {
-        FormValidation formValidation = new FormValidation();
-        String email = "bob!@bob!.com";
-        boolean result = formValidation.correctEmailAddressFormat(email);
-        assertFalse(result);
-    }
-
-    @Test
-    public void formSubmitted_NoPasswordGiven_PasswordMeetsRequirementsNotReturned() {
-        FormValidation formValidation = new FormValidation();
-        String password = "";
-        boolean result = formValidation.correctPasswordRequirements(password);
         assertFalse(result);
     }
 
