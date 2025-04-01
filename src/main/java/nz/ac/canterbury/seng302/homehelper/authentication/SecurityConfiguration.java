@@ -70,7 +70,6 @@ public class SecurityConfiguration {
                 .headers(headers -> headers.frameOptions(Customizer.withDefaults()).disable())
                 .csrf(csrf -> csrf.ignoringRequestMatchers(
                         AntPathRequestMatcher.antMatcher("/h2/**"),
-                        AntPathRequestMatcher.antMatcher("/add-room"),
                         AntPathRequestMatcher.antMatcher("/image")))
                 .authorizeHttpRequests(auth -> auth
                         .anyRequest().permitAll()
