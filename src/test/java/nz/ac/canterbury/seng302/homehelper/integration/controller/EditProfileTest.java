@@ -11,11 +11,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -86,4 +89,78 @@ public class EditProfileTest {
         assertEquals("Doe", retrievedUser.getLName());
         assertEquals("John", retrievedUser.getFName());
     }
+
+    @Test
+    void uploadProfilePicture_ValidFile_UpdatesProfilePicture() throws Exception {
+        mockMvc.perform(post("/register")
+                .param("firstName", "John")
+                .param("lastName", "Doe")
+                .param("username", "johndoe@gmail.com")
+                .param("password", "P@ssword1")
+                .param("confirmPassword", "P@ssword1"));
+        Account retrievedUser = accountService.getAccountByEmail("johndoe@gmail.com");
+        assertNotNull(retrievedUser);
+
+        MockMultipartFile imageFile = new MockMultipartFile(
+                "image",
+                "profile_picture.png",
+                "image/png",
+                "fake-image-content".getBytes()
+        );
+
+        mockMvc.perform(multipart("/image").file(imageFile)
+                        .with(user("johndoe@gmail.com").roles("USER"))) // Mock authentication
+                .andExpect(status().is2xxSuccessful())
+                .andExpect(jsonPath("$.success").value("File uploaded successfully"));
+
+        Account updatedUser = accountService.getAccountByEmail("johndoe@gmail.com");
+        assertNotNull(updatedUser);
+        assertFalse(updatedUser.getProfilePicture() == "/images/profile_picture.png");
+    }
+
+    @Test
+    void uploadProfilePicture_EmptyFile_ReturnsBadRequest() throws Exception {
+        MockMultipartFile emptyFile = new MockMultipartFile(
+                "image",
+                "empty.png",
+                "image/png",
+                new byte[0]
+        );
+        mockMvc.perform(multipart("/image")
+                        .file(emptyFile))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("No file uploaded"));
+    }
+
+    @Test
+    void uploadProfilePicture_FileTooLarge_ReturnsBadRequest() throws Exception {
+        byte[] largeFileContent = new byte[11 * 1024 * 1024];
+        MockMultipartFile largeFile = new MockMultipartFile(
+                "image",
+                "large-file.png",
+                "image/png",
+                largeFileContent
+        );
+        mockMvc.perform(multipart("/image")
+                        .file(largeFile))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Image must be less than 10MB"));
+    }
+
+    @Test
+    void uploadProfilePicture_InvalidFileType_ReturnsBadRequest() throws Exception {
+        byte[] invalidFileContent = new byte[1024];
+        MockMultipartFile invalidFile = new MockMultipartFile(
+                "image",
+                "invalid-file.gif",
+                "image/gif",
+                invalidFileContent
+        );
+        mockMvc.perform(multipart("/image")
+                        .file(invalidFile))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("Image must be of type png, jpg or svg"));
+    }
+
 }
+

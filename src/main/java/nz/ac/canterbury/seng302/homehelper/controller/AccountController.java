@@ -11,9 +11,12 @@ import nz.ac.canterbury.seng302.homehelper.validation.EmailValidator;
 import nz.ac.canterbury.seng302.homehelper.validation.FormValidation;
 import nz.ac.canterbury.seng302.homehelper.validation.NameValidator;
 import nz.ac.canterbury.seng302.homehelper.validation.PasswordValidator;
+import org.apache.tomcat.util.codec.binary.Base64;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -21,14 +24,27 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.*;
+
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+
+import static org.apache.commons.lang3.StringUtils.substring;
 
 
 /**
@@ -42,11 +58,16 @@ public class AccountController {
     private final AccountService accountService;
     private final AuthenticationManager authenticationManager;
     private final EmailService emailService;
+
     private final PasswordValidator passwordValidator;
     private final EmailValidator emailValidator;
     private final NameValidator nameValidator;
     private final int TIMEOUT = 600;
 
+
+    private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
+    private static final String IMAGE_RESOURCE_URL= "http://localhost:8080/images/";
+    private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpg", "image/jpeg", "image/png", "image/svg", "image/svg+xml");
 
     @Autowired
     public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService) {
@@ -94,6 +115,18 @@ public class AccountController {
 
         email = email.toLowerCase();
         String currentUserEmail = accountService.getCurrentUserEmail();
+
+        // Get the user's ID and set the filename to user_{id}.extension
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Account account;
+        String profilePicturePath = "/images/add_profile_image.png";
+        if (authentication != null && authentication.isAuthenticated()) {
+            String username = authentication.getName();
+            account = accountService.getAccountByEmail(username);
+            profilePicturePath = account.getProfilePicture();
+        }
+
+
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, currentUserEmail, accountExists, true, false, false, false);
@@ -101,14 +134,14 @@ public class AccountController {
             model.addAttribute("fNameText", firstName); // This is how we pass through the users inputs to the refreshed page
             model.addAttribute("lNameText", lastName);
             model.addAttribute("emailText", email);
+            model.addAttribute("profilePicturePath", profilePicturePath);
             return "editProfilePage";
         } else {
             logger.info("Current User is: {} ", currentUserEmail);
-            Account account = accountService.updateAccount(firstName, lastName, email, currentUserEmail);
+            account = accountService.updateAccount(firstName, lastName, email, currentUserEmail);
             logger.info("Current User updated email to {} ", account.getEmail());
             // make a new token for the new user credentials
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
-            Authentication authentication = authenticationManager.authenticate(token);
             if (authentication.isAuthenticated()) {
                 SecurityContextHolder.getContext().setAuthentication(authentication);
                 request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
@@ -118,6 +151,7 @@ public class AccountController {
             return "redirect:/profile"; // Redirect so that url is updated
         }
     }
+
 
 
     /**
@@ -141,6 +175,7 @@ public class AccountController {
         model.addAttribute("lNameText", account.getLName());
         model.addAttribute("emailText", account.getEmail());
         model.addAttribute("account", account);
+        model.addAttribute("profilePicturePath", account.getProfilePicture());
 
         return "editProfilePage";
     }
@@ -173,7 +208,7 @@ public class AccountController {
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, null, accountExists, false, false, true, false);
-        errored = passwordValidator.validatePassword(password, confirmPassword, model, errored, false, false, accountExists, false, true, false);
+        errored = passwordValidator.validatePassword(password, confirmPassword, model, null, errored, false, false, accountExists, false, true, false);
 
         if (errored) {
             model.addAttribute("firstName", firstName); // This is how we pass through the users inputs to the refreshed page
@@ -300,7 +335,7 @@ public class AccountController {
         // check old password matches the password in database
         boolean isMatch = accountService.isValidPassword(account.getEmail(), oldPassword);
         // validate password entries and pass error messages to html
-        boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, !isMatch, true, false, false, false, false, false);
+        boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, null, !isMatch, true, false, false, false, false, false);
 
         if (errored) {
             return "editPasswordPage";
@@ -331,6 +366,7 @@ public class AccountController {
         }
         return "redirect:/editProfile";
     }
+
 
     /**
      * Gets login page to be displayed
@@ -367,7 +403,7 @@ public class AccountController {
         errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, false, false, true);
         if (!errored && accountExists) {
             boolean isValidPasswordForAccount = accountService.isValidPassword(email,password);
-            errored = passwordValidator.validatePassword(password, "", model, errored, false, true, accountExists, isValidPasswordForAccount, false, false);
+            errored = passwordValidator.validatePassword(password, "", model, null, errored, false, true, accountExists, isValidPasswordForAccount, false, false);
         }
         if (errored) {
             model.addAttribute("emailAddress", email); // This is how we pass through the users inputs to the refreshed page
@@ -408,8 +444,94 @@ public class AccountController {
         model.addAttribute("emailText", account.getEmail());
         model.addAttribute("createdTimestampText", account.getCreatedTimestamp());
         model.addAttribute("account", account);
+        model.addAttribute("profilePicturePath", account.getProfilePicture());
 
         return "profilePage";
+    }
+
+    /**
+     * Uploads profile picture to user profile
+     * @param file image file to be uploaded
+     * @return error to be displayed or success message with no errors
+     */
+    @PostMapping("/image")
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> uploadProfilePicture(@RequestParam("image") MultipartFile file) {
+        Map<String, String> response = new HashMap<>();
+        String type;
+
+        if (file.isEmpty()) {
+            response.put("error", "No file uploaded");
+            return ResponseEntity.badRequest().body(response);
+        } else {
+            try {
+                type = file.getContentType();
+            } catch (Exception e) {
+                response.put("error", "Invalid file");
+                return ResponseEntity.badRequest().body(response);
+            }
+            if (!ALLOWED_TYPES.contains(type)) {
+                response.put("error", "Image must be of type png, jpg or svg");
+                return ResponseEntity.badRequest().body(response);
+            } else if (file.getSize() > MAX_FILE_SIZE) {
+                response.put("error", "Image must be less than 10MB");
+                return ResponseEntity.badRequest().body(response);
+            }
+        }
+        response.put("success", "");
+
+        // Get the user's ID and set the filename to user_{id}.extension
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.isAuthenticated()) {
+            String username = authentication.getName();
+            Account account = accountService.getAccountByEmail(username);
+            Long userId = account.getId();
+
+            // Extract original filename and extension
+            String originalFileName = StringUtils.cleanPath(Objects.requireNonNull(file.getOriginalFilename()));
+            String extension = "";
+            int dotIndex = originalFileName.lastIndexOf(".");
+            if (dotIndex != -1) {
+                extension = originalFileName.substring(dotIndex);
+            }
+
+            // Set the new filename as user_{id}.extension
+            String newFileName = "user_" + userId + extension;
+
+            // Store in "uploads/images/" instead of "src/main/resources/static/images/"
+            Path uploadDir = Paths.get("uploads/images/");
+            Path targetLocation = uploadDir.resolve(newFileName);
+
+
+            try {
+                Files.createDirectories(uploadDir);
+
+                String oldFilePath = account.getProfilePicture();
+                oldFilePath = oldFilePath.substring(oldFilePath.lastIndexOf('/') + 1);
+                oldFilePath = "uploads/images/" + oldFilePath;
+
+                if (oldFilePath != null && !oldFilePath.isEmpty()) {
+                    Path oldFile = Paths.get(oldFilePath);
+                    if (Files.exists(oldFile)) {
+                        Files.delete(oldFile);
+                    }
+                }
+
+                file.transferTo(targetLocation);
+                String fileUrl = IMAGE_RESOURCE_URL + newFileName;
+                accountService.updateProfilePicture(account, fileUrl);
+
+                response.put("success", "File uploaded successfully");
+                response.put("url", fileUrl);
+                return ResponseEntity.ok(response);
+            } catch (IOException e) {
+                response.put("error", "Could not save file");
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+            }
+        } else {
+            response.put("error", "User not authenticated");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+        }
     }
 
     /**
@@ -496,7 +618,7 @@ public class AccountController {
             return "redirect:/login";
         }
 
-        boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, false, false, false, false, false, true, true);
+        boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, account, false, false, false, false, false, true, true);
         if (errored) {
             model.addAttribute( "token", token);
             return "resetPasswordPage";

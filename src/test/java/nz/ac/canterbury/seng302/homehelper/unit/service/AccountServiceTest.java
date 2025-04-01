@@ -197,6 +197,17 @@ public class AccountServiceTest {
     }
 
     @Test
+    public void userUploadsProfilePicture_ValidFilePath_AccountUpdated() {
+        String newProfilePicture = "/images/new_profile_picture.png";
+
+        when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
+
+        accountService.updateProfilePicture(testAccount1, newProfilePicture);
+
+        assertEquals(newProfilePicture, testAccount1.getProfilePicture());
+    }
+
+    @Test
     public void testSaveResetPasswordToken_validToken_tokenSaved() {
         Account account = new Account("john.doe@example.com", "John", "Doe", "P@ssword123");
         String token = "resetToken";

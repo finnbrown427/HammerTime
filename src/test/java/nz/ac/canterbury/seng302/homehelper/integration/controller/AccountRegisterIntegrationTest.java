@@ -96,4 +96,20 @@ public class AccountRegisterIntegrationTest {
         Mockito.verify(emailService, Mockito.times(0)).sendConfirmationEmail(Mockito.eq("janedoe@gmail.com"), Mockito.anyString());
     }
 
+    @Test
+    void submitFormCreatesAccount_InvalidFormData2_AccountDoesNotExistAndEmailNotSent() throws Exception {
+        //Form is submitted with invalid data
+        mockMvc.perform(post("/register")
+                .param("firstName", "  ")
+                .param("lastName", "  ")
+                .param("username", "janeoe@gmail.com")
+                .param("password", "P@ssword2")
+                .param("confirmPassword", "P@ssword2"));
+        //Check the account has not been added to persistence as invalid first name
+        Account retrievedUser = accountRepository.findByEmail("janeoe@gmail.com");
+        Assertions.assertNull(retrievedUser);
+
+        Mockito.verify(emailService, Mockito.times(0)).sendConfirmationEmail(Mockito.eq("janeoe@gmail.com"), Mockito.anyString());
+    }
+
 }
