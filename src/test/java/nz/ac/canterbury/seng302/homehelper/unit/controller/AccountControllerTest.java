@@ -586,7 +586,7 @@ public class AccountControllerTest {
         when(securityContext.getAuthentication()).thenReturn(authentication);
         when(authentication.isAuthenticated()).thenReturn(true);
         when(authentication.getName()).thenReturn("jane@email.com");
-        when(accountService.getAccount("jane@email.com")).thenReturn(account);
+        when(accountService.getAccountByEmail("jane@email.com")).thenReturn(account);
 
         ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(jpgFile);
 
@@ -604,7 +604,7 @@ public class AccountControllerTest {
         when(securityContext.getAuthentication()).thenReturn(authentication);
         when(authentication.isAuthenticated()).thenReturn(true);
         when(authentication.getName()).thenReturn("jane@email.com");
-        when(accountService.getAccount("jane@email.com")).thenReturn(account);
+        when(accountService.getAccountByEmail("jane@email.com")).thenReturn(account);
 
         ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(svgFile);
 
@@ -622,7 +622,7 @@ public class AccountControllerTest {
         when(securityContext.getAuthentication()).thenReturn(authentication);
         when(authentication.isAuthenticated()).thenReturn(true);
         when(authentication.getName()).thenReturn("jane@email.com");
-        when(accountService.getAccount("jane@email.com")).thenReturn(account);
+        when(accountService.getAccountByEmail("jane@email.com")).thenReturn(account);
 
         ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(pngFile);
 
@@ -638,7 +638,7 @@ public class AccountControllerTest {
         when(securityContext.getAuthentication()).thenReturn(authentication);
         when(authentication.isAuthenticated()).thenReturn(true);
         when(authentication.getName()).thenReturn("john.doe@example.com");
-        when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
+        when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
         ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(file);
         assertEquals("Image must be of type png, jpg or svg", response.getBody().get("error"));
     }
@@ -652,7 +652,7 @@ public class AccountControllerTest {
         when(securityContext.getAuthentication()).thenReturn(authentication);
         when(authentication.isAuthenticated()).thenReturn(true);
         when(authentication.getName()).thenReturn("john.doe@example.com");
-        when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
+        when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
 
         ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(file);
         assertEquals("Image must be less than 10MB", response.getBody().get("error"));
@@ -666,7 +666,7 @@ public class AccountControllerTest {
         when(securityContext.getAuthentication()).thenReturn(authentication);
         when(authentication.isAuthenticated()).thenReturn(true);
         when(authentication.getName()).thenReturn("john.doe@example.com");
-        when(accountService.getAccount("john.doe@example.com")).thenReturn(account);
+        when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
 
         ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(emptyFile);
         assertEquals("No file uploaded", response.getBody().get("error"));
