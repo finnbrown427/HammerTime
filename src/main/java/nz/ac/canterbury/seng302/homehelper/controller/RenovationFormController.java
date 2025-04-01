@@ -366,6 +366,7 @@ public class RenovationFormController {
             return "redirect:/myRenovations";
         }
     }
+
     /**
      * Updates form with new data, calling interactions with database
      * @param id id of task to update
