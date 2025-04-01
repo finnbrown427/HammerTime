@@ -55,7 +55,7 @@ public class PasswordValidator {
         if (isResettingPassword) {
             if ((password.toLowerCase()).contains(account.getFName().toLowerCase())
                     || password.toLowerCase().contains(account.getLName().toLowerCase())
-                    || password.toLowerCase().contains(account.getEmail().toLowerCase())) {
+                    || password.toLowerCase().contains(account.getEmail().split("@")[0].toLowerCase())) {
                 model.addAttribute("passwordError", "Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.");
                 model.addAttribute("passwordClass", "is-invalid");
                 model.addAttribute("confirmPasswordClass", "is-invalid");
