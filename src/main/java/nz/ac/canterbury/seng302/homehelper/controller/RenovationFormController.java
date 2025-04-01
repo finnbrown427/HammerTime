@@ -420,7 +420,6 @@ public class RenovationFormController {
             model.addAttribute("displayTaskDescription", newDescription);
             model.addAttribute("displayDate", newDate);
 
-//            model.addAttribute("selectedRooms", roomsSelected == null ? new ArrayList<>() : roomsSelected);
             return "editRenovationTaskPage";
         }
 
