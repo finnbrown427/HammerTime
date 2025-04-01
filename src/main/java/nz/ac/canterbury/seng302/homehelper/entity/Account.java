@@ -1,13 +1,18 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+import org.apache.tomcat.util.codec.binary.Base64;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 
 /**
@@ -50,6 +55,9 @@ public class Account {
     @JoinColumn(name = "account_id")
     private List<Authority> accountRoles;
 
+    @Column
+    private String profilePicture;
+
     @Column()
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "account_id")
@@ -64,6 +72,7 @@ public class Account {
         this.fname = fname;
         this.lname = lname;
         this.password = password;
+        this.profilePicture = "/images/add_profile_image.png";
     }
 
     public void setId(Long id) {
@@ -121,6 +130,10 @@ public class Account {
     public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
         this.createdTimestamp = createdTimestamp;
     }
+
+    public String getProfilePicture() { return profilePicture; }
+
+    public void setProfilePicture(String profilePicture) { this.profilePicture = profilePicture; }
 
     public String getConfirmationCode() {
         return confirmationCode;

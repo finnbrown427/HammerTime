@@ -11,9 +11,12 @@ import nz.ac.canterbury.seng302.homehelper.validation.EmailValidator;
 import nz.ac.canterbury.seng302.homehelper.validation.FormValidation;
 import nz.ac.canterbury.seng302.homehelper.validation.NameValidator;
 import nz.ac.canterbury.seng302.homehelper.validation.PasswordValidator;
+import org.apache.tomcat.util.codec.binary.Base64;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -21,14 +24,27 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.*;
+
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+
+import static org.apache.commons.lang3.StringUtils.substring;
 
 
 /**
@@ -42,11 +58,16 @@ public class AccountController {
     private final AccountService accountService;
     private final AuthenticationManager authenticationManager;
     private final EmailService emailService;
+
     private final PasswordValidator passwordValidator;
     private final EmailValidator emailValidator;
     private final NameValidator nameValidator;
     private final int TIMEOUT = 600;
 
+
+    private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
+    private static final String IMAGE_RESOURCE_URL= "http://localhost:8080/images/";
+    private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpg", "image/jpeg", "image/png", "image/svg", "image/svg+xml");
 
     @Autowired
     public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService) {
@@ -141,6 +162,7 @@ public class AccountController {
         model.addAttribute("lNameText", account.getLName());
         model.addAttribute("emailText", account.getEmail());
         model.addAttribute("account", account);
+        model.addAttribute("profilePicturePath", account.getProfilePicture());
 
         return "editProfilePage";
     }
@@ -332,6 +354,7 @@ public class AccountController {
         return "redirect:/editProfile";
     }
 
+
     /**
      * Gets login page to be displayed
      *
@@ -408,8 +431,94 @@ public class AccountController {
         model.addAttribute("emailText", account.getEmail());
         model.addAttribute("createdTimestampText", account.getCreatedTimestamp());
         model.addAttribute("account", account);
+        model.addAttribute("profilePicturePath", account.getProfilePicture());
 
         return "profilePage";
+    }
+
+    /**
+     * Uploads profile picture to user profile
+     * @param file image file to be uploaded
+     * @return error to be displayed or success message with no errors
+     */
+    @PostMapping("/image")
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> uploadProfilePicture(@RequestParam("image") MultipartFile file) {
+        Map<String, String> response = new HashMap<>();
+        String type;
+
+        if (file.isEmpty()) {
+            response.put("error", "No file uploaded");
+            return ResponseEntity.badRequest().body(response);
+        } else {
+            try {
+                type = file.getContentType();
+            } catch (Exception e) {
+                response.put("error", "Invalid file");
+                return ResponseEntity.badRequest().body(response);
+            }
+            if (!ALLOWED_TYPES.contains(type)) {
+                response.put("error", "Image must be of type png, jpg or svg");
+                return ResponseEntity.badRequest().body(response);
+            } else if (file.getSize() > MAX_FILE_SIZE) {
+                response.put("error", "Image must be less than 10MB");
+                return ResponseEntity.badRequest().body(response);
+            }
+        }
+        response.put("success", "");
+
+        // Get the user's ID and set the filename to user_{id}.extension
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.isAuthenticated()) {
+            String username = authentication.getName();
+            Account account = accountService.getAccountByEmail(username);
+            Long userId = account.getId();
+
+            // Extract original filename and extension
+            String originalFileName = StringUtils.cleanPath(Objects.requireNonNull(file.getOriginalFilename()));
+            String extension = "";
+            int dotIndex = originalFileName.lastIndexOf(".");
+            if (dotIndex != -1) {
+                extension = originalFileName.substring(dotIndex);
+            }
+
+            // Set the new filename as user_{id}.extension
+            String newFileName = "user_" + userId + extension;
+
+            // Store in "uploads/images/" instead of "src/main/resources/static/images/"
+            Path uploadDir = Paths.get("uploads/images/");
+            Path targetLocation = uploadDir.resolve(newFileName);
+
+
+            try {
+                Files.createDirectories(uploadDir);
+
+                String oldFilePath = account.getProfilePicture();
+                oldFilePath = oldFilePath.substring(oldFilePath.lastIndexOf('/') + 1);
+                oldFilePath = "uploads/images/" + oldFilePath;
+
+                if (oldFilePath != null && !oldFilePath.isEmpty()) {
+                    Path oldFile = Paths.get(oldFilePath);
+                    if (Files.exists(oldFile)) {
+                        Files.delete(oldFile);
+                    }
+                }
+
+                file.transferTo(targetLocation);
+                String fileUrl = IMAGE_RESOURCE_URL + newFileName;
+                accountService.updateProfilePicture(account, fileUrl);
+
+                response.put("success", "File uploaded successfully");
+                response.put("url", fileUrl);
+                return ResponseEntity.ok(response);
+            } catch (IOException e) {
+                response.put("error", "Could not save file");
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+            }
+        } else {
+            response.put("error", "User not authenticated");
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+        }
     }
 
     /**

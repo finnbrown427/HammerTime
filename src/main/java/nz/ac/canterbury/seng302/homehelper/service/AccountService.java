@@ -48,6 +48,12 @@ public class AccountService {
 
     Logger logger = LoggerFactory.getLogger(AccountController.class);
 
+    private static final String CHARACTERS = "abcdefghijklmnopqrstuvwxyz";
+    private static final int DEFAULT_LENGTH = 15;
+    private static final SecureRandom secureRandom = new SecureRandom();
+
+
+
 
     @Autowired
     public AccountService(AccountRepository accountrepository) {
@@ -301,6 +307,17 @@ public class AccountService {
         account.setResetPasswordToken(token);
         ACCOUNT_REPOSITORY.save(account);
     }
+    /**
+     * Updates the user's details in the repository
+     * @param account user's first name
+     * @param profilePicture user's last name
+     */
+    public void updateProfilePicture(Account account, String profilePicture) {
+        account.setProfilePicture(profilePicture);
+        ACCOUNT_REPOSITORY.save(account);
+    }
+
+
 
     /**
      * Gets an account by the reset password token

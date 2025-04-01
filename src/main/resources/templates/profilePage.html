@@ -15,12 +15,11 @@
 
 <div class="container mt-5 mb-5">
     <div class="main-tile-container">
-        <div class="d-flex justify-content-center align-items-center mb-5 m-lg-5">
-            <img src="/images/add_profile_image.png" alt="ProfileImage" width="150" height="150">
-        </div>
-        <div class="p-20 mt-5 modal-container" style="position: relative;display: flex; justify-content: center;">
-            <div class="modal-body-d pt-0 w-75"  >
-
+        <div class="modal-header p-5 pb-4 border-bottom-0">
+            <div class="modal-body-d p-5 pt-0" >
+                <div class="d-flex flex-column justify-content-center align-items-center m-lg-5">
+                    <img th:src="${profilePicturePath}" alt="ProfileImage" class="profile-picture">
+                </div>
                 <div class="d-flex justify-content-between align-items-center mb-4">
                     <h5>First Name:</h5>
                     <h6 style="color: #686565;" th:text="${fNameText}">None</h6>
@@ -51,5 +50,47 @@
 </div>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const fileInput = document.getElementById("fileInput");
+
+        fileInput.addEventListener("change", function (event) {
+            const file = event.target.files[0];
+            if (file) {
+                console.log("File selected:", file.name);
+
+                const image = document.querySelector('img');
+                image.src = URL.createObjectURL(file);
+
+                // Send to backend
+                const formData = new FormData();
+                formData.append("image", file);
+
+                fetch("/image", {
+                    method: "POST",
+                    body: formData
+                })
+                    .then(response => {
+                        return response.json(); // Parse JSON response
+                    })
+                    .then(data => {
+                        if (data.error) {
+                            document.querySelector('.invalid-feedback').innerText = data.error;
+                            document.querySelector('.invalid-feedback').style.display = 'block';
+                            console.error("Image upload failed:", data.error);
+                        } else if (data.success) {
+                            document.querySelector('.invalid-feedback').innerText = null;
+                            document.querySelector('.valid-feedback').innerText = data.success;
+                            document.querySelector('.valid-feedback').style.display = 'block';
+                            console.log("Image uploaded successfully!");
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error uploading image:", error);
+                    });
+            }
+        });
+    });
+</script>
 </body>
 </html>
