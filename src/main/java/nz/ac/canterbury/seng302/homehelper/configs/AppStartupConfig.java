@@ -55,8 +55,8 @@ public class AppStartupConfig implements ApplicationRunner {
         Account account2 = addDefaultAccount("jane@example.com", "jane", "j", "P4$$word", "ROLE_CONFIRMED");
         addDefaultAccount("bob@example.com", "bob", "b", "P4$$word", "ROLE_UNCONFIRMED");
 
-        addTestData(account1);
-        addTestData(account2);
+//        addTestData(account1);
+//        addTestData(account2);
     }
 
     /**
