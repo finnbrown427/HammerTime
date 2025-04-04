@@ -19,7 +19,7 @@ unit-tests:
   artifacts:
     when: always
     paths:
-      - build/jacoco/test.exec
+      - build/test-results/test/TEST-*.xml
     reports:
       junit: build/test-results/test/TEST-*.xml
       coverage_report:
