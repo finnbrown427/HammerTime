@@ -58,9 +58,9 @@ integration-tests:
 generate-test-coverage-reports:
   stage: test
   dependencies:
-    - junit
+    - unit-tests
     - integration-tests
-#    - cucumber-acceptance-tests
+    # - cucumber-acceptance-tests
   script:
     ./gradlew jacocoTestReport
   artifacts:
