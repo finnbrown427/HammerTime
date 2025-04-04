@@ -42,7 +42,7 @@ jacoco {
 }
 
 tasks.named("check") {
-	dependsOn test, integration //, cucumber
+	dependsOn test, integration, cucumber
 }
 
 tasks.named('test', Test) {
@@ -93,7 +93,7 @@ jacocoTestReport { // Generate a report for all generated test data
 	onlyIf { // Allow the report to be skipped when -PskipTestReport is passed via commandline
 		return !project.hasProperty('skipTestReport')
 	}
-	mustRunAfter test, integration //, cucumber
+	mustRunAfter test, integration, cucumber
 	executionData fileTree(project.rootDir) {
 		include '**/*.exec'
 	}
