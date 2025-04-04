@@ -62,10 +62,11 @@ generate-test-coverage-reports:
     - integration-tests
     # - cucumber-acceptance-tests
   script:
-    ./gradlew jacocoTestReport
+    ./gradlew jacocoTestReport --rerun-tasks
   artifacts:
     paths:
       - build/jacoco/*
+      - build/reports/coverage/*
 
 
 # builds all branches, except dev and main
