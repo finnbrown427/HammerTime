@@ -19,7 +19,7 @@ unit-tests:
   artifacts:
     when: always
     paths:
-      - build/test-results/test/TEST-*.xml
+      - build/jacoco/test.exec
     reports:
       junit: build/test-results/test/TEST-*.xml
       coverage_report:
@@ -62,12 +62,10 @@ generate-test-coverage-reports:
     - integration-tests
     # - cucumber-acceptance-tests
   script:
-    ./gradlew jacocoTestReport --rerun-tasks
+    ./gradlew jacocoTestReport
   artifacts:
     paths:
       - build/jacoco/*
-      - build/reports/coverage/*
-
 
 # builds all branches, except dev and main
 branch-build:
