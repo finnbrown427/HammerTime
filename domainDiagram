@@ -1,0 +1,60 @@
+@startuml
+
+hide empty methods
+
+class Account{
+-id
+-email
+-fname
+-lname
+-createdTimestamp
+-password
+confirmationCode
+-resetPasswordToken
+-confirmed
+-accountRoles
+-profilePicture
+-renovationRecords
+}
+
+class Authority{
+-id
+-account
+-role
+}
+
+class RenovationRecord{
+-id
+-name
+-renovationDescription
+-rooms
+-createdTimestamp
+-account
+-tasks
+}
+
+class Room{
+-id
+-name
+-renovationRecord
+-tasks
+}
+
+class Task{
+-id
+-name
+-description
+-date
+-rooms
+-renovationRecord
+}
+
+'Task -[hidden] Room
+
+Account "1"---"0..." Authority
+Account "1"---"0..."RenovationRecord
+RenovationRecord "1"---"0..." Room
+RenovationRecord "1"---"0..." Task
+Task "1..."--right-- "0.." Room
+
+@enduml
