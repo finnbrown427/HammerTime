@@ -19,7 +19,7 @@
             <div class="modal-body-d pt-0 w-75">
                 <form th:action="@{/editProfile}" method="post" style="width: 100%;">
                     <div class="d-flex flex-column justify-content-center align-items-center m-lg-5">
-                        <img th:src="${profilePicturePath}" alt="ProfileImage" class="profile-picture">
+                        <img th:src="@{${profilePicturePath}}" alt="ProfileImage" class="profile-picture">
                         <button type="button" class="btn btn-outline-primary bottom-0 end-0 mt-6 rounded-circle" id="uploadProfilePicture" onclick="document.getElementById('fileInput').click();">
                             +
                         </button>
@@ -103,7 +103,7 @@
                 const formData = new FormData();
                 formData.append("image", file);
 
-                fetch("/image", {
+                fetch("/test/image", {
                     method: "POST",
                     body: formData
                 })

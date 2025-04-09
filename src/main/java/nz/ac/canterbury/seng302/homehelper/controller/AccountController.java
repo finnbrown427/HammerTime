@@ -66,7 +66,7 @@ public class AccountController {
 
 
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
-    private static final String IMAGE_RESOURCE_URL= "http://localhost:8080/images/";
+    private static final String IMAGE_RESOURCE_URL= "http://localhost:8080/test/images/";
     private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpg", "image/jpeg", "image/png", "image/svg", "image/svg+xml");
 
     @Autowired
@@ -446,7 +446,11 @@ public class AccountController {
      */
     @PostMapping("/image")
     @ResponseBody
-    public ResponseEntity<Map<String, String>> uploadProfilePicture(@RequestParam("image") MultipartFile file) {
+    public ResponseEntity<Map<String, String>> uploadProfilePicture(
+            @RequestParam("image") MultipartFile file,
+            HttpServletRequest request) {
+        logger.info("POST /image");
+
         Map<String, String> response = new HashMap<>();
         String type;
 
@@ -492,7 +496,6 @@ public class AccountController {
             Path uploadDir = Paths.get("uploads/images/");
             Path targetLocation = uploadDir.resolve(newFileName);
 
-
             try {
                 Files.createDirectories(uploadDir);
 
@@ -508,11 +511,18 @@ public class AccountController {
                 }
 
                 file.transferTo(targetLocation);
-                String fileUrl = IMAGE_RESOURCE_URL + newFileName;
-                accountService.updateProfilePicture(account, fileUrl);
+
+                String baseUrl = request.getScheme() + "://" + request.getServerName() // getScheme => e.g. https, serverName = google, server port is hidden
+                        + ((request.getServerPort() != 80 && request.getServerPort() != 443) // for 80 or 443, server port is self explanitory
+                        ? ":" + request.getServerPort() : "");
+
+                String storedUrl = "/images/" + newFileName;
+                String temporaryDisplayURL = baseUrl + request.getContextPath() + storedUrl; // Context path set in app properties
+
+                accountService.updateProfilePicture(account, storedUrl);
 
                 response.put("success", "File uploaded successfully");
-                response.put("url", fileUrl);
+                response.put("url", temporaryDisplayURL);
                 return ResponseEntity.ok(response);
             } catch (IOException e) {
                 response.put("error", "Could not save file");
