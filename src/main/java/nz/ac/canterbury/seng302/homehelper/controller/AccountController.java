@@ -516,13 +516,12 @@ public class AccountController {
                         + ((request.getServerPort() != 80 && request.getServerPort() != 443) // for 80 or 443, server port is self explanitory
                         ? ":" + request.getServerPort() : "");
 
-                String storedUrl = "/images/" + newFileName;
-                String temporaryDisplayURL = baseUrl + request.getContextPath() + storedUrl; // Context path set in app properties
+                String fileUrl = baseUrl + request.getContextPath() + "/images/" + newFileName;  // Context path set in app properties
 
-                accountService.updateProfilePicture(account, storedUrl);
+                accountService.updateProfilePicture(account, fileUrl);
 
                 response.put("success", "File uploaded successfully");
-                response.put("url", temporaryDisplayURL);
+                response.put("url", fileUrl);
                 return ResponseEntity.ok(response);
             } catch (IOException e) {
                 response.put("error", "Could not save file");
