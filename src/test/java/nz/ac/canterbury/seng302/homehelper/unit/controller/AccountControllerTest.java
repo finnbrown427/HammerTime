@@ -387,7 +387,7 @@ public class AccountControllerTest {
 
     @Test
     void testSubmitEditProfileForm_emptyFirstName_returnEditProfileForm() {
-        String path = accountController.submitEditProfileForm(request, "", LAST_NAME, VALID_EMAIL, model);
+        String path = accountController.submitEditProfileForm(request, "", LAST_NAME, VALID_EMAIL, "/ImagePath", model);
         verify(model).addAttribute("firstNameError", "First name cannot be empty");
         verify(model).addAttribute("firstNameClass", "is-invalid");
         verify(model).addAttribute("fNameText", "");
@@ -398,7 +398,7 @@ public class AccountControllerTest {
 
     @Test
     void testSubmitEditProfileForm_invalidFirstName_returnEditProfileForm() {
-        String path = accountController.submitEditProfileForm(request, INVALID_CHARACTER_NAME, LAST_NAME, VALID_EMAIL, model);
+        String path = accountController.submitEditProfileForm(request, INVALID_CHARACTER_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath", model);
         verify(model).addAttribute("firstNameError", "First name must only include letters, spaces, hyphens or apostrophes");
         verify(model).addAttribute("firstNameClass", "is-invalid");
         verify(model).addAttribute("fNameText", INVALID_CHARACTER_NAME);
@@ -410,7 +410,7 @@ public class AccountControllerTest {
     @Test
     void testSubmitEditProfileForm_emailExistsAndDoesntBelongToCurrentUser_returnEditProfileForm() {
         when(accountService.accountExists(VALID_EMAIL)).thenReturn(true);
-        String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, model);
+        String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath", model);
         verify(model, times(1)).addAttribute(eq("emailError"), eq("This email address is already in use"));
         verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
         verify(model).addAttribute("fNameText", VALID_FIRST_NAME);
