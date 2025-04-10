@@ -66,7 +66,7 @@ public class AccountController {
 
 
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
-    private static final String IMAGE_RESOURCE_URL= "http://localhost:8080/images/";
+    private static final String IMAGE_RESOURCE_URL= "http://localhost:8080/test/images/";
     private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpg", "image/jpeg", "image/png", "image/svg", "image/svg+xml");
 
     @Autowired
@@ -101,6 +101,7 @@ public class AccountController {
      * @param firstName user's first name
      * @param lastName user's last name
      * @param email user's email
+     * @param profilePicturePath user's profile picture path
      * @param model model to pass data to the view
      * @return thymeleaf profilePage HTML if successful, sends back to registrationPage HTML if errors, passing through the user's inputs
      */
@@ -109,23 +110,13 @@ public class AccountController {
                                         @RequestParam(name = "firstName") String firstName,
                                         @RequestParam(name = "lastName") String lastName,
                                         @RequestParam(name = "emailAddress") String email,
+                                        @RequestParam(name = "currentProfilePicturePath") String profilePicturePath,
                                         Model model) {
         logger.info("POST /editProfile");
         boolean errored;
 
         email = email.toLowerCase();
         String currentUserEmail = accountService.getCurrentUserEmail();
-
-        // Get the user's ID and set the filename to user_{id}.extension
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        Account account;
-        String profilePicturePath = "/images/add_profile_image.png";
-        if (authentication != null && authentication.isAuthenticated()) {
-            String username = authentication.getName();
-            account = accountService.getAccountByEmail(username);
-            profilePicturePath = account.getProfilePicture();
-        }
-
 
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
@@ -138,10 +129,11 @@ public class AccountController {
             return "editProfilePage";
         } else {
             logger.info("Current User is: {} ", currentUserEmail);
-            account = accountService.updateAccount(firstName, lastName, email, currentUserEmail);
+            Account account = accountService.updateAccount(firstName, lastName, email, currentUserEmail);
             logger.info("Current User updated email to {} ", account.getEmail());
             // make a new token for the new user credentials
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
+            Authentication authentication = authenticationManager.authenticate(token);
             if (authentication.isAuthenticated()) {
                 SecurityContextHolder.getContext().setAuthentication(authentication);
                 request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
@@ -151,8 +143,6 @@ public class AccountController {
             return "redirect:/profile"; // Redirect so that url is updated
         }
     }
-
-
 
     /**
      * Gets editProfilePage to be displayed
@@ -456,7 +446,11 @@ public class AccountController {
      */
     @PostMapping("/image")
     @ResponseBody
-    public ResponseEntity<Map<String, String>> uploadProfilePicture(@RequestParam("image") MultipartFile file) {
+    public ResponseEntity<Map<String, String>> uploadProfilePicture(
+            @RequestParam("image") MultipartFile file,
+            HttpServletRequest request) {
+        logger.info("POST /image");
+
         Map<String, String> response = new HashMap<>();
         String type;
 
@@ -502,7 +496,6 @@ public class AccountController {
             Path uploadDir = Paths.get("uploads/images/");
             Path targetLocation = uploadDir.resolve(newFileName);
 
-
             try {
                 Files.createDirectories(uploadDir);
 
@@ -518,7 +511,13 @@ public class AccountController {
                 }
 
                 file.transferTo(targetLocation);
-                String fileUrl = IMAGE_RESOURCE_URL + newFileName;
+
+                String baseUrl = request.getScheme() + "://" + request.getServerName() // getScheme => e.g. https, serverName = google, server port is hidden
+                        + ((request.getServerPort() != 80 && request.getServerPort() != 443) // for 80 or 443, server port is self explanitory
+                        ? ":" + request.getServerPort() : "");
+
+                String fileUrl = baseUrl + request.getContextPath() + "/images/" + newFileName;  // Context path set in app properties
+
                 accountService.updateProfilePicture(account, fileUrl);
 
                 response.put("success", "File uploaded successfully");

@@ -51,9 +51,10 @@ public class EditProfileTest {
         accountService.addAccount(retrievedUser);
 
         mockMvc.perform(post("/editProfile")
-                .param("firstName", "Jane")
-                .param("lastName", "Bleep")
-                .param("emailAddress", "jim@gmail.com"))
+                        .param("firstName", "Jane")
+                        .param("lastName", "Bleep")
+                        .param("emailAddress", "jim@gmail.com")
+                        .param("currentProfilePicturePath", retrievedUser.getProfilePicture()))
                 .andExpect(status().is3xxRedirection()) // Check for a redirection
                 .andExpect(redirectedUrl("/profile"));
         // Check the account has been updated
@@ -79,7 +80,8 @@ public class EditProfileTest {
         mockMvc.perform(post("/editProfile")
                         .param("firstName", "")
                         .param("lastName", "Bleep")
-                        .param("emailAddress", "jane@gmail.com"))
+                        .param("emailAddress", "jane@gmail.com")
+                        .param("currentProfilePicturePath", retrievedUser.getProfilePicture()))
                         .andExpect(status().is2xxSuccessful())
                         .andExpect(view().name("editProfilePage"));
         // Check the account hasn't been updated

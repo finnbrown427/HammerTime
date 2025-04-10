@@ -387,7 +387,7 @@ public class AccountControllerTest {
 
     @Test
     void testSubmitEditProfileForm_emptyFirstName_returnEditProfileForm() {
-        String path = accountController.submitEditProfileForm(request, "", LAST_NAME, VALID_EMAIL, model);
+        String path = accountController.submitEditProfileForm(request, "", LAST_NAME, VALID_EMAIL, "/ImagePath", model);
         verify(model).addAttribute("firstNameError", "First name cannot be empty");
         verify(model).addAttribute("firstNameClass", "is-invalid");
         verify(model).addAttribute("fNameText", "");
@@ -398,7 +398,7 @@ public class AccountControllerTest {
 
     @Test
     void testSubmitEditProfileForm_invalidFirstName_returnEditProfileForm() {
-        String path = accountController.submitEditProfileForm(request, INVALID_CHARACTER_NAME, LAST_NAME, VALID_EMAIL, model);
+        String path = accountController.submitEditProfileForm(request, INVALID_CHARACTER_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath", model);
         verify(model).addAttribute("firstNameError", "First name must only include letters, spaces, hyphens or apostrophes");
         verify(model).addAttribute("firstNameClass", "is-invalid");
         verify(model).addAttribute("fNameText", INVALID_CHARACTER_NAME);
@@ -410,7 +410,7 @@ public class AccountControllerTest {
     @Test
     void testSubmitEditProfileForm_emailExistsAndDoesntBelongToCurrentUser_returnEditProfileForm() {
         when(accountService.accountExists(VALID_EMAIL)).thenReturn(true);
-        String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, model);
+        String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath", model);
         verify(model, times(1)).addAttribute(eq("emailError"), eq("This email address is already in use"));
         verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
         verify(model).addAttribute("fNameText", VALID_FIRST_NAME);
@@ -588,7 +588,13 @@ public class AccountControllerTest {
         when(authentication.getName()).thenReturn("jane@email.com");
         when(accountService.getAccountByEmail("jane@email.com")).thenReturn(account);
 
-        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(jpgFile);
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getScheme()).thenReturn("http");
+        when(request.getServerName()).thenReturn("localhost");
+        when(request.getServerPort()).thenReturn(8080);
+        when(request.getContextPath()).thenReturn("");
+
+        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(jpgFile, request);
 
         assertEquals(200, response.getStatusCodeValue());
         verify(accountService).updateProfilePicture(account, "http://localhost:8080/images/user_123.jpg");
@@ -606,7 +612,13 @@ public class AccountControllerTest {
         when(authentication.getName()).thenReturn("jane@email.com");
         when(accountService.getAccountByEmail("jane@email.com")).thenReturn(account);
 
-        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(svgFile);
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getScheme()).thenReturn("http");
+        when(request.getServerName()).thenReturn("localhost");
+        when(request.getServerPort()).thenReturn(8080);
+        when(request.getContextPath()).thenReturn("");
+
+        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(svgFile, request);
 
         assertEquals(200, response.getStatusCodeValue());
         verify(accountService).updateProfilePicture(account, "http://localhost:8080/images/user_456.svg");
@@ -624,7 +636,13 @@ public class AccountControllerTest {
         when(authentication.getName()).thenReturn("jane@email.com");
         when(accountService.getAccountByEmail("jane@email.com")).thenReturn(account);
 
-        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(pngFile);
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getScheme()).thenReturn("http");
+        when(request.getServerName()).thenReturn("localhost");
+        when(request.getServerPort()).thenReturn(8080);
+        when(request.getContextPath()).thenReturn("");
+
+        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(pngFile, request);
 
         assertEquals(200, response.getStatusCodeValue());
         verify(accountService).updateProfilePicture(account, "http://localhost:8080/images/user_789.png");
@@ -639,7 +657,14 @@ public class AccountControllerTest {
         when(authentication.isAuthenticated()).thenReturn(true);
         when(authentication.getName()).thenReturn("john.doe@example.com");
         when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
-        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(file);
+
+       HttpServletRequest request = mock(HttpServletRequest.class);
+       when(request.getScheme()).thenReturn("http");
+       when(request.getServerName()).thenReturn("localhost");
+       when(request.getServerPort()).thenReturn(8080);
+       when(request.getContextPath()).thenReturn("");
+
+        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(file, request);
         assertEquals("Image must be of type png, jpg or svg", response.getBody().get("error"));
     }
 
@@ -654,7 +679,13 @@ public class AccountControllerTest {
         when(authentication.getName()).thenReturn("john.doe@example.com");
         when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
 
-        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(file);
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getScheme()).thenReturn("http");
+        when(request.getServerName()).thenReturn("localhost");
+        when(request.getServerPort()).thenReturn(8080);
+        when(request.getContextPath()).thenReturn("");
+
+        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(file, request);
         assertEquals("Image must be less than 10MB", response.getBody().get("error"));
     }
 
@@ -668,7 +699,13 @@ public class AccountControllerTest {
         when(authentication.getName()).thenReturn("john.doe@example.com");
         when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
 
-        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(emptyFile);
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getScheme()).thenReturn("http");
+        when(request.getServerName()).thenReturn("localhost");
+        when(request.getServerPort()).thenReturn(8080);
+        when(request.getContextPath()).thenReturn("");
+
+        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(emptyFile, request);
         assertEquals("No file uploaded", response.getBody().get("error"));
     }
 
