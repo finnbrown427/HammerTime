@@ -26,6 +26,7 @@
             <a th:href="@{/createRenovationRecord}" class="btn submission-button">Create new renovation record</a>
         </div>
 
+
         <div class="card p-4 shadow-sm">
             <h4 class="card-title mb-4">My Renovation Records:</h4>
 
@@ -48,6 +49,10 @@
                                    data-bs-toggle="modal"
                                    data-bs-target="#confirmModal"
                                    th:data-href="@{/{id}/delete(id=${response.id})}">Delete</a>
+
+                                <!--TODO - MAKE THIS BUTTON WORK FROM GALLERY FORMAT LATER-->
+                                <a th:href="@{/{id}/renovationDetails(id=${response.id})}" class="btn submission-button">MOCK renovation detail</a>
+
                             </span>
                         </summary>
                         <!-- Table for each record -->

@@ -76,4 +76,16 @@ public class MyRenovationsController {
         redirectAttributes.addFlashAttribute("message", "Form deleted successfully.");
         return "redirect:/myRenovations";
     }
+    @GetMapping("/{id}/renovationDetails")
+    public String renovationDetails(@PathVariable("id") Long id, Model model) {
+        logger.info("GET /{}/renovationDetails", id);
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            return "redirect:/home";
+        }
+        model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
+
+        return "renovationRecordDetailsPage";
+    }
 }
