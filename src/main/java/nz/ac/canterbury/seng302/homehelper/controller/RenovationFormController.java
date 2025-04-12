@@ -393,33 +393,25 @@ public class RenovationFormController {
         List<Room> updatedRooms = roomService.getRoomsByIds(roomsSelectedIds);
 
         // Validation here
-        boolean errored = false;
+        boolean nameError = renovationNameValidator.isValidRenovationName(newName, model, false, false, "", true);
+        boolean descriptionError = renovationDescriptionValidator.isInvalidTaskDescription(newDescription, model);
+        boolean dateErrorFormat = false;
+        boolean dateErrorTimeframe = false;
+
         LocalDate parsedDueDate = null;
-        errored = renovationNameValidator.isValidRenovationName(newName, model, false, false, "", true);
-        if (!errored) {
-            errored = renovationDescriptionValidator.isInvalidTaskDescription(newDescription, model);
-        }
-        if(!errored && newDate != null && !newDate.isEmpty()) {
-            errored = dateFormatValidation.isInvalidYYYYMMDDDate(newDate, model);
-        }
-        if (!errored && newDate != null && !newDate.isEmpty()){
+        if(newDate != null && !newDate.isEmpty()) {
+            dateErrorFormat = dateFormatValidation.isInvalidYYYYMMDDDate(newDate, model);
             parsedDueDate = LocalDate.parse(newDate);
+            dateErrorTimeframe = dateFormatValidation.isDateInPast(parsedDueDate, model);
         }
-        if (!errored  && newDate != null && !newDate.isEmpty()) {
-            errored = dateFormatValidation.isDateInPast(parsedDueDate, model);
-        }
-        if (errored) {
+
+        if (nameError || descriptionError || dateErrorFormat || dateErrorTimeframe) {
             resetTaskModel(model, newName, newDescription, newDate, updatedRooms);
             model.addAttribute("renovationTask", originalTask);
             model.addAttribute("rooms", renovationRecord.getRooms());
-            model.addAttribute("selectedRooms", roomsSelected);
-            model.addAttribute("displayName", newName);
-            model.addAttribute("displayTaskDescription", newDescription);
-            model.addAttribute("displayDate", newDate);
 
             return "editRenovationTaskPage";
         }
-
 
         taskService.saveEdits(originalTask, newName, newDescription, parsedDueDate, updatedRooms);
 
