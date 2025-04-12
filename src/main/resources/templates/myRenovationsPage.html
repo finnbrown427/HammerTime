@@ -95,7 +95,7 @@
                                 </thead>
                                 <tbody>
                                 <tr th:each="task, iterStat : ${response.tasks}">
-                                    <td class="taskName"><img src="/images/task_icons/wrench-adjustable-circle.svg" alt="Task Icon" style="width: 20px; height: 20px; margin-right: 10px;"><span th:text="${task.name}"></span></td>
+                                    <td class="taskName"><img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon" style="width: 20px; height: 20px; margin-right: 10px;"><span th:text="${task.name}"></span></td>
                                     <td class="taskDescription" th:text="${task.description}"></td>
                                     <td class="taskDates" th:text="${#temporals.format(task.date, 'dd/MM/yyyy')}"></td> <!-- Format date to dd/MM/yyyy https://stackoverflow.com/questions/39860643/formatting-date-in-thymeleaf -->
                                     <td class="editButton">
