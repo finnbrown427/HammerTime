@@ -25,26 +25,32 @@
     <h4 class="card-title mb-4" style="font-weight: bold;">Add New Renovation Task</h4>
     <form th:action="@{/createRenovationTask/{id}(id=${renovationRecord.id})}" method="post">
       <div class="mb-3">
-        <label for="name" class="form-label label-alternate">Name</label>
-        <div class="invalid-feedback" th:text="${nameError}"></div>
-        <input type="text" class="form-control" id="name" placeholder="Name"
-               th:name="name" th:value="*{displayName}" th:classappend="${nameClass}" data-cy="name" autofocus>
+        <div>
+          <label for="name" class="form-label label-alternate">Name</label>
+          <input type="text" class="form-control" id="name" placeholder="Name"
+                 th:name="name" th:value="*{displayName}" th:classappend="${nameClass}" data-cy="name" autofocus>
+          <div class="invalid-feedback" th:text="${nameError}"></div>
+        </div>
       </div>
       <div class="mb-3">
-        <label for="taskDescription" class="form-label label-alternate">Task Description</label>
-        <div class="invalid-feedback" th:text="${descriptionError}"></div>
-        <textarea class="form-control" id="taskDescription" placeholder="Description"
-                  th:name="taskDescription" th:text="*{displayTaskDescription}" th:classappend="${descriptionClass}" data-cy="taskDescription"
-        autofocus></textarea>
-        <p class="character-count label-alternate2" >
-          <span id="char" >0</span>/512
-        </p>
+        <div>
+          <label for="taskDescription" class="form-label label-alternate">Task Description</label>
+          <textarea class="form-control" id="taskDescription" placeholder="Description"
+                    th:name="taskDescription" th:text="*{displayTaskDescription}" th:classappend="${descriptionClass}" data-cy="taskDescription"
+                    autofocus></textarea>
+          <div class="invalid-feedback" th:text="${descriptionError}"></div>
+          <p class="character-count label-alternate2" >
+            <span id="char" >0</span>/512
+          </p>
+        </div>
       </div>
       <div class="row g-3 pb-4">
         <div class="col-md-6">
-          <label for="taskDueDate" class="form-label">Due Date</label>
-          <div class="invalid-feedback" th:text="${dateError}"></div>
-          <input id="taskDueDate" name="taskDueDate" class="form-control" th:value="*{displayDate}" th:name="taskDueDate" th:classappend="${dateClass}" type="date" />
+          <div>
+            <label for="taskDueDate" class="form-label">Due Date</label>
+            <input id="taskDueDate" name="taskDueDate" class="form-control" th:value="*{displayDate}" th:name="taskDueDate" th:classappend="${dateClass}" type="date" />
+            <div class="invalid-feedback" th:text="${dateError}"></div>
+          </div>
         </div>
         <div class="col-md-6">
           <label for="roomSelection" class="form-label">Select Rooms</label>

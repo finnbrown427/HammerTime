@@ -26,7 +26,7 @@ public class DateFormatValidation {
         }
         if (!dateString.matches(regex)) {
             model.addAttribute("dateClass", "is-invalid");
-            model.addAttribute("errorMessage", "Date is not in valid format, DD/MM/YYYY");
+            model.addAttribute("dateError", "Date is not in valid format, DD/MM/YYYY");
             return true;
         }
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern(datePattern);
@@ -37,7 +37,7 @@ public class DateFormatValidation {
             return false; // If parsing is successful, the date is valid
         } catch (DateTimeParseException e) {
             model.addAttribute("dateClass", "is-invalid");
-            model.addAttribute("errorMessage", "Date is not in valid format, DD/MM/YYYY");
+            model.addAttribute("dateError", "Date is not in valid format, DD/MM/YYYY");
             return true; // If parsing fails, the date is invalid (e.g., invalid day/month)
         }
     }
@@ -56,7 +56,7 @@ public class DateFormatValidation {
         boolean isPastDate = date.isBefore(LocalDate.now());
         if (isPastDate) {
             model.addAttribute("dateClass", "is-invalid");
-            model.addAttribute("errorMessage", "Due date must be in the future");
+            model.addAttribute("dateError", "Due date must be in the future");
         }
         return date.isBefore(LocalDate.now());
     }
