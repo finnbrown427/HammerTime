@@ -318,6 +318,8 @@ public class RenovationFormController {
                              Model model) {
         logger.info("POST /editRenovationRecord/{id}/update");
 
+        String trimmedName = newName.trim(); // Trim name so that names with whitespace are not considered unique to identical names without whitespace
+
         RenovationRecord originalRenovationRecord = renovationRecordService.getRenovationRecordById(id);
         List<Room> existingRooms = originalRenovationRecord.getRooms();
         List<Room> updatedRooms = new ArrayList<>();
@@ -349,8 +351,11 @@ public class RenovationFormController {
 
         // validate new entries
         errored = false;
-        boolean isNotUniqueRecord = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), originalRenovationRecord);
-        errored = renovationNameValidator.isValidRenovationName(newName, model, false, isNotUniqueRecord, originalName, false);
+        // Create a dummy record with the new name and current ID for uniqueness check
+        RenovationRecord tempRecord = new RenovationRecord(trimmedName, newDescription, updatedRooms, account, null);
+        tempRecord.setId(originalRenovationRecord.getId());
+        boolean isNotUniqueRecord = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), tempRecord);
+        errored = renovationNameValidator.isValidRenovationName(trimmedName, model, false, isNotUniqueRecord, originalName, false);
         if (!errored) {
             errored = renovationDescriptionValidator.isInvalidRenovationDescription(newDescription, model);
         }
@@ -362,7 +367,7 @@ public class RenovationFormController {
             model.addAttribute("renovationRecord", originalRenovationRecord);
             return "editRenovationRecordPage";
         } else {
-            renovationRecordService.saveEdits(originalRenovationRecord, newName, newDescription, updatedRooms);
+            renovationRecordService.saveEdits(originalRenovationRecord, trimmedName, newDescription, updatedRooms);
             return "redirect:/myRenovations";
         }
     }
