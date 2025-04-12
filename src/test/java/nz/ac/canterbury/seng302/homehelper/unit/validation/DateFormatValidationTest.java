@@ -45,7 +45,7 @@ public class DateFormatValidationTest {
         boolean isInvalid = dateFormatValidation.isInvalidYYYYMMDDDate(invalidDateString, model);
         assertTrue(isInvalid);
         verify(model).addAttribute("dateClass", "is-invalid");
-        verify(model).addAttribute("errorMessage", "Date is not in valid format, DD/MM/YYYY");
+        verify(model).addAttribute("dateError", "Date is not in valid format, DD/MM/YYYY");
     }
 
     @Test
@@ -54,7 +54,7 @@ public class DateFormatValidationTest {
         boolean isInvalid = dateFormatValidation.isInvalidYYYYMMDDDate(invalidDateString, model);
         assertTrue(isInvalid);
         verify(model).addAttribute("dateClass", "is-invalid");
-        verify(model).addAttribute("errorMessage", "Date is not in valid format, DD/MM/YYYY");
+        verify(model).addAttribute("dateError", "Date is not in valid format, DD/MM/YYYY");
     }
 
     @Test
@@ -78,7 +78,7 @@ public class DateFormatValidationTest {
         boolean isInvalid = dateFormatValidation.isDateInPast(parsedDueDate, model);
         assertTrue(isInvalid);
         verify(model).addAttribute("dateClass", "is-invalid");
-        verify(model).addAttribute("errorMessage", "Due date must be in the future");
+        verify(model).addAttribute("dateError", "Due date must be in the future");
     }
 
 }
