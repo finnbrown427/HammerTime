@@ -391,17 +391,19 @@ public class RenovationFormController {
         List<Room> updatedRooms = roomService.getRoomsByIds(roomsSelectedIds);
 
         // Validation here
-        errored = renovationNameValidator.isValidRenovationName(newName, model, false, false, "", true);
-        errored = renovationDescriptionValidator.isInvalidTaskDescription(newDescription, model);
+        boolean nameError = renovationNameValidator.isValidRenovationName(newName, model, false, false, "", true);
+        boolean descriptionError = renovationDescriptionValidator.isInvalidTaskDescription(newDescription, model);
+        boolean dateErrorFormat = false;
+        boolean dateErrorTimeframe = false;
 
         LocalDate parsedDueDate = null;
         if(newDate != null && !newDate.isEmpty()) {
-            errored = dateFormatValidation.isInvalidYYYYMMDDDate(newDate, model);
+            dateErrorFormat = dateFormatValidation.isInvalidYYYYMMDDDate(newDate, model);
             parsedDueDate = LocalDate.parse(newDate);
-            errored = dateFormatValidation.isDateInPast(parsedDueDate, model);
+            dateErrorTimeframe = dateFormatValidation.isDateInPast(parsedDueDate, model);
         }
 
-        if (errored) {
+        if (nameError || descriptionError || dateErrorFormat || dateErrorTimeframe) {
             resetTaskModel(model, newName, newDescription, newDate, updatedRooms);
             model.addAttribute("renovationTask", originalTask);
             model.addAttribute("rooms", renovationRecord.getRooms());
