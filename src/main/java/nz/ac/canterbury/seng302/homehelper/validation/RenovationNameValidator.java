@@ -18,7 +18,6 @@ public class RenovationNameValidator {
      * @param model             Model to pass error messages through to the user
      * @param isNewRecord       If we are creating a new record, we need to check the name doesn't already exist
      * @param recordIsNotUnique Checks whether the user already has a record with this name
-     * @param originalName    The original name of the record, used to check if the name has changed
      * @param isTask          If we are creating a task, we need to check the name doesn't already exist
      * @return true if validity check pass
      */
