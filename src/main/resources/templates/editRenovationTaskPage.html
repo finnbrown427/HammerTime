@@ -70,10 +70,6 @@
           </div>
         </div>
       </div>
-      <!-- Error Messages -->
-      <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
-        <span th:text="${errorMessage}"></span>
-      </div>
       <button type="submit" class="btn submission-button" style="margin-right: 5px;">Submit</button>
       <a th:href="@{/myRenovations}" class="btn secondary-button">Cancel</a>
     </form>
