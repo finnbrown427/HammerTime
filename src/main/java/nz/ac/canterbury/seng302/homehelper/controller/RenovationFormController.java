@@ -415,10 +415,6 @@ public class RenovationFormController {
             resetTaskModel(model, newName, newDescription, newDate, updatedRooms);
             model.addAttribute("renovationTask", originalTask);
             model.addAttribute("rooms", renovationRecord.getRooms());
-            model.addAttribute("selectedRooms", roomsSelected);
-            model.addAttribute("displayName", newName);
-            model.addAttribute("displayTaskDescription", newDescription);
-            model.addAttribute("displayDate", newDate);
 
             return "editRenovationTaskPage";
         }
