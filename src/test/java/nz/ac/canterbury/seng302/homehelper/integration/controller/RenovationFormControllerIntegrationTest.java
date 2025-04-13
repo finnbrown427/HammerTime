@@ -118,6 +118,38 @@ class RenovationFormControllerIntegrationTest {
     }
 
     @Test
+    void testCreateRenovationRecord_ValidInputsLongDescription_CorrectlyRedirectedAndRecordCreated() throws Exception {
+        //todo fix this test for adding long description, blank description
+        //todo add tests for invalid, find redrections that
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        Room room1 = new Room();
+        room1.setName("Living Room");
+        Room room2 = new Room();
+        room2.setName("Bedroom");
+
+        String longDescription = "";
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+                        .param("name", "John")
+                        .param("renovationDescription", "Living room renovation")
+                        .param("rooms", room1.getName(), room2.getName()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/myRenovations"));
+
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
+        RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
+        Assertions.assertEquals("John", capturedFormResult.getName());
+        Assertions.assertEquals("Living room renovation", capturedFormResult.getRenovationDescription());
+        Assertions.assertEquals(2, capturedFormResult.getRooms().size());
+        Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
+        Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
+    }
+
+    @Test
     void testCreateRenovationRecord_NoRoomsOrDescriptionGiven_CorrectlyRedirectedAndRecordCreated() throws Exception {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
         accountRepository.save(account);
