@@ -164,5 +164,27 @@ public class EditProfileTest {
                 .andExpect(jsonPath("$.error").value("Image must be of type png, jpg or svg"));
     }
 
+    @Test
+    @WithMockUser(username = "jackdoe@gmail.com", password = "P@ssword1", roles = "CONFIRMED")
+    void submitForm_WhitespaceValidInputs_EditsProfile() throws Exception {
+        Account retrievedUser = new Account("jackdoe@gmail.com", "John", "Doe", "P@ssword1");
+        accountService.addAccount(retrievedUser);
+
+        mockMvc.perform(post("/editProfile")
+                        .param("firstName", "    Jane    ")
+                        .param("lastName", "    Bleep    ")
+                        .param("emailAddress", "    jim@gmail.com    ")
+                        .param("currentProfilePicturePath", retrievedUser.getProfilePicture()))
+                .andExpect(status().is3xxRedirection()) // Check for a redirection
+                .andExpect(redirectedUrl("/profile"));
+        // Check the account has been updated
+        Account editedAccount = accountService.getAccountByEmail("jim@gmail.com");
+        assertEquals("Jane", editedAccount.getFName());
+        assertEquals("Bleep", editedAccount.getLName());
+        // ensure password and ID  haven't changed
+        assertEquals(retrievedUser.getPassword(), editedAccount.getPassword());
+        assertEquals(retrievedUser.getId(), editedAccount.getId());
+    }
+
 }
 
