@@ -11,10 +11,10 @@
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
 <body>
-<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
+<nav th:insert="~{fragments/general.html :: navbar_general(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <div class="container mt-5 mb-5">
-    <div class="main-tile-container p-5 p-5 shadow rounded bg-white">
+    <div class="main-tile-container p-5">
         <div class="text-center mb-4">
             <img th:src="@{${profilePicturePath}}" alt="ProfileImage" class="profile-picture mb-3">
         </div>
