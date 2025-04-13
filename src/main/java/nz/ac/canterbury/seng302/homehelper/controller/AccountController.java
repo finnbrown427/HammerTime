@@ -114,7 +114,10 @@ public class AccountController {
                                         Model model) {
         logger.info("POST /editProfile");
         boolean errored;
-
+        firstName = firstName.trim();
+        lastName = lastName.trim();
+        // THIS EMAIL.TRIM MAKES SURE EMAIL HAS NO LEADING OR TRAILING SPACES
+        email = email.trim();
         email = email.toLowerCase();
         String currentUserEmail = accountService.getCurrentUserEmail();
 

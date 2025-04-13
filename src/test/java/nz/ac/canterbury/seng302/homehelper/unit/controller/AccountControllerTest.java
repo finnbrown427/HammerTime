@@ -851,4 +851,27 @@ public class AccountControllerTest {
         assertEquals("redirect:/login", viewName);
         Mockito.verify(redirectAttributes).addFlashAttribute("tokenError", "Reset password link has expired");
     }
+
+    @Test
+    void testEditProfilePage_whenLeadingWhitespace_AccountEdited() {
+        String firstName = "  John  ";
+        String lastName = "  Doe  ";
+        String email = "      John.Doe@example.com     ";
+        String trimmedFirstName = "John";
+        String trimmedLastName = "Doe";
+        String trimmedEmail = "john.doe@example.com";
+        String profilePicturePath = "/ImagePath";
+
+        Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
+        Mockito.when(authentication.isAuthenticated()).thenReturn(true);
+        Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("existing.email@example.com");
+        Mockito.when(accountService.accountExists(trimmedEmail)).thenReturn(false);
+
+        SecurityContextHolder.setContext(securityContext);
+        String viewName = accountController.submitEditProfileForm(request, firstName, lastName, email, profilePicturePath, model);
+
+        Mockito.verify(accountService).updateAccount(trimmedFirstName, trimmedLastName, trimmedEmail, "existing.email@example.com");
+        assertEquals("redirect:/profile", viewName);
+    }
 }
