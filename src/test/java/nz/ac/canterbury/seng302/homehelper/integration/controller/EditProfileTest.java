@@ -165,20 +165,20 @@ public class EditProfileTest {
     }
 
     @Test
-    @WithMockUser(username = "jackdoe@gmail.com", password = "P@ssword1", roles = "CONFIRMED")
+    @WithMockUser(username = "jackdough@gmail.com", password = "P@ssword1", roles = "CONFIRMED")
     void submitForm_WhitespaceValidInputs_EditsProfile() throws Exception {
-        Account retrievedUser = new Account("jackdoe@gmail.com", "John", "Doe", "P@ssword1");
+        Account retrievedUser = new Account("jackdough@gmail.com", "John", "Doe", "P@ssword1");
         accountService.addAccount(retrievedUser);
 
         mockMvc.perform(post("/editProfile")
                         .param("firstName", "    Jane    ")
                         .param("lastName", "    Bleep    ")
-                        .param("emailAddress", "    jim@gmail.com    ")
+                        .param("emailAddress", "    jimmy@gmail.com    ")
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture()))
                 .andExpect(status().is3xxRedirection()) // Check for a redirection
                 .andExpect(redirectedUrl("/profile"));
         // Check the account has been updated
-        Account editedAccount = accountService.getAccountByEmail("jim@gmail.com");
+        Account editedAccount = accountService.getAccountByEmail("jimmy@gmail.com");
         assertEquals("Jane", editedAccount.getFName());
         assertEquals("Bleep", editedAccount.getLName());
         // ensure password and ID  haven't changed
