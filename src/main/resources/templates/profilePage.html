@@ -14,40 +14,38 @@
 <nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <div class="container mt-5 mb-5">
-    <div class="main-tile-container">
-        <div class="modal-header p-5 pb-4 border-bottom-0">
-            <div class="modal-body-d p-5 pt-0" >
-                <div class="d-flex flex-column justify-content-center align-items-center m-lg-5">
-                    <img th:src="@{${profilePicturePath}}" alt="ProfileImage" class="profile-picture">
-                </div>
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h5>First Name:</h5>
-                    <h6 style="color: #686565;" th:text="${fNameText}">None</h6>
-                </div>
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h5>Last Name:</h5>
-                    <h6 style="color: #686565;" th:text="${lNameText}">None</h6>
-                </div>
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h5>Email:</h5>
-                    <h6 style="color: #686565;" th:text="${emailText}">None</h6>
-                </div>
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h5>Account Created:</h5>
-                    <h6 style="color: #686565;" th:text="${createdTimestampText}">None</h6>
-                </div>
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h5>Password:</h5>
-                    <h6 style="color: #686565;">*******</h6>
-                </div>
+    <div class="main-tile-container p-5 p-5 shadow rounded bg-white">
+        <div class="text-center mb-4">
+            <img th:src="@{${profilePicturePath}}" alt="ProfileImage" class="profile-picture mb-3">
+        </div>
 
-                <div class="d-flex justify-content-end pt-3">
-                    <a th:href="@{editProfile}" class="btn mb-2 w-25 secondary-button">Edit</a>
-                </div>
-            </div>
-       </div>
+        <div class="row mb-3">
+            <h5 class="col-12 col-md-6 fw-bold">First Name:</h5>
+            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end" style="color: #686565;" th:text="${fNameText}">None</h6>
+        </div>
+        <div class="row mb-3">
+            <h5 class="col-12 col-md-6 fw-bold">Last Name:</h5>
+            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end" style="color: #686565;" th:text="${lNameText}">None</h6>
+        </div>
+        <div class="row mb-3">
+            <h5 class="col-12 col-md-6 fw-bold">Email:</h5>
+            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end" style="color: #686565;" th:text="${emailText}">None</h6>
+        </div>
+        <div class="row mb-3">
+            <h5 class="col-12 col-md-6 fw-bold">Account Created:</h5>
+            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end" style="color: #686565;" th:text="${createdTimestampText}">None</h6>
+        </div>
+        <div class="row mb-3">
+            <h5 class="col-12 col-md-6 fw-bold">Password:</h5>
+            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end" style="color: #686565;" >*******</h6>
+        </div>
+
+        <div class="d-flex justify-content-end pt-3">
+            <a th:href="@{editProfile}" class="btn mb-2 w-25 secondary-button">Edit</a>
+        </div>
     </div>
 </div>
+
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script>
