@@ -52,41 +52,81 @@
                         <a th:href="@{/createRenovationTask/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary ">Add New Task</a>
                     </div>
                     <div class="card shadow-sm m-4 p-3" th:each="task : ${renovationRecord.getTasks()}">
-                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
-                            <div class="justify-content-center mb-3 mb-md-0 mx-2">
-                                <img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon" class="img-fluid" style="min-width: 50px; width: 100%; max-width: 100px;"> <!-- style="width: 50px; height: 50px; margin-right: 10px;"-->
+                        <div class="row align-items-center g-3">
+
+                            <!-- Icon -->
+                            <div class="col-12 col-md-1 text-center">
+                                <img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon" class="img-fluid" style="min-width: 50px; max-width: 100px;">
                             </div>
-                            <div class="mx-2">
-                                <div class="m-2">
-                                    <span>
-                                        <strong><span>Task name: </span></strong>
-                                        <span th:text="${task.name}"></span>
-                                    </span>
+
+                            <!-- Task Info -->
+                            <div class="col-12 col-md-4">
+                                <div class="mb-2">
+                                    <strong>Task name:</strong> <span th:text="${task.name}"></span>
                                 </div>
-                                <div class="m-2">
-                                    <span>
-                                        <strong><span>Due Date: </span></strong>
-                                        <span th:text="${#temporals.format(task.date, 'dd/MM/yyyy')}"></span>
-                                    </span>
+                                <div class="mb-2">
+                                    <strong>Due Date:</strong> <span th:text="${#temporals.format(task.date, 'dd/MM/yyyy')}"></span>
                                 </div>
-                                <div class="m-2">
-                                    <span><strong>Rooms:</strong></span>
+                                <div class="mb-2">
+                                    <strong>Rooms:</strong>
                                     <span th:each="room, iterStat : ${task.getRooms()}">
-                                        <span th:text="${room.name}"></span>
-                                        <span th:if="${!iterStat.last}">, </span> <!-- Add comma separator except for the last item -->
-                                    </span>
+                        <span th:text="${room.name}"></span><span th:if="${!iterStat.last}">, </span>
+                    </span>
                                 </div>
                             </div>
-                            <div class="m-2">
-                                <span>
-                                    <strong><span>Task Description:</span></strong>
+
+                            <!-- Description -->
+                            <div class="col-12 col-md-5">
+                                <div>
+                                    <strong>Task Description:</strong>
                                     <span th:text="${task.description}"></span>
-                                </span>
+                                </div>
                             </div>
-                            <div class="mx-2">
-                                <a th:href="@{/editRenovationTask/{id}(id=${task.id})}" class="btn btn-primary text-nowrap" style="width:100%; padding: 8px">Edit Task</a>
+
+                            <!-- Action Button -->
+                            <div class="col-12 col-md-2 text-md-end text-center">
+                                <a th:href="@{/editRenovationTask/{id}(id=${task.id})}" class="btn btn-primary text-nowrap w-100">Edit Task</a>
                             </div>
+
                         </div>
+
+<!--                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">-->
+<!--                            <div class="justify-content-center mb-3 mb-md-0 mx-2">-->
+<!--                                <img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon" class="img-fluid" style="min-width: 50px; width: 100%; max-width: 100px;"> &lt;!&ndash; style="width: 50px; height: 50px; margin-right: 10px;"&ndash;&gt;-->
+<!--                            </div>-->
+<!--                            <div class="d-flex flex-column flex-grow-1 mx-2">-->
+<!--                                <div class="m-2">-->
+<!--                                    <span>-->
+<!--                                        <strong><span>Task name: </span></strong>-->
+<!--                                        <span th:text="${task.name}"></span>-->
+<!--                                    </span>-->
+<!--                                </div>-->
+<!--                                <div class="m-2">-->
+<!--                                    <span>-->
+<!--                                        <strong><span>Due Date: </span></strong>-->
+<!--                                        <span th:text="${#temporals.format(task.date, 'dd/MM/yyyy')}"></span>-->
+<!--                                    </span>-->
+<!--                                </div>-->
+<!--                                <div class="m-2">-->
+<!--                                    <span><strong>Rooms:</strong></span>-->
+<!--                                    <span th:each="room, iterStat : ${task.getRooms()}">-->
+<!--                                        <span th:text="${room.name}"></span>-->
+<!--                                        <span th:if="${!iterStat.last}">, </span> &lt;!&ndash; Add comma separator except for the last item &ndash;&gt;-->
+<!--                                    </span>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                            <div class="d-flex flex-column flex-grow-1 mx-2">-->
+<!--                                <div class="m-2">-->
+<!--                                    <span>-->
+<!--                                        <strong><span>Task Description:</span></strong>-->
+<!--                                        <span th:text="${task.description}"></span>-->
+<!--                                    </span>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                            <div class="-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">-->
+<!--                                <a th:href="@{/editRenovationTask/{id}(id=${task.id})}" class="btn btn-primary text-nowrap" style="width:100%; padding: 8px">Edit Task</a>-->
+<!--                            </div>-->
+<!--                        </div>-->
                     </div>
                 </div>
             </div>
