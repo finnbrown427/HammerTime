@@ -14,27 +14,20 @@
 
 <div>
     <div class="container mt-5">
-
         <div class="myRenovationsTitle">
             <a th:href="@{/myRenovations}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
-                <h2>RENOVATION DETAILS MOCK FOR NOW</h2>
+                <h2>Renovation Details</h2>
             </a>
         </div>
-
-
-<!--        <div style="margin-bottom: 15px;">-->
-<!--            <a th:href="@{/createRenovationRecord}" class="btn submission-button">Create new renovation record</a>-->
-<!--        </div>-->
-
         <div class="card p-4 shadow-sm mb-2">
-            <div class="d-flex justify-content-between">
-                <h3 class="w-75 card-title mb-4" th:text="|My Record: ${renovationRecord.getName()}|"></h3>
-                <a th:href="@{/editRenovationRecord/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary me-2" style="width:11%; padding: 8px">Edit Renovation Record</a>
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+                <h3 class="card-title mb-0" th:text="|My Record: ${renovationRecord.getName()}|"></h3>
+                <a th:href="@{/editRenovationRecord/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary">Edit Renovation Record</a>
             </div>
             <hr>
-            <div class="d-flex justify-content-between">
-                <div class="m-4" style="width:40%">
-                    <h4>Renovation Details:</h4><br>
+            <div class="d-flex flex-column flex-md-row justify-content-between">
+                <div class="m-4">
+                    <h3>Renovation Details:</h3><br>
                     <h5>Renovation Name:</h5>
                     <p class="ms-3" th:text="${renovationRecord.getName()}">None</p>
                     <h5>Renovation Description: </h5>
@@ -48,48 +41,50 @@
                     </div>
 
                 </div>
-                <div class="vr mx-3" ></div>
+                <!--Next two lines adapted from ChatGPT using the following prompt:
+                 How do I change between a vertical line and a horizontal line when switching between mobile view and laptop view on a web application using bootstrap-->
+                <div class="vr d-none d-md-block mx-3"></div>
+                <hr class="d-block d-md-none mx-3"/>
+
                 <div class="m-4">
-                    <div class="d-flex justify-content-between">
-                        <h4>Task Details: (placeholder)</h4>
-                        <a th:href="@{/createRenovationTask/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary me-2" style="box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);">Add New Task</a>
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+                        <h4>Task Details:</h4>
+                        <a th:href="@{/createRenovationTask/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary ">Add New Task</a>
                     </div>
                     <div class="card shadow-sm m-4 p-3" th:each="task : ${renovationRecord.getTasks()}">
-                        <div class="d-flex align-items-center">
-                            <div class="justify-content-center  mx-2" style="width: 20%">
-                                <img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon" class="w-75" > <!-- style="width: 50px; height: 50px; margin-right: 10px;"-->
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+                            <div class="justify-content-center mb-3 mb-md-0 mx-2">
+                                <img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon" class="img-fluid" style="min-width: 50px; width: 100%; max-width: 100px;"> <!-- style="width: 50px; height: 50px; margin-right: 10px;"-->
                             </div>
-                            <div class="w-25 mx-2">
-                                <div>
+                            <div class="mx-2">
+                                <div class="m-2">
                                     <span>
                                         <strong><span>Task name: </span></strong>
                                         <span th:text="${task.name}"></span>
                                     </span>
                                 </div>
-                                <br>
-                                <div>
+                                <div class="m-2">
                                     <span>
                                         <strong><span>Due Date: </span></strong>
                                         <span th:text="${#temporals.format(task.date, 'dd/MM/yyyy')}"></span>
                                     </span>
                                 </div>
-                                <br>
-                                <span>
+                                <div class="m-2">
                                     <span><strong>Rooms:</strong></span>
-                                    <span th:each="room, iterStat : ${renovationRecord.getRooms()}">
+                                    <span th:each="room, iterStat : ${task.getRooms()}">
                                         <span th:text="${room.name}"></span>
                                         <span th:if="${!iterStat.last}">, </span> <!-- Add comma separator except for the last item -->
                                     </span>
-                                </span>
+                                </div>
                             </div>
-                            <div class="w-25 mx-2">
+                            <div class="m-2">
                                 <span>
                                     <strong><span>Task Description:</span></strong>
                                     <span th:text="${task.description}"></span>
                                 </span>
                             </div>
-                            <div class="mx-2" style="width: 20%">
-                                <a th:href="@{/editRenovationTask/{id}(id=${task.id})}" class="btn btn-primary" style="width:100%; padding: 8px">Edit Task</a>
+                            <div class="mx-2">
+                                <a th:href="@{/editRenovationTask/{id}(id=${task.id})}" class="btn btn-primary text-nowrap" style="width:100%; padding: 8px">Edit Task</a>
                             </div>
                         </div>
                     </div>
