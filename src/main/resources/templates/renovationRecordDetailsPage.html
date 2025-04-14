@@ -26,19 +26,19 @@
 <!--            <a th:href="@{/createRenovationRecord}" class="btn submission-button">Create new renovation record</a>-->
 <!--        </div>-->
 
-        <div class="card p-4 shadow-sm">
+        <div class="card p-4 shadow-sm mb-2">
             <div class="d-flex justify-content-between">
                 <h3 class="w-75 card-title mb-4" th:text="|My Record: ${renovationRecord.getName()}|"></h3>
                 <a th:href="@{/editRenovationRecord/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary me-2" style="width:11%; padding: 8px">Edit Renovation Record</a>
             </div>
             <hr>
             <div class="d-flex justify-content-between">
-                <div class="m-4 w-50">
-                    <h4>Renovation Details:</h4>
+                <div class="m-4" style="width:40%">
+                    <h4>Renovation Details:</h4><br>
                     <h5>Renovation Name:</h5>
-                    <h6 class="ms-3" th:text="${renovationRecord.getName()}">None</h6>
+                    <p class="ms-3" th:text="${renovationRecord.getName()}">None</p>
                     <h5>Renovation Description: </h5>
-                    <h6 class="ms-3" th:text="${renovationRecord.getRenovationDescription()}">None</h6>
+                    <p class="ms-3" th:text="${renovationRecord.getRenovationDescription()}">None</p>
                     <h5>Renovation Rooms:</h5>
                     <div class="ms-3">
                         <span th:each="room, iterStat : ${renovationRecord.getRooms()}">
@@ -46,121 +46,55 @@
                             <span th:if="${!iterStat.last}">, </span> <!-- Add comma separator except for the last item -->
                         </span>
                     </div>
+
                 </div>
-                <div class="vr mx-3"></div>
-                <div class="m-4 w-50">
+                <div class="vr mx-3" ></div>
+                <div class="m-4">
                     <div class="d-flex justify-content-between">
                         <h4>Task Details: (placeholder)</h4>
                         <a th:href="@{/createRenovationTask/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary me-2" style="box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);">Add New Task</a>
                     </div>
                     <div class="card shadow-sm m-4 p-3" th:each="task : ${renovationRecord.getTasks()}">
-                        <div>
-                            <img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon" style="width: 20px; height: 20px; margin-right: 10px;">
-                            <h6 class="taskName" th:text="|Task Name: ${task.name}|"></h6>
-                            <h6 class="taskDescription" th:text="|Task Description: ${task.description}|"></h6>
-                            <h6 th:text="|Due Date: ${#temporals.format(task.date, 'dd/MM/yyyy')}|"></h6> <!-- &lt;!&ndash; Format date to dd/MM/yyyy https://stackoverflow.com/questions/39860643/formatting-date-in-thymeleaf &ndash;&gt;-->
-                            <span>
-                                <span><strong>Rooms:</strong></span>
-                                <span th:each="room, iterStat : ${renovationRecord.getRooms()}">
-                                    <span th:text="${room.name}"></span>
-                                    <span th:if="${!iterStat.last}">, </span> <!-- Add comma separator except for the last item -->
+                        <div class="d-flex align-items-center">
+                            <div class="justify-content-center  mx-2" style="width: 20%">
+                                <img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon" class="w-75" > <!-- style="width: 50px; height: 50px; margin-right: 10px;"-->
+                            </div>
+                            <div class="w-25 mx-2">
+                                <div>
+                                    <span>
+                                        <strong><span>Task name: </span></strong>
+                                        <span th:text="${task.name}"></span>
+                                    </span>
+                                </div>
+                                <br>
+                                <div>
+                                    <span>
+                                        <strong><span>Due Date: </span></strong>
+                                        <span th:text="${#temporals.format(task.date, 'dd/MM/yyyy')}"></span>
+                                    </span>
+                                </div>
+                                <br>
+                                <span>
+                                    <span><strong>Rooms:</strong></span>
+                                    <span th:each="room, iterStat : ${renovationRecord.getRooms()}">
+                                        <span th:text="${room.name}"></span>
+                                        <span th:if="${!iterStat.last}">, </span> <!-- Add comma separator except for the last item -->
+                                    </span>
                                 </span>
-                            </span>
+                            </div>
+                            <div class="w-25 mx-2">
+                                <span>
+                                    <strong><span>Task Description:</span></strong>
+                                    <span th:text="${task.description}"></span>
+                                </span>
+                            </div>
+                            <div class="mx-2" style="width: 20%">
+                                <a th:href="@{/editRenovationTask/{id}(id=${task.id})}" class="btn btn-primary" style="width:100%; padding: 8px">Edit Task</a>
+                            </div>
                         </div>
-<!--                    <div class="table-responsive m-4" th:if="${!renovationRecord.getTasks().isEmpty()}">-->
-<!--                        <table class="styled-table">-->
-<!--                            <thead class="table-light">-->
-<!--                            <tr>-->
-<!--                                <th style="width: 16%;" class="header">Task</th>-->
-<!--                                <th style="width: 63%;" class="header">Task Description</th>-->
-<!--                                <th style="width: 10%;" class="header">Due Date</th>-->
-<!--                                <th  style="width: 11%;" class="header"></th>-->
-<!--                            </tr>-->
-<!--                            </thead>-->
-<!--                            <tbody>-->
-<!--                            <tr th:each="task, iterStat : ${renovationRecord.getTasks()}">-->
-<!--                                <td class="taskName"><img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon" style="width: 20px; height: 20px; margin-right: 10px;"><span th:text="${task.name}"></span></td>-->
-<!--                                <td class="taskDescription" th:text="${task.description}"></td>-->
-<!--                                <td class="taskDates" th:text="${#temporals.format(task.date, 'dd/MM/yyyy')}"></td> &lt;!&ndash; Format date to dd/MM/yyyy https://stackoverflow.com/questions/39860643/formatting-date-in-thymeleaf &ndash;&gt;-->
-<!--                                <td class="editButton">-->
-<!--                                    <a th:href="@{/editRenovationTask/{id}(id=${task.id})}" class="btn submission-button" style="width:100%; padding: 8px">Edit Task</a>-->
-<!--                                </td>-->
-<!--                            </tr>-->
-<!--                            </tbody>-->
-<!--                        </table>-->
                     </div>
                 </div>
             </div>
-
-
-
-<!--            <div th:each="response : ${responses}">-->
-<!--                <div>-->
-<!--                    <details>-->
-<!--                        <summary class="summary-bar" style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%);">-->
-<!--                            <span th:utext="'<b>' + ${response.name} + '</b>    -  (click to drop down)'"></span>-->
-<!--                            <span class="d-flex justify-content-end">-->
-<!--                                <a th:href="@{/createRenovationTask/{id}(id=${response.id})}" class="btn btn-primary me-2" style="box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);">Add New Task</a>-->
-<!--                                <a href="#" class="btn btn-danger delete-button"-->
-<!--                                   data-bs-toggle="modal"-->
-<!--                                   data-bs-target="#confirmModal"-->
-<!--                                   th:data-href="@{/{id}/delete(id=${response.id})}">Delete</a>-->
-<!--                            </span>-->
-<!--                        </summary>-->
-<!--                        &lt;!&ndash; Table for each record &ndash;&gt;-->
-<!--                        <div class="table-responsive">-->
-<!--                            <table class="styled-table">-->
-<!--                                <thead class="table-light">-->
-<!--                                <tr>-->
-<!--                                    <th style="width: 16%;" class="header">Name</th>-->
-<!--                                    <th style="width: 63%;" class="header">Description</th>-->
-<!--                                    <th style="width: 10%;" class="header">List of Rooms</th>-->
-<!--                                    <th style="width: 11%;" class="editButton">-->
-<!--                                        <a th:href="@{/editRenovationRecord/{id}(id=${response.id})}" class="btn submission-button" style="width:100%; padding: 8px">Edit</a>-->
-<!--                                    </th>-->
-<!--                                </tr>-->
-<!--                                </thead>-->
-<!--                                <tbody>-->
-<!--                                <tr>-->
-<!--                                    <td class="renovationName" th:text="${response.name}" ></td>-->
-<!--                                    <td class="renovationDescription" th:text="${response.renovationDescription}"></td>-->
-<!--                                    <td colspan="3" class="renovationRooms">-->
-<!--                                    <span th:each="room, iterStat : ${response.rooms}">-->
-<!--                                        <span th:text="${room.name}"></span>-->
-<!--                                        <span th:if="${!iterStat.last}">, </span> &lt;!&ndash; Add comma separator except for the last item &ndash;&gt;-->
-<!--                                    </span>-->
-<!--                                    </td>-->
-<!--                                </tr>-->
-<!--                                </tbody>-->
-<!--                            </table>-->
-<!--                        </div>-->
-
-<!--                        <div class="table-responsive" th:if="${!response.tasks.isEmpty()}">-->
-<!--                            <table class="styled-table">-->
-<!--                                <thead class="table-light">-->
-<!--                                <tr>-->
-<!--                                    <th style="width: 16%;" class="header">Task</th>-->
-<!--                                    <th style="width: 63%;" class="header">Task Description</th>-->
-<!--                                    <th style="width: 10%;" class="header">Due Date</th>-->
-<!--                                    <th  style="width: 11%;" class="header"></th>-->
-<!--                                </tr>-->
-<!--                                </thead>-->
-<!--                                <tbody>-->
-<!--                                <tr th:each="task, iterStat : ${response.tasks}">-->
-<!--                                    <td class="taskName"><img src="/images/task_icons/wrench-adjustable-circle.svg" alt="Task Icon" style="width: 20px; height: 20px; margin-right: 10px;"><span th:text="${task.name}"></span></td>-->
-<!--                                    <td class="taskDescription" th:text="${task.description}"></td>-->
-<!--                                    <td class="taskDates" th:text="${#temporals.format(task.date, 'dd/MM/yyyy')}"></td> &lt;!&ndash; Format date to dd/MM/yyyy https://stackoverflow.com/questions/39860643/formatting-date-in-thymeleaf &ndash;&gt;-->
-<!--                                    <td class="editButton">-->
-<!--                                        <a th:href="@{/editRenovationTask/{id}(id=${task.id})}" class="btn submission-button" style="width:100%; padding: 8px">Edit Task</a>-->
-<!--                                    </td>-->
-<!--                                </tr>-->
-<!--                                </tbody>-->
-<!--                            </table>-->
-<!--                        </div>-->
-<!--                    </details>-->
-<!--                    <div class="mb-4"></div>-->
-<!--                </div>-->
-<!--            </div>-->
             <div class="mt-4">
                 <a th:href="@{/home}" class="btn btn-secondary">Home</a>
             </div>
