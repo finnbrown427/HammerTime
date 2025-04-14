@@ -33,13 +33,13 @@ public class RenovationDescriptionValidator {
      * @return true if validation fails
      */
     public boolean isInvalidTaskDescription(String description, Model model) {
-        if (description == null || description.isBlank() || description. isEmpty()) {
-            model.addAttribute("errorMessage", "Task description cannot be empty.");
+        if (description == null || description.isBlank() || description.isEmpty()) {
+            model.addAttribute("descriptionError", "Task description cannot be empty.");
             model.addAttribute("descriptionClass", "is-invalid");
             return true;
         }
         if (description.length() > MAX_DESCRIPTION_LENGTH) {
-            model.addAttribute("errorMessage", "Task description must be 512 characters or less");
+            model.addAttribute("descriptionError", "Task description must be 512 characters or less");
             model.addAttribute("descriptionClass", "is-invalid");
             return true;
         }
