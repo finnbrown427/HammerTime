@@ -17,7 +17,7 @@ public class Task {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 512)
     private String description;
 
     @Column(nullable = true)
