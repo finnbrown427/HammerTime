@@ -8,7 +8,7 @@
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
 
-<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-myRenovations}, '/main')}"></nav>
+<nav th:insert="~{fragments/general.html :: navbar_general(~{fragments/general.html :: navbar-buttons-myRenovations}, '/main')}"></nav>
 
 <body>
 
@@ -20,12 +20,12 @@
             </a>
         </div>
         <div class="card p-4 shadow-sm mb-2">
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+            <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-2">
                 <h3 class="card-title mb-0" th:text="|My Record: ${renovationRecord.getName()}|"></h3>
                 <a th:href="@{/editRenovationRecord/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary">Edit Renovation Record</a>
             </div>
             <hr>
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-stretch">
+            <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-stretch">
                 <div class="m-4">
                     <h3 class="text-nowrap">Renovation Details:</h3><br>
                     <h5 class="text-nowrap">Renovation Name:</h5>
@@ -35,8 +35,7 @@
                     <h5 class="text-nowrap">Renovation Rooms:</h5>
                     <div class="ms-3">
                         <span th:each="room, iterStat : ${renovationRecord.getRooms()}">
-                            <span th:text="${room.name}"></span>
-                            <span th:if="${!iterStat.last}">, </span> <!-- Add comma separator except for the last item -->
+                            <span th:text="${room.name} + (${!iterStat.last} ? ', ': '')"></span>
                         </span>
                     </div>
 
@@ -45,22 +44,22 @@
                  How do I change between a vertical line and a horizontal line when switching between mobile view and laptop view on a web application using bootstrap
                 The first line makes a vertical line (rule) that is none for small screens and displays for medium screens or above
                 The second line makes a horizontal line (rule) that shows for small and doesn't for medium screens or above,-->
-                <div class="col-md-1 d-none d-md-flex justify-content-center">
+                <div class="col-xl-1 d-none d-xl-flex justify-content-center">
                     <div style="height: 100%; width: 1px; background-color: rgba(0, 0, 0, 0.25);"></div>
                 </div>
-                <hr class="d-block d-md-none mx-3"/>
+                <hr class="d-block d-xl-none mx-3"/>
 
                 <div class="m-4">
-                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+                    <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-2">
                         <h4>Task Details:</h4>
                         <a th:href="@{/createRenovationTask/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary ">Add New Task</a>
                     </div>
                     <div class="card shadow-sm m-4 p-3" th:each="task : ${renovationRecord.getTasks()}">
                         <div class="row align-items-center g-3">
-                            <div class="col-12 col-md-2 text-center">
+                            <div class="col-12 col-xl-2 text-center">
                                 <img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon" class="img-fluid" style="min-width: 50px; max-width: 100px;">
                             </div>
-                            <div class="col-12 col-md-3">
+                            <div class="col-12 col-xl-3">
                                 <div class="mb-2">
                                     <strong>Task name:</strong> <span th:text="${task.name}"></span>
                                 </div>
@@ -70,27 +69,23 @@
                                 <div class="mb-2">
                                     <strong>Rooms: </strong>
                                     <span th:each="room, iterStat : ${task.getRooms()}">
-                                        <span th:text="${room.name}"></span>
-                                        <span th:if="${!iterStat.last}">, </span>
+                                        <span th:text="${room.name} + (${!iterStat.last} ? ', ': '')"></span>
                                     </span>
                                 </div>
                             </div>
-                            <div class="col-12 col-md-5">
+                            <div class="col-12 col-xl-5">
                                 <div>
                                     <strong>Task Description:  </strong>
                                     <span th:text="${task.description}"></span>
                                 </div>
                             </div>
-                            <div class="col-12 col-md-2 text-md-end text-center">
-                                <a th:href="@{/editRenovationTask/{id}(id=${task.id})}" class="btn btn-primary text-nowrap w-100">Edit Task</a>
+                            <div class="col-12 col-xl-2 text-xl-end text-center">
+                                <a th:href="@{/editRenovationTask/{id}(id=${task.id})}" class="btn btn-primary w-100 w-xl-auto">Edit Task</a>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-<!--            <div class="mt-4">-->
-<!--                <a th:href="@{/home}" class="btn btn-secondary">Home</a>-->
-<!--            </div>-->
         </div>
     </div>
 </div>
