@@ -8,23 +8,25 @@
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
 
-<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-myRenovations}, '/main')}"></nav>
+<nav th:insert="~{fragments/general.html :: navbar_general(~{fragments/general.html :: navbar-buttons-myRenovations}, '/main')}"></nav>
 
 <body>
 
 <div>
     <div class="container mt-5">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-center">
+            <div class="myRenovationsTitle">
+                <a th:href="@{/myRenovations}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
+                    <h2>My Renovations</h2>
+                </a>
+            </div>
 
-        <div class="myRenovationsTitle">
-            <a th:href="@{/myRenovations}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
-                <h2>My Renovations</h2>
-            </a>
+
+            <div style="margin-bottom: 15px;">
+                <a th:href="@{/createRenovationRecord}" class="btn btn-primary">Create new renovation record</a>
+            </div>
         </div>
 
-
-        <div style="margin-bottom: 15px;">
-            <a th:href="@{/createRenovationRecord}" class="btn submission-button">Create new renovation record</a>
-        </div>
 
 
         <div class="card p-4 shadow-sm">
@@ -38,7 +40,7 @@
             </form>
 
 
-            <div th:each="response : ${responses}">
+            <div th:each="response : ${records}">
                 <div>
                     <details>
                         <summary class="summary-bar" style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%);">
