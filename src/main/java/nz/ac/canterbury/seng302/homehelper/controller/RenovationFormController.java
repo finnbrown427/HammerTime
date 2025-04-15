@@ -104,6 +104,8 @@ public class RenovationFormController {
         Account account = accountService.getAccountByEmail(accountEmail);
 
         List<Room> roomEntities = roomService.convertToRooms(roomList);
+
+        renovationDescription = renovationDescription.trim(); //
         RenovationRecord renovationRecord = new RenovationRecord(name, renovationDescription, roomEntities, account, List.of());
         roomService.setRenovationRecords(roomEntities, renovationRecord);
 
