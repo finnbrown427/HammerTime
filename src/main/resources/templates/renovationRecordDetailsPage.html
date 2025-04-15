@@ -8,7 +8,7 @@
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
 
-<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
+<nav th:insert="~{fragments/general.html :: navbar_general(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 
 <body>
@@ -66,12 +66,6 @@
                                 </div>
                                 <div class="mb-2">
                                     <strong>Due Date:</strong> <span th:text="${#temporals.format(task.date, 'dd/MM/yyyy')}"></span>
-                                </div>
-                                <div class="mb-2">
-                                    <strong>Rooms: </strong>
-                                    <span th:each="room, iterStat : ${task.getRooms()}">
-                                        <span th:text="${room.name} + (${!iterStat.last} ? ', ': '')"></span>
-                                    </span>
                                 </div>
                             </div>
                             <div class="col-12 col-xl-5">
