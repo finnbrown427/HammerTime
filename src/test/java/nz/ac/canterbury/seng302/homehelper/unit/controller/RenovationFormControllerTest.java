@@ -210,7 +210,7 @@ public class RenovationFormControllerTest {
         assertEquals("Room added successfully!", response.getBody());
     }
     @Test
-    void testUpdateForm_NotUniqueDueToWhitespaceName() {
+    void testUpdateForm_NameNotUniqueDueToWhitespaceName_UpdateUnsuccessful() {
         Long id = 2L;
         String originalName = "House 2";
         String nameWithWhitespace = "     House     ";
