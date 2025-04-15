@@ -25,14 +25,14 @@
                 <a th:href="@{/editRenovationRecord/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary">Edit Renovation Record</a>
             </div>
             <hr>
-            <div class="d-flex flex-column flex-md-row justify-content-between">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-stretch">
                 <div class="m-4">
-                    <h3>Renovation Details:</h3><br>
-                    <h5>Renovation Name:</h5>
+                    <h3 class="text-nowrap">Renovation Details:</h3><br>
+                    <h5 class="text-nowrap">Renovation Name:</h5>
                     <p class="ms-3" th:text="${renovationRecord.getName()}">None</p>
-                    <h5>Renovation Description: </h5>
+                    <h5 class="text-nowrap">Renovation Description: </h5>
                     <p class="ms-3" th:text="${renovationRecord.getRenovationDescription()}">None</p>
-                    <h5>Renovation Rooms:</h5>
+                    <h5 class="text-nowrap">Renovation Rooms:</h5>
                     <div class="ms-3">
                         <span th:each="room, iterStat : ${renovationRecord.getRooms()}">
                             <span th:text="${room.name}"></span>
@@ -41,9 +41,13 @@
                     </div>
 
                 </div>
-                <!--Next two lines adapted from ChatGPT using the following prompt:
-                 How do I change between a vertical line and a horizontal line when switching between mobile view and laptop view on a web application using bootstrap-->
-                <div class="vr d-none d-md-block mx-3"></div>
+                <!--Next few lines adapted from ChatGPT using the following prompt:
+                 How do I change between a vertical line and a horizontal line when switching between mobile view and laptop view on a web application using bootstrap
+                The first line makes a vertical line (rule) that is none for small screens and displays for medium screens or above
+                The second line makes a horizontal line (rule) that shows for small and doesn't for medium screens or above,-->
+                <div class="col-md-1 d-none d-md-flex justify-content-center">
+                    <div style="height: 100%; width: 1px; background-color: rgba(0, 0, 0, 0.25);"></div>
+                </div>
                 <hr class="d-block d-md-none mx-3"/>
 
                 <div class="m-4">
@@ -53,14 +57,10 @@
                     </div>
                     <div class="card shadow-sm m-4 p-3" th:each="task : ${renovationRecord.getTasks()}">
                         <div class="row align-items-center g-3">
-
-                            <!-- Icon -->
-                            <div class="col-12 col-md-1 text-center">
+                            <div class="col-12 col-md-2 text-center">
                                 <img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon" class="img-fluid" style="min-width: 50px; max-width: 100px;">
                             </div>
-
-                            <!-- Task Info -->
-                            <div class="col-12 col-md-4">
+                            <div class="col-12 col-md-3">
                                 <div class="mb-2">
                                     <strong>Task name:</strong> <span th:text="${task.name}"></span>
                                 </div>
@@ -68,114 +68,34 @@
                                     <strong>Due Date:</strong> <span th:text="${#temporals.format(task.date, 'dd/MM/yyyy')}"></span>
                                 </div>
                                 <div class="mb-2">
-                                    <strong>Rooms:</strong>
+                                    <strong>Rooms: </strong>
                                     <span th:each="room, iterStat : ${task.getRooms()}">
-                        <span th:text="${room.name}"></span><span th:if="${!iterStat.last}">, </span>
-                    </span>
+                                        <span th:text="${room.name}"></span>
+                                        <span th:if="${!iterStat.last}">, </span>
+                                    </span>
                                 </div>
                             </div>
-
-                            <!-- Description -->
                             <div class="col-12 col-md-5">
                                 <div>
-                                    <strong>Task Description:</strong>
+                                    <strong>Task Description:  </strong>
                                     <span th:text="${task.description}"></span>
                                 </div>
                             </div>
-
-                            <!-- Action Button -->
                             <div class="col-12 col-md-2 text-md-end text-center">
                                 <a th:href="@{/editRenovationTask/{id}(id=${task.id})}" class="btn btn-primary text-nowrap w-100">Edit Task</a>
                             </div>
-
                         </div>
-
-<!--                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">-->
-<!--                            <div class="justify-content-center mb-3 mb-md-0 mx-2">-->
-<!--                                <img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon" class="img-fluid" style="min-width: 50px; width: 100%; max-width: 100px;"> &lt;!&ndash; style="width: 50px; height: 50px; margin-right: 10px;"&ndash;&gt;-->
-<!--                            </div>-->
-<!--                            <div class="d-flex flex-column flex-grow-1 mx-2">-->
-<!--                                <div class="m-2">-->
-<!--                                    <span>-->
-<!--                                        <strong><span>Task name: </span></strong>-->
-<!--                                        <span th:text="${task.name}"></span>-->
-<!--                                    </span>-->
-<!--                                </div>-->
-<!--                                <div class="m-2">-->
-<!--                                    <span>-->
-<!--                                        <strong><span>Due Date: </span></strong>-->
-<!--                                        <span th:text="${#temporals.format(task.date, 'dd/MM/yyyy')}"></span>-->
-<!--                                    </span>-->
-<!--                                </div>-->
-<!--                                <div class="m-2">-->
-<!--                                    <span><strong>Rooms:</strong></span>-->
-<!--                                    <span th:each="room, iterStat : ${task.getRooms()}">-->
-<!--                                        <span th:text="${room.name}"></span>-->
-<!--                                        <span th:if="${!iterStat.last}">, </span> &lt;!&ndash; Add comma separator except for the last item &ndash;&gt;-->
-<!--                                    </span>-->
-<!--                                </div>-->
-<!--                            </div>-->
-<!--                            <div class="d-flex flex-column flex-grow-1 mx-2">-->
-<!--                                <div class="m-2">-->
-<!--                                    <span>-->
-<!--                                        <strong><span>Task Description:</span></strong>-->
-<!--                                        <span th:text="${task.description}"></span>-->
-<!--                                    </span>-->
-<!--                                </div>-->
-<!--                            </div>-->
-<!--                            <div class="-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">-->
-<!--                                <a th:href="@{/editRenovationTask/{id}(id=${task.id})}" class="btn btn-primary text-nowrap" style="width:100%; padding: 8px">Edit Task</a>-->
-<!--                            </div>-->
-<!--                        </div>-->
                     </div>
                 </div>
             </div>
-            <div class="mt-4">
-                <a th:href="@{/home}" class="btn btn-secondary">Home</a>
-            </div>
-        </div>
-
-
-
-    </div>
-    <!-- Uses bootstrap mogul plugin for custom deletion confirmation box -->
-    <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Confirm Deletion</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    Are you sure you want to delete this renovation record?
-
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <a id="confirmDeleteBtn" href="#" class="btn btn-danger">Delete</a>
-                </div>
-            </div>
+<!--            <div class="mt-4">-->
+<!--                <a th:href="@{/home}" class="btn btn-secondary">Home</a>-->
+<!--            </div>-->
         </div>
     </div>
 </div>
-
 </body>
 </html>
-
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
-
-<script>
-    // chat-gpt assisted in making this script for triggering pop up on button delete - gho74
-    document.addEventListener("DOMContentLoaded", function () {
-        let deleteLink = document.getElementById("confirmDeleteBtn");
-
-        document.querySelectorAll(".delete-btn").forEach(button => {
-            button.addEventListener("click", function () {
-                let href = this.getAttribute("data-href");
-                deleteLink.setAttribute("href", href);
-            });
-        });
-    });
-</script>
 
 
