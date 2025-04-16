@@ -317,6 +317,8 @@ public class RenovationFormController {
                              Model model) {
         logger.info("POST /editRenovationRecord/{id}/update");
 
+        newDescription = newDescription.trim();
+
         String trimmedName = newName.trim(); // Trim name so that names with whitespace are not considered unique to identical names without whitespace
 
         RenovationRecord originalRenovationRecord = renovationRecordService.getRenovationRecordById(id);

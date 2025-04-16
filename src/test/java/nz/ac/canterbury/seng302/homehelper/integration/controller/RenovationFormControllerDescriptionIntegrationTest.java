@@ -334,7 +334,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("renovationDescription", validLongDescription)
                         .param("rooms", roomParams.get(0), roomParams.get(1))
                         .param("originalName", "John"))
-                .andExpect(view().name("redirect:/myRenovations"))
+                .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
@@ -380,7 +380,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("renovationDescription", validLongDescription)
                         .param("rooms", roomParams.get(0), roomParams.get(1))
                         .param("originalName", "John"))
-                .andExpect(view().name("redirect:/myRenovations"))
+                .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
@@ -401,6 +401,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
 
         RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
+        String oldDescription = renovationRecord.getRenovationDescription();
 
         Room room1 = new Room();
         room1.setName("Living Room");
@@ -426,7 +427,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("renovationDescription", validLongDescription)
                         .param("rooms", roomParams.get(0), roomParams.get(1))
                         .param("originalName", "John"))
-                .andExpect(view().name("redirect:/myRenovations"))
+                .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
@@ -472,7 +473,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("renovationDescription", validSpacesAtStartDescription)
                         .param("rooms", roomParams.get(0), roomParams.get(1))
                         .param("originalName", "John"))
-                .andExpect(view().name("redirect:/myRenovations"))
+                .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
@@ -518,7 +519,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("renovationDescription", validSpacesAtEndDescription)
                         .param("rooms", roomParams.get(0), roomParams.get(1))
                         .param("originalName", "John"))
-                .andExpect(view().name("redirect:/myRenovations"))
+                .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
