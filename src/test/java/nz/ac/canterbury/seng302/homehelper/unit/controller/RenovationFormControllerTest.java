@@ -3,6 +3,7 @@ import nz.ac.canterbury.seng302.homehelper.controller.RenovationFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.RoomService;
@@ -14,12 +15,13 @@ import org.mockito.Mockito;
 import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 
@@ -206,5 +208,38 @@ public class RenovationFormControllerTest {
         ResponseEntity<String> response = renovationFormController.roomErrorCreate("卧室");
         assertEquals(200, response.getStatusCode().value());
         assertEquals("Room added successfully!", response.getBody());
+    }
+    @Test
+    void testUpdateForm_NameNotUniqueDueToWhitespaceName_UpdateUnsuccessful() {
+        Long id = 2L;
+        String originalName = "House 2";
+        String nameWithWhitespace = "     House     ";
+        String trimmedName = nameWithWhitespace.trim(); // "House"
+        String newDescription = "Updated description";
+        List<String> roomList = new ArrayList<>();
+
+        Account mockAccount = Mockito.mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(mockAccount.getRenovationRecords()).thenReturn(new ArrayList<>());
+
+        RenovationRecord recordToEdit = new RenovationRecord(originalName, "Old desc", new ArrayList<>(), mockAccount, null);
+        recordToEdit.setId(id);
+        when(renovationRecordServiceSpy.getRenovationRecordById(id)).thenReturn(recordToEdit);
+
+        // Simulate that another record with name "House" already exists
+        when(renovationRecordServiceSpy.recordNameNotUniqueForThisUser(eq(accountId), argThat(record ->
+                record.getName().equals(trimmedName)))).thenReturn(true);
+
+        Model model = Mockito.mock(Model.class);
+        String result = renovationFormController.updateForm(id, nameWithWhitespace, newDescription, roomList, originalName, null, model);
+
+        // Assert: should stay on the edit page
+        assertEquals("editRenovationRecordPage", result);
+
+        // Check expected model attributes
+        Mockito.verify(model).addAttribute("errorMessage", "Renovation names must be unique");
+        Mockito.verify(model).addAttribute("displayName", nameWithWhitespace.trim());
+        Mockito.verify(model).addAttribute("displayRenovationDescription", newDescription);
+        Mockito.verify(model).addAttribute("displayRooms", roomList);
     }
 }

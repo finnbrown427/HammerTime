@@ -198,22 +198,19 @@ public class RenovationFormController {
         }
 
         // Validation here
-        boolean errored = false;
+        boolean nameError = renovationNameValidator.isValidRenovationName(taskName, model, false, false, "", true);
+        boolean descriptionError = renovationDescriptionValidator.isInvalidTaskDescription(taskDescription, model);
+        boolean dateErrorFormat = false;
+        boolean dateErrorTimeframe = false;
+
         LocalDate parsedDueDate = null;
-        errored = renovationNameValidator.isValidRenovationName(taskName, model, false, false, "", true);
-        if (!errored) {
-            errored = renovationDescriptionValidator.isInvalidTaskDescription(taskDescription, model);
-        }
-        if(!errored && dueDate != null && !dueDate.isEmpty()) {
-            errored = dateFormatValidation.isInvalidYYYYMMDDDate(dueDate, model);
-        }
-        if (!errored && dueDate != null && !dueDate.isEmpty()){
+        if(dueDate != null && !dueDate.isEmpty()) {
+            dateErrorFormat = dateFormatValidation.isInvalidYYYYMMDDDate(dueDate, model);
             parsedDueDate = LocalDate.parse(dueDate);
+            dateErrorTimeframe = dateFormatValidation.isDateInPast(parsedDueDate, model);
         }
-        if (!errored  && dueDate != null && !dueDate.isEmpty()) {
-            errored = dateFormatValidation.isDateInPast(parsedDueDate, model);
-        }
-        if (errored) {
+
+        if (nameError || descriptionError || dateErrorFormat || dateErrorTimeframe) {
             resetTaskModel(model, taskName, taskDescription, dueDate, chosenRooms);
             model.addAttribute("renovationRecord", renovationRecord);
             model.addAttribute("rooms", rooms);
@@ -243,7 +240,7 @@ public class RenovationFormController {
             }
         }
         taskService.saveTask(newTask);
-        return "redirect:/myRenovations";
+        return "redirect:/{id}/renovationDetails";
     }
 
     /**
@@ -320,7 +317,7 @@ public class RenovationFormController {
                              Model model) {
         logger.info("POST /editRenovationRecord/{id}/update");
 
-        newDescription = newDescription.trim();
+        String trimmedName = newName.trim(); // Trim name so that names with whitespace are not considered unique to identical names without whitespace
 
         RenovationRecord originalRenovationRecord = renovationRecordService.getRenovationRecordById(id);
         List<Room> existingRooms = originalRenovationRecord.getRooms();
@@ -347,16 +344,17 @@ public class RenovationFormController {
             roomService.deleteRemovedRooms(removedRoomIds);
         }
 
-
-
         // get user account
         String accountEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(accountEmail);
 
         // validate new entries
         errored = false;
-        boolean isNotUniqueRecord = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), originalRenovationRecord);
-        errored = renovationNameValidator.isValidRenovationName(newName, model, false, isNotUniqueRecord, originalName, false);
+        // Create a dummy record with the new name and current ID for uniqueness check
+        RenovationRecord tempRecord = new RenovationRecord(trimmedName, newDescription, updatedRooms, account, null);
+        tempRecord.setId(originalRenovationRecord.getId());
+        boolean isNotUniqueRecord = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), tempRecord);
+        errored = renovationNameValidator.isValidRenovationName(trimmedName, model, false, isNotUniqueRecord, originalName, false);
         if (!errored) {
             errored = renovationDescriptionValidator.isInvalidRenovationDescription(newDescription, model);
         }
@@ -368,8 +366,8 @@ public class RenovationFormController {
             model.addAttribute("renovationRecord", originalRenovationRecord);
             return "editRenovationRecordPage";
         } else {
-            renovationRecordService.saveEdits(originalRenovationRecord, newName, newDescription, updatedRooms);
-            return "redirect:/myRenovations";
+            renovationRecordService.saveEdits(originalRenovationRecord, trimmedName, newDescription, updatedRooms);
+            return "redirect:/{id}/renovationDetails";
         }
     }
 
@@ -402,37 +400,29 @@ public class RenovationFormController {
         List<Room> updatedRooms = roomService.getRoomsByIds(roomsSelectedIds);
 
         // Validation here
-        boolean errored = false;
+        boolean nameError = renovationNameValidator.isValidRenovationName(newName, model, false, false, "", true);
+        boolean descriptionError = renovationDescriptionValidator.isInvalidTaskDescription(newDescription, model);
+        boolean dateErrorFormat = false;
+        boolean dateErrorTimeframe = false;
+
         LocalDate parsedDueDate = null;
-        errored = renovationNameValidator.isValidRenovationName(newName, model, false, false, "", true);
-        if (!errored) {
-            errored = renovationDescriptionValidator.isInvalidTaskDescription(newDescription, model);
-        }
-        if(!errored && newDate != null && !newDate.isEmpty()) {
-            errored = dateFormatValidation.isInvalidYYYYMMDDDate(newDate, model);
-        }
-        if (!errored && newDate != null && !newDate.isEmpty()){
+        if(newDate != null && !newDate.isEmpty()) {
+            dateErrorFormat = dateFormatValidation.isInvalidYYYYMMDDDate(newDate, model);
             parsedDueDate = LocalDate.parse(newDate);
+            dateErrorTimeframe = dateFormatValidation.isDateInPast(parsedDueDate, model);
         }
-        if (!errored  && newDate != null && !newDate.isEmpty()) {
-            errored = dateFormatValidation.isDateInPast(parsedDueDate, model);
-        }
-        if (errored) {
+
+        if (nameError || descriptionError || dateErrorFormat || dateErrorTimeframe) {
             resetTaskModel(model, newName, newDescription, newDate, updatedRooms);
             model.addAttribute("renovationTask", originalTask);
             model.addAttribute("rooms", renovationRecord.getRooms());
-            model.addAttribute("selectedRooms", roomsSelected);
-            model.addAttribute("displayName", newName);
-            model.addAttribute("displayTaskDescription", newDescription);
-            model.addAttribute("displayDate", newDate);
 
             return "editRenovationTaskPage";
         }
 
-
         taskService.saveEdits(originalTask, newName, newDescription, parsedDueDate, updatedRooms);
 
-        return "redirect:/myRenovations";
+        return "redirect:/{id}/renovationDetails";
     }
 
     /**

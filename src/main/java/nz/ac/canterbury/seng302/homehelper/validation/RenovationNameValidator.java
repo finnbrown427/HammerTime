@@ -18,7 +18,8 @@ public class RenovationNameValidator {
      * @param model             Model to pass error messages through to the user
      * @param isNewRecord       If we are creating a new record, we need to check the name doesn't already exist
      * @param recordIsNotUnique Checks whether the user already has a record with this name
-     * @param isTask
+     * @param originalName    The original name of the record, used to check if the name has changed
+     * @param isTask          If we are creating a task, we need to check the name doesn't already exist
      * @return true if validity check pass
      */
     public boolean isValidRenovationName(String renovationName, Model model, boolean isNewRecord, boolean recordIsNotUnique, String originalName, boolean isTask) {
@@ -27,7 +28,7 @@ public class RenovationNameValidator {
         //Check name isn't empty
         if (name == null || name.trim().isEmpty()) {
             if (isTask) {
-                model.addAttribute("errorMessage", "Task name cannot be empty and must only include letters, numbers, " +
+                model.addAttribute("nameError", "Task name cannot be empty and must only include letters, numbers, " +
                         "spaces, dots, hyphens or apostrophes");
                 model.addAttribute("nameClass", "is-invalid");
                 return true;
@@ -46,12 +47,12 @@ public class RenovationNameValidator {
         String nameValidityRegex = "[\\p{L}\\d\\s'-]*$";
         if (!name.matches(nameValidityRegex)) {//Checks name against regular expression for character validation
             if (isTask) {
-                model.addAttribute("errorMessage", "Task name cannot be empty and must only include letters, numbers, " +
+                model.addAttribute("nameError", "Task name cannot be empty and must only include letters, numbers, " +
                         "spaces, dots, hyphens or apostrophes");
                 model.addAttribute("nameClass", "is-invalid");
                 return true;
             }
-            model.addAttribute("errorMessage", "Renovation record name must only include letters, " +
+            model.addAttribute("nameError", "Renovation record name must only include letters, " +
                     "numbers, spaces, dots, hyphens or apostrophes");
             model.addAttribute("nameClass", "is-invalid");
             return true;

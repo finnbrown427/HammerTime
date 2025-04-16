@@ -14,6 +14,7 @@ import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.ui.Model;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableAsync;
@@ -28,6 +29,7 @@ import java.util.Random;
 /**
  * This class is used to create a default account if one does not exist
  */
+@Profile("app")
 @Configuration
 @EnableAsync
 public class AppStartupConfig implements ApplicationRunner {
@@ -55,8 +57,8 @@ public class AppStartupConfig implements ApplicationRunner {
         Account account2 = addDefaultAccount("jane@example.com", "jane", "j", "P4$$word", "ROLE_CONFIRMED");
         addDefaultAccount("bob@example.com", "bob", "b", "P4$$word", "ROLE_UNCONFIRMED");
 
-//        addTestData(account1);
-//        addTestData(account2);
+        addTestData(account1);
+        addTestData(account2);
     }
 
     /**
