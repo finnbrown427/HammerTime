@@ -238,7 +238,7 @@ public class RenovationFormController {
             }
         }
         taskService.saveTask(newTask);
-        return "redirect:/myRenovations";
+        return "redirect:/{id}/renovationDetails";
     }
 
     /**
@@ -365,7 +365,7 @@ public class RenovationFormController {
             return "editRenovationRecordPage";
         } else {
             renovationRecordService.saveEdits(originalRenovationRecord, trimmedName, newDescription, updatedRooms);
-            return "redirect:/myRenovations";
+            return "redirect:/{id}/renovationDetails";
         }
     }
 
@@ -420,7 +420,7 @@ public class RenovationFormController {
 
         taskService.saveEdits(originalTask, newName, newDescription, parsedDueDate, updatedRooms);
 
-        return "redirect:/myRenovations";
+        return "redirect:/{id}/renovationDetails";
     }
 
     /**
