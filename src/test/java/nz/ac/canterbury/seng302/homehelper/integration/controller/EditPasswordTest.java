@@ -134,6 +134,7 @@ public class EditPasswordTest {
         String EMPTY_PASSWORD = "";
         String DIFFERENT_PASSWORD = "differentPassword";
         String SHORT_PASSWORD = "short";
+        String CONTAINS_PROFILE_DETAILS_PASSWORD = "JohnDoe123!";
 
         return Stream.of(
                 Arguments.of(INCORRECT_OLD_PASSWORD, VALID_NEW_PASSWORD, VALID_NEW_PASSWORD),
@@ -142,7 +143,8 @@ public class EditPasswordTest {
                 Arguments.of(EMPTY_PASSWORD, EMPTY_PASSWORD, EMPTY_PASSWORD),
                 Arguments.of(VALID_OLD_PASSWORD, VALID_NEW_PASSWORD, EMPTY_PASSWORD),
                 Arguments.of(VALID_OLD_PASSWORD, VALID_NEW_PASSWORD, DIFFERENT_PASSWORD),
-                Arguments.of(VALID_OLD_PASSWORD, SHORT_PASSWORD, SHORT_PASSWORD)
+                Arguments.of(VALID_OLD_PASSWORD, SHORT_PASSWORD, SHORT_PASSWORD),
+                Arguments.of(VALID_OLD_PASSWORD, CONTAINS_PROFILE_DETAILS_PASSWORD, CONTAINS_PROFILE_DETAILS_PASSWORD)
         );
     }
 
