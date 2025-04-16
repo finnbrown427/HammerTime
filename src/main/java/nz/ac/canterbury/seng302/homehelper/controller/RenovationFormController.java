@@ -105,7 +105,7 @@ public class RenovationFormController {
 
         List<Room> roomEntities = roomService.convertToRooms(roomList);
 
-        renovationDescription = renovationDescription.trim(); //
+        renovationDescription = renovationDescription.trim();
         RenovationRecord renovationRecord = new RenovationRecord(name, renovationDescription, roomEntities, account, List.of());
         roomService.setRenovationRecords(roomEntities, renovationRecord);
 
@@ -320,6 +320,8 @@ public class RenovationFormController {
                              Model model) {
         logger.info("POST /editRenovationRecord/{id}/update");
 
+        newDescription = newDescription.trim();
+
         RenovationRecord originalRenovationRecord = renovationRecordService.getRenovationRecordById(id);
         List<Room> existingRooms = originalRenovationRecord.getRooms();
         List<Room> updatedRooms = new ArrayList<>();
@@ -344,6 +346,8 @@ public class RenovationFormController {
         if (!removedRoomIds.isEmpty()) {
             roomService.deleteRemovedRooms(removedRoomIds);
         }
+
+
 
         // get user account
         String accountEmail = accountService.getCurrentUserEmail();
