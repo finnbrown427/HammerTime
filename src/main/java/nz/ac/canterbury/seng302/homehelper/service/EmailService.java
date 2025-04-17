@@ -50,11 +50,11 @@ public class EmailService {
      * @param to the user's email address
      */
     @Async
-    public void sendResetPasswordEmail(String to, String token) throws MessagingException {
+    public void sendResetPasswordEmail(String to, String link) throws MessagingException {
         String subject = "Password Reset Request";
         String content = "A password reset request has been made for your account. If you did not make this request, please ignore this email.<br><br>"
                 + "To reset your password, click the link below:<br><br>"
-                + "<a href=\"http://localhost:8080/resetPassword?token=" + token + "\">Reset Password</a>";
+                + "<a href=" + link + ">Reset Password</a>";
         sendEmail(to, subject, content);
     }
 
