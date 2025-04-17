@@ -98,18 +98,19 @@ public class RenovationFormController {
                                Model model) {
         logger.info("POST /createRenovationRecord");
         model.addAttribute("nameValidityRegex", nameValidityRegex);
-        model.addAttribute("originalName", name);
+        String trimmedName = name.trim();
+        model.addAttribute("originalName", trimmedName);
 
         String accountEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(accountEmail);
 
         List<Room> roomEntities = roomService.convertToRooms(roomList);
-        RenovationRecord renovationRecord = new RenovationRecord(name, renovationDescription, roomEntities, account, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord(trimmedName, renovationDescription, roomEntities, account, List.of());
         roomService.setRenovationRecords(roomEntities, renovationRecord);
 
         errored = false;
         boolean notUniqueForThisUser = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), renovationRecord);
-        errored = renovationNameValidator.isValidRenovationName(renovationRecord.getName(), model, true, notUniqueForThisUser, name, false);
+        errored = renovationNameValidator.isValidRenovationName(renovationRecord.getName(), model, true, notUniqueForThisUser, trimmedName, false);
         if (!errored) {
             errored = renovationDescriptionValidator.isInvalidRenovationDescription(renovationRecord.getRenovationDescription(), model);
         }
@@ -125,7 +126,7 @@ public class RenovationFormController {
                 return "redirect:/myRenovations";
             } catch (IllegalArgumentException e) {
                 logger.warn("Form submission error: " + e.getMessage());
-                model.addAttribute("name", name.trim());
+                model.addAttribute("name", name);
                 model.addAttribute("renovationDescription", renovationDescription.trim());
                 model.addAttribute("rooms", roomList);
                 model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
