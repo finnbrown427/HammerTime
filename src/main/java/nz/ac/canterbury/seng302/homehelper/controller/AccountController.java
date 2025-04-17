@@ -300,6 +300,11 @@ public class AccountController {
             }
             return "redirect:/home";
         }
+
+        String email = authentication.getName();
+        Account user = accountService.getAccountByEmail(email);
+        model.addAttribute("user", user);
+
         return "editPasswordPage";
     }
 
@@ -328,6 +333,7 @@ public class AccountController {
         boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, account, !isMatch, true, false, false, false, false, false);
 
         if (errored) {
+            model.addAttribute("user", account);
             return "editPasswordPage";
         }
         //update password in database
