@@ -38,6 +38,24 @@
                     <button type="submit" class="btn submission-button">Search</button>
                 </div>
             </form>
+            <div class="container mt-4">
+                <div class="row justify-content-center align-items-stretch">
+                    <div class="col-12 col-md-6 col-lg-4 mb-4 d-flex" th:each="record : ${records}">
+                        <a th:href="@{/{id}/renovationDetails(id=${record.id})}" class="btn p-0 w-100">
+                            <div class="card shadow text-center p-4 w-100 h-100 d-flex flex-column justify-content-center mx-auto">
+                                <div class="my-5">
+                                    <h5 th:text="${record.getName()}">Name of reno</h5>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+
 
 
             <div th:each="response : ${records}">
