@@ -605,6 +605,7 @@ public class AccountController {
             redirectAttributes.addFlashAttribute("tokenError", "Reset password link has expired");
             return "redirect:/login";
         }
+        model.addAttribute("user", account);
         model.addAttribute("token", token);
         return "resetPasswordPage";
     }
@@ -634,6 +635,7 @@ public class AccountController {
 
         boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, account, false, false, false, false, false, true, true);
         if (errored) {
+            model.addAttribute("user", account);
             model.addAttribute( "token", token);
             return "resetPasswordPage";
         }
