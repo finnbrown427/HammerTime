@@ -34,6 +34,7 @@ import java.util.*;
 
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.io.File;
 import java.io.IOException;
@@ -300,6 +301,11 @@ public class AccountController {
             }
             return "redirect:/home";
         }
+
+        String email = authentication.getName();
+        Account user = accountService.getAccountByEmail(email);
+        model.addAttribute("user", user);
+
         return "editPasswordPage";
     }
 
@@ -325,9 +331,10 @@ public class AccountController {
         // check old password matches the password in database
         boolean isMatch = accountService.isValidPassword(account.getEmail(), oldPassword);
         // validate password entries and pass error messages to html
-        boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, null, !isMatch, true, false, false, false, false, false);
+        boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, account, !isMatch, true, false, false, false, false, false);
 
         if (errored) {
+            model.addAttribute("user", account);
             return "editPasswordPage";
         }
         //update password in database
@@ -555,7 +562,8 @@ public class AccountController {
     @PostMapping("/forgotPassword")
     public String submitPasswordResetRequest(
             @RequestParam(name = "username") String email,
-            Model model) throws MessagingException {
+            Model model,
+            HttpServletRequest request) throws MessagingException {
         logger.info("POST /forgotPassword");
         boolean errored = false;
         email = email.toLowerCase();
@@ -571,7 +579,14 @@ public class AccountController {
             String token = UUID.randomUUID().toString(); // UUID token idea from Chat-GPT
             accountService.resetPasswordTokenTimeoutStart(token, TIMEOUT);
             accountService.saveResetPasswordToken(account, token);
-            emailService.sendResetPasswordEmail(email, token);
+            String resetLink = ServletUriComponentsBuilder
+                    .fromRequestUri(request)
+                    .replacePath(request.getContextPath() + "/resetPassword")
+                    .replaceQueryParam("token", token)
+                    .build()
+                    .toUriString();
+
+            emailService.sendResetPasswordEmail(account.getEmail(), resetLink);
         }
         return "forgotPasswordPage";
     }
@@ -590,6 +605,7 @@ public class AccountController {
             redirectAttributes.addFlashAttribute("tokenError", "Reset password link has expired");
             return "redirect:/login";
         }
+        model.addAttribute("user", account);
         model.addAttribute("token", token);
         return "resetPasswordPage";
     }
@@ -619,6 +635,7 @@ public class AccountController {
 
         boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, account, false, false, false, false, false, true, true);
         if (errored) {
+            model.addAttribute("user", account);
             model.addAttribute( "token", token);
             return "resetPasswordPage";
         }
