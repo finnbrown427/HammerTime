@@ -194,3 +194,42 @@ label {
     object-fit: cover;
     border-radius: 50%;
 }
+
+.triangle-delete {
+    top: 0;
+    right: 0;
+    padding: 0;
+    border-radius: 4px;
+    position: absolute;
+    display: inline-block;
+    width: 0; /*Triangle is made using borders so no content size*/
+    height: 0;
+    border-top: 40px solid #dc3545;  /* Bootstrap danger */
+    border-right: 40px solid #dc3545; /* Bootstrap danger */
+    border-bottom: 40px solid transparent;
+    border-left: 40px solid transparent;
+    z-index: 10;
+}
+
+.triangle-delete:hover {
+    border-top-color: #bb2d3b; /* Darker red on hover */
+    border-right-color: #bb2d3b;
+}
+
+.triangle-delete:active {
+    border-top-color: #a62733; /* Darker red on hover */
+    border-right-color: #a62733;
+    border-bottom-color: transparent;
+    border-left-color: transparent;
+}
+
+.triangle-delete .triangle-text {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 16px;
+    font-weight: bold;
+    color: white;
+    pointer-events: none;
+}
