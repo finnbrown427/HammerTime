@@ -296,6 +296,7 @@ public class RenovationFormController {
 
         model.addAttribute("displayName", renovationRecord.getName());
         model.addAttribute("renovationDescription", renovationRecord.getRenovationDescription());
+        model.addAttribute("displayRenovationDescription", renovationRecord.getRenovationDescription());
         model.addAttribute("nameValidityRegex", nameValidityRegex);
         model.addAttribute("renovationRecord", renovationRecord);
         model.addAttribute("displayRooms", renovationRecord.getRooms());

@@ -10,6 +10,8 @@ import java.util.List;
 @Entity
 @Table(name = "renovation_record_task")
 public class Task {
+    public static final int MAX_DESCRIPTION_LENGTH = 512;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -17,7 +19,7 @@ public class Task {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false, length = 512)
+    @Column(nullable = false, length = MAX_DESCRIPTION_LENGTH)
     private String description;
 
     @Column(nullable = true)
