@@ -219,13 +219,3 @@ label {
     border-left-color: transparent;
 }
 
-.triangle-delete .triangle-text {
-    position: absolute;
-    top: 6px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 16px;
-    font-weight: bold;
-    color: white;
-    pointer-events: none;
-}
