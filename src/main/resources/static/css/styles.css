@@ -204,7 +204,7 @@ label {
     background-color: #dc3545;
     clip-path: polygon(100% 0%, 100% 100%, 0% 0%);
     text-indent: -9999px;
-    z-index: 10;
+    z-index: 10; /*Ensure button is on top of the stretched card with <a>
 }
 
 .triangle-delete:hover {
@@ -217,5 +217,14 @@ label {
     border-right-color: #a62733;
     border-bottom-color: transparent;
     border-left-color: transparent;
+}
+
+.triangle-text {
+    position: absolute;
+    color: white;
+    top: 5px;
+    right: 10px;
+    pointer-events: none;
+    z-index: 11; /*Ensure element is positioned above triangle delete button*/
 }
 
