@@ -52,7 +52,7 @@ public class PasswordValidator {
                 errored = true;
             }
         }
-        if (isResettingPassword) {
+        if (isResettingPassword || isUpdatingPassword) {
             if ((password.toLowerCase()).contains(account.getFName().toLowerCase())
                     || password.toLowerCase().contains(account.getLName().toLowerCase())
                     || password.toLowerCase().contains(account.getEmail().split("@")[0].toLowerCase())) {

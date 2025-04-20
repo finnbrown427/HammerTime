@@ -66,10 +66,10 @@ public class AccountControllerTest {
         accountService.addAccount(new Account("jane@email.com", "Jane", "Doe", "P@ssword123"));
         authenticationManager = Mockito.mock(AuthenticationManager.class);
         emailService = Mockito.mock(EmailService.class);
-        accountController = new AccountController(accountService, authenticationManager, emailService);
         model = Mockito.mock(Model.class);
         redirectAttributes = Mockito.mock(RedirectAttributes.class);
         passwordValidator = Mockito.mock(PasswordValidator.class);
+        accountController = new AccountController(accountService, authenticationManager, emailService);
 
         request = Mockito.mock(HttpServletRequest.class);
         authentication = Mockito.mock(Authentication.class);
@@ -524,17 +524,22 @@ public class AccountControllerTest {
 
     @Test
     void testSubmitPasswordForm_newPasswordsDontMatch_returnEditPasswordForm() {
+        Account account = new Account("john.doe@example.com", "John", "Doe", "password");
+        String newPassword = "newPassword1!";
+        String confirmPassword = "1anotherNewPassword!";
+
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
         Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
-        Mockito.when(account.getEmail()).thenReturn("john@example.com");
         Mockito.when(accountService.isValidPassword(account.getEmail(), VALID_PASSWORD)).thenReturn(true);
+        Mockito.when(passwordValidator.validatePassword(newPassword, confirmPassword, model, account, false, false, false, false, false, true, true)).thenReturn(true);
 
         SecurityContextHolder.setContext(securityContext);
-        String view = accountController.updatePassword(request, VALID_PASSWORD, "newPassword1!", "1anotherNewPassword!", model);
+
+        String view = accountController.updatePassword(request, VALID_PASSWORD, newPassword, confirmPassword, model);
         verify(model).addAttribute("confirmPasswordError", "The new passwords do not match");
         verify(model).addAttribute("confirmPasswordClass", "is-invalid");
         assertEquals("editPasswordPage", view);
@@ -542,14 +547,17 @@ public class AccountControllerTest {
 
     @Test
     void testSubmitPasswordForm_newPasswordWrongFormat_returnEditPasswordForm() {
+        Account account = new Account("john.doe@example.com", "John", "Doe", "password");
+
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
         Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
-        Mockito.when(account.getEmail()).thenReturn("john@example.com");
         Mockito.when(accountService.isValidPassword(account.getEmail(), VALID_PASSWORD)).thenReturn(true);
+        Mockito.when(passwordValidator.validatePassword(INVALID_PASSWORD, INVALID_PASSWORD, model, account, false, false, false, false, false, true, true)).thenReturn(true);
+
         SecurityContextHolder.setContext(securityContext);
 
         String view = accountController.updatePassword(request, VALID_PASSWORD, INVALID_PASSWORD, INVALID_PASSWORD, model);
@@ -560,14 +568,17 @@ public class AccountControllerTest {
 
     @Test
     void testSubmitPasswordForm_oldPasswordDoesntMatch_returnEditPasswordForm() {
+        Account account = new Account("john.doe@example.com", "John", "Doe", "password");
+
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
         Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
-        Mockito.when(account.getEmail()).thenReturn("john@example.com");
         Mockito.when(accountService.isValidPassword(account.getEmail(), VALID_PASSWORD)).thenReturn(false);
+        Mockito.when(passwordValidator.validatePassword(VALID_PASSWORD, VALID_PASSWORD, model, account, false, false, false, false, false, true, true)).thenReturn(true);
+
         SecurityContextHolder.setContext(securityContext);
 
         String view = accountController.updatePassword(request, VALID_PASSWORD, INVALID_PASSWORD, INVALID_PASSWORD, model);
@@ -717,7 +728,13 @@ public class AccountControllerTest {
         Mockito.when(accountService.accountExists(email)).thenReturn(true);
         Mockito.when(accountService.getAccountByEmail(email)).thenReturn(account);
 
-        String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(email, model));
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getScheme()).thenReturn("http");
+        when(request.getServerName()).thenReturn("localhost");
+        when(request.getServerPort()).thenReturn(8080);
+        when(request.getContextPath()).thenReturn("");
+
+        String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(email, model, request));
         Mockito.verify(accountService, times(1)).saveResetPasswordToken(eq(account), anyString());
         Mockito.verify(emailService, times(1)).sendResetPasswordEmail(eq(email), anyString());
         Mockito.verify(model).addAttribute("confirmationMessage", "An email was sent to the address if it was recognised");
@@ -730,7 +747,13 @@ public class AccountControllerTest {
         String email = "nonexistent@uclive.ac.nz";
         Mockito.when(accountService.accountExists(email)).thenReturn(false);
 
-        String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(email, model));
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getScheme()).thenReturn("http");
+        when(request.getServerName()).thenReturn("localhost");
+        when(request.getServerPort()).thenReturn(8080);
+        when(request.getContextPath()).thenReturn("");
+
+        String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(email, model, request));
 
         Mockito.verify(accountService, Mockito.never()).getAccountByEmail(Mockito.anyString());
         Mockito.verify(accountService, Mockito.never()).saveResetPasswordToken(Mockito.any(Account.class), Mockito.anyString());
@@ -747,7 +770,13 @@ public class AccountControllerTest {
         Mockito.when(accountService.accountExists(invalidEmail)).thenReturn(false);
         Mockito.when(emailValidator.validateEmail("invalid-email", false, model, "", false, false, false, false, false)).thenReturn(true);
 
-        String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(invalidEmail, model));
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getScheme()).thenReturn("http");
+        when(request.getServerName()).thenReturn("localhost");
+        when(request.getServerPort()).thenReturn(8080);
+        when(request.getContextPath()).thenReturn("");
+
+        String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(invalidEmail, model, request));
 
         Mockito.verify(accountService, Mockito.never()).getAccountByEmail(Mockito.anyString());
         Mockito.verify(accountService, Mockito.never()).saveResetPasswordToken(Mockito.any(Account.class), Mockito.anyString());

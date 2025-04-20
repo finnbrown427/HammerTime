@@ -174,7 +174,7 @@
     document.addEventListener("DOMContentLoaded", function () {
         let deleteLink = document.getElementById("confirmDeleteBtn");
 
-        document.querySelectorAll(".delete-btn").forEach(button => {
+        document.querySelectorAll(".delete-button").forEach(button => {
             button.addEventListener("click", function () {
                 let href = this.getAttribute("data-href");
                 deleteLink.setAttribute("href", href);
