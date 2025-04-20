@@ -222,7 +222,7 @@ label {
 .triangle-text {
     position: absolute;
     color: white;
-    top: 5px;
+    top: 0px;
     right: 10px;
     pointer-events: none;
     z-index: 11; /*Ensure element is positioned above triangle delete button*/
