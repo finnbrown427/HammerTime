@@ -71,7 +71,7 @@
                 <span th:text="${errorMessage}"></span>
             </div>
             <button type="submit" class="btn submission-button" style="margin-right: 5px;">Submit</button>
-            <a th:href="@{/myRenovations}" class="btn btn-secondary">Cancel</a>
+            <a th:href="@{/{id}/renovationDetails(id=${renovationRecord.id})}" class="btn btn-secondary">Cancel</a>
         </form>
     </div>
 
