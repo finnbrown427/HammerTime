@@ -514,6 +514,7 @@ class RenovationFormControllerIntegrationTest {
 
         Task task = new Task(renovationRecord, "Bathroom tiles", "New tiles in bathroom", List.of(room1,room2), LocalDate.of(25,11,10));
         taskService.saveTask(task);
+        Long renovationId = renovationRecord.getId();
         Long existingTaskId = task.getId();
         mockMvc.perform(post("/editRenovationTask/{id}/update", existingTaskId)
                         .param("name", "Bathroom floor")
@@ -521,7 +522,7 @@ class RenovationFormControllerIntegrationTest {
                         .param("roomSelection", (String) null)
                         .param("taskDueDate", ""))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingTaskId + "/renovationDetails"));
+                .andExpect(redirectedUrl("/" + renovationId + "/renovationDetails"));
 
         Task updatedTask = taskService.getTaskWithRooms(existingTaskId);
         Assertions.assertEquals("Bathroom floor", updatedTask.getName());

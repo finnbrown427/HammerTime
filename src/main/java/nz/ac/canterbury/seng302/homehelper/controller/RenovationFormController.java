@@ -420,7 +420,7 @@ public class RenovationFormController {
 
         taskService.saveEdits(originalTask, newName, newDescription, parsedDueDate, updatedRooms);
 
-        return "redirect:/{id}/renovationDetails";
+        return "redirect:/" + renovationRecordID + "/renovationDetails";
     }
 
     /**
