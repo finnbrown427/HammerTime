@@ -164,7 +164,8 @@ area.addEventListener('input', function () {
             addRoomToList(roomName);
 
             // Send to the controller using AJAX
-            fetch('/add-room-create', {
+            const addRoomUrl = /*[[@{/add-room-create}]]*/ '';
+            fetch(addRoomUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded',
                     'X-CSRF-TOKEN':csrf_token
