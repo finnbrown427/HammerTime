@@ -342,6 +342,33 @@ class RenovationFormControllerIntegrationTest {
         Assertions.assertEquals("Some renovation", result.getRenovationDescription());
     }
 
+    @Test
+    void testCreateRenovationRecord_NameNotUniqueDueToWhitespace_UserStaysOnCreatePage() throws Exception {
+        Account account = new Account("alice@email.com", "Alice", "Smith", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("alice@email.com");
+        Mockito.when(accountService.getAccountByEmail("alice@email.com")).thenReturn(account);
+
+        RenovationRecord existingRecord = new RenovationRecord("Kitchen Remodel", "Original kitchen project", List.of(), account, List.of());
+        renovationRecordRepository.save(existingRecord);
+
+        // Perform POST to try creating a new record with a conflicting name with whitespace
+        mockMvc.perform(post("/createRenovationRecord")
+                        .param("name", "   Kitchen Remodel   ") // name with whitespace
+                        .param("renovationDescription", "New kitchen design")
+                        .param("rooms", (String) null))
+                .andExpect(status().isOk()) // stays on the same page
+                .andExpect(view().name("createRenovationRecordPage"))
+                .andExpect(model().attributeExists("errorMessage"))
+                .andExpect(model().attribute("errorMessage", "Renovation names must be unique"));
+
+        // Ensure the duplicate record was not created
+        List<RenovationRecord> allRecords = renovationRecordRepository.findAll();
+        long matchingCount = allRecords.stream()
+                .filter(r -> r.getName().strip().equalsIgnoreCase("Kitchen Remodel"))
+                .count();
+        Assertions.assertEquals(1, matchingCount); // Only the original should exist
+    }
 
     @Test
     @WithMockUser(roles = "CONFIRMED")
