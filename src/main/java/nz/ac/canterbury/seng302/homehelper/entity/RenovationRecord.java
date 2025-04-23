@@ -11,6 +11,8 @@ import java.util.List;
  */
 @Entity
 public class RenovationRecord {
+    public static final int MAX_DESCRIPTION_LENGTH = 512;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "renovation_record_id")
@@ -19,7 +21,7 @@ public class RenovationRecord {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false, length = 512)
+    @Column(nullable = false, length = MAX_DESCRIPTION_LENGTH)
     private String renovationDescription;
 
     @Column(name = "room")

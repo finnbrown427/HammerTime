@@ -104,6 +104,8 @@ public class RenovationFormController {
         Account account = accountService.getAccountByEmail(accountEmail);
 
         List<Room> roomEntities = roomService.convertToRooms(roomList);
+
+        renovationDescription = renovationDescription.trim();
         RenovationRecord renovationRecord = new RenovationRecord(name, renovationDescription, roomEntities, account, List.of());
         roomService.setRenovationRecords(roomEntities, renovationRecord);
 
@@ -294,6 +296,7 @@ public class RenovationFormController {
 
         model.addAttribute("displayName", renovationRecord.getName());
         model.addAttribute("renovationDescription", renovationRecord.getRenovationDescription());
+        model.addAttribute("displayRenovationDescription", renovationRecord.getRenovationDescription());
         model.addAttribute("nameValidityRegex", nameValidityRegex);
         model.addAttribute("renovationRecord", renovationRecord);
         model.addAttribute("displayRooms", renovationRecord.getRooms());
@@ -314,6 +317,8 @@ public class RenovationFormController {
                              RedirectAttributes redirectAttributes,
                              Model model) {
         logger.info("POST /editRenovationRecord/{id}/update");
+
+        newDescription = newDescription.trim();
 
         String trimmedName = newName.trim(); // Trim name so that names with whitespace are not considered unique to identical names without whitespace
 
