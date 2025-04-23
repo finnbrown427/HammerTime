@@ -515,7 +515,7 @@ class RenovationFormControllerIntegrationTest {
                         .param("roomSelection", roomList.get(0).toString(), roomList.get(1).toString())
                         .param("taskDueDate", "2025-11-10"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingTaskId + "/renovationDetails"));
+                .andExpect(redirectedUrl("/" + renovationRecord.getId() + "/renovationDetails"));
 
         Task updatedTask = taskService.getTaskWithRooms(existingTaskId);
         Assertions.assertEquals("Bathroom floor", updatedTask.getName());
