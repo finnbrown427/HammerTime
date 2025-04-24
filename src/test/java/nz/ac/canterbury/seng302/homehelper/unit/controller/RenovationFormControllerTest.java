@@ -211,7 +211,7 @@ public class RenovationFormControllerTest {
     }
 
     @Test
-    void testSubmitRecord_NameWithWhitespaceIsNotUnique() {
+    void testSubmitRecord_NameWithWhitespaceIsNotUnique_UpdateUnsuccessful() {
         // Init variables
         String nameWithWhitespace = "   NonUniqueName   "; // Simulate user input with extra whitespace
         String trimmedName = "NonUniqueName"; // What the system should internally compare against
