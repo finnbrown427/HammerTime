@@ -47,7 +47,7 @@ public class MyRenovationsController {
         Account account = accountService.getAccountByEmail(accountEmail);
         Long accountId = account.getId();
 
-        model.addAttribute("responses", renovationRecordService.getRenovationRecord(accountId));
+        model.addAttribute("records", renovationRecordService.getRenovationRecord(accountId));
         return "myRenovationsPage";
     }
 

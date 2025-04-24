@@ -8,7 +8,7 @@
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
 
-<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-myRenovations}, '/main')}"></nav>
+<nav th:insert="~{fragments/general.html :: navbar_general(~{fragments/general.html :: navbar-buttons-myRenovations}, '/main')}"></nav>
 
 <body>
 <div class="container mt-5" >
@@ -164,7 +164,8 @@ area.addEventListener('input', function () {
             addRoomToList(roomName);
 
             // Send to the controller using AJAX
-            fetch('/add-room-create', {
+            const addRoomUrl = /*[[@{/add-room-create}]]*/ '';
+            fetch(addRoomUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded',
                     'X-CSRF-TOKEN':csrf_token

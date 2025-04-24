@@ -8,23 +8,24 @@
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
 
-<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-myRenovations}, '/main')}"></nav>
+<nav th:insert="~{fragments/general.html :: navbar_general(~{fragments/general.html :: navbar-buttons-myRenovations}, '/main')}"></nav>
 
 <body>
 
 <div>
     <div class="container mt-5">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-center">
+            <div class="myRenovationsTitle">
+                <a th:href="@{/myRenovations}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
+                    <h2>My Renovations</h2>
+                </a>
+            </div>
 
-        <div class="myRenovationsTitle">
-            <a th:href="@{/myRenovations}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
-                <h2>My Renovations</h2>
-            </a>
+            <div class="myRenovationsTitle">
+                <a th:href="@{/createRenovationRecord}" class="btn btn-primary">Create new renovation record</a>
+            </div>
         </div>
 
-
-        <div style="margin-bottom: 15px;">
-            <a th:href="@{/createRenovationRecord}" class="btn submission-button">Create new renovation record</a>
-        </div>
 
 
         <div class="card p-4 shadow-sm">
@@ -36,81 +37,27 @@
                     <button type="submit" class="btn submission-button">Search</button>
                 </div>
             </form>
+            <div class="container mt-4">
+                <div class="row justify-content-center align-items-stretch">
+                    <div class="col-12 col-md-6 col-lg-4 mb-4 d-flex" th:each="record : ${records}">
 
+                        <div class="card shadow text-center p-4 w-100 h-100 d-flex flex-column justify-content-center mx-auto position-relative">
+                            <a href="#" class="triangle-delete delete-button"
+                               data-bs-toggle="modal"
+                               data-bs-target="#confirmModal"
+                               th:data-href="@{/{id}/delete(id=${record.id})}"
+                               title="Delete">
+                            </a>
+                            <h3 class="triangle-text">x</h3>
+                            <a th:href="@{/{id}/renovationDetails(id=${record.id})}" class="stretched-link"></a>
 
-            <div th:each="response : ${responses}">
-                <div>
-                    <details>
-                        <summary class="summary-bar" style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%);">
-                            <span th:utext="'<b>' + ${response.name} + '</b>    -  (click to drop down)'"></span>
-                            <span class="d-flex justify-content-end">
-                                <a th:href="@{/createRenovationTask/{id}(id=${response.id})}" class="btn btn-primary me-2" style="box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);">Add New Task</a>
-                                <a href="#" class="btn btn-danger delete-button"
-                                   data-bs-toggle="modal"
-                                   data-bs-target="#confirmModal"
-                                   th:data-href="@{/{id}/delete(id=${response.id})}">Delete</a>
-
-                                <!--TODO - MAKE THIS BUTTON WORK FROM GALLERY FORMAT LATER-->
-                                <a th:href="@{/{id}/renovationDetails(id=${response.id})}" class="btn submission-button">MOCK renovation detail</a>
-
-                            </span>
-                        </summary>
-                        <!-- Table for each record -->
-                        <div class="table-responsive">
-                            <table class="styled-table">
-                                <thead class="table-light">
-                                <tr>
-                                    <th style="width: 16%;" class="header">Name</th>
-                                    <th style="width: 63%;" class="header">Description</th>
-                                    <th style="width: 10%;" class="header">List of Rooms</th>
-                                    <th style="width: 11%;" class="editButton">
-                                    <a th:href="@{/editRenovationRecord/{id}(id=${response.id})}" class="btn submission-button" style="width:100%; padding: 8px">Edit</a>
-                                    </th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                <tr>
-                                    <td class="renovationName" th:text="${response.name}" ></td>
-                                    <td class="renovationDescription" th:text="${response.renovationDescription}"></td>
-                                    <td colspan="3" class="renovationRooms">
-                                    <span th:each="room, iterStat : ${response.rooms}">
-                                        <span th:text="${room.name}"></span>
-                                        <span th:if="${!iterStat.last}">, </span> <!-- Add comma separator except for the last item -->
-                                    </span>
-                                    </td>
-                                </tr>
-                                </tbody>
-                            </table>
+                            <div class="my-5">
+                                <h5 th:text="${record.getName()}">Name of reno</h5>
+                            </div>
                         </div>
 
-                        <div class="table-responsive" th:if="${!response.tasks.isEmpty()}">
-                            <table class="styled-table">
-                                <thead class="table-light">
-                                <tr>
-                                    <th style="width: 16%;" class="header">Task</th>
-                                    <th style="width: 63%;" class="header">Task Description</th>
-                                    <th style="width: 10%;" class="header">Due Date</th>
-                                    <th  style="width: 11%;" class="header"></th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                <tr th:each="task, iterStat : ${response.tasks}">
-                                    <td class="taskName"><img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon" style="width: 20px; height: 20px; margin-right: 10px;"><span th:text="${task.name}"></span></td>
-                                    <td class="taskDescription" th:text="${task.description}"></td>
-                                    <td class="taskDates" th:text="${#temporals.format(task.date, 'dd/MM/yyyy')}"></td> <!-- Format date to dd/MM/yyyy https://stackoverflow.com/questions/39860643/formatting-date-in-thymeleaf -->
-                                    <td class="editButton">
-                                        <a th:href="@{/editRenovationTask/{id}(id=${task.id})}" class="btn submission-button" style="width:100%; padding: 8px">Edit Task</a>
-                                    </td>
-                                </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </details>
-                    <div class="mb-4"></div>
+                    </div>
                 </div>
-            </div>
-            <div class="mt-4">
-                <a th:href="@{/home}" class="btn btn-secondary">Home</a>
             </div>
         </div>
 
@@ -148,7 +95,7 @@
     document.addEventListener("DOMContentLoaded", function () {
         let deleteLink = document.getElementById("confirmDeleteBtn");
 
-        document.querySelectorAll(".delete-btn").forEach(button => {
+        document.querySelectorAll(".delete-button").forEach(button => {
             button.addEventListener("click", function () {
                 let href = this.getAttribute("data-href");
                 deleteLink.setAttribute("href", href);

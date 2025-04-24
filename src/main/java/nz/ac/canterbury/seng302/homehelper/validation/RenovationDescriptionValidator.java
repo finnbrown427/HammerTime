@@ -17,8 +17,7 @@ public class RenovationDescriptionValidator {
      * @return whether the description meets validation
      */
     public boolean isInvalidRenovationDescription(String description, Model model) {
-        String renovationDescription = description.trim();
-        if (renovationDescription.length() > MAX_DESCRIPTION_LENGTH) { //Check if renovation description is longer than character limit then errors
+        if (description.length() > MAX_DESCRIPTION_LENGTH) { //Check if renovation description is longer than character limit then errors
             model.addAttribute("errorMessage", "Renovation record description must be 512 characters or less");
             model.addAttribute("descriptionClass", "is-invalid");
             return true;
