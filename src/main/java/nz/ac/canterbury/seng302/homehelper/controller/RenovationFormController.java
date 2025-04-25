@@ -110,17 +110,17 @@ public class RenovationFormController {
         roomService.setRenovationRecords(roomEntities, renovationRecord);
 
         errored = false;
+
         boolean notUniqueForThisUser = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), renovationRecord);
-        errored = renovationNameValidator.isValidRenovationName(renovationRecord.getName(), model, true, notUniqueForThisUser, name, false);
-        if (!errored) {
-            errored = renovationDescriptionValidator.isInvalidRenovationDescription(renovationRecord.getRenovationDescription(), model);
-        }
-        if (!errored) {
-            errored = renovationRoomValidator.isInvalidRoom(model, roomEntities);
-        }
+        boolean nameErrored = renovationNameValidator.isValidRenovationName(renovationRecord.getName(), model, true, notUniqueForThisUser, name, false);
+        boolean descErrored = renovationDescriptionValidator.isInvalidRenovationDescription(renovationRecord.getRenovationDescription(), model);
+        boolean roomErrored = renovationRoomValidator.isInvalidRoom(model, roomEntities);
+
+        boolean errored = nameErrored || descErrored || roomErrored;
         if (errored) {
             resetModel(model, name, renovationDescription, roomEntities);
-        } else {
+        }
+        else {
             try {
                 renovationRecordService.addRenovationRecord(renovationRecord);
                 roomService.saveRoomList(roomEntities);
