@@ -25,11 +25,11 @@ public class Task {
     @Column(nullable = true)
     private LocalDate date;
 
-    @ManyToMany // This creates a new table named renovation_record
+    @ManyToMany(mappedBy = "tasks")
     private List<Room> rooms;
 
     @ManyToOne
-    @JoinColumn(name = "renovation_record_id")
+    @JoinColumn(name = "room_id")
     private RenovationRecord renovationRecord;
 
     /**
