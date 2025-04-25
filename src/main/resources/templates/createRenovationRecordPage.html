@@ -41,12 +41,11 @@
                 <label for="listOfRooms" class="form-label label-alternate">List of Rooms</label>
                 <div class="ListOfRooms d-flex gap-2 align-items-start">
                     <div class="flex-grow-1">
-                        <input type="text" class="form-control" id="listOfRooms" th:classappend="${roomClass}" placeholder="Room Name" th:value="${previousRoomName}">
+                        <input type="text" class="form-control" id="listOfRooms" th:classappend="${roomClass}" placeholder="Room Name" th:name = "floatingRoomName" th:value="${displayFloatingRoomName}">
                         <div class="invalid-feedback" th:text="${roomError}"></div>
                     </div>
                     <button type="button" class="btn submission-button" id="addRoom">Add Room</button>
                 </div>
-
                 <ul id="myUL">
                     <li th:each="room, iterStat : ${displayRooms}"
                         th:id="'room-' + ${room.id}"
@@ -192,6 +191,7 @@ area.addEventListener('input', function () {
                         if (roomErrorDiv && !roomErrorDiv.textContent) {
                             roomErrorDiv.textContent = data;
                         }
+
                     }
                 })
                 .catch(error => console.error("Error:", error));

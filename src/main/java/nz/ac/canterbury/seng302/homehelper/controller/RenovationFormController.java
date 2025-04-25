@@ -24,6 +24,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 
@@ -95,10 +96,14 @@ public class RenovationFormController {
     public String submitRecord(@RequestParam(name="name") String name,
                                @RequestParam(name = "renovationDescription") String renovationDescription,
                                @RequestParam(name = "rooms", required = false) List<String> roomList,
+                               @RequestParam(name = "floatingRoomName", required = false) String floatingRoomName,
                                Model model) {
         logger.info("POST /createRenovationRecord");
         model.addAttribute("nameValidityRegex", nameValidityRegex);
         model.addAttribute("originalName", name);
+        model.addAttribute("displayFloatingRoomName", floatingRoomName);
+
+
 
         String accountEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(accountEmail);
@@ -111,12 +116,17 @@ public class RenovationFormController {
 
         errored = false;
 
+        boolean floatingRoomNameError = false;
+        if(floatingRoomName != null && !floatingRoomName.isEmpty()) {
+            floatingRoomNameError = renovationRoomValidator.checkFloatingRoomName(model, floatingRoomName);
+        }
+
         boolean notUniqueForThisUser = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), renovationRecord);
         boolean nameErrored = renovationNameValidator.isValidRenovationName(renovationRecord.getName(), model, true, notUniqueForThisUser, name, false);
         boolean descErrored = renovationDescriptionValidator.isInvalidRenovationDescription(renovationRecord.getRenovationDescription(), model);
         boolean roomErrored = renovationRoomValidator.isInvalidRoom(model, roomEntities);
 
-        boolean errored = nameErrored || descErrored || roomErrored;
+        boolean errored = notUniqueForThisUser || nameErrored || descErrored || roomErrored || floatingRoomNameError;
         if (errored) {
             resetModel(model, name, renovationDescription, roomEntities);
         }

@@ -7,7 +7,6 @@ import java.util.List;
 
 public class RenovationRoomValidator {
 
-
     /**
      * Returns if rooms don't match the valid name regex
      * @param model to pass error messages through to the html
@@ -22,14 +21,23 @@ public class RenovationRoomValidator {
         }
         for (Room room : rooms) {
             if (!room.getName().matches(roomValidityRegex)) {
-                model.addAttribute("previousRoomName", room.getName());
-                model.addAttribute("roomError", "Room names must onlyx include letters, " +
+                model.addAttribute("roomError", "Renovation record room names must only include letters, " +
                         "numbers, spaces, dots, hyphens or apostrophes");
                 model.addAttribute("roomClass", "is-invalid");
-
                 return true;
             }
         }
+        return false;
+    }
+
+    public boolean checkFloatingRoomName(Model model, String floatingRoomName) {
+        String roomValidityRegex = "[\\p{L}\\d\\s'-]*$";
+        if (!floatingRoomName.matches(roomValidityRegex)) {
+            model.addAttribute("roomError", "Renovation record room names must only include letters, " +
+                    "numbers, spaces, dots, hyphens or apostrophes");
+            model.addAttribute("roomClass", "is-invalid");
+            return true;
+            }
         return false;
     }
 }
