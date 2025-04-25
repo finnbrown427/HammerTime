@@ -287,4 +287,12 @@ public class AccountServiceTest {
 
         assertFalse(accountService.checkRenovationRecordBelongsToUser(account, renovationRecord.getId() + 200));
     }
+
+    @Test
+    void accountExists_trimmedWhitespace_duplicateDetected() {
+        Account mockAccount = new Account("jimmy@gmail.com", "Jimmy", "Doe", "password123");
+        when(accountRepositorySpy.findByEmail("jimmy@gmail.com")).thenReturn(mockAccount); // Mock the repository method
+        boolean isTaken = accountService.accountExists("    jimmy@gmail.com    "); // Test with trimmed email
+        assertTrue(isTaken); // Assert that the email is detected as duplicate
+    }
 }
