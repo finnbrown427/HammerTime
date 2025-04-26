@@ -160,7 +160,7 @@ public class AccountController {
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
             return "redirect:/confirmation";
         } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            return "redirect:/home";
+            return "redirect:/login";
         }
 
         String username = authentication.getName();
@@ -252,7 +252,7 @@ public class AccountController {
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/main";
         } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
-            return "redirect:/home";
+            return "redirect:/login";
         }
 
         return "confirmationPage";
@@ -302,7 +302,7 @@ public class AccountController {
             if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
                 return "redirect:/confirmation";
             }
-            return "redirect:/home";
+            return "redirect:/login";
         }
 
         String email = authentication.getName();
@@ -434,7 +434,7 @@ public class AccountController {
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
             return "redirect:/confirmation";
         } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
-            return "redirect:/home";
+            return "redirect:/login";
         }
 
         String username = authentication.getName();

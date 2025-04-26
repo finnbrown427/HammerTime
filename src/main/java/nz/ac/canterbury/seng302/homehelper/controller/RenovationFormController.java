@@ -12,6 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.validation.RenovationRoomValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
@@ -71,7 +73,7 @@ public class RenovationFormController {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            return "redirect:/home";
+            return "redirect:/login";
         }
 
         model.addAttribute("nameValidityRegex", nameValidityRegex);
@@ -148,13 +150,13 @@ public class RenovationFormController {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            return "redirect:/home";
+            return "redirect:/login";
         }
 
         String currentUser = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(currentUser);
         if (!accountService.checkRenovationRecordBelongsToUser(account, renovationId)) {
-            throw new IllegalArgumentException("Renovation record does not belong to logged in user, please try another record");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation record does not belong to logged in user, please try another record");
         }
 
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
@@ -255,7 +257,7 @@ public class RenovationFormController {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            return "redirect:/home";
+            return "redirect:/login";
         }
 
         String currentUser = accountService.getCurrentUserEmail();
@@ -284,13 +286,13 @@ public class RenovationFormController {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            return "redirect:/home";
+            return "redirect:/login";
         }
 
         String currentUser = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(currentUser);
         if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
-            throw new IllegalArgumentException("Renovation record does not belong to logged in user, please try another record");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation record does not belong to logged in user, please try another record");
         }
 
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
@@ -370,6 +372,11 @@ public class RenovationFormController {
             model.addAttribute("renovationRecord", originalRenovationRecord);
             return "editRenovationRecordPage";
         } else {
+            for (Room room : updatedRooms) {
+                if (room.getId() == null) {
+                    roomService.saveRoom(room);
+                }
+            }
             renovationRecordService.saveEdits(originalRenovationRecord, trimmedName, newDescription, updatedRooms);
             return "redirect:/{id}/renovationDetails";
         }
@@ -456,23 +463,6 @@ public class RenovationFormController {
         model.addAttribute("displayTaskDescription", taskDescription.trim());
         model.addAttribute("displayDate", dueDate);
         model.addAttribute("selectedRooms", selectedRooms);
-    }
-
-    /**
-     * Displays error message upon adding a room name, then sends response back to the JavaScript (used by edit)
-     * @param roomName room to be checked
-     * @return response entity
-     */
-    @PostMapping("/add-room-edit")
-    public ResponseEntity<String> roomErrorEdit(@RequestParam String roomName, @RequestParam int renovationId ) {
-        if (!roomName.matches(nameValidityRegex)) {
-            return ResponseEntity.badRequest().body("Renovation record room names must only include letters, numbers, spaces, dots, hyphens, or apostrophes.");
-        }
-        Room room = new Room();
-        room.setName(roomName);
-        room.setRenovationRecord(renovationRecordService.getRenovationRecordById((long) renovationId));
-        roomService.saveRoom(room);
-        return ResponseEntity.ok("Room added successfully!");
     }
 
     /**
