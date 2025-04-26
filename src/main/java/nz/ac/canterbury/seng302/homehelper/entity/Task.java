@@ -25,7 +25,13 @@ public class Task {
     @Column(nullable = true)
     private LocalDate date;
 
-    @ManyToMany(mappedBy = "tasks")
+    // ChatGPT helped here to make sure that there was only a single join table
+    @ManyToMany
+    @JoinTable(
+            name = "task_room",
+            joinColumns = @JoinColumn(name = "task_id"),
+            inverseJoinColumns = @JoinColumn(name = "room_id")
+    )
     private List<Room> rooms;
 
     @ManyToOne
