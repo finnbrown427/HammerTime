@@ -29,7 +29,7 @@ public class Task {
     private List<Room> rooms;
 
     @ManyToOne
-    @JoinColumn(name = "room_id")
+    @JoinColumn(name = "renovation_record_id")
     private RenovationRecord renovationRecord;
 
     /**

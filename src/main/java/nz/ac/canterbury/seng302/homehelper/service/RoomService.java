@@ -165,7 +165,7 @@ public class RoomService {
                 Room newRoom = new Room();
                 newRoom.setName(roomName);
                 newRoom.setRenovationRecord(renovationRecord);
-                saveRoom(newRoom);
+//                saveRoom(newRoom);
                 updatedRooms.add(newRoom);
             }
         }

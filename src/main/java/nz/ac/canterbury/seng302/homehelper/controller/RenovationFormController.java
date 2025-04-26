@@ -370,6 +370,11 @@ public class RenovationFormController {
             model.addAttribute("renovationRecord", originalRenovationRecord);
             return "editRenovationRecordPage";
         } else {
+            for (Room room : updatedRooms) {
+                if (room.getId() == null) {
+                    roomService.saveRoom(room);
+                }
+            }
             renovationRecordService.saveEdits(originalRenovationRecord, trimmedName, newDescription, updatedRooms);
             return "redirect:/{id}/renovationDetails";
         }
@@ -456,23 +461,6 @@ public class RenovationFormController {
         model.addAttribute("displayTaskDescription", taskDescription.trim());
         model.addAttribute("displayDate", dueDate);
         model.addAttribute("selectedRooms", selectedRooms);
-    }
-
-    /**
-     * Displays error message upon adding a room name, then sends response back to the JavaScript (used by edit)
-     * @param roomName room to be checked
-     * @return response entity
-     */
-    @PostMapping("/add-room-edit")
-    public ResponseEntity<String> roomErrorEdit(@RequestParam String roomName, @RequestParam int renovationId ) {
-        if (!roomName.matches(nameValidityRegex)) {
-            return ResponseEntity.badRequest().body("Renovation record room names must only include letters, numbers, spaces, dots, hyphens, or apostrophes.");
-        }
-        Room room = new Room();
-        room.setName(roomName);
-        room.setRenovationRecord(renovationRecordService.getRenovationRecordById((long) renovationId));
-        roomService.saveRoom(room);
-        return ResponseEntity.ok("Room added successfully!");
     }
 
     /**
