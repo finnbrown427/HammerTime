@@ -43,7 +43,7 @@ public class MyRenovationsController {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            return "redirect:/home";
+            return "redirect:/login";
         }
 
         String accountEmail = accountService.getCurrentUserEmail();
@@ -66,7 +66,7 @@ public class MyRenovationsController {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            return "redirect:/home";
+            return "redirect:/login";
         }
 
         String currentUser = accountService.getCurrentUserEmail();
@@ -86,7 +86,7 @@ public class MyRenovationsController {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            return "redirect:/home";
+            return "redirect:/login";
         }
 
         String currentUser = accountService.getCurrentUserEmail();
