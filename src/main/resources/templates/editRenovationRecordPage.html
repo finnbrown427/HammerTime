@@ -41,20 +41,22 @@
             </div>
             <div class="mb-3">
                 <label for="renovationDescription" class="form-label label-alternate">Renovation Description:</label>
-                <div class="invalid-feedback" th:text="${descriptionError}"></div>
                 <textarea class="form-control" id="renovationDescription" placeholder="Description"
                           th:name="renovationDescription" th:text="${displayRenovationDescription}" th:classappend="${descriptionClass}" data-cy="renovationDescription"
                           autofocus></textarea>
+                <div class="invalid-feedback" th:text="${descriptionError}"></div>
                 <p class="character-count label-alternate2">
                     <span id="char">0</span>/512
                 </p>
             </div>
             <div class="mb-3">
                 <label for="listOfRooms" class="form-label label-alternate">List of Rooms:</label>
-                <div class="invalid-feedback" th:text="${roomError}"></div>
-                <div class="ListOfRooms">
-                    <input type="text" class="form-control" id="listOfRooms" th:classappend="${roomClass}" placeholder="Room Name">
-                    <button type="button" class="btn submission-button" id="addRoom" >Add Room</button>
+                <div class="ListOfRooms d-flex gap-2 align-items-start">
+                    <div class="flex-grow-1">
+                        <input type="text" class="form-control" id="listOfRooms" th:classappend="${roomClass}" placeholder="Room Name" th:name="roomToAdd" th:value="${previousRoomName}">
+                        <div class="invalid-feedback" th:text="${roomError}"></div>
+                    </div>
+                    <button type="button" class="btn submission-button" id="addRoom">Add Room</button>
                 </div>
                 <ul id="myUL">
                     <li th:each="room, iterStat : ${displayRooms}"
@@ -66,10 +68,6 @@
                 </ul>
             </div>
 
-            <!-- Error Messages -->
-            <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
-                <span th:text="${errorMessage}"></span>
-            </div>
             <button type="submit" class="btn submission-button" style="margin-right: 5px;">Submit</button>
             <a th:href="@{/{id}/renovationDetails(id=${renovationRecord.id})}" class="btn btn-secondary">Cancel</a>
         </form>
@@ -173,17 +171,12 @@ area.addEventListener('input', function () {
                             errorMessageDiv.remove();
                         }
                     } else {
-                        // If error message div exists, update its text content
-                        if (errorMessageDiv) {
-                            errorMessageDiv.textContent = data; // Set the error message in the div
-                        } else {
-                            roomInput.classList.add('is-invalid');
-                            // If no error message div exists, create and append one
-                            const errorDiv = document.createElement('div');
-                            errorDiv.classList.add('alert', 'alert-danger', 'mt-3');
-                            errorDiv.textContent = data;
-                            const formContainer = document.querySelector('.card');
-                            formContainer.querySelector('form').insertBefore(errorDiv, formContainer.querySelector('button[type="submit"]'));
+                        roomInput.value = roomName;
+                        roomInput.classList.add('is-invalid');
+
+                        const roomErrorDiv = document.querySelector('#listOfRooms + .invalid-feedback');
+                        if (roomErrorDiv && !roomErrorDiv.textContent) {
+                            roomErrorDiv.textContent = data;
                         }
                     }
                 })

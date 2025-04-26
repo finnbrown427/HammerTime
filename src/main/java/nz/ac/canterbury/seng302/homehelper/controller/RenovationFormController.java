@@ -315,6 +315,7 @@ public class RenovationFormController {
                              @RequestParam(name = "renovationDescription") String newDescription,
                              @RequestParam(name = "rooms", required = false) List<String> roomList,
                              @RequestParam(name = "originalName") String originalName,
+                             @RequestParam(name = "roomToAdd", required = false) String roomToAdd,
                              RedirectAttributes redirectAttributes,
                              Model model) {
         logger.info("POST /editRenovationRecord/{id}/update");
@@ -358,16 +359,15 @@ public class RenovationFormController {
         RenovationRecord tempRecord = new RenovationRecord(trimmedName, newDescription, updatedRooms, account, null);
         tempRecord.setId(originalRenovationRecord.getId());
         boolean isNotUniqueRecord = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), tempRecord);
-        errored = renovationNameValidator.isValidRenovationName(trimmedName, model, false, isNotUniqueRecord, originalName, false);
-        if (!errored) {
-            errored = renovationDescriptionValidator.isInvalidRenovationDescription(newDescription, model);
-        }
-        if (!errored) {
-            errored = renovationRoomValidator.isInvalidRoom(model, updatedRooms);
-        }
+        boolean nameErrored = renovationNameValidator.isValidRenovationName(trimmedName, model, false, isNotUniqueRecord, originalName, false);
+        boolean descErrored = renovationDescriptionValidator.isInvalidRenovationDescription(newDescription, model);
+        boolean roomErrored = renovationRoomValidator.isInvalidRoom(model, updatedRooms);
+
+        boolean errored = nameErrored || descErrored || roomErrored;
         if (errored) {
             resetModel(model, newName, newDescription, updatedRooms);
             model.addAttribute("renovationRecord", originalRenovationRecord);
+            model.addAttribute("previousRoomName", roomToAdd);
             return "editRenovationRecordPage";
         } else {
             renovationRecordService.saveEdits(originalRenovationRecord, trimmedName, newDescription, updatedRooms);
