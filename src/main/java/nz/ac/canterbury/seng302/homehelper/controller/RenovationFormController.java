@@ -12,6 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.validation.RenovationRoomValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
@@ -154,7 +156,7 @@ public class RenovationFormController {
         String currentUser = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(currentUser);
         if (!accountService.checkRenovationRecordBelongsToUser(account, renovationId)) {
-            throw new IllegalArgumentException("Renovation record does not belong to logged in user, please try another record");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation record does not belong to logged in user, please try another record");
         }
 
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
@@ -290,7 +292,7 @@ public class RenovationFormController {
         String currentUser = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(currentUser);
         if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
-            throw new IllegalArgumentException("Renovation record does not belong to logged in user, please try another record");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation record does not belong to logged in user, please try another record");
         }
 
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
