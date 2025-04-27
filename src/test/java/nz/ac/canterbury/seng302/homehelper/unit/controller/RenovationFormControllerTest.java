@@ -66,7 +66,7 @@ public class RenovationFormControllerTest {
     void testForm_DefaultValues() {
         Model model = Mockito.mock(Model.class);
 
-        String viewName = renovationFormController.submitRecord("Reno1", " ", null, model);
+        String viewName = renovationFormController.submitRecord("Reno1", " ", null, null, false, model);
 
         assertEquals("redirect:/myRenovations", viewName);
     }
@@ -76,7 +76,7 @@ public class RenovationFormControllerTest {
 
         Model model = Mockito.mock(Model.class);
 
-        String viewName = renovationFormController.submitRecord("Renovation", " ", null, model);
+        String viewName = renovationFormController.submitRecord("Renovation", " ", null, null, false,model);
 
         assertEquals("redirect:/myRenovations", viewName);
 
@@ -86,7 +86,7 @@ public class RenovationFormControllerTest {
     void testSubmitForm() {
 
         Model model = Mockito.mock(Model.class);
-        String viewName = renovationFormController.submitRecord("John", "Example Description", null, model);
+        String viewName = renovationFormController.submitRecord("John", "Example Description", null, null, false,model);
 
         assertEquals("redirect:/myRenovations", viewName);
     }
@@ -95,7 +95,7 @@ public class RenovationFormControllerTest {
     @Test
     void testSubmitForm_ValidForm_FormSubmitted() {
         Model model = Mockito.mock(Model.class);
-        String viewName = renovationFormController.submitRecord("UniqueName", "Valid Description", Arrays.asList("Living Room", "Bedroom"), model);
+        String viewName = renovationFormController.submitRecord("UniqueName", "Valid Description", Arrays.asList("Living Room", "Bedroom"), null, false, model);
 
         assertEquals("redirect:/myRenovations", viewName);
     }
@@ -124,13 +124,13 @@ public class RenovationFormControllerTest {
         when(model.getAttribute("originalName")).thenReturn("DifferentName");
 
         // Call the controller method
-        String result = renovationFormController.submitRecord(name, renovationDescription, roomList, model);
+        String result = renovationFormController.submitRecord(name, renovationDescription, roomList, null,false,model);
 
         // Assert that the result is "createRenovationRecordPage", meaning we failed validity check
         assertEquals("createRenovationRecordPage", result);
 
         // Verify that the error message was set in the model
-        Mockito.verify(model).addAttribute("errorMessage", "Renovation names must be unique");
+        Mockito.verify(model).addAttribute("nameError", "Renovation names must be unique");
         Mockito.verify(model).addAttribute("displayName", name);
         Mockito.verify(model).addAttribute("displayRenovationDescription", renovationDescription);
         Mockito.verify(model).addAttribute("displayRooms", roomEntities);
@@ -150,10 +150,10 @@ public class RenovationFormControllerTest {
 
         Mockito.when(roomService.convertToRooms(Arrays.asList("Living Room", "Invalid@Room"))).thenReturn(roomEntities);
 
-        String viewName = renovationFormController.submitRecord("ValidName", "Valid Description", Arrays.asList("Living Room", "Invalid@Room"), model);
+        String viewName = renovationFormController.submitRecord("ValidName", "Valid Description", Arrays.asList("Living Room", "Invalid@Room"),null, false,model);
 
         assertEquals("createRenovationRecordPage", viewName);
-        Mockito.verify(model).addAttribute("errorMessage", "Room names must only include letters, numbers, spaces, dots, hyphens or apostrophes");
+        Mockito.verify(model).addAttribute("roomError", "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes");
         Mockito.verify(model).addAttribute("displayName", "ValidName");
         Mockito.verify(model).addAttribute("displayRenovationDescription", "Valid Description");
         Mockito.verify(model).addAttribute("displayRooms", roomEntities);
@@ -163,10 +163,10 @@ public class RenovationFormControllerTest {
     void testSubmitForm_DescriptionExceedsCharacterLimit() {
         Model model = Mockito.mock(Model.class);
         String longDescription = "a".repeat(513);
-        String viewName = renovationFormController.submitRecord("ValidName", longDescription, Arrays.asList("Living Room", "Bedroom"), model);
+        String viewName = renovationFormController.submitRecord("ValidName", longDescription, Arrays.asList("Living Room", "Bedroom"), null, false,model);
 
         assertEquals("createRenovationRecordPage", viewName);
-        Mockito.verify(model).addAttribute("errorMessage", "Renovation record description must be 512 characters or less");
+        Mockito.verify(model).addAttribute("descriptionError", "Renovation record description must be 512 characters or less");
         Mockito.verify(model).addAttribute("displayName", "ValidName");
         Mockito.verify(model).addAttribute("displayRenovationDescription", longDescription);
     }
@@ -174,10 +174,10 @@ public class RenovationFormControllerTest {
     @Test
     void testSubmitForm_EmptyName() {
         Model model = Mockito.mock(Model.class);
-        String viewName = renovationFormController.submitRecord("", "Example Description", Arrays.asList("Living Room", "Bedroom"), model);
+        String viewName = renovationFormController.submitRecord("", "Example Description", Arrays.asList("Living Room", "Bedroom"),null,false, model);
 
         assertEquals("createRenovationRecordPage", viewName);
-        Mockito.verify(model).addAttribute("errorMessage", "Renovation record name cannot be empty");
+        Mockito.verify(model).addAttribute("nameError", "Renovation record name cannot be empty");
         Mockito.verify(model).addAttribute("displayName", "");
         Mockito.verify(model).addAttribute("displayRenovationDescription", "Example Description");
     }
@@ -237,13 +237,13 @@ public class RenovationFormControllerTest {
         when(model.getAttribute("originalName")).thenReturn("DifferentName");
 
         // Call the controller method
-        String result = renovationFormController.submitRecord(nameWithWhitespace, renovationDescription, roomList, model);
+        String result = renovationFormController.submitRecord(nameWithWhitespace, renovationDescription, roomList, null, false,model);
 
         // Assert that we go back to the form due to non-unique name
         assertEquals("createRenovationRecordPage", result);
 
         // Verify that the name was not trimmed and validation triggered the error
-        verify(model).addAttribute("errorMessage", "Renovation names must be unique");
+        verify(model).addAttribute("nameError", "Renovation names must be unique");
         verify(model).addAttribute("displayName", nameWithWhitespace.trim());
         verify(model).addAttribute("displayRenovationDescription", renovationDescription);
         verify(model).addAttribute("displayRooms", roomEntities);
@@ -278,7 +278,7 @@ public class RenovationFormControllerTest {
         assertEquals("editRenovationRecordPage", result);
 
         // Check expected model attributes
-        Mockito.verify(model).addAttribute("errorMessage", "Renovation names must be unique");
+        Mockito.verify(model).addAttribute("nameError", "Renovation names must be unique");
         Mockito.verify(model).addAttribute("displayName", nameWithWhitespace.trim());
         Mockito.verify(model).addAttribute("displayRenovationDescription", newDescription);
         Mockito.verify(model).addAttribute("displayRooms", roomList);

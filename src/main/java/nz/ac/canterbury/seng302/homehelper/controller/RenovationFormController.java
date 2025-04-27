@@ -26,6 +26,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 
@@ -97,11 +98,16 @@ public class RenovationFormController {
     public String submitRecord(@RequestParam(name="name") String name,
                                @RequestParam(name = "renovationDescription") String renovationDescription,
                                @RequestParam(name = "rooms", required = false) List<String> roomList,
+                               @RequestParam(name = "floatingRoomName", required = false) String floatingRoomName,
+                               @RequestParam(name = "roomErrorExists", required = false) boolean roomErrorExists,
                                Model model) {
         logger.info("POST /createRenovationRecord");
+
         model.addAttribute("nameValidityRegex", nameValidityRegex);
         String trimmedName = name.trim();
         model.addAttribute("originalName", trimmedName);
+        model.addAttribute("originalName", name);
+        model.addAttribute("displayFloatingRoomName", floatingRoomName);
 
         String accountEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(accountEmail);
@@ -113,14 +119,14 @@ public class RenovationFormController {
         roomService.setRenovationRecords(roomEntities, renovationRecord);
 
         errored = false;
+
+        renovationRoomValidator.raiseRoomNameValidityError(model, roomErrorExists);
         boolean notUniqueForThisUser = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), renovationRecord);
-        errored = renovationNameValidator.isValidRenovationName(renovationRecord.getName(), model, true, notUniqueForThisUser, trimmedName, false);
-        if (!errored) {
-            errored = renovationDescriptionValidator.isInvalidRenovationDescription(renovationRecord.getRenovationDescription(), model);
-        }
-        if (!errored) {
-            errored = renovationRoomValidator.isInvalidRoom(model, roomEntities);
-        }
+        boolean nameErrored = renovationNameValidator.isValidRenovationName(renovationRecord.getName(), model, true, notUniqueForThisUser, trimmedName, false);
+        boolean descErrored = renovationDescriptionValidator.isInvalidRenovationDescription(renovationRecord.getRenovationDescription(), model);
+        boolean roomErrored = renovationRoomValidator.isInvalidRoom(model, roomEntities);
+
+        boolean errored = notUniqueForThisUser || nameErrored || descErrored || roomErrored;
         if (errored) {
             resetModel(model, name, renovationDescription, roomEntities);
         } else {

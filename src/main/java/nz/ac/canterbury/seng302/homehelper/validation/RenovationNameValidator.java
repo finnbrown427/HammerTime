@@ -33,13 +33,13 @@ public class RenovationNameValidator {
                 model.addAttribute("nameClass", "is-invalid");
                 return true;
             }
-            model.addAttribute("errorMessage", "Renovation record name cannot be empty");
+            model.addAttribute("nameError", "Renovation record name cannot be empty");
             model.addAttribute("nameClass", "is-invalid");
             return true;
         }
 
         if (isNewRecord && recordIsNotUnique || !isNewRecord && recordIsNotUnique && !originalName.equals(renovationName)) {
-            model.addAttribute("errorMessage", "Renovation names must be unique");
+            model.addAttribute("nameError", "Renovation names must be unique");
             model.addAttribute("nameClass", "is-invalid");
             return true;
         }
