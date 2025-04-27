@@ -54,6 +54,7 @@
                         <input type="hidden" name="rooms" th:value="${room.name}" />
                     </li>
                 </ul>
+                <input type="hidden" name="roomErrorExists" id="hasError" value="false">
             </div>
             <button type="submit" class="btn submission-button" style="margin-right: 5px;">Create</button>
             <a th:href="@{/myRenovations}" class="btn secondary-button">Cancel</a>
@@ -87,6 +88,14 @@ area.addEventListener('input', function () {
         const roomList = document.querySelector('#myUL');
         const roomInput = document.querySelector('#listOfRooms');
         const addRoomButton = document.querySelector('#addRoom');
+
+        const roomErrorDiv = document.querySelector('#listOfRooms + .invalid-feedback');
+        const hasErrorField = document.getElementById('hasError');
+        if (roomErrorDiv && roomErrorDiv.textContent.trim().length > 0) {
+            hasErrorField.value = true;
+        } else {
+            hasErrorField.value = false;
+        }
 
         document.querySelector('form').addEventListener('submit', function(event) {
             // Collect rooms from the list before form submission
@@ -190,6 +199,13 @@ area.addEventListener('input', function () {
                         const roomErrorDiv = document.querySelector('#listOfRooms + .invalid-feedback');
                         if (roomErrorDiv && !roomErrorDiv.textContent) {
                             roomErrorDiv.textContent = data;
+                        }
+
+                        const hasErrorField = document.getElementById('hasError');
+                        if (roomErrorDiv && roomErrorDiv.textContent.trim().length > 0) {
+                            hasErrorField.value = true;
+                        } else {
+                            hasErrorField.value = false;
                         }
 
                     }

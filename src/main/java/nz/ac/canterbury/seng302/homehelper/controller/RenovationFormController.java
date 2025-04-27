@@ -99,6 +99,7 @@ public class RenovationFormController {
                                @RequestParam(name = "renovationDescription") String renovationDescription,
                                @RequestParam(name = "rooms", required = false) List<String> roomList,
                                @RequestParam(name = "floatingRoomName", required = false) String floatingRoomName,
+                               @RequestParam(name = "roomErrorExists", required = false) boolean roomErrorExists,
                                Model model) {
         logger.info("POST /createRenovationRecord");
 
@@ -119,17 +120,13 @@ public class RenovationFormController {
 
         errored = false;
 
-        boolean floatingRoomNameError = false;
-        if(floatingRoomName != null && !floatingRoomName.isEmpty()) {
-            floatingRoomNameError = renovationRoomValidator.checkFloatingRoomName(model, floatingRoomName);
-        }
-
+        renovationRoomValidator.raiseRoomNameValidityError(model, roomErrorExists);
         boolean notUniqueForThisUser = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), renovationRecord);
         boolean nameErrored = renovationNameValidator.isValidRenovationName(renovationRecord.getName(), model, true, notUniqueForThisUser, trimmedName, false);
         boolean descErrored = renovationDescriptionValidator.isInvalidRenovationDescription(renovationRecord.getRenovationDescription(), model);
         boolean roomErrored = renovationRoomValidator.isInvalidRoom(model, roomEntities);
 
-        boolean errored = notUniqueForThisUser || nameErrored || descErrored || roomErrored || floatingRoomNameError;
+        boolean errored = notUniqueForThisUser || nameErrored || descErrored || roomErrored;
         if (errored) {
             resetModel(model, name, renovationDescription, roomEntities);
         } else {
