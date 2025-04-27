@@ -67,7 +67,7 @@ class RenovationFormControllerIntegrationErrorTest {
     }
 
     @Test
-    void testCreateRenovationRecord_InvalidInputLongDescriptionAndName_RecordNotSavedAndBothErrorsRaisedToModel() throws Exception {
+    void testCreateRenovationRecord_InvalidInputLongDescriptionAndInvalidCharName_RecordNotSavedAndBothErrorsRaisedToModel() throws Exception {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
