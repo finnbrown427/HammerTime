@@ -209,6 +209,47 @@ public class RenovationFormControllerTest {
         assertEquals(200, response.getStatusCode().value());
         assertEquals("Room added successfully!", response.getBody());
     }
+
+    @Test
+    void testSubmitRecord_NameWithWhitespaceIsNotUnique_UpdateUnsuccessful() {
+        // Init variables
+        String nameWithWhitespace = "   NonUniqueName   "; // Simulate user input with extra whitespace
+        String trimmedName = "NonUniqueName"; // What the system should internally compare against
+        String renovationDescription = "Valid Description";
+        List<String> roomList = Arrays.asList("Living Room", "Bedroom");
+
+        // Mock room entities
+        Room room1 = new Room();
+        room1.setName("Living Room");
+        Room room2 = new Room();
+        room2.setName("Bedroom");
+        List<Room> roomEntities = Arrays.asList(room1, room2);
+
+        // Mock room service conversion
+        when(roomService.convertToRooms(roomList)).thenReturn(roomEntities);
+
+        // Simulate name is not unique even after trimming
+        when(renovationRecordServiceSpy.recordNameNotUniqueForThisUser(eq(accountId), argThat(record ->
+                record.getName().equals(trimmedName)))).thenReturn(true);
+
+        // Mock the model to check attributes
+        Model model = Mockito.mock(Model.class);
+        when(model.getAttribute("originalName")).thenReturn("DifferentName");
+
+        // Call the controller method
+        String result = renovationFormController.submitRecord(nameWithWhitespace, renovationDescription, roomList, model);
+
+        // Assert that we go back to the form due to non-unique name
+        assertEquals("createRenovationRecordPage", result);
+
+        // Verify that the name was not trimmed and validation triggered the error
+        verify(model).addAttribute("errorMessage", "Renovation names must be unique");
+        verify(model).addAttribute("displayName", nameWithWhitespace.trim());
+        verify(model).addAttribute("displayRenovationDescription", renovationDescription);
+        verify(model).addAttribute("displayRooms", roomEntities);
+    }
+
+
     @Test
     void testUpdateForm_NameNotUniqueDueToWhitespaceName_UpdateUnsuccessful() {
         Long id = 2L;

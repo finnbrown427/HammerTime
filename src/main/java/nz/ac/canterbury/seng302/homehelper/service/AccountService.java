@@ -187,14 +187,17 @@ public class AccountService {
     }
 
     /**
+     * Trims the email
      * Checks if the account exists in DB
      * @param email the parameter we search by
      * @return true if account exists
      */
     public boolean accountExists(String email) {
+        if (email != null) {
+            email = email.trim();
+        }
         return !(getAccountByEmail(email) == null);
     }
-
     /**
      * Generates a random confirmation code that can then be used for user verification
      * @return a random string of length CONFIRMATION_CODE_LENGTH of a-z,1-9 characters
@@ -346,4 +349,5 @@ public class AccountService {
     public boolean checkRenovationRecordBelongsToUser(Account account, Long renovationId) {
         return account.getRenovationRecords().stream().anyMatch(renovationRecord -> renovationRecord.getId().equals(renovationId));
     }
+
 }

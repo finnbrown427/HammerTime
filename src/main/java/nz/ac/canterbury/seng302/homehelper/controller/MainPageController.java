@@ -30,7 +30,7 @@ public class MainPageController {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") || !authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            return "redirect:/home";
+            return "redirect:/login";
         }
 
         return "mainPage";
