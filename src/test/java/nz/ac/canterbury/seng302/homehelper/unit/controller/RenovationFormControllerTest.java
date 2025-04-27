@@ -237,13 +237,13 @@ public class RenovationFormControllerTest {
         when(model.getAttribute("originalName")).thenReturn("DifferentName");
 
         // Call the controller method
-        String result = renovationFormController.submitRecord(nameWithWhitespace, renovationDescription, roomList, model);
+        String result = renovationFormController.submitRecord(nameWithWhitespace, renovationDescription, roomList, null, model);
 
         // Assert that we go back to the form due to non-unique name
         assertEquals("createRenovationRecordPage", result);
 
         // Verify that the name was not trimmed and validation triggered the error
-        verify(model).addAttribute("errorMessage", "Renovation names must be unique");
+        verify(model).addAttribute("nameError", "Renovation names must be unique");
         verify(model).addAttribute("displayName", nameWithWhitespace.trim());
         verify(model).addAttribute("displayRenovationDescription", renovationDescription);
         verify(model).addAttribute("displayRooms", roomEntities);
