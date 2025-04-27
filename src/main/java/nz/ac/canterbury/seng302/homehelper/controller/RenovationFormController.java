@@ -315,12 +315,12 @@ public class RenovationFormController {
                              @RequestParam(name = "renovationDescription") String newDescription,
                              @RequestParam(name = "rooms", required = false) List<String> roomList,
                              @RequestParam(name = "originalName") String originalName,
-                             @RequestParam(name = "roomToAdd", required = false) String roomToAdd,
-                             @RequestParam(name = "roomError", required = false) String roomError,
+                             @RequestParam(name = "floatingRoomName", required = false) String floatingRoomName,
+                             @RequestParam(name = "roomErrorExists", required = false) boolean roomErrorExists,
                              RedirectAttributes redirectAttributes,
                              Model model) {
         logger.info("POST /editRenovationRecord/{id}/update");
-        model.addAttribute("roomToAdd", roomToAdd);
+        model.addAttribute("displayFloatingRoomName", floatingRoomName);
 
         newDescription = newDescription.trim();
 
@@ -361,21 +361,17 @@ public class RenovationFormController {
         RenovationRecord tempRecord = new RenovationRecord(trimmedName, newDescription, updatedRooms, account, null);
         tempRecord.setId(originalRenovationRecord.getId());
         boolean isNotUniqueRecord = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), tempRecord);
-        boolean roomToAddNameError = false;
-        if(roomToAdd != null && !roomToAdd.isEmpty()) {
-            roomToAddNameError = renovationRoomValidator.checkFloatingRoomName(model, roomToAdd);
-        }
+
+        renovationRoomValidator.raiseRoomNameValidityError(model, roomErrorExists);
 
         boolean nameErrored = renovationNameValidator.isValidRenovationName(trimmedName, model, false, isNotUniqueRecord, originalName, false);
         boolean descErrored = renovationDescriptionValidator.isInvalidRenovationDescription(newDescription, model);
         boolean roomErrored = renovationRoomValidator.isInvalidRoom(model, updatedRooms);
 
-        boolean errored = isNotUniqueRecord || nameErrored || descErrored || roomErrored || roomToAddNameError;
+        boolean errored = isNotUniqueRecord || nameErrored || descErrored || roomErrored;
         if (errored) {
             resetModel(model, newName, newDescription, updatedRooms);
             model.addAttribute("renovationRecord", originalRenovationRecord);
-            model.addAttribute("previousRoomName", roomToAdd);
-            model.addAttribute("roomError", roomError);
             return "editRenovationRecordPage";
         } else {
             renovationRecordService.saveEdits(originalRenovationRecord, trimmedName, newDescription, updatedRooms);

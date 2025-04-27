@@ -33,14 +33,12 @@ public class RenovationRoomValidator {
         return false;
     }
 
-    public boolean checkFloatingRoomName(Model model, String floatingRoomName) {
-        String roomValidityRegex = "[\\p{L}\\d\\s'-]*$";
-        if (!floatingRoomName.matches(roomValidityRegex)) {
+    public void raiseRoomNameValidityError(Model model, Boolean error) {
+        if(error) {
             model.addAttribute("roomError", "Renovation record room names must only include letters, " +
                     "numbers, spaces, dots, hyphens or apostrophes");
             model.addAttribute("roomClass", "is-invalid");
-            return true;
         }
-        return false;
     }
+
 }
