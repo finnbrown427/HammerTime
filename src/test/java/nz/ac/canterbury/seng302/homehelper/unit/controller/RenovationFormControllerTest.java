@@ -153,7 +153,7 @@ public class RenovationFormControllerTest {
         String viewName = renovationFormController.submitRecord("ValidName", "Valid Description", Arrays.asList("Living Room", "Invalid@Room"), model);
 
         assertEquals("createRenovationRecordPage", viewName);
-        Mockito.verify(model).addAttribute("roomError", "Room names must only include letters, numbers, spaces, dots, hyphens or apostrophes");
+        Mockito.verify(model).addAttribute("roomError", "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes");
         Mockito.verify(model).addAttribute("displayName", "ValidName");
         Mockito.verify(model).addAttribute("displayRenovationDescription", "Valid Description");
         Mockito.verify(model).addAttribute("displayRooms", roomEntities);
@@ -272,7 +272,7 @@ public class RenovationFormControllerTest {
                 record.getName().equals(trimmedName)))).thenReturn(true);
 
         Model model = Mockito.mock(Model.class);
-        String result = renovationFormController.updateForm(id, nameWithWhitespace, newDescription, roomList, originalName, "", null, model);
+        String result = renovationFormController.updateForm(id, nameWithWhitespace, newDescription, roomList, originalName, "", false, null, model);
 
         // Assert: should stay on the edit page
         assertEquals("editRenovationRecordPage", result);
