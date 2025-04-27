@@ -81,11 +81,11 @@ class RenovationFromControllerIntegrationErrorTest {
         Room room2 = new Room();
         room2.setName("Bedroom");
 
-        String invalidlongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH + 100);
+        String invalidLongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH + 100);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "House1!!@!@#")
-                        .param("renovationDescription", invalidlongDescription)
+                        .param("renovationDescription", invalidLongDescription)
                         .param("rooms", room1.getName(), room2.getName()))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
@@ -110,11 +110,11 @@ class RenovationFromControllerIntegrationErrorTest {
         Room room2 = new Room();
         room2.setName("Bedroom");
 
-        String invalidlongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH + 100);
+        String invalidLongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH + 100);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "")
-                        .param("renovationDescription", invalidlongDescription)
+                        .param("renovationDescription", invalidLongDescription)
                         .param("rooms", room1.getName(), room2.getName()))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
@@ -138,11 +138,11 @@ class RenovationFromControllerIntegrationErrorTest {
         Room room2 = new Room();
         room2.setName("!!");
 
-        String invalidlongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH);
+        String invalidLongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "Name!@!#")
-                        .param("renovationDescription", invalidlongDescription)
+                        .param("renovationDescription", invalidLongDescription)
                         .param("rooms", room1.getName(), room2.getName()))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
@@ -166,11 +166,11 @@ class RenovationFromControllerIntegrationErrorTest {
         Room room2 = new Room();
         room2.setName("Bedroom!11");
 
-        String invalidlongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH);
+        String validDescription = "a".repeat(MAX_DESCRIPTION_LENGTH);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "")
-                        .param("renovationDescription", invalidlongDescription)
+                        .param("renovationDescription", validDescription)
                         .param("rooms", room1.getName(), room2.getName()))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
@@ -194,11 +194,11 @@ class RenovationFromControllerIntegrationErrorTest {
         Room room2 = new Room();
         room2.setName("Bedroom!11");
 
-        String invalidlongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH + 10);
+        String invalidLongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH + 10);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "House")
-                        .param("renovationDescription", invalidlongDescription)
+                        .param("renovationDescription", invalidLongDescription)
                         .param("rooms", room1.getName(), room2.getName()))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
@@ -223,11 +223,11 @@ class RenovationFromControllerIntegrationErrorTest {
         Room room2 = new Room();
         room2.setName("Bedroom");
 
-        String invalidlongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH + 100);
+        String invalidLongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH + 100);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "")
-                        .param("renovationDescription", invalidlongDescription)
+                        .param("renovationDescription", invalidLongDescription)
                         .param("rooms", room1.getName(), room2.getName()))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
@@ -251,11 +251,11 @@ class RenovationFromControllerIntegrationErrorTest {
         Room room2 = new Room();
         room2.setName("Bedroom");
 
-        String invalidlongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH + 100);
+        String invalidLongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH + 100);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "")
-                        .param("renovationDescription", invalidlongDescription)
+                        .param("renovationDescription", invalidLongDescription)
                         .param("rooms", room1.getName(), room2.getName())
                         .param("floatingRoomName", "Room!@!"))
                 .andExpect(view().name("createRenovationRecordPage"))
@@ -280,11 +280,11 @@ class RenovationFromControllerIntegrationErrorTest {
         Room room2 = new Room();
         room2.setName("Bedroom");
 
-        String invalidlongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH - 10);
+        String validDescription = "a".repeat(MAX_DESCRIPTION_LENGTH - 10);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "Apartment")
-                        .param("renovationDescription", invalidlongDescription)
+                        .param("renovationDescription", validDescription)
                         .param("rooms", room1.getName(), room2.getName())
                         .param("floatingRoomName", "Room!@!"))
                 .andExpect(view().name("createRenovationRecordPage"))
