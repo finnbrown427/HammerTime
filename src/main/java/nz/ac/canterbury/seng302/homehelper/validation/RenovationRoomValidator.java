@@ -37,6 +37,4 @@ public class RenovationRoomValidator {
             model.addAttribute("roomClass", "is-invalid");
         }
     }
-
-
 }

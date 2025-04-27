@@ -66,7 +66,6 @@ class RenovationFormControllerIntegrationErrorTest {
         accountRepository.deleteAll();
     }
 
-
     @Test
     void testCreateRenovationRecord_InvalidInputLongDescriptionAndInvalidCharName_RecordNotSavedAndBothErrorsRaisedToModel() throws Exception {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
