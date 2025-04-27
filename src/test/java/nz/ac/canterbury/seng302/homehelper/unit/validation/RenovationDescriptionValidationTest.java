@@ -49,7 +49,7 @@ public class RenovationDescriptionValidationTest {
         boolean result = renovationDescriptionValidator.isInvalidRenovationDescription(longDescription, model);
 
         assertTrue(result);
-        verify(model).addAttribute("errorMessage", "Renovation record description must be 512 characters or less");
+        verify(model).addAttribute("descriptionError", "Renovation record description must be 512 characters or less");
         verify(model).addAttribute("descriptionClass", "is-invalid");
     }
 
@@ -67,7 +67,7 @@ public class RenovationDescriptionValidationTest {
         boolean result = renovationDescriptionValidator.isInvalidRenovationDescription(descriptionLessThanMaxBy1, model);
 
         assertTrue(result);
-        verify(model).addAttribute("errorMessage", "Renovation record description must be 512 characters or less");
+        verify(model).addAttribute("descriptionError", "Renovation record description must be 512 characters or less");
         verify(model).addAttribute("descriptionClass", "is-invalid");
     }
 
@@ -94,7 +94,7 @@ public class RenovationDescriptionValidationTest {
         boolean result = renovationDescriptionValidator.isInvalidRenovationDescription(longDescription, model);
 
         assertTrue(result);
-        verify(model).addAttribute("errorMessage", "Renovation record description must be 512 characters or less");
+        verify(model).addAttribute("descriptionError", "Renovation record description must be 512 characters or less");
         verify(model).addAttribute("descriptionClass", "is-invalid");
     }
 
