@@ -365,8 +365,8 @@ class RenovationFormControllerIntegrationTest {
                         .param("originalName", "House 2"))
                 .andExpect(status().isOk()) // stays on same page, not redirected
                 .andExpect(view().name("editRenovationRecordPage"))
-                .andExpect(model().attributeExists("errorMessage"))
-                .andExpect(model().attribute("errorMessage", "Renovation names must be unique"));
+                .andExpect(model().attributeExists("nameError"))
+                .andExpect(model().attribute("nameError", "Renovation names must be unique"));
 
         // Ensure the record was not updated
         RenovationRecord result = renovationRecordService.getRenovationRecordById(idToEdit);
