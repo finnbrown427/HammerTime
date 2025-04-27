@@ -85,8 +85,7 @@ class RenovationFormControllerIntegrationTest {
         mockMvc.perform(get("/createRenovationRecord"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("displayName", ""))
-                .andExpect(model().attribute("displayRenovationDescription", ""))
-                .andExpect(model().attributeExists("errorMessage"));
+                .andExpect(model().attribute("displayRenovationDescription", ""));
     }
 
     @Test
@@ -365,8 +364,8 @@ class RenovationFormControllerIntegrationTest {
                         .param("originalName", "House 2"))
                 .andExpect(status().isOk()) // stays on same page, not redirected
                 .andExpect(view().name("editRenovationRecordPage"))
-                .andExpect(model().attributeExists("errorMessage"))
-                .andExpect(model().attribute("errorMessage", "Renovation names must be unique"));
+                .andExpect(model().attributeExists("nameError"))
+                .andExpect(model().attribute("nameError", "Renovation names must be unique"));
 
         // Ensure the record was not updated
         RenovationRecord result = renovationRecordService.getRenovationRecordById(idToEdit);
@@ -391,8 +390,8 @@ class RenovationFormControllerIntegrationTest {
                         .param("rooms", (String) null))
                 .andExpect(status().isOk()) // stays on the same page
                 .andExpect(view().name("createRenovationRecordPage"))
-                .andExpect(model().attributeExists("errorMessage"))
-                .andExpect(model().attribute("errorMessage", "Renovation names must be unique"));
+                .andExpect(model().attributeExists("nameError"))
+                .andExpect(model().attribute("nameError", "Renovation names must be unique"));
 
         // Ensure the duplicate record was not created
         List<RenovationRecord> allRecords = renovationRecordRepository.findAll();

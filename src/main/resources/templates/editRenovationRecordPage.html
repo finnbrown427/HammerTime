@@ -150,8 +150,6 @@ area.addEventListener('input', function () {
             const roomName = roomInput.value.trim();
             if (!roomName) return; // Don't add empty rooms
 
-            const roomNameValidityRegex =  /^[\p{L}\d\s'-]*$/u;
-
             // Send to the controller using AJAX
             const addRoomUrl = /*[[@{/add-room-create}]]*/ '';
             fetch(addRoomUrl, {
