@@ -272,7 +272,7 @@ public class RenovationFormControllerTest {
                 record.getName().equals(trimmedName)))).thenReturn(true);
 
         Model model = Mockito.mock(Model.class);
-        String result = renovationFormController.updateForm(id, nameWithWhitespace, newDescription, roomList, originalName, null, model);
+        String result = renovationFormController.updateForm(id, nameWithWhitespace, newDescription, roomList, originalName, "", false, null, model);
 
         // Assert: should stay on the edit page
         assertEquals("editRenovationRecordPage", result);

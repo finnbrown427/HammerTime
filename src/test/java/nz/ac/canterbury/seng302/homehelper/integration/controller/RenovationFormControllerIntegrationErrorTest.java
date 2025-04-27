@@ -303,4 +303,131 @@ class RenovationFormControllerIntegrationErrorTest {
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
 
     }
+
+    @Test
+    void testUpdateRenovationRecord_InvalidInputLongDescriptionAndInvalidCharName_RecordNotUpdatedAndBothErrorsRaisedToModel() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        Room room1 = new Room();
+        room1.setName("Living Room");
+        Room room2 = new Room();
+        room2.setName("Bedroom");
+
+        String validDescription = "a".repeat(MAX_DESCRIPTION_LENGTH);
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+                        .param("name", "House")
+                        .param("renovationDescription", validDescription)
+                        .param("rooms", room1.getName(), room2.getName()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/myRenovations"))
+                .andExpect(model().attributeDoesNotExist("nameError"))
+                .andExpect(model().attributeDoesNotExist("descriptionError"))
+                .andExpect(model().attributeDoesNotExist("roomError"));
+
+        String invalidLongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH + 100);
+
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
+        RenovationRecord record = renovationRecords.get(renovationRecords.size() - 1);
+
+        mockMvc.perform(post("/editRenovationRecord/" + record.getId() + "/update")
+                        .param("name", "Invalid@Name!!")
+                        .param("renovationDescription", invalidLongDescription)
+                        .param("rooms", room1.getName())
+                        .param("originalName", record.getName()))
+                .andExpect(view().name("editRenovationRecordPage"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("nameError", "Renovation record name must only include letters, numbers, spaces, dots, hyphens or apostrophes"))
+                .andExpect(model().attribute("descriptionError", "Renovation record description must be 512 characters or less"))
+                .andExpect(model().attributeDoesNotExist("roomError"));
+
+        RenovationRecord updatedRecord = renovationRecordRepository.findById(record.getId()).orElseThrow();
+        Assertions.assertEquals("House", updatedRecord.getName());
+        Assertions.assertEquals(validDescription, updatedRecord.getRenovationDescription());
+    }
+
+    @Test
+    void testUpdateRenovationRecord_InvalidInputInvalidCharNameOnly_RecordNotUpdatedAndNameErrorRaised() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        Room room1 = new Room();
+        room1.setName("Living Room");
+
+        String validDescription = "This is a valid description.";
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+                        .param("name", "GoodName")
+                        .param("renovationDescription", validDescription)
+                        .param("rooms", room1.getName()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/myRenovations"))
+                .andExpect(model().attributeDoesNotExist("nameError"))
+                .andExpect(model().attributeDoesNotExist("descriptionError"))
+                .andExpect(model().attributeDoesNotExist("roomError"));
+
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords();
+        RenovationRecord record = renovationRecords.get(renovationRecords.size() - 1);
+
+        mockMvc.perform(post("/editRenovationRecord/" + record.getId() + "/update")
+                        .param("name", "Bad@Name!!")
+                        .param("renovationDescription", validDescription)
+                        .param("rooms", room1.getName())
+                        .param("originalName", record.getName()))
+                .andExpect(view().name("editRenovationRecordPage"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("nameError", "Renovation record name must only include letters, numbers, spaces, dots, hyphens or apostrophes"))
+                .andExpect(model().attributeDoesNotExist("descriptionError"))
+                .andExpect(model().attributeDoesNotExist("roomError"));
+
+        RenovationRecord updatedRecord = renovationRecordRepository.findById(record.getId()).orElseThrow();
+        Assertions.assertEquals("GoodName", updatedRecord.getName());
+        Assertions.assertEquals(validDescription, updatedRecord.getRenovationDescription());
+    }
+
+    @Test
+    void testUpdateRenovationRecord_InvalidFloatingRoomNameProvided_RecordUpdatedSuccessfullyButFloatingRoomNameErrorRaised() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        Room room1 = new Room();
+        room1.setName("Dining Room");
+
+        String validDescription = "Renovating the dining area.";
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+                        .param("name", "DiningRenovation")
+                        .param("renovationDescription", validDescription)
+                        .param("rooms", room1.getName()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/myRenovations"))
+                .andExpect(model().attributeDoesNotExist("nameError"))
+                .andExpect(model().attributeDoesNotExist("descriptionError"))
+                .andExpect(model().attributeDoesNotExist("roomError"));
+
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords();
+        RenovationRecord record = renovationRecords.get(renovationRecords.size() - 1);
+
+        // Attempt to update with an invalid floating room name, but submitting valid data
+        mockMvc.perform(post("/editRenovationRecord/" + record.getId() + "/update")
+                        .param("name", "DiningRenovationUpdated")
+                        .param("renovationDescription", "Updated description for dining renovation.")
+                        .param("rooms", room1.getName())
+                        .param("floatingRoomName", "Invalid@Room#Name!!") // invalid floating room name
+                        .param("roomErrorExists", "true") // indicate floating room name error
+                        .param("originalName", record.getName()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/" + record.getId() + "/renovationDetails"));
+
+        RenovationRecord updatedRecord = renovationRecordRepository.findById(record.getId()).orElseThrow();
+        Assertions.assertEquals("DiningRenovationUpdated", updatedRecord.getName());
+        Assertions.assertEquals("Updated description for dining renovation.", updatedRecord.getRenovationDescription());
+    }
 }
