@@ -10,7 +10,7 @@
 
     <div th:fragment="navbar_general (content, link)">
         <nav class="navbar navbar-expand-lg navbar-light" style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%);">
-            <div class="container-fluid">
+            <div class="container-fluid" style="margin-right: 0">
                 <a class="navbar-brand" style="color: #FFFFFF; font-size: x-large; font-weight: bold" th:href="@{${link}}">Home Helper</a>
                 <div th:if="${content != null}" th:replace="${content}"></div>
             </div>
@@ -33,12 +33,16 @@
         </ul>
     </div>
 
-    <div th:fragment="navbar-buttons-loggedin">
+    <div th:fragment="navbar-buttons-loggedin" style="margin-left: 0">
         <button class="navbar-toggler" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: #D9D9D9;">
             <span class="navbar-toggler-icon"></span>
         </button>
 
-        <div class="d-none d-lg-flex">
+        <div class="d-none d-lg-flex" style="margin-left: 20px;">
+            <form th:action="@{/search}" method="get" class="me-3 d-flex" style="padding-right: 200px">
+                <input class="form-control me-2 w-200" type="search" name="query" placeholder="Search..." aria-label="Search">
+<!--                <button class="btn btn-outline-light" type="submit">Search</button>-->
+            </form>
             <a th:href="@{/myRenovations}" class="btn me-5 navbar-button" style="min-width: 150px">My Renovations</a>
             <a th:href="@{/profile}" class="btn me-5 navbar-button" style="min-width: 150px">My Profile</a>
             <form th:action="@{/logout}" method="post"> <!-- Spring security requires a post request to realise that it needs to log out -->
