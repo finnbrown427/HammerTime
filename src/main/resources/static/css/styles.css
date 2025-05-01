@@ -174,9 +174,6 @@ label {
     border: 1px solid #ddd;
 }
 
-
-
-
 .summary-bar {
     cursor: pointer;
     padding: 10px;
@@ -204,7 +201,7 @@ label {
     background-color: #dc3545;
     clip-path: polygon(100% 0%, 100% 100%, 0% 0%);
     text-indent: -9999px;
-    z-index: 10; /*Ensure button is on top of the stretched card with <a>
+    z-index: 10; /*Ensure button is on top of the stretched card with <a> */
 }
 
 .triangle-delete:hover {
@@ -226,5 +223,22 @@ label {
     right: 10px;
     pointer-events: none;
     z-index: 11; /*Ensure element is positioned above triangle delete button*/
+}
+
+.transparent-plus-btn {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 30px;
+    height:30px;
+    font-weight: bold;
+    font-size: 20px;
+    opacity: 0.5;
+    border-radius: 50%;
+    border: 3px solid black;
+    background-image: url('../images/Plus_icon.png');
+    background-size: contain;
+    padding: 0;
+    z-index: 20;
 }
 
