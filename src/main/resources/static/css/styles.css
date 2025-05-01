@@ -178,6 +178,7 @@ label {
 .tag-input-wrapper {
     display: flex;
     margin-top: 12px;
+    margin-bottom: 12px;
 }
 
 .tag-input-fullscreen {
@@ -225,6 +226,9 @@ label {
     border-bottom: 2px solid black;
 }
 
+.tag-add-button:hover {
+    filter: brightness(0.8);
+}
 
 
 .summary-bar {
