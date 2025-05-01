@@ -219,7 +219,7 @@ label {
 .triangle-text {
     position: absolute;
     color: white;
-    top: 0px;
+    top: 0;
     right: 10px;
     pointer-events: none;
     z-index: 11; /*Ensure element is positioned above triangle delete button*/
@@ -239,6 +239,5 @@ label {
     background-image: url('../images/Plus_icon.png');
     background-size: contain;
     padding: 0;
-    z-index: 20;
 }
 
