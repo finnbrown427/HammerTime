@@ -15,6 +15,7 @@
                 <div class="d-flex align-items-center" style="gap: 0.5rem;">
                     <a class="navbar-brand mb-0" style="color: #FFFFFF; font-size: x-large; font-weight: bold"
                        th:href="@{${link}}">Home Helper</a>
+                    <a th:href="@{/browseRenovationsPage}" class="btn me-5 navbar-browse-button" type="button">Browse Renovations</a>
                 </div>
                 <div class="ms-auto d-flex align-items-center" th:if="${content != null}" th:replace="${content}"></div>
             </div>
@@ -28,6 +29,7 @@
                 <div class="d-flex align-items-center" style="gap: 0.5rem;">
                     <a class="navbar-brand mb-0" style="color: #FFFFFF; font-size: x-large; font-weight: bold"
                        th:href="@{${link}}">Home Helper</a>
+                    <a th:href="@{/browseRenovationsPage}" class="btn me-5 navbar-browse-button" type="button">Browse Renovations</a>
                     <button class="btn btn-outline-light" type="button" id="searchButton">Search</button>
                     <form id="searchForm" class="ms-2" hidden>
                         <input class="form-control form-control-sm" type="search" name="query" placeholder="Search..." aria-label="Search">
@@ -65,7 +67,7 @@
         </button>
         <div class="d-none d-lg-flex">
 
-            <a th:href="@{/myRenovations}" class="btn me-5 navbar-button" style="min-width: 150px">My Renovations</a>
+            <a th:href="@{/myRenovationsPage}" class="btn me-5 navbar-button" style="min-width: 150px">My Renovations</a>
             <a th:href="@{/profile}" class="btn me-5 navbar-button" style="min-width: 150px">My Profile</a>
             <form th:action="@{/logout}" method="post"> <!-- Spring security requires a post request to realise that it needs to log out -->
                 <button type="submit" class="btn me-5 navbar-button" style="min-width: 150px" >Log Out</button>

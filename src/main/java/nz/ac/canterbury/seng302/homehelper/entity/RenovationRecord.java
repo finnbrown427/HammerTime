@@ -32,14 +32,6 @@ public class RenovationRecord {
     @Column
     private LocalDateTime createdTimestamp;
 
-    public Account getAccount() {
-        return account;
-    }
-
-    public void setAccount(Account account) {
-        this.account = account;
-    }
-
     @ManyToOne
     @JoinColumn(name = "account_id")
     private Account account;
@@ -48,6 +40,9 @@ public class RenovationRecord {
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "renovation_record_id")
     private List<Task> tasks;
+
+    @Column
+    private Boolean isPublic;
 
     /**
      * JPA required no-args constructor
@@ -66,6 +61,23 @@ public class RenovationRecord {
         this.rooms = room;
         this.account = account;
         this.tasks = tasks;
+        this.isPublic = false;
+    }
+
+    public Boolean getIsPublic() {
+        return isPublic;
+    }
+
+    public void setIsPublic(Boolean isPublic) {
+        this.isPublic = isPublic;
+    }
+
+    public Account getAccount() {
+        return account;
+    }
+
+    public void setAccount(Account account) {
+        this.account = account;
     }
 
     public Long getId() {
@@ -105,8 +117,8 @@ public class RenovationRecord {
     }
 
     public LocalDateTime getCreatedTimestamp() {
-            return createdTimestamp;
-        }
+        return createdTimestamp;
+    }
 
     public List<Room> getRooms() {
         return rooms;

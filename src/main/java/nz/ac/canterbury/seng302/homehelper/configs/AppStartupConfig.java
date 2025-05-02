@@ -59,6 +59,8 @@ public class AppStartupConfig implements ApplicationRunner {
 
         addTestData(account1);
         addTestData(account2);
+        addTestPublicData(account1);
+        addTestPublicData(account2);
     }
 
     /**
@@ -82,6 +84,57 @@ public class AppStartupConfig implements ApplicationRunner {
             return account;
         }
         return null;
+    }
+
+    private void addTestPublicData(Account account) {
+        List<String> recordNames = Arrays.asList("Public Renovation", "Public Upgrade", "Public Room Remodel", "Public Makeover", "Public Conversion");
+        List<String> roomNames = Arrays.asList("Kitchen", "Bathroom", "Living Room", "Bedroom", "Garage");
+        List<String> taskDescriptions = Arrays.asList("Paint walls", "Install new flooring", "Replace cabinets", "Upgrade lighting", "Add new furniture");
+        List<String> taskNames = Arrays.asList("Painting", "Flooring", "Cabinets", "Lighting", "Furniture");
+        List<LocalDate> localDate = Arrays.asList(LocalDate.parse("2026-11-12"), LocalDate.parse("2027-11-12"), LocalDate.parse("2027-08-02"), LocalDate.parse("2028-01-01"), LocalDate.parse("2029-01-01"), LocalDate.parse("2029-05-01"));
+
+        Random random = new Random();
+
+        for (int i = 0; i < 5; i++) {
+            RenovationRecord renovationRecord = new RenovationRecord(recordNames.get(random.nextInt(recordNames.size())), "Renovation Record Description Goes Here", new ArrayList<>(), account, List.of());
+            renovationRecord.setIsPublic(true);
+            List<Room> rooms = new ArrayList<>();
+            List<Task> tasks = new ArrayList<>();
+            for (int j = 0; j < 5; j++) {
+                Room room = new Room();
+                room.setName(roomNames.get(random.nextInt(roomNames.size())));
+                room.setRenovationRecord(renovationRecord);
+                rooms.add(room);
+            }
+
+            for (int k = 0; k < 5; k++) {
+                Task task = new Task();
+                task.setName(taskNames.get(random.nextInt(taskDescriptions.size())));
+                task.setDescription(taskDescriptions.get(random.nextInt(taskDescriptions.size())));
+                task.setRenovationRecord(renovationRecord);
+                task.setRooms(rooms);
+                task.setDate(localDate.get(random.nextInt(localDate.size())));
+                tasks.add(task);
+            }
+
+            for (Room room : rooms) {
+                room.setTasks(tasks);
+            }
+
+            renovationRecord.setRooms(rooms);
+            renovationRecord.setTasks(tasks);
+
+            renovationRecordService.save(renovationRecord);
+            for (Room room : rooms) {
+                roomService.saveRoom(room);
+            }
+            for (Task task : tasks) {
+                taskService.saveTask(task);
+            }
+            for (Room room : rooms) {
+                roomService.saveRoom(room);
+            }
+        }
     }
 
     private void addTestData(Account account) {

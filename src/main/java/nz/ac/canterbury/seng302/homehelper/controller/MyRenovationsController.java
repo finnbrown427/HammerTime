@@ -34,7 +34,7 @@ public class MyRenovationsController {
      * @param model (map-like) representation of results to be used by thymeleaf
      * @return thymeleaf demoResponseTemplate
      */
-    @GetMapping("/myRenovations")
+    @GetMapping("/myRenovationsPage")
     public String responses(@RequestParam(value = "name", required = false) String name, Model model) {
         logger.info("GET /myRenovations");
 
@@ -86,6 +86,17 @@ public class MyRenovationsController {
         }
         model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
 
+        Account account = accountService.getAccountByEmail(accountService.getCurrentUserEmail());
+        if (!accountService.checkRenovationRecordBelongsToUser(account,id)){
+            throw new IllegalArgumentException("Renovation record does not belong to logged in user, please try another record");
+        }
         return "renovationRecordDetailsPage";
     }
+
+    @GetMapping("/browseRenovationsPage")
+    public String browseRenovationsPage(Model model) {
+        model.addAttribute("records", renovationRecordService.getAllPublicRenovationRecords());
+        return "browseRenovationsPage";
+    }
+
 }
