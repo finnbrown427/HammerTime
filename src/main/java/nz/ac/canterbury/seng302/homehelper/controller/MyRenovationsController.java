@@ -104,6 +104,7 @@ public class MyRenovationsController {
 
     @GetMapping("/browseRenovationsPage")
     public String browseRenovationsPage(Model model) {
+        model.addAttribute("isLoggedIn", accountService.isUserLoggedIn());
         model.addAttribute("records", renovationRecordService.getAllPublicRenovationRecords());
         return "browseRenovationsPage";
     }
@@ -111,10 +112,15 @@ public class MyRenovationsController {
     @GetMapping("/{id}/browseRenovationDetails")
     public String browseRenovationDetails(@PathVariable("id") Long id, Model model) {
         logger.info("GET /{}/browseRenovationDetails", id);
+        model.addAttribute("isLoggedIn", accountService.isUserLoggedIn());
 
         String currentUser = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(currentUser);
-        if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
+        if(account == null) {
+            logger.info("User is not logged in");
+            model.addAttribute("userOwnsRecord",false);
+        }
+        else if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
             logger.info("Renovation record does not belong to user");
             model.addAttribute("userOwnsRecord",false);
         }

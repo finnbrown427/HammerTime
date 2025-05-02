@@ -8,8 +8,17 @@
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
 
-<nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
+<!-- If logged in, insert navbar_general_with_search -->
+<nav th:if="${isLoggedIn}"
+     th:insert="~{fragments/general.html :: navbar_general_with_search(
+         ~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}">
+</nav>
 
+<!-- If not logged in, insert nav_bar_general -->
+<nav th:unless="${isLoggedIn}"
+     th:insert="~{fragments/general.html :: navbar_general(
+         ~{fragments/general.html :: navbar-buttons-homepage}, '/main')}">
+</nav>
 
 <body>
 
