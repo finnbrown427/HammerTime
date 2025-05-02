@@ -258,6 +258,7 @@ public class RenovationFormController {
      */
     @GetMapping("/editRenovationTask/{id}")
     public String editRenovationTask(@PathVariable("id") Long taskId,
+                                     @RequestParam(defaultValue = "1") int page,
                                        Model model){
         logger.info("GET /editRenovationTask/{}", taskId);
 
@@ -278,6 +279,7 @@ public class RenovationFormController {
         model.addAttribute("displayName", renovationTask.getName());
         model.addAttribute("displayTaskDescription", renovationTask.getDescription());
         model.addAttribute("displayDate", renovationTask.getDate());
+        model.addAttribute("page", page);
         return "editRenovationTaskPage";
     }
 
