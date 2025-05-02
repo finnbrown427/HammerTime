@@ -64,7 +64,11 @@
                     <div class="card shadow-sm m-4 p-3" th:each="task : ${renovationRecord.getTasks()}">
                         <div class="row align-items-center g-3">
                             <div class="col-12 col-xl-2 text-center">
-                                <img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon" class="img-fluid" style="min-width: 50px; max-width: 100px;">
+                                <div class="position-relative d-inline-block">
+                                    <button type="button" class="transparent-plus-btn"></button>
+                                    <img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon" class="img-fluid" style="min-width: 50px; max-width: 100px;">
+
+                                </div>
                             </div>
                             <div class="col-12 col-xl-3">
                                 <div class="mb-2">
