@@ -111,31 +111,21 @@
     /*]]>*/
 
     document.addEventListener("DOMContentLoaded", function () {
-
-
-
-
-        function updateRoomListUI() {
-        }
-
-        // Initialize UI with existing rooms
-        updateRoomListUI();
-
-        addRoomButton.addEventListener("click", function (event) {
+        const isPublicCheckBox = document.querySelector("#publicCheck");
+        isPublicCheckBox.addEventListener("click", function (event) {
             event.preventDefault(); // Prevent form submission
-            const roomName = roomInput.value.trim();
-            if (!roomName) return; // Don't add empty rooms
+            let isPublic = isPublicCheckBox.checked
 
             // Send to the controller using AJAX
-            const addRoomUrl = /*[[@{/add-room-create}]]*/ '';
-            fetch(addRoomUrl, {
+            const editIsPublicURL = /*[[@{/edit-is-public}]]*/ '';
+            fetch(editIsPublicURL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
                     'X-CSRF-TOKEN': csrf_token
                 },
                 body: new URLSearchParams({
-                    roomName: roomName,
+                    isPublic: isPublic,
                     renovationId: /*[[${renovationRecord.id}]]*/ `${renovationRecord.id}`
                 })
             })

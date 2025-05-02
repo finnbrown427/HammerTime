@@ -487,4 +487,10 @@ public class RenovationFormController {
         }
         return ResponseEntity.ok("Room added successfully!"); // Success message
     }
+
+    @PostMapping("/edit-is-public")
+    public void isPublic(@RequestParam String isPublic, Model model) {
+        logger.info("Is Public = " + isPublic + "  Model = " + model);
+
+    }
 }
