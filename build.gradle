@@ -3,6 +3,7 @@ plugins {
 	id 'org.springframework.boot' version '3.2.2'
 	id 'io.spring.dependency-management' version '1.1.4'
 	id 'jacoco'
+	id 'org.sonarqube' version '4.0.0.2929'
 }
 
 group = 'nz.ac.canterbury.seng302.team-700'
@@ -19,6 +20,7 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	implementation 'com.h2database:h2'
+	implementation 'org.mariadb.jdbc:mariadb-java-client'
 	implementation 'org.springframework.boot:spring-boot-starter-security'
 
 	implementation 'org.webjars:webjars-locator:0.52'
@@ -54,8 +56,8 @@ tasks.named('test', Test) {
 	testLogging {
 		events "passed", "skipped", "failed", "standardOut", "standardError"
 	}
-	// The unitTestReport will be run after the unit test task has completed
-	finalizedBy "unitTestReport"
+	// The jacocoTestReport will be run after the unit test task has completed
+	finalizedBy "jacocoTestReport"
 }
 
 tasks.register("integration", Test) {
@@ -90,6 +92,7 @@ tasks.register("cucumber", Test) {
 }
 
 jacocoTestReport { // Generate a report for all generated test data
+	dependsOn test
 	onlyIf { // Allow the report to be skipped when -PskipTestReport is passed via commandline
 		return !project.hasProperty('skipTestReport')
 	}
@@ -101,7 +104,25 @@ jacocoTestReport { // Generate a report for all generated test data
 		xml.required = true
 		xml.destination file("${buildDir}/jacoco/test-report.xml")
 		csv.required = false
-		html.destination file("${buildDir}/reports/coverage/overall")
+		html.destination file("${buildDir}/jacoco/html")
+	}
+}
+
+sonar {
+	properties {
+		property "sonar.projectKey", "seng302-2025-team700"
+		property "sonar.projectName", "seng302-2025-team700"
+		property "sonar.sourceEncoding", "UTF-8"
+		property "sonar.host.url", "https://sonarqube.csse.canterbury.ac.nz"
+		property "sonar.login", "$System.env.SONARQUBE_TOKEN"
+		if(System.env.CI_MERGE_REQUEST_IID == null || System.env.CI_MERGE_REQUEST_IID.trim().isEmpty()) {
+			property "sonar.pullrequest.name", System.env.CI_COMMIT_REF_NAME
+		}
+		else {
+			property "sonar.pullrequest.key", System.env.CI_MERGE_REQUEST_ID
+			property "sonar.pullrequest.branch", System.env.CI_MERGE_REQUEST_SOURCE_BRANCH_NAME
+			property "sonar.pullrequest.base", System.env.CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+		}
 	}
 }
 

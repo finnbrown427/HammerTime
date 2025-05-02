@@ -90,7 +90,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("rooms", room1.getName(), room2.getName()))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("errorMessage", "Renovation record description must be 512 characters or less"));
+                .andExpect(model().attribute("descriptionError", "Renovation record description must be 512 characters or less"));
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords();
         Assertions.assertTrue(renovationRecords.isEmpty());
@@ -286,7 +286,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("originalName", "John"))
                 .andExpect(view().name("editRenovationRecordPage"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("errorMessage", "Renovation record description must be 512 characters or less"));
+                .andExpect(model().attribute("descriptionError", "Renovation record description must be 512 characters or less"));
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords();
 

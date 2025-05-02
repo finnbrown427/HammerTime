@@ -29,7 +29,7 @@ import java.util.Random;
 /**
  * This class is used to create a default account if one does not exist
  */
-@Profile("app")
+@Profile("app | staging")
 @Configuration
 @EnableAsync
 public class AppStartupConfig implements ApplicationRunner {
@@ -140,7 +140,13 @@ public class AppStartupConfig implements ApplicationRunner {
     private void addTestData(Account account) {
         List<String> recordNames = Arrays.asList("Kitchen Renovation", "Bathroom Upgrade", "Living Room Remodel", "Bedroom Makeover", "Garage Conversion");
         List<String> roomNames = Arrays.asList("Kitchen", "Bathroom", "Living Room", "Bedroom", "Garage");
-        List<String> taskDescriptions = Arrays.asList("Paint walls", "Install new flooring", "Replace cabinets", "Upgrade lighting", "Add new furniture");
+        List<String> taskDescriptions = Arrays.asList(
+                "Paint all interior walls with a moisture-resistant primer followed by two coats of matte-finish color.",
+                "Install luxury vinyl plank flooring, ensuring all subfloor imperfections are corrected before laying.",
+                "Dismantle and replace old wooden cabinets with modern, soft-close modular units.",
+                "Upgrade ceiling and wall lighting to energy-efficient LED fixtures with dimming capabilities.",
+                "Assemble and arrange new Scandinavian-style furniture pieces to maximize space and usability."
+        );
         List<String> taskNames = Arrays.asList("Painting", "Flooring", "Cabinets", "Lighting", "Furniture");
         List<LocalDate> localDate = Arrays.asList(LocalDate.parse("2026-11-12"), LocalDate.parse("2027-11-12"), LocalDate.parse("2027-08-02"), LocalDate.parse("2028-01-01"), LocalDate.parse("2029-01-01"), LocalDate.parse("2029-05-01"));
 

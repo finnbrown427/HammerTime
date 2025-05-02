@@ -18,7 +18,7 @@ public class Room {
     @JoinColumn(name = "renovation_record_id")
     private RenovationRecord renovationRecord;
 
-    @ManyToMany(cascade = CascadeType.ALL)
+    @ManyToMany(mappedBy = "rooms")
     private List<Task> tasks;
 
     /**
