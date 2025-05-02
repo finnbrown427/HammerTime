@@ -27,7 +27,6 @@ public class MyRenovationsController {
     private final RenovationRecordService renovationRecordService;
     private final AccountService accountService;
     private final AuthenticationService authenticationService = new AuthenticationService();
-    private final int PAGE_SIZE = 3;
 
 
     public MyRenovationsController(RenovationRecordService renovationRecordService, AccountService accountService) {
@@ -87,6 +86,8 @@ public class MyRenovationsController {
     @GetMapping("/{id}/renovationDetails")
     public String renovationDetails(@PathVariable("id") Long id,
                                     @RequestParam(defaultValue = "1") int page,
+                                    @RequestParam(defaultValue = "3") int pageSize, // dynamic size
+                                    @RequestParam(value = "ajax", defaultValue = "false") boolean ajax, // Detect AJAX requests
                                     Model model) {
         logger.info("GET /{}/renovationDetails", id);
 
@@ -105,9 +106,9 @@ public class MyRenovationsController {
         }
         // Pagination bar logic/page number calculation from ChatGPT
         List<Task> allTasks = renovationRecordService.getRenovationRecordById(id).getTasks();
-        int totalPages = (int) Math.ceil((double) allTasks.size() / PAGE_SIZE);
-        int fromIndex = Math.min((page - 1) * PAGE_SIZE, allTasks.size());
-        int toIndex = Math.min(fromIndex + PAGE_SIZE, allTasks.size());
+        int totalPages = (int) Math.ceil((double) allTasks.size() / pageSize);
+        int fromIndex = Math.min((page - 1) * pageSize, allTasks.size());
+        int toIndex = Math.min(fromIndex + pageSize, allTasks.size());
 
         List<Task> pagedTasks = allTasks.subList(fromIndex, toIndex);
 
@@ -115,7 +116,13 @@ public class MyRenovationsController {
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", totalPages);
         model.addAttribute("baseUrl", "renovationDetails?page=");
+        model.addAttribute("pageSize", pageSize);
         model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
+
+        if (ajax) {
+            return "fragments/pagination :: pagination, fragments/taskList :: taskList"; // Update these fragments dynamically
+        }
+
         return "renovationRecordDetailsPage";
     }
 }

@@ -258,8 +258,9 @@ public class RenovationFormController {
      */
     @GetMapping("/editRenovationTask/{id}")
     public String editRenovationTask(@PathVariable("id") Long taskId,
-                                     @RequestParam(defaultValue = "1") int page,
-                                       Model model){
+                                     @RequestParam int page,
+                                     @RequestParam int pageSize, // dynamic size
+                                     Model model){
         logger.info("GET /editRenovationTask/{}", taskId);
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -280,6 +281,7 @@ public class RenovationFormController {
         model.addAttribute("displayTaskDescription", renovationTask.getDescription());
         model.addAttribute("displayDate", renovationTask.getDate());
         model.addAttribute("page", page);
+        model.addAttribute("pageSize", pageSize);
         return "editRenovationTaskPage";
     }
 

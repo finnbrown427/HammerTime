@@ -71,7 +71,7 @@
         </div>
       </div>
       <button type="submit" class="btn submission-button" style="margin-right: 5px;">Submit</button>
-      <a th:href="@{/{id}/renovationDetails(id=${renovationTask.getRenovationRecordID()}, page=${page})}" class="btn secondary-button">Cancel</a>
+      <a th:href="@{/{id}/renovationDetails(id=${renovationTask.getRenovationRecordID()}, page=${page}, pageSize=${pageSize})}" class="btn secondary-button">Cancel</a>
     </form>
   </div>
 </div>
