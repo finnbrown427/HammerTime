@@ -29,7 +29,7 @@ import java.util.Random;
 /**
  * This class is used to create a default account if one does not exist
  */
-@Profile("app")
+@Profile("app | staging")
 @Configuration
 @EnableAsync
 public class AppStartupConfig implements ApplicationRunner {
