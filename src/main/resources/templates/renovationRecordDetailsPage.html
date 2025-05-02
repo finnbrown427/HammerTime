@@ -61,7 +61,7 @@
                         <h4>Task Details:</h4>
                         <a th:href="@{/createRenovationTask/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary ">Add New Task</a>
                     </div>
-                    <div class="card shadow-sm m-4 p-3" th:each="task : ${renovationRecord.getTasks()}">
+                    <div class="card shadow-sm m-4 p-3" th:each="task : ${pagedTasks}">
                         <div class="row align-items-center g-3">
                             <div class="col-12 col-xl-2 text-center">
                                 <div class="position-relative d-inline-block">
@@ -88,6 +88,7 @@
                             </div>
                         </div>
                     </div>
+                    <div th:insert="~{fragments/pagination :: pagination(${currentPage}, ${totalPages}, ${baseUrl})}"></div>
                 </div>
             </div>
         </div>

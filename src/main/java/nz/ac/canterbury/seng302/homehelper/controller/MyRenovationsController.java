@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
@@ -18,12 +19,15 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
+
 @Controller
 public class MyRenovationsController {
     Logger logger = LoggerFactory.getLogger(MyRenovationsController.class);
     private final RenovationRecordService renovationRecordService;
     private final AccountService accountService;
     private final AuthenticationService authenticationService = new AuthenticationService();
+    private final int PAGE_SIZE = 3;
 
 
     public MyRenovationsController(RenovationRecordService renovationRecordService, AccountService accountService) {
@@ -81,7 +85,9 @@ public class MyRenovationsController {
     }
 
     @GetMapping("/{id}/renovationDetails")
-    public String renovationDetails(@PathVariable("id") Long id, Model model) {
+    public String renovationDetails(@PathVariable("id") Long id,
+                                    @RequestParam(defaultValue = "1") int page,
+                                    Model model) {
         logger.info("GET /{}/renovationDetails", id);
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -97,7 +103,18 @@ public class MyRenovationsController {
             logger.info("Renovation record belongs to user");
             model.addAttribute("userOwnsRecord",true);
         }
+        // Pagination bar logic/page number calculation from ChatGPT
+        List<Task> allTasks = renovationRecordService.getRenovationRecordById(id).getTasks();
+        int totalPages = (int) Math.ceil((double) allTasks.size() / PAGE_SIZE);
+        int fromIndex = Math.min((page - 1) * PAGE_SIZE, allTasks.size());
+        int toIndex = Math.min(fromIndex + PAGE_SIZE, allTasks.size());
 
+        List<Task> pagedTasks = allTasks.subList(fromIndex, toIndex);
+
+        model.addAttribute("pagedTasks", pagedTasks);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("baseUrl", "renovationDetails?page=");
         model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
         return "renovationRecordDetailsPage";
     }
