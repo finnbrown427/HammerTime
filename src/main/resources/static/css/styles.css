@@ -308,15 +308,10 @@ label {
     filter: brightness(0.8);
 }
 
-.public-checkbox {
-    position: absolute;
-    top: 2%;
-    left: 2%;
-}
-
 .public-checkbox .form-check-input {
     cursor: pointer;
     box-shadow: none;
+    border-color: black;
 }
 
 .public-checkbox .form-check-input:checked {
