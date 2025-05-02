@@ -6,8 +6,7 @@ import java.util.regex.Pattern;
  *
  */
 public class AddressValidator {
-    static String StreetFieldRegex = "^([\\p{L}\\d]+(?:[-/\\d][\\p{L}\\d]+)*)((?!.*\\.{2,}|[-/])\\s([\\p{L}\\d.']+)[-]?([\\p{L}\\d.']+)*)+$";
-
+    static String StreetFieldRegex = "^(PO Box \\d{1,6}" + "|(?!.*(?:\\.{2,}|\\s{2,}|-{2,}|/{2,}|\\t|\\n|(?<!\\p{L})\\.(?!\\p{L})))" + "(?=.{4,})" + "((\\d+[\\p{L}\\d/'’\\-]*\\s+(?:[\\p{L}\\d.'’\\-/]+\\s*)+)" + "|" + "((?:[\\p{L}\\d.'’\\-/]+\\s+)+\\d+[\\p{L}\\d.'’\\-/]*)))$";
 
     private static final Pattern VALID_ADDRESS_PATTERN = Pattern.compile(StreetFieldRegex);
 
