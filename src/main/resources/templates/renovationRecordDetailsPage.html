@@ -29,7 +29,7 @@
                         <button class="tag-add-button">+</button>
                     </div>
                 </div>
-                <a th:href="@{/editRenovationRecord/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary">Edit Renovation Record</a>
+                <a th:if="${userOwnsRecord}" th:href="@{/editRenovationRecord/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary">Edit Renovation Record</a>
             </div>
             <hr>
             <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-stretch">
@@ -59,7 +59,7 @@
                 <div class="col-11 col-xl-6 m-4">
                     <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-2">
                         <h4>Tasks:</h4>
-                        <a th:href="@{/createRenovationTask/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary ">Add New Task</a>
+                        <a th:if="${userOwnsRecord}" th:href="@{/createRenovationTask/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary ">Add New Task</a>
                     </div>
 
                     <div class="card shadow-sm mt-3 p-3" th:each="task : ${renovationRecord.getTasks()}">
@@ -67,7 +67,7 @@
                             <div class="col-auto">
                                 <div class="position-relative d-inline-block" style="width: 60px; height: 60px;">
                                     <img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon" class="img-fluid" style="width: 60px; height: 60px;">
-                                    <button type="button" class="transparent-plus-btn position-absolute end"></button>
+                                    <button th:if="${userOwnsRecord}" type="button" class="transparent-plus-btn position-absolute end"></button>
                                 </div>
                             </div>
 
@@ -77,7 +77,7 @@
                             </div>
 
                             <div class="col-auto d-flex flex-column justify-content-between align-items-end" style="min-height: 100px;">
-                                <a th:href="@{/editRenovationTask/{id}(id=${task.id})}" class="btn btn-primary mb-2">Edit Task</a>
+                                <a th:if="${userOwnsRecord}" th:href="@{/editRenovationTask/{id}(id=${task.id})}" class="btn btn-primary mb-2">Edit Task</a>
                                 <small class="text-muted" th:text="|Due: ${#temporals.format(task.date, 'dd/MM/yyyy')}|">Due: N/A</small>
                             </div>
                         </div>

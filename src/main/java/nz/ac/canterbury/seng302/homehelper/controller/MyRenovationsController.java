@@ -108,4 +108,24 @@ public class MyRenovationsController {
         return "browseRenovationsPage";
     }
 
+    @GetMapping("/{id}/browseRenovationDetails")
+    public String browseRenovationDetails(@PathVariable("id") Long id, Model model) {
+        logger.info("GET /{}/browseRenovationDetails", id);
+
+        String currentUser = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountByEmail(currentUser);
+        if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
+            logger.info("Renovation record does not belong to user");
+            model.addAttribute("userOwnsRecord",false);
+        }
+        else {
+            logger.info("Renovation record belongs to user");
+            model.addAttribute("userOwnsRecord",true);
+        }
+
+        model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
+        model.addAttribute("pageTitle", "Browse Renovation Record Details");
+        return "renovationRecordDetailsPage";
+    }
+
 }

@@ -8,7 +8,7 @@
   <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
 
-<nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-myRenovations}, '/main')}"></nav>
+<nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <body>
 
@@ -29,7 +29,7 @@
 
             <div class="card shadow text-center p-4 w-100 h-100 d-flex flex-column justify-content-center mx-auto position-relative">
               <h3 class="triangle-text">x</h3>
-              <a th:href="@{/{id}/renovationDetails(id=${record.id})}" class="stretched-link"></a>
+              <a th:href="@{/{id}/browseRenovationDetails(id=${record.id})}" class="stretched-link"></a>
 
               <div class="my-5">
                 <h5 th:text="${record.getName()}">Name of reno</h5>
