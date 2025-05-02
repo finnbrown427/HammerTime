@@ -38,11 +38,13 @@
             <span class="navbar-toggler-icon"></span>
         </button>
 
-        <div class="d-none d-lg-flex" style="margin-left: 20px;">
-            <form th:action="@{/search}" method="get" class="me-3 d-flex" style="padding-right: 200px">
-                <input class="form-control me-2 w-200" type="search" name="query" placeholder="Search..." aria-label="Search">
-<!--                <button class="btn btn-outline-light" type="submit">Search</button>-->
-            </form>
+        <div class="d-none d-lg-flex">
+            <div class="search-container me-5">
+                <button class="btn btn-outline-light" type="button" id="searchButton" onclick="toggleSearch()">Search</button>
+                <form th:action="@{/search}" method="get" class="d-none" id="searchForm">
+                    <input class="form-control me-2 w-200" type="search" name="query" placeholder="Search..." aria-label="Search">
+                </form>
+            </div>
             <a th:href="@{/myRenovations}" class="btn me-5 navbar-button" style="min-width: 150px">My Renovations</a>
             <a th:href="@{/profile}" class="btn me-5 navbar-button" style="min-width: 150px">My Profile</a>
             <form th:action="@{/logout}" method="post"> <!-- Spring security requires a post request to realise that it needs to log out -->
@@ -84,5 +86,19 @@
     </div>
 
 </div>
+
+<!-- JavaScript to toggle the search form visibility -->
+<script>
+    function toggleSearch() {
+        const searchForm = document.getElementById('searchForm');
+        if (searchForm.classList.contains('d-none')) {
+            searchForm.classList.remove('d-none');
+        } else {
+            searchForm.classList.add('d-none');
+        }
+    }
+</script>
+
 </body>
 </html>
+
