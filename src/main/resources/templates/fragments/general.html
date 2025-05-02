@@ -15,6 +15,19 @@
                 <div class="d-flex align-items-center" style="gap: 0.5rem;">
                     <a class="navbar-brand mb-0" style="color: #FFFFFF; font-size: x-large; font-weight: bold"
                        th:href="@{${link}}">Home Helper</a>
+                </div>
+                <div class="ms-auto d-flex align-items-center" th:if="${content != null}" th:replace="${content}"></div>
+            </div>
+        </nav>
+    </div>
+
+    <div th:fragment="navbar_general_with_search(content, link)">
+        <nav class="navbar navbar-expand-lg navbar-light"
+             style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%);">
+            <div class="container-fluid d-flex align-items-center" style="margin-right: 0;">
+                <div class="d-flex align-items-center" style="gap: 0.5rem;">
+                    <a class="navbar-brand mb-0" style="color: #FFFFFF; font-size: x-large; font-weight: bold"
+                       th:href="@{${link}}">Home Helper</a>
                     <button class="btn btn-outline-light" type="button" id="searchButton">Search</button>
                     <form id="searchForm" class="ms-2" hidden>
                         <input class="form-control form-control-sm" type="search" name="query" placeholder="Search..." aria-label="Search">
