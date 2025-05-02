@@ -24,8 +24,8 @@
             <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-2">
                 <div>
                     <h3 class="card-title mb-0" th:text="| ${renovationRecord.getName()}|"></h3>
-                    <div class="tag-input-wrapper">
-                        <input class="tag-input-fullscreen" type="text" id="description" placeholder=" Add tags here"/>
+                    <div th:if="${userOwnsRecord}" class="tag-input-wrapper">
+                        <input class="tag-input-fullscreen" type="text" id="description" placeholder="Add tags here"/>
                         <button class="tag-add-button">+</button>
                     </div>
                 </div>
@@ -93,5 +93,12 @@
 </body>
 </html>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
+<script>
+    const showTags = true; // change this to false to hide
+
+    const wrapper = document.getElementById('tagInputWrapper');
+    wrapper.style.display = showTags ? 'flex' : 'none';
+</script>
 
 
