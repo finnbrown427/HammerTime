@@ -68,15 +68,14 @@
                             </div>
                             <div class="col-12 col-xl-3">
                                 <div class="mb-2">
-                                    <strong>Task name:</strong> <span th:text="${task.name}"></span>
+                                    <span th:text="${task.name}"></span>
                                 </div>
                                 <div class="mb-2">
-                                    <strong>Due Date:</strong> <span th:text="${#temporals.format(task.date, 'dd/MM/yyyy')}"></span>
+                                    <strong>Due:</strong> <span th:text="${#temporals.format(task.date, 'dd/MM/yyyy')}"></span>
                                 </div>
                             </div>
                             <div class="col-12 col-xl-5">
                                 <div>
-                                    <strong>Task Description:  </strong>
                                     <span th:text="${task.description}"></span>
                                 </div>
                             </div>
