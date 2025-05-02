@@ -93,6 +93,9 @@ public class MyRenovationsController {
         Account account = accountService.getAccountByEmail(currentUser);
         if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation record does not belong to logged in user, please try another record");
+        } else {
+            logger.info("Renovation record belongs to user");
+            model.addAttribute("userOwnsRecord",true);
         }
 
         model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
