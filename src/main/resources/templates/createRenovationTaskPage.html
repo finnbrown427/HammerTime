@@ -10,7 +10,7 @@
   <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
 
-<nav th:insert="~{fragments/general.html :: navbar_general(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
+<nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <body>
 <div class="container mt-5 pb-5" >
