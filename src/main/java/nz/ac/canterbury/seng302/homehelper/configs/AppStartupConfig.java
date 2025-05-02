@@ -98,6 +98,12 @@ public class AppStartupConfig implements ApplicationRunner {
         for (int i = 0; i < 5; i++) {
             RenovationRecord renovationRecord = new RenovationRecord(recordNames.get(random.nextInt(recordNames.size())), "Renovation Record Description Goes Here", new ArrayList<>(), account, List.of());
             renovationRecord.setIsPublic(true);
+            LocalDate baseDate = localDate.get(random.nextInt(localDate.size()));
+            LocalDateTime dateTime = baseDate.atStartOfDay()
+                    .plusHours(random.nextInt(24))
+                    .plusMinutes(random.nextInt(60))
+                    .plusSeconds(random.nextInt(60));
+            renovationRecord.setCreatedTimestamp(dateTime);
             List<Room> rooms = new ArrayList<>();
             List<Task> tasks = new ArrayList<>();
             for (int j = 0; j < 5; j++) {
