@@ -39,9 +39,16 @@
             </form>
             <div class="container mt-4">
                 <div class="row justify-content-center align-items-stretch">
-                    <div class="col-12 col-md-6 col-lg-4 mb-4 d-flex" th:each="record : ${records}">
+                    <div class="col-12 col-md-6 col-lg-4 mb-4 d-flex" th:each="record, iterStat : ${records}">
 
                         <div class="card shadow text-center p-4 w-100 h-100 d-flex flex-column justify-content-center mx-auto position-relative">
+
+                            <!-- The following code for checkbox taken and adapted from the bootstrap website
+                            https://getbootstrap.com/docs/5.1/forms/checks-radios/-->
+                            <div class="form-check text-start z-3">
+                                <input class="form-check-input" type="checkbox" value="" th:id="|publicCheck${iterStat}|">
+                                <label class="form-check-label" th:for="|publicCheck${iterStat}|">Public</label>
+                            </div>
                             <a href="#" class="triangle-delete delete-button"
                                data-bs-toggle="modal"
                                data-bs-target="#confirmModal"
