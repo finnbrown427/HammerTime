@@ -245,7 +245,6 @@ label {
     opacity: 0.8;
 }
 
-
 .tag-input-wrapper {
     display: flex;
     margin-top: 12px;
@@ -307,4 +306,18 @@ label {
 
 .tag-add-button:hover {
     filter: brightness(0.8);
+}
+
+.public-checkbox {
+    position: absolute;
+    top: 2%;
+    left: 2%;
+}
+
+.public-checkbox .form-check-input {
+    cursor: pointer;
+}
+
+.public-checkbox .form-check-label {
+    cursor: pointer;
 }

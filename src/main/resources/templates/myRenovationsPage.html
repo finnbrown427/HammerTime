@@ -45,10 +45,12 @@
 
                             <!-- The following code for checkbox taken and adapted from the bootstrap website
                             https://getbootstrap.com/docs/5.1/forms/checks-radios/-->
-                            <div class="form-check text-start z-3">
+                            <div class="form-check public-checkbox z-3">
                                 <input class="form-check-input" type="checkbox" value="" th:id="|publicCheck${iterStat}|">
                                 <label class="form-check-label" th:for="|publicCheck${iterStat}|">Public</label>
                             </div>
+
+
                             <a href="#" class="triangle-delete delete-button"
                                data-bs-toggle="modal"
                                data-bs-target="#confirmModal"
