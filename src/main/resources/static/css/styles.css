@@ -316,8 +316,19 @@ label {
 
 .public-checkbox .form-check-input {
     cursor: pointer;
+    box-shadow: none;
+}
+
+.public-checkbox .form-check-input:checked {
+    cursor: pointer;
+    background-color: #007bff;
+    border-color: #007bff;
 }
 
 .public-checkbox .form-check-label {
     cursor: pointer;
+}
+
+.form-check-input:hover {
+    border-color: #08509e;
 }
