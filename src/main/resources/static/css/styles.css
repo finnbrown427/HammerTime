@@ -241,3 +241,6 @@ label {
     padding: 0;
 }
 
+.transparent-plus-btn:hover{
+    opacity: 0.8;
+}
