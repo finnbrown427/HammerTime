@@ -113,7 +113,6 @@
     document.addEventListener("DOMContentLoaded", function () {
         const isPublicCheckBox = document.querySelector("#publicCheck");
         isPublicCheckBox.addEventListener("click", function (event) {
-            event.preventDefault(); // Prevent form submission
             let isPublic = isPublicCheckBox.checked
 
             // Send to the controller using AJAX
@@ -128,39 +127,12 @@
                     isPublic: isPublic,
                     renovationId: /*[[${renovationRecord.id}]]*/ `${renovationRecord.id}`
                 })
-            })
-                .then(response => response.text())
-                .then(data => {
-                    const errorMessageDiv = document.querySelector('.alert.alert-danger'); // Find existing error message div
-
-                    if (data.includes("Room added successfully")) {
-                        console.log("Server response:", data);
-
-                        rooms.push({ name: roomName, id: null });
-                        updateRoomListUI();
-                        roomInput.value = '';
-                        roomInput.classList.remove('is-invalid');
-                        if (errorMessageDiv) {
-                            errorMessageDiv.remove();
-                        }
-                    } else {
-                        roomInput.value = roomName;
-                        roomInput.classList.add('is-invalid');
-
-                        const roomErrorDiv = document.querySelector('#listOfRooms + .invalid-feedback');
-                        if (roomErrorDiv && !roomErrorDiv.textContent) {
-                            roomErrorDiv.textContent = data;
-                        }
-
-                        const hasErrorField = document.getElementById('hasError');
-                        if (roomErrorDiv && roomErrorDiv.textContent.trim().length > 0) {
-                            hasErrorField.value = true;
-                        } else {
-                            hasErrorField.value = false;
-                        }
+            }).then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
                     }
-                })
-                .catch(error => console.error("Error:", error));
+                    console.log("Successfully updated public status");
+            }).catch(error => console.error("Error:", error));
         });
 
     });

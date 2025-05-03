@@ -489,8 +489,11 @@ public class RenovationFormController {
     }
 
     @PostMapping("/edit-is-public")
-    public void isPublic(@RequestParam String isPublic, Model model) {
-        logger.info("Is Public = " + isPublic + "  Model = " + model);
-
+    public ResponseEntity isPublic(@RequestParam String isPublic, @RequestParam Long renovationId, Model model) {
+        logger.info("Is Public = " + isPublic + "  Model = " + model + " id? = " + renovationId);
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        renovationRecord.setIsPublic(Boolean.parseBoolean(isPublic));
+        renovationRecordService.save(renovationRecord);
+        return ResponseEntity.ok("Successfully made record public!"); // Success message
     }
 }
