@@ -9,7 +9,7 @@
 
     <div th:fragment="navbar_general(content, link)">
         <nav class="navbar navbar-expand-lg navbar-light"
-             style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%);">
+             style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%); height: 60px;">
             <div class="container-fluid d-flex align-items-center" style="margin-right: 0;">
                 <div class="d-flex align-items-center" style="gap: 0.5rem;">
                     <a class="navbar-brand mb-0" style="color: #FFFFFF; font-size: x-large; font-weight: bold"
@@ -22,20 +22,22 @@
 
     <div th:fragment="navbar_general_with_search(content, link)">
         <nav class="navbar navbar-expand-lg navbar-light"
-             style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%);">
-            <div class="container-fluid d-flex align-items-center" style="margin-right: 0;">
-                <div class="d-flex align-items-center" style="gap: 0.5rem">
-                    <a class="navbar-brand mb-0" id="homeHelperLogo" style="color: #FFFFFF; font-size: x-large; font-weight: bold"
-                       th:href="@{${link}}">Home Helper</a>
+             style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%); height: 60px;">
+            <div class="container-fluid d-flex align-items-center justify-content-between">
+                <a class="navbar-brand mb-0" id="homeHelperLogo" style="color: #FFFFFF; font-size: x-large; font-weight: bold"
+                   th:href="@{${link}}">Home Helper</a>
+
+                <div class="d-flex align-items-center flex-grow-1 justify-content-start position-relative pe-2" style="gap: 0.5rem;">
                     <button class="btn" type="button" id="searchButton" aria-label="Search" style="outline: none;">
                         <img class="search-button" th:src="@{/images/magnifying-glass-solid.svg}" alt="Search" style="width: 20px; height: 20px;">
                     </button>
-                    <form id="searchForm" class="ms-2 d-flex align-items-center gap-0 d-none">
-                        <input class="form-control form-control-sm me-2" type="search" name="query" placeholder="Search..." aria-label="Search" style="width: 250px">
+                    <form id="searchForm" class="d-flex align-items-center d-none flex-grow-1" style="gap: 0.5rem;">
+                        <input class="form-control form-control-sm" type="search" name="query" placeholder="Search..." aria-label="Search">
                         <button class="close-search-button" type="button" id="closeSearch" style="font-size: 1.5rem; border: none; background: none; color: #ffffff">&times;</button>
                     </form>
                 </div>
-                <div class="ms-auto d-flex align-items-center" th:if="${content != null}" th:replace="${content}"></div>
+
+                <div class="d-none d-lg-flex align-items-center ms-3" th:if="${content != null}" th:replace="${content}"></div>
             </div>
         </nav>
     </div>
