@@ -111,6 +111,7 @@ public class MyRenovationsController {
 
         List<Task> pagedTasks = allTasks.subList(fromIndex, toIndex);
 
+        model.addAttribute("totalTasks", allTasks.size());
         model.addAttribute("pagedTasks", pagedTasks);
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", totalPages);
