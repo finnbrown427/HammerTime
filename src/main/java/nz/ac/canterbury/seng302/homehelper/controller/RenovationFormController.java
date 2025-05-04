@@ -254,6 +254,9 @@ public class RenovationFormController {
 
     /**
      * Returns the edit task template
+     * @param page page of paginated tasks we are looking at
+     *             (default is 1)
+     * @param pageSize how many tasks to show per page
      * @return edit task template
      */
     @GetMapping("/editRenovationTask/{id}")

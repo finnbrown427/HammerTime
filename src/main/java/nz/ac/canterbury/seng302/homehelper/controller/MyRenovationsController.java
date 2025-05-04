@@ -83,6 +83,14 @@ public class MyRenovationsController {
         return "redirect:/myRenovations";
     }
 
+    /**
+     * Goes to renovation details page
+     * @param id id of renovation record
+     * @param page of paginated tasks we are looking at
+     *             (default is 1)
+     * @param pageSize how many tasks to show per page
+     * @return redirect to /renovationRecordDetailsPage
+     */
     @GetMapping("/{id}/renovationDetails")
     public String renovationDetails(@PathVariable("id") Long id,
                                     @RequestParam(defaultValue = "1") int page,
