@@ -33,7 +33,7 @@
                     <a th:href="@{/editRenovationRecord/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary">Edit Renovation Record</a>
                     <div th:if="${userOwnsRecord}" class="form-check mt-2 public-checkbox align-content-center">
                         <input class="form-check-input" type="checkbox" th:checked="${renovationRecord.isPublic}" th:id="publicCheck">
-                        <label class="form-check-label text-black" th:for="publicCheck">Public</label>
+                        <label class="form-check-label text-black" th:for="publicCheck">Make my renovation record public</label>
                     </div>
                 </div>
             </div>
@@ -110,7 +110,7 @@
             let isPublic = isPublicCheckBox.checked
 
             // Send to the controller using AJAX
-            const editIsPublicURL = /*[[@{/edit-is-public}]]*/ '';
+            const editIsPublicURL = /*[[@{/editIsPublic}]]*/ '';
             fetch(editIsPublicURL, {
                 method: 'POST',
                 headers: {
