@@ -23,27 +23,4 @@
             </li>
         </ul>
     </nav>
-
-    <script>
-        (function() {
-            const url = new URL(window.location.href);
-            if (!url.searchParams.has("pageSize")) {
-                const width = window.innerWidth;
-                let pageSize = 3;
-
-                if (width < 576) {
-                    pageSize = 2;
-                } else if (width < 768) {
-                    pageSize = 3;
-                } else if (width < 992) {
-                    pageSize = 4;
-                } else {
-                    pageSize = 5;
-                }
-
-                url.searchParams.set("pageSize", pageSize);
-                window.location.href = url.toString();
-            }
-        })();
-    </script>
 </div>

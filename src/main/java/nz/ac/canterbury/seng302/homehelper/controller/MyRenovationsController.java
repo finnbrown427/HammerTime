@@ -87,7 +87,6 @@ public class MyRenovationsController {
     public String renovationDetails(@PathVariable("id") Long id,
                                     @RequestParam(defaultValue = "1") int page,
                                     @RequestParam(defaultValue = "3") int pageSize, // dynamic size
-                                    @RequestParam(value = "ajax", defaultValue = "false") boolean ajax, // Detect AJAX requests
                                     Model model) {
         logger.info("GET /{}/renovationDetails", id);
 
@@ -118,11 +117,6 @@ public class MyRenovationsController {
         model.addAttribute("baseUrl", "renovationDetails?page=");
         model.addAttribute("pageSize", pageSize);
         model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
-
-        if (ajax) {
-            return "fragments/pagination :: pagination, fragments/taskList :: taskList"; // Update these fragments dynamically
-        }
-
         return "renovationRecordDetailsPage";
     }
 }

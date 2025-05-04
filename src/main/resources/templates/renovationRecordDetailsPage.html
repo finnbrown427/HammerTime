@@ -72,6 +72,31 @@
 </body>
 </html>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script>
+    window.addEventListener('resize', function () {
+        const url = new URL(window.location.href);
+        const width = window.innerWidth;
+
+        let newPageSize;
+        if (width < 576) {
+            newPageSize = 2;
+        } else if (width < 768) {
+            newPageSize = 3;
+        } else if (width < 992) {
+            newPageSize = 4;
+        } else {
+            newPageSize = 5;
+        }
+
+        const currentPageSize = parseInt(url.searchParams.get("pageSize"), 10);
+
+        if (currentPageSize !== newPageSize) {
+            url.searchParams.set("pageSize", newPageSize);
+            window.location.href = url.toString(); // triggers page refresh
+        }
+    });
+</script>
+
 
 
 
