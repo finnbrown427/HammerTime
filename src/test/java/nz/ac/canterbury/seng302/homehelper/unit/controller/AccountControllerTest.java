@@ -228,7 +228,7 @@ public class AccountControllerTest {
 
         String viewName = accountController.profilePage(model);
 
-        Assertions.assertEquals("redirect:/home", viewName);
+        Assertions.assertEquals("redirect:/login", viewName);
         Mockito.verify(model, Mockito.never()).addAttribute(Mockito.anyString(), Mockito.any());
     }
 
@@ -240,7 +240,7 @@ public class AccountControllerTest {
 
         String viewName = accountController.profilePage(model);
 
-        Assertions.assertEquals("redirect:/home", viewName);
+        Assertions.assertEquals("redirect:/login", viewName);
         Mockito.verify(model, Mockito.never()).addAttribute(Mockito.anyString(), Mockito.any());
     }
 
@@ -466,13 +466,13 @@ public class AccountControllerTest {
     }
 
     @Test
-    void tryToAccessConfirmationCodePage_UserNotLoggedIn_RedirectToHomePage() {
+    void tryToAccessConfirmationCodePage_UserNotLoggedIn_RedirectToLoginPage() {
         Mockito.when(securityContext.getAuthentication()).thenReturn(null);
         SecurityContextHolder.setContext(securityContext);
 
         String result = accountController.confirmationPage();
 
-        assertEquals("redirect:/home", result);
+        assertEquals("redirect:/login", result);
     }
 
     @Test

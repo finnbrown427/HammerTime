@@ -115,7 +115,10 @@ public class AccountController {
                                         Model model) {
         logger.info("POST /editProfile");
         boolean errored;
-
+        firstName = firstName.trim();
+        lastName = lastName.trim();
+        // THIS EMAIL.TRIM MAKES SURE EMAIL HAS NO LEADING OR TRAILING SPACES
+        email = email.trim();
         email = email.toLowerCase();
         String currentUserEmail = accountService.getCurrentUserEmail();
 
@@ -157,7 +160,7 @@ public class AccountController {
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
             return "redirect:/confirmation";
         } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            return "redirect:/home";
+            return "redirect:/login";
         }
 
         String username = authentication.getName();
@@ -249,7 +252,7 @@ public class AccountController {
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/main";
         } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
-            return "redirect:/home";
+            return "redirect:/login";
         }
 
         return "confirmationPage";
@@ -299,7 +302,7 @@ public class AccountController {
             if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
                 return "redirect:/confirmation";
             }
-            return "redirect:/home";
+            return "redirect:/login";
         }
 
         String email = authentication.getName();
@@ -431,7 +434,7 @@ public class AccountController {
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
             return "redirect:/confirmation";
         } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
-            return "redirect:/home";
+            return "redirect:/login";
         }
 
         String username = authentication.getName();

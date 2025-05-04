@@ -4,8 +4,10 @@ import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import org.hibernate.annotations.NotFound;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -13,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -40,7 +43,7 @@ public class MyRenovationsController {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            return "redirect:/home";
+            return "redirect:/login";
         }
 
         String accountEmail = accountService.getCurrentUserEmail();
@@ -63,29 +66,39 @@ public class MyRenovationsController {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            return "redirect:/home";
+            return "redirect:/login";
         }
 
         String currentUser = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(currentUser);
         if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
-            throw new IllegalArgumentException("Renovation record does not belong to logged in user, please try another record");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation record does not belong to logged in user, please try another record");
         }
 
         renovationRecordService.deleteRenovationRecordById(id);
         redirectAttributes.addFlashAttribute("message", "Form deleted successfully.");
         return "redirect:/myRenovations";
     }
+
     @GetMapping("/{id}/renovationDetails")
     public String renovationDetails(@PathVariable("id") Long id, Model model) {
         logger.info("GET /{}/renovationDetails", id);
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            return "redirect:/home";
+            return "redirect:/login";
         }
-        model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
 
+        String currentUser = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountByEmail(currentUser);
+        if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation record does not belong to logged in user, please try another record");
+        } else {
+            logger.info("Renovation record belongs to user");
+            model.addAttribute("userOwnsRecord",true);
+        }
+
+        model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
         return "renovationRecordDetailsPage";
     }
 }

@@ -22,9 +22,9 @@
         <form th:action="@{createRenovationRecord}" method="post">
             <div class="mb-3">
                 <label for="name" class="form-label label-alternate">Name: (must be unique)</label>
-                <div class="invalid-feedback" th:text="${nameError}"></div>
                 <input type="text" class="form-control" id="name" placeholder="Name"
                        th:name="name" th:value="*{displayName}" th:classappend="${nameClass}" data-cy="name" autofocus>
+                <div class="invalid-feedback" th:text="${nameError}"></div>
             </div>
             <div class="mb-3">
                 <label for="renovationDescription" class="form-label label-alternate">Renovation Description</label>
@@ -32,16 +32,19 @@
                 <textarea class="form-control" id="renovationDescription" placeholder="Description"
                           th:name="renovationDescription" th:text="*{displayRenovationDescription}" th:classappend="${descriptionClass}" data-cy="renovationDescription"
                           autofocus></textarea>
+                <div class="invalid-feedback" th:text="${descriptionError}"></div>
                 <p class="character-count label-alternate2" >
                     <span id="char" >0</span>/512
                 </p>
             </div>
             <div class="mb-3">
                 <label for="listOfRooms" class="form-label label-alternate">List of Rooms</label>
-                <div class="invalid-feedback" th:text="${roomError}"></div>
-                <div class="ListOfRooms">
-                    <input type="text" class="form-control" id="listOfRooms" th:classappend="${roomClass}" placeholder="Room Name">
-                    <button type="button" class="btn submission-button" id="addRoom" >Add Room</button>
+                <div class="ListOfRooms d-flex gap-2 align-items-start">
+                    <div class="flex-grow-1">
+                        <input type="text" class="form-control" id="listOfRooms" th:classappend="${roomClass}" placeholder="Room Name" th:name = "floatingRoomName" th:value="${displayFloatingRoomName}">
+                        <div class="invalid-feedback" th:text="${roomError}"></div>
+                    </div>
+                    <button type="button" class="btn submission-button" id="addRoom">Add Room</button>
                 </div>
                 <ul id="myUL">
                     <li th:each="room, iterStat : ${displayRooms}"
@@ -51,10 +54,7 @@
                         <input type="hidden" name="rooms" th:value="${room.name}" />
                     </li>
                 </ul>
-            </div>
-            <!-- Error Messages -->
-            <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
-                <span th:text="${errorMessage}"></span>
+                <input type="hidden" name="roomErrorExists" id="hasError" value="false">
             </div>
             <button type="submit" class="btn submission-button" style="margin-right: 5px;">Create</button>
             <a th:href="@{/myRenovations}" class="btn secondary-button">Cancel</a>
@@ -91,6 +91,14 @@ area.addEventListener('input', function () {
         const roomList = document.querySelector('#myUL');
         const roomInput = document.querySelector('#listOfRooms');
         const addRoomButton = document.querySelector('#addRoom');
+
+        const roomErrorDiv = document.querySelector('#listOfRooms + .invalid-feedback');
+        const hasErrorField = document.getElementById('hasError');
+        if (roomErrorDiv && roomErrorDiv.textContent.trim().length > 0) {
+            hasErrorField.value = true;
+        } else {
+            hasErrorField.value = false;
+        }
 
         document.querySelector('form').addEventListener('submit', function(event) {
             // Collect rooms from the list before form submission
@@ -155,6 +163,7 @@ area.addEventListener('input', function () {
             }
         }
 
+
         // Click event for adding a room
         // chatpgt helped write this JavaScript code, in particular the AJAX controller calls
         addRoomButton.addEventListener("click", function (event) {
@@ -180,32 +189,33 @@ area.addEventListener('input', function () {
                     const errorMessageDiv = document.querySelector('.alert-danger');
 
                     if (data.includes("Room added successfully")) {
-                        console.log("Server response:", data); // Success message
+                        console.log("Server response:", data);
                         roomInput.value = '';
                         roomInput.classList.remove('is-invalid');
                         if (errorMessageDiv) {
                             errorMessageDiv.remove();
                         }
                     } else {
-                        // If error message div exists, update its text content
-                        if (errorMessageDiv) {
-                            errorMessageDiv.textContent = data; // Set the error message in the div
-                        } else {
-                            roomInput.classList.add('is-invalid');
-                            const errorDiv = document.createElement('div');
-                            errorDiv.classList.add('alert', 'alert-danger', 'mt-3');
-                            errorDiv.textContent = data;
-                            const formContainer = document.querySelector('.card'); // The container for your form
+                        roomInput.value = roomName;
+                        roomInput.classList.add('is-invalid');
 
-                            // Append the error message directly above the Create button
-                            formContainer.querySelector('form').insertBefore(errorDiv, formContainer.querySelector('button[type="submit"]'));
+                        const roomErrorDiv = document.querySelector('#listOfRooms + .invalid-feedback');
+                        if (roomErrorDiv && !roomErrorDiv.textContent) {
+                            roomErrorDiv.textContent = data;
                         }
+
+                        const hasErrorField = document.getElementById('hasError');
+                        if (roomErrorDiv && roomErrorDiv.textContent.trim().length > 0) {
+                            hasErrorField.value = true;
+                        } else {
+                            hasErrorField.value = false;
+                        }
+
                     }
                 })
                 .catch(error => console.error("Error:", error));
-
             roomInput.value = '';
         });
     });
-
 </script>
+

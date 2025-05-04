@@ -22,7 +22,13 @@
         </div>
         <div class="card p-4 shadow-sm mb-2">
             <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-2">
-                <h3 class="card-title mb-0" th:text="|My Record: ${renovationRecord.getName()}|"></h3>
+                <div>
+                    <h3 class="card-title mb-0" th:text="| ${renovationRecord.getName()}|"></h3>
+                    <div th:if="${userOwnsRecord}" class="tag-input-wrapper">
+                        <input class="tag-input-fullscreen" type="text" id="description" placeholder="Add tags here"/>
+                        <button class="tag-add-button">+</button>
+                    </div>
+                </div>
                 <a th:href="@{/editRenovationRecord/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary">Edit Renovation Record</a>
             </div>
             <hr>
@@ -52,30 +58,27 @@
 
                 <div class="col-11 col-xl-6 m-4">
                     <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-2">
-                        <h4>Task Details:</h4>
+                        <h4>Tasks:</h4>
                         <a th:href="@{/createRenovationTask/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary ">Add New Task</a>
                     </div>
-                    <div class="card shadow-sm m-4 p-3" th:each="task : ${renovationRecord.getTasks()}">
-                        <div class="row align-items-center g-3">
-                            <div class="col-12 col-xl-2 text-center">
-                                <img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon" class="img-fluid" style="min-width: 50px; max-width: 100px;">
-                            </div>
-                            <div class="col-12 col-xl-3">
-                                <div class="mb-2">
-                                    <strong>Task name:</strong> <span th:text="${task.name}"></span>
-                                </div>
-                                <div class="mb-2">
-                                    <strong>Due Date:</strong> <span th:text="${#temporals.format(task.date, 'dd/MM/yyyy')}"></span>
+
+                    <div class="card shadow-sm mt-3 p-3" th:each="task : ${renovationRecord.getTasks()}">
+                        <div class="row g-3 align-items-stretch">
+                            <div class="col-auto">
+                                <div class="position-relative d-inline-block" style="width: 60px; height: 60px;">
+                                    <img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon" class="img-fluid" style="width: 60px; height: 60px;">
+                                    <button type="button" class="transparent-plus-btn position-absolute end"></button>
                                 </div>
                             </div>
-                            <div class="col-12 col-xl-5">
-                                <div>
-                                    <strong>Task Description:  </strong>
-                                    <span th:text="${task.description}"></span>
-                                </div>
+
+                            <div class="col">
+                                <h5 th:text="${task.name}" class="mb-2"></h5>
+                                <p th:text="${task.description}" class="mb-0 text-wrap"></p>
                             </div>
-                            <div class="col-12 col-xl-2 text-xl-end text-center">
-                                <a th:href="@{/editRenovationTask/{id}(id=${task.id})}" class="btn btn-primary w-100 w-xl-auto">Edit Task</a>
+
+                            <div class="col-auto d-flex flex-column justify-content-between align-items-end" style="min-height: 100px;">
+                                <a th:href="@{/editRenovationTask/{id}(id=${task.id})}" class="btn btn-primary mb-2">Edit Task</a>
+                                <small class="text-muted" th:text="|Due: ${#temporals.format(task.date, 'dd/MM/yyyy')}|">Due: N/A</small>
                             </div>
                         </div>
                     </div>
