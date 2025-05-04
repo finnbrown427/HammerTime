@@ -1,6 +1,8 @@
 // This script toggles the visibility of the search form when the search button is clicked and does live handling of
 // screen resizing
 
+const LARGE_SCREEN_SIZE = 992; // Bootstrap's breakpoint for large screens
+
 document.addEventListener("DOMContentLoaded", () => {
     const searchButton = document.getElementById("searchButton");
     const closeSearch = document.getElementById("closeSearch");
@@ -9,7 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const updateLogoVisibility = () => {
         if (homeHelperLogo) {
-            if (window.innerWidth < 992 && !searchForm.classList.contains("d-none")) {
+            if (window.innerWidth < LARGE_SCREEN_SIZE && !searchForm.classList.contains("d-none")) {
                 homeHelperLogo.classList.add("d-none");
             } else {
                 homeHelperLogo.classList.remove("d-none");
