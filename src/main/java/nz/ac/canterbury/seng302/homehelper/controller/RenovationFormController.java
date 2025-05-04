@@ -254,11 +254,16 @@ public class RenovationFormController {
 
     /**
      * Returns the edit task template
+     * @param page page of paginated tasks we are looking at
+     *             (default is 1)
+     * @param pageSize how many tasks to show per page
      * @return edit task template
      */
     @GetMapping("/editRenovationTask/{id}")
     public String editRenovationTask(@PathVariable("id") Long taskId,
-                                       Model model){
+                                     @RequestParam int page,
+                                     @RequestParam int pageSize, // dynamic size
+                                     Model model){
         logger.info("GET /editRenovationTask/{}", taskId);
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -278,6 +283,8 @@ public class RenovationFormController {
         model.addAttribute("displayName", renovationTask.getName());
         model.addAttribute("displayTaskDescription", renovationTask.getDescription());
         model.addAttribute("displayDate", renovationTask.getDate());
+        model.addAttribute("page", page);
+        model.addAttribute("pageSize", pageSize);
         return "editRenovationTaskPage";
     }
 
