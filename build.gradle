@@ -44,7 +44,7 @@ jacoco {
 }
 
 tasks.named("check") {
-	dependsOn test, integration//, cucumber
+	dependsOn test, integration, cucumber
 }
 
 tasks.named('test', Test) {

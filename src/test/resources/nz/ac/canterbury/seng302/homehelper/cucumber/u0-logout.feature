@@ -9,6 +9,6 @@ Feature: U0 - As Sarah, I want to log out of the system so I can maintain securi
 #  Scenario: AC2 - Given I press the "log out" button, when my account is logged out then I am unable to access my renovation records or account details, including viewing and editing, without logging back in.
 #  Scenario: AC3 - Given I am logged out, then I cannot see any other users private renovation records or any other details that have been made private.
 #  Scenario: AC4 - Given that I am logged out, then any user can log on or register to Home Helper on my device, when they have a created account, or correctly register an account.
-#  Scenario: AC5 - AC5 Given I am logged in, when I click the "log out" button, I'm redirected to the Home Helper landing page.
+#  Scenario: AC5 - Given I am logged in, when I click the "log out" button, I'm redirected to the Home Helper landing page.
 
 
