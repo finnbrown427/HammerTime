@@ -98,7 +98,7 @@ public class AppStartupConfig implements ApplicationRunner {
         for (int i = 0; i < 5; i++) {
             RenovationRecord renovationRecord = new RenovationRecord(recordNames.get(random.nextInt(recordNames.size())), "Renovation Record Description Goes Here", new ArrayList<>(), account, List.of());
             renovationRecord.setIsPublic(true);
-            LocalDate baseDate = localDate.get(random.nextInt(localDate.size()));
+            LocalDate baseDate = LocalDate.now().minusDays(1); // yesterday
             LocalDateTime dateTime = baseDate.atStartOfDay()
                     .plusHours(random.nextInt(24))
                     .plusMinutes(random.nextInt(60))

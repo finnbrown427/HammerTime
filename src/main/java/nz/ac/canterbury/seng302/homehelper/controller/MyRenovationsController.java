@@ -98,7 +98,10 @@ public class MyRenovationsController {
             model.addAttribute("userOwnsRecord",true);
         }
 
+        model.addAttribute("isLoggedIn", accountService.isUserLoggedIn());
         model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
+        model.addAttribute("pageTitleUrl", "/myRenovations");
+        model.addAttribute("pageTitle", "My Renovations");
         return "renovationRecordDetailsPage";
     }
 
@@ -130,7 +133,8 @@ public class MyRenovationsController {
         }
 
         model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
-        model.addAttribute("pageTitle", "Browse Renovation Record Details");
+        model.addAttribute("pageTitleUrl", "/browseRenovationsPage");
+        model.addAttribute("pageTitle", "Browse Renovations");
         return "renovationRecordDetailsPage";
     }
 
