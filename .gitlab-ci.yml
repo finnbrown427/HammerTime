@@ -49,7 +49,7 @@ integration-tests:
         coverage_format: jacoco
         path: build/reports/coverage/integration.xml
 
-.cucumber-acceptance-tests:
+cucumber-acceptance-tests:
   stage: test
   script:
     - ./gradlew cucumber
