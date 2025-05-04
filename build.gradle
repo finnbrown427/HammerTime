@@ -81,7 +81,7 @@ tasks.register("cucumber", Test) {
 	useJUnitPlatform()
 	filter {
 		// Ensure this lines up with the package your cucumber tests are located in
-		includeTestsMatching "nz.ac.canterbury.seng302.homehelper.cucumber.*"
+		includeTestsMatching "nz.ac.canterbury.seng302.homehelper.cucumber.RunCucumberTest"
 	}
 	testLogging {
 		events "passed", "skipped", "failed", "standardOut", "standardError"

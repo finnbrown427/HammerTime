@@ -68,7 +68,7 @@ generate-test-coverage-reports:
   dependencies:
     - unit-tests
     - integration-tests
-    # - cucumber-acceptance-tests
+     - cucumber-acceptance-tests
   script:
     ./gradlew jacocoTestReport
   artifacts:
