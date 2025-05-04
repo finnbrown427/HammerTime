@@ -1,4 +1,5 @@
-// This script toggles the visibility of the search form when the search button is clicked
+// This script toggles the visibility of the search form when the search button is clicked and does live handling of
+// screen resizing
 
 document.addEventListener("DOMContentLoaded", () => {
     const searchButton = document.getElementById("searchButton");

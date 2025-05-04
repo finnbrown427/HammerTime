@@ -38,7 +38,6 @@ label {
 
 .close-search-button:hover {
     opacity: 0.8;
-    /*color: #b3b3b3;*/
 }
 
 .submission-button {
@@ -237,8 +236,3 @@ label {
     pointer-events: none;
     z-index: 11; /*Ensure element is positioned above triangle delete button*/
 }
-
-/*@media (min-width: 992px) { !* Ensures home helper logo is always shown on large screens - From ChatGPT *!*/
-/*    #homeHelperLogo {*/
-/*        display: block !important;*/
-/*    }*/
