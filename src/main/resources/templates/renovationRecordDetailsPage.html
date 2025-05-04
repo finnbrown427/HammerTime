@@ -31,9 +31,9 @@
                 </div>
                 <div>
                     <a th:href="@{/editRenovationRecord/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary">Edit Renovation Record</a>
-                    <div th:if="${userOwnsRecord}" class="form-check mt-2 public-checkbox align-content-center">
+                    <div th:if="${userOwnsRecord}" class="form-check mt-5 mb-3 public-checkbox align-content-center">
                         <input class="form-check-input" type="checkbox" th:checked="${renovationRecord.isPublic}" th:id="publicCheck">
-                        <label class="form-check-label text-black" th:for="publicCheck">Make my renovation record public</label>
+                        <label class="form-check-label text-muted" th:for="publicCheck">Make my renovation record public</label>
                     </div>
                 </div>
             </div>
