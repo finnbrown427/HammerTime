@@ -488,9 +488,14 @@ public class RenovationFormController {
         return ResponseEntity.ok("Room added successfully!"); // Success message
     }
 
+    /**
+     * Saves the is public status to the database, and sends success response back to Javascript
+     * @param isPublic
+     * @param renovationId
+     * @return response entity
+     */
     @PostMapping("/edit-is-public")
-    public ResponseEntity isPublic(@RequestParam String isPublic, @RequestParam Long renovationId, Model model) {
-        logger.info("Is Public = " + isPublic + "  Model = " + model + " id? = " + renovationId);
+    public ResponseEntity isPublic(@RequestParam String isPublic, @RequestParam Long renovationId) {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
         renovationRecord.setIsPublic(Boolean.parseBoolean(isPublic));
         renovationRecordService.save(renovationRecord);
