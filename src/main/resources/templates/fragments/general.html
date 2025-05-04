@@ -30,9 +30,9 @@
                     <button class="btn" type="button" id="searchButton" aria-label="Search" style="outline: none;">
                         <img class="search-button" th:src="@{/images/magnifying-glass-solid.svg}" alt="Search" style="width: 20px; height: 20px;">
                     </button>
-                    <form id="searchForm" class="ms-2 d-flex align-items-center gap-2 d-none">
+                    <form id="searchForm" class="ms-2 d-flex align-items-center gap-0 d-none">
                         <input class="form-control form-control-sm me-2 w-100" type="search" name="query" placeholder="Search..." aria-label="Search">
-                        <button type="button" id="closeSearch" class="btn btn-sm btn-outline-light">&times;</button>
+                        <button class="close-search-button" type="button" id="closeSearch" style="font-size: 1.5rem; border: none; background: none; color: #ffffff">&times;</button>
                     </form>
                 </div>
                 <div class="ms-auto d-flex align-items-center" th:if="${content != null}" th:replace="${content}"></div>

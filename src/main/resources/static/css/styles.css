@@ -36,6 +36,11 @@ label {
     opacity: 0.8;
 }
 
+.close-search-button:hover {
+    opacity: 0.8;
+    /*color: #b3b3b3;*/
+}
+
 .submission-button {
     min-width: 80px;
     background: #7D1D25;
