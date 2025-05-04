@@ -4,7 +4,6 @@
     <meta charset="UTF-8"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet">
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
-</head>
 <body>
 <div class="container mt-5">
 
@@ -28,9 +27,11 @@
                 <div class="d-flex align-items-center" style="gap: 0.5rem;">
                     <a class="navbar-brand mb-0" style="color: #FFFFFF; font-size: x-large; font-weight: bold"
                        th:href="@{${link}}">Home Helper</a>
-                    <button class="btn btn-outline-light" type="button" id="searchButton">Search</button>
+                    <button class="btn" type="button" id="searchButton" aria-label="Search" style="outline: none;">
+                        <img class="search-button" th:src="@{/images/magnifying-glass-solid.svg}" alt="Search" style="width: 20px; height: 20px;">
+                    </button>
                     <form id="searchForm" class="ms-2 d-flex align-items-center gap-2 d-none">
-                        <input class="form-control form-control-sm me-2" type="search" name="query" placeholder="Search..." aria-label="Search">
+                        <input class="form-control form-control-sm me-2 w-100" type="search" name="query" placeholder="Search..." aria-label="Search">
                         <button type="button" id="closeSearch" class="btn btn-sm btn-outline-light">&times;</button>
                     </form>
                 </div>
