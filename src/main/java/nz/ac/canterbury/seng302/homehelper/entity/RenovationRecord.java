@@ -69,8 +69,8 @@ public class RenovationRecord {
     }
 
     public void setIsPublic(Boolean isPublic) {
-        this.isPublic = isPublic;
-    }
+    this.isPublic = isPublic;
+}
 
     public Account getAccount() {
         return account;

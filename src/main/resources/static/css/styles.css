@@ -211,7 +211,7 @@ label {
     background-color: #dc3545;
     clip-path: polygon(100% 0%, 100% 100%, 0% 0%);
     text-indent: -9999px;
-    z-index: 10; /*Ensure button is on top of the stretched card with <a> */
+    z-index: 2; /*Ensure button is on top of the stretched card with <a> */
 }
 
 .triangle-delete:hover {
@@ -232,7 +232,7 @@ label {
     top: 0;
     right: 10px;
     pointer-events: none;
-    z-index: 11; /*Ensure element is positioned above triangle delete button*/
+    z-index: 3; /*Ensure element is positioned above triangle delete button*/
 }
 
 .transparent-plus-btn {
@@ -254,7 +254,6 @@ label {
 .transparent-plus-btn:hover{
     opacity: 0.8;
 }
-
 
 .tag-input-wrapper {
     display: flex;
@@ -317,4 +316,24 @@ label {
 
 .tag-add-button:hover {
     filter: brightness(0.8);
+}
+
+.public-checkbox .form-check-input {
+    cursor: pointer;
+    box-shadow: none;
+    border-color: black;
+}
+
+.public-checkbox .form-check-input:checked {
+    cursor: pointer;
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.public-checkbox .form-check-label {
+    cursor: pointer;
+}
+
+.form-check-input:hover {
+    border-color: #08509e;
 }

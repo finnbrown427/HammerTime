@@ -38,7 +38,13 @@
                         <button class="tag-add-button">+</button>
                     </div>
                 </div>
-                <a th:if="${userOwnsRecord}" th:href="@{/editRenovationRecord/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary">Edit Renovation Record</a>
+                <div>
+                    <a th:if="${userOwnsRecord}" th:href="@{/editRenovationRecord/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary">Edit Renovation Record</a>
+                    <div th:if="${userOwnsRecord}" class="form-check mt-2 public-checkbox align-content-center">
+                        <input class="form-check-input" type="checkbox" th:checked="${renovationRecord.isPublic}" th:id="publicCheck">
+                        <label class="form-check-label text-black" th:for="publicCheck">Public</label>
+                    </div>
+                </div>
             </div>
             <hr>
             <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-stretch">
@@ -99,5 +105,44 @@
 </body>
 </html>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
+
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const csrf_token = /*[[${_csrf.token}]]*/ 'token';
+    /*]]>*/
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const isPublicCheckBox = document.querySelector("#publicCheck");
+        isPublicCheckBox.addEventListener("click", function (event) {
+            let isPublic = isPublicCheckBox.checked
+
+            // Send to the controller using AJAX
+            const editIsPublicURL = /*[[@{/edit-is-public}]]*/ '';
+            fetch(editIsPublicURL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN': csrf_token
+                },
+                body: new URLSearchParams({
+                    isPublic: isPublic,
+                    renovationId: /*[[${renovationRecord.id}]]*/ `${renovationRecord.id}`
+                })
+            }).then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    console.log("Successfully updated public status");
+            }).catch(error => console.error("Error:", error));
+        });
+
+    });
+
+</script>
+
+
+
 
 
