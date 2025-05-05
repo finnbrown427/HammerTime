@@ -513,6 +513,7 @@ public class RenovationFormController {
     public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
         //TODO Validation here
         // If (not validation) { return ResponseEntity.badRequest("NOT OK"); else {
+        logger.info("tagName = " +  tagName);
         return ResponseEntity.ok("Tag added successfully!");
     }
 }

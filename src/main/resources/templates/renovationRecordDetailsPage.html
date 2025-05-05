@@ -208,7 +208,8 @@
         }
 
         addTagsButton.addEventListener("click", function (event) {
-            let tagName = document.getElementById('tagName')
+            let tagNameInput = document.getElementById('tagName')
+            let tagName = tagNameInput.value
             // Send to the controller using AJAX
             const addTagUrl = /*[[@{/addTag}]]*/ '';
             fetch(addTagUrl, {
