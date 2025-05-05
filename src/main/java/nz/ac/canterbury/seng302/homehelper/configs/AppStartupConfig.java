@@ -46,6 +46,10 @@ public class AppStartupConfig implements ApplicationRunner {
     @Autowired
     private TaskService taskService;
 
+    private final int NUM_RECORDS = 5;
+    private final int NUM_ROOMS_PER_RECORD = 5;
+    private final int NUM_TASKS_PER_RECORD = 25;
+
 
     /**
      * Creates a default account if one does not exist
@@ -154,28 +158,43 @@ public class AppStartupConfig implements ApplicationRunner {
                 "Assemble and arrange new Scandinavian-style furniture pieces to maximize space and usability."
         );
         List<String> taskNames = Arrays.asList("Painting", "Flooring", "Cabinets", "Lighting", "Furniture");
-        List<LocalDate> localDate = Arrays.asList(LocalDate.parse("2026-11-12"), LocalDate.parse("2027-11-12"), LocalDate.parse("2027-08-02"), LocalDate.parse("2028-01-01"), LocalDate.parse("2029-01-01"), LocalDate.parse("2029-05-01"));
+        List<LocalDate> localDates = Arrays.asList(
+                LocalDate.parse("2026-11-12"),
+                LocalDate.parse("2027-11-12"),
+                LocalDate.parse("2027-08-02"),
+                LocalDate.parse("2028-01-01"),
+                LocalDate.parse("2029-01-01"),
+                LocalDate.parse("2029-05-01")
+        );
 
         Random random = new Random();
 
-        for (int i = 0; i < 5; i++) {
-            RenovationRecord renovationRecord = new RenovationRecord(recordNames.get(random.nextInt(recordNames.size())), "Renovation Record Description Goes Here", new ArrayList<>(), account, List.of());
+        for (int i = 0; i < NUM_RECORDS; i++) {
+            RenovationRecord renovationRecord = new RenovationRecord(
+                    recordNames.get(i % recordNames.size()),
+                    "Renovation Record Description Goes Here",
+                    new ArrayList<>(),
+                    account,
+                    List.of()
+            );
+
             List<Room> rooms = new ArrayList<>();
             List<Task> tasks = new ArrayList<>();
-            for (int j = 0; j < 5; j++) {
+
+            for (int j = 0; j < NUM_ROOMS_PER_RECORD; j++) {
                 Room room = new Room();
-                room.setName(roomNames.get(random.nextInt(roomNames.size())));
+                room.setName(roomNames.get(j % roomNames.size()));
                 room.setRenovationRecord(renovationRecord);
                 rooms.add(room);
             }
 
-            for (int k = 0; k < 5; k++) {
+            for (int k = 0; k < NUM_TASKS_PER_RECORD; k++) {
                 Task task = new Task();
-                task.setName(taskNames.get(random.nextInt(taskDescriptions.size())));
-                task.setDescription(taskDescriptions.get(random.nextInt(taskDescriptions.size())));
-                task.setRenovationRecord(renovationRecord);
+                task.setName(taskNames.get(k % taskNames.size()) + " Task #" + (k + 1));
+                task.setDescription(taskDescriptions.get(k % taskDescriptions.size()));
+                task.setDate(localDates.get(k % localDates.size()));
                 task.setRooms(rooms);
-                task.setDate(localDate.get(random.nextInt(localDate.size())));
+                task.setRenovationRecord(renovationRecord);
                 tasks.add(task);
             }
 
@@ -192,9 +211,6 @@ public class AppStartupConfig implements ApplicationRunner {
             }
             for (Task task : tasks) {
                 taskService.saveTask(task);
-            }
-            for (Room room : rooms) {
-                roomService.saveRoom(room);
             }
         }
     }

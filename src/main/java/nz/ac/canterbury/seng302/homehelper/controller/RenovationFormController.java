@@ -254,11 +254,16 @@ public class RenovationFormController {
 
     /**
      * Returns the edit task template
+     * @param page page of paginated tasks we are looking at
+     *             (default is 1)
+     * @param pageSize how many tasks to show per page
      * @return edit task template
      */
     @GetMapping("/editRenovationTask/{id}")
     public String editRenovationTask(@PathVariable("id") Long taskId,
-                                       Model model){
+                                     @RequestParam int page,
+                                     @RequestParam int pageSize, // dynamic size
+                                     Model model){
         logger.info("GET /editRenovationTask/{}", taskId);
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -278,6 +283,8 @@ public class RenovationFormController {
         model.addAttribute("displayName", renovationTask.getName());
         model.addAttribute("displayTaskDescription", renovationTask.getDescription());
         model.addAttribute("displayDate", renovationTask.getDate());
+        model.addAttribute("page", page);
+        model.addAttribute("pageSize", pageSize);
         return "editRenovationTaskPage";
     }
 
@@ -488,9 +495,14 @@ public class RenovationFormController {
         return ResponseEntity.ok("Room added successfully!"); // Success message
     }
 
-    @PostMapping("/edit-is-public")
-    public ResponseEntity isPublic(@RequestParam String isPublic, @RequestParam Long renovationId, Model model) {
-        logger.info("Is Public = " + isPublic + "  Model = " + model + " id? = " + renovationId);
+    /**
+     * Saves the is public status to the database, and sends success response back to Javascript
+     * @param isPublic boolean value to update in DB
+     * @param renovationId renovation record to update isPublic val
+     * @return response entity
+     */
+    @PostMapping("/editIsPublic")
+    public ResponseEntity<String> isPublic(@RequestParam String isPublic, @RequestParam Long renovationId) {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
         renovationRecord.setIsPublic(Boolean.parseBoolean(isPublic));
         renovationRecordService.save(renovationRecord);

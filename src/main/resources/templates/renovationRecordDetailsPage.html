@@ -38,11 +38,11 @@
                         <button class="tag-add-button">+</button>
                     </div>
                 </div>
-                <div>
+                <div class="d-flex flex-column">
                     <a th:if="${userOwnsRecord}" th:href="@{/editRenovationRecord/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary">Edit Renovation Record</a>
-                    <div th:if="${userOwnsRecord}" class="form-check mt-2 public-checkbox align-content-center">
+                    <div th:if="${userOwnsRecord}" class="form-check mt-3 mb-3 public-checkbox align-content-center">
                         <input class="form-check-input" type="checkbox" th:checked="${renovationRecord.isPublic}" th:id="publicCheck">
-                        <label class="form-check-label text-black" th:for="publicCheck">Public</label>
+                        <label class="form-check-label text-muted" th:for="publicCheck">Make my renovation record public</label>
                     </div>
                 </div>
             </div>
@@ -74,37 +74,74 @@
                 <div class="col-11 col-xl-6 m-4">
                     <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-2">
                         <h4>Tasks:</h4>
-                        <a th:if="${userOwnsRecord}" th:href="@{/createRenovationTask/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary ">Add New Task</a>
+                        <a th:href="@{/createRenovationTask/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary ">Add New Task</a>
                     </div>
-
-                    <div class="card shadow-sm mt-3 p-3" th:each="task : ${renovationRecord.getTasks()}">
-                        <div class="row g-3 align-items-stretch">
-                            <div class="col-auto">
-                                <div class="position-relative d-inline-block" style="width: 60px; height: 60px;">
-                                    <img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon" class="img-fluid" style="width: 60px; height: 60px;">
-                                    <button th:if="${userOwnsRecord}" type="button" class="transparent-plus-btn position-absolute end"></button>
-                                </div>
-                            </div>
-
-                            <div class="col">
-                                <h5 th:text="${task.name}" class="mb-2"></h5>
-                                <p th:text="${task.description}" class="mb-0 text-wrap"></p>
-                            </div>
-
-                            <div class="col-auto d-flex flex-column justify-content-between align-items-end" style="min-height: 100px;">
-                                <a th:if="${userOwnsRecord}" th:href="@{/editRenovationTask/{id}(id=${task.id})}" class="btn btn-primary mb-2">Edit Task</a>
-                                <small class="text-muted" th:text="|Due: ${#temporals.format(task.date, 'dd/MM/yyyy')}|">Due: N/A</small>
-                            </div>
-                        </div>
+                    <div id="taskListContainer"
+                         th:insert="~{fragments/taskList :: taskList(${pagedTasks}, ${currentPage}, ${totalPages}, ${baseUrl})}">
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<div id="pageInfo"
+     th:data-current-page="${currentPage}"
+     th:data-total-pages="${totalPages}"
+     th:data-total-tasks="${totalTasks}"
+     style="display: none;">
+</div>
+
+
+
 </body>
 </html>
+
+<!-- JavaScript to toggle the search form visibility -->
+<script th:src="@{/js/searchBar.js}"> </script>
+
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script>
+    function updatePageSize() {
+        const url = new URL(window.location.href);
+        const width = window.innerWidth;
+
+        let newPageSize = 3;
+        if (width < 600) {
+            newPageSize = 1;
+        } else if (width < 1200) {
+            newPageSize = 2;
+        }
+
+        const currentPageSize = parseInt(url.searchParams.get("pageSize"), 10);
+
+        const pageInfo = document.getElementById('pageInfo');
+        const currentPage = Number(pageInfo.dataset.currentPage);
+        const lastPage = Number(pageInfo.dataset.totalPages);
+        const totalTasks = Number(pageInfo.dataset.totalTasks);
+
+        const totalPages = Math.ceil(totalTasks / newPageSize);
+
+        console.log("lastPage: " + lastPage + " currentPage: " + currentPage + " Total pages " + newPageSize);
+
+        if (currentPageSize !== newPageSize) {
+            url.searchParams.set("pageSize", newPageSize);
+            if (currentPage > totalPages) {
+                console.log("TRIGGERING PAGE REFRESH");
+                console.log(lastPage);
+                console.log("TOTAL PAGES: " + totalPages);
+                url.searchParams.set("page", totalPages);
+            }
+            window.location.href = url.toString(); // triggers page refresh
+        }
+    }
+
+    window.addEventListener('load', updatePageSize);
+    window.addEventListener('resize', updatePageSize);
+
+</script>
+
+
 
 
 
@@ -119,7 +156,7 @@
             let isPublic = isPublicCheckBox.checked
 
             // Send to the controller using AJAX
-            const editIsPublicURL = /*[[@{/edit-is-public}]]*/ '';
+            const editIsPublicURL = /*[[@{/editIsPublic}]]*/ '';
             fetch(editIsPublicURL, {
                 method: 'POST',
                 headers: {
@@ -130,11 +167,6 @@
                     isPublic: isPublic,
                     renovationId: /*[[${renovationRecord.id}]]*/ `${renovationRecord.id}`
                 })
-            }).then(response => {
-                    if (!response.ok) {
-                        throw new Error('Network response was not ok');
-                    }
-                    console.log("Successfully updated public status");
             }).catch(error => console.error("Error:", error));
         });
 

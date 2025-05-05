@@ -1,11 +1,35 @@
-// This script toggles the visibility of the search form when the search button is clicked
+// This script toggles the visibility of the search form when the search button is clicked and does live handling of
+// screen resizing
 
-document.addEventListener("DOMContentLoaded", function () {
-    const searchButton = document.querySelector("#searchButton");
+const LARGE_SCREEN_SIZE = 992; // Bootstrap's breakpoint for large screens
+
+document.addEventListener("DOMContentLoaded", () => {
+    const searchButton = document.getElementById("searchButton");
+    const closeSearch = document.getElementById("closeSearch");
     const searchForm = document.getElementById("searchForm");
+    const homeHelperLogo = document.getElementById("homeHelperLogo");
 
-    searchButton.addEventListener("click", function () {
-        searchForm.hidden = !searchForm.hidden;
-        console.log("Search button clicked, toggling search form visibility");
+    const updateLogoVisibility = () => {
+        if (homeHelperLogo) {
+            if (window.innerWidth < LARGE_SCREEN_SIZE && !searchForm.classList.contains("d-none")) {
+                homeHelperLogo.classList.add("d-none");
+            } else {
+                homeHelperLogo.classList.remove("d-none");
+            }
+        }
+    };
+
+    searchButton.addEventListener("click", () => {
+        searchForm.classList.remove("d-none");
+        searchButton.classList.add("d-none");
+        updateLogoVisibility();
     });
+
+    closeSearch.addEventListener("click", () => {
+        searchForm.classList.add("d-none");
+        searchButton.classList.remove("d-none");
+        updateLogoVisibility();
+    });
+
+    window.addEventListener("resize", updateLogoVisibility);
 });
