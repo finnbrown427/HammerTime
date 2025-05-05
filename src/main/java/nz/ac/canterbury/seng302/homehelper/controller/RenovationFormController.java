@@ -526,4 +526,11 @@ public class RenovationFormController {
         renovationRecordService.save(renovationRecord);
         return ResponseEntity.ok("Tag added successfully!");
     }
+
+    @PostMapping("removeTag")
+    public ResponseEntity<String> removeTag(@RequestParam int tagId, @RequestParam Long renovationId) {
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        renovationRecordService.removeTagFromRenovationRecord(renovationRecord, tagId);
+        return ResponseEntity.ok("Tag removed successfully!");
+    }
 }

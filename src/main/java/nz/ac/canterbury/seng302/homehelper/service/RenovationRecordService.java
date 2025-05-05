@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
@@ -173,6 +174,13 @@ public class RenovationRecordService {
      */
     public List<RenovationRecord> getAllRenovationRecords() {
         return renovationRecordRepository.findAll();
+    }
+
+    public void removeTagFromRenovationRecord(RenovationRecord renovationRecord, int tagId) {
+        List<Tag> tagList = renovationRecord.getTags();
+        tagList.removeIf(tag -> tag.getId() == tagId);
+        renovationRecord.setTags(tagList);
+        renovationRecordRepository.save(renovationRecord);
     }
 
 }

@@ -177,6 +177,21 @@
         });
         /*[/]*/
 
+        function removeTagFromRecord (tagId) {
+            const removeTagURL = /*[[@{/removeTag}]]*/ '';
+            fetch(removeTagURL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN': csrf_token
+                },
+                body: new URLSearchParams({
+                    tagId: tagId,
+                    renovationId: /*[[${renovationRecord.id}]]*/ `${renovationRecord.id}`
+                })
+            })
+        }
+
         function updateTagListUI() {
             tagList.innerHTML = ""; // Clear UI list
 
@@ -189,7 +204,7 @@
                 const hiddenInput = document.createElement("input");
                 hiddenInput.type = "hidden";
                 hiddenInput.name = "tags";
-                hiddenInput.value = `${tag.name}:${tag.id || "null"}`;
+                hiddenInput.value = tag.id;
                 li.appendChild(hiddenInput);
 
                 const closeBtn = document.createElement("SPAN");
@@ -198,6 +213,7 @@
                 closeBtn.addEventListener("click", function () {
                     tags = tags.filter(t => t !== tag);
                     li.remove();
+                    removeTagFromRecord(hiddenInput.value)
                 });
 
                 li.appendChild(closeBtn);
