@@ -20,42 +20,39 @@
     <div class="card p-4 shadow-sm">
         <h4 class="card-title mb-4" style="font-weight: bold;">Add New Renovation</h4>
         <form th:action="@{createRenovationRecord}" method="post">
-            <div class="mb-3">
-                <label for="name" class="form-label label-alternate">Name: (must be unique)</label>
-                <input type="text" class="form-control" id="name" placeholder="Name"
-                       th:name="name" th:value="*{displayName}" th:classappend="${nameClass}" data-cy="name" autofocus>
+            <div class="form-floating mb-3" style="margin-bottom: 20px;">
+                <input type="text" class="form-control rounded-3" id="name" name="name" placeholder="Name" th:classappend="${nameClass}" th:value="*{displayName}">
+                <label for="name">Name</label>
                 <div class="invalid-feedback" th:text="${nameError}"></div>
             </div>
-            <div class="mb-3">
-                <label for="renovationDescription" class="form-label label-alternate">Renovation Description</label>
+            <div class="form-floating mb-3" style="margin-bottom: 20px;">
+                <textarea class="form-control rounded-3" id="renovationDescription" name="renovationDescription" placeholder="Description" th:classappend="${descriptionClass}" th:text="*{displayRenovationDescription}" style="height: 100px;"></textarea>
+                <label for="renovationDescription">Renovation Description</label>
                 <div class="invalid-feedback" th:text="${descriptionError}"></div>
-                <textarea class="form-control" id="renovationDescription" placeholder="Description"
-                          th:name="renovationDescription" th:text="*{displayRenovationDescription}" th:classappend="${descriptionClass}" data-cy="renovationDescription"
-                          autofocus></textarea>
-                <div class="invalid-feedback" th:text="${descriptionError}"></div>
-                <p class="character-count label-alternate2" >
-                    <span id="char" >0</span>/512
+                <p class="character-count label-alternate2">
+                    <span id="char">0</span>/512
                 </p>
             </div>
-            <div class="mb-3">
-                <label for="listOfRooms" class="form-label label-alternate">List of Rooms</label>
-                <div class="ListOfRooms d-flex gap-2 align-items-start">
-                    <div class="flex-grow-1">
-                        <input type="text" class="form-control" id="listOfRooms" th:classappend="${roomClass}" placeholder="Room Name" th:name = "floatingRoomName" th:value="${displayFloatingRoomName}">
-                        <div class="invalid-feedback" th:text="${roomError}"></div>
-                    </div>
-                    <button type="button" class="btn submission-button" id="addRoom">Add Room</button>
+            <div class="mb-3" style="margin-bottom: 20px;">
+                <div class="form-floating">
+                    <input type="text" class="form-control rounded-3" id="listOfRooms" name="listOfRooms" placeholder="Room Name" th:name="floatingRoomName" th:value="${displayFloatingRoomName}" th:classappend="${roomClass}" />
+                    <div class="invalid-feedback" th:text="${roomError}"></div>
+                    <label for="listOfRooms">List of Rooms</label>
                 </div>
-                <ul id="myUL">
-                    <li th:each="room, iterStat : ${displayRooms}"
-                        th:id="'room-' + ${room.id}"
-                        th:if="${iterStat.index != 0 or (room != null and #strings.trim(room.name) != '' and (nameValidityRegex == null or room.name.matches(nameValidityRegex)))}">
-                        <span th:text="${room.name}"></span>
-                        <input type="hidden" name="rooms" th:value="${room.name}" />
-                    </li>
-                </ul>
-                <input type="hidden" name="roomErrorExists" id="hasError" value="false">
             </div>
+            <div class="d-flex gap-2 align-items-start mb-3">
+                <button type="button" class="btn submission-button" id="addRoom">Add Room</button>
+            </div>
+            <ul id="myUL">
+                <li th:each="room, iterStat : ${displayRooms}"
+                    th:id="'room-' + ${room.id}"
+                    th:if="${iterStat.index != 0 or (room != null and #strings.trim(room.name) != '' and (nameValidityRegex == null or room.name.matches(nameValidityRegex)))}">
+                    <span th:text="${room.name}"></span>
+                    <input type="hidden" name="rooms" th:value="${room.name}" />
+                </li>
+            </ul>
+            <input type="hidden" name="roomErrorExists" id="hasError" value="false">
+            <div th:insert="~{fragments/general.html :: address-fields}"></div>
             <button type="submit" class="btn submission-button" style="margin-right: 5px;">Create</button>
             <a th:href="@{/myRenovations}" class="btn secondary-button">Cancel</a>
         </form>
