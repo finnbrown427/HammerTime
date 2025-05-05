@@ -21,6 +21,13 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
+//TODO Remove these once mocking finished
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+
+
+
 @Controller
 public class MyRenovationsController {
     Logger logger = LoggerFactory.getLogger(MyRenovationsController.class);
@@ -128,9 +135,21 @@ public class MyRenovationsController {
         model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
 
         //TODO REMOVE THIS LATER
-        List<String> MOCKTAGS = List.of("kitchen", "bathroom", "flooring", "painting", "landscaping");
+        List<Map<String, Object>> mockTags = new ArrayList<>();
 
-        model.addAttribute("tags", MOCKTAGS );
+        Map<String, Object> tag1 = new HashMap<>();
+        tag1.put("name", "kitchen");
+        tag1.put("id", 1L);
+
+        Map<String, Object> tag2 = new HashMap<>();
+        tag2.put("name", "bathroom");
+        tag2.put("id", 2L);
+
+        // Add more as needed
+        mockTags.add(tag1);
+        mockTags.add(tag2);
+
+        model.addAttribute("tags", mockTags );
         return "renovationRecordDetailsPage";
     }
 }

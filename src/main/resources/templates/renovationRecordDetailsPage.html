@@ -37,12 +37,12 @@
                     </div>
                 </div>
             </div>
-            <ul id="tagUL">
-                <li th:each="room, iterStat : ${displayRooms}"
-                    th:id="'room-' + ${room.id}"
-                    th:if="${iterStat.index != 0 or (room != null and #strings.trim(room.name) != '' and (nameValidityRegex == null or room.name.matches(nameValidityRegex)))}">
-                    <span th:text="${room.name}"></span>
-                    <input type="hidden" name="rooms" th:value="${room.name + ':' + room.id}" />
+            <ul id="tagUL" class="d-flex">
+                <li th:each="tag, iterStat : ${tags}"
+                    th:id="'tag-' + ${tag.id}"
+                    th:if="${iterStat.index != 0 or (tag != null and #strings.trim(tag.name) != '' and (nameValidityRegex == null or tag.name.matches(nameValidityRegex)))}">
+                    <span th:text="${tag.name}"></span>
+                    <input type="hidden" name="rooms" th:value="${tag.name + ':' + tag.id}" />
                 </li>
             </ul>
             <hr>
@@ -172,7 +172,13 @@
             }).catch(error => console.error("Error:", error));
         });
 
-        let tags = [{name:"a", id:1 }, {name:"b", id:2}]
+        let tags = []
+        /*[# th:each="tag : ${tags}"]*/
+        tags.push({
+            name: `[(${tag.name})]`,
+            id: `[(${tag.id})]`,
+        });
+        /*[/]*/
 
         function updateTagListUI() {
             tagList.innerHTML = ""; // Clear UI list
