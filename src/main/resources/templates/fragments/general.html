@@ -15,7 +15,7 @@
                 <div class="d-flex align-items-center" style="gap: 0.5rem;">
                     <a class="navbar-brand mb-0" style="color: #FFFFFF; font-size: x-large; font-weight: bold"
                        th:href="@{${link}}">Home Helper</a>
-                    <a th:href="@{/browseRenovationsPage}"
+                    <a th:if="${showBrowseButton ?: true}"  th:href="@{/browseRenovationsPage}"
                        class="btn me-2 navbar-browse-button d-none d-lg-inline"
                        type="button">Browse Renovations</a>
                 </div>
@@ -32,7 +32,7 @@
                    th:href="@{${link}}">Home Helper</a>
 
                 <div class="d-flex align-items-center flex-grow-1 justify-content-start position-relative pe-2" style="gap: 0.5rem;">
-                    <a th:href="@{/browseRenovationsPage}"
+                    <a th:if="${showBrowseButton ?: true}"  th:href="@{/browseRenovationsPage}"
                        class="btn me-2 navbar-browse-button d-none d-lg-inline"
                        type="button">Browse Renovations</a>
                     <button class="btn" type="button" id="searchButton" aria-label="Search" style="outline: none;">
@@ -68,8 +68,6 @@
             <li><a class="dropdown-item" th:href="@{/login}">Sign in</a></li>
         </ul>
     </div>
-
-
 
     <div th:fragment="navbar-buttons-loggedin" style="margin-left: 0">
         <button class="navbar-toggler" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: #D9D9D9;">
