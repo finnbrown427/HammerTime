@@ -41,6 +41,13 @@ public class RenovationRecord {
     @JoinColumn(name = "renovation_record_id")
     private List<Task> tasks;
 
+    @ManyToMany
+    @JoinTable( name = "record_tag",
+            joinColumns = @JoinColumn(name = "renovation_id"),
+            inverseJoinColumns = @JoinColumn(name = "tag_id")
+    )
+    private List<Tag> tags;
+
     @Column
     private Boolean isPublic;
 

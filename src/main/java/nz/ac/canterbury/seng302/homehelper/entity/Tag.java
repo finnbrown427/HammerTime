@@ -16,8 +16,8 @@ public class Tag {
     @Column(nullable = false) //TODO Define limit here
     private String name;
 
-    @ManyToMany
-    @JoinTable() //TODO SOMETHING HERE
+
+    @ManyToMany(mappedBy = "tags")
     private List<RenovationRecord> renovationRecords = new ArrayList<RenovationRecord>();
 
     public Tag() {}
