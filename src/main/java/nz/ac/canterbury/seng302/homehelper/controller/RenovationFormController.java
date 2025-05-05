@@ -34,6 +34,7 @@ public class RenovationFormController {
     private final RenovationRecordService renovationRecordService;
     private final RoomService roomService;
     private final TaskService taskService;
+    private final TagService tagService;
     private final AuthenticationService authenticationService = new AuthenticationService();
 
     private final String nameValidityRegex = "[\\p{L}\\d\\s'-]*$"; //Allowed characters
@@ -49,11 +50,12 @@ public class RenovationFormController {
 
     @Autowired
     public RenovationFormController(RenovationRecordService renovationRecordService, AccountService accountService, RoomService roomService,
-                                    TaskService taskService) {
+                                    TaskService taskService, TagService tagService) {
         this.renovationRecordService = renovationRecordService;
         this.accountService = accountService;
         this.roomService = roomService;
         this.taskService = taskService;
+        this.tagService = tagService;
     }
 
     /**
@@ -512,7 +514,9 @@ public class RenovationFormController {
         // If (not validation) { return ResponseEntity.badRequest("NOT OK"); else {
         logger.info("tagName = " +  tagName);
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
-        renovationRecord.addTag(new Tag(tagName));
+        Tag newTag = new Tag(tagName);
+        tagService.saveTag(newTag);
+        renovationRecord.addTag(newTag);
         renovationRecordService.save(renovationRecord);
         return ResponseEntity.ok("Tag added successfully!");
     }
