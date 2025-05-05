@@ -40,7 +40,8 @@
             <ul id="tagUL" class="d-flex">
                 <li th:each="tag, iterStat : ${tags}"
                     th:id="'tag-' + ${tag.id}"
-                    th:if="${iterStat.index != 0 or (tag != null and #strings.trim(tag.name) != '' and (nameValidityRegex == null or tag.name.matches(nameValidityRegex)))}">
+                    th:if="${iterStat.index != 0 or (tag != null and #strings.trim(tag.name) != '' and (nameValidityRegex == null or tag.name.matches(nameValidityRegex)))}"
+                    class="tag-li">
                     <span th:text="${tag.name}"></span>
                     <input type="hidden" name="rooms" th:value="${tag.name + ':' + tag.id}" />
                 </li>
@@ -140,10 +141,6 @@
 
 </script>
 
-
-
-
-
 <script th:inline="javascript">
     /*<![CDATA[*/
     const csrf_token = /*[[${_csrf.token}]]*/ 'token';
@@ -187,7 +184,6 @@
                 const li = document.createElement("li");
                 li.textContent = tag.name;
 
-
                 const hiddenInput = document.createElement("input");
                 hiddenInput.type = "hidden";
                 hiddenInput.name = "tags";
@@ -229,7 +225,9 @@
 
                     if (data.includes("Tag added successfully")) {
                         console.log("Server response:", data);
-
+                        tags.push({name: tagName, id:null})
+                        updateTagListUI()
+                        tagNameInput.value = '';
                     } else {
 
                     }
