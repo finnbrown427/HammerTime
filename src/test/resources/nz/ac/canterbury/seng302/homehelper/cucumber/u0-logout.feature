@@ -5,20 +5,26 @@ Feature: U0 - As Sarah, I want to log out of the system so I can maintain securi
     When I successfully log into user <Email> with password <Password>
     Then I can see a button called 'Log Out' on the <Page> page
     Examples:
-    | First Name   | Last Name     | Email                                  | Password           | Page             |
-    | "Jim"        | "Halpert"     | "jim.halpert@dundermail.com"           | "TheOffice1!"      | "/main"          |
-    | "Pamela"     | "Beesly"      | "pam.beesly@dundermail.com"            | "TheOffice2!"      | "/profile"       |
-    | "Michael"    | "Scarn"       | "threat.level.midnight@dundermail.com" | "TheOffice3!"      | "/myRenovations" |
+    | First Name   | Last Name     | Email                                  | Password           | Page                      |
+    | "Jim"        | "Halpert"     | "jim.halpert@dundermail.com"           | "TheOffice1!"      | "/main"                   |
+    | "Pamela"     | "Beesly"      | "pam.beesly@dundermail.com"            | "TheOffice2!"      | "/profile"                |
+    | "Michael"    | "Scarn"       | "threat.level.midnight@dundermail.com" | "TheOffice3!"      | "/myRenovations"          |
+    | "Creed"      | "Creepy"      | "creed@creepy.com"                     | "Greg00101923!"    | "/createRenovationRecord" |
+    | "Dwight"     | "Dwight"      | "beet@root.com"                        | "Greg00101923!"    | "/editProfile"            |
+    | "Chicken"    | "Joe"         | "surfing@waves.com"                    | "Greg00101923!"    | "/editPassword"           |
 
   Scenario Outline: AC1.2 - Given I am logged in to an existing account and anywhere on the system, I can see a button called "log out"
     Given there is an existing user with email <Email> and password <Password>
     When I successfully log into user <Email> with password <Password>
     Then I can see a button called 'Log Out' on the <Page> page
     Examples:
-      | Email                  | Password                               | Page             |
-      | "bobs@email.com"       | "BobBob!321!!"                         | "/main"          |
-      | "bobs@otheremail.com"  | "BobBob!321!!"                         | "/profile"       |
-      | "greg@gregson.com"     | "Greg00101923!"                        | "/myRenovations" |
+      | Email                  | Password                               | Page                      |
+      | "bobs@email.com"       | "BobBob!321!!"                         | "/main"                   |
+      | "bobs@otheremail.com"  | "BobBob!321!!"                         | "/profile"                |
+      | "greg@gregson.com"     | "Greg00101923!"                        | "/myRenovations"          |
+      | "jack@gregson.com"     | "Greg00101923!"                        | "/createRenovationRecord" |
+      | "paul@gregson.com"     | "Greg00101923!"                        | "/editProfile"            |
+      | "gordon@gregson.com"   | "Greg00101923!"                        | "/editPassword"           |
 
   Scenario: AC2 - Given I press the "log out" button, when my account is logged out then I am unable to access my renovation records or account details, including viewing and editing, without logging back in.
     Given I create a new user with first name "Fabian", last name "Computeer", email "scrum@uni.com" and password "password123!" and confirm the account
