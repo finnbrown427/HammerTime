@@ -31,6 +31,15 @@ label {
 .navbar-button:hover {
     background: #b3b3b3;
 }
+
+.search-button:hover {
+    opacity: 0.8;
+}
+
+.close-search-button:hover {
+    opacity: 0.8;
+}
+
 .submission-button {
     min-width: 80px;
     background: #7D1D25;
