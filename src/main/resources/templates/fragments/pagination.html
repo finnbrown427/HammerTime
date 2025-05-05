@@ -1,26 +1,53 @@
 <!-- fragments/pagination.html implementation given by ChatGPT -->
 
-<div th:fragment="pagination(currentPage, totalPages, baseUrl)" class="d-flex justify-content-center mt-3">
-    <nav>
-        <ul class="pagination">
-            <!-- Prev Button -->
-            <li th:classappend="${currentPage == 1} ? 'disabled'" class="page-item">
-                <a class="page-link" th:href="${baseUrl + (currentPage - 1)}">Prev</a>
-            </li>
+<div th:fragment="pagination(currentPage, totalPages, baseUrl)" class="d-flex flex-column align-items-center justify-content-center mt-3">
+        <nav>
+            <ul class="pagination">
+                <!-- Prev Button -->
+                <li th:classappend="${currentPage == 1} ? 'disabled'" class="page-item">
+                    <a class="page-link" th:href="${baseUrl + (currentPage - 1)}">Prev</a>
+                </li>
 
-            <!-- Page Numbers -->
-            <li class="page-item"
-                th:each="i : ${#numbers.sequence(
-                        currentPage > 2 ? currentPage - 2 : 1,
-                        totalPages < currentPage + 2 ? totalPages : currentPage + 2)}"
-                th:classappend="${i == currentPage} ? 'active'">
-                <a class="page-link" th:href="${baseUrl + i}" th:text="${i}">1</a>
-            </li>
+                <!-- Page Numbers -->
+                <li class="page-item"
+                    th:each="i : ${#numbers.sequence(
+                            currentPage > 2 ? currentPage - 2 : 1,
+                            totalPages < currentPage + 2 ? totalPages : currentPage + 2)}"
+                    th:classappend="${i == currentPage} ? 'active'">
+                    <a class="page-link" th:href="${baseUrl + i}" th:text="${i}">1</a>
+                </li>
 
-            <!-- Next Button -->
-            <li th:classappend="${currentPage == totalPages} ? 'disabled'" class="page-item">
-                <a class="page-link" th:href="${baseUrl + (currentPage + 1)}">Next</a>
-            </li>
-        </ul>
-    </nav>
+                <!-- Next Button -->
+                <li th:classappend="${currentPage == totalPages} ? 'disabled'" class="page-item">
+                    <a class="page-link" th:href="${baseUrl + (currentPage + 1)}">Next</a>
+                </li>
+            </ul>
+        </nav>
+
+    <div th:if="${totalPages > 10}" class="d-flex align-items-center mt-2 gap-2">
+        <input type="number" min="1" th:attr="max=${totalPages}" th:value="${currentPage}" id="pageInput" class="form-control text-center" style="width: 60px;" />
+        <button id="goToPageBtn" class="btn btn-primary" style="display: none;">Go</button>
+    </div>
+
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function () {
+            const input = document.getElementById('pageInput');
+            const button = document.getElementById('goToPageBtn');
+            const currentPage = /*[[${currentPage}]]*/ 1;
+            const baseUrl = /*[[${baseUrl}]]*/ '';
+
+            input?.addEventListener('input', function () {
+                const page = parseInt(input.value);
+                button.style.display = (!isNaN(page) && page > 0 && page <= parseInt(input.max) && page !== currentPage) ? 'inline-block' : 'none';
+            });
+
+            button?.addEventListener('click', function () {
+                const page = parseInt(input.value);
+                if (!isNaN(page) && page > 0 && page <= parseInt(input.max)) {
+                    window.location.href = baseUrl + page;
+                }
+            });
+        });
+    </script>
+
 </div>

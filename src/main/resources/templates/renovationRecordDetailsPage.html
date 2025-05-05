@@ -10,81 +10,76 @@
 
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
-
 <body>
-
-<div>
-    <div class="container mt-5">
-        <div class="myRenovationsTitle">
-            <a th:href="@{/myRenovations}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
-                <h2>My Renovations</h2>
-            </a>
-        </div>
-        <div class="card p-4 shadow-sm mb-2">
-            <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-2">
-                <div>
-                    <h3 class="card-title mb-0" th:text="| ${renovationRecord.getName()}|"></h3>
-                    <div th:if="${userOwnsRecord}" class="tag-input-wrapper">
-                        <input class="tag-input-fullscreen" type="text" id="description" placeholder="Add tags here"/>
-                        <button class="tag-add-button">+</button>
-                    </div>
-                </div>
-                <div class="d-flex flex-column">
-                    <a th:href="@{/editRenovationRecord/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary">Edit Renovation Record</a>
-                    <div th:if="${userOwnsRecord}" class="form-check mt-3 mb-3 public-checkbox align-content-center">
-                        <input class="form-check-input" type="checkbox" th:checked="${renovationRecord.isPublic}" th:id="publicCheck">
-                        <label class="form-check-label text-muted" th:for="publicCheck">Make my renovation record public</label>
-                    </div>
-                </div>
+    <div>
+        <div class="container mt-5">
+            <div class="myRenovationsTitle">
+                <a th:href="@{/myRenovations}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
+                    <h2>My Renovations</h2>
+                </a>
             </div>
-            <hr>
-            <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-stretch">
-                <div class=" col-11 col-xl-4 m-4">
-                    <h3 class="text-nowrap">Renovation Details:</h3><br>
-                    <h5 class="text-nowrap">Renovation Name:</h5>
-                    <p class="ms-3" th:text="${renovationRecord.getName()}">None</p>
-                    <h5 class="text-nowrap">Renovation Description: </h5>
-                    <p class="ms-3" th:text="${renovationRecord.getRenovationDescription()}">None</p>
-                    <h5 class="text-nowrap">Renovation Rooms:</h5>
-                    <div class="ms-3">
-                        <span th:each="room, iterStat : ${renovationRecord.getRooms()}">
-                            <span th:text="${room.name} + (${!iterStat.last} ? ', ': '')"></span>
-                        </span>
+            <div class="card p-4 shadow-sm mb-2">
+                <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-2">
+                    <div>
+                        <h3 class="card-title mb-0" th:text="| ${renovationRecord.getName()}|"></h3>
+                        <div th:if="${userOwnsRecord}" class="tag-input-wrapper">
+                            <input class="tag-input-fullscreen" type="text" id="description" placeholder="Add tags here"/>
+                            <button class="tag-add-button">+</button>
+                        </div>
                     </div>
-
-                </div>
-                <!--Next few lines adapted from ChatGPT using the following prompt:
-                 How do I change between a vertical line and a horizontal line when switching between mobile view and laptop view on a web application using bootstrap
-                The first line makes a vertical line (rule) that is none for small screens and displays for medium screens or above
-                The second line makes a horizontal line (rule) that shows for small and doesn't for medium screens or above,-->
-                <div class="col-xl-1 d-none d-xl-flex justify-content-center">
-                    <div style="height: 100%; width: 1px; background-color: rgba(0, 0, 0, 0.25);"></div>
-                </div>
-                <hr class="d-block d-xl-none mx-3"/>
-
-                <div class="col-11 col-xl-6 m-4">
-                    <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-2">
-                        <h4>Tasks:</h4>
-                        <a th:href="@{/createRenovationTask/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary ">Add New Task</a>
+                    <div class="d-flex flex-column">
+                        <a th:href="@{/editRenovationRecord/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary">Edit Renovation Record</a>
+                        <div th:if="${userOwnsRecord}" class="form-check mt-3 mb-3 public-checkbox align-content-center">
+                            <input class="form-check-input" type="checkbox" th:checked="${renovationRecord.isPublic}" th:id="publicCheck">
+                            <label class="form-check-label text-muted" th:for="publicCheck">Make my renovation record public</label>
+                        </div>
                     </div>
-                    <div id="taskListContainer"
-                         th:insert="~{fragments/taskList :: taskList(${pagedTasks}, ${currentPage}, ${totalPages}, ${baseUrl})}">
+                </div>
+                <hr>
+                <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-stretch">
+                    <div class=" col-11 col-xl-4 m-4">
+                        <h3 class="text-nowrap">Renovation Details:</h3><br>
+                        <h5 class="text-nowrap">Renovation Name:</h5>
+                        <p class="ms-3" th:text="${renovationRecord.getName()}">None</p>
+                        <h5 class="text-nowrap">Renovation Description: </h5>
+                        <p class="ms-3" th:text="${renovationRecord.getRenovationDescription()}">None</p>
+                        <h5 class="text-nowrap">Renovation Rooms:</h5>
+                        <div class="ms-3">
+                            <span th:each="room, iterStat : ${renovationRecord.getRooms()}">
+                                <span th:text="${room.name} + (${!iterStat.last} ? ', ': '')"></span>
+                            </span>
+                        </div>
+
+                    </div>
+                    <!--Next few lines adapted from ChatGPT using the following prompt:
+                     How do I change between a vertical line and a horizontal line when switching between mobile view and laptop view on a web application using bootstrap
+                    The first line makes a vertical line (rule) that is none for small screens and displays for medium screens or above
+                    The second line makes a horizontal line (rule) that shows for small and doesn't for medium screens or above,-->
+                    <div class="col-xl-1 d-none d-xl-flex justify-content-center">
+                        <div style="height: 100%; width: 1px; background-color: rgba(0, 0, 0, 0.25);"></div>
+                    </div>
+                    <hr class="d-block d-xl-none mx-3"/>
+
+                    <div class="col-11 col-xl-6 m-4">
+                        <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-2">
+                            <h4>Tasks:</h4>
+                            <a th:href="@{/createRenovationTask/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary ">Add New Task</a>
+                        </div>
+                        <div id="taskListContainer"
+                             th:insert="~{fragments/taskList :: taskList(${pagedTasks}, ${currentPage}, ${totalPages}, ${baseUrl})}">
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-<div id="pageInfo"
-     th:data-current-page="${currentPage}"
-     th:data-total-pages="${totalPages}"
-     th:data-total-tasks="${totalTasks}"
-     style="display: none;">
-</div>
-
-
-
+    <div id="pageInfo"
+         th:data-current-page="${currentPage}"
+         th:data-total-pages="${totalPages}"
+         th:data-total-tasks="${totalTasks}"
+         style="display: none;">
+    </div>
 </body>
 </html>
 
@@ -131,10 +126,6 @@
     window.addEventListener('resize', updatePageSize);
 
 </script>
-
-
-
-
 
 <script th:inline="javascript">
     /*<![CDATA[*/
