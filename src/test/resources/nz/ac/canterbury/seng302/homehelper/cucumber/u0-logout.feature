@@ -17,9 +17,19 @@ Feature: U0 - As Sarah, I want to log out of the system so I can maintain securi
     Then I am logged out
     And I am unable to access my renovation records or account details
 
-  Scenario: AC3 - Given I am logged out, then I cannot see any other users private renovation records or any other details that have been made private.
+  Scenario: AC3.1 - Given I am logged out, then I cannot see any other users private renovation records or any other details that have been made private.
     Given I am currently logged out
-    When I attempt to access a private renovation record with id 1
+    And there is an existing user with email "dave3@dave.com" and password "davedavedave"
+    And there is an existing renovation record with name "test", no description, rooms or tasks for user with email "dave3@dave.com"
+    When I attempt to access the private renovation record while logged out
+    Then I am redirected to the login page
+
+  Scenario: AC3.2 - Given I am logged in, then I cannot see any other users private renovation records or any other details that have been made private.
+    Given there is an existing user with email "dave4@dave.com" and password "davedavedave"
+    And there is an existing user with email "dave5@dave.com" and password "davedavedave"
+    And there is an existing renovation record with name "test", no description, rooms or tasks for user with email "dave4@dave.com"
+    And I successfully log into user "dave5@dave.com" with password "davedavedave"
+    When I attempt to access the private renovation record while logged in
     Then I am shown an error page
 
   Scenario: AC4.1 - Given that I am logged out, then any user can log on or register to Home Helper on my device, when they have a created account.
