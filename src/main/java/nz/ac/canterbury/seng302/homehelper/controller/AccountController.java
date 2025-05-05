@@ -583,7 +583,7 @@ public class AccountController {
             accountService.resetPasswordTokenTimeoutStart(token, TIMEOUT);
             accountService.saveResetPasswordToken(account, token);
             String resetLink = ServletUriComponentsBuilder
-                    .fromRequestUri(request)
+                    .fromRequest(request)
                     .replacePath(request.getContextPath() + "/resetPassword")
                     .replaceQueryParam("token", token)
                     .build()
