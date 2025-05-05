@@ -8,7 +8,7 @@
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
 
-<nav th:insert="~{fragments/general.html :: navbar_general(~{fragments/general.html :: navbar-buttons-myRenovations}, '/main')}"></nav>
+<nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-myRenovations}, '/main')}"></nav>
 
 <script>
     /* Resets cursor on load, more user-friendly */
@@ -78,6 +78,9 @@
         <a th:href="@{/home}" class="btn btn-secondary">Back to Home</a>
     </div>
 </div>
+
+<!-- JavaScript to toggle the search form visibility -->
+<script th:src="@{/js/searchBar.js}"> </script>
 
 <script> //Logic for the active character count - help from chatGPT to debug
 let area = document.getElementById('renovationDescription')

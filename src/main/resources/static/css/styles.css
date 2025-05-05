@@ -31,6 +31,15 @@ label {
 .navbar-button:hover {
     background: #b3b3b3;
 }
+
+.search-button:hover {
+    opacity: 0.8;
+}
+
+.close-search-button:hover {
+    opacity: 0.8;
+}
+
 .submission-button {
     min-width: 80px;
     background: #7D1D25;
@@ -201,7 +210,7 @@ label {
     background-color: #dc3545;
     clip-path: polygon(100% 0%, 100% 100%, 0% 0%);
     text-indent: -9999px;
-    z-index: 10; /*Ensure button is on top of the stretched card with <a> */
+    z-index: 2; /*Ensure button is on top of the stretched card with <a> */
 }
 
 .triangle-delete:hover {
@@ -222,7 +231,7 @@ label {
     top: 0;
     right: 10px;
     pointer-events: none;
-    z-index: 11; /*Ensure element is positioned above triangle delete button*/
+    z-index: 3; /*Ensure element is positioned above triangle delete button*/
 }
 
 .transparent-plus-btn {
@@ -245,15 +254,14 @@ label {
     opacity: 0.8;
 }
 
-
 .tag-input-wrapper {
     display: flex;
-    margin-top: 12px;
+    margin-top: 0px;
     margin-bottom: 12px;
 }
 
 .tag-input-fullscreen {
-    margin-top: 40px;
+    margin-top: 16px;
     margin-right: 0px;
     width: 300px;
     height: 30px;
@@ -269,7 +277,7 @@ label {
 
 .tag-add-button {
     margin-left: 0px;
-    margin-top: 40px;
+    margin-top: 16px;
     height: 30px;
     width: 30px;
     font-size: 18px;
@@ -307,4 +315,34 @@ label {
 
 .tag-add-button:hover {
     filter: brightness(0.8);
+}
+
+.public-checkbox .form-check-input {
+    cursor: pointer;
+    box-shadow: none;
+    border-color: black;
+}
+
+.public-checkbox .form-check-input:checked {
+    cursor: pointer;
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.public-checkbox .form-check-label {
+    cursor: pointer;
+
+    /* Medium screens (tablets) */
+    @media (min-width: 0px) {
+        font-size: 1em;
+    }
+
+    /* Large screens (desktops) */
+    @media (min-width: 1200px) {
+        font-size: 0.8em;;
+    }
+}
+
+.form-check-input:hover {
+    border-color: #08509e;
 }
