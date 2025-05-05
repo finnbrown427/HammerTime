@@ -126,6 +126,11 @@ public class MyRenovationsController {
         model.addAttribute("baseUrl", "renovationDetails?page=");
         model.addAttribute("pageSize", pageSize);
         model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
+
+        //TODO REMOVE THIS LATER
+        List<String> MOCKTAGS = List.of("kitchen", "bathroom", "flooring", "painting", "landscaping");
+
+        model.addAttribute("tags", MOCKTAGS );
         return "renovationRecordDetailsPage";
     }
 }
