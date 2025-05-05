@@ -247,12 +247,12 @@ label {
 
 .tag-input-wrapper {
     display: flex;
-    margin-top: 12px;
+    margin-top: 0px;
     margin-bottom: 12px;
 }
 
 .tag-input-fullscreen {
-    margin-top: 40px;
+    margin-top: 16px;
     margin-right: 0px;
     width: 300px;
     height: 30px;
@@ -268,7 +268,7 @@ label {
 
 .tag-add-button {
     margin-left: 0px;
-    margin-top: 40px;
+    margin-top: 16px;
     height: 30px;
     width: 30px;
     font-size: 18px;
@@ -322,7 +322,16 @@ label {
 
 .public-checkbox .form-check-label {
     cursor: pointer;
-    font-size: 0.7em;
+
+    /* Medium screens (tablets) */
+    @media (min-width: 0px) {
+        font-size: 1em;
+    }
+
+    /* Large screens (desktops) */
+    @media (min-width: 1200px) {
+        font-size: 0.8em;;
+    }
 }
 
 .form-check-input:hover {
