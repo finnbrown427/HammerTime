@@ -183,6 +183,8 @@
             tags.forEach((tag, index) => {
                 const li = document.createElement("li");
                 li.textContent = tag.name;
+                li.classList.add('tag-li')
+                li.classList.add('card')
 
                 const hiddenInput = document.createElement("input");
                 hiddenInput.type = "hidden";
