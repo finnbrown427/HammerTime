@@ -508,4 +508,11 @@ public class RenovationFormController {
         renovationRecordService.save(renovationRecord);
         return ResponseEntity.ok("Successfully made record public!"); // Success message
     }
+
+    @PostMapping("/addTag")
+    public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
+        //TODO Validation here
+        // If (not validation) { return ResponseEntity.badRequest("NOT OK"); else {
+        return ResponseEntity.ok("Tag added successfully!");
+    }
 }
