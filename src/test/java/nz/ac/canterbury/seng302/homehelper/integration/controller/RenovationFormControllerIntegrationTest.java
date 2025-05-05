@@ -661,5 +661,51 @@ class RenovationFormControllerIntegrationTest {
         Assertions.assertEquals(2, updatedTask.getRooms().size());
     }
 
+    @Test
+    void testUpdateRenovationRecord_PublicCheckboxTicked_RecordUpdatedTrue() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        renovationRecordRepository.save(renovationRecord);
+        long renovationId = renovationRecord.getId();
+        Assertions.assertEquals(false, renovationRecord.getIsPublic());
+
+        mockMvc.perform(post("/editIsPublic")
+                        .param("isPublic", "true")
+                        .param("renovationId", String.valueOf(renovationId)));
+
+
+        RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        Assertions.assertEquals(true, updatedRenovationRecord.getIsPublic());
+    }
+
+    @Test
+    void testUpdateRenovationRecord_PublicCheckboxTicked_RecordUpdatedFalse() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        renovationRecordRepository.save(renovationRecord);
+        long renovationId = renovationRecord.getId();
+        Assertions.assertEquals(false, renovationRecord.getIsPublic());
+
+        mockMvc.perform(post("/editIsPublic")
+                .param("isPublic", "true")
+                .param("renovationId", String.valueOf(renovationId)));
+
+        RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        Assertions.assertEquals(true, updatedRenovationRecord.getIsPublic());
+
+        mockMvc.perform(post("/editIsPublic")
+                .param("isPublic", "F")
+                .param("renovationId", String.valueOf(renovationId)));
+
+        RenovationRecord updatedRenovationRecordSecond = renovationRecordService.getRenovationRecordById(renovationId);
+        Assertions.assertEquals(false, updatedRenovationRecordSecond.getIsPublic());
+    }
 }
