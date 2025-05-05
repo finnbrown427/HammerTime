@@ -1,9 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Account;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validation.DateFormatValidation;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationDescriptionValidator;
@@ -514,6 +511,9 @@ public class RenovationFormController {
         //TODO Validation here
         // If (not validation) { return ResponseEntity.badRequest("NOT OK"); else {
         logger.info("tagName = " +  tagName);
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        renovationRecord.addTag(new Tag(tagName, renovationRecord));
+        renovationRecordService.save(renovationRecord);
         return ResponseEntity.ok("Tag added successfully!");
     }
 }

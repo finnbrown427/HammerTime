@@ -38,7 +38,7 @@
                 </div>
             </div>
             <ul id="tagUL" class="d-flex">
-                <li th:each="tag, iterStat : ${tags}"
+                <li th:each="tag, iterStat : ${renovationRecord.getTags()}"
                     th:id="'tag-' + ${tag.id}"
                     th:if="${iterStat.index != 0 or (tag != null and #strings.trim(tag.name) != '' and (nameValidityRegex == null or tag.name.matches(nameValidityRegex)))}"
                     class="tag-li">
@@ -170,7 +170,7 @@
         });
 
         let tags = []
-        /*[# th:each="tag : ${tags}"]*/
+        /*[# th:each="tag : ${renovationRecord.getTags()}"]*/
         tags.push({
             name: `[(${tag.name})]`,
             id: `[(${tag.id})]`,

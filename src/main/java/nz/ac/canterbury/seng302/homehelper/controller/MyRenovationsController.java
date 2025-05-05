@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
@@ -20,13 +22,6 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
-
-//TODO Remove these once mocking finished
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
-
-
 
 @Controller
 public class MyRenovationsController {
@@ -132,24 +127,12 @@ public class MyRenovationsController {
         model.addAttribute("totalPages", totalPages);
         model.addAttribute("baseUrl", "renovationDetails?page=");
         model.addAttribute("pageSize", pageSize);
-        model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
 
-        //TODO REMOVE THIS LATER
-        List<Map<String, Object>> mockTags = new ArrayList<>();
-
-        Map<String, Object> tag1 = new HashMap<>();
-        tag1.put("name", "kitchen");
-        tag1.put("id", 1L);
-
-        Map<String, Object> tag2 = new HashMap<>();
-        tag2.put("name", "bathroom");
-        tag2.put("id", 2L);
-
-        // Add more as needed
-        mockTags.add(tag1);
-        mockTags.add(tag2);
-
-        model.addAttribute("tags", mockTags );
+        //TODO DELETE MOCKING
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
+        renovationRecord.addTag(new Tag("New year", renovationRecord));
+        renovationRecord.addTag(new Tag("Kitchen", renovationRecord));
+        model.addAttribute("renovationRecord", renovationRecord);
         return "renovationRecordDetailsPage";
     }
 }
