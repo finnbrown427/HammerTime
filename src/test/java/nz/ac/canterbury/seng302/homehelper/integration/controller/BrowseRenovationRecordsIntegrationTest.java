@@ -12,9 +12,11 @@ import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -49,7 +51,7 @@ public class BrowseRenovationRecordsIntegrationTest {
     @Autowired
     private AccountRepository accountRepository;
 
-    @Autowired
+    @MockBean
     private AccountService accountService;
 
     @Autowired
@@ -63,6 +65,9 @@ public class BrowseRenovationRecordsIntegrationTest {
         // Add test data using actual repositories
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
         accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
 
         List<String> recordNames = Arrays.asList("Public Renovation", "Public Upgrade", "Public Room Remodel", "Public Makeover", "Public Conversion");
         List<String> roomNames = Arrays.asList("Kitchen", "Bathroom", "Living Room", "Bedroom", "Garage");
@@ -150,7 +155,7 @@ public class BrowseRenovationRecordsIntegrationTest {
 
 
     @Test
-    @WithMockUser(username = "username", roles = "USER")
+    @WithMockUser(roles = "CONFIRMED")
     public void testBrowseRenovationsPage_whenUserLoggedIn_AllPublicRecordsBelongToModel() throws Exception {
         mockMvc.perform(get("/browseRenovationsPage"))
                 .andExpect(status().isOk())
@@ -159,16 +164,16 @@ public class BrowseRenovationRecordsIntegrationTest {
     }
 
     @Test
-    public void testBrowseRenovationsPage_whenNotLoggedIn_AllPublicRecordsBelongToModel() throws Exception {
-        mockMvc.perform(get("/browseRenovationsPage"))
-                .andExpect(status().isOk())  // Expect HTTP 200
-                .andExpect(model().attributeExists("records"))  // Ensure "records" attribute is in the model
-                .andExpect(model().attribute("records", equalTo(publicRecords)));  // Verify the model contains the expected records
+    public void testBrowseRenovationsDetailsPage_whenNotLoggedIn_UserRedirectedToLogin() throws Exception {
+        mockMvc.perform(get("/1/browseRenovationDetails?pageSize=2"))
+                .andExpect(status().isFound()) // 302 redirect
+                .andExpect(redirectedUrl("/login"));
     }
 
 
 
     @Test
+    @WithMockUser(roles = "CONFIRMED")
     public void testSetCreateRecordToPublic_SetRecordToPublic_RecordExistsInBrowseRenovations() throws Exception {
         Room room1 = new Room();
         room1.setName("Living Room");
@@ -190,13 +195,13 @@ public class BrowseRenovationRecordsIntegrationTest {
         mockMvc.perform(get("/browseRenovationsPage"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("browseRenovationsPage"))
-                .andExpect(model().attributeExists("isLoggedIn"))
                 .andExpect(model().attribute("records", equalTo(publicRecords)));  // Verify the model contains the expected records
 
     }
 
 
     @Test
+    @WithMockUser(roles = "CONFIRMED")
     public void testSetCreateRecordToPublic_SetRecordToPrivate_RecordDoesNotExistInBrowseRenovations() throws Exception {
         Room room1 = new Room();
         room1.setName("Living Room");
@@ -221,13 +226,13 @@ public class BrowseRenovationRecordsIntegrationTest {
         mockMvc.perform(get("/browseRenovationsPage"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("browseRenovationsPage"))
-                .andExpect(model().attributeExists("isLoggedIn"))
                 .andExpect(model().attribute("records", equalTo(publicRecords)));  // Verify the model contains the expected records
 
     }
 
 
     @Test
+    @WithMockUser(roles = "CONFIRMED")
     public void testNoPublicRecords_SetAllRecordsToPrivate_NoRecordsExistInBrowseRenovations() throws Exception {
         Room room1 = new Room();
         room1.setName("Living Room");
@@ -256,7 +261,6 @@ public class BrowseRenovationRecordsIntegrationTest {
         mockMvc.perform(get("/browseRenovationsPage"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("browseRenovationsPage"))
-                .andExpect(model().attributeExists("isLoggedIn"))
                 .andExpect(model().attribute("records", hasSize(0)));
     }
 

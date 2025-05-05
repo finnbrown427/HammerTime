@@ -60,32 +60,6 @@ public class DisplayRenovationsController {
     }
 
     /**
-     * Deletes a form response
-     * @param id id of form response to delete
-     * @param redirectAttributes used to pass messages to the redirected page
-     * @return redirect to /myRenovations
-     */
-    @GetMapping("/{id}/delete")
-    public String deleteForm(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
-        logger.info("GET /{}/delete", id);
-
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            return "redirect:/login";
-        }
-
-        String currentUser = accountService.getCurrentUserEmail();
-        Account account = accountService.getAccountByEmail(currentUser);
-        if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation record does not belong to logged in user, please try another record");
-        }
-
-        renovationRecordService.deleteRenovationRecordById(id);
-        redirectAttributes.addFlashAttribute("message", "Form deleted successfully.");
-        return "redirect:/myRenovations";
-    }
-
-    /**
      * Goes to renovation details page
      * @param id id of renovation record
      * @param page of paginated tasks we are looking at
@@ -127,14 +101,44 @@ public class DisplayRenovationsController {
     }
 
     /**
+     * Deletes a form response
+     * @param id id of form response to delete
+     * @param redirectAttributes used to pass messages to the redirected page
+     * @return redirect to /myRenovations
+     */
+    @GetMapping("/{id}/delete")
+    public String deleteForm(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+        logger.info("GET /{}/delete", id);
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            return "redirect:/login";
+        }
+
+        String currentUser = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountByEmail(currentUser);
+        if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation record does not belong to logged in user, please try another record");
+        }
+
+        renovationRecordService.deleteRenovationRecordById(id);
+        redirectAttributes.addFlashAttribute("message", "Form deleted successfully.");
+        return "redirect:/myRenovations";
+    }
+
+
+    /**
      * Goes to the browse renovations page
      * @param model (map-like) representation of results to be used by thymeleaf
      * @return thymeleaf browseRenovationsPage
      */
     @GetMapping("/browseRenovationsPage")
     public String browseRenovationsPage(Model model) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            return "redirect:/login";
+        }
         model.addAttribute("showBrowseButton", false);
-        model.addAttribute("isLoggedIn", accountService.isUserLoggedIn());
         model.addAttribute("records", renovationRecordService.getAllPublicRenovationRecords());
         return "browseRenovationsPage";
     }
@@ -153,15 +157,17 @@ public class DisplayRenovationsController {
                                           @RequestParam(defaultValue = "3") int pageSize // dynamic size
     ) {
         logger.info("GET /{}/browseRenovationDetails", id);
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            return "redirect:/login";
+        }
+
         model.addAttribute("isLoggedIn", accountService.isUserLoggedIn());
 
         String currentUser = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(currentUser);
-        if(account == null) {
-            logger.info("User is not logged in");
-            model.addAttribute("userOwnsRecord",false);
-        }
-        else if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
+        if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
             logger.info("Renovation record does not belong to user");
             model.addAttribute("userOwnsRecord",false);
         }
@@ -169,6 +175,8 @@ public class DisplayRenovationsController {
             logger.info("Renovation record belongs to user");
             model.addAttribute("userOwnsRecord",true);
         }
+
+
 
         // Pagination bar logic/page number calculation from ChatGPT
         List<Task> allTasks = renovationRecordService.getRenovationRecordById(id).getTasks();
