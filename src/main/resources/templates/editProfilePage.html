@@ -27,32 +27,26 @@
                     <div class="invalid-feedback" style="display: none;"></div>
                     <div class="valid-feedback" style="display: none;"></div>
 
-                    <div class="row mb-3 align-items-center">
-                        <h5 class="col-12 col-md-6 fw-bold">First Name:</h5>
-                        <div class="col-12 col-md-6 ps-md-0 ps-4">
-                            <input type="text" class="form-control rounded-3 w-100"  style="color: #686565;" id="firstName" name="firstName" th:value="${fNameText}" th:classappend="${firstNameClass}" />
-                            <div class="invalid-feedback d-block" th:if="${firstNameError}" th:text="${firstNameError}"></div>
-                        </div>
+                    <div class="form-floating mb-3" style="margin-bottom: 20px;">
+                        <input type="text" class="form-control rounded-3" id="firstName" name="firstName" th:value="${fNameText}" th:classappend="${firstNameClass}"> <!-- The th:... stuff is how we assign values and classes, they are not required so use a null value if none are provided -->
+                        <label for="firstName">First Name</label>
+                        <div class="invalid-feedback d-block" th:if="${firstNameError}" th:text="${firstNameError}"></div>
                     </div>
 
-                    <div class="row mb-3 align-items-center">
-                        <h5 class="col-12 col-md-6 fw-bold">Last Name:</h5>
-                        <div class="col-12 col-md-6 ps-md-0 ps-4">
-                            <input type="text" class="form-control rounded-3 w-100"  style="color: #686565;" id="lastName" name="lastName" th:value="${lNameText}" th:classappend="${lastNameClass}" />
-                            <div class="invalid-feedback d-block" th:if="${lastNameError}" th:text="${lastNameError}"></div>
-                        </div>
+                    <div class="form-floating mb-3" style="margin-bottom: 20px;">
+                        <input type="text" class="form-control rounded-3" id="lastName" name="lastName" th:value="${lNameText}" th:classappend="${lastNameClass}">
+                        <label for="lastName">Last Name</label>
+                        <div class="invalid-feedback d-block" th:if="${lastNameError}" th:text="${lastNameError}"></div>
                     </div>
 
-                    <div class="row mb-3 align-items-center">
-                        <h5 class="col-12 col-md-6 fw-bold">Email:</h5>
-                        <div class="col-12 col-md-6 ps-md-0 ps-4">
-                            <input type="text" class="form-control rounded-3 w-100" style="color: #686565;" id="emailAddress" name="emailAddress" th:value="${emailText}" th:classappend="${emailClass}" />
-                            <div class="invalid-feedback d-block" th:if="${emailError}" th:text="${emailError}"></div>
-                        </div>
+                    <div class="form-floating mb-3" style="margin-bottom: 20px;">
+                        <input type="text" class="form-control rounded-3" id="emailAddress" name="emailAddress" th:value="${emailText}" th:classappend="${emailClass}">
+                        <label for="emailAddress">Email address</label>
+                        <div class="invalid-feedback d-block" th:if="${emailError}" th:text="${emailError}"></div>
                     </div>
 
                     <div class="row align-items-center">
-                        <h5 class="col-12 col-md-6 fw-bold">Password</h5>
+                        <h5 class="col-12 col-md-6 fw-bold">Edit Password</h5>
                         <div class="col-12 col-md-6 ps-md-0 ps-4">
                             <a class="btn btn-secondary mb-2 w-100" th:href="@{editPassword}" style="min-width: 200px;">Edit Password</a>
                         </div>
