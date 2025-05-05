@@ -172,33 +172,32 @@
             }).catch(error => console.error("Error:", error));
         });
 
-        let tags = []
-        //retrieve tags from model
+        let tags = [{name:"a", id:1 }, {name:"b", id:2}]
 
         function updateTagListUI() {
             tagList.innerHTML = ""; // Clear UI list
 
-            rooms.forEach((room, index) => {
+            tags.forEach((tag, index) => {
                 const li = document.createElement("li");
-                li.textContent = room.name;
-                li.setAttribute("data-room-id", room.id || "null");
+                li.textContent = tag.name;
+
 
                 const hiddenInput = document.createElement("input");
                 hiddenInput.type = "hidden";
-                hiddenInput.name = "rooms";
-                hiddenInput.value = `${room.name}:${room.id || "null"}`;
+                hiddenInput.name = "tags";
+                hiddenInput.value = `${tag.name}:${tag.id || "null"}`;
                 li.appendChild(hiddenInput);
 
                 const closeBtn = document.createElement("SPAN");
                 closeBtn.classList.add("close");
                 closeBtn.textContent = "\u00D7";
                 closeBtn.addEventListener("click", function () {
-                    rooms = rooms.filter(r => r !== room);
+                    tags = tags.filter(t => t !== tag);
                     li.remove();
                 });
 
                 li.appendChild(closeBtn);
-                roomList.appendChild(li);
+                tagList.appendChild(li);
             });
         }
 
@@ -230,7 +229,7 @@
                 })
                 .catch(error => console.error("Error:", error));
         })
-
+        updateTagListUI()
     });
 
 </script>
