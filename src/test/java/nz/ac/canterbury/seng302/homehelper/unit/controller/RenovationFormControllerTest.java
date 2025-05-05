@@ -4,10 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.service.AccountService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.RoomService;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,6 +30,7 @@ public class RenovationFormControllerTest {
     private static AccountService accountServiceSpy;
     private static RoomService roomService;
     private static TaskService taskService;
+    private static TagService tagService;
 
     private static final long accountId = 1L;
 
@@ -44,8 +42,9 @@ public class RenovationFormControllerTest {
         accountServiceSpy = Mockito.mock(AccountService.class);
         roomService = Mockito.mock(RoomService.class);
         taskService = Mockito.mock(TaskService.class);
+        tagService = Mockito.mock(TagService.class);
 
-        renovationFormController = new RenovationFormController(renovationRecordServiceSpy, accountServiceSpy, roomService, taskService);
+        renovationFormController = new RenovationFormController(renovationRecordServiceSpy, accountServiceSpy, roomService, taskService,tagService);
     }
 
     @BeforeEach
