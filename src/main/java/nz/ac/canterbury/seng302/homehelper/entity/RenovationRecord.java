@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -69,6 +70,7 @@ public class RenovationRecord {
         this.account = account;
         this.tasks = tasks;
         this.isPublic = false;
+        this.tags = new ArrayList<>();
     }
 
     public Boolean getIsPublic() {

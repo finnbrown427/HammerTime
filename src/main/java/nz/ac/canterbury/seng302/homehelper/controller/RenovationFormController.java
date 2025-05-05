@@ -508,6 +508,12 @@ public class RenovationFormController {
         return ResponseEntity.ok("Successfully made record public!"); // Success message
     }
 
+    /**
+     * Adds a tag to the renovation record and saves it to database
+     * @param tagName name of the tag
+     * @param renovationId id of the record the tag should be linked to
+     * @return response entity
+     */
     @PostMapping("/addTag")
     public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
         //TODO Validation here

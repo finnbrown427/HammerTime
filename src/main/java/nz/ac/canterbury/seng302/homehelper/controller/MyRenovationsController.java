@@ -127,12 +127,7 @@ public class MyRenovationsController {
         model.addAttribute("totalPages", totalPages);
         model.addAttribute("baseUrl", "renovationDetails?page=");
         model.addAttribute("pageSize", pageSize);
-
-        //TODO DELETE MOCKING
-        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
-        renovationRecord.addTag(new Tag("New year"));
-        renovationRecord.addTag(new Tag("Kitchen"));
-        model.addAttribute("renovationRecord", renovationRecord);
+        model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
         return "renovationRecordDetailsPage";
     }
 }
