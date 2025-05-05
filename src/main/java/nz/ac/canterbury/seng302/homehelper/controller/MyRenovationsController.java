@@ -130,8 +130,8 @@ public class MyRenovationsController {
 
         //TODO DELETE MOCKING
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
-        renovationRecord.addTag(new Tag("New year", renovationRecord));
-        renovationRecord.addTag(new Tag("Kitchen", renovationRecord));
+        renovationRecord.addTag(new Tag("New year"));
+        renovationRecord.addTag(new Tag("Kitchen"));
         model.addAttribute("renovationRecord", renovationRecord);
         return "renovationRecordDetailsPage";
     }

@@ -21,9 +21,8 @@ public class Tag {
     private List<RenovationRecord> renovationRecords = new ArrayList<RenovationRecord>();
 
     public Tag() {}
-    public Tag(String name, RenovationRecord renovationRecord) {
+    public Tag(String name) {
         this.name = name;
-        this.renovationRecords.add(renovationRecord);
     }
 
     public Long getId() {return id;}

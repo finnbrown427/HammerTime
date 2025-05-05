@@ -512,7 +512,7 @@ public class RenovationFormController {
         // If (not validation) { return ResponseEntity.badRequest("NOT OK"); else {
         logger.info("tagName = " +  tagName);
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
-        renovationRecord.addTag(new Tag(tagName, renovationRecord));
+        renovationRecord.addTag(new Tag(tagName));
         renovationRecordService.save(renovationRecord);
         return ResponseEntity.ok("Tag added successfully!");
     }
