@@ -48,13 +48,13 @@ Feature: U0 - As Sarah, I want to log out of the system so I can maintain securi
     When I attempt to access the private renovation record while logged in
     Then I am shown an error page
 
-  Scenario: AC4.1 - Given that I am logged out, then any user can log on or register to Home Helper on my device, when they have a created account.
+  Scenario: AC4.1 - Given that I am logged out, then any user can log on to Home Helper on my device.
     Given I am currently logged out
     And there is an existing user with email "4@4.com" and password "verySecurePassword1!"
     When I successfully log into user "4@4.com" with password "verySecurePassword1!"
     Then I receive a success message
 
-  Scenario: AC4.2 - Given that I am logged out, then any user can log on or register to Home Helper on my device, when they correctly register an account.
+  Scenario: AC4.2 - Given that I am logged out, then any user can register to Home Helper on my device.
     Given I am currently logged out
     And I create a new user with first name "Bob", last name "Bobson", email "5@5.com" and password "verySecurePassword1!" and confirm the account
     When I successfully log into user "5@5.com" with password "verySecurePassword1!"
