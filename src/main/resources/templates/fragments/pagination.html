@@ -24,28 +24,50 @@
             </ul>
         </nav>
 
-    <div th:if="${totalPages > 10}" class="d-flex align-items-center mt-2 gap-2">
-        <input type="number" min="1" th:attr="max=${totalPages}" th:value="${currentPage}" id="pageInput" class="form-control text-center" style="width: 60px;" />
-        <button id="goToPageBtn" class="btn btn-primary" style="display: none;">Go</button>
+    <div th:if="${totalPages > 10}" class="d-flex justify-content-center mt-2">
+        <div class="d-flex align-items-center gap-2">
+            <div class="d-flex flex-column align-items-center position-relative">
+                <input type="number" min="1" th:attr="max=${totalPages}" th:value="${currentPage}" id="pageInput" class="form-control text-center" style="width: 60px;" />
+                <div id="paginationInputError" class="invalid-feedback" ></div>
+            </div>
+            <button id="goToPageBtn" class="btn btn-primary" style="display: none;">Go</button>
+        </div>
     </div>
+
 
     <script th:inline="javascript">
         document.addEventListener('DOMContentLoaded', function () {
             const input = document.getElementById('pageInput');
             const button = document.getElementById('goToPageBtn');
+            const errorDiv = document.querySelector('.invalid-feedback');
             const currentPage = /*[[${currentPage}]]*/ 1;
             const baseUrl = /*[[${baseUrl}]]*/ '';
 
             function goToPage(page) {
-                if (!isNaN(page) && page > 0 && page <= parseInt(input.max) && page !== currentPage) {
+                const max = parseInt(input.max);
+
+                if (!isNaN(page) && page > 0 && page <= max && page !== currentPage) {
                     sessionStorage.setItem('scrollPosition', window.scrollY);
                     window.location.href = baseUrl + page;
+                } else if (!isNaN(page) && (page <= 0 || page > max)) {
+                    input.classList.add('is-invalid');
+                    errorDiv.textContent = `The page number is outside the range of available pages. Please enter a page number between 1 and ${max}.`;
+                    errorDiv.style.display = 'block';
                 }
             }
 
             input.addEventListener('input', function () {
                 const page = parseInt(input.value);
-                button.style.display = (!isNaN(page) && page > 0 && page <= parseInt(input.max) && page !== currentPage) ? 'inline-block' : 'none';
+
+                if (!isNaN(page) && page > 0 && page <= parseInt(input.max)) {
+                    if (page !== currentPage) {
+                        button.style.display = 'inline-block';
+                    }
+                    input.classList.remove('is-invalid');
+                    errorDiv.style.display = 'none';
+                } else {
+                    button.style.display = 'none';
+                }
             });
 
             input.addEventListener('keypress', function (e) {
