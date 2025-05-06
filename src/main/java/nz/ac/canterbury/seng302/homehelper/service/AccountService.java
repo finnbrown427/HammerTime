@@ -350,4 +350,16 @@ public class AccountService {
         return account.getRenovationRecords().stream().anyMatch(renovationRecord -> renovationRecord.getId().equals(renovationId));
     }
 
+    /**
+     * Checks if a user is currently authenticated (logged in).
+     * @return true if a user is authenticated, false otherwise
+     */
+    public boolean isUserLoggedIn() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null
+                && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken);
+    }
+
+
 }
