@@ -608,7 +608,7 @@ public class AccountControllerTest {
         ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(jpgFile, request);
 
         assertEquals(200, response.getStatusCodeValue());
-        verify(accountService).updateProfilePicture(account, "http://localhost:8080/images/user_123.jpg");
+        verify(accountService).updateProfilePicture(account, "/images/user_123.jpg");
     }
 
     @Test
@@ -632,7 +632,7 @@ public class AccountControllerTest {
         ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(svgFile, request);
 
         assertEquals(200, response.getStatusCodeValue());
-        verify(accountService).updateProfilePicture(account, "http://localhost:8080/images/user_456.svg");
+        verify(accountService).updateProfilePicture(account, "/images/user_456.svg");
     }
 
     @Test
@@ -656,7 +656,7 @@ public class AccountControllerTest {
         ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(pngFile, request);
 
         assertEquals(200, response.getStatusCodeValue());
-        verify(accountService).updateProfilePicture(account, "http://localhost:8080/images/user_789.png");
+        verify(accountService).updateProfilePicture(account, "/images/user_789.png");
     }
 
    @Test

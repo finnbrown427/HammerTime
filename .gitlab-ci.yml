@@ -56,7 +56,7 @@ integration-tests:
         coverage_format: jacoco
         path: build/reports/coverage/integration.xml
 
-.cucumber-acceptance-tests:
+cucumber-acceptance-tests:
   stage: test
   script:
     - ./gradlew cucumber
@@ -75,7 +75,7 @@ generate-test-coverage-reports:
   dependencies:
     - unit-tests
     - integration-tests
-    # - cucumber-acceptance-tests
+    - cucumber-acceptance-tests
   script:
     ./gradlew jacocoTestReport
   artifacts:
