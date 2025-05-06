@@ -44,7 +44,7 @@ jacoco {
 }
 
 tasks.named("check") {
-	dependsOn test, integration//, cucumber
+	dependsOn test, integration, cucumber
 }
 
 tasks.named('test', Test) {
@@ -81,7 +81,7 @@ tasks.register("cucumber", Test) {
 	useJUnitPlatform()
 	filter {
 		// Ensure this lines up with the package your cucumber tests are located in
-		includeTestsMatching "nz.ac.canterbury.seng302.homehelper.cucumber.*"
+		includeTestsMatching "nz.ac.canterbury.seng302.homehelper.cucumber.RunCucumberTest"
 	}
 	testLogging {
 		events "passed", "skipped", "failed", "standardOut", "standardError"
@@ -116,12 +116,12 @@ sonar {
 		property "sonar.host.url", "https://sonarqube.csse.canterbury.ac.nz"
 		property "sonar.login", "$System.env.SONARQUBE_TOKEN"
 		if(System.env.CI_MERGE_REQUEST_IID == null || System.env.CI_MERGE_REQUEST_IID.trim().isEmpty()) {
-			property "sonar.pullrequest.name", System.env.CI_COMMIT_REF_NAME
+			property "sonar.pullrequest.name", "$System.env.CI_COMMIT_REF_NAME"
 		}
 		else {
-			property "sonar.pullrequest.key", System.env.CI_MERGE_REQUEST_ID
-			property "sonar.pullrequest.branch", System.env.CI_MERGE_REQUEST_SOURCE_BRANCH_NAME
-			property "sonar.pullrequest.base", System.env.CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+			property "sonar.pullrequest.key", "$System.env.CI_MERGE_REQUEST_IID"
+			property "sonar.pullrequest.branch", "$System.env.CI_MERGE_REQUEST_SOURCE_BRANCH_NAME"
+			property "sonar.pullrequest.base", "$System.env.CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
 		}
 	}
 }
