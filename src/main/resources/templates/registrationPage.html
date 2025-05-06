@@ -66,8 +66,65 @@
         </div>
       </form>
     </div>
+
+    <form style="margin-bottom: 100px;">
+      <label for="address">Enter Address:</label>
+      <input type="text" id="address" name="address" autocomplete="off">
+    </form>
+
+
+    <div id="suggestions" style="border: 1px solid #ccc; max-height: 200px; overflow-y: auto;"></div>
+    <input type="hidden" id="lat" name="latitude">
+    <input type="hidden" id="lon" name="longitude">
+
   </div>
 </div>
+
+
+
+<script>
+  const apiKey = 'pk.a4f84b8240fe5405c60ebfe501666021'; // Replace with your actual API key
+
+  document.getElementById('address').addEventListener('input', function () {
+    const query = this.value;
+    if (query.length > 2) { // Trigger autocomplete when the user types 3 or more characters
+      fetch(`https://us1.locationiq.com/v1/search.php?key=${apiKey}&q=${query}&format=json&addressdetails=1&countrycodes=NZ`)
+              .then(response => response.json())
+              .then(data => {
+                const suggestions = data.map(item => {
+                  return {
+                    label: item.display_name,
+                    lat: item.lat,
+                    lon: item.lon
+                  };
+                });
+                showSuggestions(suggestions);
+              })
+              .catch(err => console.error('Error fetching data:', err));
+    }
+  });
+
+  function showSuggestions(suggestions) {
+    const dropdown = document.getElementById('suggestions');
+    dropdown.innerHTML = '';
+    suggestions.forEach(suggestion => {
+      const item = document.createElement('div');
+      item.textContent = suggestion.label;
+      item.addEventListener('click', () => selectSuggestion(suggestion));
+      dropdown.appendChild(item);
+    });
+  }
+
+  function selectSuggestion(suggestion) {
+    document.getElementById('address').value = suggestion.label;
+    document.getElementById('lat').value = suggestion.lat;
+    document.getElementById('lon').value = suggestion.lon;
+    document.getElementById('suggestions').innerHTML = ''; // Clear suggestions
+  }
+</script>
+
+
+
 <script>
   document.querySelectorAll('input').forEach(input => { // Removes error borders and messages once the user starts typing again
     input.addEventListener('input', function() { // add a input listener
