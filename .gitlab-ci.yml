@@ -53,13 +53,13 @@ jest-tests:
   stage: test
   image: node:20
   script:
-    - cd static/javascript
+    - cd build/resources/main/static/javascript
     - npm ci
     - npm test -- --ci
   artifacts:
     when: always
     reports:
-      junit: static/javascript/test-results/junit.xml
+      junit: build/resources/main/static/javascript/test-results/junit.xml
   only:
     - branches
 
