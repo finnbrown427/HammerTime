@@ -264,4 +264,18 @@ public class BrowseRenovationRecordsIntegrationTest {
                 .andExpect(model().attribute("records", hasSize(0)));
     }
 
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void publicRecordPage_doesNotShowEditOrAddButtons_toNonOwner() throws Exception {
+        // Assume record 123 is public and owned by userA
+        mockMvc.perform(get("/1/browseRenovationDetails?page=1&pageSize=3"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("userOwnsRecord", is(false)))
+                .andExpect(content().string(not(containsString("Edit Renovation Record"))))
+                .andExpect(content().string(not(containsString("Edit Task"))))
+                .andExpect(content().string(not(containsString("Add New Task"))))
+                .andExpect(content().string(not(containsString("Add tags here"))));
+    }
+
+
 }
