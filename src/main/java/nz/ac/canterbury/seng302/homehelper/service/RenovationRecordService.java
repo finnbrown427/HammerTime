@@ -175,6 +175,14 @@ public class RenovationRecordService {
         return renovationRecordRepository.findAll();
     }
 
+
+    /**
+     * Get all public renovation records
+     * @return all public renovation records
+     */
+    public List<RenovationRecord> getAllPublicRenovationRecords() {
+        return renovationRecordRepository.findByIsPublicTrueOrderByCreatedTimestampDesc();
+    }
 }
 
 
