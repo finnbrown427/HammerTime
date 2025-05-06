@@ -38,6 +38,7 @@
                 <label for="name">Name (must be unique)</label>
                 <div class="invalid-feedback" th:text="${nameError}"></div>
                 <input type="hidden" name="originalName" th:value="${renovationRecord.name}" />
+                <!--Storing original name as a hidden field - from ChatGPT-->
             </div>
 
             <div class="form-floating mb-3" style="margin-bottom: 20px;">
