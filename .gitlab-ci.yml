@@ -49,6 +49,20 @@ integration-tests:
         coverage_format: jacoco
         path: build/reports/coverage/integration.xml
 
+jest-tests:
+  stage: test
+  image: node:20
+  script:
+    - cd static/javascript
+    - npm ci
+    - npm test -- --ci
+  artifacts:
+    when: always
+    reports:
+      junit: static/javascript/test-results/junit.xml
+  only:
+    - branches
+
 .cucumber-acceptance-tests:
   stage: test
   script:
