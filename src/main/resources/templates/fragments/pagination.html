@@ -27,7 +27,7 @@
     <div th:if="${totalPages > 10}" class="d-flex justify-content-center mt-2">
         <div class="d-flex align-items-center gap-2">
             <div class="d-flex flex-column align-items-center position-relative">
-                <input type="number" min="1" th:attr="max=${totalPages}" th:value="${currentPage}" id="pageInput" class="form-control text-center" style="width: 60px;" />
+                <input type="number" th:attr="max=${totalPages}" th:value="${currentPage}" id="pageInput" class="form-control text-center" style="width: 60px;" />
                 <div id="paginationInputError" class="invalid-feedback" ></div>
             </div>
             <button id="goToPageBtn" class="btn btn-primary" style="display: none;">Go</button>
@@ -53,21 +53,25 @@
                     input.classList.add('is-invalid');
                     errorDiv.textContent = `The page number is outside the range of available pages. Please enter a page number between 1 and ${max}.`;
                     errorDiv.style.display = 'block';
+
+                    button.style.display = 'none';
                 }
             }
 
             input.addEventListener('input', function () {
                 const page = parseInt(input.value);
-
-                if (!isNaN(page) && page > 0 && page <= parseInt(input.max)) {
-                    if (page !== currentPage) {
-                        button.style.display = 'inline-block';
-                    }
-                    input.classList.remove('is-invalid');
-                    errorDiv.style.display = 'none';
+                if (page !== currentPage) {
+                    button.style.display = 'inline-block';
                 } else {
                     button.style.display = 'none';
                 }
+
+                input.classList.remove('is-invalid');
+                errorDiv.style.display = 'none';
+
+                // if (!isNaN(page) && page > 0 && page <= parseInt(input.max)) {
+                //
+                // }
             });
 
             input.addEventListener('keypress', function (e) {
