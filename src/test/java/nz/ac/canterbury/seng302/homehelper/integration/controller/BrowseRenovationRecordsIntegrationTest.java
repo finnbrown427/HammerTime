@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,6 +60,10 @@ public class BrowseRenovationRecordsIntegrationTest {
 
     List<RenovationRecord> publicRecords;
     Account account;
+    @Autowired
+    private TaskRepository taskRepository;
+
+    private long renovationID; // Example renovation ID for testing
 
     @BeforeEach
     public void setUp() {
@@ -90,12 +95,14 @@ public class BrowseRenovationRecordsIntegrationTest {
         }
 
         publicRecords.sort(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed()); // newest first
+        renovationID = publicRecords.get(0).getId(); // Example renovation ID for testing
     }
 
     @AfterEach
     void tearDown() {
         renovationRecordRepository.deleteAll();
         roomRepository.deleteAll();
+        taskRepository.deleteAll();
         accountRepository.deleteAll();
     }
 
@@ -267,8 +274,7 @@ public class BrowseRenovationRecordsIntegrationTest {
     @Test
     @WithMockUser(roles = "CONFIRMED")
     void publicRecordPage_doesNotShowEditOrAddButtons_toNonOwner() throws Exception {
-        // Assume record 123 is public and owned by userA
-        mockMvc.perform(get("/1/browseRenovationDetails?page=1&pageSize=3"))
+        mockMvc.perform(get("/" + renovationID + "/browseRenovationDetails?page=1&pageSize=3"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("userOwnsRecord", is(false)))
                 .andExpect(content().string(not(containsString("Edit Renovation Record"))))
