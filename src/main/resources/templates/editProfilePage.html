@@ -64,7 +64,7 @@
 <script th:src="@{/js/searchBar.js}"> </script>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
-<script>
+<script th:inline="javascript">
     document.addEventListener("DOMContentLoaded", function () {
         let currentImageUrl = document.querySelector('img').src;
         const fileInput = document.getElementById('fileInput');
@@ -99,7 +99,8 @@
                 const formData = new FormData();
                 formData.append("image", file);
 
-                fetch("/test/image", {
+                const uploadImageURL = /*[[@{/image}]]*/ '';
+                fetch(uploadImageURL, {
                     method: "POST",
                     body: formData
                 })
