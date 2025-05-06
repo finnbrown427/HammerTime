@@ -51,17 +51,13 @@ integration-tests:
 
 jest-tests:
   stage: test
-  image: node:20
   script:
     - cd src/main/resources/static/javascript
     - npm ci
     - npm test -- --ci
   artifacts:
-    when: always
     reports:
       junit: src/main/resources/static/javascript/test-results/junit.xml
-  only:
-    - branches
 
 .cucumber-acceptance-tests:
   stage: test
