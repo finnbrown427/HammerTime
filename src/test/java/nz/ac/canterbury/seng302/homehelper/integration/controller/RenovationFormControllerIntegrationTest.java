@@ -2,17 +2,12 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationFormController;
-import nz.ac.canterbury.seng302.homehelper.entity.Account;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
-import nz.ac.canterbury.seng302.homehelper.service.AccountService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.RoomService;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -24,6 +19,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -54,6 +50,9 @@ class RenovationFormControllerIntegrationTest {
     private AccountRepository accountRepository;
 
     @Autowired
+    private TagRepository tagRepository;
+
+    @Autowired
     private RenovationRecordService renovationRecordService;
     @Autowired
     private RoomService roomService;
@@ -65,6 +64,8 @@ class RenovationFormControllerIntegrationTest {
 
     @Autowired
     private RenovationFormController renovationFormController;
+    @Autowired
+    private TagService tagService;
 
     // Set up MockMvc manually
     @PostConstruct
@@ -707,5 +708,37 @@ class RenovationFormControllerIntegrationTest {
 
         RenovationRecord updatedRenovationRecordSecond = renovationRecordService.getRenovationRecordById(renovationId);
         Assertions.assertEquals(false, updatedRenovationRecordSecond.getIsPublic());
+    }
+
+    @Transactional
+    @Test
+    void testAddTagToRenovationRecord_ValidNameAndLessThan5Tags_TagAddedToUIAndDatabase() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        renovationRecordRepository.save(renovationRecord);
+        long renovationId = renovationRecord.getId();
+        String tagName = "testTag";
+
+        mockMvc.perform(post("/addTag")
+                .param("tagName", tagName)
+                .param("renovationId", String.valueOf(renovationId)));
+
+        //Confirm Tag is in the renovation record
+        RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        Tag tagInRecord = updatedRenovationRecord.getTags().get(0);
+        Assertions.assertEquals(tagName, tagInRecord.getName());
+
+        //Confirm Tag has been saved to database
+        Tag tagInDatabase = tagService.getAllTags().get(0);
+        Assertions.assertEquals(tagName, tagInDatabase.getName());
+
+        Long tagId = tagInDatabase.getId();
+        String htmlTagId = "tag-" + tagId.toString();
+        //TODO CHECK HTML TESTS
+
     }
 }
