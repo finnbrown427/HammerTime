@@ -117,8 +117,8 @@ public class RenovationRecord {
     }
 
     public LocalDateTime getCreatedTimestamp() {
-            return createdTimestamp;
-        }
+        return createdTimestamp;
+    }
 
     public List<Room> getRooms() {
         return rooms;
