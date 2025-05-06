@@ -27,7 +27,6 @@ public class RenovationFormControllerTest {
     private static AccountService accountServiceSpy;
     private static RoomService roomService;
     private static TaskService taskService;
-    private static TagService tagService;
 
     private static final long accountId = 1L;
 
@@ -39,9 +38,7 @@ public class RenovationFormControllerTest {
         accountServiceSpy = Mockito.mock(AccountService.class);
         roomService = Mockito.mock(RoomService.class);
         taskService = Mockito.mock(TaskService.class);
-        tagService = Mockito.mock(TagService.class);
-
-        renovationFormController = new RenovationFormController(renovationRecordServiceSpy, accountServiceSpy, roomService, taskService,tagService);
+        renovationFormController = new RenovationFormController(renovationRecordServiceSpy, accountServiceSpy, roomService, taskService);
     }
 
     @BeforeEach
@@ -280,22 +277,4 @@ public class RenovationFormControllerTest {
         Mockito.verify(model).addAttribute("displayRooms", roomList);
     }
 
-    @Test
-    void testAddTag_ValidNameAndLessThan5TagsExist_TagAdded() {
-        Long id = 2L;
-        String originalName = "House 2";
-        Account mockAccount = Mockito.mock(Account.class);
-        when(mockAccount.getId()).thenReturn(accountId);
-        when(mockAccount.getRenovationRecords()).thenReturn(new ArrayList<>());
-        RenovationRecord record = new RenovationRecord(originalName, "Old desc", new ArrayList<>(), mockAccount, null);
-        record.setId(id);
-        when(renovationRecordServiceSpy.getRenovationRecordById(id)).thenReturn(record);
-
-        String tagName = "WOW";
-        ResponseEntity<String> response = renovationFormController.addTag(tagName,id);
-
-        assertEquals(200, response.getStatusCode().value());
-        assertEquals("Tag added successfully!", response.getBody());
-        assertEquals(tagName, record.getTags().get(0).getName());
-    }
 }

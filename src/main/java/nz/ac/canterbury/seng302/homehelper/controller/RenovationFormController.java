@@ -34,7 +34,6 @@ public class RenovationFormController {
     private final RenovationRecordService renovationRecordService;
     private final RoomService roomService;
     private final TaskService taskService;
-    private final TagService tagService;
     private final AuthenticationService authenticationService = new AuthenticationService();
 
     private final String nameValidityRegex = "[\\p{L}\\d\\s'-]*$"; //Allowed characters
@@ -50,12 +49,11 @@ public class RenovationFormController {
 
     @Autowired
     public RenovationFormController(RenovationRecordService renovationRecordService, AccountService accountService, RoomService roomService,
-                                    TaskService taskService, TagService tagService) {
+                                    TaskService taskService) {
         this.renovationRecordService = renovationRecordService;
         this.accountService = accountService;
         this.roomService = roomService;
         this.taskService = taskService;
-        this.tagService = tagService;
     }
 
     /**
@@ -492,45 +490,5 @@ public class RenovationFormController {
             return ResponseEntity.badRequest().body("Renovation record room names must only include letters, numbers, spaces, dots, hyphens, or apostrophes.");
         }
         return ResponseEntity.ok("Room added successfully!"); // Success message
-    }
-
-    /**
-     * Saves the is public status to the database, and sends success response back to Javascript
-     * @param isPublic boolean value to update in DB
-     * @param renovationId renovation record to update isPublic val
-     * @return response entity
-     */
-    @PostMapping("/editIsPublic")
-    public ResponseEntity<String> isPublic(@RequestParam String isPublic, @RequestParam Long renovationId) {
-        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
-        renovationRecord.setIsPublic(Boolean.parseBoolean(isPublic));
-        renovationRecordService.save(renovationRecord);
-        return ResponseEntity.ok("Successfully made record public!"); // Success message
-    }
-
-    /**
-     * Adds a tag to the renovation record and saves it to database
-     * @param tagName name of the tag
-     * @param renovationId id of the record the tag should be linked to
-     * @return response entity
-     */
-    @PostMapping("/addTag")
-    public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
-        //TODO Validation here
-        // If (not validation) { return ResponseEntity.badRequest("NOT OK"); else {
-        logger.info("tagName = " +  tagName);
-        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
-        Tag newTag = new Tag(tagName);
-        tagService.saveTag(newTag);
-        renovationRecord.addTag(newTag);
-        renovationRecordService.save(renovationRecord);
-        return ResponseEntity.ok("Tag added successfully!");
-    }
-
-    @PostMapping("removeTag")
-    public ResponseEntity<String> removeTag(@RequestParam int tagId, @RequestParam Long renovationId) {
-        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
-        renovationRecordService.removeTagFromRenovationRecord(renovationRecord, tagId);
-        return ResponseEntity.ok("Tag removed successfully!");
     }
 }
