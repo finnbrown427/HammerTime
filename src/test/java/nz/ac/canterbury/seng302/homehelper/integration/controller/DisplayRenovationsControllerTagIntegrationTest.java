@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import nz.ac.canterbury.seng302.homehelper.controller.MyRenovationsController;
+import nz.ac.canterbury.seng302.homehelper.controller.DisplayRenovationsController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
@@ -16,34 +16,29 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
 
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.web.bind.annotation.RequestParam;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class MyRenovationsControllerTagIntegrationTest {
+public class DisplayRenovationsControllerTagIntegrationTest {
 
     @Autowired
-    private MyRenovationsController myRenovationsController;
+    private DisplayRenovationsController displayRenovationsController;
 
     @Autowired
     private MockMvc mockMvc;
 
     @Autowired
-    private RenovationRecordService RenovationRecordService; // Autowire a real service
+    private RenovationRecordService renovationRecordService; // Autowire a real service
 
     @Autowired
     private RenovationRecordRepository renovationRecordRepository;
@@ -56,9 +51,6 @@ public class MyRenovationsControllerTagIntegrationTest {
 
     @Autowired
     private TagRepository tagRepository;
-
-    @Autowired
-    private RenovationRecordService renovationRecordService;
 
     @Autowired
     private TagService tagService;
