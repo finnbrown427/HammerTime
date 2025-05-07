@@ -150,6 +150,8 @@
     const csrf_token = /*[[${_csrf.token}]]*/ 'token';
     /*]]>*/
 
+    const MAX_TAGS = 5;
+
     document.addEventListener("DOMContentLoaded", function () {
         const isPublicCheckBox = document.querySelector("#publicCheck");
         const addTagsButton = document.getElementById('addTagsButton')
@@ -218,11 +220,25 @@
                     tags = tags.filter(t => t !== tag);
                     li.remove();
                     removeTagFromRecord(hiddenInput.value)
+                    checkTagLimit();
                 });
 
                 li.appendChild(closeBtn);
                 tagList.appendChild(li);
             });
+            checkTagLimit();
+        }
+
+        // Checks the tag limit and disables/enables the input field
+        function checkTagLimit() {
+            const tagNameInput = document.getElementById('tagName');
+            if (tags.length >= MAX_TAGS) {
+                tagNameInput.disabled = true;
+                addTagsButton.disabled = true;
+            } else {
+                tagNameInput.disabled = false;
+                addTagsButton.disabled = false;
+            }
         }
 
         addTagsButton.addEventListener("click", function (event) {

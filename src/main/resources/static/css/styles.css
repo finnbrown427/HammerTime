@@ -362,3 +362,15 @@ label {
 .form-check-input:hover {
     border-color: #08509e;
 }
+
+button:disabled {
+    background-color: #bababa;
+    color: #575757;
+    cursor: not-allowed;
+}
+
+input:disabled {
+    background-color: #bababa;
+    color: #000000;
+    cursor: not-allowed;
+}
