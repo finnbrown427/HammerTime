@@ -25,7 +25,10 @@
                 <div>
                     <h3 class="card-title mb-0" th:text="| ${renovationRecord.getName()}|"></h3>
                     <div th:if="${userOwnsRecord}" class="tag-input-wrapper">
-                        <input class="tag-input-fullscreen" type="text" id="tagName" placeholder="Add tags here"/>
+                        <div>
+                            <input class="tag-input-fullscreen" type="text" id="tagName" placeholder="Add tags here"/>
+                            <div class="invalid-feedback" th:text="${tagError}"></div>
+                        </div>
                         <button class="tag-add-button" id="addTagsButton">+</button>
                     </div>
                 </div>
@@ -46,6 +49,7 @@
                     <input type="hidden" name="rooms" th:value="${tag.name + ':' + tag.id}" />
                 </li>
             </ul>
+            <input type="hidden" name="tagErrorExists" id="hasError" value="false">
             <hr>
             <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-stretch">
                 <div class=" col-11 col-xl-4 m-4">
@@ -239,6 +243,7 @@
             })
                 .then(response => response.text())
                 .then(data => {
+                    console.log("here", data);
                     const errorMessageDiv = document.querySelector('.alert.alert-danger'); // Find existing error message div
 
                     if (data.includes("Tag added successfully")) {
@@ -247,7 +252,21 @@
                         updateTagListUI()
                         tagNameInput.value = '';
                     } else {
+                        console.log("reached the else")
+                        tagNameInput.value = tagName;
+                        tagNameInput.classList.add('is-invalid');
 
+                        const tagErrorDiv = document.querySelector('#tagName + .invalid-feedback');
+                        if (tagErrorDiv && !tagErrorDiv.textContent) {
+                            tagErrorDiv.textContent = data;
+                        }
+
+                        const hasErrorField = document.getElementById('hasError');
+                        if (tagErrorDiv) {
+                            hasErrorField.value = true;
+                        } else {
+                            hasErrorField.value = false;
+                        }
                     }
                 })
                 .catch(error => console.error("Error:", error));
