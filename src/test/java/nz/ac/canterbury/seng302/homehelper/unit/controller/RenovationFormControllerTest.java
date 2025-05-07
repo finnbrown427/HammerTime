@@ -277,4 +277,5 @@ public class RenovationFormControllerTest {
         Mockito.verify(model).addAttribute("displayRooms", roomList);
     }
 
+
 }
