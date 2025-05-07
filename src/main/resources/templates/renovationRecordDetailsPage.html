@@ -25,8 +25,8 @@
                 <div>
                     <h3 class="card-title mb-0" th:text="| ${renovationRecord.getName()}|"></h3>
                     <div th:if="${userOwnsRecord}" class="tag-input-wrapper">
-                        <input class="tag-input-fullscreen" type="text" id="description" placeholder="Add tags here"/>
-                        <button class="tag-add-button">+</button>
+                        <input class="tag-input-fullscreen" type="text" id="tagName" placeholder="Add tags here"/>
+                        <button class="tag-add-button" id="addTagsButton">+</button>
                     </div>
                 </div>
                 <div class="d-flex flex-column">
@@ -37,6 +37,15 @@
                     </div>
                 </div>
             </div>
+            <ul id="tagUL" class="d-flex">
+                <li th:each="tag, iterStat : ${renovationRecord.getTags()}"
+                    th:id="'tag-' + ${tag.id}"
+                    th:if="${iterStat.index != 0 or (tag != null and #strings.trim(tag.name) != '' and (nameValidityRegex == null or tag.name.matches(nameValidityRegex)))}"
+                    class="tag-li">
+                    <span th:text="${tag.name}"></span>
+                    <input type="hidden" name="rooms" th:value="${tag.name + ':' + tag.id}" />
+                </li>
+            </ul>
             <hr>
             <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-stretch">
                 <div class=" col-11 col-xl-4 m-4">
@@ -132,10 +141,6 @@
 
 </script>
 
-
-
-
-
 <script th:inline="javascript">
     /*<![CDATA[*/
     const csrf_token = /*[[${_csrf.token}]]*/ 'token';
@@ -143,6 +148,9 @@
 
     document.addEventListener("DOMContentLoaded", function () {
         const isPublicCheckBox = document.querySelector("#publicCheck");
+        const addTagsButton = document.getElementById('addTagsButton')
+        const tagList = document.getElementById('tagUL')
+
         isPublicCheckBox.addEventListener("click", function (event) {
             let isPublic = isPublicCheckBox.checked
 
@@ -161,6 +169,90 @@
             }).catch(error => console.error("Error:", error));
         });
 
+        let tags = []
+        /*[# th:each="tag : ${renovationRecord.getTags()}"]*/
+        tags.push({
+            name: `[(${tag.name})]`,
+            id: `[(${tag.id})]`,
+        });
+        /*[/]*/
+
+        function removeTagFromRecord (tagId) {
+            const removeTagURL = /*[[@{/removeTag}]]*/ '';
+            fetch(removeTagURL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN': csrf_token
+                },
+                body: new URLSearchParams({
+                    tagId: tagId,
+                    renovationId: /*[[${renovationRecord.id}]]*/ `${renovationRecord.id}`
+                })
+            })
+        }
+
+        function updateTagListUI() {
+            tagList.innerHTML = ""; // Clear UI list
+
+            tags.forEach((tag, index) => {
+                const li = document.createElement("li");
+                li.textContent = tag.name;
+                li.classList.add('tag-li')
+                li.classList.add('card')
+
+                const hiddenInput = document.createElement("input");
+                hiddenInput.type = "hidden";
+                hiddenInput.name = "tags";
+                hiddenInput.value = tag.id;
+                li.appendChild(hiddenInput);
+
+                const closeBtn = document.createElement("SPAN");
+                closeBtn.classList.add("close");
+                closeBtn.textContent = "\u00D7";
+                closeBtn.addEventListener("click", function () {
+                    tags = tags.filter(t => t !== tag);
+                    li.remove();
+                    removeTagFromRecord(hiddenInput.value)
+                });
+
+                li.appendChild(closeBtn);
+                tagList.appendChild(li);
+            });
+        }
+
+        addTagsButton.addEventListener("click", function (event) {
+            let tagNameInput = document.getElementById('tagName')
+            let tagName = tagNameInput.value
+            // Send to the controller using AJAX
+            const addTagUrl = /*[[@{/addTag}]]*/ '';
+            fetch(addTagUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN': csrf_token
+                },
+                body: new URLSearchParams({
+                    tagName: tagName,
+                    renovationId: /*[[${renovationRecord.id}]]*/ `${renovationRecord.id}`
+                })
+            })
+                .then(response => response.text())
+                .then(data => {
+                    const errorMessageDiv = document.querySelector('.alert.alert-danger'); // Find existing error message div
+
+                    if (data.includes("Tag added successfully")) {
+                        console.log("Server response:", data);
+                        tags.push({name: tagName, id:null})
+                        updateTagListUI()
+                        tagNameInput.value = '';
+                    } else {
+
+                    }
+                })
+                .catch(error => console.error("Error:", error));
+        })
+        updateTagListUI()
     });
 
 </script>

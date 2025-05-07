@@ -317,6 +317,22 @@ label {
     filter: brightness(0.8);
 }
 
+.tag-li {
+    border-radius: 50%;
+    border: 2px solid #7D1D25;
+    padding-left: 10px;
+    padding-bottom: 4px;
+    display: block;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+}
+
+#tagUL {
+    list-style-type: none;
+    padding-left: 0;
+    margin-left: 0;
+}
+
 .public-checkbox .form-check-input {
     cursor: pointer;
     box-shadow: none;

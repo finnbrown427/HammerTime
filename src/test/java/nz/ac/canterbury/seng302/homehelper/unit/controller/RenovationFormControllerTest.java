@@ -1,13 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationFormController;
-import nz.ac.canterbury.seng302.homehelper.entity.Account;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.service.AccountService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.RoomService;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,7 +38,6 @@ public class RenovationFormControllerTest {
         accountServiceSpy = Mockito.mock(AccountService.class);
         roomService = Mockito.mock(RoomService.class);
         taskService = Mockito.mock(TaskService.class);
-
         renovationFormController = new RenovationFormController(renovationRecordServiceSpy, accountServiceSpy, roomService, taskService);
     }
 
@@ -283,4 +276,6 @@ public class RenovationFormControllerTest {
         Mockito.verify(model).addAttribute("displayRenovationDescription", newDescription);
         Mockito.verify(model).addAttribute("displayRooms", roomList);
     }
+
+
 }

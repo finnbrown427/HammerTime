@@ -1,20 +1,25 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import org.hibernate.annotations.NotFound;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -27,11 +32,13 @@ public class MyRenovationsController {
     private final RenovationRecordService renovationRecordService;
     private final AccountService accountService;
     private final AuthenticationService authenticationService = new AuthenticationService();
+    private final TagService tagService;
 
 
-    public MyRenovationsController(RenovationRecordService renovationRecordService, AccountService accountService) {
+    public MyRenovationsController(RenovationRecordService renovationRecordService, AccountService accountService, TagService tagService) {
         this.renovationRecordService = renovationRecordService;
         this.accountService = accountService;
+        this.tagService = tagService;
     }
 
     /**
@@ -127,5 +134,45 @@ public class MyRenovationsController {
         model.addAttribute("pageSize", pageSize);
         model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
         return "renovationRecordDetailsPage";
+    }
+
+    /**
+     * Saves the is public status to the database, and sends success response back to Javascript
+     * @param isPublic boolean value to update in DB
+     * @param renovationId renovation record to update isPublic val
+     * @return response entity
+     */
+    @PostMapping("/editIsPublic")
+    public ResponseEntity<String> isPublic(@RequestParam String isPublic, @RequestParam Long renovationId) {
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        renovationRecord.setIsPublic(Boolean.parseBoolean(isPublic));
+        renovationRecordService.save(renovationRecord);
+        return ResponseEntity.ok("Successfully made record public!"); // Success message
+    }
+
+    /**
+     * Adds a tag to the renovation record and saves it to database
+     * @param tagName name of the tag
+     * @param renovationId id of the record the tag should be linked to
+     * @return response entity
+     */
+    @PostMapping("/addTag")
+    public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
+        //TODO Validation here
+        // If (not validation) { return ResponseEntity.badRequest("NOT OK"); else {
+        logger.info("tagName = " +  tagName);
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        Tag newTag = new Tag(tagName);
+        tagService.saveTag(newTag);
+        renovationRecord.addTag(newTag);
+        renovationRecordService.save(renovationRecord);
+        return ResponseEntity.ok("Tag added successfully!");
+    }
+
+    @PostMapping("removeTag")
+    public ResponseEntity<String> removeTag(@RequestParam int tagId, @RequestParam Long renovationId) {
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        renovationRecordService.removeTagFromRenovationRecord(renovationRecord, tagId);
+        return ResponseEntity.ok("Tag removed successfully!");
     }
 }

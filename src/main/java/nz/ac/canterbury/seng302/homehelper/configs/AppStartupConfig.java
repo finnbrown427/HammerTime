@@ -1,16 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.configs;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Account;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
-import nz.ac.canterbury.seng302.homehelper.service.AccountService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.RoomService;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -46,9 +40,13 @@ public class AppStartupConfig implements ApplicationRunner {
     @Autowired
     private TaskService taskService;
 
+    @Autowired
+    private TagService tagService;
+
     private final int NUM_RECORDS = 5;
     private final int NUM_ROOMS_PER_RECORD = 5;
     private final int NUM_TASKS_PER_RECORD = 25;
+    private final int NUM_TAGS_PER_RECORD = 3;
 
 
     /**
@@ -108,6 +106,14 @@ public class AppStartupConfig implements ApplicationRunner {
                 LocalDate.parse("2029-05-01")
         );
 
+        List<String> tagNames = Arrays.asList("project", "rebuild", "upgrade");
+        List<Tag> tags = new ArrayList<>();
+        for (int i = 0; i < NUM_TAGS_PER_RECORD; i++) {
+            Tag tag = new Tag(tagNames.get(i));
+            tagService.saveTag(tag);
+            tags.add(tag);
+        }
+
         Random random = new Random();
 
         for (int i = 0; i < NUM_RECORDS; i++) {
@@ -146,6 +152,10 @@ public class AppStartupConfig implements ApplicationRunner {
             renovationRecord.setRooms(rooms);
             renovationRecord.setTasks(tasks);
 
+            for (int l = 0; l < NUM_TAGS_PER_RECORD; l++) {
+                renovationRecord.addTag(tags.get(l));
+            }
+
             renovationRecordService.save(renovationRecord);
             for (Room room : rooms) {
                 roomService.saveRoom(room);
@@ -153,6 +163,8 @@ public class AppStartupConfig implements ApplicationRunner {
             for (Task task : tasks) {
                 taskService.saveTask(task);
             }
+
+
         }
     }
 }
