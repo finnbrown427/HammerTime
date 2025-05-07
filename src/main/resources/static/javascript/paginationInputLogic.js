@@ -1,3 +1,5 @@
+import { goToPage } from './paginationUtils.js';
+
 document.addEventListener('DOMContentLoaded', function () {
     const input = document.getElementById('pageInput');
     const button = document.getElementById('goToPageBtn');
@@ -14,6 +16,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function showError(message) {
         input.classList.add('is-invalid');
+        input.style.minWidth = "100px";
         errorDiv.textContent = message;
         errorDiv.style.display = 'block';
         button.style.display = 'none';
@@ -27,6 +30,7 @@ document.addEventListener('DOMContentLoaded', function () {
             button.style.display = 'none';
         }
 
+        input.style.removeProperty('min-width');
         input.classList.remove('is-invalid');
         errorDiv.style.display = 'none';
     });
