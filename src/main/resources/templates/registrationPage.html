@@ -83,26 +83,58 @@
 
 
 <script>
-  const apiKey = 'pk.a4f84b8240fe5405c60ebfe501666021'; // Replace with your actual API key
+  const apiKey = 'pk.a4f84b8240fe5405c60ebfe501666021';
+  let debounceTimeout;
 
   document.getElementById('address').addEventListener('input', function () {
+
+    const leftLon = 172.153015;
+    const bottomLat = -43.903829;
+    const rightLon = 173.196716;
+    const topLat = -43.272206;
+    const viewbox = `${leftLon},${bottomLat},${rightLon},${topLat}`;
+
     const query = this.value;
-    if (query.length > 2) { // Trigger autocomplete when the user types 3 or more characters
-      fetch(`https://us1.locationiq.com/v1/search.php?key=${apiKey}&q=${query}&format=json&addressdetails=1&countrycodes=NZ`)
-              .then(response => response.json())
-              .then(data => {
-                const suggestions = data.map(item => {
-                  return {
-                    label: item.display_name,
-                    lat: item.lat,
-                    lon: item.lon
-                  };
+    clearTimeout(debounceTimeout);  // Clear previous timeout
+
+    debounceTimeout = setTimeout(function () {
+      if (query.length > 1) {  // Trigger autocomplete only if query length is > 1
+        fetch(`https://us1.locationiq.com/v1/search.php?key=${apiKey}&q=${query}&format=json&viewbox=${viewbox}&bounded=0`)
+                .then(response => {
+                  if (!response.ok) {  // Check if the response status is 2xx
+                    if (response.status === 429) {
+                      console.error("API limit reached (429)");
+                    } else if (response.status === 404) {
+                      console.error("Location not found (404)");
+                    } else {
+                      console.error(`HTTP Error: ${response.status}`);
+                    }
+                    throw new Error('Fetch error');
+                  }
+                  return response.json();
+                })
+                .then(data => {
+                  if (data.error) {
+                    console.error(`API Error: ${data.error}`);
+                    return;
+                  }
+
+                  const suggestions = data.map(item => {
+                    return {
+                      label: item.display_name,
+                      lat: item.lat,
+                      lon: item.lon
+                    };
+                  });
+                  showSuggestions(suggestions);
+                })
+                .catch(err => {
+                  console.error('Error fetching data:', err);
                 });
-                showSuggestions(suggestions);
-              })
-              .catch(err => console.error('Error fetching data:', err));
-    }
+      }
+    }, 500);  // Wait 500ms after the last keystroke before sending the request
   });
+
 
   function showSuggestions(suggestions) {
     const dropdown = document.getElementById('suggestions');
@@ -111,9 +143,8 @@
       const item = document.createElement('div');
       item.textContent = suggestion.label;
       item.addEventListener('click', () => selectSuggestion(suggestion));
-      dropdown.appendChild(item);
-    });
-  }
+      dropdown.appendChild(item); }
+  );}
 
   function selectSuggestion(suggestion) {
     document.getElementById('address').value = suggestion.label;
