@@ -188,6 +188,14 @@ public class RenovationRecordService {
         renovationRecordRepository.save(renovationRecord);
     }
 
+
+    /**
+     * Get all public renovation records
+     * @return all public renovation records
+     */
+    public List<RenovationRecord> getAllPublicRenovationRecords() {
+        return renovationRecordRepository.findByIsPublicTrueOrderByCreatedTimestampDesc();
+    }
 }
 
 

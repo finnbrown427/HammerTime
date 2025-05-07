@@ -4,6 +4,7 @@
     <meta charset="UTF-8"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet">
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+</head>
 <body>
 <div class="container mt-5">
 
@@ -28,6 +29,9 @@
                    th:href="@{${link}}">Home Helper</a>
 
                 <div class="d-flex align-items-center flex-grow-1 justify-content-start position-relative pe-2" style="gap: 0.5rem;">
+                    <a th:if="${showBrowseButton ?: true}"  th:href="@{/browseRenovationsPage}"
+                       class="btn me-2 navbar-browse-button d-none d-lg-inline"
+                       type="button">Browse Renovations</a>
                     <button class="btn" type="button" id="searchButton" aria-label="Search" style="outline: none;">
                         <img class="search-button" th:src="@{/images/magnifying-glass-solid.svg}" alt="Search" style="width: 20px; height: 20px;">
                     </button>
@@ -56,12 +60,11 @@
         </div>
 
         <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" th:href="@{/browseRenovationsPage}">Browse Renovations</a></li>
             <li><a class="dropdown-item" th:href="@{/register}">Register</a></li>
             <li><a class="dropdown-item" th:href="@{/login}">Sign in</a></li>
         </ul>
     </div>
-
-
 
     <div th:fragment="navbar-buttons-loggedin" style="margin-left: 0">
         <button class="navbar-toggler" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: #D9D9D9;">
@@ -77,6 +80,7 @@
         </div>
 
         <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" th:href="@{/browseRenovationsPage}">Browse Renovations</a></li>
             <li><a class="dropdown-item" th:href="@{/myRenovations}">My Renovations</a></li>
             <li><a class="dropdown-item" th:href="@{/profile}">My Profile</a></li>
             <li>
@@ -100,6 +104,7 @@
         </div>
 
         <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" th:href="@{/browseRenovationsPage}">Browse Renovations</a></li>
             <li><a class="dropdown-item" th:href="@{/profile}">My Profile</a></li>
             <li>
                 <form th:action="@{/logout}" method="post"> <!-- Spring security requires a post request to realise that it needs to log out -->
@@ -111,7 +116,7 @@
 
     <div th:fragment="address-fields">
         <div>
-            <h6 class="fw-bold mb-0 fs-5" style="padding-top: 20px">Address (Optional)</h6>
+            <h6 class="fw-bold mb-0 fs-6 text-secondary" style="padding-top: 20px">Address (Optional)</h6>
             <p class="text-muted"></p>
         </div>
         <div class="form-floating mb-3" style="margin-bottom: 20px;">
@@ -152,4 +157,4 @@
 </html>
 
 <!-- JavaScript to toggle the search form visibility -->
-<script th:src="@{/js/searchBar.js}"> </script>
+<script th:src="@{/javascript/searchBar.js}"> </script>
