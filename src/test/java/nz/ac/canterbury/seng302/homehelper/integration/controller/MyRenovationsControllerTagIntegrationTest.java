@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -29,6 +30,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -159,5 +161,63 @@ public class MyRenovationsControllerTagIntegrationTest {
 //        String html = mvcResult.getResponse().getContentAsString();
 //        assertTrue(html.contains(htmlTagId));
 
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
+    void testRemoveTagFromRenovationRecord_RenovationRecordOwnsTag_TagRemovedFromRecord() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        RenovationRecord renovationRecord = new RenovationRecord("TestRenoRecord", "OldDescription", new ArrayList<>(), account, null);
+        Tag tag = new Tag("TestTag");
+        tag.addRenovationRecord(renovationRecord);
+        renovationRecord.setTags(List.of(tag));
+
+        tagService.saveTag(tag);
+        renovationRecordRepository.save(renovationRecord);
+
+        mockMvc.perform(post("/removeTag")
+                        .with(csrf())
+                        .param("tagId", String.valueOf(tag.getId()))
+                        .param("renovationId", String.valueOf(renovationRecord.getId())))
+                .andExpect(status().isOk())
+                .andExpect(content().string("Tag removed successfully!"));
+
+        RenovationRecord updatedRecord = renovationRecordService.getRenovationRecordById(renovationRecord.getId());
+        assertTrue(updatedRecord.getTags().isEmpty());
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
+    void testRemoveTagFromRenovationRecord_RenovationRecordDoesNotOwnTag_NoChange() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        RenovationRecord renovationRecord = new RenovationRecord("TestRenoRecord", "OldDescription", new ArrayList<>(), account, null);
+        Tag tag = new Tag("TestTag");
+        tag.addRenovationRecord(renovationRecord);
+        renovationRecord.setTags(List.of(tag));
+
+        tagService.saveTag(tag);
+        renovationRecordRepository.save(renovationRecord);
+
+        int tagNotOwnedId = 10000;
+
+        mockMvc.perform(post("/removeTag")
+                        .with(csrf())
+                        .param("tagId", String.valueOf(tagNotOwnedId))
+                        .param("renovationId", String.valueOf(renovationRecord.getId())))
+                .andExpect(status().isOk())
+                .andExpect(content().string("Tag removed successfully!"));
+
+        RenovationRecord updatedRecord = renovationRecordService.getRenovationRecordById(renovationRecord.getId());
+        assertEquals(1, updatedRecord.getTags().size());
     }
 }

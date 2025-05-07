@@ -169,6 +169,12 @@ public class MyRenovationsController {
         return ResponseEntity.ok("Tag added successfully!");
     }
 
+    /**
+     * Removes a tag from a renovation record and updates it in the database
+     * @param tagId id of the tag
+     * @param renovationId id of the record the tag should be linked to
+     * @return response entity
+     */
     @PostMapping("removeTag")
     public ResponseEntity<String> removeTag(@RequestParam int tagId, @RequestParam Long renovationId) {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
