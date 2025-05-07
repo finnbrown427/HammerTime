@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
+import nz.ac.canterbury.seng302.homehelper.validation.TagValidator;
 import org.hibernate.annotations.NotFound;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,6 +34,8 @@ public class MyRenovationsController {
     private final AccountService accountService;
     private final AuthenticationService authenticationService = new AuthenticationService();
     private final TagService tagService;
+    private final TagValidator tagValidator = new TagValidator();
+
 
 
     public MyRenovationsController(RenovationRecordService renovationRecordService, AccountService accountService, TagService tagService) {
@@ -157,9 +160,13 @@ public class MyRenovationsController {
      * @return response entity
      */
     @PostMapping("/addTag")
-    public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
-        //TODO Validation here
-        // If (not validation) { return ResponseEntity.badRequest("NOT OK"); else {
+    public ResponseEntity<String> addTag(@RequestParam String tagName,
+                                         @RequestParam Long renovationId,
+                                         @RequestParam Model model) {
+        boolean errored = tagValidator.validateTag(tagName, model);
+        if (!errored) {
+            return ResponseEntity.badRequest().body("Invalid tag name");
+        }
         logger.info("tagName = " +  tagName);
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
         Tag newTag = new Tag(tagName);

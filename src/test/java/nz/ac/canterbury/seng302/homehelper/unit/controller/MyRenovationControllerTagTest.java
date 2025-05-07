@@ -6,9 +6,11 @@ import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.http.ResponseEntity;
+import org.springframework.ui.Model;
 
 import java.util.ArrayList;
 
@@ -22,6 +24,8 @@ public class MyRenovationControllerTagTest {
     private static TagService tagServiceSpy;
     private static final long accountId = 1L;
 
+    private Model model;
+
     @BeforeAll
     static void initMockControllers() {
         renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
@@ -29,6 +33,11 @@ public class MyRenovationControllerTagTest {
         tagServiceSpy = Mockito.mock(TagService.class);
 
         myRenovationsController = new MyRenovationsController(renovationRecordServiceSpy, accountServiceSpy, tagServiceSpy);
+    }
+
+    @BeforeEach
+    void setup() {
+        model = Mockito.mock(Model.class);
     }
 
     @Test
@@ -43,7 +52,7 @@ public class MyRenovationControllerTagTest {
         when(renovationRecordServiceSpy.getRenovationRecordById(id)).thenReturn(record);
 
         String tagName = "WOW";
-        ResponseEntity<String> response = myRenovationsController.addTag(tagName,id);
+        ResponseEntity<String> response = myRenovationsController.addTag(tagName,id,model);
 
         assertEquals(200, response.getStatusCode().value());
         assertEquals("Tag added successfully!", response.getBody());
