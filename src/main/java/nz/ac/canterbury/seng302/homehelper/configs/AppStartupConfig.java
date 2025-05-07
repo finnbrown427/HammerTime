@@ -47,10 +47,10 @@ public class AppStartupConfig implements ApplicationRunner {
     @Autowired
     private TaskService taskService;
 
-    private final int NUM_RECORDS = 5;
-    private final int NUM_ROOMS_PER_RECORD = 5;
-    private final int NUM_TASKS_PER_RECORD = 25;
-    private final int LARGE_TASK_COUNT     = 45;
+    private static final int NUM_RECORDS = 5;
+    private static final int NUM_ROOMS_PER_RECORD = 5;
+    private static final int NUM_TASKS_PER_RECORD = 25;
+    private static final int LARGE_TASK_COUNT = 45;
 
     /**
      * Creates a default account if one does not exist
@@ -193,7 +193,7 @@ public class AppStartupConfig implements ApplicationRunner {
                     ? NUM_TASKS_PER_RECORD
                     : LARGE_TASK_COUNT;
 
-            logger.info(taskCount + " tasks");
+            logger.info("Adding {} tasks to renovation record with name {}", taskCount, renovationRecord.getName());
             for (int k = 0; k < taskCount; k++) {
                 Task task = new Task();
                 task.setName(taskNames.get(k % taskNames.size()) + " Task #" + (k + 1));
