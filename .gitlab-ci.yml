@@ -108,6 +108,8 @@ deploy-staging:
     - echo "export DB_PASSWORD=${DB_PASSWORD}" >> /home/gitlab-runner/staging/.env
     - echo "export DB_URL_STAGING=${DB_URL_STAGING}" >> /home/gitlab-runner/staging/.env
     - echo "export DB_DRIVER_CLASS=${DB_DRIVER_CLASS}" >> /home/gitlab-runner/staging/.env
+    - echo "export MAIL_USERNAME=${MAIL_USERNAME}" >> /home/gitlab-runner/staging/.env
+    - echo "export MAIL_PASSWORD=${MAIL_PASSWORD}" >> /home/gitlab-runner/staging/.env
     - sudo systemctl restart staging
   artifacts:
     paths:
@@ -124,6 +126,12 @@ deploy-production:
     - cp -r ./build/libs /home/gitlab-runner/production
     - cp runner-scripts/production.sh /home/gitlab-runner/production.sh
     - chmod u+x /home/gitlab-runner/production.sh
+    - echo "export DB_USERNAME=${DB_USERNAME}" > /home/gitlab-runner/production/.env
+    - echo "export DB_PASSWORD=${DB_PASSWORD}" >> /home/gitlab-runner/production/.env
+    - echo "export DB_URL_STAGING=${DB_URL_STAGING}" >> /home/gitlab-runner/production/.env
+    - echo "export DB_DRIVER_CLASS=${DB_DRIVER_CLASS}" >> /home/gitlab-runner/production/.env
+    - echo "export MAIL_USERNAME=${MAIL_USERNAME}" >> /home/gitlab-runner/production/.env
+    - echo "export MAIL_PASSWORD=${MAIL_PASSWORD}" >> /home/gitlab-runner/production/.env
     - sudo systemctl restart production
   artifacts:
     paths:
