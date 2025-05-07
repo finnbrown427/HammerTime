@@ -52,7 +52,7 @@ public class MyRenovationControllerTagTest {
         when(renovationRecordServiceSpy.getRenovationRecordById(id)).thenReturn(record);
 
         String tagName = "WOW";
-        ResponseEntity<String> response = myRenovationsController.addTag(tagName,id,model);
+        ResponseEntity<String> response = myRenovationsController.addTag(tagName, id);
 
         assertEquals(200, response.getStatusCode().value());
         assertEquals("Tag added successfully!", response.getBody());

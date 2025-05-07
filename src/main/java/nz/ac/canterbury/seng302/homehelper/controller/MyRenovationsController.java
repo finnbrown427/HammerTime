@@ -161,10 +161,9 @@ public class MyRenovationsController {
      */
     @PostMapping("/addTag")
     public ResponseEntity<String> addTag(@RequestParam String tagName,
-                                         @RequestParam Long renovationId,
-                                         @RequestParam Model model) {
-        boolean errored = tagValidator.validateTag(tagName, model);
-        if (!errored) {
+                                         @RequestParam Long renovationId) {
+        boolean errored = tagValidator.validateTag(tagName);
+        if (errored) {
             return ResponseEntity.badRequest().body("Invalid tag name");
         }
         logger.info("tagName = " +  tagName);
