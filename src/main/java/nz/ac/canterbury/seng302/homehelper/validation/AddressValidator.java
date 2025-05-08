@@ -1,4 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.validation;
+import org.springframework.ui.Model;
+
 import java.util.regex.Pattern;
 
 /**
@@ -7,8 +9,6 @@ import java.util.regex.Pattern;
  */
 public class AddressValidator {
     static String StreetFieldRegex = "^(PO Box \\d{1,6}" + "|(?!.*(?:\\.{2,}|\\s{2,}|-{2,}|/{2,}|\\t|\\n|(?<!\\p{L})\\.(?!\\p{L})))" + "(?=.{4,})" + "((\\d+[\\p{L}\\d/'’\\-]*\\s+(?:[\\p{L}\\d.'’\\-/]+\\s*)+)" + "|" + "((?:[\\p{L}\\d.'’\\-/]+\\s+)+\\d+[\\p{L}\\d.'’\\-/]*)))$";
-//    static String suburbRegex = "^[A-Za-z0-9\\s\\u00C0-\\u00FF\\u0100-\\u017F\\u02BB\\u0300-\\u036F\\-']+$";
-    static String suburbRegex = "^[\\p{L}0-9]+(?:[ '\\-][\\p{L}0-9]+)*$";
     static String suburbRegex1 = "^[\\p{L}0-9]+(?:[ '\\-][\\p{L}0-9]+)*$";
 
 
@@ -20,9 +20,15 @@ public class AddressValidator {
      * @param address street address string entered by user when registering
      * @return true if the street address matches the pattern
      */
-    public static boolean isValidStreetAddress(String address) {
+    public boolean isValidStreetAddress(String address, boolean errored, Model model) {
+
         address = address.trim();
-        return VALID_ADDRESS_PATTERN.matcher(address).matches();
+        if (!VALID_ADDRESS_PATTERN.matcher(address).matches()) {
+            model.addAttribute("streetAddressError", "Street address contains invalid characters.");
+            model.addAttribute("streetAddressClass", "is-invalid");
+            errored = true;
+        }
+        return errored;
     }
 
     /**
@@ -30,8 +36,16 @@ public class AddressValidator {
      * @param suburb  string entered by user when registering
      * @return true if the suburb matches the pattern
      */
-    public static boolean isValidSuburb(String suburb) {
+    public boolean isValidSuburb(String suburb,boolean errored, Model model) {
         suburb = suburb.trim();
-        return VALID_SUBURB_PATTERN.matcher(suburb).matches();
+        if (suburb.isEmpty()) {
+            return errored;
+        }
+        if (!VALID_SUBURB_PATTERN.matcher(suburb).matches()) {
+            model.addAttribute("suburbError", "Suburb contains invalid characters.");
+            model.addAttribute("suburbClass", "is-invalid");
+            errored = true;
+        }
+        return errored;
     }
 }

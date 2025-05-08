@@ -2,14 +2,29 @@ package nz.ac.canterbury.seng302.homehelper.unit.validation;
 
 import nz.ac.canterbury.seng302.homehelper.validation.AddressValidator;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.Mock;
+import org.springframework.ui.Model;
 
 
 /**
  * Chat GPT was used to help with test cases
  */
 public class AddressValidationTest {
+
+    AddressValidator addressValidator;
+    boolean errored;
+
+    @Mock
+    Model model;
+
+    @BeforeEach
+    public void setUp() {
+        addressValidator = new AddressValidator();
+        errored = false;
+    }
 
 
     @ParameterizedTest
@@ -48,7 +63,7 @@ public class AddressValidationTest {
 
     })
     public void testAddressValidation(String address, boolean expectedValid) {
-        boolean isValid = AddressValidator.isValidStreetAddress(address);
+        boolean isValid = addressValidator.isValidStreetAddress(address, errored, model);
         Assertions.assertEquals(expectedValid, isValid, "Address validation failed for: " + address);
     }
 
@@ -123,7 +138,7 @@ public class AddressValidationTest {
     })
     public void testSuburbValidation(String suburb, boolean expectedValid) {
 
-        boolean isValid = AddressValidator.isValidSuburb(suburb);
+        boolean isValid = addressValidator.isValidSuburb(suburb, errored, model);
         Assertions.assertEquals(expectedValid, isValid, "Address validation failed for: " + suburb);
     }
 }
