@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Renovations</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+</head>
+
+<nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-myRenovations}, '/main')}"></nav>
+
+<body>
+
+<div>
+    <div class="container mt-5">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-center">
+            <div class="myRenovationsTitle">
+                <h2>My Renovations</h2>
+                </a>
+            </div>
+
+            <div class="myRenovationsTitle">
+                <a th:href="@{/createRenovationRecord}" class="btn btn-primary">Create new renovation record</a>
+            </div>
+        </div>
+
+
+
+        <div class="card p-4 shadow-sm">
+            <h4 class="card-title mb-4">My Renovation Records:</h4>
+            <p th:text="'Results for: ' + ${query}"></p>
+
+            <form method="get" th:action="@{/myRenovations}" class="mb-3">
+                <div class="input-group">
+                    <input type="text" name="name" th:value="${query}" class="form-control" placeholder="Search by Name">
+                    <button type="submit" class="btn submission-button">Search</button>
+                </div>
+            </form>
+            <div class="container mt-4">
+                <div class="row justify-content-center align-items-stretch">
+                    <div class="col-12 col-md-6 col-lg-4 mb-4 d-flex" th:each="record : ${records}">
+
+                        <div class="card shadow text-center p-4 w-100 h-100 d-flex flex-column justify-content-center mx-auto position-relative">
+                            <a href="#" class="triangle-delete delete-button"
+                               data-bs-toggle="modal"
+                               data-bs-target="#confirmModal"
+                               th:data-href="@{/{id}/delete(id=${record.id})}"
+                               title="Delete">
+                            </a>
+                            <h3 class="triangle-text">x</h3>
+                            <a th:href="@{/{id}/renovationDetails(id=${record.id})}" class="stretched-link"></a>
+
+                            <div class="my-5">
+                                <h5 th:text="${record.getName()}">Name of reno</h5>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+    </div>
+    <!-- Uses bootstrap mogul plugin for custom deletion confirmation box -->
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm Deletion</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to delete this renovation record?
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <a id="confirmDeleteBtn" href="#" class="btn btn-danger">Delete</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
+
+<!-- JavaScript to toggle the search form visibility -->
+<script th:src="@{/javascript/searchBar.js}"> </script>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
+<script>
+    // chat-gpt assisted in making this script for triggering pop up on button delete - gho74
+    document.addEventListener("DOMContentLoaded", function () {
+        let deleteLink = document.getElementById("confirmDeleteBtn");
+
+        document.querySelectorAll(".delete-button").forEach(button => {
+            button.addEventListener("click", function () {
+                let href = this.getAttribute("data-href");
+                deleteLink.setAttribute("href", href);
+            });
+        });
+    });
+</script>

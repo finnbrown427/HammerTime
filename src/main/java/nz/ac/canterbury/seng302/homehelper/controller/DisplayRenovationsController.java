@@ -188,4 +188,12 @@ public class DisplayRenovationsController {
         return "renovationRecordDetailsPage";
     }
 
+    @GetMapping("/renovationSearchResultsPage")
+    public String showSearchResults(@RequestParam("query") String query, Model model) {
+        // Add search logic here (e.g. query DB)
+        model.addAttribute("query", query);
+        // model.addAttribute("results", searchResults);
+        return "renovationSearchResultsPage";
+    }
+
 }
