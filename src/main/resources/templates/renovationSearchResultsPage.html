@@ -31,12 +31,6 @@
             <h4 class="card-title mb-4">My Renovation Records:</h4>
             <p th:text="'Results for: ' + ${query}"></p>
 
-<!--            <form method="get" th:action="@{/myRenovations}" class="mb-3">-->
-<!--                <div class="input-group">-->
-<!--                    <input type="text" name="name" th:value="${query}" class="form-control" placeholder="Search by Name">-->
-<!--                    <button type="submit" class="btn submission-button">Search</button>-->
-<!--                </div>-->
-<!--            </form>-->
             <div class="container mt-4">
                 <div class="row justify-content-center align-items-stretch">
                     <div class="col-12 col-md-6 col-lg-4 mb-4 d-flex" th:each="record : ${records}">
