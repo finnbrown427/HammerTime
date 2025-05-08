@@ -44,4 +44,18 @@ public class TagService {
             return foundTag;
         }
     }
+
+    /**
+     * If tag is not owned by any renovation records, remove it so it doesn't show up in autofill
+     * @param tagId id of tag to check
+     */
+    public void checkTagIsOwned(int tagId) {
+        Optional<Tag> potentialTag = findTagById((long) tagId);
+        if (potentialTag.isPresent()) {
+            Tag tag = potentialTag.get();
+            if (tag.getRenovationRecords().isEmpty()) {
+                tagRepository.delete(tag);
+            }
+        }
+    }
 }
