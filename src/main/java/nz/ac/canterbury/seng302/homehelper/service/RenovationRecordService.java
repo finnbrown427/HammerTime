@@ -183,6 +183,14 @@ public class RenovationRecordService {
     public List<RenovationRecord> getAllPublicRenovationRecords() {
         return renovationRecordRepository.findByIsPublicTrueOrderByCreatedTimestampDesc();
     }
+
+    /**
+     * Get all my renovation records that's name and/or description match the search query
+     * @return list of my renovation records matching search
+     */
+    public List<RenovationRecord> searchMyRenovationRecords(Long accountId, String query) {
+        return renovationRecordRepository.findByAccountIdAndQuery(accountId, query);
+    }
 }
 
 

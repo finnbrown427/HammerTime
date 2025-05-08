@@ -22,6 +22,10 @@ document.addEventListener("DOMContentLoaded", () => {
     searchButton.addEventListener("click", () => {
         searchForm.classList.remove("d-none");
         searchButton.classList.add("d-none");
+        const searchInput = searchForm.querySelector("input");
+        if (searchInput) {
+            searchInput.focus();
+        }
         updateLogoVisibility();
     });
 
