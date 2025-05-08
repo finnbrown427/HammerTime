@@ -13,10 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 /**
  * Service class for RenovationRecords, defined by the @link{Service} annotation.
@@ -178,6 +175,14 @@ public class RenovationRecordService {
         return renovationRecordRepository.findAll();
     }
 
+
+    /**
+     * Get all public renovation records
+     * @return all public renovation records
+     */
+    public List<RenovationRecord> getAllPublicRenovationRecords() {
+        return renovationRecordRepository.findByIsPublicTrueOrderByCreatedTimestampDesc();
+    }
 }
 
 

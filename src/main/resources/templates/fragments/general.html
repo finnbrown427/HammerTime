@@ -8,14 +8,46 @@
 <body>
 <div class="container mt-5">
 
-    <div th:fragment="navbar_general (content, link)">
-        <nav class="navbar navbar-expand-lg navbar-light" style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%);">
-            <div class="container-fluid">
-                <a class="navbar-brand" style="color: #FFFFFF; font-size: x-large; font-weight: bold" th:href="@{${link}}">Home Helper</a>
-                <div th:if="${content != null}" th:replace="${content}"></div>
+    <div th:fragment="navbar_general(content, link)">
+        <nav class="navbar navbar-expand-lg navbar-light"
+             style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%); height: 60px;">
+            <div class="container-fluid d-flex align-items-center" style="margin-right: 0;">
+                <div class="d-flex align-items-center" style="gap: 0.5rem;">
+                    <a class="navbar-brand mb-0" style="color: #FFFFFF; font-size: x-large; font-weight: bold"
+                       th:href="@{${link}}">Home Helper</a>
+                </div>
+                <div class="ms-auto d-flex align-items-center" th:if="${content != null}" th:replace="${content}"></div>
             </div>
         </nav>
     </div>
+
+    <div th:fragment="navbar_general_with_search(content, link)">
+        <nav class="navbar navbar-expand-lg navbar-light"
+             style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%); height: 60px;">
+            <div class="container-fluid d-flex align-items-center justify-content-between">
+                <a class="navbar-brand mb-0" id="homeHelperLogo" style="color: #FFFFFF; font-size: x-large; font-weight: bold"
+                   th:href="@{${link}}">Home Helper</a>
+
+                <div class="d-flex align-items-center flex-grow-1 justify-content-start position-relative pe-2" style="gap: 0.5rem;">
+                    <a th:if="${showBrowseButton ?: true}"  th:href="@{/browseRenovationsPage}"
+                       class="btn me-2 navbar-browse-button d-none d-lg-inline"
+                       type="button">Browse Renovations</a>
+                    <button class="btn" type="button" id="searchButton" aria-label="Search" style="outline: none;">
+                        <img class="search-button" th:src="@{/images/magnifying-glass-solid.svg}" alt="Search" style="width: 20px; height: 20px;">
+                    </button>
+                    <form id="searchForm" class="d-flex align-items-center d-none flex-grow-1" style="gap: 0.5rem;">
+                        <input class="form-control form-control-sm" type="search" name="query" placeholder="Search..." aria-label="Search">
+                        <button class="close-search-button" type="button" id="closeSearch" style="font-size: 1.5rem; border: none; background: none; color: #ffffff">&times;</button>
+                    </form>
+                </div>
+
+                <div class="d-none d-lg-flex align-items-center ms-3" th:if="${content != null}" th:replace="${content}"></div>
+            </div>
+        </nav>
+    </div>
+
+
+
 
     <div th:fragment="navbar-buttons-homepage">
         <button class="navbar-toggler" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: #D9D9D9;">
@@ -28,17 +60,18 @@
         </div>
 
         <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" th:href="@{/browseRenovationsPage}">Browse Renovations</a></li>
             <li><a class="dropdown-item" th:href="@{/register}">Register</a></li>
             <li><a class="dropdown-item" th:href="@{/login}">Sign in</a></li>
         </ul>
     </div>
 
-    <div th:fragment="navbar-buttons-loggedin">
+    <div th:fragment="navbar-buttons-loggedin" style="margin-left: 0">
         <button class="navbar-toggler" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: #D9D9D9;">
             <span class="navbar-toggler-icon"></span>
         </button>
-
         <div class="d-none d-lg-flex">
+
             <a th:href="@{/myRenovations}" class="btn me-5 navbar-button" style="min-width: 150px">My Renovations</a>
             <a th:href="@{/profile}" class="btn me-5 navbar-button" style="min-width: 150px">My Profile</a>
             <form th:action="@{/logout}" method="post"> <!-- Spring security requires a post request to realise that it needs to log out -->
@@ -47,6 +80,7 @@
         </div>
 
         <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" th:href="@{/browseRenovationsPage}">Browse Renovations</a></li>
             <li><a class="dropdown-item" th:href="@{/myRenovations}">My Renovations</a></li>
             <li><a class="dropdown-item" th:href="@{/profile}">My Profile</a></li>
             <li>
@@ -70,6 +104,7 @@
         </div>
 
         <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" th:href="@{/browseRenovationsPage}">Browse Renovations</a></li>
             <li><a class="dropdown-item" th:href="@{/profile}">My Profile</a></li>
             <li>
                 <form th:action="@{/logout}" method="post"> <!-- Spring security requires a post request to realise that it needs to log out -->
@@ -79,6 +114,47 @@
         </ul>
     </div>
 
+    <div th:fragment="address-fields">
+        <div>
+            <h6 class="fw-bold mb-0 fs-6 text-secondary" style="padding-top: 20px">Address (Optional)</h6>
+            <p class="text-muted"></p>
+        </div>
+        <div class="form-floating mb-3" style="margin-bottom: 20px;">
+            <input type="text" class="form-control rounded-3" id="streetAddress" name="streetAddress" placeholder="123 Main St" th:classappend="${streetAddressClass}" th:value="${streetAddress}">
+            <label for="streetAddress">Street Address</label>
+            <div class="invalid-feedback" th:text="${streetAddressError}"></div>
+        </div>
+        <div class="row mb-3" style="margin-bottom: 20px;"> <!-- Suburb + Postcode side by side -->
+            <div class="col-md-6 mb-3 mb-md-0">
+                <div class="form-floating">
+                    <input type="text" class="form-control rounded-3" id="suburb" name="suburb" placeholder="Suburb (Optional)" th:classappend="${suburbClass}" th:value="${suburb}">
+                    <label for="suburb">Suburb (Optional)</label>
+                    <div class="invalid-feedback" th:text="${suburbError}"></div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-floating">
+                    <input type="text" class="form-control rounded-3" id="postcode" name="postcode" placeholder="Postcode" th:classappend="${postcodeClass}" th:value="${postcode}">
+                    <label for="postcode">Postcode</label>
+                    <div class="invalid-feedback" th:text="${postcodeError}"></div>
+                </div>
+            </div>
+        </div>
+        <div class="form-floating mb-3" style="margin-bottom: 20px;">
+            <input type="text" class="form-control rounded-3" id="city" name="city" placeholder="City" th:classappend="${cityClass}" th:value="${city}">
+            <label for="city">City</label>
+            <div class="invalid-feedback" th:text="${cityError}"></div>
+        </div>
+        <div class="form-floating mb-3" style="margin-bottom: 20px;">
+            <input type="text" class="form-control rounded-3" id="country" name="country" placeholder="Country" th:classappend="${countryClass}" th:value="${country}">
+            <label for="country">Country</label>
+            <div class="invalid-feedback" th:text="${countryError}"></div>
+        </div>
+    </div>
+
 </div>
 </body>
 </html>
+
+<!-- JavaScript to toggle the search form visibility -->
+<script th:src="@{/javascript/searchBar.js}"> </script>

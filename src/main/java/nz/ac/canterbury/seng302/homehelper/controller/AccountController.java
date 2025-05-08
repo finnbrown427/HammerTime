@@ -67,7 +67,6 @@ public class AccountController {
 
 
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
-    private static final String IMAGE_RESOURCE_URL= "http://localhost:8080/test/images/";
     private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpg", "image/jpeg", "image/png", "image/svg", "image/svg+xml");
 
     @Autowired
@@ -513,20 +512,14 @@ public class AccountController {
                 oldFilePath = oldFilePath.substring(oldFilePath.lastIndexOf('/') + 1);
                 oldFilePath = "uploads/images/" + oldFilePath;
 
-                if (oldFilePath != null && !oldFilePath.isEmpty()) {
-                    Path oldFile = Paths.get(oldFilePath);
-                    if (Files.exists(oldFile)) {
-                        Files.delete(oldFile);
-                    }
+                Path oldFile = Paths.get(oldFilePath);
+                if (Files.exists(oldFile)) {
+                    Files.delete(oldFile);
                 }
 
                 file.transferTo(targetLocation);
 
-                String baseUrl = request.getScheme() + "://" + request.getServerName() // getScheme => e.g. https, serverName = google, server port is hidden
-                        + ((request.getServerPort() != 80 && request.getServerPort() != 443) // for 80 or 443, server port is self explanitory
-                        ? ":" + request.getServerPort() : "");
-
-                String fileUrl = baseUrl + request.getContextPath() + "/images/" + newFileName;  // Context path set in app properties
+                String fileUrl = "/images/" + newFileName;  // Context path set in app properties
 
                 accountService.updateProfilePicture(account, fileUrl);
 
@@ -583,7 +576,7 @@ public class AccountController {
             accountService.resetPasswordTokenTimeoutStart(token, TIMEOUT);
             accountService.saveResetPasswordToken(account, token);
             String resetLink = ServletUriComponentsBuilder
-                    .fromRequestUri(request)
+                    .fromRequest(request)
                     .replacePath(request.getContextPath() + "/resetPassword")
                     .replaceQueryParam("token", token)
                     .build()

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Browse Renovations</title>
+  <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+  <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+</head>
+
+
+<nav th:insert="~{fragments/general.html :: navbar_general_with_search( ~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
+
+<body>
+
+<div>
+  <div class="container mt-5">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-center">
+      <div class="myRenovationsTitle">
+        <h2>Browse Renovations</h2>
+      </div>
+    </div>
+
+    <div class="card p-4 shadow-sm mt-4">
+      <h4 class="card-title mb-4">Public Renovation Records:</h4>
+
+      <div class="container">
+        <div class="row justify-content-center align-items-stretch">
+          <div class="col-12 col-md-6 col-lg-4 mb-4 d-flex" th:each="record : ${records}">
+
+            <div class="card shadow text-center p-4 w-100 h-100 d-flex flex-column justify-content-center mx-auto position-relative">
+              <a th:href="@{/{id}/browseRenovationDetails(id=${record.id})}" class="stretched-link"></a>
+
+              <div class="my-5">
+                <h5 th:text="${record.getName()}">Name of reno</h5>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>

@@ -10,7 +10,7 @@
   <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
 
-<nav th:insert="~{fragments/general.html :: navbar_general(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
+<nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <body>
 <div class="container mt-5 pb-5" >
@@ -71,10 +71,13 @@
         </div>
       </div>
       <button type="submit" class="btn submission-button" style="margin-right: 5px;">Submit</button>
-      <a th:href="@{/{id}/renovationDetails(id=${renovationTask.getRenovationRecordID()})}" class="btn secondary-button">Cancel</a>
+      <a th:href="@{/{id}/renovationDetails(id=${renovationTask.getRenovationRecordID()}, page=${page}, pageSize=${pageSize})}" class="btn secondary-button">Cancel</a>
     </form>
   </div>
 </div>
+
+<!-- JavaScript to toggle the search form visibility -->
+<script th:src="@{/javascript/searchBar.js}"> </script>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 
