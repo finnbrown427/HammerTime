@@ -46,7 +46,7 @@
                     </div>
                 </div>
             </div>
-            <ul id="tagUL" class="d-flex flex-column flex-lg-row">
+            <ul id="tagUL" class="d-flex flex-lg-wrap align-items-start flex-column flex-lg-row">
                 <li th:each="tag, iterStat : ${renovationRecord.getTags()}"
                     th:id="'tag-' + ${tag.id}"
                     th:if="${iterStat.index != 0 or (tag != null and #strings.trim(tag.name) != '' and (nameValidityRegex == null or tag.name.matches(nameValidityRegex)))}"

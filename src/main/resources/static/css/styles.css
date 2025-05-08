@@ -339,20 +339,27 @@ label {
     vertical-align: middle;
     @media (min-width: 0px) {
         min-width: 100%;
-        max-width: none;
+        max-width: 100%;
         margin-bottom:4px;
     }
-    @media (min-width: 1200px) {
+
+    @media (min-width: 900px) {
+        margin-right: 4px;
+        min-width: 10%;
+        max-width: 50%;
+    }
+    @media (min-width: 1150px) {
         margin-right: 4px;
         min-width: 5%;
-        max-width: 15%;
-        /*display: inline-block;*/
+        max-width: 30%;
     }
-
 }
 
 .tag-li.expanded {
-    max-width: none;
+    @media (min-width: 900px) {
+        max-width: none;
+    }
+
 }
 
 .tag-close-button {
@@ -378,11 +385,16 @@ label {
 }
 
 .tag-text.expanded {
-    /*white-space: normal;*/
-    /*text-overflow: unset;*/
-    white-space: nowrap;
-    text-overflow: unset;
-    overflow: visible;
+
+    @media (min-width: 0px) {
+        white-space: normal;
+        text-overflow: unset;
+    }
+    @media (min-width: 900px){
+        white-space: nowrap;
+        text-overflow: unset;
+        overflow: visible;
+    }
 }
 
 #tagUL {
