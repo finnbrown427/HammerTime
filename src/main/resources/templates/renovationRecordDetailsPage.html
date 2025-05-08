@@ -26,7 +26,7 @@
                     <h3 class="card-title mb-0" th:text="| ${renovationRecord.getName()}|"></h3>
                     <div th:if="${userOwnsRecord}" class="tag-input-wrapper">
                         <div>
-                            <input class="tag-input-fullscreen" type="text" id="tagName" placeholder="Add tags here"/>
+                            <input class="form-control tag-input-fullscreen" type="text" id="tagName" placeholder="Add tags here"/>
                             <div class="invalid-feedback" th:text="${tagError}"></div>
                         </div>
                         <button class="tag-add-button" id="addTagsButton">+</button>
@@ -242,6 +242,7 @@
         }
 
         addTagsButton.addEventListener("click", function (event) {
+            let buttonInput = document.getElementById("addTagsButton")
             let tagNameInput = document.getElementById('tagName')
             let tagName = tagNameInput.value
             // Send to the controller using AJAX
@@ -269,9 +270,11 @@
                         tagNameInput.classList.remove('is-invalid');
                     } else {
                         tagNameInput.value = tagName;
+                        buttonInput.classList.add('btn-is-invalid');
                         tagNameInput.classList.add('is-invalid');
+                        console.log("REACHED HERE", data);
 
-                        const tagErrorDiv = document.querySelector('#tagName + .invalid-feedback');
+                        const tagErrorDiv = document.querySelector('.invalid-feedback');
                         if (tagErrorDiv && !tagErrorDiv.textContent) {
                             tagErrorDiv.textContent = data;
                         }
