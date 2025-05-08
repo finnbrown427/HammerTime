@@ -61,7 +61,6 @@ public class TagValidationTest {
             "'f u ( k', true",
             "'s.h 1 t', true",
             "'a_5_s', true",
-//            "'b @ 1 t c h', true",
             // Profanity within sentences
             "'fuck this tag', true",
             "'this tag is shit', true",
