@@ -1,6 +1,11 @@
 <div th:fragment="pagination(currentPage, totalPages, baseUrl)" class="d-flex flex-column align-items-center justify-content-center mt-3">
     <nav>
         <ul class="pagination">
+            <!-- First -->
+            <li th:classappend="${currentPage == 1} ? 'disabled'" class="page-item">
+                <a class="page-link" th:href="${baseUrl + (1)}">First</a>
+            </li>
+
             <!-- Prev -->
             <li th:classappend="${currentPage == 1} ? 'disabled'" class="page-item">
                 <a class="page-link" th:href="${baseUrl + (currentPage - 1)}">Prev</a>
@@ -18,6 +23,11 @@
             <!-- Next -->
             <li th:classappend="${currentPage == totalPages} ? 'disabled'" class="page-item">
                 <a class="page-link" th:href="${baseUrl + (currentPage + 1)}">Next</a>
+            </li>
+
+            <!-- Last -->
+            <li th:classappend="${currentPage == totalPages} ? 'disabled'" class="page-item">
+                <a class="page-link" th:href="${baseUrl + (totalPages)}">Last</a>
             </li>
         </ul>
     </nav>
