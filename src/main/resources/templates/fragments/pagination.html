@@ -12,12 +12,8 @@
             </li>
 
             <!-- Pages (really small screens) -->
-            <li class="page-item d-inline-block d-sm-none"
-                th:each="i : ${#numbers.sequence(
-                      currentPage > 1 ? currentPage - 1 : 1,
-                      totalPages < currentPage + 1 ? totalPages : currentPage + 1)}"
-                th:classappend="${i == currentPage} ? ' active'">
-                <a class="page-link" th:href="${baseUrl + i}" th:text="${i}">1</a>
+            <li class="page-item d-inline-block d-sm-none active">
+                <a class="page-link" th:href="${baseUrl + currentPage}" th:text="${currentPage}">1</a>
             </li>
 
             <!-- Pages otherwise -->
