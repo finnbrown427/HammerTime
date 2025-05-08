@@ -90,7 +90,7 @@ public class DisplayRenovationsController {
 
         // Pagination bar logic/page number calculation from ChatGPT
         List<Task> allTasks = renovationRecordService.getRenovationRecordById(id).getTasks();
-        displayRenovationsService.calculatePagination(model,allTasks,page, pageSize );
+        displayRenovationsService.calculatePagination(model,allTasks,page, pageSize, false);
 
         // User access attributes
         model.addAttribute("isLoggedIn", accountService.isUserLoggedIn());
@@ -180,7 +180,7 @@ public class DisplayRenovationsController {
 
         // Pagination bar logic/page number calculation from ChatGPT
         List<Task> allTasks = renovationRecordService.getRenovationRecordById(id).getTasks();
-        displayRenovationsService.calculatePagination(model,allTasks,page, pageSize );
+        displayRenovationsService.calculatePagination(model,allTasks,page, pageSize, true);
 
         model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
         model.addAttribute("pageTitleUrl", "/browseRenovationsPage");
