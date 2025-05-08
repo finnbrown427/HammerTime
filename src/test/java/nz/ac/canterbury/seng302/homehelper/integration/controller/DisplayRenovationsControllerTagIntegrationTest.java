@@ -16,6 +16,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
@@ -24,6 +25,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -118,13 +121,17 @@ public class DisplayRenovationsControllerTagIntegrationTest {
     @Test
     void testAddTagToRenovationRecord_ValidNameAndLessThan5Tags_TagAddedToUIAndDatabase() throws Exception {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
-        Account savedAccount = accountRepository.save(account);
+        accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(savedAccount);
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), savedAccount, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        account.setRenovationRecords(List.of(renovationRecord));
         renovationRecordRepository.save(renovationRecord);
         long renovationId = renovationRecord.getId();
+
+        Mockito.when(accountService.checkRenovationRecordBelongsToUser(account, renovationId)).thenReturn(true);
+
         String tagName = "testTag";
 
         mockMvc.perform(post("/addTag")
@@ -132,7 +139,7 @@ public class DisplayRenovationsControllerTagIntegrationTest {
                 .param("tagName", tagName)
                 .param("renovationId", String.valueOf(renovationId)));
 
-        Assertions.assertEquals(renovationRecord.getAccount().getId(), savedAccount.getId());
+        Assertions.assertEquals(renovationRecord.getAccount().getId(), account.getId());
 
         //Confirm Tag is in the renovation record
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
@@ -146,12 +153,13 @@ public class DisplayRenovationsControllerTagIntegrationTest {
         Long tagId = tagInDatabase.getId();
         String htmlTagId = "tag-" + tagId.toString();
 
-//        MvcResult mvcResult =  mockMvc.perform(get("/" + renovationId + "/renovationDetails"))
-//                .andExpect(status().isOk())
-//                .andReturn();
-//
-//        String html = mvcResult.getResponse().getContentAsString();
-//        assertTrue(html.contains(htmlTagId));
+        MvcResult mvcResult =  mockMvc.perform(get("/" + renovationId + "/renovationDetails").with(csrf())
+                        .with(user("bob@email.com").roles("CONFIRMED")))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String html = mvcResult.getResponse().getContentAsString();
+        assertTrue(html.contains(htmlTagId));
 
     }
 
