@@ -249,6 +249,16 @@ label {
     padding: 0;
 }
 
+.plus-btn {
+    margin-top: 16px;
+    height: 30px;
+    width: 30px;
+    background-image: url('../images/white-plus-lg.svg');
+    background-size: 70%; /* Scales down the icon to 50% of the button size */
+    background-repeat: no-repeat; /* Ensures the image doesn't repeat */
+    background-position: center; /* Centers the icon within the button */
+}
+
 .transparent-plus-btn:hover{
     opacity: 0.8;
 }
@@ -261,16 +271,11 @@ label {
 
 .tag-input-fullscreen {
     margin-top: 16px;
-    margin-right: 0px;
+    margin-right: 16px;
     width: 300px;
     height: 30px;
     font-size: 16px;
     padding: 0 8px;
-    border-top: 2px solid #ccc;
-    border-bottom: 2px solid #ccc;
-    border-left: 2px solid #ccc;
-    border-right: none;
-    border-radius: 5px 0 0 5px;
 }
 
 .tag-add-button {
@@ -288,47 +293,6 @@ label {
     border-left: 2px solid #ccc;
     border-radius: 0 5px 5px 0;
 }
-
-.form-control.tag-input-fullscreen.custom-is-invalid:focus {
-    box-shadow: none !important;
-}
-
-/*.tag-input-wrapper:focus-within .tag-input-fullscreen,*/
-/*.tag-input-wrapper:focus-within .tag-add-button {*/
-/*    box-shadow:*/
-/*            0 -3px 0 rgba(0, 123, 255, 0.25),*/
-/*            0  3px 0 rgba(0, 123, 255, 0.25);*/
-/*}*/
-
-/*.tag-input-wrapper:focus-within .tag-input-fullscreen {*/
-/*    box-shadow:*/
-/*            -3px 0 0 rgba(0, 123, 255, 0.25),*/
-/*            0 -3px 0 rgba(0, 123, 255, 0.25),*/
-/*            0  3px 0 rgba(0, 123, 255, 0.25);*/
-/*}*/
-
-/*.tag-input-wrapper:focus-within .tag-add-button {*/
-/*    box-shadow:*/
-/*            3px 0 0 rgba(0, 123, 255, 0.25),*/
-/*            0 -3px 0 rgba(0, 123, 255, 0.25),*/
-/*            0  3px 0 rgba(0, 123, 255, 0.25);*/
-/*}*/
-
-.btn-is-invalid {
-    border: 1px solid #dc3545; /* Bootstrap's red */
-}
-
-.tag-input-error.is-valid:has(.btn-is-invalid:focus) .btn-is-invalid {
-    border: 1px solid #dc3545;
-    box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.25);
-}
-
-
-
-
-
-
-
 
 .tag-add-button:hover {
     filter: brightness(0.8);
