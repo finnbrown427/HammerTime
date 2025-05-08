@@ -52,7 +52,7 @@
                     th:if="${iterStat.index != 0 or (tag != null and #strings.trim(tag.name) != '' and (nameValidityRegex == null or tag.name.matches(nameValidityRegex)))}"
                     class="tag-li">
                     <span th:text="${tag.name}"></span>
-                    <input type="hidden" name="rooms" th:value="${tag.name + ':' + tag.id}" />
+                    <input type="hidden" name="tags" th:value="${tag.name + ':' + tag.id}" />
                 </li>
             </ul>
             <hr>

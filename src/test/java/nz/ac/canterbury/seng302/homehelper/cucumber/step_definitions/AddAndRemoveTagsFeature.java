@@ -1,0 +1,142 @@
+package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
+
+import io.cucumber.java.en.And;
+import io.cucumber.java.en.Given;
+import io.cucumber.java.en.Then;
+import io.cucumber.java.en.When;
+import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.TagService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
+public class AddAndRemoveTagsFeature {
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private AccountService accountService;
+
+    @Autowired
+    private RenovationRecordService renovationRecordService;
+
+    @Autowired
+    private TagService tagService;
+
+    private MvcResult result;
+    private MockHttpSession session;
+    private Long renovationRecordId;
+
+    private RenovationRecord renovationRecord;
+    private String firstTagName;
+
+    @And("there is an existing renovation record with name {string}, description {string}, and list of tags with names {string}. The renovation record has no rooms or tasks, for user with email {string}")
+    public void there_is_an_existing_record_with_name_description_tags_for_user(String renovationRecordName, String renovationDescription, String listOfTagNames, String userEmail) {
+        Account account = accountService.getAccountByEmail(userEmail);
+        RenovationRecord tempRenovationRecord = new RenovationRecord(renovationRecordName, renovationDescription, null, account, null);
+
+        List<String> names = Arrays.stream(listOfTagNames.split(","))
+                .map(String::trim)
+                .toList();
+
+        List<Tag> tags = names.stream()
+                .map(name -> {
+                    Tag t = new Tag(name);
+                    t.addRenovationRecord(tempRenovationRecord);
+                    return tagService.saveTag(t);
+                })
+                .collect(Collectors.toList());
+
+        firstTagName = names.get(0);
+
+        tempRenovationRecord.setTags(tags);
+
+        renovationRecordService.addRenovationRecord(tempRenovationRecord);
+        renovationRecordId = tempRenovationRecord.getId();
+        renovationRecord = tempRenovationRecord;
+    }
+
+    @And("the user is logged successfully into user {string} with password {string}")
+    public void i_successfully_log_into_user(String username, String password) throws Exception {
+        result = mockMvc.perform(post("/login")
+                        .param("username", username)
+                        .param("password", password)
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+
+        session = (MockHttpSession) result.getRequest().getSession(false);
+        assertNotNull(session);
+        assertEquals("/confirmation", result.getResponse().getRedirectedUrl());
+    }
+
+    @Given("I am on the renovation details page for the existing record, I can see a list of tags with names {string}")
+    public void i_am_on_the_renovation_details_page_for_the_existing_record(String listOfTagNames) throws Exception {
+        result = mockMvc.perform(get("/" + renovationRecordId + "/renovationDetails")
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String html = result.getResponse().getContentAsString();
+
+        for (String expectedTag : listOfTagNames.split(",")) {
+            String trimmed = expectedTag.trim();
+            assertTrue(html.contains(trimmed), "UI should display tag: " + trimmed);
+        }
+    }
+
+    @When("I click a little \"x\" icon next to the first tag")
+    public void i_click_the_x_icon_next_to_the_tag() throws Exception {
+        String html = result.getResponse().getContentAsString();
+
+        Pattern p = Pattern.compile("<input[^>]+name=\"tags\"[^>]+value=\"[^:]+:(\\d+)\"");
+        Matcher m = p.matcher(html);
+        assertTrue(m.find(), "Should find at least one tag input in the HTML");
+        int firstTagId = Integer.parseInt(m.group(1));
+
+        mockMvc.perform(post("/removeTag")
+                        .with(csrf())
+                        .param("tagId", String.valueOf(firstTagId))
+                        .param("renovationId", String.valueOf(renovationRecordId)))
+                .andExpect(status().isOk())
+                .andExpect(content().string("Tag removed successfully!"));
+    }
+
+    @Transactional
+    @Then("only that tag is removed both from the ui and from that renovation record")
+    public void the_tag_is_removed_both_from_the_tag_and_renovation_record() throws Exception {
+        MvcResult mvcResult = mockMvc.perform(get("/" + renovationRecordId + "/renovationDetails")
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String html = mvcResult.getResponse().getContentAsString();
+        assertFalse(html.contains(firstTagName));
+
+        RenovationRecord updatedRecord = renovationRecordService.getRenovationRecordById(renovationRecord.getId());
+        assertFalse(updatedRecord.getTags().stream().anyMatch(t -> t.getName().equals(firstTagName)));
+    }
+
+}
