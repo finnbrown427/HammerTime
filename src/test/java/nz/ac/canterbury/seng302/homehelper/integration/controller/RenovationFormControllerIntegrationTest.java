@@ -121,8 +121,6 @@ class RenovationFormControllerIntegrationTest {
 
     @Test
     void testCreateRenovationRecord_ValidInputsLongDescription_CorrectlyRedirectedAndRecordCreated() throws Exception {
-        //todo fix this test for adding long description, blank description
-        //todo add tests for invalid, find redrections that
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");

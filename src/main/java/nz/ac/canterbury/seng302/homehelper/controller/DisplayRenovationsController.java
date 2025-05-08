@@ -218,8 +218,6 @@ public class DisplayRenovationsController {
      */
     @PostMapping("/addTag")
     public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
-        //TODO Validation here
-        // If (not validation) { return ResponseEntity.badRequest("NOT OK"); else {
         Tag tag = tagService.getTag(tagName);
         renovationRecordService.addTagToRenovationRecord(renovationId, tag);
 

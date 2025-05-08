@@ -13,6 +13,7 @@ import org.mockito.Mockito;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.logging.Logger;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -67,5 +68,31 @@ public class TagServiceTest {
 
 
         verify(tagRepositorySpy, never()).delete(any(Tag.class));
+    }
+
+    @Test
+    public void getTag_TagDoesNotExist_ReturnNewTag(){
+        String tagName = "newTag";
+        when(tagRepositorySpy.findByTagName(tagName)).thenReturn(null);
+        when(tagRepositorySpy.save(any(Tag.class))).thenReturn(new Tag(tagName));
+
+        Tag tag = tagService.getTag(tagName);
+
+        assertNotNull(tag);
+        verify(tagRepositorySpy, times(1)).save(any(Tag.class));
+
+    }
+
+    @Test
+    public void getTag_TagExists_ReturnExistingTag(){
+        String tagName = "newTag";
+        when(tagRepositorySpy.findByTagName(tagName)).thenReturn(new Tag(tagName));
+        when(tagRepositorySpy.save(any(Tag.class))).thenReturn(new Tag(tagName));
+
+        Tag tag = tagService.getTag(tagName);
+
+        assertNotNull(tag);
+        verify(tagRepositorySpy, never()).save(any(Tag.class));
+
     }
 }

@@ -59,7 +59,7 @@ public class AppStartupConfig implements ApplicationRunner {
     private static final int NUM_ROOMS_PER_RECORD = 5;
     private static final int NUM_TASKS_PER_RECORD = 25;
     private static final int LARGE_TASK_COUNT = 45;
-    private final int NUM_TAGS_PER_RECORD = 3;
+    private final int NUM_TAGS_PER_RECORD = 5;
 
 
     /**
@@ -108,11 +108,10 @@ public class AppStartupConfig implements ApplicationRunner {
         List<String> taskNames = Arrays.asList("Painting", "Flooring", "Cabinets", "Lighting", "Furniture");
         List<LocalDate> localDate = Arrays.asList(LocalDate.parse("2026-11-12"), LocalDate.parse("2027-11-12"), LocalDate.parse("2027-08-02"), LocalDate.parse("2028-01-01"), LocalDate.parse("2029-01-01"), LocalDate.parse("2029-05-01"));
 
-        List<String> tagNames = Arrays.asList("project", "rebuild", "upgrade");
+        List<String> tagNames = Arrays.asList("project", "rebuild", "upgrade", "demolition", "starter", "A REALLLLLLLLLYYYYYYY LOOOONNGGG Tag", "another really long tag that takes up a lot of space", "This is a task that should take up lots of space because big one");
         List<Tag> tags = new ArrayList<>();
-        for (int i = 0; i < NUM_TAGS_PER_RECORD; i++) {
-            Tag tag = new Tag(tagNames.get(i));
-            tagService.saveTag(tag);
+        for (String tagName : tagNames) {
+            Tag tag = tagService.getTag(tagName);
             tags.add(tag);
         }
 
@@ -153,8 +152,9 @@ public class AppStartupConfig implements ApplicationRunner {
             renovationRecord.setRooms(rooms);
             renovationRecord.setTasks(tasks);
 
-            for (int l = 0; l < NUM_TAGS_PER_RECORD; l++) {
-                renovationRecord.addTag(tags.get(l));
+            int numTags = random.nextInt(NUM_TAGS_PER_RECORD)+1;
+            for (int l = 0; l < numTags; l++) {
+                renovationRecord.addTag(tags.get(random.nextInt(tags.size())));
             }
 
             renovationRecordService.save(renovationRecord);
@@ -190,11 +190,10 @@ public class AppStartupConfig implements ApplicationRunner {
                 LocalDate.parse("2029-05-01")
         );
 
-        List<String> tagNames = Arrays.asList("project", "rebuild", "upgrade");
+        List<String> tagNames = Arrays.asList("project", "rebuild", "upgrade", "demolition", "starter", "A REALLLLLLLLLYYYYYYY LOOOONNGGG Tag", "another really long tag that takes up a lot of space", "This is a task that should take up lots of space because big one");
         List<Tag> tags = new ArrayList<>();
-        for (int i = 0; i < NUM_TAGS_PER_RECORD; i++) {
-            Tag tag = new Tag(tagNames.get(i));
-            tagService.saveTag(tag);
+        for (String tagName : tagNames) {
+            Tag tag = tagService.getTag(tagName);
             tags.add(tag);
         }
 
@@ -241,8 +240,11 @@ public class AppStartupConfig implements ApplicationRunner {
             renovationRecord.setRooms(rooms);
             renovationRecord.setTasks(tasks);
 
-            for (int l = 0; l < NUM_TAGS_PER_RECORD; l++) {
-                renovationRecord.addTag(tags.get(l));
+
+
+            int numTags = random.nextInt(NUM_TAGS_PER_RECORD)+1;
+            for (int l = 0; l < numTags; l++) {
+                renovationRecord.addTag(tags.get(random.nextInt(tags.size())));
             }
 
             renovationRecordService.save(renovationRecord);
