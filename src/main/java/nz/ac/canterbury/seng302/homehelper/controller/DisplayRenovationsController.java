@@ -238,6 +238,7 @@ public class DisplayRenovationsController {
     public ResponseEntity<String> removeTag(@RequestParam int tagId, @RequestParam Long renovationId) {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
         renovationRecordService.removeTagFromRenovationRecord(renovationRecord, tagId);
+        tagService.checkTagIsOwned(tagId);
         return ResponseEntity.ok("Tag removed successfully!");
     }
 }

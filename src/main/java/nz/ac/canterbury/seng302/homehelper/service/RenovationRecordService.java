@@ -186,6 +186,8 @@ public class RenovationRecordService {
         tagList.removeIf(tag -> tag.getId() == tagId);
         renovationRecord.setTags(tagList);
         renovationRecordRepository.save(renovationRecord);
+
+        //Now check if any other records own the tag, if they do, skip, if no record owns tag, delete tag entirely
     }
 
 
