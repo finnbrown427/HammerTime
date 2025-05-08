@@ -8,7 +8,7 @@
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
 
-<nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-myRenovations}, '/main')}"></nav>
+<nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <body>
 
@@ -31,12 +31,12 @@
             <h4 class="card-title mb-4">My Renovation Records:</h4>
             <p th:text="'Results for: ' + ${query}"></p>
 
-            <form method="get" th:action="@{/myRenovations}" class="mb-3">
-                <div class="input-group">
-                    <input type="text" name="name" th:value="${query}" class="form-control" placeholder="Search by Name">
-                    <button type="submit" class="btn submission-button">Search</button>
-                </div>
-            </form>
+<!--            <form method="get" th:action="@{/myRenovations}" class="mb-3">-->
+<!--                <div class="input-group">-->
+<!--                    <input type="text" name="name" th:value="${query}" class="form-control" placeholder="Search by Name">-->
+<!--                    <button type="submit" class="btn submission-button">Search</button>-->
+<!--                </div>-->
+<!--            </form>-->
             <div class="container mt-4">
                 <div class="row justify-content-center align-items-stretch">
                     <div class="col-12 col-md-6 col-lg-4 mb-4 d-flex" th:each="record : ${records}">
