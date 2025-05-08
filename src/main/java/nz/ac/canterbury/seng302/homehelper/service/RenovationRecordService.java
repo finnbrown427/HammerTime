@@ -196,6 +196,18 @@ public class RenovationRecordService {
     public List<RenovationRecord> getAllPublicRenovationRecords() {
         return renovationRecordRepository.findByIsPublicTrueOrderByCreatedTimestampDesc();
     }
+
+
+    /**
+     * adds the given tag to the renovation record identified by renovationId
+     * @param renovationId id of record to add
+     * @param tag tag to add
+     */
+    public void addTagToRenovationRecord (Long renovationId, Tag tag) {
+        RenovationRecord renovationRecord = getRenovationRecordById(renovationId);
+        renovationRecord.addTag(tag);
+        renovationRecordRepository.save(renovationRecord);
+    }
 }
 
 

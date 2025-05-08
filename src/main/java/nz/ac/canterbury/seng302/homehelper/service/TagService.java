@@ -28,4 +28,15 @@ public class TagService {
     public Tag saveTag(Tag tag) {
         return tagRepository.save(tag);
     }
+
+
+    /**
+     * returns either a new tag or an existing one depending on whether tagName exists
+     * @param tagName name of tag to check
+     * @return tag object
+     */
+    public Tag getTag(String tagName) {
+        Tag tag = new Tag(tagName);
+        return tagRepository.save(tag);
+    }
 }
