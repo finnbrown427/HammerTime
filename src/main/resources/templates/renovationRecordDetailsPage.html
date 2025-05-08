@@ -203,7 +203,6 @@
 
             tags.forEach((tag, index) => {
                 const li = document.createElement("li");
-                // li.textContent = tag.name;
                 li.classList.add('tag-li')
                 li.classList.add('card')
 
@@ -212,7 +211,7 @@
                 tagText.textContent = tag.name;
                 tagText.addEventListener("click", () => {
                     li.classList.toggle("expanded");
-                    // tagText.classList.toggle("expanded");
+                    tagText.classList.toggle("expanded");
                 });
                 li.appendChild(tagText);
 

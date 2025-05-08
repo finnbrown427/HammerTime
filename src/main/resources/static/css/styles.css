@@ -333,22 +333,19 @@ label {
     border: 2px solid #7D1D25;
     border-radius: 0.25rem;
     background: #fff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
     vertical-align: middle;
+
     @media (min-width: 0px) {
         min-width: 100%;
         max-width: 100%;
         margin-bottom:4px;
     }
-
-    @media (min-width: 900px) {
+    @media (min-width: 992px) {
         margin-right: 4px;
         min-width: 10%;
         max-width: 50%;
     }
-    @media (min-width: 1150px) {
+    @media (min-width: 1200px) {
         margin-right: 4px;
         min-width: 5%;
         max-width: 30%;
@@ -359,7 +356,6 @@ label {
     @media (min-width: 900px) {
         max-width: none;
     }
-
 }
 
 .tag-close-button {
@@ -387,6 +383,7 @@ label {
 .tag-text.expanded {
 
     @media (min-width: 0px) {
+        overflow: visible;
         white-space: normal;
         text-overflow: unset;
     }
