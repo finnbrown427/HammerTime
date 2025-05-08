@@ -252,13 +252,13 @@
                     renovationId: /*[[${renovationRecord.id}]]*/ `${renovationRecord.id}`
                 })
             })
-                .then(response => response.text())
-                .then(data => {
+                .then(response => {
                     const errorMessageDiv = document.querySelector('.alert.alert-danger'); // Find existing error message div
 
-                    if (data.includes("Tag added successfully")) {
-                        console.log("Server response:", data);
-                        tags.push({name: tagName, id:null})
+                    if (response.headers.get("tagid")) {
+                        let id = parseInt(response.headers.get("tagid"))
+                        // console.log("Server response:", response);
+                        tags.push({name: tagName, id:id})
                         updateTagListUI()
                         tagNameInput.value = '';
                     } else {

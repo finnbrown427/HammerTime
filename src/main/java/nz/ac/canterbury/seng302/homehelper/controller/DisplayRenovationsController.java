@@ -11,6 +11,7 @@ import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -222,10 +223,13 @@ public class DisplayRenovationsController {
         logger.info("tagName = " +  tagName);
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
         Tag newTag = new Tag(tagName);
-        tagService.saveTag(newTag);
+        Tag savedTag = tagService.saveTag(newTag);
+        Long tagId = savedTag.getId();
         renovationRecord.addTag(newTag);
         renovationRecordService.save(renovationRecord);
-        return ResponseEntity.ok("Tag added successfully!");
+        HttpHeaders responseHeaders = new HttpHeaders();
+        responseHeaders.set("tagId", tagId.toString());
+        return new ResponseEntity<>("Tag added successfully!", responseHeaders, HttpStatus.CREATED);
     }
 
     /**
