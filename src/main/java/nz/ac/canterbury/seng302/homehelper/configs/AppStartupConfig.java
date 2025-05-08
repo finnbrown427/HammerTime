@@ -108,6 +108,14 @@ public class AppStartupConfig implements ApplicationRunner {
         List<String> taskNames = Arrays.asList("Painting", "Flooring", "Cabinets", "Lighting", "Furniture");
         List<LocalDate> localDate = Arrays.asList(LocalDate.parse("2026-11-12"), LocalDate.parse("2027-11-12"), LocalDate.parse("2027-08-02"), LocalDate.parse("2028-01-01"), LocalDate.parse("2029-01-01"), LocalDate.parse("2029-05-01"));
 
+        List<String> tagNames = Arrays.asList("project", "rebuild", "upgrade");
+        List<Tag> tags = new ArrayList<>();
+        for (int i = 0; i < NUM_TAGS_PER_RECORD; i++) {
+            Tag tag = new Tag(tagNames.get(i));
+            tagService.saveTag(tag);
+            tags.add(tag);
+        }
+
         Random random = new Random();
 
         for (int i = 0; i < 5; i++) {
@@ -144,6 +152,10 @@ public class AppStartupConfig implements ApplicationRunner {
 
             renovationRecord.setRooms(rooms);
             renovationRecord.setTasks(tasks);
+
+            for (int l = 0; l < NUM_TAGS_PER_RECORD; l++) {
+                renovationRecord.addTag(tags.get(l));
+            }
 
             renovationRecordService.save(renovationRecord);
             for (Room room : rooms) {
