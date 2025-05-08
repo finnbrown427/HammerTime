@@ -102,7 +102,7 @@ public class AddAndRemoveTagsFeature {
 
         for (String expectedTag : listOfTagNames.split(",")) {
             String trimmed = expectedTag.trim();
-            assertTrue(html.contains(trimmed), "UI should display tag: " + trimmed);
+            assertTrue(html.contains(trimmed));
         }
     }
 
@@ -112,7 +112,7 @@ public class AddAndRemoveTagsFeature {
 
         Pattern p = Pattern.compile("<input[^>]+name=\"tags\"[^>]+value=\"[^:]+:(\\d+)\"");
         Matcher m = p.matcher(html);
-        assertTrue(m.find(), "Should find at least one tag input in the HTML");
+        assertTrue(m.find());
         int firstTagId = Integer.parseInt(m.group(1));
 
         mockMvc.perform(post("/removeTag")
