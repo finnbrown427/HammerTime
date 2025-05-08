@@ -164,7 +164,7 @@ public class MyRenovationsController {
                                          @RequestParam Long renovationId) {
         boolean errored = tagValidator.validateTag(tagName);
         if (errored) {
-            return ResponseEntity.badRequest().body("Invalid tag name");
+            return ResponseEntity.badRequest().body("Tags must contain letters");
         }
         logger.info("tagName = " +  tagName);
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);

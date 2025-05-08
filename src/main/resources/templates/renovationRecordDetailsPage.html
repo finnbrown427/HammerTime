@@ -259,7 +259,6 @@
             })
                 .then(response => response.text())
                 .then(data => {
-                    console.log("here", data);
                     const errorMessageDiv = document.querySelector('.alert.alert-danger'); // Find existing error message div
 
                     if (data.includes("Tag added successfully")) {
@@ -267,8 +266,8 @@
                         tags.push({name: tagName, id:null})
                         updateTagListUI()
                         tagNameInput.value = '';
+                        tagNameInput.classList.remove('is-invalid');
                     } else {
-                        console.log("reached the else")
                         tagNameInput.value = tagName;
                         tagNameInput.classList.add('is-invalid');
 
