@@ -2,29 +2,41 @@ package nz.ac.canterbury.seng302.homehelper.validation;
 
 import java.io.*;
 import java.util.*;
-import java.util.regex.Pattern;
 
-import static java.util.Collections.replaceAll;
-
-
+/**
+ * The TagValidator class is responsible for checking if a given tag contains profanity.
+ * It loads a list of profane words from a configuration file and provides functionality
+ * to detect those words in different obfuscated forms (e.g., leetspeak or censored with '*').
+ */
 public class TagValidator {
 
+    ArrayList<String> words = new ArrayList<>();
 
-     ArrayList<String> words = new ArrayList<>();
-
+    /**
+     * Loads a list of profane words from a CSV file located at:
+     * src/main/resources/profanity-list/words.csv
+     * Each line in the file can contain multiple comma-separated words.
+     */
     public void loadConfigs() {
         String wordFilePath = System.getProperty("user.dir") + "/src/main/resources/profanity-list/words.csv";
         String line = "";
 
         try (BufferedReader br = new BufferedReader(new FileReader(new File(wordFilePath)))) {
             while ((line = br.readLine()) != null) {
-                words.addAll(List.of(line.split(",")));
+                words.addAll(List.of(line.split(","))); // Add all words from the current line
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            e.printStackTrace(); // Print stack trace if the file can't be read
         }
     }
 
+    /**
+     * Converts common leetspeak characters into their alphabetic equivalents.
+     * This helps to detect profane words written in disguised forms.
+     *
+     * @param input The input string potentially containing leetspeak
+     * @return A cleaned version of the string with leetspeak characters substituted
+     */
     private static String substituteLeetspeak(String input) {
         return input.replaceAll("1", "i")
                 .replaceAll("!", "i")
@@ -39,15 +51,26 @@ public class TagValidator {
                 .replaceAll("\\$", "s");
     }
 
+    /**
+     * Checks whether a given tag contains any profane word from the loaded list.
+     * It uses multiple heuristics including leetspeak substitution, symbol removal,
+     * and wildcard ('*') replacement to improve detection accuracy.
+     *
+     * @param tag The input tag string to validate
+     * @return true if the tag contains profanity; false otherwise
+     */
     public boolean isProfaneTag(String tag) {
         List<String> tagArray = new ArrayList<>();
-        tagArray.add(substituteLeetspeak(tag.replaceAll("!", ""))); // removes ! e.g. "shit!" -> "shit"
+
+        tagArray.add(substituteLeetspeak(tag.replaceAll("!", "")));
+
         tag = substituteLeetspeak(tag);
-        tagArray.add(tag.replaceAll("[^a-zA-Z]", "").toLowerCase()); // removes everything except letters
+        tagArray.add(tag.replaceAll("[^a-zA-Z]", "").toLowerCase());
 
         tag = tag.toLowerCase().replaceAll("[^a-zA-Z* ]", "");
 
         Collections.addAll(tagArray, tag.split(" "));
+
         char[] vowels = {'a', 'e', 'i', 'o', 'u'};
         for (char letter : vowels) {
             tagArray.add(tag.replace('*', letter));
@@ -56,11 +79,11 @@ public class TagValidator {
         for (String input : tagArray) {
             for (String profane : words) {
                 if (profane.matches(input)) {
-                    return true;
+                    return true; // Profane match found
                 }
             }
         }
+
         return false;
     }
 }
-
