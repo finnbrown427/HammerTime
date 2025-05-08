@@ -36,7 +36,12 @@ public class TagService {
      * @return tag object
      */
     public Tag getTag(String tagName) {
-        Tag tag = new Tag(tagName);
-        return tagRepository.save(tag);
+        Tag foundTag = tagRepository.findByTagName(tagName);
+        if (foundTag == null) {
+            Tag tag = new Tag(tagName);
+            return tagRepository.save(tag);
+        } else {
+            return foundTag;
+        }
     }
 }
