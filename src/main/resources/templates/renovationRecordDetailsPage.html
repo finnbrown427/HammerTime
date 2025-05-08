@@ -103,10 +103,8 @@
         const url = new URL(window.location.href);
         const width = window.innerWidth;
 
-        let newPageSize = 3;
+        let newPageSize = 4;
         if (width < 600) {
-            newPageSize = 1;
-        } else if (width < 1200) {
             newPageSize = 2;
         }
 
