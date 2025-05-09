@@ -132,7 +132,7 @@ area.addEventListener('input', function () {
             rooms.forEach((room, index) => {
                 const li = document.createElement("li");
                 li.textContent = room.name;
-                // li.setAttribute("data-room-id", room.id || "null");
+                li.setAttribute("data-room-id", room.id || "null");
 
                 const hiddenInput = document.createElement("input");
                 hiddenInput.type = "hidden";

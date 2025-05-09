@@ -186,8 +186,6 @@ public class RenovationRecordService {
         tagList.removeIf(tag -> tag.getId() == tagId);
         renovationRecord.setTags(tagList);
         renovationRecordRepository.save(renovationRecord);
-
-        //Now check if any other records own the tag, if they do, skip, if no record owns tag, delete tag entirely
     }
 
 
@@ -202,8 +200,10 @@ public class RenovationRecordService {
 
     /**
      * adds the given tag to the renovation record identified by renovationId
+     * if it is not already part of the record
      * @param renovationId id of record to add
      * @param tag tag to add
+     * @return boolean of whether tag was saved
      */
     public boolean addTagToRenovationRecord (Long renovationId, Tag tag) {
         RenovationRecord renovationRecord = getRenovationRecordById(renovationId);

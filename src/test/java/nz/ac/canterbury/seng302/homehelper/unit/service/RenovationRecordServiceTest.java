@@ -331,7 +331,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testRemoveTag_RenovationRecordOwnsTag_TagRemoved() {
+    public void testRemoveTag_RenovationRecordHasTag_TagRemoved() {
         RenovationRecord renovationRecord = new RenovationRecord("TestRenoRecord", "OldDescription", new ArrayList<>(), mockAccount, null);
         Tag tag = new Tag("TestTag");
         tag.setId(1L);
@@ -344,7 +344,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testRemoveTag_RenovationRecordDoesNotOwnsTag_NoChange() {
+    public void testRemoveTag_RenovationRecordDoesNotHasTag_NoChange() {
         RenovationRecord renovationRecord = new RenovationRecord("TestRenoRecord", "OldDescription", new ArrayList<>(), mockAccount, null);
         Tag tag = new Tag("TestTag");
         tag.setId(1L);
