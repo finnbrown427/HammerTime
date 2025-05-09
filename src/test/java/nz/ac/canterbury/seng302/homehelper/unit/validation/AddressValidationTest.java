@@ -138,7 +138,6 @@ class AddressValidationTest {
             "'L''''Esplanade', false"          //double apostrophes (with escape chars)
     })
     void testSuburbValidation(String suburb, boolean expectedValid) {
-
         boolean invalidSuburb = addressValidator.isInvalidSuburb(suburb, errored, model);
         Assertions.assertEquals(expectedValid, !invalidSuburb, "Address validation failed for: " + suburb);
     }
