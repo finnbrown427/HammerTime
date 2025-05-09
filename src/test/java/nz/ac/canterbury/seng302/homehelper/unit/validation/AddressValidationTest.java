@@ -12,7 +12,7 @@ import org.springframework.ui.Model;
 /**
  * Chat GPT was used to help with test cases
  */
-public class AddressValidationTest {
+class AddressValidationTest {
 
     AddressValidator addressValidator;
     boolean errored;
@@ -63,7 +63,7 @@ public class AddressValidationTest {
             "false", "'', false"
 
     })
-    public void testAddressValidation(String address, boolean expectedValid) {
+    void testAddressValidation(String address, boolean expectedValid) {
         boolean invalidAddress = addressValidator.isInvalidStreetAddress(address, errored, model);
         Assertions.assertEquals(expectedValid, !invalidAddress, "Address validation failed for: " + address);
     }
@@ -137,7 +137,7 @@ public class AddressValidationTest {
             "'Mt  victoria', false",          // double spaces
             "'L''''Esplanade', false"          //double apostrophes (with escape chars)
     })
-    public void testSuburbValidation(String suburb, boolean expectedValid) {
+    void testSuburbValidation(String suburb, boolean expectedValid) {
 
         boolean invalidSuburb = addressValidator.isInvalidSuburb(suburb, errored, model);
         Assertions.assertEquals(expectedValid, !invalidSuburb, "Address validation failed for: " + suburb);

@@ -135,10 +135,9 @@ public class RenovationFormController {
         boolean suburbErrored = addressValidator.isInvalidSuburb(suburb, errored, model);
 
 
-        //TODO: remaining address validation and a check that all address fields or none have been supplied
 
 
-        boolean errored = notUniqueForThisUser || nameErrored || descErrored || roomErrored || streetAddressErrored || suburbErrored;
+        errored = notUniqueForThisUser || nameErrored || descErrored || roomErrored || streetAddressErrored || suburbErrored;
         if (errored) {
             resetModel(model, name, renovationDescription, roomEntities, streetAddress, suburb);
 
@@ -413,7 +412,6 @@ public class RenovationFormController {
         boolean streetAddressErrored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
         boolean suburbErrored = addressValidator.isInvalidSuburb(suburb, errored, model);
 
-        //TODO: remaining address validation and a check that all address fields or none have been supplied
 
         boolean errored = isNotUniqueRecord || nameErrored || descErrored ||  streetAddressErrored || suburbErrored;
         if (errored) {

@@ -134,7 +134,7 @@ public class AccountController {
         errored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
         errored = addressValidator.isInvalidSuburb(suburb, errored, model);
 
-        //TODO: remaining address validation and a check that all address fields or none have been supplied
+
         if (errored) {
             model.addAttribute("fNameText", firstName); // This is how we pass through the users inputs to the refreshed page
             model.addAttribute("lNameText", lastName);
@@ -229,7 +229,7 @@ public class AccountController {
         errored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
         errored = addressValidator.isInvalidSuburb(suburb, errored, model);
 
-        //TODO: remaining address validation and a check that all address fields or none have been supplied
+
 
         if (errored) {
             model.addAttribute("firstName", firstName); // This is how we pass through the users inputs to the refreshed page
