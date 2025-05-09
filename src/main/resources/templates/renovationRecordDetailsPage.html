@@ -157,23 +157,25 @@
         const addTagsButton = document.getElementById('addTagsButton')
         const tagList = document.getElementById('tagUL')
 
-        isPublicCheckBox.addEventListener("click", function (event) {
-            let isPublic = isPublicCheckBox.checked
+        if (isPublicCheckBox) {
+            isPublicCheckBox.addEventListener("click", function (event) {
+                let isPublic = isPublicCheckBox.checked
 
-            // Send to the controller using AJAX
-            const editIsPublicURL = /*[[@{/editIsPublic}]]*/ '';
-            fetch(editIsPublicURL, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRF-TOKEN': csrf_token
-                },
-                body: new URLSearchParams({
-                    isPublic: isPublic,
-                    renovationId: /*[[${renovationRecord.id}]]*/ `${renovationRecord.id}`
-                })
-            }).catch(error => console.error("Error:", error));
-        });
+                // Send to the controller using AJAX
+                const editIsPublicURL = /*[[@{/editIsPublic}]]*/ '';
+                fetch(editIsPublicURL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRF-TOKEN': csrf_token
+                    },
+                    body: new URLSearchParams({
+                        isPublic: isPublic,
+                        renovationId: /*[[${renovationRecord.id}]]*/ `${renovationRecord.id}`
+                    })
+                }).catch(error => console.error("Error:", error));
+            });
+        }
 
         let tags = []
         /*[# th:each="tag : ${renovationRecord.getTags()}"]*/
@@ -221,55 +223,62 @@
                 hiddenInput.value = tag.id;
                 li.appendChild(hiddenInput);
 
-                const closeBtn = document.createElement("SPAN");
-                closeBtn.classList.add("tag-close-button");
-                closeBtn.classList.add("close");
-                closeBtn.textContent = "\u00D7";
-                closeBtn.addEventListener("click", function () {
-                    tags = tags.filter(t => t !== tag);
-                    li.remove();
-                    removeTagFromRecord(hiddenInput.value)
-                });
+                const isOwned = /*[[${userOwnsRecord}]]*/'';
+                if (isOwned) {
+                    const closeBtn = document.createElement("SPAN");
+                    closeBtn.classList.add("tag-close-button");
+                    closeBtn.classList.add("close");
+                    closeBtn.textContent = "\u00D7";
+                    closeBtn.addEventListener("click", function () {
+                        tags = tags.filter(t => t !== tag);
+                        li.remove();
+                        removeTagFromRecord(hiddenInput.value)
+                    });
 
-                li.appendChild(closeBtn);
+                    li.appendChild(closeBtn);
+                }
+
                 tagList.appendChild(li);
             });
         }
 
-        addTagsButton.addEventListener("click", function (event) {
-            let tagNameInput = document.getElementById('tagName')
-            let tagName = tagNameInput.value
-            // Send to the controller using AJAX
-            const addTagUrl = /*[[@{/addTag}]]*/ '';
-            fetch(addTagUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRF-TOKEN': csrf_token
-                },
-                body: new URLSearchParams({
-                    tagName: tagName,
-                    renovationId: /*[[${renovationRecord.id}]]*/ `${renovationRecord.id}`
+        if (addTagsButton) {
+            addTagsButton.addEventListener("click", function (event) {
+                let tagNameInput = document.getElementById('tagName')
+                let tagName = tagNameInput.value
+                // Send to the controller using AJAX
+                const addTagUrl = /*[[@{/addTag}]]*/ '';
+                fetch(addTagUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRF-TOKEN': csrf_token
+                    },
+                    body: new URLSearchParams({
+                        tagName: tagName,
+                        renovationId: /*[[${renovationRecord.id}]]*/ `${renovationRecord.id}`
+                    })
                 })
+                    .then(response => {
+                        const errorMessageDiv = document.querySelector('.alert.alert-danger'); // Find existing error message div
+
+                        if (response.headers.get("tagid")) {
+                            let id = parseInt(response.headers.get("tagid"))
+                            // console.log("Server response:", response);
+                            tags.push({name: tagName, id:id})
+                            updateTagListUI()
+                            tagNameInput.value = '';
+                        } else {
+                            console.log("Not Created")
+                            tagNameInput.value = '';
+                        }
+                    })
+                    .catch(error => console.error("Error:", error));
             })
-                .then(response => {
-                    const errorMessageDiv = document.querySelector('.alert.alert-danger'); // Find existing error message div
+        }
 
-                    if (response.headers.get("tagid")) {
-                        let id = parseInt(response.headers.get("tagid"))
-                        // console.log("Server response:", response);
-                        tags.push({name: tagName, id:id})
-                        updateTagListUI()
-                        tagNameInput.value = '';
-                    } else {
-
-                    }
-                })
-                .catch(error => console.error("Error:", error));
-        })
         updateTagListUI()
     });
-
 </script>
 
 

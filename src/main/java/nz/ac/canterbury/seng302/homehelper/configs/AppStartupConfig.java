@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableAsync;
@@ -36,6 +37,7 @@ import java.util.Random;
 @Profile("app | staging")
 @Configuration
 @EnableAsync
+@Transactional
 public class AppStartupConfig implements ApplicationRunner {
 
     Logger logger = LoggerFactory.getLogger(AppStartupConfig.class);
@@ -152,12 +154,13 @@ public class AppStartupConfig implements ApplicationRunner {
             renovationRecord.setRooms(rooms);
             renovationRecord.setTasks(tasks);
 
+            renovationRecordService.save(renovationRecord);
+
             int numTags = random.nextInt(NUM_TAGS_PER_RECORD)+1;
             for (int l = 0; l < numTags; l++) {
-                renovationRecord.addTag(tags.get(random.nextInt(tags.size())));
+                renovationRecordService.addTagToRenovationRecord(renovationRecord.getId(), tags.get(random.nextInt(tags.size())));
             }
 
-            renovationRecordService.save(renovationRecord);
             for (Room room : rooms) {
                 roomService.saveRoom(room);
             }
@@ -241,13 +244,13 @@ public class AppStartupConfig implements ApplicationRunner {
             renovationRecord.setTasks(tasks);
 
 
+            renovationRecordService.save(renovationRecord);
 
             int numTags = random.nextInt(NUM_TAGS_PER_RECORD)+1;
             for (int l = 0; l < numTags; l++) {
-                renovationRecord.addTag(tags.get(random.nextInt(tags.size())));
+                renovationRecordService.addTagToRenovationRecord(renovationRecord.getId(), tags.get(random.nextInt(tags.size())));
             }
 
-            renovationRecordService.save(renovationRecord);
             for (Room room : rooms) {
                 roomService.saveRoom(room);
             }

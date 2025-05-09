@@ -267,7 +267,7 @@ label {
 .tag-input-wrapper {
     display: flex;
     margin-top: 0px;
-    margin-bottom: 12px;
+    margin-bottom: 0px;
 }
 
 .tag-input-fullscreen {
@@ -331,6 +331,7 @@ label {
     position: relative;
     padding: 0px 24px 0px 8px;
     border: 2px solid #7D1D25;
+    margin-top: 10px;
     border-radius: 0.25rem;
     background: #fff;
     vertical-align: middle;

@@ -205,10 +205,14 @@ public class RenovationRecordService {
      * @param renovationId id of record to add
      * @param tag tag to add
      */
-    public void addTagToRenovationRecord (Long renovationId, Tag tag) {
+    public boolean addTagToRenovationRecord (Long renovationId, Tag tag) {
         RenovationRecord renovationRecord = getRenovationRecordById(renovationId);
-        renovationRecord.addTag(tag);
-        renovationRecordRepository.save(renovationRecord);
+        if (!renovationRecord.getTags().contains(tag)) {
+            renovationRecord.addTag(tag);
+            renovationRecordRepository.save(renovationRecord);
+            return true;
+        }
+        return false;
     }
 }
 

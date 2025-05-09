@@ -219,11 +219,15 @@ public class DisplayRenovationsController {
     @PostMapping("/addTag")
     public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
         Tag tag = tagService.getTag(tagName);
-        renovationRecordService.addTagToRenovationRecord(renovationId, tag);
-
+        boolean isCreated = renovationRecordService.addTagToRenovationRecord(renovationId, tag);
         HttpHeaders responseHeaders = new HttpHeaders();
-        responseHeaders.set("tagId", tag.getId().toString());
-        return new ResponseEntity<>("Tag added successfully!", responseHeaders, HttpStatus.CREATED);
+        if (isCreated){
+            responseHeaders.set("tagId", tag.getId().toString());
+            return new ResponseEntity<>("Tag added successfully!", responseHeaders, HttpStatus.CREATED);
+        } else {
+            return new ResponseEntity<>("Tag not added!", responseHeaders, HttpStatus.NOT_ACCEPTABLE);
+        }
+
     }
 
     /**
