@@ -1,0 +1,144 @@
+package nz.ac.canterbury.seng302.homehelper.unit.validation;
+
+import nz.ac.canterbury.seng302.homehelper.validation.AddressValidator;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.Mockito;
+import org.springframework.ui.Model;
+
+
+/**
+ * Chat GPT was used to help with test cases
+ */
+class AddressValidationTest {
+
+    AddressValidator addressValidator;
+    boolean errored;
+
+
+    private Model model;
+
+    @BeforeEach
+    public void setUp() {
+        addressValidator = new AddressValidator();
+        errored = false;
+        model = Mockito.mock(Model.class);
+    }
+
+
+    @ParameterizedTest
+    @CsvSource({
+            // Valid test cases (successful addresses)
+            "'123 Main St.', true", "'4B Elm Street', true", "'123 Māin St.', true",  // Macron example
+            "'Zeppelinstrasse 4', true", "'12 Fatima Street', true", "'1-3 clyde Road', true", "'1/133 clyde road', " +
+            "true", "'12 Sir William Pickering Drive', true", "'1 clyde-road', true", "'PO Box 17999', true", "'4 st." +
+            " james ave', true",
+
+            // ChatGPT created these extra cases
+            "'1 O’Connell Street', true",         // Unicode apostrophe
+            "'123 Élysée Ave.', true",            // Accented letters
+            "'PO Box 123', true",                 // Valid PO Box without symbols
+            "'1-2/3-4 Complex Blvd', true",       // Compound unit/street number
+            "'1/2-4 King St', true",              // Valid unit-street range
+            "'1\tMain Street', false",            // Tab character
+            "'1\nMain Street', false",            // Newline character
+            "'1M@in Street', false",              // @ in middle
+            "'1 Main Street?', false",            // Ends with ?
+            "'1 Main Street!', false",            // Ends with !
+            "'1 Main Street,', false",            // Ends with comma
+            "'1  Main  Street', false",           // Double spaces
+            "'One Main Street', false",           // Starts with word instead of number
+            "'1 . Main Street', false",           // Space + dot after number
+            "'1', false",                         // Just a number
+
+            // Invalid test cases (unsuccessful addresses)
+            "'123 Main! St.', false", "'Main@Street', false", "'Invalid#Address', false", "'123 Street^', false",
+            "'123 Address$', false", "'-', false ", "' 1', false", "'1 main  street', false", "'                    " +
+            "1g', false", "'1 main st..', false", "'// 1 main street', false", "'1 // main street', false", "'1 main " +
+            "// street', false", "'1 main street //', false", "'.. 1 main street', false", "'1 .. main street', " +
+            "false", "'1 main..street', false", "'1 main .. street', false", "'-1 main street', false",
+            "'1111111111111111', false", "'1--1 clyde road', false", "'1 clyde -- road', false", "'1 clyde--road', " +
+            "false", "'', false"
+
+    })
+    void testAddressValidation(String address, boolean expectedValid) {
+        boolean invalidAddress = addressValidator.isInvalidStreetAddress(address, errored, model);
+        Assertions.assertEquals(expectedValid, !invalidAddress, "Address validation failed for: " + address);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            // Valid test cases (successful suburbs)
+            "'Māngere', true",              // Māori name with macron
+            "'Tāmaki', true",               // Māori name with macron
+            "'Wellington', true",           // Standard suburb name
+            "'Auckland Central', true",     // City center name
+            "'Hāwera', true",               // Māori name with macron
+            "'Mount Eden', true",           // Suburb name with space
+            "'Takapuna', true",             // Māori name without macron
+            "'Papakura', true",             // Valid suburban name
+            "'Queenstown', true",           // Standard suburb name
+            "'Rēweti', true",               // Māori name with macron
+            "'Mānukau', true",              // Māori name with macron
+            "'Mount Roskill', true",        // Name with space
+            "'Bay of Plenty', true",        // Name with space
+            "'Bjørnson', true",             // Name with umlaut
+            "'Pukekohe', true",             // Māori name without macron
+            "'Onehunga', true",             // Māori name without macron
+            "'Hataitai', true",             // Māori name without macron
+            "'Óbidos', true",               // Accented character (Ó)
+            "'Tauranga', true",             // Standard name
+            "'Upper Hutt', true",           // Name with space
+            "'Newtown', true",              // Standard suburb name
+            "'Bluff', true",                // Standard name
+            "'2-4 Grey Lynn', true",        // Suburb with street/compound number
+            "'L''Esplanade', true",         // valid apostrophe placement
+            "'Zürich Park', true",           // valid character (Unicode characters allowed)
+            "'Street123', true",            // valid with numbers
+            "'New-Lynn', true",              //single hyphen
+            "'', true",                 // Empty input
+
+
+            // Invalid test cases (unsuccessful suburbs)
+            "'Main@Street', false",         // Invalid @ symbol
+            "'/Victoria', false",           // invalid character
+            "'1/2-4 Broadway@ Rd.', false", // Invalid @ symbol in the middle
+            "'#Bayside', false",            // Invalid starting character '#'
+            "'!Hillside', false",           // Invalid starting character '!'
+            "'123 Main St.', false",        // Invalid starting number without street name
+            "'*Mount Eden', false",         // Invalid character '*' in suburb
+            "'Wang$ton', false",            // Invalid $ symbol
+            "'F@rndale', false",            // Invalid character '@'
+            "'Rēweti Rd@', false",          // Invalid @ symbol at the end
+            "'St. George', false",          // Period in street name, incorrect formatting
+            "'1-2-3 J@mes St.', false",     // Invalid character '@' in the middle
+            "'3!4 Victoria Rd', false",     // Invalid character '!'
+            "'King St.', false",            // Period at the end of street name
+            "'Main!! Street', false",       // Double exclamation marks
+            "'4/5 Main Rd #1', false",      // Invalid '#' symbol
+            "'London_Street', false",       // Invalid character '_'
+            "'Queen~Street', false",        // Invalid tilde '~'
+            "'1-2 St. James Ave', false",   // Period after street number
+            "'Upper! Hutt', false",         // Invalid '!' character in the middle
+            "'Lions$Park', false",          // Invalid '$' symbol
+            "'Po#no Rd.', false",           // Invalid '#' symbol
+            "'.Auckland', false",           // Invalid starting dot '.'
+            "'-Wellington', false",         // Invalid starting hyphen
+            "'3@3 Brighton Ave', false",     // Invalid character '@'
+            "'123 Street* Rd', false",      // Invalid character '*'
+            "'1-2-3 Park Street...', false", // Ellipsis at the end
+            "'1 P@rk Road', false",         // Invalid character '@'
+            "'#Titirangi', false",          // Invalid starting character '#'
+            "'-1 Remuera Rd', false",       // Invalid leading hyphen
+            "'123 Main St..', false",       // Double dots after street name
+            "'New--Lynn', false",            //double hyphen
+            "'Mt  victoria', false",          // double spaces
+            "'L''''Esplanade', false"          //double apostrophes (with escape chars)
+    })
+    void testSuburbValidation(String suburb, boolean expectedValid) {
+        boolean invalidSuburb = addressValidator.isInvalidSuburb(suburb, errored, model);
+        Assertions.assertEquals(expectedValid, !invalidSuburb, "Address validation failed for: " + suburb);
+    }
+}
