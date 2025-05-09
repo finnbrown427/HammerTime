@@ -103,11 +103,11 @@
                 .then(response => {
                   if (!response.ok) {  // Check if the response status is 2xx
                     if (response.status === 429) {
-                      console.error("API limit reached (429)");
+                      //TODO Add this to controller/backend console.error("API limit reached (429)");
                     } else if (response.status === 404) {
-                      console.error("Location not found (404)");
+                      //TODO Add this to controller/backend console.error("Location not found (404)");
                     } else {
-                      console.error(`HTTP Error: ${response.status}`);
+                      //TODO Add this to controller/backend console.error(`HTTP Error: ${response.status}`);
                     }
                     throw new Error('Fetch error');
                   }
@@ -115,7 +115,7 @@
                 })
                 .then(data => {
                   if (data.error) {
-                    console.error(`API Error: ${data.error}`);
+                    //TODO Add this to controller/backend console.error(`API Error: ${data.error}`);
                     return;
                   }
 
@@ -129,10 +129,10 @@
                   showSuggestions(suggestions);
                 })
                 .catch(err => {
-                  console.error('Error fetching data:', err);
+                  //TODO Add this to controller/backend console.error('Error fetching data:', err);
                 });
       }
-    }, 500);  // Wait 500ms after the last keystroke before sending the request
+    }, 500);  // Wait 500ms after the last keystroke before sending the request to fit with 2 requests per second
   });
 
 
