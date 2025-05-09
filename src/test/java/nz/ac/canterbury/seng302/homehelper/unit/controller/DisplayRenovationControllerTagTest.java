@@ -43,11 +43,13 @@ public class DisplayRenovationControllerTagTest {
         record.setId(id);
         when(renovationRecordServiceSpy.getRenovationRecordById(id)).thenReturn(record);
 
+
         Long tagId = 1L;
         String tagName = "WOW";
         Tag tag = new Tag(tagName);
         tag.setId(tagId);
         when(tagServiceSpy.getTag(tagName)).thenReturn(tag);
+        when(renovationRecordServiceSpy.addTagToRenovationRecord(id, tag)).thenReturn(true);
         ResponseEntity<String> response = displayRenovationsController.addTag(tagName,id);
 
         assertEquals(201, response.getStatusCode().value());
