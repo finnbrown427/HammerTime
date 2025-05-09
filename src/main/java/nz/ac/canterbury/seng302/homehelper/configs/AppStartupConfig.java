@@ -4,13 +4,12 @@ import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.RoomService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -34,6 +33,8 @@ import java.util.Random;
 @EnableAsync
 public class AppStartupConfig implements ApplicationRunner {
 
+    Logger logger = LoggerFactory.getLogger(AppStartupConfig.class);
+
     @Autowired
     private AccountService accountService;
 
@@ -46,10 +47,10 @@ public class AppStartupConfig implements ApplicationRunner {
     @Autowired
     private TaskService taskService;
 
-    private final int NUM_RECORDS = 5;
-    private final int NUM_ROOMS_PER_RECORD = 5;
-    private final int NUM_TASKS_PER_RECORD = 25;
-
+    private static final int NUM_RECORDS = 5;
+    private static final int NUM_ROOMS_PER_RECORD = 5;
+    private static final int NUM_TASKS_PER_RECORD = 25;
+    private static final int LARGE_TASK_COUNT = 45;
 
     /**
      * Creates a default account if one does not exist
@@ -188,7 +189,12 @@ public class AppStartupConfig implements ApplicationRunner {
                 rooms.add(room);
             }
 
-            for (int k = 0; k < NUM_TASKS_PER_RECORD; k++) {
+            int taskCount = random.nextBoolean()
+                    ? NUM_TASKS_PER_RECORD
+                    : LARGE_TASK_COUNT;
+
+            logger.info("Adding {} tasks to renovation record with name {}", taskCount, renovationRecord.getName());
+            for (int k = 0; k < taskCount; k++) {
                 Task task = new Task();
                 task.setName(taskNames.get(k % taskNames.size()) + " Task #" + (k + 1));
                 task.setDescription(taskDescriptions.get(k % taskDescriptions.size()));
