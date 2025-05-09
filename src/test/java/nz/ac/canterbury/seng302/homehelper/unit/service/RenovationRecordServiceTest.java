@@ -358,4 +358,32 @@ public class RenovationRecordServiceTest {
         assertEquals(1, renovationRecord.getTags().size());
     }
 
+    @Test
+    public void testAddTagToRenovationRecord_RenovationRecordHasTag_ReturnFalse() {
+        Long renovationRecordId = 1L;
+        RenovationRecord renovationRecord = new RenovationRecord("TestRenoRecord", "OldDescription", new ArrayList<>(), mockAccount, null);
+        Tag tag = new Tag("TestTag");
+        renovationRecord.setTags(List.of(tag));
+        when(renovationRecordRepositorySpy.findById(renovationRecordId)).thenReturn(Optional.of(renovationRecord));
+
+        boolean isAdded = renovationRecordService.addTagToRenovationRecord(renovationRecordId, tag);
+
+        assertFalse(isAdded);
+        assertEquals(1, renovationRecord.getTags().size());
+    }
+
+    @Test
+    public void testAddTagToRenovationRecord_RenovationRecordDoesNotHaveTag_ReturnTrueAndTagAdded() {
+        Long renovationRecordId = 1L;
+        RenovationRecord renovationRecord = new RenovationRecord("TestRenoRecord", "OldDescription", new ArrayList<>(), mockAccount, null);
+        Tag tag = new Tag("TestTag");
+
+        when(renovationRecordRepositorySpy.findById(renovationRecordId)).thenReturn(Optional.of(renovationRecord));
+        when(renovationRecordRepositorySpy.save(renovationRecord)).thenReturn(renovationRecord);
+
+        boolean isAdded = renovationRecordService.addTagToRenovationRecord(renovationRecordId, tag);
+
+        assertTrue(isAdded);
+        assertEquals(1, renovationRecord.getTags().size());
+    }
 }
