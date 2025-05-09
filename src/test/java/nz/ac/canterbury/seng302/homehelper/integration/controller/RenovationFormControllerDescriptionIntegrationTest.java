@@ -55,6 +55,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
     private RenovationFormController renovationFormController;
 
     private static final int MAX_DESCRIPTION_LENGTH = 512;
+    private static final String STREET_ADDRESS = "12 Ilam road";
+    private static final String SUBURB = "Redwood";
 
     // Set up MockMvc manually
     @PostConstruct
@@ -87,7 +89,9 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "John")
                         .param("renovationDescription", invalidlongDescription)
-                        .param("rooms", room1.getName(), room2.getName()))
+                        .param("rooms", room1.getName(), room2.getName())
+                .param("streetAddress", STREET_ADDRESS)
+                .param("suburb", SUBURB))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("descriptionError", "Renovation record description must be 512 characters or less"));
@@ -113,7 +117,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "John")
                         .param("renovationDescription", validLongDescription)
-                        .param("rooms", room1.getName(), room2.getName()))
+                        .param("rooms", room1.getName(), room2.getName()).param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
@@ -143,7 +148,9 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "John")
                         .param("renovationDescription", validLongDescription)
-                        .param("rooms", room1.getName(), room2.getName()))
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
@@ -173,7 +180,9 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "John")
                         .param("renovationDescription", validLongDescription)
-                        .param("rooms", room1.getName(), room2.getName()))
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
@@ -204,7 +213,9 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "John")
                         .param("renovationDescription", validSpacesAtStartDescription)
-                        .param("rooms", room1.getName(), room2.getName()))
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
@@ -235,7 +246,9 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "John")
                         .param("renovationDescription", validSpacesAtEndDescription)
-                        .param("rooms", room1.getName(), room2.getName()))
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
@@ -283,7 +296,9 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("name", "John")
                         .param("renovationDescription", invalidlongDescription)
                         .param("rooms", roomParams.get(0), roomParams.get(1))
-                        .param("originalName", "John"))
+                        .param("originalName", "John")
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB))
                 .andExpect(view().name("editRenovationRecordPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("descriptionError", "Renovation record description must be 512 characters or less"));
@@ -333,7 +348,9 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("name", "John")
                         .param("renovationDescription", validLongDescription)
                         .param("rooms", roomParams.get(0), roomParams.get(1))
-                        .param("originalName", "John"))
+                        .param("originalName", "John")
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB))
                 .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
@@ -379,7 +396,9 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("name", "John")
                         .param("renovationDescription", validLongDescription)
                         .param("rooms", roomParams.get(0), roomParams.get(1))
-                        .param("originalName", "John"))
+                        .param("originalName", "John")
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB))
                 .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
@@ -426,7 +445,9 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("name", "John")
                         .param("renovationDescription", validLongDescription)
                         .param("rooms", roomParams.get(0), roomParams.get(1))
-                        .param("originalName", "John"))
+                        .param("originalName", "John")
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB))
                 .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
@@ -472,7 +493,9 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("name", "John")
                         .param("renovationDescription", validSpacesAtStartDescription)
                         .param("rooms", roomParams.get(0), roomParams.get(1))
-                        .param("originalName", "John"))
+                        .param("originalName", "John")
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB))
                 .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
@@ -518,7 +541,9 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("name", "John")
                         .param("renovationDescription", validSpacesAtEndDescription)
                         .param("rooms", roomParams.get(0), roomParams.get(1))
-                        .param("originalName", "John"))
+                        .param("originalName", "John")
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB))
                 .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 

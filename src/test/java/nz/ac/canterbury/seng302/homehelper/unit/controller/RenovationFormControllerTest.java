@@ -38,6 +38,18 @@ public class RenovationFormControllerTest {
 
     private Model model;
 
+    private final String VALID_STREET_ADDRESS = "12 ilam road";
+    private final String INVALID_STREET_ADDRESS = "12 ilam road!!";
+    private final String VALID_SUBURB = "Redwood";
+    private final String INVALID_SUBURB = "!!!!!!";
+    private final Long ID = 2L;
+    private final String ORIGINAL_NAME = "House 2";
+    private final String NAME_WITH_WHITE_SPACE = "     House     ";
+    private final String TRIMMED_NAME = "House";
+    private final String NEW_DESCRIPTION = "Updated description";
+    private final List<String> EMPTY_ROOM_LIST = new ArrayList<>();
+
+
     @BeforeAll
     static void initMockControllers() {
         renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
@@ -64,19 +76,14 @@ public class RenovationFormControllerTest {
 
     @Test
     void testForm_DefaultValues() {
-        Model model = Mockito.mock(Model.class);
-
-        String viewName = renovationFormController.submitRecord("Reno1", " ", null, null, false, model);
+        String viewName = renovationFormController.submitRecord("Reno1", " ", null, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, model);
 
         assertEquals("redirect:/myRenovations", viewName);
     }
 
     @Test
     void testForm_WithParameters_ErrorMessage_DescriptionTrimmed() {
-
-        Model model = Mockito.mock(Model.class);
-
-        String viewName = renovationFormController.submitRecord("Renovation", " ", null, null, false,model);
+        String viewName = renovationFormController.submitRecord("Renovation", " ", null, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, model);
 
         assertEquals("redirect:/myRenovations", viewName);
 
@@ -84,9 +91,7 @@ public class RenovationFormControllerTest {
 
     @Test
     void testSubmitForm() {
-
-        Model model = Mockito.mock(Model.class);
-        String viewName = renovationFormController.submitRecord("John", "Example Description", null, null, false,model);
+        String viewName = renovationFormController.submitRecord("John", "Example Description", null, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, model);
 
         assertEquals("redirect:/myRenovations", viewName);
     }
@@ -94,8 +99,7 @@ public class RenovationFormControllerTest {
 
     @Test
     void testSubmitForm_ValidForm_FormSubmitted() {
-        Model model = Mockito.mock(Model.class);
-        String viewName = renovationFormController.submitRecord("UniqueName", "Valid Description", Arrays.asList("Living Room", "Bedroom"), null, false, model);
+        String viewName = renovationFormController.submitRecord("UniqueName", "Valid Description", Arrays.asList("Living Room", "Bedroom"), null, false,  VALID_STREET_ADDRESS, VALID_SUBURB, model);
 
         assertEquals("redirect:/myRenovations", viewName);
     }
@@ -120,11 +124,10 @@ public class RenovationFormControllerTest {
         when(renovationRecordServiceSpy.recordNameNotUniqueForThisUser(eq(accountId), any(RenovationRecord.class))).thenReturn(true);
 
         // Mock the model to check attributes
-        Model model = Mockito.mock(Model.class);
         when(model.getAttribute("originalName")).thenReturn("DifferentName");
 
         // Call the controller method
-        String result = renovationFormController.submitRecord(name, renovationDescription, roomList, null,false,model);
+        String result = renovationFormController.submitRecord(name, renovationDescription, roomList, null,false, VALID_STREET_ADDRESS, VALID_SUBURB, model);
 
         // Assert that the result is "createRenovationRecordPage", meaning we failed validity check
         assertEquals("createRenovationRecordPage", result);
@@ -139,8 +142,6 @@ public class RenovationFormControllerTest {
 
     @Test
     void testSubmitForm_InvalidRoomName() {
-        Model model = Mockito.mock(Model.class);
-
         Room room1 = new Room();
         room1.setName("Living Room");
         Room room2 = new Room();
@@ -150,7 +151,7 @@ public class RenovationFormControllerTest {
 
         Mockito.when(roomService.convertToRooms(Arrays.asList("Living Room", "Invalid@Room"))).thenReturn(roomEntities);
 
-        String viewName = renovationFormController.submitRecord("ValidName", "Valid Description", Arrays.asList("Living Room", "Invalid@Room"),null, false,model);
+        String viewName = renovationFormController.submitRecord("ValidName", "Valid Description", Arrays.asList("Living Room", "Invalid@Room"),null, false, VALID_STREET_ADDRESS, VALID_SUBURB, model);
 
         assertEquals("createRenovationRecordPage", viewName);
         Mockito.verify(model).addAttribute("roomError", "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes");
@@ -161,9 +162,8 @@ public class RenovationFormControllerTest {
 
     @Test
     void testSubmitForm_DescriptionExceedsCharacterLimit() {
-        Model model = Mockito.mock(Model.class);
         String longDescription = "a".repeat(513);
-        String viewName = renovationFormController.submitRecord("ValidName", longDescription, Arrays.asList("Living Room", "Bedroom"), null, false,model);
+        String viewName = renovationFormController.submitRecord("ValidName", longDescription, Arrays.asList("Living Room", "Bedroom"), null, false, VALID_STREET_ADDRESS, VALID_SUBURB, model);
 
         assertEquals("createRenovationRecordPage", viewName);
         Mockito.verify(model).addAttribute("descriptionError", "Renovation record description must be 512 characters or less");
@@ -173,8 +173,7 @@ public class RenovationFormControllerTest {
 
     @Test
     void testSubmitForm_EmptyName() {
-        Model model = Mockito.mock(Model.class);
-        String viewName = renovationFormController.submitRecord("", "Example Description", Arrays.asList("Living Room", "Bedroom"),null,false, model);
+        String viewName = renovationFormController.submitRecord("", "Example Description", Arrays.asList("Living Room", "Bedroom"),null,false, VALID_STREET_ADDRESS, VALID_SUBURB, model);
 
         assertEquals("createRenovationRecordPage", viewName);
         Mockito.verify(model).addAttribute("nameError", "Renovation record name cannot be empty");
@@ -232,12 +231,10 @@ public class RenovationFormControllerTest {
         when(renovationRecordServiceSpy.recordNameNotUniqueForThisUser(eq(accountId), argThat(record ->
                 record.getName().equals(trimmedName)))).thenReturn(true);
 
-        // Mock the model to check attributes
-        Model model = Mockito.mock(Model.class);
         when(model.getAttribute("originalName")).thenReturn("DifferentName");
 
         // Call the controller method
-        String result = renovationFormController.submitRecord(nameWithWhitespace, renovationDescription, roomList, null, false,model);
+        String result = renovationFormController.submitRecord(nameWithWhitespace, renovationDescription, roomList, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, model);
 
         // Assert that we go back to the form due to non-unique name
         assertEquals("createRenovationRecordPage", result);
@@ -271,8 +268,7 @@ public class RenovationFormControllerTest {
         when(renovationRecordServiceSpy.recordNameNotUniqueForThisUser(eq(accountId), argThat(record ->
                 record.getName().equals(trimmedName)))).thenReturn(true);
 
-        Model model = Mockito.mock(Model.class);
-        String result = renovationFormController.updateForm(id, nameWithWhitespace, newDescription, roomList, originalName, "", false, null, model);
+        String result = renovationFormController.updateForm(id, nameWithWhitespace, newDescription, roomList, originalName, "", false, VALID_STREET_ADDRESS, VALID_SUBURB, model);
 
         // Assert: should stay on the edit page
         assertEquals("editRenovationRecordPage", result);
@@ -282,5 +278,47 @@ public class RenovationFormControllerTest {
         Mockito.verify(model).addAttribute("displayName", nameWithWhitespace.trim());
         Mockito.verify(model).addAttribute("displayRenovationDescription", newDescription);
         Mockito.verify(model).addAttribute("displayRooms", roomList);
+    }
+
+    @Test
+    void testUpdateForm_invalidStreetAddress_UpdateUnsuccessful() {
+
+        Account mockAccount = Mockito.mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(mockAccount.getRenovationRecords()).thenReturn(new ArrayList<>());
+
+        RenovationRecord recordToEdit = new RenovationRecord(ORIGINAL_NAME, NEW_DESCRIPTION, new ArrayList<>(), mockAccount, null);
+        recordToEdit.setId(ID);
+        when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
+
+        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, INVALID_STREET_ADDRESS, VALID_SUBURB, model);
+        verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE.trim());
+        verify(model).addAttribute("displayRenovationDescription", NEW_DESCRIPTION);
+        verify(model).addAttribute("displayRooms", EMPTY_ROOM_LIST);
+        verify(model).addAttribute("streetAddressError", "Street address contains invalid characters.");
+        verify(model).addAttribute("streetAddressClass", "is-invalid");
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        assertEquals("editRenovationRecordPage", path);
+    }
+
+    @Test
+    void testUpdateForm_invalidSuburb_UpdateUnsuccessful() {
+
+        Account mockAccount = Mockito.mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(mockAccount.getRenovationRecords()).thenReturn(new ArrayList<>());
+
+        RenovationRecord recordToEdit = new RenovationRecord(ORIGINAL_NAME, NEW_DESCRIPTION, new ArrayList<>(), mockAccount, null);
+        recordToEdit.setId(ID);
+        when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
+
+        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, VALID_STREET_ADDRESS, INVALID_SUBURB, model);
+        verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE.trim());
+        verify(model).addAttribute("displayRenovationDescription", NEW_DESCRIPTION);
+        verify(model).addAttribute("displayRooms", EMPTY_ROOM_LIST);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburbError", "Suburb contains invalid characters.");
+        verify(model).addAttribute("suburbClass", "is-invalid");
+        assertEquals("editRenovationRecordPage", path);
     }
 }

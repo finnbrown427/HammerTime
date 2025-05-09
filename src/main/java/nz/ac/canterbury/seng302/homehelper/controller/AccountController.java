@@ -8,7 +8,6 @@ import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.validation.*;
-import org.apache.tomcat.util.codec.binary.Base64;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +32,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -133,8 +131,8 @@ public class AccountController {
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, currentUserEmail, accountExists, true, false, false, false);
-        errored = addressValidator.isValidStreetAddress(streetAddress, errored, model);
-        errored = addressValidator.isValidSuburb(suburb, errored, model);
+        errored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
+        errored = addressValidator.isInvalidSuburb(suburb, errored, model);
 
         //TODO: remaining address validation and a check that all address fields or none have been supplied
         if (errored) {
@@ -228,8 +226,8 @@ public class AccountController {
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, null, accountExists, false, false, true, false);
         errored = passwordValidator.validatePassword(password, confirmPassword, model, null, errored, false, false, accountExists, false, true, false);
-        errored = addressValidator.isValidStreetAddress(streetAddress, errored, model);
-        errored = addressValidator.isValidSuburb(suburb, errored, model);
+        errored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
+        errored = addressValidator.isInvalidSuburb(suburb, errored, model);
 
         //TODO: remaining address validation and a check that all address fields or none have been supplied
 

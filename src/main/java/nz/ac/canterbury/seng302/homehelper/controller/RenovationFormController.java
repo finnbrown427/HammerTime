@@ -18,12 +18,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 
@@ -133,8 +131,8 @@ public class RenovationFormController {
         boolean nameErrored = renovationNameValidator.isValidRenovationName(renovationRecord.getName(), model, true, notUniqueForThisUser, trimmedName, false);
         boolean descErrored = renovationDescriptionValidator.isInvalidRenovationDescription(renovationRecord.getRenovationDescription(), model);
         boolean roomErrored = renovationRoomValidator.isInvalidRoom(model, roomEntities);
-        boolean streetAddressErrored = addressValidator.isValidStreetAddress(streetAddress, errored, model);
-        boolean suburbErrored = addressValidator.isValidSuburb(suburb, errored, model);
+        boolean streetAddressErrored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
+        boolean suburbErrored = addressValidator.isInvalidSuburb(suburb, errored, model);
 
 
         //TODO: remaining address validation and a check that all address fields or none have been supplied
@@ -349,7 +347,6 @@ public class RenovationFormController {
      * @param roomErrorExists A flag indicating if there are errors related to room data.
      * @param streetAddress The street address for the renovation location.
      * @param suburb The suburb where the renovation is taking place.
-     * @param redirectAttributes Attributes for flash messages or redirect data.
      * @return A string indicating the redirect URL to the user's renovations page.
      */
     @PostMapping("/editRenovationRecord/{id}/update")
@@ -362,7 +359,6 @@ public class RenovationFormController {
                              @RequestParam(name = "roomErrorExists", required = false) boolean roomErrorExists,
                              @RequestParam(name = "streetAddress") String streetAddress,
                              @RequestParam(name = "suburb") String suburb,
-                             RedirectAttributes redirectAttributes,
                              Model model) {
         logger.info("POST /editRenovationRecord/{id}/update");
         model.addAttribute("displayFloatingRoomName", floatingRoomName);
@@ -414,8 +410,8 @@ public class RenovationFormController {
         boolean nameErrored = renovationNameValidator.isValidRenovationName(trimmedName, model, false, isNotUniqueRecord, originalName, false);
         boolean descErrored = renovationDescriptionValidator.isInvalidRenovationDescription(newDescription, model);
         boolean roomErrored = renovationRoomValidator.isInvalidRoom(model, updatedRooms);
-        boolean streetAddressErrored = addressValidator.isValidStreetAddress(streetAddress, errored, model);
-        boolean suburbErrored = addressValidator.isValidSuburb(suburb, errored, model);
+        boolean streetAddressErrored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
+        boolean suburbErrored = addressValidator.isInvalidSuburb(suburb, errored, model);
 
         //TODO: remaining address validation and a check that all address fields or none have been supplied
 
@@ -446,8 +442,6 @@ public class RenovationFormController {
                              @RequestParam(name = "taskDescription") String newDescription,
                              @RequestParam(name = "roomSelection", required = false) List<String> roomsSelected,
                              @RequestParam(name = "taskDueDate") String newDate,
-                             @RequestParam(name = "streetAddress") String streetAddress,
-                             @RequestParam(name = "suburb") String suburb,
                              Model model) {
         logger.info("POST /editRenovationTask/{id}/update");
 

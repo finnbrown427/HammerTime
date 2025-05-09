@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.springframework.ui.Model;
 
 
@@ -17,13 +17,14 @@ public class AddressValidationTest {
     AddressValidator addressValidator;
     boolean errored;
 
-    @Mock
-    Model model;
+
+    private Model model;
 
     @BeforeEach
     public void setUp() {
         addressValidator = new AddressValidator();
         errored = false;
+        model = Mockito.mock(Model.class);
     }
 
 
@@ -63,8 +64,8 @@ public class AddressValidationTest {
 
     })
     public void testAddressValidation(String address, boolean expectedValid) {
-        boolean isValid = addressValidator.isValidStreetAddress(address, errored, model);
-        Assertions.assertEquals(expectedValid, isValid, "Address validation failed for: " + address);
+        boolean invalidAddress = addressValidator.isInvalidStreetAddress(address, errored, model);
+        Assertions.assertEquals(expectedValid, !invalidAddress, "Address validation failed for: " + address);
     }
 
     @ParameterizedTest
@@ -97,6 +98,7 @@ public class AddressValidationTest {
             "'Zürich Park', true",           // valid character (Unicode characters allowed)
             "'Street123', true",            // valid with numbers
             "'New-Lynn', true",              //single hyphen
+            "'', true",                 // Empty input
 
 
             // Invalid test cases (unsuccessful suburbs)
@@ -131,14 +133,13 @@ public class AddressValidationTest {
             "'#Titirangi', false",          // Invalid starting character '#'
             "'-1 Remuera Rd', false",       // Invalid leading hyphen
             "'123 Main St..', false",       // Double dots after street name
-            "'', false",                 // Empty input
             "'New--Lynn', false",            //double hyphen
             "'Mt  victoria', false",          // double spaces
             "'L''''Esplanade', false"          //double apostrophes (with escape chars)
     })
     public void testSuburbValidation(String suburb, boolean expectedValid) {
 
-        boolean isValid = addressValidator.isValidSuburb(suburb, errored, model);
-        Assertions.assertEquals(expectedValid, isValid, "Address validation failed for: " + suburb);
+        boolean invalidSuburb = addressValidator.isInvalidSuburb(suburb, errored, model);
+        Assertions.assertEquals(expectedValid, !invalidSuburb, "Address validation failed for: " + suburb);
     }
 }

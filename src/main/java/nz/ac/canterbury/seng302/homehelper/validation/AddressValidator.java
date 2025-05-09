@@ -18,9 +18,11 @@ public class AddressValidator {
     /**
      * Compares the street address for valid format and characters
      * @param address street address string entered by user when registering
+     * @param errored the errored variable that is passed in from the controller
+     * @param model  the model from the HTML to pass error messages back to the user
      * @return true if the street address matches the pattern
      */
-    public boolean isValidStreetAddress(String address, boolean errored, Model model) {
+    public boolean isInvalidStreetAddress(String address, boolean errored, Model model) {
 
         address = address.trim();
         if (!VALID_ADDRESS_PATTERN.matcher(address).matches()) {
@@ -34,10 +36,14 @@ public class AddressValidator {
     /**
      * Compares the suburb address for valid format and characters
      * @param suburb  string entered by user when registering
+     * @param errored the errored variable that is passed in from the controller
+     * @param model  the model from the HTML to pass error messages back to the user
      * @return true if the suburb matches the pattern
      */
-    public boolean isValidSuburb(String suburb,boolean errored, Model model) {
+    public boolean isInvalidSuburb(String suburb, boolean errored, Model model) {
         suburb = suburb.trim();
+
+        //Suburb is an optionl field and can be left blank
         if (suburb.isEmpty()) {
             return errored;
         }
