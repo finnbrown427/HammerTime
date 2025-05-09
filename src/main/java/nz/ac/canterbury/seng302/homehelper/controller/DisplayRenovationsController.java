@@ -1,20 +1,26 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.service.DisplayRenovationsService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -27,12 +33,14 @@ public class DisplayRenovationsController {
     private final RenovationRecordService renovationRecordService;
     private final AccountService accountService;
     private final AuthenticationService authenticationService = new AuthenticationService();
+    private final TagService tagService;
     private final DisplayRenovationsService displayRenovationsService;
 
 
-    public DisplayRenovationsController(RenovationRecordService renovationRecordService, AccountService accountService, DisplayRenovationsService displayRenovationsService) {
+    public DisplayRenovationsController(RenovationRecordService renovationRecordService, AccountService accountService, DisplayRenovationsService displayRenovationsService, TagService tagService) {
         this.renovationRecordService = renovationRecordService;
         this.accountService = accountService;
+        this.tagService = tagService;
         this.displayRenovationsService = displayRenovationsService;
     }
 
@@ -90,7 +98,7 @@ public class DisplayRenovationsController {
 
         // Pagination bar logic/page number calculation from ChatGPT
         List<Task> allTasks = renovationRecordService.getRenovationRecordById(id).getTasks();
-        displayRenovationsService.calculatePagination(model,allTasks,page, pageSize );
+        displayRenovationsService.calculatePagination(model,allTasks,page, pageSize, false);
 
         // User access attributes
         model.addAttribute("isLoggedIn", accountService.isUserLoggedIn());
@@ -180,12 +188,68 @@ public class DisplayRenovationsController {
 
         // Pagination bar logic/page number calculation from ChatGPT
         List<Task> allTasks = renovationRecordService.getRenovationRecordById(id).getTasks();
-        displayRenovationsService.calculatePagination(model,allTasks,page, pageSize );
+        displayRenovationsService.calculatePagination(model,allTasks,page, pageSize, true);
 
         model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
         model.addAttribute("pageTitleUrl", "/browseRenovationsPage");
         model.addAttribute("pageTitle", "Browse Renovations");
         return "renovationRecordDetailsPage";
+    }
+
+    /**
+     * Saves the is public status to the database, and sends success response back to Javascript
+     * @param isPublic boolean value to update in DB
+     * @param renovationId renovation record to update isPublic val
+     * @return response entity
+     */
+    @PostMapping("/editIsPublic")
+    public ResponseEntity<String> isPublic(@RequestParam String isPublic, @RequestParam Long renovationId) {
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        renovationRecord.setIsPublic(Boolean.parseBoolean(isPublic));
+        renovationRecordService.save(renovationRecord);
+        return ResponseEntity.ok("Successfully made record public!"); // Success message
+    }
+
+    /**
+     * Adds a tag to the renovation record and saves it to database
+     * @param tagName name of the tag
+     * @param renovationId id of the record the tag should be linked to
+     * @return response entity
+     */
+    @PostMapping("/addTag")
+    public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
+        Tag tag = tagService.getTag(tagName);
+        boolean isCreated = renovationRecordService.addTagToRenovationRecord(renovationId, tag);
+        HttpHeaders responseHeaders = new HttpHeaders();
+        if (isCreated){
+            responseHeaders.set("tagId", tag.getId().toString());
+            return new ResponseEntity<>("Tag added successfully!", responseHeaders, HttpStatus.CREATED);
+        } else {
+            return new ResponseEntity<>("Tag not added!", responseHeaders, HttpStatus.NOT_ACCEPTABLE);
+        }
+
+    }
+
+    /**
+     * Removes a tag from a renovation record and updates it in the database
+     * @param tagId id of the tag
+     * @param renovationId id of the record the tag should be linked to
+     * @return response entity
+     */
+    @PostMapping("removeTag")
+    public ResponseEntity<String> removeTag(@RequestParam int tagId, @RequestParam Long renovationId) {
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        renovationRecordService.removeTagFromRenovationRecord(renovationRecord, tagId);
+        tagService.checkTagIsOwned(tagId);
+        return ResponseEntity.ok("Tag removed successfully!");
+    }
+
+    @GetMapping("/renovationSearchResultsPage")
+    public String showSearchResults(@RequestParam("query") String query, Model model) {
+        // todo Add search logic here (e.g. query DB)
+        model.addAttribute("query", query);
+        // todo model.addAttribute("results", searchResults);
+        return "renovationSearchResultsPage";
     }
 
 }

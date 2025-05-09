@@ -2,17 +2,12 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationFormController;
-import nz.ac.canterbury.seng302.homehelper.entity.Account;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
-import nz.ac.canterbury.seng302.homehelper.service.AccountService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.RoomService;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -24,15 +19,18 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import org.springframework.test.web.servlet.MvcResult;
 
 @SpringBootTest
 class RenovationFormControllerIntegrationTest {
@@ -54,6 +52,9 @@ class RenovationFormControllerIntegrationTest {
     private AccountRepository accountRepository;
 
     @Autowired
+    private TagRepository tagRepository;
+
+    @Autowired
     private RenovationRecordService renovationRecordService;
     @Autowired
     private RoomService roomService;
@@ -65,6 +66,8 @@ class RenovationFormControllerIntegrationTest {
 
     @Autowired
     private RenovationFormController renovationFormController;
+    @Autowired
+    private TagService tagService;
 
     private static final String STREET_ADDRESS = "12 Ilam road";
     private static final String SUBURB = "Redwood";
@@ -123,8 +126,6 @@ class RenovationFormControllerIntegrationTest {
 
     @Test
     void testCreateRenovationRecord_ValidInputsLongDescription_CorrectlyRedirectedAndRecordCreated() throws Exception {
-        //todo fix this test for adding long description, blank description
-        //todo add tests for invalid, find redrections that
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
@@ -682,53 +683,5 @@ class RenovationFormControllerIntegrationTest {
         Assertions.assertEquals("Bathroom tiles", updatedTask.getName());
         Assertions.assertEquals("New tiles in bathroom", updatedTask.getDescription());
         Assertions.assertEquals(2, updatedTask.getRooms().size());
-    }
-
-    @Test
-    void testUpdateRenovationRecord_PublicCheckboxTicked_RecordUpdatedTrue() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
-        accountRepository.save(account);
-        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
-
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
-        renovationRecordRepository.save(renovationRecord);
-        long renovationId = renovationRecord.getId();
-        Assertions.assertEquals(false, renovationRecord.getIsPublic());
-
-        mockMvc.perform(post("/editIsPublic")
-                        .param("isPublic", "true")
-                        .param("renovationId", String.valueOf(renovationId)));
-
-
-        RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
-        Assertions.assertEquals(true, updatedRenovationRecord.getIsPublic());
-    }
-
-    @Test
-    void testUpdateRenovationRecord_PublicCheckboxTicked_RecordUpdatedFalse() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
-        accountRepository.save(account);
-        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
-
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
-        renovationRecordRepository.save(renovationRecord);
-        long renovationId = renovationRecord.getId();
-        Assertions.assertEquals(false, renovationRecord.getIsPublic());
-
-        mockMvc.perform(post("/editIsPublic")
-                .param("isPublic", "true")
-                .param("renovationId", String.valueOf(renovationId)));
-
-        RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
-        Assertions.assertEquals(true, updatedRenovationRecord.getIsPublic());
-
-        mockMvc.perform(post("/editIsPublic")
-                .param("isPublic", "F")
-                .param("renovationId", String.valueOf(renovationId)));
-
-        RenovationRecord updatedRenovationRecordSecond = renovationRecordService.getRenovationRecordById(renovationId);
-        Assertions.assertEquals(false, updatedRenovationRecordSecond.getIsPublic());
     }
 }

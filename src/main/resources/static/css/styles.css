@@ -267,7 +267,7 @@ label {
 .tag-input-wrapper {
     display: flex;
     margin-top: 0px;
-    margin-bottom: 12px;
+    margin-bottom: 0px;
 }
 
 .tag-input-fullscreen {
@@ -327,6 +327,80 @@ label {
     filter: brightness(0.8);
 }
 
+.tag-li {
+    position: relative;
+    padding: 0px 24px 0px 8px;
+    border: 2px solid #7D1D25;
+    margin-top: 10px;
+    border-radius: 0.25rem;
+    background: #fff;
+    vertical-align: middle;
+
+    @media (min-width: 0px) {
+        min-width: 100%;
+        max-width: 100%;
+        margin-bottom:4px;
+    }
+    @media (min-width: 992px) {
+        margin-right: 4px;
+        min-width: 10%;
+        max-width: 50%;
+    }
+    @media (min-width: 1200px) {
+        margin-right: 4px;
+        min-width: 5%;
+        max-width: 30%;
+    }
+}
+
+.tag-li.expanded {
+    @media (min-width: 900px) {
+        max-width: none;
+    }
+}
+
+.tag-close-button {
+    height: 100%;
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.tag-text {
+    display: inline-block;
+    align-content: center;
+    max-width: 100%;
+    flex:1;
+    height:100%;
+    cursor: pointer;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.tag-text.expanded {
+
+    @media (min-width: 0px) {
+        overflow: visible;
+        white-space: normal;
+        text-overflow: unset;
+    }
+    @media (min-width: 900px){
+        white-space: nowrap;
+        text-overflow: unset;
+        overflow: visible;
+    }
+}
+
+#tagUL {
+    list-style-type: none;
+    padding-left: 0;
+    margin-left: 0;
+}
+
 .public-checkbox .form-check-input {
     cursor: pointer;
     box-shadow: none;
@@ -342,7 +416,6 @@ label {
 .public-checkbox .form-check-label {
     cursor: pointer;
 
-    /* Medium screens (tablets) */
     @media (min-width: 0px) {
         font-size: 1em;
     }

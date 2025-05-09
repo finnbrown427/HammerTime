@@ -1,23 +1,38 @@
 <div th:fragment="pagination(currentPage, totalPages, baseUrl)" class="d-flex flex-column align-items-center justify-content-center mt-3">
     <nav>
         <ul class="pagination">
+            <!-- First -->
+            <li th:classappend="${currentPage == 1} ? 'disabled'" class="page-item">
+                <a class="page-link" th:href="${baseUrl + (1)}">First</a>
+            </li>
+
             <!-- Prev -->
             <li th:classappend="${currentPage == 1} ? 'disabled'" class="page-item">
                 <a class="page-link" th:href="${baseUrl + (currentPage - 1)}">Prev</a>
             </li>
 
-            <!-- Pages -->
-            <li class="page-item"
+            <!-- Pages (really small screens) -->
+            <li class="page-item d-inline-block d-sm-none active">
+                <a class="page-link" th:href="${baseUrl + currentPage}" th:text="${currentPage}">1</a>
+            </li>
+
+            <!-- Pages otherwise -->
+            <li class="page-item d-none d-sm-inline-block"
                 th:each="i : ${#numbers.sequence(
-                        currentPage > 2 ? currentPage - 2 : 1,
-                        totalPages < currentPage + 2 ? totalPages : currentPage + 2)}"
-                th:classappend="${i == currentPage} ? 'active'">
+                      currentPage > 2 ? currentPage - 2 : 1,
+                      totalPages < currentPage + 2 ? totalPages : currentPage + 2)}"
+                th:classappend="${i == currentPage} ? ' active'">
                 <a class="page-link" th:href="${baseUrl + i}" th:text="${i}">1</a>
             </li>
 
             <!-- Next -->
             <li th:classappend="${currentPage == totalPages} ? 'disabled'" class="page-item">
                 <a class="page-link" th:href="${baseUrl + (currentPage + 1)}">Next</a>
+            </li>
+
+            <!-- Last -->
+            <li th:classappend="${currentPage == totalPages} ? 'disabled'" class="page-item">
+                <a class="page-link" th:href="${baseUrl + (totalPages)}">Last</a>
             </li>
         </ul>
     </nav>
