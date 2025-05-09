@@ -48,11 +48,7 @@ sonarqube-report: # Got ChatGPT to make it so that the coverage reports are all 
     - job: cucumber-acceptance-tests
       artifacts: true
   script:
-    ./gradlew sonarqube \
-    -Dsonar.coverage.jacoco.xmlReportPaths=\
-    build/reports/coverage/test.xml,\
-    build/reports/coverage/integration.xml,\
-    build/reports/coverage/cucumber.xml
+    ./gradlew sonarqube
 
 integration-tests:
   stage: test
