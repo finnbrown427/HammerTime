@@ -1,9 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Account;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validation.DateFormatValidation;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationDescriptionValidator;
@@ -26,7 +23,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 
@@ -493,19 +489,5 @@ public class RenovationFormController {
             return ResponseEntity.badRequest().body("Renovation record room names must only include letters, numbers, spaces, dots, hyphens, or apostrophes.");
         }
         return ResponseEntity.ok("Room added successfully!"); // Success message
-    }
-
-    /**
-     * Saves the is public status to the database, and sends success response back to Javascript
-     * @param isPublic boolean value to update in DB
-     * @param renovationId renovation record to update isPublic val
-     * @return response entity
-     */
-    @PostMapping("/editIsPublic")
-    public ResponseEntity<String> isPublic(@RequestParam String isPublic, @RequestParam Long renovationId) {
-        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
-        renovationRecord.setIsPublic(Boolean.parseBoolean(isPublic));
-        renovationRecordService.save(renovationRecord);
-        return ResponseEntity.ok("Successfully made record public!"); // Success message
     }
 }

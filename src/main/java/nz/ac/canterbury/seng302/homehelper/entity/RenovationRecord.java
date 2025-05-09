@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -41,6 +42,13 @@ public class RenovationRecord {
     @JoinColumn(name = "renovation_record_id")
     private List<Task> tasks;
 
+    @ManyToMany
+    @JoinTable( name = "record_tag",
+            joinColumns = @JoinColumn(name = "renovation_id"),
+            inverseJoinColumns = @JoinColumn(name = "tag_id")
+    )
+    private List<Tag> tags;
+
     @Column
     private Boolean isPublic;
 
@@ -62,6 +70,7 @@ public class RenovationRecord {
         this.account = account;
         this.tasks = tasks;
         this.isPublic = false;
+        this.tags = new ArrayList<>();
     }
 
     public Boolean getIsPublic() {
@@ -127,6 +136,13 @@ public class RenovationRecord {
     public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
         this.createdTimestamp = createdTimestamp;
     }
+
+    public List<Tag> getTags () {return tags;}
+
+    public void setTags (List<Tag> tags){this.tags = tags;}
+
+    public void addTag (Tag tag) {this.tags.add(tag);}
+
 
     @Override
     public String toString() {
