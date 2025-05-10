@@ -82,7 +82,7 @@
 
 
 
-<script>
+<script th:inline="javascript">
   let debounceTimeout;
 
   document.getElementById('address').addEventListener('input', function () {
@@ -91,7 +91,8 @@
 
     debounceTimeout = setTimeout(function () {
       if (query.length > 1) {
-        fetch(`/api/address/search?query=${encodeURIComponent(query)}`)
+        const locationSearchUrl = /*[[@{/api/address/search?query=}]]*/ '';
+        fetch(`${locationSearchUrl}${encodeURIComponent(query)}`)
                 .then(response => {
                   if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);

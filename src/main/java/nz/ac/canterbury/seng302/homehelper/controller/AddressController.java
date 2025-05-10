@@ -11,7 +11,7 @@ import java.util.Map;
 @RequestMapping("/api/address")
 public class AddressController {
 
-    @Value("${LOCATIONIQ_API_KEY}")
+    @Value("${locationiq.api-key}")
     private String apiKey;
 
     @GetMapping("/search")
