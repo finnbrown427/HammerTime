@@ -93,25 +93,22 @@
       if (query.length > 1) {
         const locationSearchUrl = /*[[@{/api/address/search?query=}]]*/ '';
         fetch(`${locationSearchUrl}${encodeURIComponent(query)}`)
-                .then(response => {
-                  if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                  }
-                  return response.json();
-                })
+                .then(response => response.json())
                 .then(data => {
-                  const suggestions = data.map(item => ({
-                    label: item.display_name,
-                    lat: item.lat,
-                    lon: item.lon
-                  }));
-                  showSuggestions(suggestions);
-                })
-                //TODO remove these logs from the final implementation
-                //TODO debug error with json response
-                //  possibly due to the new position of the API key or URL
-                //  check the API key in application.properties needs to be changed from .datasoure
-                .catch(err => console.error('Error fetching data:', err));
+                  const dropdown = document.getElementById('suggestions');
+
+                  if (Array.isArray(data) && data.length > 0) {
+                    const suggestions = data.map(item => ({
+                      label: item.display_name,
+                      lat: item.lat,
+                      lon: item.lon
+                    }));
+                    showSuggestions(suggestions);
+                  } else {
+                    showSuggestions([]);
+                    dropdown.innerHTML = `<div class="text-warning p-2">No address suggestions found.</div>`;
+                  }
+                });
       }
     }, 500);  // Wait 500ms after the last keystroke before sending the request to fit with 2 requests per second
   });
