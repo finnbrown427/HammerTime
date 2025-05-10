@@ -66,72 +66,9 @@
         </div>
       </form>
     </div>
-
-    <form style="margin-bottom: 100px;">
-      <label for="address">Enter Address:</label>
-      <input type="text" id="address" name="address" autocomplete="off">
-    </form>
-
-
-    <div id="suggestions" style="border: 1px solid #ccc; max-height: 200px; overflow-y: auto;"></div>
-    <input type="hidden" id="lat" name="latitude">
-    <input type="hidden" id="lon" name="longitude">
-
   </div>
 </div>
 
-
-
-<script th:inline="javascript">
-  let debounceTimeout;
-
-  document.getElementById('address').addEventListener('input', function () {
-    const query = this.value;
-    clearTimeout(debounceTimeout);
-
-    debounceTimeout = setTimeout(function () {
-      if (query.length > 1) {
-        const locationSearchUrl = /*[[@{/api/address/search?query=}]]*/ '';
-        fetch(`${locationSearchUrl}${encodeURIComponent(query)}`)
-                .then(response => response.json())
-                .then(data => {
-                  const dropdown = document.getElementById('suggestions');
-
-                  if (Array.isArray(data) && data.length > 0) {
-                    const suggestions = data.map(item => ({
-                      label: item.display_name,
-                      lat: item.lat,
-                      lon: item.lon
-                    }));
-                    showSuggestions(suggestions);
-                  } else {
-                    showSuggestions([]);
-                    dropdown.innerHTML = `<div class="text-warning p-2">No address suggestions found.</div>`;
-                  }
-                });
-      }
-    }, 500);  // Wait 500ms after the last keystroke before sending the request to fit with 2 requests per second
-  });
-
-
-  function showSuggestions(suggestions) {
-    const dropdown = document.getElementById('suggestions');
-    dropdown.innerHTML = '';
-    suggestions.forEach(suggestion => {
-      const item = document.createElement('div');
-      item.textContent = suggestion.label;
-      item.classList.add('suggestion-item');
-      item.addEventListener('click', () => selectSuggestion(suggestion));
-      dropdown.appendChild(item); }
-  );}
-
-  function selectSuggestion(suggestion) {
-    document.getElementById('address').value = suggestion.label;
-    document.getElementById('lat').value = suggestion.lat;
-    document.getElementById('lon').value = suggestion.lon;
-    document.getElementById('suggestions').innerHTML = ''; // Clear suggestions
-  }
-</script>
 
 
 

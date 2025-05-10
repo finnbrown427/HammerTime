@@ -24,9 +24,10 @@ public class AddressController {
 
             String viewbox = "172.153015,-43.903829,173.196716,-43.272206";
             String url = String.format(
-                    "https://us1.locationiq.com/v1/search.php?key=%s&q=%s&format=json&viewbox=%s&bounded=0",
+                    "https://us1.locationiq.com/v1/search.php?key=%s&q=%s&format=json&viewbox=%s&bounded=0&addressdetails=1",
                     apiKey, query, viewbox
             );
+
 
             RestTemplate restTemplate = new RestTemplate();
             ResponseEntity<List> response = restTemplate.getForEntity(url, List.class);

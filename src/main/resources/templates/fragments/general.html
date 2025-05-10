@@ -119,10 +119,15 @@
             <h6 class="fw-bold mb-0 fs-6 text-secondary" style="padding-top: 20px">Address (Optional)</h6>
             <p class="text-muted"></p>
         </div>
-        <div class="form-floating mb-3" style="margin-bottom: 20px;">
-            <input type="text" class="form-control rounded-3" id="streetAddress" name="streetAddress" placeholder="123 Main St" th:classappend="${streetAddressClass}" th:value="${streetAddress}">
+        <div class="form-floating mb-3 position-relative" style="margin-bottom: 20px;">
+            <input type="text" class="form-control rounded-3" id="streetAddress" name="streetAddress" placeholder="123 Main St"
+                   th:classappend="${streetAddressClass}" th:value="${streetAddress}" autocomplete="false">
             <label for="streetAddress">Street Address</label>
             <div class="invalid-feedback" th:text="${streetAddressError}"></div>
+            <!-- Suggestions dropdown -->
+            <!-- TODO hide this when user does not have this field selected
+                 TODO change displayed parts of address to reduce crowding-->
+            <div id="suggestions" class="dropdown-menu show" style="width: 100%; max-height: 200px; overflow-y: auto; position: absolute; z-index: 1000;"></div>
         </div>
         <div class="row mb-3" style="margin-bottom: 20px;"> <!-- Suburb + Postcode side by side -->
             <div class="col-md-6 mb-3 mb-md-0">
@@ -150,6 +155,60 @@
             <label for="country">Country</label>
             <div class="invalid-feedback" th:text="${countryError}"></div>
         </div>
+        <script th:inline="javascript">
+            let debounceTimeout;
+
+            document.getElementById('streetAddress').addEventListener('input', function () {
+                const query = this.value;
+                clearTimeout(debounceTimeout);
+
+                debounceTimeout = setTimeout(function () {
+                    if (query.length > 1) {
+                        const locationSearchUrl = /*[[@{/api/address/search?query=}]]*/ '';
+                        fetch(`${locationSearchUrl}${encodeURIComponent(query)}`)
+                            .then(response => response.json())
+                            .then(data => {
+                                const dropdown = document.getElementById('suggestions');
+
+                                if (Array.isArray(data) && data.length > 0) {
+                                    const suggestions = data.map(item => ({
+                                        label: item.display_name,
+                                        address: item.address
+                                    }));
+                                    showSuggestions(suggestions);
+                                } else {
+                                    showSuggestions([]);
+                                    dropdown.innerHTML = `<div class="text-warning p-2">No address suggestions found.</div>`;
+                                }
+                            });
+                    }
+                }, 500);  // Wait 500ms after the last keystroke before sending the request to fit with 2 requests per second
+            });
+
+            function showSuggestions(suggestions) {
+                const dropdown = document.getElementById('suggestions');
+                dropdown.innerHTML = '';
+                suggestions.forEach(suggestion => {
+                    const item = document.createElement('div');
+                    item.textContent = suggestion.label;
+                    item.classList.add('suggestion-item');
+                    item.addEventListener('click', () => selectSuggestion(suggestion));
+                    dropdown.appendChild(item);
+                });
+            }
+
+            function selectSuggestion(suggestion) {
+                const addr = suggestion.address || {};
+                const street = [addr.house_number, addr.road].filter(Boolean).join(' ');
+                document.getElementById('streetAddress').value = street || suggestion.label;
+                document.getElementById('suburb').value = addr.suburb || addr.neighbourhood || addr.village || '';
+                document.getElementById('postcode').value = addr.postcode || '';
+                document.getElementById('city').value = addr.city || addr.town || addr.village || '';
+                document.getElementById('country').value = addr.country || '';
+                document.getElementById('suggestions').innerHTML = '';
+            }
+        </script>
+
     </div>
 
 </div>
