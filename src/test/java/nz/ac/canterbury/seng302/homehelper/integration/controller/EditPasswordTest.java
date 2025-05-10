@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
@@ -57,6 +56,7 @@ public class EditPasswordTest {
     private static final String VALID_NEW_PASSWORD = "aA1!1111";
     private final String STREET_ADDRESS = "12 Ilam road";
     private final String SUBURB = "Redwood";
+    private final String COUNTRY = "UK";
 
     public Account retrievedUser;
 
@@ -70,7 +70,8 @@ public class EditPasswordTest {
                 .param("password", VALID_OLD_PASSWORD)
                 .param("confirmPassword", VALID_OLD_PASSWORD)
                 .param("streetAddress",STREET_ADDRESS)
-                .param("suburb", SUBURB));
+                .param("suburb", SUBURB)
+                .param("country", COUNTRY));
         // Check the account has been added to persistence and has correct values
         retrievedUser = accountService.getAccountByEmail(VALID_EMAIL);
         assertEquals(retrievedUser.getFName(), VALID_FIRST_NAME);
