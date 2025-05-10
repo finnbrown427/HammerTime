@@ -41,7 +41,6 @@ public class RenovationFormControllerTest {
     private static final Long ID = 2L;
     private static final String ORIGINAL_NAME = "House 2";
     private static final String NAME_WITH_WHITE_SPACE = "     House     ";
-    private static final String TRIMMED_NAME = "House";
     private static final String NEW_DESCRIPTION = "Updated description";
     private static final List<String> EMPTY_ROOM_LIST = new ArrayList<>();
 
