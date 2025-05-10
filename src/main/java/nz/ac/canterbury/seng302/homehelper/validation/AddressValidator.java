@@ -60,7 +60,7 @@ public class AddressValidator {
     /**
      * Validates the input city name against a predefined pattern to ensure it contains only valid characters.
      * The validation trims leading and trailing whitespace from the input and updates the model with error
-     * attributes if the city name is invalid.
+     * attributes if the city name is invalid.  Characters others than letters, hyphen, apostrophe, space not allowed.
      *
      * @param city     The city name input provided by the user.
      * @param errored  A boolean flag indicating whether an error has already been detected; will be set to true if validation fails.

@@ -51,18 +51,20 @@ public class AccountControllerTest {
     private SecurityContext securityContext;
     private HttpServletRequest request;
     private Account account;
-    private final String VALID_FIRST_NAME = "John";
-    private final String INVALID_CHARACTER_NAME = "Doe+Doe";
-    private final String LAST_NAME = "Doe";
-    private final String VALID_EMAIL = "john.doe@uclive.ac.nz";
-    private final String VALID_PASSWORD = "aA1!1111";
-    private final String INVALID_PASSWORD = "password";
-    private final String LONG_NAME = "BobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBob";
+    private static final String VALID_FIRST_NAME = "John";
+    private static final String INVALID_CHARACTER_NAME = "Doe+Doe";
+    private static final String LAST_NAME = "Doe";
+    private static final String VALID_EMAIL = "john.doe@uclive.ac.nz";
+    private static final String VALID_PASSWORD = "aA1!1111";
+    private static final String INVALID_PASSWORD = "password";
+    private static final String LONG_NAME = "BobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBob";
 
-    private final String VALID_STREET_ADDRESS = "12 ilam road";
-    private final String INVALID_STREET_ADDRESS = "12 ilam road!!";
-    private final String VALID_SUBURB = "Redwood";
-    private final String INVALID_SUBURB = "!!!!!!";
+    private static final String VALID_STREET_ADDRESS = "12 ilam road";
+    private static final String INVALID_STREET_ADDRESS = "12 ilam road!!";
+    private static final String VALID_SUBURB = "Redwood";
+    private static final String INVALID_SUBURB = "!!!!!!";
+    private static final String VALID_CITY = "Christchurch";
+    private static final String INVALID_CITY = "Christ!church";
 
     @BeforeEach
     void setUp() {
@@ -253,7 +255,10 @@ public class AccountControllerTest {
         when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
         when(accountService.addAccount(any(Account.class))).thenReturn(1L);
 
-        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, VALID_STREET_ADDRESS, VALID_SUBURB, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME,
+                                                                      VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,
+                                                                      VALID_STREET_ADDRESS, VALID_SUBURB,VALID_CITY,
+                                                                      model);
 
         assertEquals("redirect:/confirmation", userDetails);
         SecurityContextHolder.setContext(securityContext);
@@ -264,7 +269,8 @@ public class AccountControllerTest {
 
     @Test
     void testSubmitForm_leaveFirstNameEmpty_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = accountController.submitRegistrationForm(request, "", LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, model);
+        String userDetails = accountController.submitRegistrationForm(request, "", LAST_NAME, VALID_EMAIL,
+                                                                      VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB,VALID_CITY, model);
         verify(model).addAttribute("firstNameError", "First name cannot be empty");
         verify(model).addAttribute("firstNameClass", "is-invalid");
         verify(model).addAttribute("firstName", "");
@@ -272,12 +278,13 @@ public class AccountControllerTest {
         verify(model).addAttribute("emailAddress", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
         assertEquals("registrationPage", userDetails);
     }
 
     @Test
     void testSubmitForm_invalidCharactersInFirstName_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = accountController.submitRegistrationForm(request, INVALID_CHARACTER_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, model);
+        String userDetails = accountController.submitRegistrationForm(request, INVALID_CHARACTER_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, model);
         verify(model).addAttribute("firstNameError", "First name must only include letters, spaces, hyphens or apostrophes");
         verify(model).addAttribute("firstNameClass", "is-invalid");
         verify(model).addAttribute("firstName", INVALID_CHARACTER_NAME);
@@ -285,12 +292,13 @@ public class AccountControllerTest {
         verify(model).addAttribute("emailAddress", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
         assertEquals("registrationPage", userDetails);
     }
 
     @Test
     void testSubmitForm_firstNameTooLong_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = accountController.submitRegistrationForm(request, LONG_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, model);
+        String userDetails = accountController.submitRegistrationForm(request, LONG_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, model);
         verify(model).addAttribute("firstNameError", "First name must be 64 characters long or less");
         verify(model).addAttribute("firstNameClass", "is-invalid");
         verify(model).addAttribute("firstName", LONG_NAME);
@@ -298,12 +306,13 @@ public class AccountControllerTest {
         verify(model).addAttribute("emailAddress", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
         assertEquals("registrationPage", userDetails);
     }
 
     @Test
     void testSubmitForm_invalidCharactersInLastName_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, INVALID_CHARACTER_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, INVALID_CHARACTER_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, model);
         verify(model).addAttribute("lastNameError", "Last name must only include letters spaces, hyphens or apostrophes");
         verify(model).addAttribute("lastNameClass", "is-invalid");
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
@@ -311,12 +320,13 @@ public class AccountControllerTest {
         verify(model).addAttribute("emailAddress", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
         assertEquals("registrationPage", userDetails);
     }
 
     @Test
     void testSubmitForm_lastNameTooLong_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LONG_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LONG_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, model);
         verify(model).addAttribute("lastNameError", "Last name must be 64 characters long or less");
         verify(model).addAttribute("lastNameClass", "is-invalid");
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
@@ -324,6 +334,7 @@ public class AccountControllerTest {
         verify(model).addAttribute("emailAddress", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
         assertEquals("registrationPage", userDetails);
     }
 
@@ -331,13 +342,13 @@ public class AccountControllerTest {
     void testSubmitForm_lastNameEmpty_returnProfilePage() {
         when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
         when(accountService.addAccount(any(Account.class))).thenReturn(1L);
-        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, "", VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, "", VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, model);
         assertEquals("redirect:/confirmation", userDetails);
     }
 
     @Test
     void testSubmitForm_emailInputEmpty_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, "", VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, "", VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, model);
         verify(model, times(1)).addAttribute(eq("emailError"), eq("Email address must be in the form 'jane@doe.nz'"));
         verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
@@ -345,6 +356,7 @@ public class AccountControllerTest {
         verify(model).addAttribute("emailAddress", "");
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
         assertEquals("registrationPage", userDetails);
     }
 
@@ -353,7 +365,7 @@ public class AccountControllerTest {
         when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
         accountService.addAccount(new Account(VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD));
         when(accountService.accountExists(VALID_EMAIL)).thenReturn(true);
-        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, model);
         verify(model, times(1)).addAttribute(eq("emailError"),eq( "This email address is already in use"));
         verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
@@ -361,13 +373,14 @@ public class AccountControllerTest {
         verify(model).addAttribute("emailAddress", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
         assertEquals("registrationPage", userDetails);
     }
 
     @Test
     void testSubmitForm_passwordAndConfirmPasswordDontMatch_returnRegistrationPageLoginUnsuccessful() {
         String DIFFERENT_PASSWORD = "1!aAaaaa";
-        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, DIFFERENT_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, DIFFERENT_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, model);
         verify(model).addAttribute("confirmPasswordError", "Passwords do not match");
         verify(model).addAttribute("confirmPasswordClass", "is-invalid");
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
@@ -375,13 +388,14 @@ public class AccountControllerTest {
         verify(model).addAttribute("emailAddress", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
         assertEquals("registrationPage", userDetails);
     }
 
     @Test
     void testSubmitForm_passwordWrongFormat_returnRegistrationPageLoginUnsuccessful() {
         String INVALID_PASSWORD = "password";
-        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, INVALID_PASSWORD, INVALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, INVALID_PASSWORD, INVALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, model);
         verify(model).addAttribute("passwordError", "Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.");
         verify(model).addAttribute("passwordClass", "is-invalid");
         verify(model).addAttribute("confirmPasswordClass", "is-invalid");
@@ -390,38 +404,59 @@ public class AccountControllerTest {
         verify(model).addAttribute("emailAddress", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
         assertEquals("registrationPage", userDetails);
     }
 
     @Test
     void testSubmitRegistrationForm_streetAddressInvalid_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,INVALID_STREET_ADDRESS, VALID_SUBURB, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,INVALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, model);
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
         verify(model).addAttribute("emailAddress", VALID_EMAIL);
         verify(model).addAttribute("streetAddressError", "Street address contains invalid characters.");
         verify(model).addAttribute("streetAddressClass", "is-invalid");
         verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
         assertEquals("registrationPage", userDetails);
     }
 
     @Test
     void testSubmitRegistrationForm_suburbInvalid_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, INVALID_SUBURB, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, INVALID_SUBURB, VALID_CITY, model);
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
         verify(model).addAttribute("emailAddress", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburbError", "Suburb contains invalid characters.");
         verify(model).addAttribute("suburbClass", "is-invalid");
+        verify(model).addAttribute("city", VALID_CITY);
         assertEquals("registrationPage", userDetails);
     }
+
+    @Test
+    void testSubmitRegistrationForm_cityInvalid_returnRegistrationPageLoginUnsuccessful() {
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME,
+                                                                      VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,
+                                                                      VALID_STREET_ADDRESS, VALID_SUBURB, INVALID_CITY
+                , model);
+        verify(model).addAttribute("firstName", VALID_FIRST_NAME);
+        verify(model).addAttribute("lastName", LAST_NAME);
+        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("cityError", "City contains invalid characters.");
+        verify(model).addAttribute("cityClass", "is-invalid");
+        assertEquals("registrationPage", userDetails);
+    }
+
+
 
 
     @Test
     void testSubmitForm_emailInvalidFormat_returnRegistrationPageLoginUnsuccessful() {
         String INVALID_EMAIL = "?!john.doeuclive.ac.nz";
-        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, INVALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, INVALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, model);
         verify(model, times(1)).addAttribute(eq("emailError"), eq("Email address must be in the form 'jane@doe.nz'"));
         verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
@@ -429,12 +464,13 @@ public class AccountControllerTest {
         verify(model).addAttribute("emailAddress", INVALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
         assertEquals("registrationPage", userDetails);
     }
 
     @Test
     void testSubmitEditProfileForm_emptyFirstName_returnEditProfileForm() {
-        String path = accountController.submitEditProfileForm(request, "", LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, VALID_SUBURB, model);
+        String path = accountController.submitEditProfileForm(request, "", LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, model);
         verify(model).addAttribute("firstNameError", "First name cannot be empty");
         verify(model).addAttribute("firstNameClass", "is-invalid");
         verify(model).addAttribute("fNameText", "");
@@ -442,12 +478,13 @@ public class AccountControllerTest {
         verify(model).addAttribute("emailText", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
         assertEquals("editProfilePage", path);
     }
 
     @Test
     void testSubmitEditProfileForm_invalidFirstName_returnEditProfileForm() {
-        String path = accountController.submitEditProfileForm(request, INVALID_CHARACTER_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, VALID_SUBURB, model);
+        String path = accountController.submitEditProfileForm(request, INVALID_CHARACTER_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, model);
         verify(model).addAttribute("firstNameError", "First name must only include letters, spaces, hyphens or apostrophes");
         verify(model).addAttribute("firstNameClass", "is-invalid");
         verify(model).addAttribute("fNameText", INVALID_CHARACTER_NAME);
@@ -455,13 +492,14 @@ public class AccountControllerTest {
         verify(model).addAttribute("emailText", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
         assertEquals("editProfilePage", path);
     }
 
     @Test
     void testSubmitEditProfileForm_emailExistsAndDoesntBelongToCurrentUser_returnEditProfileForm() {
         when(accountService.accountExists(VALID_EMAIL)).thenReturn(true);
-        String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, VALID_SUBURB, model);
+        String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, model);
         verify(model, times(1)).addAttribute(eq("emailError"), eq("This email address is already in use"));
         verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
         verify(model).addAttribute("fNameText", VALID_FIRST_NAME);
@@ -469,12 +507,13 @@ public class AccountControllerTest {
         verify(model).addAttribute("emailText", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
         assertEquals("editProfilePage", path);
     }
 
     @Test
     void testSubmitEditProfileForm_invalidStreetAddress_returnEditProfileForm() {
-        String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",INVALID_STREET_ADDRESS, VALID_SUBURB, model);
+        String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",INVALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, model);
         verify(model).addAttribute("emailText", VALID_EMAIL);
         verify(model).addAttribute("fNameText", VALID_FIRST_NAME);
         verify(model).addAttribute("lNameText", LAST_NAME);
@@ -482,12 +521,28 @@ public class AccountControllerTest {
         verify(model).addAttribute("streetAddressError", "Street address contains invalid characters.");
         verify(model).addAttribute("streetAddressClass", "is-invalid");
         verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
+        assertEquals("editProfilePage", path);
+    }
+    @Test
+    void testSubmitEditProfileForm_invalidCity_returnEditProfileForm() {
+        String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL,
+                                                              "/ImagePath",VALID_STREET_ADDRESS, VALID_SUBURB, INVALID_CITY,
+                                                              model);
+        verify(model).addAttribute("emailText", VALID_EMAIL);
+        verify(model).addAttribute("fNameText", VALID_FIRST_NAME);
+        verify(model).addAttribute("lNameText", LAST_NAME);
+        verify(model).addAttribute("emailText", VALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("cityError", "City contains invalid characters.");
+        verify(model).addAttribute("cityClass", "is-invalid");
         assertEquals("editProfilePage", path);
     }
 
     @Test
     void testSubmitEditProfileForm_invalidSuburb_returnEditProfileForm() {
-        String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, INVALID_SUBURB, model);
+        String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, INVALID_SUBURB, VALID_CITY, model);
         verify(model).addAttribute("emailText", VALID_EMAIL);
         verify(model).addAttribute("fNameText", VALID_FIRST_NAME);
         verify(model).addAttribute("lNameText", LAST_NAME);
@@ -495,6 +550,7 @@ public class AccountControllerTest {
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburbError", "Suburb contains invalid characters.");
         verify(model).addAttribute("suburbClass", "is-invalid");
+        verify(model).addAttribute("city", VALID_CITY);
         assertEquals("editProfilePage", path);
     }
 
