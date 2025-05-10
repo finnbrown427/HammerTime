@@ -143,6 +143,14 @@
 
 
 
+<script>
+    document.getElementById('publicCheck').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            this.checked = !this.checked;
+        }
+    });
+</script>
 
 
 <script th:inline="javascript">

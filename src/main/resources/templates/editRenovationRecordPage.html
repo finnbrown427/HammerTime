@@ -31,7 +31,7 @@
         <h4 class="card-title mb-4" style="font-weight: bold;">Edit Renovation</h4>
 
         <!-- Form for editing renovation -->
-        <form action="#" method="post" th:action="@{/editRenovationRecord/{id}/update(id=${renovationRecord.id})}" th:object="${renovationRecord}">
+        <form method="post" th:action="@{/editRenovationRecord/{id}/update(id=${renovationRecord.id})}" th:object="${renovationRecord}">
             <div class="mb-3">
                 <p class="label-alternate">Name: (must be unique)</p>
                 <input type="text" class="form-control" id="name" placeholder="Name"
@@ -92,6 +92,23 @@ area.addEventListener('input', function () {
     char.textContent = this.value.length;
 });
 </script>
+
+<script>
+    // Prevent form submission when pressing Enter key in the room input field
+    document.getElementById('listOfRooms').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('addRoom').click();
+        }
+    });
+
+    document.querySelector('form').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.target !== document.getElementById('listOfRooms')) {
+            return;
+        }
+    });
+</script>
+
 
 <script th:inline="javascript">
     /*<![CDATA[*/
