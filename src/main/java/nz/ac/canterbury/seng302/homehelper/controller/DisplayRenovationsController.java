@@ -138,7 +138,6 @@ public class DisplayRenovationsController {
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/login";
         }
-        model.addAttribute("showBrowseButton", false);
         model.addAttribute("records", renovationRecordService.getAllPublicRenovationRecords());
         return "browseRenovationsPage";
     }
