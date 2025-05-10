@@ -46,8 +46,9 @@ public class EditProfileTest {
         mockMvc = MockMvcBuilders.standaloneSetup(accountController).build();
     }
 
-    private final String STREET_ADDRESS = "12 Ilam road";
-    private final String SUBURB = "Redwood";
+    private static final String STREET_ADDRESS = "12 Ilam road";
+    private static final String SUBURB = "Redwood";
+    private static final String CITY = "Christchurch";
 
     @Test
     @WithMockUser(username = "jackdoe@gmail.com", password = "P@ssword1", roles = "CONFIRMED")
@@ -61,7 +62,8 @@ public class EditProfileTest {
                         .param("emailAddress", "jim@gmail.com")
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", STREET_ADDRESS)
-                        .param("suburb", SUBURB))
+                        .param("suburb", SUBURB)
+                                .param("city", CITY))
                 .andExpect(status().is3xxRedirection()) // Check for a redirection
                 .andExpect(redirectedUrl("/profile"));
         // Check the account has been updated
@@ -83,7 +85,8 @@ public class EditProfileTest {
                 .param("password", "P@ssword1")
                 .param("confirmPassword", "P@ssword1")
                 .param("streetAddress", STREET_ADDRESS)
-                .param("suburb", SUBURB));
+                .param("suburb", SUBURB)
+                                .param("city", CITY));
         // Check the account has been added to persistence and has correct values
         Account retrievedUser = accountService.getAccountByEmail("johndoe@gmail.com");
         mockMvc.perform(post("/editProfile")
@@ -92,7 +95,8 @@ public class EditProfileTest {
                         .param("emailAddress", "jane@gmail.com")
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", STREET_ADDRESS)
-                        .param("suburb", SUBURB))
+                        .param("suburb", SUBURB)
+                                .param("city", CITY))
                 .andExpect(status().is2xxSuccessful())
                 .andExpect(view().name("editProfilePage"));
         // Check the account hasn't been updated
@@ -112,7 +116,8 @@ public class EditProfileTest {
                 .param("password", "P@ssword1")
                 .param("confirmPassword", "P@ssword1")
                 .param("streetAddress", STREET_ADDRESS)
-                .param("suburb", SUBURB));
+                .param("suburb", SUBURB)
+                                .param("city", CITY));
         Account retrievedUser = accountService.getAccountByEmail("johndoe@gmail.com");
         assertNotNull(retrievedUser);
 
@@ -189,7 +194,8 @@ public class EditProfileTest {
                         .param("emailAddress", "    jimmy@gmail.com    ")
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", STREET_ADDRESS)
-                        .param("suburb", SUBURB))
+                        .param("suburb", SUBURB)
+                                .param("city", CITY))
                 .andExpect(status().is3xxRedirection()) // Check for a redirection
                 .andExpect(redirectedUrl("/profile"));
         // Check the account has been updated

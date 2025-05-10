@@ -17,7 +17,6 @@ class AddressValidationTest {
     AddressValidator addressValidator;
     boolean errored;
 
-
     private Model model;
 
     @BeforeEach
@@ -141,4 +140,63 @@ class AddressValidationTest {
         boolean invalidSuburb = addressValidator.isInvalidSuburb(suburb, errored, model);
         Assertions.assertEquals(expectedValid, !invalidSuburb, "Address validation failed for: " + suburb);
     }
+
+
+    @ParameterizedTest
+    @CsvSource({
+//             Valid test cases
+            "Māngere, true",
+            "New York, true",
+            "St-Louis, true",
+            "O'Connor, true",
+            "San Francisco, true",
+            "L'Île-d'Orléans, true",
+            "São Paulo, true",
+            "Kraków, true",
+            "Düsseldorf, true",
+            "             cityWithleadingwhitespaces, true",
+            "city-with-hyphens, true",
+            "Cité-Du-Québec, true",
+            "Nîmes, true",
+            "Zürich, true",
+            "İstanbul, true",
+            "København, true",
+            "Montréal, true",
+            "Bogotá, true",
+            "Cape Town, true",
+            "City With Spaces, true",              // spaces inside
+
+//             Invalid test cases
+            "New--York, false",                   // double hyphen
+            "citywitha!, false",                   // special character '!'
+            "citywith2.., false",                  // consecutive dots
+            "citywith2..inthemiddle, false",      // dots in middle
+            "O''Connor, false",                    // double apostrophe
+            "Los  Angeles, false",                 // double space
+            "--London, false",                      // starts with hyphen
+            "city123, false",
+            "Paris!, false",                        // exclamation mark
+            "123City, false",                       // starts with numbers
+            "City@Name, false",                     // special character '@'
+            "'''', false",                          // only apostrophes
+            "'''''', false",                        // multiple apostrophes
+            " -London, false",                      // leading space + hyphen
+            "London- , false",                      // hyphen + trailing space
+            "City--Name, false",                    // double hyphens
+            "City--Name, false",                    // double hyphens
+            "City..Name, false",                     // consecutive dots
+            "City!Name, false",                      // invalid character
+            "City@Name, false",                      // invalid character '@'
+            "1234, false",                          // only numbers
+            "' ', false",                            // only whitespace
+            "'''', false",                // only one apostrophe needs to be escaped and wrapped in single quotes
+            "'''''', false",               // multiple apostrophes
+            " -London, false",
+            "London- , false"
+    })
+    void testCityValidation(String city, boolean expectedValid) {
+        boolean invalidCity = addressValidator.isInvalidCity(city, errored, model);
+        Assertions.assertEquals(!expectedValid, invalidCity, "City validation failed for: " + city);
+    }
+
 }

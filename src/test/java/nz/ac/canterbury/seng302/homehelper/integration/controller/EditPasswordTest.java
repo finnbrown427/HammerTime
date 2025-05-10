@@ -50,13 +50,15 @@ public class EditPasswordTest {
     @PostConstruct
     public void setupMockMvc() {mockMvc = MockMvcBuilders.standaloneSetup(accountController).build();}
 
-    private final String VALID_FIRST_NAME = "John";
-    private final String LAST_NAME = "Doe";
-    private final String VALID_EMAIL = "john.doe@uclive.ac.nz";
+    private static final String VALID_FIRST_NAME = "John";
+    private static final String LAST_NAME = "Doe";
+    private static final String VALID_EMAIL = "john.doe@uclive.ac.nz";
     private static final String VALID_OLD_PASSWORD = "P@ssword1";
     private static final String VALID_NEW_PASSWORD = "aA1!1111";
-    private final String STREET_ADDRESS = "12 Ilam road";
-    private final String SUBURB = "Redwood";
+    private static final String STREET_ADDRESS = "12 Ilam road";
+    private static final String SUBURB = "Redwood";
+    private static final String CITY = "Christchurch";
+    
 
     public Account retrievedUser;
 
@@ -70,7 +72,8 @@ public class EditPasswordTest {
                 .param("password", VALID_OLD_PASSWORD)
                 .param("confirmPassword", VALID_OLD_PASSWORD)
                 .param("streetAddress",STREET_ADDRESS)
-                .param("suburb", SUBURB));
+                .param("suburb", SUBURB)
+                                .param("city", CITY));
         // Check the account has been added to persistence and has correct values
         retrievedUser = accountService.getAccountByEmail(VALID_EMAIL);
         assertEquals(retrievedUser.getFName(), VALID_FIRST_NAME);
