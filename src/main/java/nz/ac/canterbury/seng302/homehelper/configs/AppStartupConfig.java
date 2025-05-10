@@ -1,20 +1,25 @@
 package nz.ac.canterbury.seng302.homehelper.configs;
 
+import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.RoomService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableAsync;
@@ -32,7 +37,10 @@ import java.util.Random;
 @Profile("app | staging")
 @Configuration
 @EnableAsync
+@Transactional
 public class AppStartupConfig implements ApplicationRunner {
+
+    Logger logger = LoggerFactory.getLogger(AppStartupConfig.class);
 
     @Autowired
     private AccountService accountService;
@@ -46,9 +54,14 @@ public class AppStartupConfig implements ApplicationRunner {
     @Autowired
     private TaskService taskService;
 
-    private final int NUM_RECORDS = 5;
-    private final int NUM_ROOMS_PER_RECORD = 5;
-    private final int NUM_TASKS_PER_RECORD = 25;
+    @Autowired
+    private TagService tagService;
+
+    private static final int NUM_RECORDS = 5;
+    private static final int NUM_ROOMS_PER_RECORD = 5;
+    private static final int NUM_TASKS_PER_RECORD = 25;
+    private static final int LARGE_TASK_COUNT = 45;
+    private final int NUM_TAGS_PER_RECORD = 5;
 
 
     /**
@@ -97,6 +110,13 @@ public class AppStartupConfig implements ApplicationRunner {
         List<String> taskNames = Arrays.asList("Painting", "Flooring", "Cabinets", "Lighting", "Furniture");
         List<LocalDate> localDate = Arrays.asList(LocalDate.parse("2026-11-12"), LocalDate.parse("2027-11-12"), LocalDate.parse("2027-08-02"), LocalDate.parse("2028-01-01"), LocalDate.parse("2029-01-01"), LocalDate.parse("2029-05-01"));
 
+        List<String> tagNames = Arrays.asList("project", "rebuild", "upgrade", "demolition", "starter", "A REALLLLLLLLLYYYYYYY LOOOONNGGG Tag", "another really long tag that takes up a lot of space", "This is a task that should take up lots of space because big one");
+        List<Tag> tags = new ArrayList<>();
+        for (String tagName : tagNames) {
+            Tag tag = tagService.getTag(tagName);
+            tags.add(tag);
+        }
+
         Random random = new Random();
 
         for (int i = 0; i < 5; i++) {
@@ -135,6 +155,12 @@ public class AppStartupConfig implements ApplicationRunner {
             renovationRecord.setTasks(tasks);
 
             renovationRecordService.save(renovationRecord);
+
+            int numTags = random.nextInt(NUM_TAGS_PER_RECORD)+1;
+            for (int l = 0; l < numTags; l++) {
+                renovationRecordService.addTagToRenovationRecord(renovationRecord.getId(), tags.get(random.nextInt(tags.size())));
+            }
+
             for (Room room : rooms) {
                 roomService.saveRoom(room);
             }
@@ -167,6 +193,13 @@ public class AppStartupConfig implements ApplicationRunner {
                 LocalDate.parse("2029-05-01")
         );
 
+        List<String> tagNames = Arrays.asList("project", "rebuild", "upgrade", "demolition", "starter", "A REALLLLLLLLLYYYYYYY LOOOONNGGG Tag", "another really long tag that takes up a lot of space", "This is a task that should take up lots of space because big one");
+        List<Tag> tags = new ArrayList<>();
+        for (String tagName : tagNames) {
+            Tag tag = tagService.getTag(tagName);
+            tags.add(tag);
+        }
+
         Random random = new Random();
 
         for (int i = 0; i < NUM_RECORDS; i++) {
@@ -188,7 +221,12 @@ public class AppStartupConfig implements ApplicationRunner {
                 rooms.add(room);
             }
 
-            for (int k = 0; k < NUM_TASKS_PER_RECORD; k++) {
+            int taskCount = random.nextBoolean()
+                    ? NUM_TASKS_PER_RECORD
+                    : LARGE_TASK_COUNT;
+
+            logger.info("Adding {} tasks to renovation record with name {}", taskCount, renovationRecord.getName());
+            for (int k = 0; k < taskCount; k++) {
                 Task task = new Task();
                 task.setName(taskNames.get(k % taskNames.size()) + " Task #" + (k + 1));
                 task.setDescription(taskDescriptions.get(k % taskDescriptions.size()));
@@ -205,7 +243,14 @@ public class AppStartupConfig implements ApplicationRunner {
             renovationRecord.setRooms(rooms);
             renovationRecord.setTasks(tasks);
 
+
             renovationRecordService.save(renovationRecord);
+
+            int numTags = random.nextInt(NUM_TAGS_PER_RECORD)+1;
+            for (int l = 0; l < numTags; l++) {
+                renovationRecordService.addTagToRenovationRecord(renovationRecord.getId(), tags.get(random.nextInt(tags.size())));
+            }
+
             for (Room room : rooms) {
                 roomService.saveRoom(room);
             }

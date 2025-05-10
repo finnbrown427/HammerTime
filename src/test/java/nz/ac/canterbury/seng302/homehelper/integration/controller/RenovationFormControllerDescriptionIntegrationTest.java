@@ -34,7 +34,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private RenovationRecordRepository renovationRecordRepository; // Mock the repository so we don't actually deal with data storage
+    private RenovationRecordRepository renovationRecordRepository; // Mock the repository so we don't actually deal
+    // with data storage
 
     @MockBean
     private AccountService accountService; // Mock the account service
@@ -55,6 +56,9 @@ public class RenovationFormControllerDescriptionIntegrationTest {
     private RenovationFormController renovationFormController;
 
     private static final int MAX_DESCRIPTION_LENGTH = 512;
+    private static final String STREET_ADDRESS = "12 Ilam road";
+    private static final String SUBURB = "Redwood";
+    private static final String CITY = "Christchurch";
 
     // Set up MockMvc manually
     @PostConstruct
@@ -85,12 +89,16 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         String invalidlongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH + 100);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                        .param("name", "John")
-                        .param("renovationDescription", invalidlongDescription)
-                        .param("rooms", room1.getName(), room2.getName()))
+                                .param("name", "John")
+                                .param("renovationDescription", invalidlongDescription)
+                                .param("rooms", room1.getName(), room2.getName())
+                                .param("streetAddress", STREET_ADDRESS)
+                                .param("suburb", SUBURB)
+                                .param("city", CITY))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("descriptionError", "Renovation record description must be 512 characters or less"));
+                .andExpect(model().attribute("descriptionError", "Renovation record description must be 512 " +
+                        "characters or less"));
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords();
         Assertions.assertTrue(renovationRecords.isEmpty());
@@ -111,13 +119,17 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         String validLongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                        .param("name", "John")
-                        .param("renovationDescription", validLongDescription)
-                        .param("rooms", room1.getName(), room2.getName()))
+                                .param("name", "John")
+                                .param("renovationDescription", validLongDescription)
+                                .param("rooms", room1.getName(), room2.getName())
+                                .param("streetAddress", STREET_ADDRESS)
+                                .param("suburb", SUBURB)
+                                .param("city", CITY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
-        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
+        // most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
         Assertions.assertEquals(validLongDescription, capturedFormResult.getRenovationDescription());
@@ -141,13 +153,17 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         String validLongDescription = " ".repeat(MAX_DESCRIPTION_LENGTH);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                        .param("name", "John")
-                        .param("renovationDescription", validLongDescription)
-                        .param("rooms", room1.getName(), room2.getName()))
+                                .param("name", "John")
+                                .param("renovationDescription", validLongDescription)
+                                .param("rooms", room1.getName(), room2.getName())
+                                .param("streetAddress", STREET_ADDRESS)
+                                .param("suburb", SUBURB)
+                                .param("city", CITY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
-        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
+        // most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
         Assertions.assertEquals("", capturedFormResult.getRenovationDescription());
@@ -171,13 +187,17 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         String validLongDescription = " ".repeat(MAX_DESCRIPTION_LENGTH + 1);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                        .param("name", "John")
-                        .param("renovationDescription", validLongDescription)
-                        .param("rooms", room1.getName(), room2.getName()))
+                                .param("name", "John")
+                                .param("renovationDescription", validLongDescription)
+                                .param("rooms", room1.getName(), room2.getName())
+                                .param("streetAddress", STREET_ADDRESS)
+                                .param("suburb", SUBURB)
+                                .param("city", CITY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
-        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
+        // most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
         Assertions.assertEquals("", capturedFormResult.getRenovationDescription());
@@ -198,20 +218,26 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         Room room2 = new Room();
         room2.setName("Bedroom");
 
-        String validSpacesAtStartDescription = " ".repeat(MAX_DESCRIPTION_LENGTH/2);
-        validSpacesAtStartDescription = validSpacesAtStartDescription + "Renovation description with spaces at the start";
+        String validSpacesAtStartDescription = " ".repeat(MAX_DESCRIPTION_LENGTH / 2);
+        validSpacesAtStartDescription = validSpacesAtStartDescription + "Renovation description with spaces at the " +
+                "start";
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                        .param("name", "John")
-                        .param("renovationDescription", validSpacesAtStartDescription)
-                        .param("rooms", room1.getName(), room2.getName()))
+                                .param("name", "John")
+                                .param("renovationDescription", validSpacesAtStartDescription)
+                                .param("rooms", room1.getName(), room2.getName())
+                                .param("streetAddress", STREET_ADDRESS)
+                                .param("suburb", SUBURB)
+                                .param("city", CITY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
-        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
+        // most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
-        Assertions.assertEquals("Renovation description with spaces at the start", capturedFormResult.getRenovationDescription());
+        Assertions.assertEquals("Renovation description with spaces at the start",
+                                capturedFormResult.getRenovationDescription());
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
@@ -230,19 +256,24 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         room2.setName("Bedroom");
 
         String validSpacesAtEndDescription = "Renovation description with spaces at the end" +
-                " ".repeat(MAX_DESCRIPTION_LENGTH/2);
+                " ".repeat(MAX_DESCRIPTION_LENGTH / 2);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                        .param("name", "John")
-                        .param("renovationDescription", validSpacesAtEndDescription)
-                        .param("rooms", room1.getName(), room2.getName()))
+                                .param("name", "John")
+                                .param("renovationDescription", validSpacesAtEndDescription)
+                                .param("rooms", room1.getName(), room2.getName())
+                                .param("streetAddress", STREET_ADDRESS)
+                                .param("suburb", SUBURB)
+                                .param("city", CITY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
-        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
+        // most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
-        Assertions.assertEquals("Renovation description with spaces at the end", capturedFormResult.getRenovationDescription());
+        Assertions.assertEquals("Renovation description with spaces at the end",
+                                capturedFormResult.getRenovationDescription());
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
@@ -255,7 +286,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account
+                , List.of());
         renovationRecordRepository.save(renovationRecord);
         String oldDescription = renovationRecord.getRenovationDescription();
 
@@ -279,14 +311,18 @@ public class RenovationFormControllerDescriptionIntegrationTest {
 
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
-                        .param("id", renovationRecord.getId().toString())
-                        .param("name", "John")
-                        .param("renovationDescription", invalidlongDescription)
-                        .param("rooms", roomParams.get(0), roomParams.get(1))
-                        .param("originalName", "John"))
+                                .param("id", renovationRecord.getId().toString())
+                                .param("name", "John")
+                                .param("renovationDescription", invalidlongDescription)
+                                .param("rooms", roomParams.get(0), roomParams.get(1))
+                                .param("originalName", "John")
+                                .param("streetAddress", STREET_ADDRESS)
+                                .param("suburb", SUBURB)
+                                .param("city", CITY))
                 .andExpect(view().name("editRenovationRecordPage"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("descriptionError", "Renovation record description must be 512 characters or less"));
+                .andExpect(model().attribute("descriptionError", "Renovation record description must be 512 " +
+                        "characters or less"));
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords();
 
@@ -306,7 +342,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account
+                , List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -329,15 +366,19 @@ public class RenovationFormControllerDescriptionIntegrationTest {
 
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
-                        .param("id", renovationRecord.getId().toString())
-                        .param("name", "John")
-                        .param("renovationDescription", validLongDescription)
-                        .param("rooms", roomParams.get(0), roomParams.get(1))
-                        .param("originalName", "John"))
+                                .param("id", renovationRecord.getId().toString())
+                                .param("name", "John")
+                                .param("renovationDescription", validLongDescription)
+                                .param("rooms", roomParams.get(0), roomParams.get(1))
+                                .param("originalName", "John")
+                                .param("streetAddress", STREET_ADDRESS)
+                                .param("suburb", SUBURB)
+                                .param("city", CITY))
                 .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
-        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
+        // most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
         Assertions.assertEquals(validLongDescription, capturedFormResult.getRenovationDescription());
@@ -353,7 +394,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account
+                , List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -375,15 +417,19 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         String validLongDescription = " ".repeat(MAX_DESCRIPTION_LENGTH);
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
-                        .param("id", renovationRecord.getId().toString())
-                        .param("name", "John")
-                        .param("renovationDescription", validLongDescription)
-                        .param("rooms", roomParams.get(0), roomParams.get(1))
-                        .param("originalName", "John"))
+                                .param("id", renovationRecord.getId().toString())
+                                .param("name", "John")
+                                .param("renovationDescription", validLongDescription)
+                                .param("rooms", roomParams.get(0), roomParams.get(1))
+                                .param("originalName", "John")
+                                .param("streetAddress", STREET_ADDRESS)
+                                .param("suburb", SUBURB)
+                                .param("city", CITY))
                 .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
-        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
+        // most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
         Assertions.assertEquals("", capturedFormResult.getRenovationDescription());
@@ -399,7 +445,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account
+                , List.of());
         renovationRecordRepository.save(renovationRecord);
         String oldDescription = renovationRecord.getRenovationDescription();
 
@@ -422,15 +469,19 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         String validLongDescription = " ".repeat(MAX_DESCRIPTION_LENGTH + 1);
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
-                        .param("id", renovationRecord.getId().toString())
-                        .param("name", "John")
-                        .param("renovationDescription", validLongDescription)
-                        .param("rooms", roomParams.get(0), roomParams.get(1))
-                        .param("originalName", "John"))
+                                .param("id", renovationRecord.getId().toString())
+                                .param("name", "John")
+                                .param("renovationDescription", validLongDescription)
+                                .param("rooms", roomParams.get(0), roomParams.get(1))
+                                .param("originalName", "John")
+                                .param("streetAddress", STREET_ADDRESS)
+                                .param("suburb", SUBURB)
+                                .param("city", CITY))
                 .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
-        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
+        // most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
         Assertions.assertEquals("", capturedFormResult.getRenovationDescription());
@@ -446,7 +497,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account
+                , List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -465,21 +517,27 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         roomParams.add("Kitchen:null"); // gotta turn each into "roomName:id"
         Long existingRenovationRecordId = renovationRecord.getId();
 
-        String validSpacesAtStartDescription = " ".repeat(MAX_DESCRIPTION_LENGTH/2) + "Renovation description with spaces at the start";
+        String validSpacesAtStartDescription = " ".repeat(MAX_DESCRIPTION_LENGTH / 2) + "Renovation description with " +
+                "spaces at the start";
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
-                        .param("id", renovationRecord.getId().toString())
-                        .param("name", "John")
-                        .param("renovationDescription", validSpacesAtStartDescription)
-                        .param("rooms", roomParams.get(0), roomParams.get(1))
-                        .param("originalName", "John"))
+                                .param("id", renovationRecord.getId().toString())
+                                .param("name", "John")
+                                .param("renovationDescription", validSpacesAtStartDescription)
+                                .param("rooms", roomParams.get(0), roomParams.get(1))
+                                .param("originalName", "John")
+                                .param("streetAddress", STREET_ADDRESS)
+                                .param("suburb", SUBURB)
+                                .param("city", CITY))
                 .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
-        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
+        // most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
-        Assertions.assertEquals("Renovation description with spaces at the start", capturedFormResult.getRenovationDescription());
+        Assertions.assertEquals("Renovation description with spaces at the start",
+                                capturedFormResult.getRenovationDescription());
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
@@ -492,7 +550,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account
+                , List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -511,27 +570,31 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         roomParams.add("Kitchen:null"); // gotta turn each into "roomName:id"
         Long existingRenovationRecordId = renovationRecord.getId();
 
-        String validSpacesAtEndDescription = "Renovation description with spaces at the end" + " ".repeat(MAX_DESCRIPTION_LENGTH/2);
+        String validSpacesAtEndDescription =
+                "Renovation description with spaces at the end" + " ".repeat(MAX_DESCRIPTION_LENGTH / 2);
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
-                        .param("id", renovationRecord.getId().toString())
-                        .param("name", "John")
-                        .param("renovationDescription", validSpacesAtEndDescription)
-                        .param("rooms", roomParams.get(0), roomParams.get(1))
-                        .param("originalName", "John"))
+                                .param("id", renovationRecord.getId().toString())
+                                .param("name", "John")
+                                .param("renovationDescription", validSpacesAtEndDescription)
+                                .param("rooms", roomParams.get(0), roomParams.get(1))
+                                .param("originalName", "John")
+                                .param("streetAddress", STREET_ADDRESS)
+                                .param("suburb", SUBURB)
+                                .param("city", CITY))
                 .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
-        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
+        // most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
-        Assertions.assertEquals("Renovation description with spaces at the end", capturedFormResult.getRenovationDescription());
+        Assertions.assertEquals("Renovation description with spaces at the end",
+                                capturedFormResult.getRenovationDescription());
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
     }
-
-
 
 
 }

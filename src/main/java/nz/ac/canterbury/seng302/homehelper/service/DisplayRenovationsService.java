@@ -20,7 +20,7 @@ public class DisplayRenovationsService {
      * @param page the current page number
      * @param pageSize the number of tasks per page
      */
-    public void calculatePagination(Model model, List<Task> allTasks, int page, int pageSize, String baseUrl) {
+    public void calculatePagination(Model model, List<Task> allTasks, int page, int pageSize, boolean isPublicRecord) {
         int totalPages = (int) Math.ceil((double) allTasks.size() / pageSize);
         int fromIndex = Math.min((page - 1) * pageSize, allTasks.size());
         int toIndex = Math.min(fromIndex + pageSize, allTasks.size());
@@ -31,7 +31,7 @@ public class DisplayRenovationsService {
         model.addAttribute("pagedTasks", pagedTasks);
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", totalPages);
-        model.addAttribute("baseUrl", baseUrl);
+        model.addAttribute("baseUrl", !isPublicRecord ? "renovationDetails?page=" : "browseRenovationDetails?page=");
         model.addAttribute("pageSize", pageSize);
     }
 }

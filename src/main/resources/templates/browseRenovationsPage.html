@@ -29,7 +29,6 @@
           <div class="col-12 col-md-6 col-lg-4 mb-4 d-flex" th:each="record : ${records}">
 
             <div class="card shadow text-center p-4 w-100 h-100 d-flex flex-column justify-content-center mx-auto position-relative">
-              <h3 class="triangle-text">x</h3>
               <a th:href="@{/{id}/browseRenovationDetails(id=${record.id})}" class="stretched-link"></a>
 
               <div class="my-5">
