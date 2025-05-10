@@ -101,6 +101,7 @@ public class RenovationFormController {
                                @RequestParam(name = "roomErrorExists", required = false) boolean roomErrorExists,
                                @RequestParam(name = "streetAddress") String streetAddress,
                                @RequestParam(name = "suburb") String suburb,
+                               @RequestParam(name = "country") String country,
                                Model model) {
         logger.info("POST /createRenovationRecord");
 
@@ -130,13 +131,11 @@ public class RenovationFormController {
         boolean roomErrored = renovationRoomValidator.isInvalidRoom(model, roomEntities);
         boolean streetAddressErrored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
         boolean suburbErrored = addressValidator.isInvalidSuburb(suburb, errored, model);
+        boolean countryErrored = addressValidator.isInvalidCountry(country, errored, model);
 
-
-
-
-        errored = notUniqueForThisUser || nameErrored || descErrored || roomErrored || streetAddressErrored || suburbErrored;
+        errored = notUniqueForThisUser || nameErrored || descErrored || roomErrored || streetAddressErrored || suburbErrored || countryErrored;
         if (errored) {
-            resetModel(model, name, renovationDescription, roomEntities, streetAddress, suburb);
+            resetModel(model, name, renovationDescription, roomEntities, streetAddress, suburb, country);
 
         } else {
             try {
@@ -151,6 +150,7 @@ public class RenovationFormController {
                 model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
                 model.addAttribute("streetAddress", streetAddress);
                 model.addAttribute("suburb", suburb);
+                model.addAttribute("country", country);
             }
         }
         return "createRenovationRecordPage";
@@ -355,6 +355,7 @@ public class RenovationFormController {
                              @RequestParam(name = "roomErrorExists", required = false) boolean roomErrorExists,
                              @RequestParam(name = "streetAddress") String streetAddress,
                              @RequestParam(name = "suburb") String suburb,
+                             @RequestParam(name = "country") String country,
                              Model model) {
         logger.info("POST /editRenovationRecord/{id}/update");
         model.addAttribute("displayFloatingRoomName", floatingRoomName);
@@ -408,11 +409,11 @@ public class RenovationFormController {
         boolean roomErrored = renovationRoomValidator.isInvalidRoom(model, updatedRooms);
         boolean streetAddressErrored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
         boolean suburbErrored = addressValidator.isInvalidSuburb(suburb, errored, model);
+        boolean countryErrored = addressValidator.isInvalidCountry(country, errored, model);
 
-
-        boolean errored = isNotUniqueRecord || nameErrored || descErrored ||  streetAddressErrored || suburbErrored;
+        boolean errored = isNotUniqueRecord || nameErrored || descErrored || roomErrored || streetAddressErrored || suburbErrored || countryErrored;
         if (errored) {
-            resetModel(model, newName, newDescription, updatedRooms, streetAddress, suburb);
+            resetModel(model, newName, newDescription, updatedRooms, streetAddress, suburb, country);
             model.addAttribute("renovationRecord", originalRenovationRecord);
             return "editRenovationRecordPage";
         } else {
@@ -487,13 +488,14 @@ public class RenovationFormController {
      * @param renovationDescription renovation description
      * @param roomList renovation room list
      */
-    private void resetModel(Model model, String name, String renovationDescription, List<Room> roomList, String streetAddress, String suburb) {
+    private void resetModel(Model model, String name, String renovationDescription, List<Room> roomList, String streetAddress, String suburb, String country) {
         model.addAttribute("displayName", name.trim());
         model.addAttribute("displayRenovationDescription", renovationDescription.trim());
         model.addAttribute("displayRooms", roomList);
         model.addAttribute("nameValidityRegex", nameValidityRegex);
         model.addAttribute("streetAddress", streetAddress);
         model.addAttribute("suburb", suburb);
+        model.addAttribute("country", country);
     }
 
     /**

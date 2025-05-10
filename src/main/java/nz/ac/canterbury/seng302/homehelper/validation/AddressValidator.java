@@ -8,12 +8,13 @@ import java.util.regex.Pattern;
  * ChatGPT was used to refine the regex pattern to make sure that it worked correctly for all our test edge cases.
  */
 public class AddressValidator {
-    static String StreetFieldRegex = "^(PO Box \\d{1,6}" + "|(?!.*(?:\\.{2,}|\\s{2,}|-{2,}|/{2,}|\\t|\\n|(?<!\\p{L})\\.(?!\\p{L})))" + "(?=.{4,})" + "((\\d+[\\p{L}\\d/'’\\-]*\\s+(?:[\\p{L}\\d.'’\\-/]+\\s*)+)" + "|" + "((?:[\\p{L}\\d.'’\\-/]+\\s+)+\\d+[\\p{L}\\d.'’\\-/]*)))$";
-    static String suburbRegex1 = "^[\\p{L}0-9]+(?:[ '\\-][\\p{L}0-9]+)*$";
-
+    private static final String StreetFieldRegex = "^(PO Box \\d{1,6}" + "|(?!.*(?:\\.{2,}|\\s{2,}|-{2,}|/{2,}|\\t|\\n|(?<!\\p{L})\\.(?!\\p{L})))" + "(?=.{4,})" + "((\\d+[\\p{L}\\d/'’\\-]*\\s+(?:[\\p{L}\\d.'’\\-/]+\\s*)+)" + "|" + "((?:[\\p{L}\\d.'’\\-/]+\\s+)+\\d+[\\p{L}\\d.'’\\-/]*)))$";
+    private static final String suburbRegex1 = "^[\\p{L}0-9]+(?:[ '\\-][\\p{L}0-9]+)*$";
+    private static final String countryRegex = "^[\\p{L}0-9.]+(?:[ '\\-][\\p{L}0-9.]+)*$";
 
     private static final Pattern VALID_ADDRESS_PATTERN = Pattern.compile(StreetFieldRegex);
     private static final Pattern VALID_SUBURB_PATTERN = Pattern.compile(suburbRegex1);
+    private static final Pattern VALID_COUNTRY_PATTERN = Pattern.compile(countryRegex);
 
     /**
      * Compares the street address for valid format and characters
@@ -53,5 +54,17 @@ public class AddressValidator {
             errored = true;
         }
         return errored;
+    }
+
+    public boolean isInvalidCountry(String country, boolean errored, Model model) {
+        country = country.trim();
+
+        if (!VALID_COUNTRY_PATTERN.matcher(country).matches()) {
+            model.addAttribute("countryError", "Country contains invalid characters.");
+            model.addAttribute("countryClass", "is-invalid");
+            errored = true;
+        }
+        return errored;
+
     }
 }

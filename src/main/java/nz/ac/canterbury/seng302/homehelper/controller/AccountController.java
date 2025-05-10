@@ -117,6 +117,7 @@ public class AccountController {
                                         @RequestParam(name = "currentProfilePicturePath") String profilePicturePath,
                                         @RequestParam(name = "streetAddress") String streetAddress,
                                         @RequestParam(name = "suburb") String suburb,
+                                        @RequestParam(name = "country") String country,
                                         Model model) {
         logger.info("POST /editProfile");
         boolean errored;
@@ -134,7 +135,7 @@ public class AccountController {
         errored = emailValidator.validateEmail(email, errored, model, currentUserEmail, accountExists, true, false, false, false);
         errored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
         errored = addressValidator.isInvalidSuburb(suburb, errored, model);
-
+        errored = addressValidator.isInvalidCountry(country, errored, model);
 
         if (errored) {
             model.addAttribute("fNameText", firstName); // This is how we pass through the users inputs to the refreshed page
@@ -143,6 +144,7 @@ public class AccountController {
             model.addAttribute("profilePicturePath", profilePicturePath);
             model.addAttribute("streetAddress", streetAddress);
             model.addAttribute("suburb", suburb);
+            model.addAttribute("country", country);
             return "editProfilePage";
         } else {
             logger.info("Current User is: {} ", currentUserEmail);
@@ -215,6 +217,7 @@ public class AccountController {
             @RequestParam(name = "confirmPassword") String confirmPassword,
             @RequestParam(name = "streetAddress") String streetAddress,
             @RequestParam(name = "suburb") String suburb,
+            @RequestParam(name = "country") String country,
             Model model) {
         logger.info("POST /register");
 
@@ -229,8 +232,7 @@ public class AccountController {
         errored = passwordValidator.validatePassword(password, confirmPassword, model, null, errored, false, false, accountExists, false, true, false);
         errored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
         errored = addressValidator.isInvalidSuburb(suburb, errored, model);
-
-
+        errored = addressValidator.isInvalidCountry(country, errored, model);
 
         if (errored) {
             model.addAttribute("firstName", firstName); // This is how we pass through the users inputs to the refreshed page
@@ -238,6 +240,7 @@ public class AccountController {
             model.addAttribute("emailAddress", email);
             model.addAttribute("streetAddress", streetAddress);
             model.addAttribute("suburb", suburb);
+            model.addAttribute("country", country);
             return "registrationPage";
         } else {
             Account account = new Account(email, firstName, lastName, password);
