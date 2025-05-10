@@ -43,7 +43,7 @@ public class DisplayRenovationsController {
      * @return thymeleaf demoResponseTemplate
      */
     @GetMapping("/myRenovations")
-    public String responses(@RequestParam(value = "name", required = false) String name, Model model) {
+    public String myRenovationsPage(@RequestParam(value = "name", required = false) String name, Model model) {
         logger.info("GET /myRenovations");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -107,7 +107,7 @@ public class DisplayRenovationsController {
      * @return redirect to /myRenovations
      */
     @GetMapping("/{id}/delete")
-    public String deleteForm(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+    public String deleteRenovationRecord(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         logger.info("GET /{}/delete", id);
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
