@@ -8,15 +8,15 @@ import java.util.regex.Pattern;
  * ChatGPT was used to refine the regex pattern to make sure that it worked correctly for all our test edge cases.
  */
 public class AddressValidator {
-    static String StreetFieldRegex = "^(PO Box \\d{1,6}" + "|(?!.*(?:\\.{2,}|\\s{2,}|-{2,}|/{2,}|\\t|\\n|(?<!\\p{L})\\.(?!\\p{L})))" + "(?=.{4,})" + "((\\d+[\\p{L}\\d/'’\\-]*\\s+(?:[\\p{L}\\d.'’\\-/]+\\s*)+)" + "|" + "((?:[\\p{L}\\d.'’\\-/]+\\s+)+\\d+[\\p{L}\\d.'’\\-/]*)))$";
-    static String suburbRegex1 = "^[\\p{L}0-9]+(?:[ '\\-][\\p{L}0-9]+)*$";
-    static String cityRegex = "^(?!.*[ '-]{2,})\\p{L}+(?:[ '-]\\p{L}+)*$";
-    private static final String countryRegex = "^[\\p{L}]+(?:[ '\\-’][\\p{L}]+)*$";
+    private static final String STREET_FIELD_REGEX = "^(PO Box \\d{1,6}" + "|(?!.*(?:\\.{2,}|\\s{2,}|-{2,}|/{2,}|\\t|\\n|(?<!\\p{L})\\.(?!\\p{L})))" + "(?=.{4,})" + "((\\d+[\\p{L}\\d/'’\\-]*\\s+(?:[\\p{L}\\d.'’\\-/]+\\s*)+)" + "|" + "((?:[\\p{L}\\d.'’\\-/]+\\s+)+\\d+[\\p{L}\\d.'’\\-/]*)))$";
+    private static final String SUBURB_REGEX = "^[\\p{L}0-9]+(?:[ '\\-][\\p{L}0-9]+)*$";
+    private static final String CITY_REGEX = "^(?!.*[ '-]{2,})\\p{L}+(?:[ '-]\\p{L}+)*$";
+    private static final String COUNTRY_REGEX = "^[\\p{L}]++(?:[ '\\-’][\\p{L}]++)*$";
 
-    private static final Pattern VALID_ADDRESS_PATTERN = Pattern.compile(StreetFieldRegex);
-    private static final Pattern VALID_SUBURB_PATTERN = Pattern.compile(suburbRegex1);
-    private static final Pattern VALID_CITY_PATTERN = Pattern.compile(cityRegex);
-    private static final Pattern VALID_COUNTRY_PATTERN = Pattern.compile(countryRegex);
+    private static final Pattern VALID_ADDRESS_PATTERN = Pattern.compile(STREET_FIELD_REGEX);
+    private static final Pattern VALID_SUBURB_PATTERN = Pattern.compile(SUBURB_REGEX);
+    private static final Pattern VALID_CITY_PATTERN = Pattern.compile(CITY_REGEX);
+    private static final Pattern VALID_COUNTRY_PATTERN = Pattern.compile(COUNTRY_REGEX);
 
     /**
      * Compares the street address for valid format and characters
