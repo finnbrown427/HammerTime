@@ -269,7 +269,7 @@ public class DisplayRenovationsControllerIntegrationTest {
         renovationRecordRepository.save(record3);
         List<RenovationRecord> results = renovationRecordService.searchMyRenovationRecords(accountId, "tile");
         List<String> names = results.stream()
-                .map(RenovationRecord::getName)  // or obj -> obj.getName()
+                .map(RenovationRecord::getName)
                 .toList();
         assertEquals(2, results.size());
         assertTrue(names.contains("Bathroom Reno"));
