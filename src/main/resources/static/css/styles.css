@@ -426,6 +426,16 @@ label {
     }
 }
 
-.form-check-input:hover {
+.public-checkbox:hover {
     border-color: #08509e;
 }
+
+.public-checkbox .form-check-input:focus {
+    /*Consistent with bootstrap btn-primary*/
+    color: #fff;
+    border-color: #0a58ca;
+    border-width: 1px;
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.5);
+}
+
