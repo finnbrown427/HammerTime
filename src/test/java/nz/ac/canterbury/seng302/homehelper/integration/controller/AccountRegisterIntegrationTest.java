@@ -74,8 +74,7 @@ public class AccountRegisterIntegrationTest {
                 .param("confirmPassword", VALID_PASSWORD)
                 .param("streetAddress",STREET_ADDRESS)
                 .param("suburb", SUBURB)
-                                .param("city", CITY));
-                .param("suburb", SUBURB)
+                .param("city", CITY)
                 .param("country", COUNTRY));
 
         //Check the account has been added to persistence and has correct values

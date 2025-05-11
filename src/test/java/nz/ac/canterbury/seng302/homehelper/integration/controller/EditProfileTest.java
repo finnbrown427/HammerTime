@@ -64,8 +64,7 @@ public class EditProfileTest {
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
-                                .param("city", CITY))
-                        .param("suburb", SUBURB)
+                        .param("city", CITY)
                         .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection()) // Check for a redirection
                 .andExpect(redirectedUrl("/profile"));
@@ -100,8 +99,7 @@ public class EditProfileTest {
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
-                                .param("city", CITY))
-                        .param("suburb", SUBURB)
+                        .param("city", CITY)
                         .param("country", COUNTRY))
                 .andExpect(status().is2xxSuccessful())
                 .andExpect(view().name("editProfilePage"));
@@ -123,8 +121,7 @@ public class EditProfileTest {
                 .param("confirmPassword", "P@ssword1")
                 .param("streetAddress", STREET_ADDRESS)
                 .param("suburb", SUBURB)
-                                .param("city", CITY));
-                .param("suburb", SUBURB)
+                .param("city", CITY)
                 .param("country", COUNTRY));
         Account retrievedUser = accountService.getAccountByEmail("johndoe@gmail.com");
         assertNotNull(retrievedUser);
@@ -203,8 +200,7 @@ public class EditProfileTest {
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
-                                .param("city", CITY))
-                        .param("suburb", SUBURB)
+                        .param("city", CITY)
                         .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection()) // Check for a redirection
                 .andExpect(redirectedUrl("/profile"));

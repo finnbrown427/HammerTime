@@ -73,14 +73,14 @@ public class RenovationFormControllerTest {
 
     @Test
     void testForm_DefaultValues() {
-        String viewName = renovationFormController.submitRecord("Reno1", " ", null, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_COUNTRY, model);
+        String viewName = renovationFormController.submitRecord("Reno1", " ", null, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, model);
 
         assertEquals("redirect:/myRenovations", viewName);
     }
 
     @Test
     void testForm_WithParameters_ErrorMessage_DescriptionTrimmed() {
-        String viewName = renovationFormController.submitRecord("Renovation", " ", null, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_COUNTRY, model);
+        String viewName = renovationFormController.submitRecord("Renovation", " ", null, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, model);
 
         assertEquals("redirect:/myRenovations", viewName);
 
@@ -88,8 +88,7 @@ public class RenovationFormControllerTest {
 
     @Test
     void testSubmitForm() {
-        String viewName = renovationFormController.submitRecord("John", "Example Description", null, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_COUNTRY, model);
-        String viewName = renovationFormController.submitRecord("John", "Example Description", null, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY , model);
+        String viewName = renovationFormController.submitRecord("John", "Example Description", null, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, model);
 
         assertEquals("redirect:/myRenovations", viewName);
     }
@@ -97,8 +96,7 @@ public class RenovationFormControllerTest {
 
     @Test
     void testSubmitForm_ValidForm_FormSubmitted() {
-        String viewName = renovationFormController.submitRecord("UniqueName", "Valid Description", Arrays.asList("Living Room", "Bedroom"), null, false,  VALID_STREET_ADDRESS, VALID_SUBURB, VALID_COUNTRY, model);
-        String viewName = renovationFormController.submitRecord("UniqueName", "Valid Description", Arrays.asList("Living Room", "Bedroom"), null, false,  VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY , model);
+        String viewName = renovationFormController.submitRecord("UniqueName", "Valid Description", Arrays.asList("Living Room", "Bedroom"), null, false,  VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, model);
 
         assertEquals("redirect:/myRenovations", viewName);
     }
@@ -126,8 +124,7 @@ public class RenovationFormControllerTest {
         when(model.getAttribute("originalName")).thenReturn("DifferentName");
 
         // Call the controller method
-        String result = renovationFormController.submitRecord(name, renovationDescription, roomList, null,false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_COUNTRY, model);
-        String result = renovationFormController.submitRecord(name, renovationDescription, roomList, null,false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY , model);
+        String result = renovationFormController.submitRecord(name, renovationDescription, roomList, null,false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, model);
 
         // Assert that the result is "createRenovationRecordPage", meaning we failed validity check
         assertEquals("createRenovationRecordPage", result);
@@ -151,8 +148,7 @@ public class RenovationFormControllerTest {
 
         Mockito.when(roomService.convertToRooms(Arrays.asList("Living Room", "Invalid@Room"))).thenReturn(roomEntities);
 
-        String viewName = renovationFormController.submitRecord("ValidName", "Valid Description", Arrays.asList("Living Room", "Invalid@Room"),null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_COUNTRY, model);
-        String viewName = renovationFormController.submitRecord("ValidName", "Valid Description", Arrays.asList("Living Room", "Invalid@Room"),null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY , model);
+        String viewName = renovationFormController.submitRecord("ValidName", "Valid Description", Arrays.asList("Living Room", "Invalid@Room"),null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, model);
 
         assertEquals("createRenovationRecordPage", viewName);
         Mockito.verify(model).addAttribute("roomError", "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes");
@@ -164,8 +160,7 @@ public class RenovationFormControllerTest {
     @Test
     void testSubmitForm_DescriptionExceedsCharacterLimit() {
         String longDescription = "a".repeat(513);
-        String viewName = renovationFormController.submitRecord("ValidName", longDescription, Arrays.asList("Living Room", "Bedroom"), null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_COUNTRY, model);
-        String viewName = renovationFormController.submitRecord("ValidName", longDescription, Arrays.asList("Living Room", "Bedroom"), null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY , model);
+        String viewName = renovationFormController.submitRecord("ValidName", longDescription, Arrays.asList("Living Room", "Bedroom"), null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, model);
 
         assertEquals("createRenovationRecordPage", viewName);
         Mockito.verify(model).addAttribute("descriptionError", "Renovation record description must be 512 characters or less");
@@ -175,8 +170,7 @@ public class RenovationFormControllerTest {
 
     @Test
     void testSubmitForm_EmptyName() {
-        String viewName = renovationFormController.submitRecord("", "Example Description", Arrays.asList("Living Room", "Bedroom"),null,false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_COUNTRY, model);
-        String viewName = renovationFormController.submitRecord("", "Example Description", Arrays.asList("Living Room", "Bedroom"),null,false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY , model);
+        String viewName = renovationFormController.submitRecord("", "Example Description", Arrays.asList("Living Room", "Bedroom"),null,false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, model);
 
         assertEquals("createRenovationRecordPage", viewName);
         Mockito.verify(model).addAttribute("nameError", "Renovation record name cannot be empty");
@@ -239,8 +233,7 @@ public class RenovationFormControllerTest {
         when(model.getAttribute("originalName")).thenReturn("DifferentName");
 
         // Call the controller method
-        String result = renovationFormController.submitRecord(nameWithWhitespace, renovationDescription, roomList, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_COUNTRY, model);
-        String result = renovationFormController.submitRecord(nameWithWhitespace, renovationDescription, roomList, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY , model);
+        String result = renovationFormController.submitRecord(nameWithWhitespace, renovationDescription, roomList, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, model);
 
         // Assert that we go back to the form due to non-unique name
         assertEquals("createRenovationRecordPage", result);
@@ -274,8 +267,7 @@ public class RenovationFormControllerTest {
         when(renovationRecordServiceSpy.recordNameNotUniqueForThisUser(eq(accountId), argThat(record ->
                 record.getName().equals(trimmedName)))).thenReturn(true);
 
-        String result = renovationFormController.updateForm(id, nameWithWhitespace, newDescription, roomList, originalName, "", false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_COUNTRY, model);
-        String result = renovationFormController.updateForm(id, nameWithWhitespace, newDescription, roomList, originalName, "", false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY , model);
+        String result = renovationFormController.updateForm(id, nameWithWhitespace, newDescription, roomList, originalName, "", false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, model);
 
         // Assert: should stay on the edit page
         assertEquals("editRenovationRecordPage", result);
@@ -298,8 +290,7 @@ public class RenovationFormControllerTest {
         recordToEdit.setId(ID);
         when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
 
-        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, INVALID_STREET_ADDRESS, VALID_SUBURB, VALID_COUNTRY, model);
-        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, INVALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY , model);
+        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, INVALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, model);
         verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE.trim());
         verify(model).addAttribute("displayRenovationDescription", NEW_DESCRIPTION);
         verify(model).addAttribute("displayRooms", EMPTY_ROOM_LIST);
@@ -320,8 +311,7 @@ public class RenovationFormControllerTest {
         recordToEdit.setId(ID);
         when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
 
-        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, VALID_STREET_ADDRESS, INVALID_SUBURB, VALID_COUNTRY, model);
-        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, VALID_STREET_ADDRESS, INVALID_SUBURB, VALID_CITY , model);
+        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, VALID_STREET_ADDRESS, INVALID_SUBURB, VALID_CITY, VALID_COUNTRY, model);
         verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE.trim());
         verify(model).addAttribute("displayRenovationDescription", NEW_DESCRIPTION);
         verify(model).addAttribute("displayRooms", EMPTY_ROOM_LIST);
@@ -342,7 +332,7 @@ public class RenovationFormControllerTest {
         recordToEdit.setId(ID);
         when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
 
-        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, VALID_STREET_ADDRESS, VALID_SUBURB, INVALID_COUNTRY, model);
+        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, INVALID_COUNTRY, model);
         verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE.trim());
         verify(model).addAttribute("displayRenovationDescription", NEW_DESCRIPTION);
         verify(model).addAttribute("displayRooms", EMPTY_ROOM_LIST);
@@ -364,8 +354,7 @@ public class RenovationFormControllerTest {
         recordToEdit.setId(ID);
         when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
 
-        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST
-                , ORIGINAL_NAME, "", false, VALID_STREET_ADDRESS, VALID_SUBURB, INVALID_CITY , model);
+        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, VALID_STREET_ADDRESS, VALID_SUBURB, INVALID_CITY, VALID_COUNTRY, model);
         verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE.trim());
         verify(model).addAttribute("displayRenovationDescription", NEW_DESCRIPTION);
         verify(model).addAttribute("displayRooms", EMPTY_ROOM_LIST);

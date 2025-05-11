@@ -117,8 +117,8 @@ public class AccountController {
                                         @RequestParam(name = "currentProfilePicturePath") String profilePicturePath,
                                         @RequestParam(name = "streetAddress") String streetAddress,
                                         @RequestParam(name = "suburb") String suburb,
-                                        @RequestParam(name = "country") String country,
                                         @RequestParam(name = "city") String city,
+                                        @RequestParam(name = "country") String country,
                                         Model model) {
         logger.info("POST /editProfile");
         boolean errored;

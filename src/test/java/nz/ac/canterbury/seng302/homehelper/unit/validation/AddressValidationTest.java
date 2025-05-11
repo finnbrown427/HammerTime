@@ -141,7 +141,6 @@ class AddressValidationTest {
         Assertions.assertEquals(expectedValid, !invalidSuburb, "Address validation failed for: " + suburb);
     }
 
-
     @ParameterizedTest
     @CsvSource({
 //             Valid test cases

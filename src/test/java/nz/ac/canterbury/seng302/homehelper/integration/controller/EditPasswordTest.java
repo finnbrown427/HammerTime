@@ -72,8 +72,7 @@ public class EditPasswordTest {
                 .param("confirmPassword", VALID_OLD_PASSWORD)
                 .param("streetAddress",STREET_ADDRESS)
                 .param("suburb", SUBURB)
-                                .param("city", CITY));
-                .param("suburb", SUBURB)
+                .param("city", CITY)
                 .param("country", COUNTRY));
         // Check the account has been added to persistence and has correct values
         retrievedUser = accountService.getAccountByEmail(VALID_EMAIL);
