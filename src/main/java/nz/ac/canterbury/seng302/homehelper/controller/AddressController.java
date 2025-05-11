@@ -9,6 +9,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 @RestController
 @RequestMapping("/api/address")
@@ -18,10 +19,18 @@ public class AddressController {
     private String geoapifyApiKey;
     Logger logger = LoggerFactory.getLogger(AddressController.class);
 
+    // Default coordinates for Christchurch, New Zealand
+    double lat = -43.5321;
+    double lon = 172.6362;
+
+    private static final Pattern LETTER_PATTERN = Pattern.compile("[a-zA-Z]");
+
     @GetMapping("/search")
     public ResponseEntity<?> searchAddress(@RequestParam String query) {
         try {
-            if (query == null || query.trim().length() < 2 || !query.matches(".*[a-zA-Z].*")) {
+
+            if (query == null || query.trim().length() < 2 ||
+                    !LETTER_PATTERN.matcher(query).find()) {
                 return ResponseEntity.ok(List.of());
             }
 
@@ -30,10 +39,6 @@ public class AddressController {
             // Get location from Geoapify's IP info
             String ipInfoUrl = String.format("https://api.geoapify.com/v1/ipinfo?apiKey=%s", geoapifyApiKey);
             Map<String, Object> ipInfo = restTemplate.getForObject(ipInfoUrl, Map.class);
-
-            // Default to Christchurch if lookup fails
-            double lat = -43.5321;
-            double lon = 172.6362;
 
             // Extract latitude and longitude from IP info
             if (ipInfo != null && ipInfo.containsKey("location")) {
