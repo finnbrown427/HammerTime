@@ -168,7 +168,7 @@
             addressInput.addEventListener("focus", () => {
                 showSuggestions([]);
                 dropdown.innerHTML = `<div class="suggestion-warning p-2">No location suggestions are available. Please start typing.</div>
-                                      <a class="p-2" style="font-size: small;" href="https://locationiq.com">Search by LocationIQ.com</a>`;
+                                      <a class = "p-2" style= "font-size: small;" href = "https://www.geoapify.com/">Powered by Geoapify</a>`;
                 allowSuggestions = true;
                 suggestionsDiv.style.display = "block";
             });
@@ -191,29 +191,24 @@
                         fetch(`${locationSearchUrl}${encodeURIComponent(query)}`)
                             .then(response => response.json())
                             .then(data => {
-
                                 if (Array.isArray(data) && data.length > 0) {
-                                    const suggestions = data.map(item => ({
-                                        label: [
-                                            item.address.house_number ? `${item.address.house_number} ${item.address.road}` : item.address.road,
-                                            item.address.suburb,
-                                            item.address.postcode,
-                                            item.address.city,
-                                            item.address.state,
-                                            item.address.country
-                                        ].filter(Boolean).join(', '),
-                                        address: item.address
-                                    }));
+                                    const suggestions = data.map(item => {
+                                        const props = item.properties || {};
+                                        return {
+                                            label: props.formatted || `${props.address_line1 || ''}, ${props.city || ''}, ${props.country || ''}`,
+                                            address: props
+                                        };
+                                    });
                                     showSuggestions(suggestions);
                                 }
                                 else {
                                     showSuggestions([]);
                                     dropdown.innerHTML = `<div class="suggestion-warning p-2">No location suggestions are available.</div>
-                                                          <a class="p-2" style="font-size: small;" href="https://locationiq.com">Search by LocationIQ.com</a>`;
+                                                          <a class = "p-2" style= "font-size: small;" href = "https://www.geoapify.com/">Powered by Geoapify</a>`;
                                 }
                             });
                     }
-                }, 500);  // Wait 500ms after the last keystroke before sending the request to fit with 2 requests per second
+                }, 500);  // Wait 500ms after the last keystroke to prevent a user from creating too many requests
             });
 
             function showSuggestions(suggestions) {
@@ -229,8 +224,8 @@
                     });
                     // Add LocationIQ link at the bottom
                     const creditLink = document.createElement('a');
-                    creditLink.href = 'https://locationiq.com';
-                    creditLink.textContent = 'Search by LocationIQ.com';
+                    creditLink.href = "https://www.geoapify.com/";
+                    creditLink.textContent = 'Powered by Geoapify';
                     creditLink.className = 'p-2 text-xs block border-t border-gray-200 mt-2';
                     creditLink.style.fontSize = 'smaller';
                     creditLink.target = '_blank'; // optional: open in new tab

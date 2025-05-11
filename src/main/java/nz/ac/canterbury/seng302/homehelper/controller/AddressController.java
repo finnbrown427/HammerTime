@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,8 +14,9 @@ import java.util.Map;
 @RequestMapping("/api/address")
 public class AddressController {
 
-    @Value("${locationiq.api-key}")
-    private String apiKey;
+    @Value("${geoapify.api-key}")
+    private String geoapifyApiKey;
+    Logger logger = LoggerFactory.getLogger(AddressController.class);
 
     @GetMapping("/search")
     public ResponseEntity<?> searchAddress(@RequestParam String query) {
@@ -22,29 +25,46 @@ public class AddressController {
                 return ResponseEntity.ok(List.of());
             }
 
-            String viewbox = "172.153015,-43.903829,173.196716,-43.272206";
-            String url = String.format(
-                    "https://us1.locationiq.com/v1/search.php?key=%s&q=%s&format=json&viewbox=%s&bounded=0&addressdetails=1",
-                    apiKey, query, viewbox
+            RestTemplate restTemplate = new RestTemplate();
+
+            // Get location from Geoapify's IP info
+            String ipInfoUrl = String.format("https://api.geoapify.com/v1/ipinfo?apiKey=%s", geoapifyApiKey);
+            Map<String, Object> ipInfo = restTemplate.getForObject(ipInfoUrl, Map.class);
+
+            // Default to Christchurch if lookup fails
+            double lat = -43.5321;
+            double lon = 172.6362;
+
+            // Extract latitude and longitude from IP info
+            if (ipInfo != null && ipInfo.containsKey("location")) {
+                Map<String, Object> location = (Map<String, Object>) ipInfo.get("location");
+                if (location.get("latitude") instanceof Number && location.get("longitude") instanceof Number) {
+                    lat = ((Number) location.get("latitude")).doubleValue();
+                    lon = ((Number) location.get("longitude")).doubleValue();
+                }
+            }
+
+            // Call Geoapify autocomplete API with bias
+            String autocompleteUrl = String.format(
+                    "https://api.geoapify.com/v1/geocode/autocomplete?text=%s&bias=proximity:%.6f,%.6f&limit=10&apiKey=%s",
+                    query, lon, lat, geoapifyApiKey
             );
 
-
-            RestTemplate restTemplate = new RestTemplate();
-            ResponseEntity<List> response = restTemplate.getForEntity(url, List.class);
+            ResponseEntity<Map> response = restTemplate.getForEntity(autocompleteUrl, Map.class);
 
             if (response.getStatusCode().is2xxSuccessful()) {
-                List<Map<String, Object>> results = response.getBody();
-                if (results == null || results.isEmpty()) {
-                    return ResponseEntity.ok(List.of());
+                Map<String, Object> responseBody = response.getBody();
+                if (responseBody != null && responseBody.containsKey("features")) {
+                    List<?> features = (List<?>) responseBody.get("features");
+                    return ResponseEntity.ok(features);
                 }
-                return ResponseEntity.ok(results);
-            } else {
-                return ResponseEntity.ok(List.of());
             }
 
         } catch (Exception e) {
-            System.err.println("LocationIQ API error: " + e.getMessage());
+            logger.error("Geoapify error occurred during address search", e);
             return ResponseEntity.ok(List.of());
         }
+
+        return ResponseEntity.ok(List.of());
     }
 }
