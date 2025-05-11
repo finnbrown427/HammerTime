@@ -118,6 +118,7 @@ public class AccountController {
                                         @RequestParam(name = "streetAddress") String streetAddress,
                                         @RequestParam(name = "suburb") String suburb,
                                         @RequestParam(name = "country") String country,
+                                        @RequestParam(name = "city") String city,
                                         Model model) {
         logger.info("POST /editProfile");
         boolean errored;
@@ -128,6 +129,8 @@ public class AccountController {
         email = email.toLowerCase();
         streetAddress = streetAddress.trim();
         suburb = suburb.trim();
+        city = city.trim();
+        country = country.trim();
         String currentUserEmail = accountService.getCurrentUserEmail();
 
         errored = nameValidator.validateNames(firstName, lastName, model);
@@ -135,6 +138,7 @@ public class AccountController {
         errored = emailValidator.validateEmail(email, errored, model, currentUserEmail, accountExists, true, false, false, false);
         errored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
         errored = addressValidator.isInvalidSuburb(suburb, errored, model);
+        errored = addressValidator.isInvalidCity(city, errored, model);
         errored = addressValidator.isInvalidCountry(country, errored, model);
 
         if (errored) {
@@ -144,6 +148,7 @@ public class AccountController {
             model.addAttribute("profilePicturePath", profilePicturePath);
             model.addAttribute("streetAddress", streetAddress);
             model.addAttribute("suburb", suburb);
+            model.addAttribute("city", city);
             model.addAttribute("country", country);
             return "editProfilePage";
         } else {
@@ -217,6 +222,7 @@ public class AccountController {
             @RequestParam(name = "confirmPassword") String confirmPassword,
             @RequestParam(name = "streetAddress") String streetAddress,
             @RequestParam(name = "suburb") String suburb,
+            @RequestParam(name = "city") String city,
             @RequestParam(name = "country") String country,
             Model model) {
         logger.info("POST /register");
@@ -226,12 +232,15 @@ public class AccountController {
         email = email.toLowerCase();
         streetAddress = streetAddress.trim();
         suburb = suburb.trim();
+        city = city.trim();
+        country = country.trim();
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, null, accountExists, false, false, true, false);
         errored = passwordValidator.validatePassword(password, confirmPassword, model, null, errored, false, false, accountExists, false, true, false);
         errored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
         errored = addressValidator.isInvalidSuburb(suburb, errored, model);
+        errored = addressValidator.isInvalidCity(city, errored, model);
         errored = addressValidator.isInvalidCountry(country, errored, model);
 
         if (errored) {
@@ -240,6 +249,7 @@ public class AccountController {
             model.addAttribute("emailAddress", email);
             model.addAttribute("streetAddress", streetAddress);
             model.addAttribute("suburb", suburb);
+            model.addAttribute("city",city);
             model.addAttribute("country", country);
             return "registrationPage";
         } else {

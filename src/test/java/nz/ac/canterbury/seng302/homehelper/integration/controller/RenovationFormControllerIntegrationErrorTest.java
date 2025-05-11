@@ -47,13 +47,13 @@ class RenovationFormControllerIntegrationErrorTest {
     private RoomRepository roomRepository;
 
 
-
     @Autowired
     private RenovationFormController renovationFormController;
 
     private static final int MAX_DESCRIPTION_LENGTH = 512;
     private static final String STREET_ADDRESS = "12 Ilam road";
     private static final String SUBURB = "Redwood";
+    private static final String CITY = "Christchurch";
     private static final String COUNTRY = "UK";
 
     // Set up MockMvc manually
@@ -89,13 +89,15 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("rooms", room1.getName(), room2.getName())
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
+                        .param("city", CITY)
                         .param("country", COUNTRY))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeDoesNotExist("roomError"))
-                .andExpect(model().attribute("nameError","Renovation record name must only include letters, " +
+                .andExpect(model().attribute("nameError", "Renovation record name must only include letters, " +
                         "numbers, spaces, dots, hyphens or apostrophes"))
-                .andExpect(model().attribute("descriptionError", "Renovation record description must be 512 characters or less"));
+                .andExpect(model().attribute("descriptionError", "Renovation record description must be 512 " +
+                        "characters or less"));
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords();
         Assertions.assertTrue(renovationRecords.isEmpty());
@@ -121,12 +123,14 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("rooms", room1.getName(), room2.getName())
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
+                        .param("city", CITY)
                         .param("country", COUNTRY))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeDoesNotExist("roomError"))
-                .andExpect(model().attribute("nameError","Renovation record name cannot be empty"))
-                .andExpect(model().attribute("descriptionError", "Renovation record description must be 512 characters or less"));
+                .andExpect(model().attribute("nameError", "Renovation record name cannot be empty"))
+                .andExpect(model().attribute("descriptionError", "Renovation record description must be 512 " +
+                        "characters or less"));
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords();
         Assertions.assertTrue(renovationRecords.isEmpty());
@@ -152,12 +156,15 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("rooms", room1.getName(), room2.getName())
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
+                        .param("city", CITY)
                         .param("country", COUNTRY))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeDoesNotExist("descriptionError"))
-                .andExpect(model().attribute("nameError","Renovation record name must only include letters, numbers, spaces, dots, hyphens or apostrophes"))
-                .andExpect(model().attribute("roomError", "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes"));
+                .andExpect(model().attribute("nameError", "Renovation record name must only include letters, numbers," +
+                        " spaces, dots, hyphens or apostrophes"))
+                .andExpect(model().attribute("roomError", "Renovation record room names must only include letters, " +
+                        "numbers, spaces, dots, hyphens or apostrophes"));
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords();
         Assertions.assertTrue(renovationRecords.isEmpty());
@@ -183,6 +190,7 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("rooms", room1.getName(), room2.getName())
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
+                        .param("city", CITY)
                         .param("country", COUNTRY))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
@@ -214,6 +222,7 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("rooms", room1.getName(), room2.getName())
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
+                        .param("city", CITY)
                         .param("country", COUNTRY))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
@@ -246,6 +255,7 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("rooms", room1.getName(), room2.getName())
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
+                        .param("city", CITY)
                         .param("country", COUNTRY))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
@@ -256,6 +266,7 @@ class RenovationFormControllerIntegrationErrorTest {
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords();
         Assertions.assertTrue(renovationRecords.isEmpty());
     }
+
     @Test
     void testCreateRenovationRecord_InvalidFloatingRoomName_RecordSavedAndNoErrorRaisedToModel() throws Exception {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
@@ -277,6 +288,7 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("floatingRoomName", "Room!@!")
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
+                        .param("city", CITY)
                         .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"))
@@ -314,6 +326,7 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("rooms", room1.getName(), room2.getName())
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
+                        .param("city", CITY)
                         .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"))
@@ -351,6 +364,7 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("rooms", room1.getName(), room2.getName())
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
+                        .param("city", CITY)
                         .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"))
@@ -370,6 +384,7 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("originalName", record.getName())
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
+                        .param("city", CITY)
                         .param("country", COUNTRY))
                 .andExpect(view().name("editRenovationRecordPage"))
                 .andExpect(status().isOk())
@@ -400,6 +415,7 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("rooms", room1.getName())
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
+                        .param("city", CITY)
                         .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"))
@@ -417,6 +433,7 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("originalName", record.getName())
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
+                        .param("city", CITY)
                         .param("country", COUNTRY))
                 .andExpect(view().name("editRenovationRecordPage"))
                 .andExpect(status().isOk())
@@ -447,6 +464,7 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("rooms", room1.getName())
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
+                        .param("city", CITY)
                         .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"))
@@ -467,6 +485,7 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("originalName", record.getName())
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
+                        .param("city", CITY)
                         .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/" + record.getId() + "/renovationDetails"));

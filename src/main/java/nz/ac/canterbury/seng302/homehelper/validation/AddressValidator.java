@@ -8,12 +8,14 @@ import java.util.regex.Pattern;
  * ChatGPT was used to refine the regex pattern to make sure that it worked correctly for all our test edge cases.
  */
 public class AddressValidator {
-    private static final String StreetFieldRegex = "^(PO Box \\d{1,6}" + "|(?!.*(?:\\.{2,}|\\s{2,}|-{2,}|/{2,}|\\t|\\n|(?<!\\p{L})\\.(?!\\p{L})))" + "(?=.{4,})" + "((\\d+[\\p{L}\\d/'’\\-]*\\s+(?:[\\p{L}\\d.'’\\-/]+\\s*)+)" + "|" + "((?:[\\p{L}\\d.'’\\-/]+\\s+)+\\d+[\\p{L}\\d.'’\\-/]*)))$";
-    private static final String suburbRegex1 = "^[\\p{L}0-9]+(?:[ '\\-][\\p{L}0-9]+)*$";
+    static String StreetFieldRegex = "^(PO Box \\d{1,6}" + "|(?!.*(?:\\.{2,}|\\s{2,}|-{2,}|/{2,}|\\t|\\n|(?<!\\p{L})\\.(?!\\p{L})))" + "(?=.{4,})" + "((\\d+[\\p{L}\\d/'’\\-]*\\s+(?:[\\p{L}\\d.'’\\-/]+\\s*)+)" + "|" + "((?:[\\p{L}\\d.'’\\-/]+\\s+)+\\d+[\\p{L}\\d.'’\\-/]*)))$";
+    static String suburbRegex1 = "^[\\p{L}0-9]+(?:[ '\\-][\\p{L}0-9]+)*$";
+    static String cityRegex = "^(?!.*[ '-]{2,})\\p{L}+(?:[ '-]\\p{L}+)*$";
     private static final String countryRegex = "^[\\p{L}]+(?:[ '\\-’][\\p{L}]+)*$";
 
     private static final Pattern VALID_ADDRESS_PATTERN = Pattern.compile(StreetFieldRegex);
     private static final Pattern VALID_SUBURB_PATTERN = Pattern.compile(suburbRegex1);
+    private static final Pattern VALID_CITY_PATTERN = Pattern.compile(cityRegex);
     private static final Pattern VALID_COUNTRY_PATTERN = Pattern.compile(countryRegex);
 
     /**
@@ -44,7 +46,7 @@ public class AddressValidator {
     public boolean isInvalidSuburb(String suburb, boolean errored, Model model) {
         suburb = suburb.trim();
 
-        //Suburb is an optionl field and can be left blank
+        //Suburb is an optional field and can be left blank
         if (suburb.isEmpty()) {
             return errored;
         }
@@ -56,6 +58,13 @@ public class AddressValidator {
         return errored;
     }
 
+    /**
+     *
+     * @param country
+     * @param errored
+     * @param model
+     * @return
+     */
     public boolean isInvalidCountry(String country, boolean errored, Model model) {
         country = country.trim();
 
@@ -66,5 +75,31 @@ public class AddressValidator {
         }
         return errored;
 
+    }
+
+    /**
+     * Validates the input city name against a predefined pattern to ensure it contains only valid characters.
+     * The validation trims leading and trailing whitespace from the input and updates the model with error
+     * attributes if the city name is invalid.  Characters others than letters, hyphen, apostrophe, space not allowed.
+     *
+     * @param city     The city name input provided by the user.
+     * @param errored  A boolean flag indicating whether an error has already been detected; will be set to true if validation fails.
+     * @param model    The Spring MVC Model used to pass attributes to the view, where error messages and CSS classes are added when invalid.
+     * @return         The updated boolean flag indicating whether the input is invalid (true if invalid).
+     */
+    public boolean isInvalidCity(String city, boolean errored, Model model) {
+        city = city.trim();
+        //city can't be an empty string
+        if (city.isEmpty()) {
+            errored = true;
+            model.addAttribute("cityError", "City contains invalid characters.");
+            model.addAttribute("cityClass", "is-invalid");
+        }
+        if (!VALID_CITY_PATTERN.matcher(city).matches()) {
+            model.addAttribute("cityError", "City contains invalid characters.");
+            model.addAttribute("cityClass", "is-invalid");
+            errored = true;
+        }
+        return errored;
     }
 }

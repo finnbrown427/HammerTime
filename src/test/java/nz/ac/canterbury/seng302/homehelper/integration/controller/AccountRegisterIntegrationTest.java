@@ -51,6 +51,7 @@ public class AccountRegisterIntegrationTest {
     private static final String VALID_PASSWORD = "P@ssword1";
     private static final String STREET_ADDRESS = "12 Ilam road";
     private static final String SUBURB = "Redwood";
+    private static final String CITY = "Christchurch";
     private static final String COUNTRY = "USA";
 
     @Autowired
@@ -72,6 +73,8 @@ public class AccountRegisterIntegrationTest {
                 .param("password", VALID_PASSWORD)
                 .param("confirmPassword", VALID_PASSWORD)
                 .param("streetAddress",STREET_ADDRESS)
+                .param("suburb", SUBURB)
+                                .param("city", CITY));
                 .param("suburb", SUBURB)
                 .param("country", COUNTRY));
 
@@ -97,7 +100,8 @@ public class AccountRegisterIntegrationTest {
                 .param("password", "P@ssword1")
                 .param("confirmPassword", "P@ssword1")
                 .param("streetAddress",STREET_ADDRESS)
-                .param("suburb", SUBURB));
+                .param("suburb", SUBURB)
+                                .param("city", CITY));
         //Check the account has not been added to persistence as invalid first name
         Account retrievedUser = accountRepository.findByEmail("janedoe@gmail.com");
         Assertions.assertNull(retrievedUser);
@@ -115,7 +119,8 @@ public class AccountRegisterIntegrationTest {
                 .param("password", "P@ssword2")
                 .param("confirmPassword", "P@ssword2")
                 .param("streetAddress","12 Ilam Road")
-                .param("suburb", "Redwood"));
+                .param("suburb", "Redwood")
+                                .param("city", CITY));
         //Check the account has not been added to persistence as invalid first name
         Account retrievedUser = accountRepository.findByEmail("janeoe@gmail.com");
         Assertions.assertNull(retrievedUser);
