@@ -10,6 +10,8 @@ import java.util.List;
  */
 @Service
 public class DisplayRenovationsService {
+    private final int defaultPageSize = 2;
+
     /**
      * This method calculates the pagination for the renovation details page.
      * It takes the model, a list of all tasks, the current page number, and the page size as parameters.
@@ -20,7 +22,25 @@ public class DisplayRenovationsService {
      * @param page the current page number
      * @param pageSize the number of tasks per page
      */
-    public void calculatePagination(Model model, List<Task> allTasks, int page, int pageSize, boolean isPublicRecord) {
+    public void calculateTaskPagination(Model model, List<Task> allTasks, int page, int pageSize, boolean isPublicRecord) {
+        if (allTasks.isEmpty()) {
+            model.addAttribute("totalTasks", 0);
+            model.addAttribute("pagedTasks", 0);
+            model.addAttribute("currentPage", 0);
+            model.addAttribute("totalPages", 0);
+            model.addAttribute("baseUrl", !isPublicRecord ? "renovationDetails?page=" : "browseRenovationDetails?page=");
+            model.addAttribute("pageSize", 0);
+            return;
+        }
+
+        // Handle incorrect page size and page number
+        if (pageSize <= 0) {
+            pageSize = defaultPageSize;
+        }
+        if (page <= 0) {
+            page = 1;
+        }
+
         int totalPages = (int) Math.ceil((double) allTasks.size() / pageSize);
         int fromIndex = Math.min((page - 1) * pageSize, allTasks.size());
         int toIndex = Math.min(fromIndex + pageSize, allTasks.size());
