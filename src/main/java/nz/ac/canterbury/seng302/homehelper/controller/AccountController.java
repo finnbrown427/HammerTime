@@ -11,6 +11,7 @@ import nz.ac.canterbury.seng302.homehelper.validation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -31,6 +32,7 @@ import java.util.*;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.File;
 import java.io.IOException;
@@ -61,6 +63,9 @@ public class AccountController {
     private final NameValidator nameValidator;
     private final AddressValidator addressValidator;
     private final int TIMEOUT = 600;
+
+    @Value("${app.base-url}")
+    private String appBaseUrl;
 
 
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -619,12 +624,14 @@ public class AccountController {
             String token = UUID.randomUUID().toString(); // UUID token idea from Chat-GPT
             accountService.resetPasswordTokenTimeoutStart(token, TIMEOUT);
             accountService.saveResetPasswordToken(account, token);
-            String resetLink = ServletUriComponentsBuilder
-                    .fromRequest(request)
-                    .replacePath(request.getContextPath() + "/resetPassword")
-                    .replaceQueryParam("token", token)
+            String resetLink = UriComponentsBuilder
+                    .fromHttpUrl(appBaseUrl)
+                    .path("/resetPassword")
+                    .queryParam("token", token)
                     .build()
                     .toUriString();
+
+            logger.info(resetLink);
 
             emailService.sendResetPasswordEmail(account.getEmail(), resetLink);
         }
