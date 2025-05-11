@@ -125,8 +125,6 @@
             <label for="streetAddress">Street Address</label>
             <div class="invalid-feedback" th:text="${streetAddressError}"></div>
             <!-- Suggestions dropdown -->
-            <!-- TODO hide this when user does not have this field selected
-                 TODO change displayed parts of address to reduce crowding-->
             <div id="suggestions" class="dropdown-menu show" style="width: 100%; max-height: 200px; overflow-y: auto; position: absolute; z-index: 1000;"></div>
         </div>
         <div class="row mb-3" style="margin-bottom: 20px;"> <!-- Suburb + Postcode side by side -->
@@ -161,9 +159,6 @@
             let debounceTimeout;
             let allowSuggestions = false;
 
-            <a href='https://locationiq.com'>Search by LocationIQ.com</a>
-
-
             const addressInput = document.getElementById("streetAddress");
             const suggestionsDiv = document.getElementById("suggestions");
             const dropdown = document.getElementById('suggestions');
@@ -172,14 +167,18 @@
             // Hide suggestions when clicking outside
             addressInput.addEventListener("focus", () => {
                 showSuggestions([]);
-                dropdown.innerHTML = `<div class="suggestion-warning p-2">No address suggestions found. Please start typing.</div>`;
+                dropdown.innerHTML = `<div class="suggestion-warning p-2">No location suggestions are available. Please start typing.</div>
+                                      <a class="p-2" style="font-size: small;" href="https://locationiq.com">Search by LocationIQ.com</a>`;
                 allowSuggestions = true;
                 suggestionsDiv.style.display = "block";
             });
 
             addressInput.addEventListener("blur", () => {
-                allowSuggestions = false;
-                suggestionsDiv.style.display = "none";
+                // Allows user to still click on suggestions box content
+                setTimeout(() => {
+                    allowSuggestions = false;
+                    suggestionsDiv.style.display = "none";
+                }, 200);
             });
 
             document.getElementById('streetAddress').addEventListener('input', function () {
@@ -195,14 +194,22 @@
 
                                 if (Array.isArray(data) && data.length > 0) {
                                     const suggestions = data.map(item => ({
-                                        label: item.display_name,
+                                        label: [
+                                            item.address.house_number ? `${item.address.house_number} ${item.address.road}` : item.address.road,
+                                            item.address.suburb,
+                                            item.address.postcode,
+                                            item.address.city,
+                                            item.address.state,
+                                            item.address.country
+                                        ].filter(Boolean).join(', '),
                                         address: item.address
                                     }));
                                     showSuggestions(suggestions);
                                 }
                                 else {
                                     showSuggestions([]);
-                                    dropdown.innerHTML = `<div class="suggestion-warning p-2">No address suggestions found.</div>`;
+                                    dropdown.innerHTML = `<div class="suggestion-warning p-2">No location suggestions are available.</div>
+                                                          <a class="p-2" style="font-size: small;" href="https://locationiq.com">Search by LocationIQ.com</a>`;
                                 }
                             });
                     }
@@ -220,7 +227,17 @@
                         item.addEventListener('click', () => selectSuggestion(suggestion));
                         dropdown.appendChild(item);
                     });
+                    // Add LocationIQ link at the bottom
+                    const creditLink = document.createElement('a');
+                    creditLink.href = 'https://locationiq.com';
+                    creditLink.textContent = 'Search by LocationIQ.com';
+                    creditLink.className = 'p-2 text-xs block border-t border-gray-200 mt-2';
+                    creditLink.style.fontSize = 'smaller';
+                    creditLink.target = '_blank'; // optional: open in new tab
+
+                    dropdown.appendChild(creditLink);
                 }
+
             }
 
             function selectSuggestion(suggestion) {
