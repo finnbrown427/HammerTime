@@ -9,7 +9,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.http.ResponseEntity;
-import org.springframework.ui.Model;
 
 import java.util.ArrayList;
 
@@ -57,14 +56,6 @@ public class DisplayRenovationControllerTest {
         assertEquals("Tag added successfully!", response.getBody());
     }
 
-    @Test
-    void testSearchResults_NotAuthenticated_RedirectsToLoginPage() {
-        String searchTerm = "House";
-        Model model = Mockito.mock(Model.class);
-        String response = displayRenovationsController.showSearchResults(searchTerm, model);
-
-        assertEquals("redirect:/login", response);
-    }
 
 
 

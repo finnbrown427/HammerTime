@@ -20,9 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -250,6 +250,31 @@ public class DisplayRenovationsControllerIntegrationTest {
                 .andExpect(view().name("renovationSearchResultsPage"))
                 .andExpect(model().attributeExists("records"))
                 .andExpect(model().attribute("query", searchTerm));
+    }
+
+    @Test
+    @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
+    public void testSearchRenovationRecordsByQuery_RenovationsMatchQuery_ReturnsMatchingResults() {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+        Long accountId = account.getId();
+
+        RenovationRecord record1 = new RenovationRecord("Bathroom Reno", "Tile and plumbing", new ArrayList<>(), account, null);
+        RenovationRecord record2 = new RenovationRecord("Kitchen Reno", "New cabinets and tile", new ArrayList<>(), account, null);
+        RenovationRecord record3 = new RenovationRecord("Garage", "Paint job", new ArrayList<>(), account, null);
+        renovationRecordRepository.save(record1);
+        renovationRecordRepository.save(record2);
+        renovationRecordRepository.save(record3);
+        List<RenovationRecord> results = renovationRecordService.searchMyRenovationRecords(accountId, "tile");
+        List<String> names = results.stream()
+                .map(RenovationRecord::getName)  // or obj -> obj.getName()
+                .toList();
+        assertEquals(2, results.size());
+        assertTrue(names.contains("Bathroom Reno"));
+        assertTrue(names.contains("Kitchen Reno"));
+        assertFalse(names.contains("Garage"));
     }
 
 }
