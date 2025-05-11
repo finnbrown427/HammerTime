@@ -21,6 +21,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -78,6 +79,7 @@ public class AccountControllerTest {
         redirectAttributes = Mockito.mock(RedirectAttributes.class);
         passwordValidator = Mockito.mock(PasswordValidator.class);
         accountController = new AccountController(accountService, authenticationManager, emailService);
+        ReflectionTestUtils.setField(accountController, "appBaseUrl", "http://localhost:8080"); // As we aren't running the controller as @autowired, spring doesn't inject variable from app.properties, we have to inject the appBaseUrl manually
 
         request = Mockito.mock(HttpServletRequest.class);
         authentication = Mockito.mock(Authentication.class);
@@ -899,13 +901,7 @@ public class AccountControllerTest {
         Mockito.when(accountService.accountExists(email)).thenReturn(true);
         Mockito.when(accountService.getAccountByEmail(email)).thenReturn(account);
 
-        HttpServletRequest request = mock(HttpServletRequest.class);
-        when(request.getScheme()).thenReturn("http");
-        when(request.getServerName()).thenReturn("localhost");
-        when(request.getServerPort()).thenReturn(8080);
-        when(request.getContextPath()).thenReturn("");
-
-        String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(email, model, request));
+        String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(email, model));
         Mockito.verify(accountService, times(1)).saveResetPasswordToken(eq(account), anyString());
         Mockito.verify(emailService, times(1)).sendResetPasswordEmail(eq(email), anyString());
         Mockito.verify(model).addAttribute("confirmationMessage", "An email was sent to the address if it was recognised");
@@ -918,13 +914,7 @@ public class AccountControllerTest {
         String email = "nonexistent@uclive.ac.nz";
         Mockito.when(accountService.accountExists(email)).thenReturn(false);
 
-        HttpServletRequest request = mock(HttpServletRequest.class);
-        when(request.getScheme()).thenReturn("http");
-        when(request.getServerName()).thenReturn("localhost");
-        when(request.getServerPort()).thenReturn(8080);
-        when(request.getContextPath()).thenReturn("");
-
-        String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(email, model, request));
+        String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(email, model));
 
         Mockito.verify(accountService, Mockito.never()).getAccountByEmail(Mockito.anyString());
         Mockito.verify(accountService, Mockito.never()).saveResetPasswordToken(Mockito.any(Account.class), Mockito.anyString());
@@ -941,13 +931,7 @@ public class AccountControllerTest {
         Mockito.when(accountService.accountExists(invalidEmail)).thenReturn(false);
         Mockito.when(emailValidator.validateEmail("invalid-email", false, model, "", false, false, false, false, false)).thenReturn(true);
 
-        HttpServletRequest request = mock(HttpServletRequest.class);
-        when(request.getScheme()).thenReturn("http");
-        when(request.getServerName()).thenReturn("localhost");
-        when(request.getServerPort()).thenReturn(8080);
-        when(request.getContextPath()).thenReturn("");
-
-        String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(invalidEmail, model, request));
+        String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(invalidEmail, model));
 
         Mockito.verify(accountService, Mockito.never()).getAccountByEmail(Mockito.anyString());
         Mockito.verify(accountService, Mockito.never()).saveResetPasswordToken(Mockito.any(Account.class), Mockito.anyString());

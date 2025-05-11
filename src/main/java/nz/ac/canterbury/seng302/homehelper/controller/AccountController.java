@@ -67,7 +67,6 @@ public class AccountController {
     @Value("${app.base-url}")
     private String appBaseUrl;
 
-
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
     private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpg", "image/jpeg", "image/png", "image/svg", "image/svg+xml");
 
@@ -607,8 +606,7 @@ public class AccountController {
     @PostMapping("/forgotPassword")
     public String submitPasswordResetRequest(
             @RequestParam(name = "username") String email,
-            Model model,
-            HttpServletRequest request) throws MessagingException {
+            Model model) throws MessagingException {
         logger.info("POST /forgotPassword");
         boolean errored = false;
         email = email.toLowerCase();
