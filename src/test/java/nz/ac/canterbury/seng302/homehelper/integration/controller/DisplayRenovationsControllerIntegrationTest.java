@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import nz.ac.canterbury.seng302.homehelper.controller.DisplayRenovationsController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
@@ -32,10 +31,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class DisplayRenovationsControllerTagIntegrationTest {
+public class DisplayRenovationsControllerIntegrationTest {
 
-    @Autowired
-    private DisplayRenovationsController displayRenovationsController;
 
     @Autowired
     private MockMvc mockMvc;
@@ -220,4 +217,39 @@ public class DisplayRenovationsControllerTagIntegrationTest {
         RenovationRecord updatedRecord = renovationRecordService.getRenovationRecordById(renovationRecord.getId());
         assertEquals(1, updatedRecord.getTags().size());
     }
+
+    @Test
+    @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
+    void testSearchRenovationRecords_SearchStringPresent_SearchPageShown() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+        String searchTerm = "test";
+
+        mockMvc.perform(get("/renovationSearchResultsPage")
+                        .param("query", searchTerm))
+                .andExpect(status().isOk())
+                .andExpect(view().name("renovationSearchResultsPage"))
+                .andExpect(model().attributeExists("records"))
+                .andExpect(model().attribute("query", searchTerm));
+    }
+
+    @Test
+    @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
+    void testSearchRenovationRecords_SearchStringEmpty_SearchPageShown() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+        String searchTerm = ""; // when the user presses enter or search with no input
+
+        mockMvc.perform(get("/renovationSearchResultsPage")
+                        .param("query", searchTerm))
+                .andExpect(status().isOk())
+                .andExpect(view().name("renovationSearchResultsPage"))
+                .andExpect(model().attributeExists("records"))
+                .andExpect(model().attribute("query", searchTerm));
+    }
+
 }
