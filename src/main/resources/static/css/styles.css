@@ -356,3 +356,8 @@ label {
 .form-check-input:hover {
     border-color: #08509e;
 }
+
+ .suggestion-warning {
+     color: black; /* Bootstrap danger color */
+     opacity: 0.75;
+ }

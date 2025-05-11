@@ -120,7 +120,7 @@
             <p class="text-muted"></p>
         </div>
         <div class="form-floating mb-3 position-relative" style="margin-bottom: 20px;">
-            <input type="text" class="form-control rounded-3" id="streetAddress" name="streetAddress" placeholder="123 Main St"
+            <input type="text" class="form-control rounded-3" id="streetAddress" name="streetAddress"
                    th:classappend="${streetAddressClass}" th:value="${streetAddress}" autocomplete="false">
             <label for="streetAddress">Street Address</label>
             <div class="invalid-feedback" th:text="${streetAddressError}"></div>
@@ -155,8 +155,32 @@
             <label for="country">Country</label>
             <div class="invalid-feedback" th:text="${countryError}"></div>
         </div>
+
+
         <script th:inline="javascript">
             let debounceTimeout;
+            let allowSuggestions = false;
+
+            <a href='https://locationiq.com'>Search by LocationIQ.com</a>
+
+
+            const addressInput = document.getElementById("streetAddress");
+            const suggestionsDiv = document.getElementById("suggestions");
+            const dropdown = document.getElementById('suggestions');
+            suggestionsDiv.style.display = "none";
+
+            // Hide suggestions when clicking outside
+            addressInput.addEventListener("focus", () => {
+                showSuggestions([]);
+                dropdown.innerHTML = `<div class="suggestion-warning p-2">No address suggestions found. Please start typing.</div>`;
+                allowSuggestions = true;
+                suggestionsDiv.style.display = "block";
+            });
+
+            addressInput.addEventListener("blur", () => {
+                allowSuggestions = false;
+                suggestionsDiv.style.display = "none";
+            });
 
             document.getElementById('streetAddress').addEventListener('input', function () {
                 const query = this.value;
@@ -168,7 +192,6 @@
                         fetch(`${locationSearchUrl}${encodeURIComponent(query)}`)
                             .then(response => response.json())
                             .then(data => {
-                                const dropdown = document.getElementById('suggestions');
 
                                 if (Array.isArray(data) && data.length > 0) {
                                     const suggestions = data.map(item => ({
@@ -176,9 +199,10 @@
                                         address: item.address
                                     }));
                                     showSuggestions(suggestions);
-                                } else {
+                                }
+                                else {
                                     showSuggestions([]);
-                                    dropdown.innerHTML = `<div class="text-warning p-2">No address suggestions found.</div>`;
+                                    dropdown.innerHTML = `<div class="suggestion-warning p-2">No address suggestions found.</div>`;
                                 }
                             });
                     }
@@ -186,15 +210,17 @@
             });
 
             function showSuggestions(suggestions) {
-                const dropdown = document.getElementById('suggestions');
-                dropdown.innerHTML = '';
-                suggestions.forEach(suggestion => {
-                    const item = document.createElement('div');
-                    item.textContent = suggestion.label;
-                    item.classList.add('suggestion-item');
-                    item.addEventListener('click', () => selectSuggestion(suggestion));
-                    dropdown.appendChild(item);
-                });
+                if(allowSuggestions) {
+                    const dropdown = document.getElementById('suggestions');
+                    dropdown.innerHTML = '';
+                    suggestions.forEach(suggestion => {
+                        const item = document.createElement('div');
+                        item.textContent = suggestion.label;
+                        item.classList.add('suggestion-item');
+                        item.addEventListener('click', () => selectSuggestion(suggestion));
+                        dropdown.appendChild(item);
+                    });
+                }
             }
 
             function selectSuggestion(suggestion) {
