@@ -29,7 +29,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-
 @SpringBootTest
 class RenovationFormControllerIntegrationTest {
     @Autowired
@@ -41,8 +40,7 @@ class RenovationFormControllerIntegrationTest {
     private RenovationRecordService RenovationRecordService; // Autowire a real service
 
     @Autowired
-    private RenovationRecordRepository renovationRecordRepository; // Mock the repository so we don't actually deal
-    // with data storage
+    private RenovationRecordRepository renovationRecordRepository; // Mock the repository so we don't actually deal with data storage
 
     @MockBean
     private AccountService accountService; // Mock the account service
@@ -71,6 +69,7 @@ class RenovationFormControllerIntegrationTest {
     private static final String STREET_ADDRESS = "12 Ilam road";
     private static final String SUBURB = "Redwood";
     private static final String CITY = "Christchurch";
+    private static final String COUNTRY = "Mexico";
 
     // Set up MockMvc manually
     @PostConstruct
@@ -107,17 +106,17 @@ class RenovationFormControllerIntegrationTest {
         room2.setName("Bedroom");
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                                .param("name", "John")
-                                .param("renovationDescription", "Living room renovation")
-                                .param("rooms", room1.getName(), room2.getName())
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                        .param("name", "John")
+                        .param("renovationDescription", "Living room renovation")
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
-        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
-        // most recent record
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
         Assertions.assertEquals("Living room renovation", capturedFormResult.getRenovationDescription());
@@ -141,17 +140,17 @@ class RenovationFormControllerIntegrationTest {
         String longDescription = "";
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                                .param("name", "John")
-                                .param("renovationDescription", "Living room renovation")
-                                .param("rooms", room1.getName(), room2.getName())
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                        .param("name", "John")
+                        .param("renovationDescription", "Living room renovation")
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
-        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
-        // most recent record
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
         Assertions.assertEquals("Living room renovation", capturedFormResult.getRenovationDescription());
@@ -168,17 +167,17 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                                .param("name", "John")
-                                .param("renovationDescription", "")
-                                .param("rooms", (String) null)
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                        .param("name", "John")
+                        .param("renovationDescription", "")
+                        .param("rooms", (String) null)
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
-        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
-        // most recent record
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
         Assertions.assertEquals("", capturedFormResult.getRenovationDescription());
@@ -193,12 +192,13 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                                .param("name", (String) null)
-                                .param("renovationDescription", (String) null)
-                                .param("rooms", (String) null)
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                        .param("name", (String) null)
+                        .param("renovationDescription", (String) null)
+                        .param("rooms", (String) null)
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(status().is4xxClientError())
                 .andExpect(redirectedUrl(null));
     }
@@ -210,8 +210,7 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account
-                , List.of());
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -232,18 +231,18 @@ class RenovationFormControllerIntegrationTest {
         Long existingRenovationRecordId = renovationRecord.getId();
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
-                                .param("id", renovationRecord.getId().toString())
-                                .param("name", "I Like Integration Tests")
-                                .param("renovationDescription", "I do not")
-                                .param("rooms", roomParams.get(0), roomParams.get(1), roomParams.get(2))
-                                .param("originalName", "John")
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                        .param("id", renovationRecord.getId().toString())
+                        .param("name", "I Like Integration Tests")
+                        .param("renovationDescription", "I do not")
+                        .param("rooms", roomParams.get(0), roomParams.get(1), roomParams.get(2))
+                        .param("originalName", "John")
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
-        RenovationRecord updatedRenovationRecord =
-                renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
+        RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
         Assertions.assertEquals("I Like Integration Tests", updatedRenovationRecord.getName());
         Assertions.assertEquals("I do not", updatedRenovationRecord.getRenovationDescription());
         Assertions.assertEquals(3, updatedRenovationRecord.getRooms().size());
@@ -263,8 +262,7 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account
-                , List.of());
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -284,18 +282,18 @@ class RenovationFormControllerIntegrationTest {
         Long existingRenovationRecordId = renovationRecord.getId();
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
-                                .param("id", renovationRecord.getId().toString())
-                                .param("name", "John")
-                                .param("renovationDescription", "Living room renovation")
-                                .param("rooms", roomParams.get(0), roomParams.get(1))
-                                .param("originalName", "John")
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                        .param("id", renovationRecord.getId().toString())
+                        .param("name", "John")
+                        .param("renovationDescription", "Living room renovation")
+                        .param("rooms", roomParams.get(0), roomParams.get(1))
+                        .param("originalName", "John")
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
-        RenovationRecord updatedRenovationRecord =
-                renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
+        RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
         Assertions.assertEquals("John", updatedRenovationRecord.getName());
         Assertions.assertEquals("Living room renovation", updatedRenovationRecord.getRenovationDescription());
         Assertions.assertEquals(2, updatedRenovationRecord.getRooms().size());
@@ -314,8 +312,7 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account
-                , List.of());
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -335,18 +332,18 @@ class RenovationFormControllerIntegrationTest {
         Long existingRenovationRecordId = renovationRecord.getId();
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
-                                .param("id", renovationRecord.getId().toString())
-                                .param("name", "John")
-                                .param("renovationDescription", "Living room renovation")
-                                .param("rooms", (String) null)
-                                .param("originalName", "John")
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                        .param("id", renovationRecord.getId().toString())
+                        .param("name", "John")
+                        .param("renovationDescription", "Living room renovation")
+                        .param("rooms", (String) null)
+                        .param("originalName", "John")
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
-        RenovationRecord updatedRenovationRecord =
-                renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
+        RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
         Assertions.assertEquals("John", updatedRenovationRecord.getName());
         Assertions.assertEquals("Living room renovation", updatedRenovationRecord.getRenovationDescription());
         Assertions.assertEquals(0, updatedRenovationRecord.getRooms().size());
@@ -359,21 +356,21 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account
-                , List.of());
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Long existingRenovationRecordId = renovationRecord.getId();
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
-                                .param("id", renovationRecord.getId().toString())
-                                .param("name", (String) null)
-                                .param("renovationDescription", (String) null)
-                                .param("rooms", (String) null)
-                                .param("originalName", "John")
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                        .param("id", renovationRecord.getId().toString())
+                        .param("name", (String) null)
+                        .param("renovationDescription", (String) null)
+                        .param("rooms", (String) null)
+                        .param("originalName", "John")
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(status().is4xxClientError())
                 .andExpect(redirectedUrl(null));
     }
@@ -385,26 +382,25 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord existingRecord = new RenovationRecord("House", "Original house record", List.of(), account,
-                                                               List.of());
+        RenovationRecord existingRecord = new RenovationRecord("House", "Original house record", List.of(), account, List.of());
         renovationRecordRepository.save(existingRecord);
 
-        RenovationRecord recordToEdit = new RenovationRecord("House 2", "Some renovation", List.of(), account,
-                                                             List.of());
+        RenovationRecord recordToEdit = new RenovationRecord("House 2", "Some renovation", List.of(), account, List.of());
         renovationRecordRepository.save(recordToEdit);
 
         Long idToEdit = recordToEdit.getId();
 
         // Perform POST to try updating to a conflicting name with whitespace
         mockMvc.perform(post("/editRenovationRecord/{id}/update", idToEdit)
-                                .param("id", idToEdit.toString())
-                                .param("name", "     House  ") // name with whitespace
-                                .param("renovationDescription", "Some renovation")
-                                .param("rooms", (String) null)
-                                .param("originalName", "House 2")
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                        .param("id", idToEdit.toString())
+                        .param("name", "     House  ") // name with whitespace
+                        .param("renovationDescription", "Some renovation")
+                        .param("rooms", (String) null)
+                        .param("originalName", "House 2")
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(status().isOk()) // stays on same page, not redirected
                 .andExpect(view().name("editRenovationRecordPage"))
                 .andExpect(model().attributeExists("nameError"))
@@ -423,18 +419,18 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("alice@email.com");
         Mockito.when(accountService.getAccountByEmail("alice@email.com")).thenReturn(account);
 
-        RenovationRecord existingRecord = new RenovationRecord("Kitchen Remodel", "Original kitchen project",
-                                                               List.of(), account, List.of());
+        RenovationRecord existingRecord = new RenovationRecord("Kitchen Remodel", "Original kitchen project", List.of(), account, List.of());
         renovationRecordRepository.save(existingRecord);
 
         // Perform POST to try creating a new record with a conflicting name with whitespace
         mockMvc.perform(post("/createRenovationRecord")
-                                .param("name", "   Kitchen Remodel   ") // name with whitespace
-                                .param("renovationDescription", "New kitchen design")
-                                .param("rooms", (String) null)
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                        .param("name", "   Kitchen Remodel   ") // name with whitespace
+                        .param("renovationDescription", "New kitchen design")
+                        .param("rooms", (String) null)
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(status().isOk()) // stays on the same page
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(model().attributeExists("nameError"))
@@ -457,8 +453,7 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account
-                , List.of());
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Long existingRenovationRecordId = renovationRecord.getId();
@@ -480,8 +475,7 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(),
-        account, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Long existingRenovationRecordId = renovationRecord.getId();
@@ -493,8 +487,7 @@ class RenovationFormControllerIntegrationTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
 
-        RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById
-        (existingRenovationRecordId);
+        RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
         Long newTaskId = updatedRenovationRecord.getTasks().getLast().getId();
         Task newTask = taskService.getTaskWithRooms(newTaskId);
         Assertions.assertEquals("Bathroom tiles", newTask.getName());
@@ -510,15 +503,14 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account
-                , List.of());
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Long existingRenovationRecordId = renovationRecord.getId();
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationTask/{id}", existingRenovationRecordId)
-                                .param("name", (String) null)
-                                .param("renovationDescription", (String) null)
-                                .param("rooms", (String) null))
+                        .param("name", (String) null)
+                        .param("renovationDescription", (String) null)
+                        .param("rooms", (String) null))
                 .andExpect(status().is4xxClientError())
                 .andExpect(redirectedUrl(null));
     }
@@ -531,8 +523,7 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(),
-        account, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -555,8 +546,7 @@ class RenovationFormControllerIntegrationTest {
                 .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
 
 
-        RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById
-        (existingRenovationRecordId);
+        RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
         Long newTaskId = updatedRenovationRecord.getTasks().getLast().getId();
         Task newTask = taskService.getTaskWithRooms(newTaskId);
         Assertions.assertEquals("Bathroom tiles", newTask.getName());
@@ -572,8 +562,7 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account
-                , List.of());
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -590,10 +579,10 @@ class RenovationFormControllerIntegrationTest {
         taskService.saveTask(task);
         Long existingTaskId = task.getId();
         mockMvc.perform(post("/editRenovationTask/{id}/update", existingTaskId)
-                                .param("name", "Bathroom floor")
-                                .param("taskDescription", "New roof in bathroom")
-                                .param("roomSelection", roomList.get(0).toString(), roomList.get(1).toString())
-                                .param("taskDueDate", "2025-11-10"))
+                        .param("name", "Bathroom floor")
+                        .param("taskDescription", "New roof in bathroom")
+                        .param("roomSelection", roomList.get(0).toString(), roomList.get(1).toString())
+                        .param("taskDueDate", "2025-11-10"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/" + renovationRecord.getId() + "/renovationDetails"));
 
@@ -611,8 +600,7 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account
-                , List.of());
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -625,16 +613,15 @@ class RenovationFormControllerIntegrationTest {
         roomService.saveRoom(room2);
         List<Long> roomList = List.of(room1.getId(), room2.getId());
 
-        Task task = new Task(renovationRecord, "Bathroom tiles", "New tiles in bathroom", List.of(room1, room2),
-                             LocalDate.of(25, 11, 10));
+        Task task = new Task(renovationRecord, "Bathroom tiles", "New tiles in bathroom", List.of(room1,room2), LocalDate.of(25,11,10));
         taskService.saveTask(task);
         Long renovationId = renovationRecord.getId();
         Long existingTaskId = task.getId();
         mockMvc.perform(post("/editRenovationTask/{id}/update", existingTaskId)
-                                .param("name", "Bathroom floor")
-                                .param("taskDescription", "New roof in bathroom")
-                                .param("roomSelection", (String) null)
-                                .param("taskDueDate", ""))
+                        .param("name", "Bathroom floor")
+                        .param("taskDescription", "New roof in bathroom")
+                        .param("roomSelection", (String) null)
+                        .param("taskDueDate", ""))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/" + renovationId + "/renovationDetails"));
 
@@ -652,8 +639,7 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account
-                , List.of());
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -666,14 +652,13 @@ class RenovationFormControllerIntegrationTest {
         roomService.saveRoom(room2);
         List<Long> roomList = List.of(room1.getId(), room2.getId());
 
-        Task task = new Task(renovationRecord, "Bathroom tiles", "New tiles in bathroom", List.of(room1, room2),
-                             LocalDate.of(25, 11, 10));
+        Task task = new Task(renovationRecord, "Bathroom tiles", "New tiles in bathroom", List.of(room1,room2), LocalDate.of(25,11,10));
         taskService.saveTask(task);
         Long existingTaskId = task.getId();
         mockMvc.perform(post("/editRenovationTask/{id}/update", existingTaskId)
-                                .param("name", "!")
-                                .param("renovationDescription", (String) null)
-                                .param("rooms", (String) null))
+                        .param("name", "!")
+                        .param("renovationDescription", (String) null)
+                        .param("rooms", (String) null))
                 .andExpect(status().is4xxClientError())
                 .andExpect(redirectedUrl(null));
 
@@ -690,8 +675,7 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account
-                , List.of());
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -704,14 +688,13 @@ class RenovationFormControllerIntegrationTest {
         roomService.saveRoom(room2);
         List<Long> roomList = List.of(room1.getId(), room2.getId());
 
-        Task task = new Task(renovationRecord, "Bathroom tiles", "New tiles in bathroom", List.of(room1, room2),
-                             LocalDate.of(25, 11, 10));
+        Task task = new Task(renovationRecord, "Bathroom tiles", "New tiles in bathroom", List.of(room1,room2), LocalDate.of(25,11,10));
         taskService.saveTask(task);
         Long existingTaskId = task.getId();
         mockMvc.perform(post("/editRenovationTask/{id}/update", existingTaskId)
-                                .param("name", (String) null)
-                                .param("renovationDescription", (String) null)
-                                .param("rooms", (String) null))
+                        .param("name", (String) null)
+                        .param("renovationDescription", (String) null)
+                        .param("rooms", (String) null))
                 .andExpect(status().is4xxClientError())
                 .andExpect(redirectedUrl(null));
 

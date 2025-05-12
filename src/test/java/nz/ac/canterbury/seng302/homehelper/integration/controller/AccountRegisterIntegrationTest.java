@@ -52,6 +52,7 @@ public class AccountRegisterIntegrationTest {
     private static final String STREET_ADDRESS = "12 Ilam road";
     private static final String SUBURB = "Redwood";
     private static final String CITY = "Christchurch";
+    private static final String COUNTRY = "USA";
 
     @Autowired
     private AccountRepository accountRepository; //Autowire a real service
@@ -73,7 +74,8 @@ public class AccountRegisterIntegrationTest {
                 .param("confirmPassword", VALID_PASSWORD)
                 .param("streetAddress",STREET_ADDRESS)
                 .param("suburb", SUBURB)
-                                .param("city", CITY));
+                .param("city", CITY)
+                .param("country", COUNTRY));
 
         //Check the account has been added to persistence and has correct values
         Account retrievedUser = accountRepository.findByEmail("johnnydepp@gmail.com");
