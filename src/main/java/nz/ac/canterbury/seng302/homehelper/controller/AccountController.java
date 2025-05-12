@@ -110,6 +110,8 @@ public class AccountController {
      * @param profilePicturePath The path to the user's profile picture.
      * @param streetAddress The user's street address.
      * @param suburb The user's suburb.
+     * @param city The user's city
+     * @param country The user's country
      * @param model The Model object to pass data to the view.
      * @return The name of the Thymeleaf template to display: the profile page upon success, or the registration page with errors.
      */
@@ -213,6 +215,8 @@ public class AccountController {
      * @param confirmPassword Confirmation of the user's password.
      * @param streetAddress The user's street address.
      * @param suburb The user's suburb.
+     * @param city The user's city.
+     * @param country The user's country.
      * @param model The Model object used to pass data to the view.
      * @return The name of the Thymeleaf template to render: the profile page upon successful registration,
      *         or the registration page with error messages and pre-filled inputs if validation fails.

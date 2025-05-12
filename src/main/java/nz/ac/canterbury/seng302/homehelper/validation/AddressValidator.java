@@ -59,11 +59,13 @@ public class AddressValidator {
     }
 
     /**
-     *
-     * @param country
-     * @param errored
-     * @param model
-     * @return
+     * Validates the input country name against a predefined pattern to ensure it contains only valid characters.
+     * The validation trims leading and trailing whitespace from the input and updates the model with error
+     * attributes if the city name is invalid. Characters others than letters, hyphen, apostrophe, number, space, dot not allowed
+     * @param country the country name provided by user
+     * @param errored  a boolean flag indicating whether an error has already been detected; will be set to true if validation fails.
+     * @param model the Spring MVC Model used to pass attributes to the view, where error messages and CSS classes are added when invalid.
+     * @return the updated boolean flag indicating whether the input is invalid (true if invalid).
      */
     public boolean isInvalidCountry(String country, boolean errored, Model model) {
         country = country.trim();

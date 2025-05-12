@@ -90,6 +90,8 @@ public class RenovationFormController {
      * @param roomErrorExists A flag indicating if there are errors related to room data.
      * @param streetAddress The street address for the renovation location.
      * @param suburb The suburb where the renovation is taking place.
+     * @param city The city where the renovation is based.
+     * @param country The country where the renovation is based.
      * @param model The Model object used to pass data to the Thymeleaf template.
      * @return The name of the Thymeleaf template to render (e.g., "demoFormTemplate").
      */
@@ -347,6 +349,8 @@ public class RenovationFormController {
      * @param roomErrorExists A flag indicating if there are errors related to room data.
      * @param streetAddress The street address for the renovation location.
      * @param suburb The suburb where the renovation is taking place.
+     * @param city The city where the renovation is based.
+     * @param country The country where the renovation is based.
      * @return A string indicating the redirect URL to the user's renovations page.
      */
     @PostMapping("/editRenovationRecord/{id}/update")
