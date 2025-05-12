@@ -26,7 +26,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Controller
 public class DisplayRenovationsController {
@@ -264,8 +267,21 @@ public class DisplayRenovationsController {
         Account account = accountService.getAccountByEmail(accountEmail);
         Long accountId = account.getId();
 
-        List<RenovationRecord> searchResults = renovationRecordService.searchMyRenovationRecords(accountId, query);
-        model.addAttribute("records", searchResults);
+        List<RenovationRecord> privateResults = renovationRecordService.searchMyRenovationRecords(accountId, query);
+        List<RenovationRecord> publicResults = renovationRecordService.searchPublicRecords(query);
+
+        List<RenovationRecord> combined = new ArrayList<>(privateResults);
+        Set<Long> seenIds = privateResults.stream()
+                .map(RenovationRecord::getId)
+                .collect(Collectors.toSet());
+
+        for (RenovationRecord r : publicResults) {
+            if (seenIds.add(r.getId())) {
+                combined.add(r);
+            }
+        }
+
+        model.addAttribute("records", combined);
         model.addAttribute("query", query);
         return "renovationSearchResultsPage";
     }
