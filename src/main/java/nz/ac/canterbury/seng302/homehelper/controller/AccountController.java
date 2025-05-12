@@ -610,7 +610,8 @@ public class AccountController {
     @PostMapping("/forgotPassword")
     public String submitPasswordResetRequest(
             @RequestParam(name = "username") String email,
-            Model model) throws MessagingException {
+            Model model,
+            HttpServletRequest request) throws MessagingException {
         logger.info("POST /forgotPassword");
         boolean errored = false;
         email = email.toLowerCase();
@@ -628,12 +629,10 @@ public class AccountController {
             accountService.saveResetPasswordToken(account, token);
             String resetLink = UriComponentsBuilder
                     .fromHttpUrl(appBaseUrl)
-                    .path("/resetPassword")
+                    .path(request.getContextPath() + "/resetPassword")
                     .queryParam("token", token)
                     .build()
                     .toUriString();
-
-            logger.info(resetLink);
 
             emailService.sendResetPasswordEmail(account.getEmail(), resetLink);
         }
