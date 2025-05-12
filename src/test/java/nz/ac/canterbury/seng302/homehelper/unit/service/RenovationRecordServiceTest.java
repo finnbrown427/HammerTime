@@ -386,4 +386,21 @@ public class RenovationRecordServiceTest {
         assertTrue(isAdded);
         assertEquals(1, renovationRecord.getTags().size());
     }
+
+    @Test
+    public void testSearchRenovationRecordsByQuery_RenovationsMatchQuery_ReturnsMatchingResults() {
+        RenovationRecord record1 = new RenovationRecord("Bathroom Reno", "Tile and plumbing", new ArrayList<>(), mockAccount, null);
+        RenovationRecord record2 = new RenovationRecord("Kitchen Reno", "New cabinets and tile", new ArrayList<>(), mockAccount, null);
+        RenovationRecord record3 = new RenovationRecord("Garage", "Paint job", new ArrayList<>(), mockAccount, null);
+
+        when(renovationRecordRepositorySpy.findByAccountIdAndQuery(accountId, "tile")).thenReturn(List.of(record1, record2));
+
+        List<RenovationRecord> results = renovationRecordService.searchMyRenovationRecords(accountId, "tile");
+
+        assertEquals(2, results.size());
+        assertTrue(results.contains(record1));
+        assertTrue(results.contains(record2));
+        assertFalse(results.contains(record3));
+    }
+
 }
