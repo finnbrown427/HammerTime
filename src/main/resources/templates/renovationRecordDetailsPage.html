@@ -97,7 +97,7 @@
     <div id="pageInfo"
          th:data-current-page="${currentPage}"
          th:data-total-pages="${totalPages}"
-         th:data-total-tasks="${totalTasks}"
+         th:data-total-elements="${totalElements}"
          style="display: none;">
     </div>
 </body>
@@ -107,43 +107,14 @@
 <script th:src="@{/javascript/searchBar.js}"> </script>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
-<script>
-    function updatePageSize() {
-        const url = new URL(window.location.href);
-        const width = window.innerWidth;
-
-        let newPageSize = 4;
-        if (width < 600) {
-            newPageSize = 2;
-        }
-
-        const currentPageSize = parseInt(url.searchParams.get("pageSize"), 10);
-
-        const pageInfo = document.getElementById('pageInfo');
-        const currentPage = Number(pageInfo.dataset.currentPage);
-        const lastPage = Number(pageInfo.dataset.totalPages);
-        const totalTasks = Number(pageInfo.dataset.totalTasks);
-
-        const totalPages = Math.ceil(totalTasks / newPageSize);
-
-        console.log("lastPage: " + lastPage + " currentPage: " + currentPage + " Total pages " + newPageSize);
-
-        if (currentPageSize !== newPageSize) {
-            url.searchParams.set("pageSize", newPageSize);
-            if (currentPage > totalPages) {
-                console.log("TRIGGERING PAGE REFRESH");
-                console.log(lastPage);
-                console.log("TOTAL PAGES: " + totalPages);
-                url.searchParams.set("page", totalPages);
-            }
-            window.location.href = url.toString(); // triggers page refresh
-        }
-    }
-
-    window.addEventListener('load', updatePageSize);
-    window.addEventListener('resize', updatePageSize);
-
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const baseCount = 4;
+    const mediumWindowCount = 2;
+    const smallWindowCount = 2;
+    /*]]>*/
 </script>
+<script th:src="@{/javascript/paginationPageCalculation.js}"></script>
 
 <script th:inline="javascript">
     /*<![CDATA[*/

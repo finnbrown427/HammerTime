@@ -1,4 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.service;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
@@ -20,18 +21,43 @@ public class DisplayRenovationsService {
      * @param page the current page number
      * @param pageSize the number of tasks per page
      */
-    public void calculatePagination(Model model, List<Task> allTasks, int page, int pageSize, boolean isPublicRecord) {
+    public void calculateTaskPagination(Model model, List<Task> allTasks, int page, int pageSize, boolean isPublicRecord) {
         int totalPages = (int) Math.ceil((double) allTasks.size() / pageSize);
         int fromIndex = Math.min((page - 1) * pageSize, allTasks.size());
         int toIndex = Math.min(fromIndex + pageSize, allTasks.size());
 
         List<Task> pagedTasks = allTasks.subList(fromIndex, toIndex);
         // Pagination attributes
-        model.addAttribute("totalTasks", allTasks.size());
+        model.addAttribute("totalElements", allTasks.size());
         model.addAttribute("pagedTasks", pagedTasks);
         model.addAttribute("currentPage", page);
         model.addAttribute("totalPages", totalPages);
         model.addAttribute("baseUrl", !isPublicRecord ? "renovationDetails?page=" : "browseRenovationDetails?page=");
+        model.addAttribute("pageSize", pageSize);
+    }
+
+    /**
+     * This method calculates the pagination for the renovation details page.
+     * It takes the model, a list of all renovation records, the current page number, and the page size as parameters.
+     * It calculates the total number of pages and retrieves the renovation records for the current page.
+     * The paginated renovation records and pagination attributes are added to the model.
+     * @param model the model to add attributes to
+     * @param allRecords the list of all renovation records (ideally belonging to the displayed renovation)
+     * @param page the current page number
+     * @param pageSize the number of renovation records per page
+     */
+    public void calculateRenovationRecordPagination(Model model, List<RenovationRecord> allRecords, int page, int pageSize) {
+        int totalPages = (int) Math.ceil((double) allRecords.size() / pageSize);
+        int fromIndex = Math.min((page - 1) * pageSize, allRecords.size());
+        int toIndex = Math.min(fromIndex + pageSize, allRecords.size());
+
+        List<RenovationRecord> pagedRecords = allRecords.subList(fromIndex, toIndex);
+        // Pagination attributes
+        model.addAttribute("totalElements", allRecords.size());
+        model.addAttribute("pagedRecords", pagedRecords);
+        model.addAttribute("currentPage", page);
+        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("baseUrl",  "browseRenovationsPage?page=" );
         model.addAttribute("pageSize", pageSize);
     }
 }

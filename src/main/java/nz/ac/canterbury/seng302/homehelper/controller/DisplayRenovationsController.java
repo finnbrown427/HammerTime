@@ -98,7 +98,7 @@ public class DisplayRenovationsController {
 
         // Pagination bar logic/page number calculation from ChatGPT
         List<Task> allTasks = renovationRecordService.getRenovationRecordById(id).getTasks();
-        displayRenovationsService.calculatePagination(model,allTasks,page, pageSize, false);
+        displayRenovationsService.calculateTaskPagination(model,allTasks,page, pageSize, false);
 
         // User access attributes
         model.addAttribute("isLoggedIn", accountService.isUserLoggedIn());
@@ -141,12 +141,19 @@ public class DisplayRenovationsController {
      * @return thymeleaf browseRenovationsPage
      */
     @GetMapping("/browseRenovationsPage")
-    public String browseRenovationsPage(Model model) {
+    public String browseRenovationsPage(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "9") int pageSize,
+            Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/login";
         }
-        model.addAttribute("records", renovationRecordService.getAllPublicRenovationRecords());
+
+        List<RenovationRecord> publicRenovationRecords = renovationRecordService.getAllPublicRenovationRecords();
+        displayRenovationsService.calculateRenovationRecordPagination(model, publicRenovationRecords, page, pageSize);
+
+        model.addAttribute("records", publicRenovationRecords);
         return "browseRenovationsPage";
     }
 
@@ -187,7 +194,7 @@ public class DisplayRenovationsController {
 
         // Pagination bar logic/page number calculation from ChatGPT
         List<Task> allTasks = renovationRecordService.getRenovationRecordById(id).getTasks();
-        displayRenovationsService.calculatePagination(model,allTasks,page, pageSize, true);
+        displayRenovationsService.calculateTaskPagination(model,allTasks,page, pageSize, true);
 
         model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
         model.addAttribute("pageTitleUrl", "/browseRenovationsPage");
