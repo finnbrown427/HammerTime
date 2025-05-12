@@ -257,4 +257,44 @@ public class DisplayRenovationsControllerTagIntegrationTest {
         Assertions.assertTrue(tagService.getAllTags().isEmpty());
     }
 
+    @Transactional
+    @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
+    @Test
+    void testAddTagToRenovationRecord_alreadyHas5Tags_TagNotAdded() throws Exception {
+        Account account = new Account(ACCOUNT_EMAIL, ACCOUNT_FNAME, ACCOUNT_LNAME, ACCOUNT_PASSWORD);
+        Account savedAccount = accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(ACCOUNT_EMAIL);
+        Mockito.when(accountService.getAccountByEmail(ACCOUNT_EMAIL)).thenReturn(savedAccount);
+
+        // Create 5 existing tags
+        List<Tag> existingTags = new ArrayList<>();
+        for (int i = 1; i <= 5; i++) {
+            Tag tag = new Tag("Tag" + i);
+            tagService.saveTag(tag);
+            existingTags.add(tag);
+        }
+
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), savedAccount, List.of());
+        existingTags.forEach(renovationRecord::addTag);
+
+        renovationRecordRepository.save(renovationRecord);
+        long renovationId = renovationRecord.getId();
+
+        // Try to add a 6th tag
+        mockMvc.perform(post("/addTag")
+                        .with(csrf())
+                        .param("tagName", VALID_TAG_NAME)
+                        .param("renovationId", String.valueOf(renovationId)))
+                .andExpect(status().isBadRequest());
+
+        // Confirm only the original 5 tags remain
+        RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        Assertions.assertEquals(5, updatedRenovationRecord.getTags().size());
+
+        // Confirm "ExtraTag" is not in the database
+        boolean extraTagExists = tagService.getAllTags().stream()
+                .anyMatch(tag -> "ExtraTag".equals(tag.getName()));
+        Assertions.assertFalse(extraTagExists);
+    }
+
 }

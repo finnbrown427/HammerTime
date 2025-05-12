@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.validation;
 
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+
 import java.io.*;
 import java.util.*;
 
@@ -19,10 +21,14 @@ public class TagValidator {
      * @param tagName Tag name to be validated
      * @return boolean
      */
-    public boolean validateTag(String tagName) {
+    public boolean validateTag(String tagName, RenovationRecord renovationRecord) {
         boolean errored = false;
 
         if (!formValidation.correctTagRequirements(tagName)) {
+            errored = true;
+        }
+
+        if (renovationRecord.getTags().size() >= 5) {
             errored = true;
         }
 

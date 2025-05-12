@@ -221,7 +221,8 @@ public class DisplayRenovationsController {
      */
     @PostMapping("/addTag")
     public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
-        boolean errored = tagValidator.validateTag(tagName);
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        boolean errored = tagValidator.validateTag(tagName, renovationRecord);
         if (errored) {
             return ResponseEntity.badRequest().body("Tags must contain letters");
         }
