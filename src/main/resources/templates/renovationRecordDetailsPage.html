@@ -231,7 +231,6 @@
                 if (isOwned) {
                     const closeBtn = document.createElement("SPAN");
                     closeBtn.classList.add("tag-close-button");
-                    closeBtn.classList.add("close");
                     closeBtn.textContent = "\u00D7";
                     closeBtn.addEventListener("click", function () {
                         tags = tags.filter(t => t !== tag);
@@ -260,41 +259,54 @@
             }
         }
 
-        if (addTagsButton) {
-            addTagsButton.addEventListener("click", function (event) {
-                let tagNameInput = document.getElementById('tagName')
-                let tagName = tagNameInput.value
-                // Send to the controller using AJAX
-                const addTagUrl = /*[[@{/addTag}]]*/ '';
-                fetch(addTagUrl, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded',
-                        'X-CSRF-TOKEN': csrf_token
-                    },
-                    body: new URLSearchParams({
-                        tagName: tagName,
-                        renovationId: /*[[${renovationRecord.id}]]*/ `${renovationRecord.id}`
-                    })
+        addTagsButton.addEventListener("click", function (event) {
+            let buttonInput = document.getElementById("addTagsButton")
+            let tagNameInput = document.getElementById('tagName')
+            let tagName = tagNameInput.value
+            // Send to the controller using AJAX
+            const addTagUrl = /*[[@{/addTag}]]*/ '';
+            fetch(addTagUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN': csrf_token
+                },
+                body: new URLSearchParams({
+                    tagName: tagName,
+                    renovationId: /*[[${renovationRecord.id}]]*/ `${renovationRecord.id}`
                 })
-                    .then(response => {
-                        const errorMessageDiv = document.querySelector('.alert.alert-danger'); // Find existing error message div
-
-                        if (response.headers.get("tagid")) {
-                            let id = parseInt(response.headers.get("tagid"))
-                            // console.log("Server response:", response);
-                            tags.push({name: tagName, id:id})
-                            updateTagListUI()
-                            tagNameInput.value = '';
-                        } else {
-                            console.log("Not Created")
-                            tagNameInput.value = '';
-                        }
-                    })
-                    .catch(error => console.error("Error:", error));
             })
-        }
+                .then(response => response.text())
+                .then(data => {
+                    const errorMessageDiv = document.querySelector('.alert.alert-danger'); // Find existing error message div
 
+                    if (data.includes("Tag added successfully")) {
+                        console.log("Server response:", data);
+                        tags.push({name: tagName, id:null})
+                        updateTagListUI()
+                        tagNameInput.value = '';
+                        tagNameInput.classList.remove('is-invalid');
+                    } else {
+                        tagNameInput.value = tagName;
+                        buttonInput.classList.add('btn-is-invalid');
+                        tagNameInput.classList.add('is-invalid');
+                        console.log("REACHED HERE", data);
+
+                        const tagErrorDiv = document.querySelector('.invalid-feedback');
+                        if (tagErrorDiv && !tagErrorDiv.textContent) {
+                            tagErrorDiv.textContent = data;
+                        }
+
+                        const hasErrorField = document.getElementById('hasError');
+                        if (tagErrorDiv) {
+                            hasErrorField.value = true;
+                        } else {
+                            hasErrorField.value = false;
+                        }
+                    }
+                })
+                .catch(error => console.error("Error:", error));
+        })
         updateTagListUI()
     });
 </script>

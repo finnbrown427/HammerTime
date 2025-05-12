@@ -135,7 +135,7 @@ public class DisplayRenovationsControllerTagIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn(ACCOUNT_EMAIL);
         Mockito.when(accountService.getAccountByEmail(ACCOUNT_EMAIL)).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, List.of(), savedAccount, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, List.of(), account, List.of());
         account.setRenovationRecords(List.of(renovationRecord));
         renovationRecordRepository.save(renovationRecord);
         long renovationId = renovationRecord.getId();
