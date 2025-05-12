@@ -77,6 +77,14 @@ public class RenovationRecord {
         this.tags = new ArrayList<>();
     }
 
+    public Address getAddress() {
+        return address;
+    }
+
+    public void setAddress(Address address) {
+        this.address = address;
+    }
+
     public Boolean getIsPublic() {
         return isPublic;
     }
