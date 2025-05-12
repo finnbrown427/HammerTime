@@ -163,7 +163,7 @@ public class DisplayRenovationsControllerTagIntegrationTest {
         String htmlTagId = "tag-" + tagId.toString();
 
         MvcResult mvcResult =  mockMvc.perform(get("/" + renovationId + "/renovationDetails").with(csrf())
-                        .with(user("bob@email.com").roles("CONFIRMED")))
+                        .with(user(ACCOUNT_EMAIL).roles("CONFIRMED")))
                 .andExpect(status().isOk())
                 .andReturn();
 
@@ -176,13 +176,13 @@ public class DisplayRenovationsControllerTagIntegrationTest {
     @Transactional
     @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
     void testRemoveTagFromRenovationRecord_RenovationRecordOwnsTag_TagRemovedFromRecord() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account(ACCOUNT_EMAIL, ACCOUNT_FNAME, ACCOUNT_LNAME, ACCOUNT_PASSWORD);
         accountRepository.save(account);
-        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(ACCOUNT_EMAIL);
+        Mockito.when(accountService.getAccountByEmail(ACCOUNT_EMAIL)).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("TestRenoRecord", "OldDescription", new ArrayList<>(), account, null);
-        Tag tag = new Tag("TestTag");
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, new ArrayList<>(), account, null);
+        Tag tag = new Tag(VALID_TAG_NAME);
         tag.addRenovationRecord(renovationRecord);
         renovationRecord.setTags(List.of(tag));
 
@@ -204,13 +204,13 @@ public class DisplayRenovationsControllerTagIntegrationTest {
     @Transactional
     @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
     void testRemoveTagFromRenovationRecord_RenovationRecordDoesNotOwnTag_NoChange() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account(ACCOUNT_EMAIL, ACCOUNT_FNAME, ACCOUNT_LNAME, ACCOUNT_PASSWORD);
         accountRepository.save(account);
-        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(ACCOUNT_EMAIL);
+        Mockito.when(accountService.getAccountByEmail(ACCOUNT_EMAIL)).thenReturn(account);
 
-        RenovationRecord renovationRecord = new RenovationRecord("TestRenoRecord", "OldDescription", new ArrayList<>(), account, null);
-        Tag tag = new Tag("TestTag");
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, new ArrayList<>(), account, null);
+        Tag tag = new Tag(VALID_TAG_NAME);
         tag.addRenovationRecord(renovationRecord);
         renovationRecord.setTags(List.of(tag));
 
@@ -239,7 +239,7 @@ public class DisplayRenovationsControllerTagIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn(ACCOUNT_EMAIL);
         Mockito.when(accountService.getAccountByEmail(ACCOUNT_EMAIL)).thenReturn(savedAccount);
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), savedAccount, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, new ArrayList<>(), account, null);
         renovationRecordRepository.save(renovationRecord);
         long renovationId = renovationRecord.getId();
 
@@ -274,7 +274,7 @@ public class DisplayRenovationsControllerTagIntegrationTest {
             existingTags.add(tag);
         }
 
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), savedAccount, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, List.of(), account, List.of());
         existingTags.forEach(renovationRecord::addTag);
 
         renovationRecordRepository.save(renovationRecord);
