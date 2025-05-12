@@ -32,8 +32,7 @@ class RenovationFormControllerIntegrationErrorTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private RenovationRecordRepository renovationRecordRepository; // Mock the repository so we don't actually deal
-    // with data storage
+    private RenovationRecordRepository renovationRecordRepository; // Mock the repository so we don't actually deal with data storage
 
     @MockBean
     private AccountService accountService; // Mock the account service
@@ -55,6 +54,7 @@ class RenovationFormControllerIntegrationErrorTest {
     private static final String STREET_ADDRESS = "12 Ilam road";
     private static final String SUBURB = "Redwood";
     private static final String CITY = "Christchurch";
+    private static final String COUNTRY = "UK";
 
     // Set up MockMvc manually
     @PostConstruct
@@ -84,11 +84,13 @@ class RenovationFormControllerIntegrationErrorTest {
         String invalidLongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH + 100);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                                .param("name", "House1!!@!@#")
-                                .param("renovationDescription", invalidLongDescription)
-                                .param("rooms", room1.getName(), room2.getName())
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB).param("city", CITY))
+                        .param("name", "House1!!@!@#")
+                        .param("renovationDescription", invalidLongDescription)
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeDoesNotExist("roomError"))
@@ -116,11 +118,13 @@ class RenovationFormControllerIntegrationErrorTest {
         String invalidLongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH + 100);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                                .param("name", "")
-                                .param("renovationDescription", invalidLongDescription)
-                                .param("rooms", room1.getName(), room2.getName())
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB).param("city", CITY))
+                        .param("name", "")
+                        .param("renovationDescription", invalidLongDescription)
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeDoesNotExist("roomError"))
@@ -147,11 +151,13 @@ class RenovationFormControllerIntegrationErrorTest {
         String invalidLongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                                .param("name", "Name!@!#")
-                                .param("renovationDescription", invalidLongDescription)
-                                .param("rooms", room1.getName(), room2.getName())
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB).param("city", CITY))
+                        .param("name", "Name!@!#")
+                        .param("renovationDescription", invalidLongDescription)
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeDoesNotExist("descriptionError"))
@@ -179,17 +185,18 @@ class RenovationFormControllerIntegrationErrorTest {
         String validDescription = "a".repeat(MAX_DESCRIPTION_LENGTH);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                                .param("name", "")
-                                .param("renovationDescription", validDescription)
-                                .param("rooms", room1.getName(), room2.getName())
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB).param("city", CITY))
+                        .param("name", "")
+                        .param("renovationDescription", validDescription)
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeDoesNotExist("descriptionError"))
-                .andExpect(model().attribute("nameError", "Renovation record name cannot be empty"))
-                .andExpect(model().attribute("roomError", "Renovation record room names must only include letters, " +
-                        "numbers, spaces, dots, hyphens or apostrophes"));
+                .andExpect(model().attribute("nameError","Renovation record name cannot be empty"))
+                .andExpect(model().attribute("roomError", "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes"));
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords();
         Assertions.assertTrue(renovationRecords.isEmpty());
@@ -210,18 +217,18 @@ class RenovationFormControllerIntegrationErrorTest {
         String invalidLongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH + 10);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                                .param("name", "House")
-                                .param("renovationDescription", invalidLongDescription)
-                                .param("rooms", room1.getName(), room2.getName())
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB).param("city", CITY))
+                        .param("name", "House")
+                        .param("renovationDescription", invalidLongDescription)
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeDoesNotExist("nameError"))
-                .andExpect(model().attribute("descriptionError", "Renovation record description must be 512 " +
-                        "characters or less"))
-                .andExpect(model().attribute("roomError", "Renovation record room names must only include letters, " +
-                        "numbers, spaces, dots, hyphens or apostrophes"));
+                .andExpect(model().attribute("descriptionError","Renovation record description must be 512 characters or less"))
+                .andExpect(model().attribute("roomError", "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes"));
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords();
         Assertions.assertTrue(renovationRecords.isEmpty());
@@ -243,18 +250,18 @@ class RenovationFormControllerIntegrationErrorTest {
         String invalidLongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH + 100);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                                .param("name", "")
-                                .param("renovationDescription", invalidLongDescription)
-                                .param("rooms", room1.getName(), room2.getName())
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB).param("city", CITY))
+                        .param("name", "")
+                        .param("renovationDescription", invalidLongDescription)
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("nameError", "Renovation record name cannot be empty"))
-                .andExpect(model().attribute("descriptionError", "Renovation record description must be 512 " +
-                        "characters or less"))
-                .andExpect(model().attribute("roomError", "Renovation record room names must only include letters, " +
-                        "numbers, spaces, dots, hyphens or apostrophes"));
+                .andExpect(model().attribute("nameError","Renovation record name cannot be empty"))
+                .andExpect(model().attribute("descriptionError", "Renovation record description must be 512 characters or less"))
+                .andExpect(model().attribute("roomError", "Renovation record room names must only include letters, numbers, spaces, dots, hyphens or apostrophes"));
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords();
         Assertions.assertTrue(renovationRecords.isEmpty());
@@ -275,20 +282,21 @@ class RenovationFormControllerIntegrationErrorTest {
         String validDescription = "a".repeat(MAX_DESCRIPTION_LENGTH - 10);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                                .param("name", "Apartment")
-                                .param("renovationDescription", validDescription)
-                                .param("rooms", room1.getName(), room2.getName())
-                                .param("floatingRoomName", "Room!@!")
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB).param("city", CITY))
+                        .param("name", "Apartment")
+                        .param("renovationDescription", validDescription)
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("floatingRoomName", "Room!@!")
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"))
                 .andExpect(model().attributeDoesNotExist("nameError"))
                 .andExpect(model().attributeDoesNotExist("descriptionError"))
                 .andExpect(model().attributeDoesNotExist("roomError"));
 
-        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
-        // most recent record
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("Apartment", capturedFormResult.getName());
         Assertions.assertEquals(validDescription, capturedFormResult.getRenovationDescription());
@@ -313,19 +321,20 @@ class RenovationFormControllerIntegrationErrorTest {
         String validDescription = "a".repeat(MAX_DESCRIPTION_LENGTH);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                                .param("name", "House")
-                                .param("renovationDescription", validDescription)
-                                .param("rooms", room1.getName(), room2.getName())
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB).param("city", CITY))
+                        .param("name", "House")
+                        .param("renovationDescription", validDescription)
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"))
                 .andExpect(model().attributeDoesNotExist("nameError"))
                 .andExpect(model().attributeDoesNotExist("descriptionError"))
                 .andExpect(model().attributeDoesNotExist("roomError"));
 
-        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
-        // most recent record
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("House", capturedFormResult.getName());
         Assertions.assertEquals(validDescription, capturedFormResult.getRenovationDescription());
@@ -350,11 +359,13 @@ class RenovationFormControllerIntegrationErrorTest {
         String validDescription = "a".repeat(MAX_DESCRIPTION_LENGTH);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                                .param("name", "House")
-                                .param("renovationDescription", validDescription)
-                                .param("rooms", room1.getName(), room2.getName())
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB).param("city", CITY))
+                        .param("name", "House")
+                        .param("renovationDescription", validDescription)
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"))
                 .andExpect(model().attributeDoesNotExist("nameError"))
@@ -363,23 +374,22 @@ class RenovationFormControllerIntegrationErrorTest {
 
         String invalidLongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH + 100);
 
-        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
-        // most recent record
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
         RenovationRecord record = renovationRecords.get(renovationRecords.size() - 1);
 
         mockMvc.perform(post("/editRenovationRecord/" + record.getId() + "/update")
-                                .param("name", "Invalid@Name!!")
-                                .param("renovationDescription", invalidLongDescription)
-                                .param("rooms", room1.getName())
-                                .param("originalName", record.getName())
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB).param("city", CITY))
+                        .param("name", "Invalid@Name!!")
+                        .param("renovationDescription", invalidLongDescription)
+                        .param("rooms", room1.getName())
+                        .param("originalName", record.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(view().name("editRenovationRecordPage"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("nameError", "Renovation record name must only include letters, numbers," +
-                        " spaces, dots, hyphens or apostrophes"))
-                .andExpect(model().attribute("descriptionError", "Renovation record description must be 512 " +
-                        "characters or less"))
+                .andExpect(model().attribute("nameError", "Renovation record name must only include letters, numbers, spaces, dots, hyphens or apostrophes"))
+                .andExpect(model().attribute("descriptionError", "Renovation record description must be 512 characters or less"))
                 .andExpect(model().attributeDoesNotExist("roomError"));
 
         RenovationRecord updatedRecord = renovationRecordRepository.findById(record.getId()).orElseThrow();
@@ -400,11 +410,13 @@ class RenovationFormControllerIntegrationErrorTest {
         String validDescription = "This is a valid description.";
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                                .param("name", "GoodName")
-                                .param("renovationDescription", validDescription)
-                                .param("rooms", room1.getName())
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB).param("city", CITY))
+                        .param("name", "GoodName")
+                        .param("renovationDescription", validDescription)
+                        .param("rooms", room1.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"))
                 .andExpect(model().attributeDoesNotExist("nameError"))
@@ -415,16 +427,17 @@ class RenovationFormControllerIntegrationErrorTest {
         RenovationRecord record = renovationRecords.get(renovationRecords.size() - 1);
 
         mockMvc.perform(post("/editRenovationRecord/" + record.getId() + "/update")
-                                .param("name", "Bad@Name!!")
-                                .param("renovationDescription", validDescription)
-                                .param("rooms", room1.getName())
-                                .param("originalName", record.getName())
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB).param("city", CITY))
+                        .param("name", "Bad@Name!!")
+                        .param("renovationDescription", validDescription)
+                        .param("rooms", room1.getName())
+                        .param("originalName", record.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(view().name("editRenovationRecordPage"))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("nameError", "Renovation record name must only include letters, numbers," +
-                        " spaces, dots, hyphens or apostrophes"))
+                .andExpect(model().attribute("nameError", "Renovation record name must only include letters, numbers, spaces, dots, hyphens or apostrophes"))
                 .andExpect(model().attributeDoesNotExist("descriptionError"))
                 .andExpect(model().attributeDoesNotExist("roomError"));
 
@@ -446,12 +459,13 @@ class RenovationFormControllerIntegrationErrorTest {
         String validDescription = "Renovating the dining area.";
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                                .param("name", "DiningRenovation")
-                                .param("renovationDescription", validDescription)
-                                .param("rooms", room1.getName())
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                        .param("name", "DiningRenovation")
+                        .param("renovationDescription", validDescription)
+                        .param("rooms", room1.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"))
                 .andExpect(model().attributeDoesNotExist("nameError"))
@@ -463,15 +477,16 @@ class RenovationFormControllerIntegrationErrorTest {
 
         // Attempt to update with an invalid floating room name, but submitting valid data
         mockMvc.perform(post("/editRenovationRecord/" + record.getId() + "/update")
-                                .param("name", "DiningRenovationUpdated")
-                                .param("renovationDescription", "Updated description for dining renovation.")
-                                .param("rooms", room1.getName())
-                                .param("floatingRoomName", "Invalid@Room#Name!!") // invalid floating room name
-                                .param("roomErrorExists", "true") // indicate floating room name error
-                                .param("originalName", record.getName())
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                        .param("name", "DiningRenovationUpdated")
+                        .param("renovationDescription", "Updated description for dining renovation.")
+                        .param("rooms", room1.getName())
+                        .param("floatingRoomName", "Invalid@Room#Name!!") // invalid floating room name
+                        .param("roomErrorExists", "true") // indicate floating room name error
+                        .param("originalName", record.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/" + record.getId() + "/renovationDetails"));
 

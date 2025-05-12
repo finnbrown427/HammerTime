@@ -11,6 +11,7 @@ import nz.ac.canterbury.seng302.homehelper.validation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -31,6 +32,7 @@ import java.util.*;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.File;
 import java.io.IOException;
@@ -62,6 +64,8 @@ public class AccountController {
     private final AddressValidator addressValidator;
     private final int TIMEOUT = 600;
 
+    @Value("${app.base-url}")
+    private String appBaseUrl;
 
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
     private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpg", "image/jpeg", "image/png", "image/svg", "image/svg+xml");
@@ -106,6 +110,8 @@ public class AccountController {
      * @param profilePicturePath The path to the user's profile picture.
      * @param streetAddress The user's street address.
      * @param suburb The user's suburb.
+     * @param city The user's city
+     * @param country The user's country
      * @param model The Model object to pass data to the view.
      * @return The name of the Thymeleaf template to display: the profile page upon success, or the registration page with errors.
      */
@@ -118,6 +124,7 @@ public class AccountController {
                                         @RequestParam(name = "streetAddress") String streetAddress,
                                         @RequestParam(name = "suburb") String suburb,
                                         @RequestParam(name = "city") String city,
+                                        @RequestParam(name = "country") String country,
                                         Model model) {
         logger.info("POST /editProfile");
         boolean errored;
@@ -129,6 +136,7 @@ public class AccountController {
         streetAddress = streetAddress.trim();
         suburb = suburb.trim();
         city = city.trim();
+        country = country.trim();
         String currentUserEmail = accountService.getCurrentUserEmail();
 
         errored = nameValidator.validateNames(firstName, lastName, model);
@@ -137,7 +145,7 @@ public class AccountController {
         errored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
         errored = addressValidator.isInvalidSuburb(suburb, errored, model);
         errored = addressValidator.isInvalidCity(city, errored, model);
-
+        errored = addressValidator.isInvalidCountry(country, errored, model);
 
         if (errored) {
             model.addAttribute("fNameText", firstName); // This is how we pass through the users inputs to the refreshed page
@@ -147,6 +155,7 @@ public class AccountController {
             model.addAttribute("streetAddress", streetAddress);
             model.addAttribute("suburb", suburb);
             model.addAttribute("city", city);
+            model.addAttribute("country", country);
             return "editProfilePage";
         } else {
             logger.info("Current User is: {} ", currentUserEmail);
@@ -206,6 +215,8 @@ public class AccountController {
      * @param confirmPassword Confirmation of the user's password.
      * @param streetAddress The user's street address.
      * @param suburb The user's suburb.
+     * @param city The user's city.
+     * @param country The user's country.
      * @param model The Model object used to pass data to the view.
      * @return The name of the Thymeleaf template to render: the profile page upon successful registration,
      *         or the registration page with error messages and pre-filled inputs if validation fails.
@@ -220,6 +231,7 @@ public class AccountController {
             @RequestParam(name = "streetAddress") String streetAddress,
             @RequestParam(name = "suburb") String suburb,
             @RequestParam(name = "city") String city,
+            @RequestParam(name = "country") String country,
             Model model) {
         logger.info("POST /register");
 
@@ -229,6 +241,7 @@ public class AccountController {
         streetAddress = streetAddress.trim();
         suburb = suburb.trim();
         city = city.trim();
+        country = country.trim();
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, null, accountExists, false, false, true, false);
@@ -236,8 +249,7 @@ public class AccountController {
         errored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
         errored = addressValidator.isInvalidSuburb(suburb, errored, model);
         errored = addressValidator.isInvalidCity(city, errored, model);
-
-
+        errored = addressValidator.isInvalidCountry(country, errored, model);
 
         if (errored) {
             model.addAttribute("firstName", firstName); // This is how we pass through the users inputs to the refreshed page
@@ -246,6 +258,7 @@ public class AccountController {
             model.addAttribute("streetAddress", streetAddress);
             model.addAttribute("suburb", suburb);
             model.addAttribute("city",city);
+            model.addAttribute("country", country);
             return "registrationPage";
         } else {
             Account account = new Account(email, firstName, lastName, password);
@@ -614,10 +627,10 @@ public class AccountController {
             String token = UUID.randomUUID().toString(); // UUID token idea from Chat-GPT
             accountService.resetPasswordTokenTimeoutStart(token, TIMEOUT);
             accountService.saveResetPasswordToken(account, token);
-            String resetLink = ServletUriComponentsBuilder
-                    .fromRequest(request)
-                    .replacePath(request.getContextPath() + "/resetPassword")
-                    .replaceQueryParam("token", token)
+            String resetLink = UriComponentsBuilder
+                    .fromHttpUrl(appBaseUrl)
+                    .path(request.getContextPath() + "/resetPassword")
+                    .queryParam("token", token)
                     .build()
                     .toUriString();
 
