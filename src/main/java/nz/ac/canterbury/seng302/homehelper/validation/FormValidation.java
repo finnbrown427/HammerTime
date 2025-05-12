@@ -63,7 +63,7 @@ public class FormValidation {
      * @param name the name to check
      * @return true if the name is too long, false otherwise
      */
-    public boolean nameNotTooLong(String name) {
+    public boolean isTooLong(String name) {
         return name.length() > MAX_NAME_LENGTH;
     }
 

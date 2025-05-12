@@ -26,7 +26,7 @@ public class NameValidator {
             model.addAttribute("firstNameError", "First name must only include letters, spaces, hyphens or apostrophes");
             model.addAttribute("firstNameClass", "is-invalid");
             errored = true;
-        } else if (formValidation.nameNotTooLong(firstName)) {
+        } else if (formValidation.isTooLong(firstName)) {
             model.addAttribute("firstNameError", "First name must be 64 characters long or less");
             model.addAttribute("firstNameClass", "is-invalid");
             errored = true;
@@ -35,7 +35,7 @@ public class NameValidator {
             model.addAttribute("lastNameError", "Last name must only include letters spaces, hyphens or apostrophes");
             model.addAttribute("lastNameClass", "is-invalid");
             errored = true;
-        } else if (formValidation.nameNotTooLong(lastName)) {
+        } else if (formValidation.isTooLong(lastName)) {
             model.addAttribute("lastNameError", "Last name must be 64 characters long or less");
             model.addAttribute("lastNameClass", "is-invalid");
             errored = true;
