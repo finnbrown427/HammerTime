@@ -21,13 +21,13 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import java.util.List;
 import java.util.Map;
 
-import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -61,23 +61,6 @@ public class SharingRenovationsFeature {
     private static final String SUBURB = "Redwood";
     private static final String CITY = "Christchurch";
 
-    @Before
-    public void setupTestUsers() {
-        accountRepository.deleteAll(); // optional: clean DB
-
-        String loggedInEmail = "";
-        List<Map<String, String>> users = List.of(
-                Map.of("First Name", "Inaya", "Last Name", "Test", "Email", "inaya@example.com",
-                        "Password", "P4$$WORD!")
-        );
-        for (Map<String, String> user : users) {
-            Account account = new Account(user.get("Email"), user.get("First Name"), user.get("Last Name"), user.get("Password"));
-            account.setConfirmed(true);
-            accountService.addAccount(account);
-            assertNotNull(accountRepository.findByEmail(user.get("Email"))); // Check if user is saved
-        }
-    }
-
     @After
     public void tearDownSecurityContext() {
         SecurityContextHolder.clearContext();
@@ -86,7 +69,7 @@ public class SharingRenovationsFeature {
 
     }
 
-    @Given("I am logged in as {string} with password {string}")
+    @And("I am logged in as {string} with password {string}")
     public void i_am_logged_in_as_with_password(String username, String password) throws Exception {
         result = mockMvc.perform(post("/login")
                         .param("username", username)
@@ -94,8 +77,8 @@ public class SharingRenovationsFeature {
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andReturn();
-
         session = (MockHttpSession) result.getRequest().getSession(false);
+
         assertNotNull(session);
         assertEquals("/confirmation", result.getResponse().getRedirectedUrl());
 
@@ -109,6 +92,7 @@ public class SharingRenovationsFeature {
         SecurityContextHolder.getContext().setAuthentication(auth);
     }
 
+
     @And ("I have a renovation record titled {string} that I own")
     public void i_have_a_renovation_record_that_i_own(String renovationName) throws Exception {
         Room room1 = new Room();
@@ -116,26 +100,27 @@ public class SharingRenovationsFeature {
         Room room2 = new Room();
         room2.setName("Bedroom");
 
-        mockMvc.perform(post("/createRenovationRecord")
-                        .with(user(currentEmail).roles("CONFIRMED"))
-                        .with(csrf())
+        result = mockMvc.perform(post("/createRenovationRecord")
+                        .session(session)
                         .param("name", renovationName)
                         .param("renovationDescription", "Living room renovation")
                         .param("rooms", room1.getName(), room2.getName())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
-                        .param("city", CITY))
+                        .param("city", CITY)
+                        .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"));
+                .andExpect(redirectedUrl("/myRenovations"))
+                .andReturn();
+        session = (MockHttpSession) result.getRequest().getSession(false);
+
         Account account = accountService.getAccountByEmail(currentEmail);
         List<RenovationRecord> records = renovationRecordRepository.findAll();
-        //System.out.println("################");
         for (RenovationRecord record : records) {
             renovationRecordId = record.getId();
             System.out.println(record.getName());
             System.out.println(record.getAccount().getEmail());// Will print the toString representation of each record
         }
-        session = (MockHttpSession) result.getRequest().getSession(false);
     }
 
     @When("I am on the renovation details page, I can see a checkbox labelled {string}")
@@ -143,32 +128,52 @@ public class SharingRenovationsFeature {
         Account account = (accountService.getAccountByEmail(currentEmail));
 
         assertEquals(renovationRecordService.getRenovationRecordById(renovationRecordId).getAccount().getEmail(), currentEmail);
-        mockMvc.perform(get("/" + renovationRecordId + "/renovationDetails?pageSize=4")
-                        .with(user(currentEmail).roles("CONFIRMED"))
+        result = mockMvc.perform(get("/" + renovationRecordId + "/renovationDetails?pageSize=4")
+                        .session(session)
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("userOwnsRecord", is(true)))
-                .andExpect(content().string((containsString(checkboxName))));
-        // session here might be redirecting straight away, perhaps need to call straight away?
+                .andExpect(content().string((containsString(checkboxName))))
+                .andReturn();
         session = (MockHttpSession) result.getRequest().getSession(false);
+        // session here might be redirecting straight away, perhaps need to call straight away?
     }
 
     @And("I check the checkbox")
     public void i_tick_the_checkbox() throws Exception {
-        result = mockMvc.perform(get("/" + renovationRecordId + "/renovationDetails?pageSize=1")
-                        .param("publicCheck", "true") // Simulates checked box
-                        .with(user(currentEmail).roles("CONFIRMED"))
+        result = mockMvc.perform(post("/editIsPublic")
+                        .param("isPublic", "true") // Simulates checked box
+                        .param("renovationId", renovationRecordId.toString())
+                        .session(session)
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
+        session = (MockHttpSession) result.getRequest().getSession(false);
+
         RenovationRecord record = renovationRecordService.getRenovationRecordById(renovationRecordId);
         assertNotNull(record);
         assertTrue(record.getIsPublic());
     }
 
-    @Then("the renovation record titled {string} is visible in the browse renovations page")
-    public void the_record_appears_in_the_browse_renovations_page() {
-        //recordExistsInBrowseRenovationsPage(renovationRecordId);
+    @Then("The renovation record titled {string} is visible in the browse renovations page")
+    public void the_record_appears_in_the_browse_renovations_page(String recordName) throws Exception {
+        RenovationRecord record = renovationRecordService.getRenovationRecordById(renovationRecordId);
+        List<RenovationRecord> recordsList = renovationRecordService.getAllPublicRenovationRecords();
+        assertEquals(1, recordsList.size());
+        assertEquals(recordsList.getFirst().getId(),renovationRecordId);
+        assertEquals(recordsList.getFirst().getName(),recordName);
+
+        MvcResult result =  mockMvc.perform(get("/browseRenovationsPage")
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("records"))
+                .andExpect(content().string(containsString(recordName)))
+                .andReturn();  // Capture the result
+
+        List<RenovationRecord> retrievedRecords = (List<RenovationRecord>) result.getModelAndView().getModel().get("records");
+        assertEquals(retrievedRecords.getFirst().getId(),renovationRecordId);
+        assertEquals(retrievedRecords.getFirst().getName(),recordName);
     }
 
 }

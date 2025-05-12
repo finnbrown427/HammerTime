@@ -209,7 +209,7 @@ public class DisplayRenovationsController {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
         renovationRecord.setIsPublic(Boolean.parseBoolean(isPublic));
         renovationRecordService.save(renovationRecord);
-        return ResponseEntity.ok("Successfully made record public!"); // Success message
+        return ResponseEntity.ok("Successfully toggled record public to: " + isPublic); // Success message
     }
 
     /**

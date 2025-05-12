@@ -32,6 +32,7 @@ public class DisplayRenovationsService {
             model.addAttribute("pageSize", 0);
             return;
         }
+        int totalPages = (int) Math.ceil((double) allTasks.size() / pageSize);
 
         // Handle incorrect page size and page number
         if (pageSize <= 0) {
@@ -39,9 +40,10 @@ public class DisplayRenovationsService {
         }
         if (page <= 0) {
             page = 1;
+        } else if (page > totalPages) {
+            page = totalPages;
         }
 
-        int totalPages = (int) Math.ceil((double) allTasks.size() / pageSize);
         int fromIndex = Math.min((page - 1) * pageSize, allTasks.size());
         int toIndex = Math.min(fromIndex + pageSize, allTasks.size());
 
