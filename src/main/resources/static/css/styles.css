@@ -440,9 +440,10 @@ label {
 }
 
 .query-truncate {
+    min-height: 25px;
     display: block;
     max-width: 100%;
-    white-space: nowrap;
+    white-space: pre;
     overflow: hidden;
     text-overflow: ellipsis;
 }
