@@ -350,6 +350,12 @@ label {
     cursor: pointer;
 }
 
+.tag-close-button:focus {
+    background-color: #f44336;
+    color: white;
+    outline: none;
+}
+
 .tag-text {
     display: inline-block;
     align-content: center;

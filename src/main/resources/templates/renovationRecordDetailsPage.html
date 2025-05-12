@@ -160,6 +160,16 @@
         const isPublicCheckBox = document.querySelector("#publicCheck");
         const addTagsButton = document.getElementById('addTagsButton')
         const tagList = document.getElementById('tagUL')
+        const tagNameInput = document.getElementById('tagName');
+
+        if (tagNameInput && addTagsButton) {
+            tagNameInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addTagsButton.click();
+                }
+            });
+        }
 
         if (isPublicCheckBox) {
             isPublicCheckBox.addEventListener("click", function (event) {
@@ -229,10 +239,14 @@
 
                 const isOwned = /*[[${userOwnsRecord}]]*/'';
                 if (isOwned) {
-                    const closeBtn = document.createElement("SPAN");
+                    const closeBtn = document.createElement("span");
                     closeBtn.classList.add("tag-close-button");
                     closeBtn.classList.add("close");
                     closeBtn.textContent = "\u00D7";
+
+                    closeBtn.setAttribute("tabindex","0");
+                    closeBtn.setAttribute("role","button");
+
                     closeBtn.addEventListener("click", function () {
                         tags = tags.filter(t => t !== tag);
                         li.remove();
@@ -240,6 +254,12 @@
                         checkTagLimit();
                     });
 
+                    closeBtn.addEventListener("keydown", e => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            closeBtn.click();
+                        }
+                    });
                     li.appendChild(closeBtn);
                 }
 
