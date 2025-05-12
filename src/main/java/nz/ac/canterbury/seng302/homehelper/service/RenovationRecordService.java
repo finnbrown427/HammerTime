@@ -176,13 +176,44 @@ public class RenovationRecordService {
         return renovationRecordRepository.findAll();
     }
 
+    /**
+     * Removes a tag from an existing renovation record if it is currently part of that renovation record
+     * @param renovationRecord existing renovation record
+     * @param tagId id of tag to remove
+     */
     public void removeTagFromRenovationRecord(RenovationRecord renovationRecord, int tagId) {
-        List<Tag> tagList = renovationRecord.getTags();
+        List<Tag> tagList = new ArrayList<>(renovationRecord.getTags());
         tagList.removeIf(tag -> tag.getId() == tagId);
         renovationRecord.setTags(tagList);
         renovationRecordRepository.save(renovationRecord);
     }
 
+
+    /**
+     * Get all public renovation records
+     * @return all public renovation records
+     */
+    public List<RenovationRecord> getAllPublicRenovationRecords() {
+        return renovationRecordRepository.findByIsPublicTrueOrderByCreatedTimestampDesc();
+    }
+
+
+    /**
+     * adds the given tag to the renovation record identified by renovationId
+     * if it is not already part of the record
+     * @param renovationId id of record to add
+     * @param tag tag to add
+     * @return boolean of whether tag was saved
+     */
+    public boolean addTagToRenovationRecord (Long renovationId, Tag tag) {
+        RenovationRecord renovationRecord = getRenovationRecordById(renovationId);
+        if (!renovationRecord.getTags().contains(tag)) {
+            renovationRecord.addTag(tag);
+            renovationRecordRepository.save(renovationRecord);
+            return true;
+        }
+        return false;
+    }
 }
 
 

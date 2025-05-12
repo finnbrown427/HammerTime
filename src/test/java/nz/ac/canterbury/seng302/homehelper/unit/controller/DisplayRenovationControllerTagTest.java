@@ -1,9 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
-import nz.ac.canterbury.seng302.homehelper.controller.MyRenovationsController;
-import nz.ac.canterbury.seng302.homehelper.controller.RenovationFormController;
+import nz.ac.canterbury.seng302.homehelper.controller.DisplayRenovationsController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,10 +17,11 @@ import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
-public class MyRenovationControllerTagTest {
+public class DisplayRenovationControllerTagTest {
     private static RenovationRecordService renovationRecordServiceSpy;
-    private static MyRenovationsController myRenovationsController;
+    private static DisplayRenovationsController displayRenovationsController;
     private static AccountService accountServiceSpy;
+    private static DisplayRenovationsService displayRenovationsServiceSpy;
     private static TagService tagServiceSpy;
     private static final long accountId = 1L;
 
@@ -32,7 +33,7 @@ public class MyRenovationControllerTagTest {
         accountServiceSpy = Mockito.mock(AccountService.class);
         tagServiceSpy = Mockito.mock(TagService.class);
 
-        myRenovationsController = new MyRenovationsController(renovationRecordServiceSpy, accountServiceSpy, tagServiceSpy);
+        displayRenovationsController = new DisplayRenovationsController(renovationRecordServiceSpy, accountServiceSpy, displayRenovationsServiceSpy, tagServiceSpy);
     }
 
     @BeforeEach
@@ -51,11 +52,16 @@ public class MyRenovationControllerTagTest {
         record.setId(id);
         when(renovationRecordServiceSpy.getRenovationRecordById(id)).thenReturn(record);
 
-        String tagName = "WOW";
-        ResponseEntity<String> response = myRenovationsController.addTag(tagName, id);
 
-        assertEquals(200, response.getStatusCode().value());
+        Long tagId = 1L;
+        String tagName = "WOW";
+        Tag tag = new Tag(tagName);
+        tag.setId(tagId);
+        when(tagServiceSpy.getTag(tagName)).thenReturn(tag);
+        when(renovationRecordServiceSpy.addTagToRenovationRecord(id, tag)).thenReturn(true);
+        ResponseEntity<String> response = displayRenovationsController.addTag(tagName,id);
+
+        assertEquals(201, response.getStatusCode().value());
         assertEquals("Tag added successfully!", response.getBody());
-        assertEquals(tagName, record.getTags().get(0).getName());
     }
 }

@@ -47,6 +47,7 @@ public class HomePageController {
             return "redirect:/main";
         }
 
+
         return "homePage";
     }
 }

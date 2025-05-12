@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
@@ -329,6 +330,60 @@ public class RenovationRecordServiceTest {
         verify(renovationRecordRepositorySpy).save(renovationRecord);
     }
 
+    @Test
+    public void testRemoveTag_RenovationRecordHasTag_TagRemoved() {
+        RenovationRecord renovationRecord = new RenovationRecord("TestRenoRecord", "OldDescription", new ArrayList<>(), mockAccount, null);
+        Tag tag = new Tag("TestTag");
+        tag.setId(1L);
+        tag.addRenovationRecord(renovationRecord);
+        renovationRecord.setTags(List.of(tag));
 
+        renovationRecordService.removeTagFromRenovationRecord(renovationRecord, Math.toIntExact(tag.getId()));
 
+        assertTrue(renovationRecord.getTags().isEmpty());
+    }
+
+    @Test
+    public void testRemoveTag_RenovationRecordDoesNotHasTag_NoChange() {
+        RenovationRecord renovationRecord = new RenovationRecord("TestRenoRecord", "OldDescription", new ArrayList<>(), mockAccount, null);
+        Tag tag = new Tag("TestTag");
+        tag.setId(1L);
+        tag.addRenovationRecord(renovationRecord);
+        renovationRecord.setTags(List.of(tag));
+
+        int tagToRemove = 100000;
+
+        renovationRecordService.removeTagFromRenovationRecord(renovationRecord, tagToRemove);
+
+        assertEquals(1, renovationRecord.getTags().size());
+    }
+
+    @Test
+    public void testAddTagToRenovationRecord_RenovationRecordHasTag_ReturnFalse() {
+        Long renovationRecordId = 1L;
+        RenovationRecord renovationRecord = new RenovationRecord("TestRenoRecord", "OldDescription", new ArrayList<>(), mockAccount, null);
+        Tag tag = new Tag("TestTag");
+        renovationRecord.setTags(List.of(tag));
+        when(renovationRecordRepositorySpy.findById(renovationRecordId)).thenReturn(Optional.of(renovationRecord));
+
+        boolean isAdded = renovationRecordService.addTagToRenovationRecord(renovationRecordId, tag);
+
+        assertFalse(isAdded);
+        assertEquals(1, renovationRecord.getTags().size());
+    }
+
+    @Test
+    public void testAddTagToRenovationRecord_RenovationRecordDoesNotHaveTag_ReturnTrueAndTagAdded() {
+        Long renovationRecordId = 1L;
+        RenovationRecord renovationRecord = new RenovationRecord("TestRenoRecord", "OldDescription", new ArrayList<>(), mockAccount, null);
+        Tag tag = new Tag("TestTag");
+
+        when(renovationRecordRepositorySpy.findById(renovationRecordId)).thenReturn(Optional.of(renovationRecord));
+        when(renovationRecordRepositorySpy.save(renovationRecord)).thenReturn(renovationRecord);
+
+        boolean isAdded = renovationRecordService.addTagToRenovationRecord(renovationRecordId, tag);
+
+        assertTrue(isAdded);
+        assertEquals(1, renovationRecord.getTags().size());
+    }
 }

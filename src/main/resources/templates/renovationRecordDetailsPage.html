@@ -8,17 +8,26 @@
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
 
-<nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
+<!-- If logged in, insert navbar_general_with_search -->
+<nav th:if="${isLoggedIn}"
+     th:insert="~{fragments/general.html :: navbar_general_with_search(
+         ~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}">
+</nav>
 
+<!-- If not logged in, insert nav_bar_general -->
+<nav th:unless="${isLoggedIn}"
+     th:insert="~{fragments/general.html :: navbar_general(
+         ~{fragments/general.html :: navbar-buttons-homepage}, '/main')}">
+</nav>
 
 <body>
 
 <div>
     <div class="container mt-5">
         <div class="myRenovationsTitle">
-            <a th:href="@{/myRenovations}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
-                <h2>My Renovations</h2>
-            </a>
+            <h2 style="color: #000000; font-size: x-large; font-weight: bold">
+                <a th:href="@{${pageTitleUrl}}" class="headerLink" th:text="${pageTitle}" style="color: inherit; text-decoration: none;"></a>
+            </h2>
         </div>
         <div class="card p-4 shadow-sm mb-2">
             <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-2">
@@ -33,20 +42,20 @@
                     </div>
                 </div>
                 <div class="d-flex flex-column">
-                    <a th:href="@{/editRenovationRecord/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary">Edit Renovation Record</a>
+                    <a th:if="${userOwnsRecord}" th:href="@{/editRenovationRecord/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary">Edit Renovation Record</a>
                     <div th:if="${userOwnsRecord}" class="form-check mt-3 mb-3 public-checkbox align-content-center">
                         <input class="form-check-input" type="checkbox" th:checked="${renovationRecord.isPublic}" th:id="publicCheck">
                         <label class="form-check-label text-muted" th:for="publicCheck">Make my renovation record public</label>
                     </div>
                 </div>
             </div>
-            <ul id="tagUL" class="d-flex">
+            <ul id="tagUL" class="d-flex flex-lg-wrap align-items-start flex-column flex-lg-row">
                 <li th:each="tag, iterStat : ${renovationRecord.getTags()}"
                     th:id="'tag-' + ${tag.id}"
                     th:if="${iterStat.index != 0 or (tag != null and #strings.trim(tag.name) != '' and (nameValidityRegex == null or tag.name.matches(nameValidityRegex)))}"
                     class="tag-li">
                     <span th:text="${tag.name}"></span>
-                    <input type="hidden" name="rooms" th:value="${tag.name + ':' + tag.id}" />
+                    <input type="hidden" name="tags" th:value="${tag.name + ':' + tag.id}" />
                 </li>
             </ul>
             <input type="hidden" name="tagErrorExists" id="hasError" value="false">
@@ -65,20 +74,20 @@
                         </span>
                     </div>
 
-                </div>
-                <!--Next few lines adapted from ChatGPT using the following prompt:
-                 How do I change between a vertical line and a horizontal line when switching between mobile view and laptop view on a web application using bootstrap
-                The first line makes a vertical line (rule) that is none for small screens and displays for medium screens or above
-                The second line makes a horizontal line (rule) that shows for small and doesn't for medium screens or above,-->
-                <div class="col-xl-1 d-none d-xl-flex justify-content-center">
-                    <div style="height: 100%; width: 1px; background-color: rgba(0, 0, 0, 0.25);"></div>
-                </div>
-                <hr class="d-block d-xl-none mx-3"/>
+                    </div>
+                    <!--Next few lines adapted from ChatGPT using the following prompt:
+                     How do I change between a vertical line and a horizontal line when switching between mobile view and laptop view on a web application using bootstrap
+                    The first line makes a vertical line (rule) that is none for small screens and displays for medium screens or above
+                    The second line makes a horizontal line (rule) that shows for small and doesn't for medium screens or above,-->
+                    <div class="col-xl-1 d-none d-xl-flex justify-content-center">
+                        <div style="height: 100%; width: 1px; background-color: rgba(0, 0, 0, 0.25);"></div>
+                    </div>
+                    <hr class="d-block d-xl-none mx-3"/>
 
                 <div class="col-11 col-xl-6 m-4">
                     <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-2">
                         <h4>Tasks:</h4>
-                        <a th:href="@{/createRenovationTask/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary ">Add New Task</a>
+                        <a th:if="${userOwnsRecord}" th:href="@{/createRenovationTask/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary ">Add New Task</a>
                     </div>
                     <div id="taskListContainer"
                          th:insert="~{fragments/taskList :: taskList(${pagedTasks}, ${currentPage}, ${totalPages}, ${baseUrl})}">
@@ -89,15 +98,12 @@
     </div>
 </div>
 
-<div id="pageInfo"
-     th:data-current-page="${currentPage}"
-     th:data-total-pages="${totalPages}"
-     th:data-total-tasks="${totalTasks}"
-     style="display: none;">
-</div>
-
-
-
+    <div id="pageInfo"
+         th:data-current-page="${currentPage}"
+         th:data-total-pages="${totalPages}"
+         th:data-total-tasks="${totalTasks}"
+         style="display: none;">
+    </div>
 </body>
 </html>
 
@@ -110,10 +116,8 @@
         const url = new URL(window.location.href);
         const width = window.innerWidth;
 
-        let newPageSize = 3;
+        let newPageSize = 4;
         if (width < 600) {
-            newPageSize = 1;
-        } else if (width < 1200) {
             newPageSize = 2;
         }
 
@@ -157,23 +161,25 @@
         const addTagsButton = document.getElementById('addTagsButton')
         const tagList = document.getElementById('tagUL')
 
-        isPublicCheckBox.addEventListener("click", function (event) {
-            let isPublic = isPublicCheckBox.checked
+        if (isPublicCheckBox) {
+            isPublicCheckBox.addEventListener("click", function (event) {
+                let isPublic = isPublicCheckBox.checked
 
-            // Send to the controller using AJAX
-            const editIsPublicURL = /*[[@{/editIsPublic}]]*/ '';
-            fetch(editIsPublicURL, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRF-TOKEN': csrf_token
-                },
-                body: new URLSearchParams({
-                    isPublic: isPublic,
-                    renovationId: /*[[${renovationRecord.id}]]*/ `${renovationRecord.id}`
-                })
-            }).catch(error => console.error("Error:", error));
-        });
+                // Send to the controller using AJAX
+                const editIsPublicURL = /*[[@{/editIsPublic}]]*/ '';
+                fetch(editIsPublicURL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRF-TOKEN': csrf_token
+                    },
+                    body: new URLSearchParams({
+                        isPublic: isPublic,
+                        renovationId: /*[[${renovationRecord.id}]]*/ `${renovationRecord.id}`
+                    })
+                }).catch(error => console.error("Error:", error));
+            });
+        }
 
         let tags = []
         /*[# th:each="tag : ${renovationRecord.getTags()}"]*/
@@ -203,9 +209,17 @@
 
             tags.forEach((tag, index) => {
                 const li = document.createElement("li");
-                li.textContent = tag.name;
                 li.classList.add('tag-li')
                 li.classList.add('card')
+
+                const tagText = document.createElement("span");
+                tagText.classList.add("tag-text");
+                tagText.textContent = tag.name;
+                tagText.addEventListener("click", () => {
+                    li.classList.toggle("expanded");
+                    tagText.classList.toggle("expanded");
+                });
+                li.appendChild(tagText);
 
                 const hiddenInput = document.createElement("input");
                 hiddenInput.type = "hidden";
@@ -213,17 +227,22 @@
                 hiddenInput.value = tag.id;
                 li.appendChild(hiddenInput);
 
-                const closeBtn = document.createElement("SPAN");
-                closeBtn.classList.add("close");
-                closeBtn.textContent = "\u00D7";
-                closeBtn.addEventListener("click", function () {
-                    tags = tags.filter(t => t !== tag);
-                    li.remove();
-                    removeTagFromRecord(hiddenInput.value)
-                    checkTagLimit();
-                });
+                const isOwned = /*[[${userOwnsRecord}]]*/'';
+                if (isOwned) {
+                    const closeBtn = document.createElement("SPAN");
+                    closeBtn.classList.add("tag-close-button");
+                    closeBtn.classList.add("close");
+                    closeBtn.textContent = "\u00D7";
+                    closeBtn.addEventListener("click", function () {
+                        tags = tags.filter(t => t !== tag);
+                        li.remove();
+                        removeTagFromRecord(hiddenInput.value)
+                        checkTagLimit();
+                    });
 
-                li.appendChild(closeBtn);
+                    li.appendChild(closeBtn);
+                }
+
                 tagList.appendChild(li);
             });
             checkTagLimit();
@@ -241,57 +260,43 @@
             }
         }
 
-        addTagsButton.addEventListener("click", function (event) {
-            let buttonInput = document.getElementById("addTagsButton")
-            let tagNameInput = document.getElementById('tagName')
-            let tagName = tagNameInput.value
-            // Send to the controller using AJAX
-            const addTagUrl = /*[[@{/addTag}]]*/ '';
-            fetch(addTagUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRF-TOKEN': csrf_token
-                },
-                body: new URLSearchParams({
-                    tagName: tagName,
-                    renovationId: /*[[${renovationRecord.id}]]*/ `${renovationRecord.id}`
+        if (addTagsButton) {
+            addTagsButton.addEventListener("click", function (event) {
+                let tagNameInput = document.getElementById('tagName')
+                let tagName = tagNameInput.value
+                // Send to the controller using AJAX
+                const addTagUrl = /*[[@{/addTag}]]*/ '';
+                fetch(addTagUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRF-TOKEN': csrf_token
+                    },
+                    body: new URLSearchParams({
+                        tagName: tagName,
+                        renovationId: /*[[${renovationRecord.id}]]*/ `${renovationRecord.id}`
+                    })
                 })
-            })
-                .then(response => response.text())
-                .then(data => {
-                    const errorMessageDiv = document.querySelector('.alert.alert-danger'); // Find existing error message div
+                    .then(response => {
+                        const errorMessageDiv = document.querySelector('.alert.alert-danger'); // Find existing error message div
 
-                    if (data.includes("Tag added successfully")) {
-                        console.log("Server response:", data);
-                        tags.push({name: tagName, id:null})
-                        updateTagListUI()
-                        tagNameInput.value = '';
-                        tagNameInput.classList.remove('is-invalid');
-                    } else {
-                        tagNameInput.value = tagName;
-                        buttonInput.classList.add('btn-is-invalid');
-                        tagNameInput.classList.add('is-invalid');
-                        console.log("REACHED HERE", data);
-
-                        const tagErrorDiv = document.querySelector('.invalid-feedback');
-                        if (tagErrorDiv && !tagErrorDiv.textContent) {
-                            tagErrorDiv.textContent = data;
-                        }
-
-                        const hasErrorField = document.getElementById('hasError');
-                        if (tagErrorDiv) {
-                            hasErrorField.value = true;
+                        if (response.headers.get("tagid")) {
+                            let id = parseInt(response.headers.get("tagid"))
+                            // console.log("Server response:", response);
+                            tags.push({name: tagName, id:id})
+                            updateTagListUI()
+                            tagNameInput.value = '';
                         } else {
-                            hasErrorField.value = false;
+                            console.log("Not Created")
+                            tagNameInput.value = '';
                         }
-                    }
-                })
-                .catch(error => console.error("Error:", error));
-        })
+                    })
+                    .catch(error => console.error("Error:", error));
+            })
+        }
+
         updateTagListUI()
     });
-
 </script>
 
 

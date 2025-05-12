@@ -6,12 +6,14 @@ import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
+import nz.ac.canterbury.seng302.homehelper.service.DisplayRenovationsService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.validation.TagValidator;
 import org.hibernate.annotations.NotFound;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -28,20 +30,22 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.List;
 
 @Controller
-public class MyRenovationsController {
-    Logger logger = LoggerFactory.getLogger(MyRenovationsController.class);
+public class DisplayRenovationsController {
+    Logger logger = LoggerFactory.getLogger(DisplayRenovationsController.class);
     private final RenovationRecordService renovationRecordService;
     private final AccountService accountService;
     private final AuthenticationService authenticationService = new AuthenticationService();
     private final TagService tagService;
     private final TagValidator tagValidator = new TagValidator();
 
+    private final DisplayRenovationsService displayRenovationsService;
 
 
-    public MyRenovationsController(RenovationRecordService renovationRecordService, AccountService accountService, TagService tagService) {
+    public DisplayRenovationsController(RenovationRecordService renovationRecordService, AccountService accountService, DisplayRenovationsService displayRenovationsService, TagService tagService) {
         this.renovationRecordService = renovationRecordService;
         this.accountService = accountService;
         this.tagService = tagService;
+        this.displayRenovationsService = displayRenovationsService;
     }
 
     /**
@@ -51,7 +55,7 @@ public class MyRenovationsController {
      * @return thymeleaf demoResponseTemplate
      */
     @GetMapping("/myRenovations")
-    public String responses(@RequestParam(value = "name", required = false) String name, Model model) {
+    public String myRenovationsPage(@RequestParam(value = "name", required = false) String name, Model model) {
         logger.info("GET /myRenovations");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -65,32 +69,6 @@ public class MyRenovationsController {
 
         model.addAttribute("records", renovationRecordService.getRenovationRecord(accountId));
         return "myRenovationsPage";
-    }
-
-    /**
-     * Deletes a form response
-     * @param id id of form response to delete
-     * @param redirectAttributes used to pass messages to the redirected page
-     * @return redirect to /myRenovations
-     */
-    @GetMapping("/{id}/delete")
-    public String deleteForm(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
-        logger.info("GET /{}/delete", id);
-
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            return "redirect:/login";
-        }
-
-        String currentUser = accountService.getCurrentUserEmail();
-        Account account = accountService.getAccountByEmail(currentUser);
-        if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation record does not belong to logged in user, please try another record");
-        }
-
-        renovationRecordService.deleteRenovationRecordById(id);
-        redirectAttributes.addFlashAttribute("message", "Form deleted successfully.");
-        return "redirect:/myRenovations";
     }
 
     /**
@@ -121,21 +99,103 @@ public class MyRenovationsController {
             logger.info("Renovation record belongs to user");
             model.addAttribute("userOwnsRecord",true);
         }
+
         // Pagination bar logic/page number calculation from ChatGPT
         List<Task> allTasks = renovationRecordService.getRenovationRecordById(id).getTasks();
-        int totalPages = (int) Math.ceil((double) allTasks.size() / pageSize);
-        int fromIndex = Math.min((page - 1) * pageSize, allTasks.size());
-        int toIndex = Math.min(fromIndex + pageSize, allTasks.size());
+        displayRenovationsService.calculatePagination(model,allTasks,page, pageSize, false);
 
-        List<Task> pagedTasks = allTasks.subList(fromIndex, toIndex);
-
-        model.addAttribute("totalTasks", allTasks.size());
-        model.addAttribute("pagedTasks", pagedTasks);
-        model.addAttribute("currentPage", page);
-        model.addAttribute("totalPages", totalPages);
-        model.addAttribute("baseUrl", "renovationDetails?page=");
-        model.addAttribute("pageSize", pageSize);
+        // User access attributes
+        model.addAttribute("isLoggedIn", accountService.isUserLoggedIn());
         model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
+        model.addAttribute("pageTitleUrl", "/myRenovations");
+        model.addAttribute("pageTitle", "My Renovations");
+        return "renovationRecordDetailsPage";
+    }
+
+    /**
+     * Deletes a form response
+     * @param id id of form response to delete
+     * @param redirectAttributes used to pass messages to the redirected page
+     * @return redirect to /myRenovations
+     */
+    @GetMapping("/{id}/delete")
+    public String deleteRenovationRecord(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+        logger.info("GET /{}/delete", id);
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            return "redirect:/login";
+        }
+
+        String currentUser = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountByEmail(currentUser);
+        if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation record does not belong to logged in user, please try another record");
+        }
+
+        renovationRecordService.deleteRenovationRecordById(id);
+        redirectAttributes.addFlashAttribute("message", "Form deleted successfully.");
+        return "redirect:/myRenovations";
+    }
+
+
+    /**
+     * Goes to the browse renovations page
+     * @param model (map-like) representation of results to be used by thymeleaf
+     * @return thymeleaf browseRenovationsPage
+     */
+    @GetMapping("/browseRenovationsPage")
+    public String browseRenovationsPage(Model model) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            return "redirect:/login";
+        }
+        model.addAttribute("records", renovationRecordService.getAllPublicRenovationRecords());
+        return "browseRenovationsPage";
+    }
+
+    /**
+     * Goes to renovation details page
+     * @param id id of renovation record
+     * @param page of paginated tasks we are looking at
+     *             (default is 1)
+     * @param pageSize how many tasks to show per page
+     * @return redirect to /renovationRecordDetailsPage
+     */
+    @GetMapping("/{id}/browseRenovationDetails")
+    public String browseRenovationDetails(@PathVariable("id") Long id, Model model,
+                                          @RequestParam(defaultValue = "1") int page,
+                                          @RequestParam(defaultValue = "3") int pageSize // dynamic size
+    ) {
+        logger.info("GET /{}/browseRenovationDetails", id);
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            return "redirect:/login";
+        }
+
+        model.addAttribute("isLoggedIn", accountService.isUserLoggedIn());
+
+        String currentUser = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountByEmail(currentUser);
+        if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
+            logger.info("Renovation record does not belong to user");
+            model.addAttribute("userOwnsRecord",false);
+        }
+        else {
+            logger.info("Renovation record belongs to user");
+            model.addAttribute("userOwnsRecord",true);
+        }
+
+
+
+        // Pagination bar logic/page number calculation from ChatGPT
+        List<Task> allTasks = renovationRecordService.getRenovationRecordById(id).getTasks();
+        displayRenovationsService.calculatePagination(model,allTasks,page, pageSize, true);
+
+        model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
+        model.addAttribute("pageTitleUrl", "/browseRenovationsPage");
+        model.addAttribute("pageTitle", "Browse Renovations");
         return "renovationRecordDetailsPage";
     }
 
@@ -160,25 +220,43 @@ public class MyRenovationsController {
      * @return response entity
      */
     @PostMapping("/addTag")
-    public ResponseEntity<String> addTag(@RequestParam String tagName,
-                                         @RequestParam Long renovationId) {
+    public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
         boolean errored = tagValidator.validateTag(tagName);
         if (errored) {
             return ResponseEntity.badRequest().body("Tags must contain letters");
         }
-        logger.info("tagName = " +  tagName);
-        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
-        Tag newTag = new Tag(tagName);
-        tagService.saveTag(newTag);
-        renovationRecord.addTag(newTag);
-        renovationRecordService.save(renovationRecord);
-        return ResponseEntity.ok("Tag added successfully!");
+        Tag tag = tagService.getTag(tagName);
+        boolean isCreated = renovationRecordService.addTagToRenovationRecord(renovationId, tag);
+        HttpHeaders responseHeaders = new HttpHeaders();
+        if (isCreated){
+            responseHeaders.set("tagId", tag.getId().toString());
+            return new ResponseEntity<>("Tag added successfully!", responseHeaders, HttpStatus.CREATED);
+        } else {
+            return new ResponseEntity<>("Tag not added!", responseHeaders, HttpStatus.NOT_ACCEPTABLE);
+        }
+
     }
 
+    /**
+     * Removes a tag from a renovation record and updates it in the database
+     * @param tagId id of the tag
+     * @param renovationId id of the record the tag should be linked to
+     * @return response entity
+     */
     @PostMapping("removeTag")
     public ResponseEntity<String> removeTag(@RequestParam int tagId, @RequestParam Long renovationId) {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
         renovationRecordService.removeTagFromRenovationRecord(renovationRecord, tagId);
+        tagService.checkTagIsOwned(tagId);
         return ResponseEntity.ok("Tag removed successfully!");
     }
+
+    @GetMapping("/renovationSearchResultsPage")
+    public String showSearchResults(@RequestParam("query") String query, Model model) {
+        // todo Add search logic here (e.g. query DB)
+        model.addAttribute("query", query);
+        // todo model.addAttribute("results", searchResults);
+        return "renovationSearchResultsPage";
+    }
+
 }

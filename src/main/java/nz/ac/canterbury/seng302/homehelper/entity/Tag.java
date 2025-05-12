@@ -13,7 +13,7 @@ public class Tag {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false) //TODO Define limit here
+    @Column(nullable = false)
     private String name;
 
 

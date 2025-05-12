@@ -22,6 +22,16 @@ label {
     color: #959595;
 }
 
+.navbar-browse-button {
+    background: white;
+    color: black;
+    width: 180px;
+    box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
+}
+.navbar-browse-button:hover {
+    background: #b3b3b3;
+}
+
 .navbar-button {
     background: white;
     color: black;
@@ -266,7 +276,7 @@ label {
 .tag-input-wrapper {
     display: flex;
     margin-top: 0px;
-    margin-bottom: 12px;
+    margin-bottom: 0px;
 }
 
 .tag-input-fullscreen {
@@ -299,13 +309,71 @@ label {
 }
 
 .tag-li {
-    border-radius: 50%;
+    position: relative;
+    padding: 0px 24px 0px 8px;
     border: 2px solid #7D1D25;
-    padding-left: 10px;
-    padding-bottom: 4px;
-    display: block;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    margin-top: 10px;
+    border-radius: 0.25rem;
+    background: #fff;
+    vertical-align: middle;
+
+    @media (min-width: 0px) {
+        min-width: 100%;
+        max-width: 100%;
+        margin-bottom:4px;
+    }
+    @media (min-width: 992px) {
+        margin-right: 4px;
+        min-width: 10%;
+        max-width: 50%;
+    }
+    @media (min-width: 1200px) {
+        margin-right: 4px;
+        min-width: 5%;
+        max-width: 30%;
+    }
+}
+
+.tag-li.expanded {
+    @media (min-width: 900px) {
+        max-width: none;
+    }
+}
+
+.tag-close-button {
+    height: 100%;
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.tag-text {
+    display: inline-block;
+    align-content: center;
+    max-width: 100%;
+    flex:1;
+    height:100%;
+    cursor: pointer;
     overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.tag-text.expanded {
+
+    @media (min-width: 0px) {
+        overflow: visible;
+        white-space: normal;
+        text-overflow: unset;
+    }
+    @media (min-width: 900px){
+        white-space: nowrap;
+        text-overflow: unset;
+        overflow: visible;
+    }
 }
 
 #tagUL {
@@ -329,7 +397,6 @@ label {
 .public-checkbox .form-check-label {
     cursor: pointer;
 
-    /* Medium screens (tablets) */
     @media (min-width: 0px) {
         font-size: 1em;
     }
@@ -340,9 +407,20 @@ label {
     }
 }
 
-.form-check-input:hover {
+.public-checkbox:hover {
     border-color: #08509e;
 }
+
+.public-checkbox .form-check-input:focus {
+    /*Consistent with bootstrap btn-primary*/
+    color: #fff;
+    border-color: #0a58ca;
+    border-width: 1px;
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.5);
+}
+
+
 
 button:disabled {
     background-color: #bababa;

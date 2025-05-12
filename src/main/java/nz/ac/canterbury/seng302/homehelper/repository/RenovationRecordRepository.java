@@ -19,6 +19,8 @@ import java.util.Optional;
 public interface RenovationRecordRepository extends CrudRepository<RenovationRecord, Long> {
     Optional<RenovationRecord> findById(long id);
     List<RenovationRecord> findAll();
+    List<RenovationRecord> findByIsPublicTrueOrderByCreatedTimestampDesc();
+
 
     @Query("SELECT f FROM RenovationRecord f WHERE f.account.id = :accountID")
     List<RenovationRecord> findByAccount(@Param("accountID") long accountID);

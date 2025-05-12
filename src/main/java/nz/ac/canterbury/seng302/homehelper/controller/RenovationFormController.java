@@ -2,10 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
-import nz.ac.canterbury.seng302.homehelper.validation.DateFormatValidation;
-import nz.ac.canterbury.seng302.homehelper.validation.RenovationDescriptionValidator;
-import nz.ac.canterbury.seng302.homehelper.validation.RenovationNameValidator;
-import nz.ac.canterbury.seng302.homehelper.validation.RenovationRoomValidator;
+import nz.ac.canterbury.seng302.homehelper.validation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,12 +15,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 
@@ -44,6 +39,8 @@ public class RenovationFormController {
     private final RenovationRoomValidator renovationRoomValidator = new RenovationRoomValidator();
 
     private final DateFormatValidation dateFormatValidation = new DateFormatValidation();
+
+    private final AddressValidator addressValidator = new AddressValidator();
     boolean errored;
 
 
@@ -83,13 +80,18 @@ public class RenovationFormController {
     }
 
     /**
-     * Returns a newly created renovation record
-     * @param name name of house
-     * @param renovationDescription users favourite programming language
-     * @param roomList the list of rooms
-     * @param model (map-like) representation of name, language and isJava boolean for use in thymeleaf,
-     *              with values being set to relevant parameters provided
-     * @return thymeleaf demoFormTemplate
+     * Handles the POST request to create a new renovation record.
+     * Processes input parameters, adds relevant data to the model, and returns the view name for the form.
+     *
+     * @param name The name of the house or renovation.
+     * @param renovationDescription The description provided by the user, e.g., their favorite programming language.
+     * @param roomList The list of rooms associated with the renovation (can be null).
+     * @param floatingRoomName The name of a floating room if applicable (can be null).
+     * @param roomErrorExists A flag indicating if there are errors related to room data.
+     * @param streetAddress The street address for the renovation location.
+     * @param suburb The suburb where the renovation is taking place.
+     * @param model The Model object used to pass data to the Thymeleaf template.
+     * @return The name of the Thymeleaf template to render (e.g., "demoFormTemplate").
      */
     @PostMapping("/createRenovationRecord")
     public String submitRecord(@RequestParam(name="name") String name,
@@ -97,11 +99,17 @@ public class RenovationFormController {
                                @RequestParam(name = "rooms", required = false) List<String> roomList,
                                @RequestParam(name = "floatingRoomName", required = false) String floatingRoomName,
                                @RequestParam(name = "roomErrorExists", required = false) boolean roomErrorExists,
+                               @RequestParam(name = "streetAddress") String streetAddress,
+                               @RequestParam(name = "suburb") String suburb,
+                               @RequestParam(name="city") String city,
                                Model model) {
         logger.info("POST /createRenovationRecord");
 
         model.addAttribute("nameValidityRegex", nameValidityRegex);
         String trimmedName = name.trim();
+        streetAddress = streetAddress.trim();
+        suburb = suburb.trim();
+        city = city.trim();
         model.addAttribute("originalName", trimmedName);
         model.addAttribute("originalName", name);
         model.addAttribute("displayFloatingRoomName", floatingRoomName);
@@ -122,10 +130,16 @@ public class RenovationFormController {
         boolean nameErrored = renovationNameValidator.isValidRenovationName(renovationRecord.getName(), model, true, notUniqueForThisUser, trimmedName, false);
         boolean descErrored = renovationDescriptionValidator.isInvalidRenovationDescription(renovationRecord.getRenovationDescription(), model);
         boolean roomErrored = renovationRoomValidator.isInvalidRoom(model, roomEntities);
+        boolean streetAddressErrored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
+        boolean suburbErrored = addressValidator.isInvalidSuburb(suburb, errored, model);
+        boolean cityErrored = addressValidator.isInvalidCity(city,errored,model);
 
-        boolean errored = notUniqueForThisUser || nameErrored || descErrored || roomErrored;
+
+        errored =
+                notUniqueForThisUser || nameErrored || descErrored || roomErrored || streetAddressErrored || suburbErrored || cityErrored;
         if (errored) {
-            resetModel(model, name, renovationDescription, roomEntities);
+            resetModel(model, name, renovationDescription, roomEntities, streetAddress, suburb, city);
+
         } else {
             try {
                 renovationRecordService.addRenovationRecord(renovationRecord);
@@ -137,6 +151,9 @@ public class RenovationFormController {
                 model.addAttribute("renovationDescription", renovationDescription.trim());
                 model.addAttribute("rooms", roomList);
                 model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
+                model.addAttribute("streetAddress", streetAddress);
+                model.addAttribute("suburb", suburb);
+                model.addAttribute("city", city);
             }
         }
         return "createRenovationRecordPage";
@@ -317,9 +334,19 @@ public class RenovationFormController {
     }
 
     /**
-     * Updates form with new data, calling interactions with database
-     * @param redirectAttributes redirected data
-     * @return redirects to my renovations
+     * Handles the POST request to update a renovation record with new data.
+     * Processes form data, performs the update operations, and redirects to the user's renovation list.
+     *
+     * @param id The ID of the renovation record to update.
+     * @param newName The new name for the renovation.
+     * @param newDescription The updated description of the renovation.
+     * @param roomList The list of rooms associated with the renovation (can be null).
+     * @param originalName The original name of the renovation before update.
+     * @param floatingRoomName The name of a floating room if applicable (can be null).
+     * @param roomErrorExists A flag indicating if there are errors related to room data.
+     * @param streetAddress The street address for the renovation location.
+     * @param suburb The suburb where the renovation is taking place.
+     * @return A string indicating the redirect URL to the user's renovations page.
      */
     @PostMapping("/editRenovationRecord/{id}/update")
     public String updateForm(@PathVariable("id") Long id,
@@ -329,7 +356,9 @@ public class RenovationFormController {
                              @RequestParam(name = "originalName") String originalName,
                              @RequestParam(name = "floatingRoomName", required = false) String floatingRoomName,
                              @RequestParam(name = "roomErrorExists", required = false) boolean roomErrorExists,
-                             RedirectAttributes redirectAttributes,
+                             @RequestParam(name = "streetAddress") String streetAddress,
+                             @RequestParam(name = "suburb") String suburb,
+                             @RequestParam(name = "city") String city,
                              Model model) {
         logger.info("POST /editRenovationRecord/{id}/update");
         model.addAttribute("displayFloatingRoomName", floatingRoomName);
@@ -337,6 +366,9 @@ public class RenovationFormController {
         newDescription = newDescription.trim();
 
         String trimmedName = newName.trim(); // Trim name so that names with whitespace are not considered unique to identical names without whitespace
+        streetAddress = streetAddress.trim();
+        suburb = suburb.trim();
+        city = city.trim();
 
         RenovationRecord originalRenovationRecord = renovationRecordService.getRenovationRecordById(id);
         List<Room> existingRooms = originalRenovationRecord.getRooms();
@@ -379,10 +411,14 @@ public class RenovationFormController {
         boolean nameErrored = renovationNameValidator.isValidRenovationName(trimmedName, model, false, isNotUniqueRecord, originalName, false);
         boolean descErrored = renovationDescriptionValidator.isInvalidRenovationDescription(newDescription, model);
         boolean roomErrored = renovationRoomValidator.isInvalidRoom(model, updatedRooms);
+        boolean streetAddressErrored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
+        boolean suburbErrored = addressValidator.isInvalidSuburb(suburb, errored, model);
+        boolean cityErrored = addressValidator.isInvalidCity(city, errored, model);
 
-        boolean errored = isNotUniqueRecord || nameErrored || descErrored || roomErrored;
+        boolean errored =
+                isNotUniqueRecord || nameErrored || descErrored ||  streetAddressErrored || suburbErrored || cityErrored;
         if (errored) {
-            resetModel(model, newName, newDescription, updatedRooms);
+            resetModel(model, newName, newDescription, updatedRooms, streetAddress, suburb, city);
             model.addAttribute("renovationRecord", originalRenovationRecord);
             return "editRenovationRecordPage";
         } else {
@@ -457,11 +493,15 @@ public class RenovationFormController {
      * @param renovationDescription renovation description
      * @param roomList renovation room list
      */
-    private void resetModel(Model model, String name, String renovationDescription, List<Room> roomList) {
+    private void resetModel(Model model, String name, String renovationDescription, List<Room> roomList,
+                            String streetAddress, String suburb, String city) {
         model.addAttribute("displayName", name.trim());
         model.addAttribute("displayRenovationDescription", renovationDescription.trim());
         model.addAttribute("displayRooms", roomList);
         model.addAttribute("nameValidityRegex", nameValidityRegex);
+        model.addAttribute("streetAddress", streetAddress);
+        model.addAttribute("suburb", suburb);
+        model.addAttribute("city", city);
     }
 
     /**
