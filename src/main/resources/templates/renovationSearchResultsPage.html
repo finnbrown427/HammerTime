@@ -29,7 +29,11 @@
 
         <div class="card p-4 shadow-sm">
             <h4 class="card-title mb-4">My Renovation Records:</h4>
-            <p th:text="'Results for: ' + ${query}"></p>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div th:if="${query != null}" style="max-width: 100%; overflow: hidden;">
+                    <h5 class="query-truncate" th:utext="'Results for: &quot;' + ${query} + '&quot;'" th:title="${query}"></h5>
+                </div>
+            </div>
             <div th:if="${#lists.isEmpty(records)}" class="text-center mt-4">
                 <p>No renovations match your search.</p>
             </div>

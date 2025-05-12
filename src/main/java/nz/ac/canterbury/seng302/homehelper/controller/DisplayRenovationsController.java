@@ -245,8 +245,8 @@ public class DisplayRenovationsController {
     }
 
     @GetMapping("/renovationSearchResultsPage")
-    public String showSearchResults(@RequestParam("query") String query, Model model) {
-        logger.info("GET /renovationSearchResultsPage");
+    public String showSearchResults(@RequestParam(value = "query", required = false, defaultValue = "") String query, Model model) {
+        logger.info("GET /renovationSearchResultsPage with query: '{}'", query);
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {

@@ -439,3 +439,10 @@ label {
     box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.5);
 }
 
+.query-truncate {
+    display: block;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
