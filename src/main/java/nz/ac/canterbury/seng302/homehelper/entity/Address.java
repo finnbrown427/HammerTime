@@ -24,6 +24,12 @@ public class Address {
     @Column (nullable = false)
     private String postcode;
 
+    @OneToOne(mappedBy = "address")
+    private Account account;
+
+    @OneToOne(mappedBy = "address")
+    private RenovationRecord renovationRecord;
+
     protected Address() {
         //JPA empty constructor
     }

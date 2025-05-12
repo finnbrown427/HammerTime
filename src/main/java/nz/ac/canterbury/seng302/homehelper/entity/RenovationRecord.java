@@ -52,6 +52,10 @@ public class RenovationRecord {
     @Column
     private Boolean isPublic;
 
+    @OneToOne
+    @JoinColumn(name="address_id", referencedColumnName = "id")
+    private Address address;
+
     /**
      * JPA required no-args constructor
      */
