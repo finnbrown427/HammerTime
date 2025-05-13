@@ -438,7 +438,8 @@ public class RenovationFormController {
                     roomService.saveRoom(room);
                 }
             }
-            renovationRecordService.saveEdits(originalRenovationRecord, trimmedName, newDescription, updatedRooms);
+            Address address = addressService.save(new Address(streetAddress, suburb, city, country, "MOCKPOSTCODE")); //TODO REMOVE MOCKPOSTCODE
+            renovationRecordService.saveEdits(originalRenovationRecord, trimmedName, newDescription, updatedRooms, address);
             return "redirect:/{id}/renovationDetails";
         }
     }

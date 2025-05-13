@@ -1,9 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Account;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
@@ -156,7 +153,7 @@ public class RenovationRecordService {
      * @param newDescription new description of the renovation record
      * @param userEnteredRooms new rooms to be added to the renovation record
      */
-    public RenovationRecord saveEdits(RenovationRecord renovationRecord, String newName, String newDescription, List<Room> userEnteredRooms)
+    public RenovationRecord saveEdits(RenovationRecord renovationRecord, String newName, String newDescription, List<Room> userEnteredRooms, Address address)
     {
         renovationRecord.getRooms().clear();
         if (userEnteredRooms != null) {
@@ -164,6 +161,7 @@ public class RenovationRecordService {
         }
         renovationRecord.setName(newName);
         renovationRecord.setRenovationDescription(newDescription);
+        renovationRecord.setAddress(address);
         save(renovationRecord);
         return renovationRecord;
     }
