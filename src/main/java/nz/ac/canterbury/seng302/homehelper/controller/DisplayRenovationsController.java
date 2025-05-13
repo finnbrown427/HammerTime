@@ -10,6 +10,8 @@ import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.service.DisplayRenovationsService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
+import nz.ac.canterbury.seng302.homehelper.validation.TagValidator;
+import org.hibernate.annotations.NotFound;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -35,6 +37,8 @@ public class DisplayRenovationsController {
     private final AccountService accountService;
     private final AuthenticationService authenticationService = new AuthenticationService();
     private final TagService tagService;
+    private final TagValidator tagValidator = new TagValidator();
+
     private final DisplayRenovationsService displayRenovationsService;
 
 
@@ -218,6 +222,11 @@ public class DisplayRenovationsController {
      */
     @PostMapping("/addTag")
     public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        boolean errored = tagValidator.validateTag(tagName, renovationRecord);
+        if (errored) {
+            return ResponseEntity.badRequest().body("Tags must contain letters");
+        }
         Tag tag = tagService.getTag(tagName);
         boolean isCreated = renovationRecordService.addTagToRenovationRecord(renovationId, tag);
         HttpHeaders responseHeaders = new HttpHeaders();
