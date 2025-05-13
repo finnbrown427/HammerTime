@@ -257,7 +257,6 @@ public class SharingRenovationsFeature {
                 .andReturn();
         session = (MockHttpSession) result.getRequest().getSession(false);
         List<RenovationRecord> retrievedRecords = (List<RenovationRecord>) result.getModelAndView().getModel().get("records");
-        retrievedRecords.sort(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed()); // newest first
 
         List<LocalDateTime> sortedDates = retrievedRecords.stream()
                 .map(RenovationRecord::getCreatedTimestamp)
