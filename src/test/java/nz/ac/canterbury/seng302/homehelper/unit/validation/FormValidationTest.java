@@ -62,7 +62,7 @@ public class FormValidationTest {
     public void  formSubmitted_NameWith72CharsGiven_NameTooLongReturned() {
         FormValidation formValidation = new FormValidation();
         String name = "BobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBob"; // 72 characters
-        boolean result = formValidation.nameNotTooLong(name);
+        boolean result = formValidation.isTooLong(name);
         assertTrue(result);
     }
 
@@ -70,7 +70,7 @@ public class FormValidationTest {
     public void  formSubmitted_NameWith64CharsGiven_NameTooLongNotReturned() {
         FormValidation formValidation = new FormValidation();
         String name = "BobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobB"; // 64 characters
-        boolean result = formValidation.nameNotTooLong(name);
+        boolean result = formValidation.isTooLong(name);
         assertFalse(result);
     }
 

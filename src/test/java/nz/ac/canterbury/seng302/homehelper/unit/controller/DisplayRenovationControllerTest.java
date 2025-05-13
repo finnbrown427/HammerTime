@@ -6,9 +6,11 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.http.ResponseEntity;
+import org.springframework.ui.Model;
 
 import java.util.ArrayList;
 
@@ -23,6 +25,8 @@ public class DisplayRenovationControllerTest {
     private static TagService tagServiceSpy;
     private static final long accountId = 1L;
 
+    private Model model;
+
     @BeforeAll
     static void initMockControllers() {
         renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
@@ -30,6 +34,11 @@ public class DisplayRenovationControllerTest {
         tagServiceSpy = Mockito.mock(TagService.class);
 
         displayRenovationsController = new DisplayRenovationsController(renovationRecordServiceSpy, accountServiceSpy, displayRenovationsServiceSpy, tagServiceSpy);
+    }
+
+    @BeforeEach
+    void setup() {
+        model = Mockito.mock(Model.class);
     }
 
     @Test
