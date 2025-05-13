@@ -95,7 +95,7 @@ public class DisplayRenovationsController {
         String currentUser = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(currentUser);
         if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation record does not belong to logged in user, please try another record");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Renovation record does not belong to logged in user, please try another record");
         } else {
             logger.info("Renovation record belongs to user");
             model.addAttribute("userOwnsRecord",true);
@@ -131,7 +131,7 @@ public class DisplayRenovationsController {
         String currentUser = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(currentUser);
         if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation record does not belong to logged in user, please try another record");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Renovation record does not belong to logged in user, please try another record");
         }
 
         renovationRecordService.deleteRenovationRecordById(id);
@@ -185,7 +185,7 @@ public class DisplayRenovationsController {
             model.addAttribute("userOwnsRecord",false);
             if(!(record.getIsPublic())){
                 logger.info("Renovation record does not belong to user and is not public");
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation record does not belong to logged in user, please try another record");
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Renovation record does not belong to logged in user, please try another record");
             }
         }
         else {
