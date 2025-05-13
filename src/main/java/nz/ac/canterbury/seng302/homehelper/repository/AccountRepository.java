@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -21,11 +22,12 @@ public interface AccountRepository extends CrudRepository<Account, Long> {
 
     @Modifying
     @Transactional
-    @Query("update Account a set a.fname = :firstName, a.lname = :lastName, a.email = :newEmail where a.email = :oldEmail")
+    @Query("update Account a set a.fname = :firstName, a.lname = :lastName, a.email = :newEmail, a.address = :address where a.email = :oldEmail")
     void updateAccountBy(@Param("firstName") String firstName,
                         @Param("lastName") String lastName,
                         @Param("newEmail") String newEmail,
-                        @Param("oldEmail") String oldEmail);
+                        @Param("oldEmail") String oldEmail,
+                        @Param("address") Address address);
 
     @Query("SELECT a FROM Account a where a.confirmationCode = :confirmationCode")
     Account findByConfirmationCode(String confirmationCode);

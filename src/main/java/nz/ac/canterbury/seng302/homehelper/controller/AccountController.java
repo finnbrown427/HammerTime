@@ -164,7 +164,9 @@ public class AccountController {
             return "editProfilePage";
         } else {
             logger.info("Current User is: {} ", currentUserEmail);
-            Account account = accountService.updateAccount(firstName, lastName, email, currentUserEmail);
+            Address address = addressService.save(new Address(streetAddress, suburb, city, country, "MOCKPOSTCODE")); //TODO REMOVE MOCKPOSTCODE
+            Account account = accountService.updateAccount(firstName, lastName, email, currentUserEmail, address);
+
             logger.info("Current User updated email to {} ", account.getEmail());
             // make a new token for the new user credentials
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());

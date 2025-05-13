@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.validation.FormValidation;
 import nz.ac.canterbury.seng302.homehelper.validation.PasswordValidator;
@@ -156,8 +157,8 @@ public class AccountService {
      * @param oldEmail user's old email address, used to find user in database.
      * @return returns the newly created account
      */
-    public Account updateAccount(String firstName, String lastName, String newEmail, String oldEmail) {
-        ACCOUNT_REPOSITORY.updateAccountBy(firstName, lastName, newEmail, oldEmail);
+    public Account updateAccount(String firstName, String lastName, String newEmail, String oldEmail, Address address) {
+        ACCOUNT_REPOSITORY.updateAccountBy(firstName, lastName, newEmail, oldEmail, address);
         return getAccountByEmail(newEmail);
     }
 
