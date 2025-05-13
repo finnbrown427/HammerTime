@@ -11,10 +11,12 @@ public class AddressValidator {
     static String StreetFieldRegex = "^(PO Box \\d{1,6}" + "|(?!.*(?:\\.{2,}|\\s{2,}|-{2,}|/{2,}|\\t|\\n|(?<!\\p{L})\\.(?!\\p{L})))" + "(?=.{4,})" + "((\\d+[\\p{L}\\d/'’\\-]*\\s+(?:[\\p{L}\\d.'’\\-/]+\\s*)+)" + "|" + "((?:[\\p{L}\\d.'’\\-/]+\\s+)+\\d+[\\p{L}\\d.'’\\-/]*)))$";
     static String suburbRegex1 = "^[\\p{L}0-9]+(?:[ '\\-][\\p{L}0-9]+)*$";
     static String cityRegex = "^(?!.*[ '-]{2,})\\p{L}+(?:[ '-]\\p{L}+)*$";
+    private static final String countryRegex = "^[\\p{L}]+(?:[ '\\-’][\\p{L}]+)*$";
 
     private static final Pattern VALID_ADDRESS_PATTERN = Pattern.compile(StreetFieldRegex);
     private static final Pattern VALID_SUBURB_PATTERN = Pattern.compile(suburbRegex1);
     private static final Pattern VALID_CITY_PATTERN = Pattern.compile(cityRegex);
+    private static final Pattern VALID_COUNTRY_PATTERN = Pattern.compile(countryRegex);
 
     /**
      * Compares the street address for valid format and characters
@@ -56,6 +58,26 @@ public class AddressValidator {
         return errored;
     }
 
+    /**
+     * Validates the input country name against a predefined pattern to ensure it contains only valid characters.
+     * The validation trims leading and trailing whitespace from the input and updates the model with error
+     * attributes if the city name is invalid. Characters others than letters, hyphen, apostrophe, number, space, dot not allowed
+     * @param country the country name provided by user
+     * @param errored  a boolean flag indicating whether an error has already been detected; will be set to true if validation fails.
+     * @param model the Spring MVC Model used to pass attributes to the view, where error messages and CSS classes are added when invalid.
+     * @return the updated boolean flag indicating whether the input is invalid (true if invalid).
+     */
+    public boolean isInvalidCountry(String country, boolean errored, Model model) {
+        country = country.trim();
+
+        if (!VALID_COUNTRY_PATTERN.matcher(country).matches()) {
+            model.addAttribute("countryError", "Country contains invalid characters.");
+            model.addAttribute("countryClass", "is-invalid");
+            errored = true;
+        }
+        return errored;
+
+    }
 
     /**
      * Validates the input city name against a predefined pattern to ensure it contains only valid characters.

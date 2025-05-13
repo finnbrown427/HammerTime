@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
 
-public class DisplayRenovationControllerTagTest {
+public class DisplayRenovationControllerTest {
     private static RenovationRecordService renovationRecordServiceSpy;
     private static DisplayRenovationsController displayRenovationsController;
     private static AccountService accountServiceSpy;
@@ -64,4 +64,8 @@ public class DisplayRenovationControllerTagTest {
         assertEquals(201, response.getStatusCode().value());
         assertEquals("Tag added successfully!", response.getBody());
     }
+
+
+
+
 }
