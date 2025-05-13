@@ -336,7 +336,7 @@ public class BrowseRenovationRecordsIntegrationTest {
 
     @Test
     @WithMockUser(username = "debra@email.com", roles = "CONFIRMED")
-    void privateRecordPage_ConfirmedNonOwner_UserCannotAccess404Raised() throws Exception {
+    void privateRecordPage_ConfirmedNonOwner_UserCannotAccess403Raised() throws Exception {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("debra@email.com");
 
         RenovationRecord record = publicRecords.get(0);
@@ -345,7 +345,7 @@ public class BrowseRenovationRecordsIntegrationTest {
         renovationRecordRepository.save(record);
 
         mockMvc.perform(get("/" + recordID + "/browseRenovationDetails?page=1&pageSize=3"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isForbidden());
     }
 
 
