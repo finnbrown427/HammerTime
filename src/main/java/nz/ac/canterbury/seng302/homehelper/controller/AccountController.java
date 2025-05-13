@@ -4,10 +4,13 @@ import jakarta.mail.AuthenticationFailedException;
 import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.AddressService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.validation.*;
+import org.checkerframework.checker.units.qual.A;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,6 +58,7 @@ public class AccountController {
     FormValidation formValidation = new FormValidation();
     AuthenticationService authenticationService = new AuthenticationService();
     private final AccountService accountService;
+    private final AddressService addressService;
     private final AuthenticationManager authenticationManager;
     private final EmailService emailService;
 
@@ -71,9 +75,10 @@ public class AccountController {
     private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpg", "image/jpeg", "image/png", "image/svg", "image/svg+xml");
 
     @Autowired
-    public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService) {
+    public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService, AddressService addressService) {
 
         this.accountService = accountService;
+        this.addressService = addressService;
         this.authenticationManager = authenticationManager;
         this.emailService = emailService;
         this.passwordValidator = new PasswordValidator();
@@ -262,6 +267,8 @@ public class AccountController {
             return "registrationPage";
         } else {
             Account account = new Account(email, firstName, lastName, password);
+            Address address = addressService.save(new Address(streetAddress, suburb, city, country, "MOCKPOSTCODE")); // TODO Remove mock post code once post code exists
+            account.setAddress(address);
             account.grantAuthority("ROLE_UNCONFIRMED");
             long accountID = accountService.addAccount(account);
 
