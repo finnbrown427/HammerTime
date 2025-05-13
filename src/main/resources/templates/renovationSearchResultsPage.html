@@ -48,7 +48,7 @@
                                title="Delete">
                             </a>
                             <h3 class="triangle-text">x</h3>
-                            <a th:href="@{/{id}/renovationDetails(id=${record.id})}" class="stretched-link"></a>
+                            <a th:href="@{/{id}/renovationDetails(id=${record.id}, query=${query}, isSearching=true)}" class="stretched-link"></a>
 
                             <div class="my-5">
                                 <h5 th:text="${record.getName()}">Name of reno</h5>
