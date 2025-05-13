@@ -34,8 +34,11 @@
                 <div>
                     <h3 class="card-title mb-0" th:text="| ${renovationRecord.getName()}|"></h3>
                     <div th:if="${userOwnsRecord}" class="tag-input-wrapper">
-                        <input class="tag-input-fullscreen" type="text" id="tagName" placeholder="Add tags here"/>
-                        <button class="tag-add-button" id="addTagsButton">+</button>
+                        <div>
+                            <input class="form-control tag-input-fullscreen" type="text" id="tagName" placeholder="Add tags here"/>
+                            <div class="invalid-feedback" th:text="${tagError}"></div>
+                        </div>
+                        <button class="btn btn-primary plus-btn" id="addTagsButton"></button>
                     </div>
                 </div>
                 <div class="d-flex flex-column">
@@ -55,10 +58,11 @@
                     <input type="hidden" name="tags" th:value="${tag.name + ':' + tag.id}" />
                 </li>
             </ul>
-            <hr/>
+            <input type="hidden" name="tagErrorExists" id="hasError" value="false">
+            <hr>
             <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-stretch">
                 <div class=" col-11 col-xl-4 m-4">
-                    <h3 class="text-nowrap">Renovation Details:</h3><br />
+                    <h3 class="text-nowrap">Renovation Details:</h3><br>
                     <h5 class="text-nowrap">Renovation Name:</h5>
                     <p class="ms-3" th:text="${renovationRecord.getName()}">None</p>
                     <h5 class="text-nowrap">Renovation Description: </h5>
@@ -150,10 +154,22 @@
     const csrf_token = /*[[${_csrf.token}]]*/ 'token';
     /*]]>*/
 
+    const MAX_TAGS = 5;
+
     document.addEventListener("DOMContentLoaded", function () {
         const isPublicCheckBox = document.querySelector("#publicCheck");
         const addTagsButton = document.getElementById('addTagsButton')
         const tagList = document.getElementById('tagUL')
+        const tagNameInput = document.getElementById('tagName');
+
+        if (tagNameInput && addTagsButton) {
+            tagNameInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addTagsButton.click();
+                }
+            });
+        }
 
         if (isPublicCheckBox) {
             isPublicCheckBox.addEventListener("click", function (event) {
@@ -223,25 +239,50 @@
 
                 const isOwned = /*[[${userOwnsRecord}]]*/'';
                 if (isOwned) {
-                    const closeBtn = document.createElement("SPAN");
+                    const closeBtn = document.createElement("span");
                     closeBtn.classList.add("tag-close-button");
                     closeBtn.classList.add("close");
                     closeBtn.textContent = "\u00D7";
+
+                    closeBtn.setAttribute("tabindex","0");
+                    closeBtn.setAttribute("role","button");
+
                     closeBtn.addEventListener("click", function () {
                         tags = tags.filter(t => t !== tag);
                         li.remove();
                         removeTagFromRecord(hiddenInput.value)
+                        checkTagLimit();
                     });
 
+                    closeBtn.addEventListener("keydown", e => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            closeBtn.click();
+                        }
+                    });
                     li.appendChild(closeBtn);
                 }
 
                 tagList.appendChild(li);
             });
+            checkTagLimit();
+        }
+
+        // Checks the tag limit and disables/enables the input field
+        function checkTagLimit() {
+            const tagNameInput = document.getElementById('tagName');
+            if (tags.length >= MAX_TAGS) {
+                tagNameInput.disabled = true;
+                addTagsButton.disabled = true;
+            } else {
+                tagNameInput.disabled = false;
+                addTagsButton.disabled = false;
+            }
         }
 
         if (addTagsButton) {
             addTagsButton.addEventListener("click", function (event) {
+                let buttonInput = document.getElementById("addTagsButton")
                 let tagNameInput = document.getElementById('tagName')
                 let tagName = tagNameInput.value
                 // Send to the controller using AJAX
@@ -257,24 +298,29 @@
                         renovationId: /*[[${renovationRecord.id}]]*/ `${renovationRecord.id}`
                     })
                 })
-                    .then(response => {
-                        const errorMessageDiv = document.querySelector('.alert.alert-danger'); // Find existing error message div
-
-                        if (response.headers.get("tagid")) {
-                            let id = parseInt(response.headers.get("tagid"))
-                            // console.log("Server response:", response);
-                            tags.push({name: tagName, id:id})
+                    .then(async response => {
+                        if (response.headers.get("tagId")) {
+                            let id = parseInt(response.headers.get("tagId"))
+                            tags.push({name: tagName, id: id})
                             updateTagListUI()
                             tagNameInput.value = '';
+                            tagNameInput.classList.remove('is-invalid');
                         } else {
-                            console.log("Not Created")
-                            tagNameInput.value = '';
+                            tagNameInput.value = tagName;
+                            buttonInput.classList.add('btn-is-invalid');
+                            tagNameInput.classList.add('is-invalid');
+
+                            const tagErrorDiv = document.querySelector('.invalid-feedback');
+                            if (tagErrorDiv) {
+                                tagErrorDiv.textContent = await response.text();
+                            }
+
+                            const hasErrorField = document.getElementById('hasError');
+                            hasErrorField.value = !!tagErrorDiv;
                         }
                     })
-                    .catch(error => console.error("Error:", error));
             })
         }
-
         updateTagListUI()
     });
 </script>
