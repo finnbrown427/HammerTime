@@ -31,7 +31,8 @@ public class NameValidator {
             model.addAttribute("firstNameClass", "is-invalid");
             errored = true;
         }
-        if (!formValidation.inputEmpty(firstName) && !formValidation.correctNameRequirements(lastName)) {
+
+        if (!formValidation.correctNameRequirements(lastName)) {
             model.addAttribute("lastNameError", "Last name must only include letters spaces, hyphens or apostrophes");
             model.addAttribute("lastNameClass", "is-invalid");
             errored = true;
