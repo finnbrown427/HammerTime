@@ -197,6 +197,14 @@ public class RenovationRecordService {
         return renovationRecordRepository.findByIsPublicTrueOrderByCreatedTimestampDesc();
     }
 
+    /**
+     * Get all my renovation records that's name and/or description match the search query
+     * @return list of my renovation records matching search
+     */
+    public List<RenovationRecord> searchMyRenovationRecords(Long accountId, String query) {
+        return renovationRecordRepository.findByAccountIdAndQuery(accountId, query);
+    }
+
 
     /**
      * adds the given tag to the renovation record identified by renovationId

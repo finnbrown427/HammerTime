@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
@@ -247,10 +248,21 @@ public class DisplayRenovationsController {
     }
 
     @GetMapping("/renovationSearchResultsPage")
-    public String showSearchResults(@RequestParam("query") String query, Model model) {
-        // todo Add search logic here (e.g. query DB)
+    public String showSearchResults(@RequestParam(value = "query", required = false, defaultValue = "") String query, Model model) {
+        logger.info("GET /renovationSearchResultsPage with query: '{}'", query);
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            return "redirect:/login";
+        }
+
+        String accountEmail = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountByEmail(accountEmail);
+        Long accountId = account.getId();
+
+        List<RenovationRecord> searchResults = renovationRecordService.searchMyRenovationRecords(accountId, query);
+        model.addAttribute("records", searchResults);
         model.addAttribute("query", query);
-        // todo model.addAttribute("results", searchResults);
         return "renovationSearchResultsPage";
     }
 
