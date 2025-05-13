@@ -162,6 +162,7 @@ public class SharingRenovationsFeature {
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
+                        .param("country",COUNTRY)
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"))
