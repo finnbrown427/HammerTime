@@ -12,10 +12,9 @@ public class TagValidationTest {
 
     private TagValidator validator;
 
-    @BeforeEach
+    @BeforeAll
     public void setUp() {
         validator = new TagValidator();
-        validator.loadConfigs();
     }
 
     @ParameterizedTest

@@ -14,6 +14,10 @@ public class TagValidator {
     FormValidation formValidation = new FormValidation();
     ArrayList<String> words = new ArrayList<>();
 
+    public TagValidator() {
+        loadConfigs();
+    }
+
     /**
      * Tag validation
      * tag names must contain at least 2 characters
@@ -21,20 +25,26 @@ public class TagValidator {
      * @param tagName Tag name to be validated
      * @return boolean
      */
-    public boolean validateTag(String tagName, RenovationRecord renovationRecord) {
+    public HashMap<String, String> validateTag(String tagName, RenovationRecord renovationRecord) {
         boolean errored = false;
+        String message = "";
 
         if (!formValidation.correctTagRequirements(tagName)) {
             errored = true;
-        }
-
-        if (renovationRecord.getTags().size() >= 5) {
+            message = "Tags must contain letters";
+        } else if (isProfaneTag(tagName)) {
             errored = true;
+            message = "Tag is not following the system language standards";
+        } else if (renovationRecord.getTags().size() >= 5) {
+            errored = true;
+            message = "You can only have 5 tags per renovation record";
         }
 
-        return errored;
+        HashMap<String, String> tagNameErrors = new HashMap<>();
+        tagNameErrors.put("message", message);
+        tagNameErrors.put("errored", String.valueOf(errored));
+        return tagNameErrors;
     }
-
 
     /**
      * Loads a list of profane words from a CSV file located at:
@@ -45,7 +55,7 @@ public class TagValidator {
         String wordFilePath = System.getProperty("user.dir") + "/src/main/resources/profanity-list/words.csv";
         String line = "";
 
-        try (BufferedReader br = new BufferedReader(new FileReader(new File(wordFilePath)))) {
+        try (BufferedReader br = new BufferedReader(new FileReader(wordFilePath))) {
             while ((line = br.readLine()) != null) {
                 words.addAll(List.of(line.split(","))); // Add all words from the current line
             }
@@ -102,7 +112,7 @@ public class TagValidator {
 
         for (String input : tagArray) {
             for (String profane : words) {
-                if (profane.matches(input)) {
+                if (profane.matches(input)) { // input.contains(profane)?
                     return true; // Profane match found
                 }
             }

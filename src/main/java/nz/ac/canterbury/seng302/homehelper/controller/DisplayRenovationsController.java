@@ -28,7 +28,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.HashMap;
+import java.util.Hashtable;
 import java.util.List;
+import java.util.Objects;
 
 @Controller
 public class DisplayRenovationsController {
@@ -223,10 +226,12 @@ public class DisplayRenovationsController {
     @PostMapping("/addTag")
     public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
-        boolean errored = tagValidator.validateTag(tagName, renovationRecord);
-        if (errored) {
-            return ResponseEntity.badRequest().body("Tags must contain letters");
+
+        HashMap<String, String> errored = tagValidator.validateTag(tagName, renovationRecord);
+        if (Objects.equals(errored.get("errored"), "true")) {
+            return ResponseEntity.badRequest().body(errored.get("message"));
         }
+
         Tag tag = tagService.getTag(tagName);
         boolean isCreated = renovationRecordService.addTagToRenovationRecord(renovationId, tag);
         HttpHeaders responseHeaders = new HttpHeaders();
