@@ -165,11 +165,12 @@ public class AccountController {
         } else {
             logger.info("Current User is: {} ", currentUserEmail);
             Address oldAddress = accountService.getAccountByEmail(currentUserEmail).getAddress();
-            logger.info("Old Address is: {}", oldAddress);
+
             logger.info("Old account is {}", accountService.getAccountByEmail(currentUserEmail));
             Address address = addressService.save(new Address(streetAddress, suburb, city, country, "MOCKPOSTCODE")); //TODO REMOVE MOCKPOSTCODE
             Account account = accountService.updateAccount(firstName, lastName, email, currentUserEmail, address);
             //Delete the old address
+            logger.info("Old Address is: {}", oldAddress);
             addressService.deleteAddress(oldAddress);
 
             logger.info("Current User updated email to {} ", account.getEmail());
