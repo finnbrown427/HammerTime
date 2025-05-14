@@ -77,8 +77,8 @@ public class AppStartupConfig implements ApplicationRunner {
 
         addTestData(account1);
         addTestData(account2);
-        addTestPublicData(account1);
-        addTestPublicData(account2);
+//        addTestPublicData(account1);
+//        addTestPublicData(account2);
     }
 
     /**
