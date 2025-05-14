@@ -41,17 +41,17 @@
             </button>
           </div>
 
-
+          <!-- Grey Background -->
+          <div id="taskIconBackdrop" class="icon-modal-backdrop" onclick="closeModal()"></div>
           <!-- Icon Picker Modal -->
-          <div th:id="taskIconModal"
-               class="custom-modal"
-               style="display: none; position: absolute; z-index: 1050; background: #fff; border: 1px solid #ccc; border-radius: 4px;">
+          <div id="taskIconModal" class="icon-modal">
             <div class="modal-dialog" role="document" style="max-width: fit-content;">
               <div class="modal-content p-3">
                 <div style="display: flex; align-items: center; margin-bottom: 1rem;">
                   <h6 style="margin: 0;">Pick an Icon</h6>
-                  <button type="button" class="btn-close" onclick="closeModal();" style="font-size: 15px; padding: 0; background: none;
-                   border-radius: 50%; border: 3px solid black; margin-left: auto; width: 15px; height: 15px; display: flex; align-items: center; justify-content: center;">✕</button>
+                  <button type="button" class="icon-modal-close-button" onclick="closeModal()" aria-label="Close">
+                    <img th:src="@{/images/x.svg}" alt="Close" width="26" height="26" />
+                  </button>
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(3, 40px); grid-gap: 10px;">
                   <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('wrench-adjustable-circle.svg'); ">
@@ -174,14 +174,18 @@ area.addEventListener('input', function () {
   // Open modal
   function openModal() {
     const modal = document.getElementById('taskIconModal');
+    const backdrop = document.getElementById('taskIconBackdrop');
     modal.style.display = 'block';
+    if (backdrop) backdrop.style.display = 'block';
     document.body.style.overflow = 'hidden';
   }
 
   // Close modal
   function closeModal() {
     const modal = document.getElementById('taskIconModal');
+    const backdrop = document.getElementById('taskIconBackdrop');
     modal.style.display = 'none';
+    if (backdrop) backdrop.style.display = 'none';
     document.body.style.overflow = 'auto';
   }
 
