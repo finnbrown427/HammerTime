@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 
 import java.io.*;
 import java.util.*;
+import java.util.regex.Pattern;
 
 /**
  * The TagValidator class is responsible for checking if a given tag contains profanity.
@@ -19,11 +20,12 @@ public class TagValidator {
     }
 
     /**
-     * Tag validation
-     * tag names must contain at least 2 characters
+     * Method performs tag validation for a number of scenarios
+     * Tag names must contain at least 2 characters
      *
      * @param tagName Tag name to be validated
-     * @return boolean
+     * @param renovationRecord the renovation record to which the tag is being added
+     * @return HashMap with the error message (if any) and errored status
      */
     public HashMap<String, String> validateTag(String tagName, RenovationRecord renovationRecord) {
         boolean errored = false;
@@ -112,7 +114,8 @@ public class TagValidator {
 
         for (String input : tagArray) {
             for (String profane : words) {
-                if (profane.matches(input)) { // input.contains(profane)?
+                String literalPatternStr = Pattern.quote(input);
+                if (profane.matches(literalPatternStr)) {
                     return true; // Profane match found
                 }
             }
