@@ -124,7 +124,7 @@ public class LogoutFeature {
     @Then("I am shown an error page")
     public void i_am_shown_an_error_page() {
         int status = result.getResponse().getStatus();
-        assertEquals(403, status);
+        assertEquals(404, status);
     }
 
     @And("there is an existing user with email {string} and password {string}")
