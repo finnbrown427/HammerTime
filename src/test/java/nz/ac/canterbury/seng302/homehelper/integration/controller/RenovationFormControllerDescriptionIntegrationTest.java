@@ -34,8 +34,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
     private MockMvc mockMvc;
 
     @Autowired
-    private RenovationRecordRepository renovationRecordRepository; // Mock the repository so we don't actually deal
-    // with data storage
+    private RenovationRecordRepository renovationRecordRepository; // Mock the repository so we don't actually deal with data storage
 
     @MockBean
     private AccountService accountService; // Mock the account service
@@ -59,6 +58,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
     private static final String STREET_ADDRESS = "12 Ilam road";
     private static final String SUBURB = "Redwood";
     private static final String CITY = "Christchurch";
+    private static final String COUNTRY = "NZ";
 
     // Set up MockMvc manually
     @PostConstruct
@@ -89,12 +89,13 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         String invalidlongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH + 100);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                                .param("name", "John")
-                                .param("renovationDescription", invalidlongDescription)
-                                .param("rooms", room1.getName(), room2.getName())
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                        .param("name", "John")
+                        .param("renovationDescription", invalidlongDescription)
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress", STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("descriptionError", "Renovation record description must be 512 " +
@@ -119,12 +120,13 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         String validLongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                                .param("name", "John")
-                                .param("renovationDescription", validLongDescription)
-                                .param("rooms", room1.getName(), room2.getName())
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+
+                        .param("name", "John")
+                        .param("renovationDescription", validLongDescription)
+                        .param("rooms", room1.getName(), room2.getName()).param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
@@ -153,12 +155,13 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         String validLongDescription = " ".repeat(MAX_DESCRIPTION_LENGTH);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                                .param("name", "John")
-                                .param("renovationDescription", validLongDescription)
-                                .param("rooms", room1.getName(), room2.getName())
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                        .param("name", "John")
+                        .param("renovationDescription", validLongDescription)
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
@@ -187,12 +190,13 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         String validLongDescription = " ".repeat(MAX_DESCRIPTION_LENGTH + 1);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                                .param("name", "John")
-                                .param("renovationDescription", validLongDescription)
-                                .param("rooms", room1.getName(), room2.getName())
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                            .param("name", "John")
+                            .param("renovationDescription", validLongDescription)
+                            .param("rooms", room1.getName(), room2.getName())
+                            .param("streetAddress", STREET_ADDRESS)
+                            .param("suburb", SUBURB)
+                            .param("city", CITY)
+                            .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
@@ -223,12 +227,13 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                 "start";
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                                .param("name", "John")
-                                .param("renovationDescription", validSpacesAtStartDescription)
-                                .param("rooms", room1.getName(), room2.getName())
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                        .param("name", "John")
+                        .param("renovationDescription", validSpacesAtStartDescription)
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
@@ -259,12 +264,13 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                 " ".repeat(MAX_DESCRIPTION_LENGTH / 2);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                                .param("name", "John")
-                                .param("renovationDescription", validSpacesAtEndDescription)
-                                .param("rooms", room1.getName(), room2.getName())
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                        .param("name", "John")
+                        .param("renovationDescription", validSpacesAtEndDescription)
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
@@ -311,14 +317,15 @@ public class RenovationFormControllerDescriptionIntegrationTest {
 
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
-                                .param("id", renovationRecord.getId().toString())
-                                .param("name", "John")
-                                .param("renovationDescription", invalidlongDescription)
-                                .param("rooms", roomParams.get(0), roomParams.get(1))
-                                .param("originalName", "John")
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                        .param("id", renovationRecord.getId().toString())
+                        .param("name", "John")
+                        .param("renovationDescription", invalidlongDescription)
+                        .param("rooms", roomParams.get(0), roomParams.get(1))
+                        .param("originalName", "John")
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(view().name("editRenovationRecordPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("descriptionError", "Renovation record description must be 512 " +
@@ -366,14 +373,15 @@ public class RenovationFormControllerDescriptionIntegrationTest {
 
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
-                                .param("id", renovationRecord.getId().toString())
-                                .param("name", "John")
-                                .param("renovationDescription", validLongDescription)
-                                .param("rooms", roomParams.get(0), roomParams.get(1))
-                                .param("originalName", "John")
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                        .param("id", renovationRecord.getId().toString())
+                        .param("name", "John")
+                        .param("renovationDescription", validLongDescription)
+                        .param("rooms", roomParams.get(0), roomParams.get(1))
+                        .param("originalName", "John")
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
@@ -417,14 +425,15 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         String validLongDescription = " ".repeat(MAX_DESCRIPTION_LENGTH);
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
-                                .param("id", renovationRecord.getId().toString())
-                                .param("name", "John")
-                                .param("renovationDescription", validLongDescription)
-                                .param("rooms", roomParams.get(0), roomParams.get(1))
-                                .param("originalName", "John")
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                        .param("id", renovationRecord.getId().toString())
+                        .param("name", "John")
+                        .param("renovationDescription", validLongDescription)
+                        .param("rooms", roomParams.get(0), roomParams.get(1))
+                        .param("originalName", "John")
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
@@ -469,14 +478,15 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         String validLongDescription = " ".repeat(MAX_DESCRIPTION_LENGTH + 1);
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
-                                .param("id", renovationRecord.getId().toString())
-                                .param("name", "John")
-                                .param("renovationDescription", validLongDescription)
-                                .param("rooms", roomParams.get(0), roomParams.get(1))
-                                .param("originalName", "John")
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                        .param("id", renovationRecord.getId().toString())
+                        .param("name", "John")
+                        .param("renovationDescription", validLongDescription)
+                        .param("rooms", roomParams.get(0), roomParams.get(1))
+                        .param("originalName", "John")
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
@@ -521,14 +531,15 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                 "spaces at the start";
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
-                                .param("id", renovationRecord.getId().toString())
-                                .param("name", "John")
-                                .param("renovationDescription", validSpacesAtStartDescription)
-                                .param("rooms", roomParams.get(0), roomParams.get(1))
-                                .param("originalName", "John")
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                        .param("id", renovationRecord.getId().toString())
+                        .param("name", "John")
+                        .param("renovationDescription", validSpacesAtStartDescription)
+                        .param("rooms", roomParams.get(0), roomParams.get(1))
+                        .param("originalName", "John")
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
@@ -574,14 +585,15 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                 "Renovation description with spaces at the end" + " ".repeat(MAX_DESCRIPTION_LENGTH / 2);
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
-                                .param("id", renovationRecord.getId().toString())
-                                .param("name", "John")
-                                .param("renovationDescription", validSpacesAtEndDescription)
-                                .param("rooms", roomParams.get(0), roomParams.get(1))
-                                .param("originalName", "John")
-                                .param("streetAddress", STREET_ADDRESS)
-                                .param("suburb", SUBURB)
-                                .param("city", CITY))
+                        .param("id", renovationRecord.getId().toString())
+                        .param("name", "John")
+                        .param("renovationDescription", validSpacesAtEndDescription)
+                        .param("rooms", roomParams.get(0), roomParams.get(1))
+                        .param("originalName", "John")
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY))
                 .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
