@@ -10,7 +10,6 @@ import nz.ac.canterbury.seng302.homehelper.service.AddressService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.validation.*;
-import org.checkerframework.checker.units.qual.A;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,10 +33,8 @@ import java.util.*;
 
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -163,16 +160,10 @@ public class AccountController {
             model.addAttribute("country", country);
             return "editProfilePage";
         } else {
-            logger.info("Current User is: {} ", currentUserEmail);
             Address oldAddress = accountService.getAccountByEmail(currentUserEmail).getAddress();
-            logger.info("Old Address is: {}", oldAddress);
-            logger.info("Old account is {}", accountService.getAccountByEmail(currentUserEmail));
-            Address address = addressService.save(new Address(streetAddress, suburb, city, country, "MOCKPOSTCODE")); //TODO REMOVE MOCKPOSTCODE
-            Account account = accountService.updateAccount(firstName, lastName, email, currentUserEmail, address);
-            //Delete the old address
-            addressService.deleteAddress(oldAddress);
+            Address newAddress = addressService.save(oldAddress, streetAddress, suburb, city, country, "MOCKPOSTCODE"); //TODO Remove mocking
+            Account account = accountService.updateAccount(firstName, lastName, email, currentUserEmail, newAddress);
 
-            logger.info("Current User updated email to {} ", account.getEmail());
             // make a new token for the new user credentials
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
             Authentication authentication = authenticationManager.authenticate(token);
@@ -181,7 +172,6 @@ public class AccountController {
                 request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
                 model.addAttribute("account", account); // We need to pass the account through to the html to display info
             }
-            logger.info("Account edited: First Name={}, Last Name={} Email={}", firstName, lastName, email);
             return "redirect:/profile"; // Redirect so that url is updated
         }
     }
@@ -274,7 +264,7 @@ public class AccountController {
             return "registrationPage";
         } else {
             Account account = new Account(email, firstName, lastName, password);
-            Address address = addressService.save(new Address(streetAddress, suburb, city, country, "MOCKPOSTCODE")); // TODO Remove mock post code once post code exists
+            Address address = addressService.save(null, streetAddress, suburb, city, country, "MOCKPOSTCODE"); // TODO Remove mock post code once post code exists
             account.setAddress(address);
             account.grantAuthority("ROLE_UNCONFIRMED");
             long accountID = accountService.addAccount(account);

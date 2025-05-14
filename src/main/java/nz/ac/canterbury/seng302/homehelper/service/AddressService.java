@@ -5,8 +5,6 @@ import nz.ac.canterbury.seng302.homehelper.repository.AddressRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-
 @Service
 public class AddressService {
     private final AddressRepository addressRepository;
@@ -16,17 +14,27 @@ public class AddressService {
         this.addressRepository = addressRepository;
     }
 
-    public Address save(Address address) {
-        return addressRepository.save(address);
-    }
-
     /**
-     * Ensures addressToDelete exists and not null before deleting
-     * @param addressToDelete address to delete
+     * Saves an address to persistence, by either updating the given address with the given fields
+     * or by creating a new object with the given fields
+     * @param address original Address object to update, null if new address
+     * @param streetAddress new street address
+     * @param suburb new suburb
+     * @param city new city
+     * @param country new country
+     * @param postcode new postcode
+     * @return saved Address Entity
      */
-    public void deleteAddress(Address addressToDelete) {
-        if (addressToDelete != null && addressRepository.existsById(addressToDelete.getId())) {
-            addressRepository.delete(addressToDelete);
+    public Address save(Address address, String streetAddress, String suburb, String city, String country, String postcode) {
+        if (address == null) {
+            address = new Address(streetAddress, suburb, city, country, postcode);
+        } else {
+            address.setCity(city);
+            address.setCountry(country);
+            address.setStreetAddress(streetAddress);
+            address.setSuburb(suburb);
+            address.setPostcode(postcode);
         }
+        return addressRepository.save(address);
     }
 }
