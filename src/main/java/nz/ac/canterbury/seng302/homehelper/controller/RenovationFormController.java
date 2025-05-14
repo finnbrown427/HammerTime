@@ -127,7 +127,7 @@ public class RenovationFormController {
 
         renovationDescription = renovationDescription.trim();
         RenovationRecord renovationRecord = new RenovationRecord(trimmedName, renovationDescription, roomEntities, account, List.of());
-        Address address = addressService.save(new Address(streetAddress, suburb, city, country, "MOCKPOSTCODE")); // TODO Remove mock post code once post code exists
+        Address address = addressService.save(null, streetAddress, suburb, city, country, "MOCKPOSTCODE"); // TODO Remove mock post code once post code exists
         renovationRecord.setAddress(address);
         roomService.setRenovationRecords(roomEntities, renovationRecord);
 
@@ -439,9 +439,8 @@ public class RenovationFormController {
                 }
             }
             Address oldAddress = originalRenovationRecord.getAddress();
-            Address address = addressService.save(new Address(streetAddress, suburb, city, country, "MOCKPOSTCODE")); //TODO REMOVE MOCKPOSTCODE
-            renovationRecordService.saveEdits(originalRenovationRecord, trimmedName, newDescription, updatedRooms, address);
-            addressService.deleteAddress(oldAddress);
+            Address newAddress = addressService.save(oldAddress, streetAddress, suburb, city, country, "MOCKPOSTCODE"); //TODO REMOVE MOCKPOSTCODE
+            renovationRecordService.saveEdits(originalRenovationRecord, trimmedName, newDescription, updatedRooms, newAddress);
             return "redirect:/{id}/renovationDetails";
         }
     }
