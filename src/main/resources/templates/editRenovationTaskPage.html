@@ -31,12 +31,14 @@
         <div class="text-center mb-3 mb-md-0">
           <div class="task-icon-container" style="position: relative; display: inline-block;">
             <img th:id="iconImage" th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon"
-                 class="img-fluid" style="width: 300px; height: 300px;">
+                 class="img-fluid d-block mx-auto"
+                 style="width: 200px; height: 200px;"
+                 id="iconImage">
             <button
                     th:id="taskIconModalOpen"
                     type="button"
-                    class="transparent-plus-btn position-absolute end"
-                    style="top: 0; right: 0;"
+                    class="transparent-plus-btn position-absolute"
+                    style="top: -10px; right: -10px;"
                     onclick="openModal()">
             </button>
           </div>
@@ -56,33 +58,33 @@
                 <div style="display: grid; grid-template-columns: repeat(3, 40px); grid-gap: 10px;">
                   <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('wrench-adjustable-circle.svg'); ">
                     <img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" class="img-fluid"
-                         style="width: 30px; height: 30px;">
+                         style="width: 30px; height: 30px;" alt="Wrench Adjustable Circle">
                   </button>
                   <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('bricks.svg');">
-                    <img th:src="@{/images/task_icons/bricks.svg}" class="img-fluid" style="width: 30px; height: 30px;">
+                    <img th:src="@{/images/task_icons/bricks.svg}" class="img-fluid" style="width: 30px; height: 30px;" alt="Bricks">
                   </button>
                   <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('brush.svg');">
-                    <img th:src="@{/images/task_icons/brush.svg}" class="img-fluid" style="width: 30px; height: 30px;">
+                    <img th:src="@{/images/task_icons/brush.svg}" class="img-fluid" style="width: 30px; height: 30px;" alt="Brush">
                   </button>
                   <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('bucket.svg');">
-                    <img th:src="@{/images/task_icons/bucket.svg}" class="img-fluid" style="width: 30px; height: 30px;">
+                    <img th:src="@{/images/task_icons/bucket.svg}" class="img-fluid" style="width: 30px; height: 30px;" alt="Bucket">
                   </button>
                   <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('building.svg');">
                     <img th:src="@{/images/task_icons/building.svg}" class="img-fluid"
-                         style="width: 30px; height: 30px;">
+                         style="width: 30px; height: 30px;" alt="Building">
                   </button>
                   <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('cart2.svg');">
-                    <img th:src="@{/images/task_icons/cart2.svg}" class="img-fluid" style="width: 30px; height: 30px;">
+                    <img th:src="@{/images/task_icons/cart2.svg}" class="img-fluid" style="width: 30px; height: 30px;" alt="Cart">
                   </button>
                   <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('cone-striped.svg');">
                     <img th:src="@{/images/task_icons/cone-striped.svg}" class="img-fluid"
-                         style="width: 30px; height: 30px;">
+                         style="width: 30px; height: 30px;" alt="Cone Striped">
                   </button>
                   <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('plug.svg');">
-                    <img th:src="@{/images/task_icons/plug.svg}" class="img-fluid" style="width: 30px; height: 30px;">
+                    <img th:src="@{/images/task_icons/plug.svg}" class="img-fluid" style="width: 30px; height: 30px;" alt="Plug">
                   </button>
                   <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('rulers.svg');">
-                    <img th:src="@{/images/task_icons/rulers.svg}" class="img-fluid" style="width: 30px; height: 30px;">
+                    <img th:src="@{/images/task_icons/rulers.svg}" class="img-fluid" style="width: 30px; height: 30px;" alt="Rulers">
                   </button>
                 </div>
               </div>
