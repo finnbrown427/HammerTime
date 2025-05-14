@@ -87,5 +87,22 @@ public class Address {
     public void setPostcode(String postcode) {
         this.postcode = postcode;
     }
+
+    public RenovationRecord getRenovationRecord() {
+        return renovationRecord;
+    }
+
+    public void setRenovationRecord(RenovationRecord renovationRecord) {
+        this.renovationRecord = renovationRecord;
+    }
+
+    public Account getAccount() {
+        return account;
+    }
+
+    public void setAccount(Account account) {
+        this.account = account;
+    }
+
 }
 
