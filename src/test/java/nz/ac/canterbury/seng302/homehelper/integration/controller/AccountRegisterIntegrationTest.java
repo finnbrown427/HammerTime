@@ -8,11 +8,13 @@ import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.AddressRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AddressService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import org.mockito.Mockito;
@@ -63,6 +65,7 @@ public class AccountRegisterIntegrationTest {
 
     @Autowired
     private AccountRepository accountRepository; //Autowire a real service
+
 
     //Manual setup of MockMvc
     @PostConstruct

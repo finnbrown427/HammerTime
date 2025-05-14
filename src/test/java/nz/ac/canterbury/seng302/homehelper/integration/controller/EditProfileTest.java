@@ -9,18 +9,24 @@ import nz.ac.canterbury.seng302.homehelper.repository.AddressRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AddressService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -67,12 +73,51 @@ public class EditProfileTest {
     private static final String COUNTRY2 = "Testland";
     private static final String POSTCODE = "MOCKPOSTCODE";
 
+    @BeforeEach
+    void resetDatabase() {
+        accountRepository.deleteAll();
+    }
+
     @Test
-    @WithMockUser(username = "jackdoe@gmail.com", password = "P@ssword1", roles = "CONFIRMED")
+//    @WithMockUser(username = "jackdoe@gmail.com", password = "P@ssword1", roles = "CONFIRMED")
+    @Transactional
     void submitForm_ValidInputs_EditsProfile() throws Exception {
-        Account retrievedUser = new Account("jackdoe@gmail.com", "John", "Doe", "P@ssword1");
-        retrievedUser.setAddress(new Address(STREET_ADDRESS2 , SUBURB2, CITY2, COUNTRY2, "POSTCODE"));
-        accountService.addAccount(retrievedUser);
+        String username = "johndoe@gmail.com";
+        String password = "P@ssword1";
+//        Account retrievedUser = new Account("jackdoe@gmail.com", "John", "Doe", "P@ssword1");
+//        Address address = addressService.save(null, STREET_ADDRESS2 , SUBURB2, CITY2, COUNTRY2, "POSTCODE");
+//        retrievedUser.setAddress(address);
+//        accountService.addAccount(retrievedUser);
+
+
+        MvcResult result = mockMvc.perform(post("/register")
+                .param("firstName", "John")
+                .param("lastName", "Doe")
+                .param("username", username)
+                .param("password", password)
+                .param("confirmPassword", password)
+                .param("streetAddress", STREET_ADDRESS2)
+                .param("suburb", SUBURB2)
+                .param("city", CITY2)
+                .param("country", COUNTRY2)
+                .with(csrf()))
+                .andReturn();
+
+
+
+        mockMvc.perform(post("/login")
+                        .param("username", username)
+                        .param("password", password)
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+        MockHttpSession session;
+        session = (MockHttpSession) result.getRequest().getSession(false);
+        assertNotNull(session);
+
+        Account retrievedUser = accountService.getAccountByEmail("johndoe@gmail.com");
+        retrievedUser.grantAuthority("CONFIRMED");
+
         mockMvc.perform(post("/editProfile")
                         .param("firstName", "Jane")
                         .param("lastName", "Bleep")
@@ -81,9 +126,12 @@ public class EditProfileTest {
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
-                .andExpect(status().is3xxRedirection()) // Check for a redirection
-                .andExpect(redirectedUrl("/profile"));
+                        .param("country", COUNTRY)
+                        .session(session)
+                        .with(csrf()))
+                        .andExpect(status().is3xxRedirection()) // Check for a redirection
+                        .andExpect(redirectedUrl("/profile"));
+
         // Check the account has been updated
         Account editedAccount = accountService.getAccountByEmail("jim@gmail.com");
 
@@ -104,6 +152,7 @@ public class EditProfileTest {
     }
 
     @Test
+    @Transactional
     void submitForm_InvalidInputs_DoesntEditProfile() throws Exception {
         //Form is submitted with valid data
         mockMvc.perform(post("/register")
@@ -138,6 +187,7 @@ public class EditProfileTest {
     }
 
     @Test
+    @Transactional
     void uploadProfilePicture_ValidFile_UpdatesProfilePicture() throws Exception {
         mockMvc.perform(post("/register")
                 .param("firstName", "John")
