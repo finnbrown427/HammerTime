@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.AddressService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -40,7 +41,9 @@ public class AccountRegisterIntegrationTest {
 
     @Autowired
     private AccountService accountService; //Autowire a real service
-
+    @MockBean
+    private AddressService addressService;
+    
     @MockBean
     private EmailService emailService;
     private HttpServletRequest request;

@@ -1,9 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Account;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
@@ -296,8 +293,9 @@ public class RenovationRecordServiceTest {
         Room room2 = new Room();
         room2.setName("Bedroom");
         List<Room> newRooms = Arrays.asList(room1, room2);
+        Address address = new Address("1 Tester st", "TestSuburb", "Testville", "Testland", "8011");
 
-        renovationRecordService.saveEdits(renovationRecord, "NewName", "NewDescription", newRooms);
+        renovationRecordService.saveEdits(renovationRecord, "NewName", "NewDescription", newRooms, address);
 
         assertEquals("NewName", renovationRecord.getName());
         assertEquals("NewDescription", renovationRecord.getRenovationDescription());
@@ -309,8 +307,8 @@ public class RenovationRecordServiceTest {
     public void testSaveEdits_EmptyRooms() {
         RenovationRecord renovationRecord = new RenovationRecord("OldName", "OldDescription", new ArrayList<>(), mockAccount, null);
         List<Room> newRooms = new ArrayList<>();
-
-        renovationRecordService.saveEdits(renovationRecord, "NewName", "NewDescription", newRooms);
+        Address address = new Address("1 Tester st", "TestSuburb", "Testville", "Testland", "8011");
+        renovationRecordService.saveEdits(renovationRecord, "NewName", "NewDescription", newRooms, address);
 
         assertEquals("NewName", renovationRecord.getName());
         assertEquals("NewDescription", renovationRecord.getRenovationDescription());
@@ -321,8 +319,8 @@ public class RenovationRecordServiceTest {
     @Test
     public void testSaveEdits_NullRooms() {
         RenovationRecord renovationRecord = new RenovationRecord("OldName", "OldDescription", new ArrayList<>(), mockAccount, null);
-
-        renovationRecordService.saveEdits(renovationRecord, "NewName", "NewDescription", null);
+        Address address = new Address("1 Tester st", "TestSuburb", "Testville", "Testland", "8011");
+        renovationRecordService.saveEdits(renovationRecord, "NewName", "NewDescription", null, address);
 
         assertEquals("NewName", renovationRecord.getName());
         assertEquals("NewDescription", renovationRecord.getRenovationDescription());
