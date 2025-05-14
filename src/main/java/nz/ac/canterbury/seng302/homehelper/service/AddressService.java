@@ -22,10 +22,10 @@ public class AddressService {
 
     /**
      * Ensures addressToDelete exists and not null before deleting
-     * @param addressToDelete address to delet
+     * @param addressToDelete address to delete
      */
     public void deleteAddress(Address addressToDelete) {
-        if (addressToDelete != null && addressRepository.existsById(addressToDelete.getId())) {
+        if (addressToDelete != null) {
             addressRepository.delete(addressToDelete);
         }
     }

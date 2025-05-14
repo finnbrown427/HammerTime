@@ -177,6 +177,7 @@ public class Account {
                 "id=" + id +
                 ", name='" + fname + " " + lname + '\'' +
                 ", createdTimestamp=" + createdTimestamp +
+                ", address=" + address +
                 '}';
     }
 
