@@ -17,7 +17,7 @@ public class AddressService {
     /**
      * Saves an address to persistence, by either updating the given address with the given fields
      * or by creating a new object with the given fields
-     * @param address original Address object to update, null if new address
+     * @param addressToUpdate original Address object to update, null if new address
      * @param streetAddress new street address
      * @param suburb new suburb
      * @param city new city
@@ -25,16 +25,16 @@ public class AddressService {
      * @param postcode new postcode
      * @return saved Address Entity
      */
-    public Address save(Address address, String streetAddress, String suburb, String city, String country, String postcode) {
-        if (address == null) {
-            address = new Address(streetAddress, suburb, city, country, postcode);
+    public Address save(Address addressToUpdate, String streetAddress, String suburb, String city, String country, String postcode) {
+        if (addressToUpdate == null) {
+            addressToUpdate = new Address(streetAddress, suburb, city, country, postcode);
         } else {
-            address.setCity(city);
-            address.setCountry(country);
-            address.setStreetAddress(streetAddress);
-            address.setSuburb(suburb);
-            address.setPostcode(postcode);
+            addressToUpdate.setCity(city);
+            addressToUpdate.setCountry(country);
+            addressToUpdate.setStreetAddress(streetAddress);
+            addressToUpdate.setSuburb(suburb);
+            addressToUpdate.setPostcode(postcode);
         }
-        return addressRepository.save(address);
+        return addressRepository.save(addressToUpdate);
     }
 }
