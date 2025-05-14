@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.AddressRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AddressService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
@@ -40,8 +41,11 @@ public class EditProfileTest {
     @MockBean
     private EmailService emailService;
 
-    @MockBean
+    @Autowired
     private AddressService addressService;
+
+    @Autowired
+    private AddressRepository addressRepository;
 
     @Autowired
     private AccountRepository accountRepository; // Mock the repository
@@ -61,6 +65,7 @@ public class EditProfileTest {
     private static final String SUBURB2 = "Testwood";
     private static final String CITY2 = "Testchurch";
     private static final String COUNTRY2 = "Testland";
+    private static final String POSTCODE = "MOCKPOSTCODE";
 
     @Test
     @WithMockUser(username = "jackdoe@gmail.com", password = "P@ssword1", roles = "CONFIRMED")
@@ -81,18 +86,21 @@ public class EditProfileTest {
                 .andExpect(redirectedUrl("/profile"));
         // Check the account has been updated
         Account editedAccount = accountService.getAccountByEmail("jim@gmail.com");
+
         assertEquals("Jane", editedAccount.getFName());
         assertEquals("Bleep", editedAccount.getLName());
         // ensure password and ID  haven't changed
         assertEquals(retrievedUser.getPassword(), editedAccount.getPassword());
         assertEquals(retrievedUser.getId(), editedAccount.getId());
 
-        //Verify address created and different to
-        Mockito.verify(addressService, Mockito.times(1)).save(Mockito.any(Address.class));
-//        assertNotEquals(STREET_ADDRESS2, editedAccount.getAddress().getStreetAddress());
-//        assertNotEquals(SUBURB2, editedAccount.getAddress().getSuburb());
-//        assertNotEquals(CITY2, editedAccount.getAddress().getCity());
-//        assertNotEquals(COUNTRY2, editedAccount.getAddress().getCountry());
+        assertNotEquals(STREET_ADDRESS2, editedAccount.getAddress().getStreetAddress());
+        assertNotEquals(SUBURB2, editedAccount.getAddress().getSuburb());
+        assertNotEquals(CITY2, editedAccount.getAddress().getCity());
+        assertNotEquals(COUNTRY2, editedAccount.getAddress().getCountry());
+        assertEquals(STREET_ADDRESS, editedAccount.getAddress().getStreetAddress());
+        assertEquals(SUBURB, editedAccount.getAddress().getSuburb());
+        assertEquals(CITY, editedAccount.getAddress().getCity());
+        assertEquals(COUNTRY, editedAccount.getAddress().getCountry());
     }
 
     @Test

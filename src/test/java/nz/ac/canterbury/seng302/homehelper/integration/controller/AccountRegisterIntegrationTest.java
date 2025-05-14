@@ -59,6 +59,7 @@ public class AccountRegisterIntegrationTest {
     private static final String SUBURB = "Redwood";
     private static final String CITY = "Christchurch";
     private static final String COUNTRY = "USA";
+    private static final String POSTCODE = "MOCKPOSTCODE";
 
     @Autowired
     private AccountRepository accountRepository; //Autowire a real service
@@ -156,7 +157,7 @@ public class AccountRegisterIntegrationTest {
 
         // Verify that the email service was called with the correct parameters
         Mockito.verify(emailService, Mockito.times(1)).sendConfirmationEmail(Mockito.eq("johnnydepp@gmail.com"), Mockito.eq(retrievedUser.getConfirmationCode()));
-        Mockito.verify(addressService, Mockito.times(1)).save(Mockito.any(Address.class));
+        Mockito.verify(addressService, Mockito.times(1)).save(Mockito.eq(null), Mockito.eq(STREET_ADDRESS), Mockito.eq(SUBURB), Mockito.eq(CITY), Mockito.eq(COUNTRY), Mockito.eq(POSTCODE));
     }
 
 }
