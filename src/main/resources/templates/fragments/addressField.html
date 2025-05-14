@@ -48,6 +48,45 @@
         const dropdown = document.getElementById('suggestions');
         suggestionsDiv.style.display = "none";
 
+        const knownNzCities = [
+            'Whangarei',
+            'Auckland',
+            'Pukekohe',
+            'Hamilton',
+            'Cambridge',
+            'Tauranga',
+            'Whakatāne',
+            'Rotorua',
+            'Taupō',
+            'Gisborne',
+            'Napier',
+            'Hastings',
+            'New Plymouth',
+            'Feilding',
+            'Palmerston North',
+            'Levin',
+            'Masterton',
+            'Upper Hutt',
+            'Lower Hutt',
+            'Porirua',
+            'Wellington',
+            'Nelson',
+            'Blenheim',
+            'Greymouth',
+            'Westport',
+            'Ashburton',
+            'Christchurch',
+            'Timaru',
+            'Oamaru',
+            'Alexandra',
+            'Wanaka',
+            'Queenstown',
+            'Te Anau',
+            'Dunedin',
+            'Invercargill'
+        ];
+
+
         // Hide suggestions when clicking outside
         addressInput.addEventListener("focus", () => {
             showSuggestions([]);
@@ -126,12 +165,14 @@
             document.getElementById('suburb').value = addr.suburb || '';
             document.getElementById('postcode').value = addr.postcode || '';
 
-            // Force city from IP if user is in NZ, as geoapify has inaccurate city names for NZ
-            if(addr.country === 'New Zealand') {
-                document.getElementById('city').value = retrievedCity;
-            } else {
-                document.getElementById('city').value = addr.city || '';
-            }
+            // Try to force a known city
+            const matchCity = knownNzCities.find(city =>
+                addr.county && addr.county.toLowerCase().includes(city.toLowerCase())
+            ) || knownNzCities.find(city =>
+                addr.state && addr.state.toLowerCase().includes(city.toLowerCase())
+            ) || addr.city;
+
+            document.getElementById('city').value = matchCity;
             document.getElementById('country').value = addr.country || '';
             document.getElementById('suggestions').innerHTML = '';
         }
