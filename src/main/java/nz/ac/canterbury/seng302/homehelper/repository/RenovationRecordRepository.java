@@ -40,4 +40,9 @@ public interface RenovationRecordRepository extends CrudRepository<RenovationRec
     List<RenovationRecord> findByAccountIdAndQuery(@Param("accountId") Long accountId,
                                                    @Param("query") String query);
 
+    @Query("SELECT r from RenovationRecord r WHERE r.isPublic = true AND" +
+            "(LOWER(r.name) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
+            "LOWER(r.renovationDescription) LIKE LOWER(CONCAT('%', :query, '%')))")
+    List<RenovationRecord> findByPublicAndQuery(@Param("query") String query);
+
 }
