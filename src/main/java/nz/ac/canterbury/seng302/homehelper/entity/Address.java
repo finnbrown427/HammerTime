@@ -104,5 +104,10 @@ public class Address {
         this.account = account;
     }
 
+
+    @Override
+    public String toString() {
+        return "Address{" + streetAddress;
+    }
 }
 

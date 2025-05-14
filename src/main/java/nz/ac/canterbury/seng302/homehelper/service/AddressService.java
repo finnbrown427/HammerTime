@@ -25,7 +25,7 @@ public class AddressService {
      * @param addressToDelete address to delete
      */
     public void deleteAddress(Address addressToDelete) {
-        if (addressToDelete != null) {
+        if (addressToDelete != null && addressRepository.existsById(addressToDelete.getId())) {
             addressRepository.delete(addressToDelete);
         }
     }
