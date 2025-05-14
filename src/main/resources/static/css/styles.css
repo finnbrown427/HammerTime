@@ -243,6 +243,10 @@ label {
     z-index: 3; /*Ensure element is positioned above triangle delete button*/
 }
 
+.suggestion-active {
+    background-color: #bde4ff;
+}
+
 .transparent-plus-btn {
     position: absolute;
     top: -10px;
