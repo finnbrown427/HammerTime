@@ -21,18 +21,12 @@ public class AddressService {
     }
 
     /**
-     * If address is not claimed by any renovation record or , delete it
-     * @param addressToCheck id of address to check
+     * Ensures addressToDelete exists and not null before deleting
+     * @param addressToDelete address to delet
      */
-    public void checkAddressIsOwned(Address addressToCheck) {
-        if (addressToCheck != null) {
-            Optional<Address> potentialAddress = addressRepository.findById(addressToCheck.getId());
-            if (potentialAddress.isPresent()) {
-                Address address = potentialAddress.get();
-                if (address.getRenovationRecord() == null && address.getAccount() == null) {
-                    addressRepository.delete(address);
-                }
-            }
+    public void deleteAddress(Address addressToDelete) {
+        if (addressToDelete != null && addressRepository.existsById(addressToDelete.getId())) {
+            addressRepository.delete(addressToDelete);
         }
     }
 }
