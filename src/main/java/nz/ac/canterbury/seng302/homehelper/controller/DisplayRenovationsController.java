@@ -10,6 +10,8 @@ import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.service.DisplayRenovationsService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
+import nz.ac.canterbury.seng302.homehelper.validation.TagValidator;
+import org.hibernate.annotations.NotFound;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -38,6 +40,8 @@ public class DisplayRenovationsController {
     private final AccountService accountService;
     private final AuthenticationService authenticationService = new AuthenticationService();
     private final TagService tagService;
+    private final TagValidator tagValidator = new TagValidator();
+
     private final DisplayRenovationsService displayRenovationsService;
 
 
@@ -175,6 +179,7 @@ public class DisplayRenovationsController {
                                           @RequestParam(defaultValue = "3") int pageSize // dynamic size
     ) {
         logger.info("GET /{}/browseRenovationDetails", id);
+        RenovationRecord record = renovationRecordService.getRenovationRecordById(id);
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
@@ -188,19 +193,21 @@ public class DisplayRenovationsController {
         if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
             logger.info("Renovation record does not belong to user");
             model.addAttribute("userOwnsRecord",false);
+            if(!(record.getIsPublic())){
+                logger.info("Renovation record does not belong to user and is not public");
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation record does not belong to logged in user, please try another record");
+            }
         }
         else {
             logger.info("Renovation record belongs to user");
             model.addAttribute("userOwnsRecord",true);
         }
 
-
-
         // Pagination bar logic/page number calculation from ChatGPT
         List<Task> allTasks = renovationRecordService.getRenovationRecordById(id).getTasks();
         displayRenovationsService.calculateTaskPagination(model,allTasks,page, pageSize, true);
 
-        model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
+        model.addAttribute("renovationRecord", record);
         model.addAttribute("pageTitleUrl", "/browseRenovationsPage");
         model.addAttribute("pageTitle", "Browse Renovations");
         return "renovationRecordDetailsPage";
@@ -217,7 +224,7 @@ public class DisplayRenovationsController {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
         renovationRecord.setIsPublic(Boolean.parseBoolean(isPublic));
         renovationRecordService.save(renovationRecord);
-        return ResponseEntity.ok("Successfully made record public!"); // Success message
+        return ResponseEntity.ok("Successfully toggled record public to: " + isPublic); // Success message
     }
 
     /**
@@ -228,6 +235,11 @@ public class DisplayRenovationsController {
      */
     @PostMapping("/addTag")
     public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        boolean errored = tagValidator.validateTag(tagName, renovationRecord);
+        if (errored) {
+            return ResponseEntity.badRequest().body("Tags must contain letters");
+        }
         Tag tag = tagService.getTag(tagName);
         boolean isCreated = renovationRecordService.addTagToRenovationRecord(renovationId, tag);
         HttpHeaders responseHeaders = new HttpHeaders();

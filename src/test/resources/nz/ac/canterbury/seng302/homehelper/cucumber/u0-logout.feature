@@ -16,7 +16,7 @@ Feature: U0 - As Sarah, I want to log out of the system so I can maintain securi
   Scenario Outline: AC1.2 - Given I am logged in to an existing account and anywhere on the system, I can see a button called "log out"
     Given there is an existing user with email <Email> and password <Password>
     When I successfully log into user <Email> with password <Password>
-    Then I can see a button called 'Log Out' on the <Page> page
+    Then I can see a button called "Log Out" on the <Page> page
     Examples:
       | Email                  | Password                               | Page                      |
       | "bobs@email.com"       | "BobBob!321!!"                         | "/main"                   |

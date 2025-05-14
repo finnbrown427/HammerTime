@@ -7,6 +7,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +34,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 public class DisplayRenovationsControllerIntegrationTest {
 
-
     @Autowired
     private MockMvc mockMvc;
 
@@ -55,6 +55,16 @@ public class DisplayRenovationsControllerIntegrationTest {
     @Autowired
     private TagService tagService;
 
+    private static final String VALID_TAG_NAME = "testTag";
+    private static final String INVALID_TAG_NAME = "h123!";
+    private static final String RENOVATION_NAME = "House";
+    private static final String RENOVATION_DESCRIPTION = "Living room renovation";
+    private static final String ACCOUNT_EMAIL = "bob@email.com";
+    private static final String ACCOUNT_FNAME = "bob";
+    private static final String ACCOUNT_LNAME = "bobson";
+    private static final String ACCOUNT_PASSWORD = "P4$$word";
+    private Account account;
+
     @AfterEach
     void tearDown() {
         renovationRecordRepository.deleteAll();
@@ -62,14 +72,17 @@ public class DisplayRenovationsControllerIntegrationTest {
         tagRepository.deleteAll();
     }
 
+    @BeforeEach
+    void setUp() {
+        account = new Account(ACCOUNT_EMAIL, ACCOUNT_FNAME, ACCOUNT_LNAME, ACCOUNT_PASSWORD);
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(ACCOUNT_EMAIL);
+        Mockito.when(accountService.getAccountByEmail(ACCOUNT_EMAIL)).thenReturn(account);
+    }
+
     @Test
     void testUpdateRenovationRecord_PublicCheckboxTicked_RecordUpdatedTrue() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
-        accountRepository.save(account);
-        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
-
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
         long renovationId = renovationRecord.getId();
         Assertions.assertEquals(false, renovationRecord.getIsPublic());
@@ -86,12 +99,7 @@ public class DisplayRenovationsControllerIntegrationTest {
 
     @Test
     void testUpdateRenovationRecord_PublicCheckboxTicked_RecordUpdatedFalse() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
-        accountRepository.save(account);
-        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
-
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
         long renovationId = renovationRecord.getId();
         Assertions.assertEquals(false, renovationRecord.getIsPublic());
@@ -117,23 +125,17 @@ public class DisplayRenovationsControllerIntegrationTest {
     @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
     @Test
     void testAddTagToRenovationRecord_ValidNameAndLessThan5Tags_TagAddedToUIAndDatabase() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
-        accountRepository.save(account);
-        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
-
-        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, List.of(), account, List.of());
         account.setRenovationRecords(List.of(renovationRecord));
         renovationRecordRepository.save(renovationRecord);
         long renovationId = renovationRecord.getId();
 
         Mockito.when(accountService.checkRenovationRecordBelongsToUser(account, renovationId)).thenReturn(true);
 
-        String tagName = "testTag";
 
         mockMvc.perform(post("/addTag")
                 .with(csrf())
-                .param("tagName", tagName)
+                .param("tagName", VALID_TAG_NAME)
                 .param("renovationId", String.valueOf(renovationId)));
 
         Assertions.assertEquals(renovationRecord.getAccount().getId(), account.getId());
@@ -141,17 +143,17 @@ public class DisplayRenovationsControllerIntegrationTest {
         //Confirm Tag is in the renovation record
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
         Tag tagInRecord = updatedRenovationRecord.getTags().get(0);
-        Assertions.assertEquals(tagName, tagInRecord.getName());
+        Assertions.assertEquals(VALID_TAG_NAME, tagInRecord.getName());
 
         //Confirm Tag has been saved to database
         Tag tagInDatabase = tagService.getAllTags().get(0);
-        Assertions.assertEquals(tagName, tagInDatabase.getName());
+        Assertions.assertEquals(VALID_TAG_NAME, tagInDatabase.getName());
 
         Long tagId = tagInDatabase.getId();
         String htmlTagId = "tag-" + tagId.toString();
 
         MvcResult mvcResult =  mockMvc.perform(get("/" + renovationId + "/renovationDetails").with(csrf())
-                        .with(user("bob@email.com").roles("CONFIRMED")))
+                        .with(user(ACCOUNT_EMAIL).roles("CONFIRMED")))
                 .andExpect(status().isOk())
                 .andReturn();
 
@@ -164,13 +166,8 @@ public class DisplayRenovationsControllerIntegrationTest {
     @Transactional
     @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
     void testRemoveTagFromRenovationRecord_RenovationRecordOwnsTag_TagRemovedFromRecord() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
-        accountRepository.save(account);
-        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
-
-        RenovationRecord renovationRecord = new RenovationRecord("TestRenoRecord", "OldDescription", new ArrayList<>(), account, null);
-        Tag tag = new Tag("TestTag");
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, new ArrayList<>(), account, null);
+        Tag tag = new Tag(VALID_TAG_NAME);
         tag.addRenovationRecord(renovationRecord);
         renovationRecord.setTags(List.of(tag));
 
@@ -192,13 +189,8 @@ public class DisplayRenovationsControllerIntegrationTest {
     @Transactional
     @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
     void testRemoveTagFromRenovationRecord_RenovationRecordDoesNotOwnTag_NoChange() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
-        accountRepository.save(account);
-        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
-
-        RenovationRecord renovationRecord = new RenovationRecord("TestRenoRecord", "OldDescription", new ArrayList<>(), account, null);
-        Tag tag = new Tag("TestTag");
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, new ArrayList<>(), account, null);
+        Tag tag = new Tag(VALID_TAG_NAME);
         tag.addRenovationRecord(renovationRecord);
         renovationRecord.setTags(List.of(tag));
 
@@ -217,6 +209,64 @@ public class DisplayRenovationsControllerIntegrationTest {
         RenovationRecord updatedRecord = renovationRecordService.getRenovationRecordById(renovationRecord.getId());
         assertEquals(1, updatedRecord.getTags().size());
     }
+
+    @Transactional
+    @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
+    @Test
+    void testAddTagToRenovationRecord_InvalidName_TagNotAdded() throws Exception {
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, new ArrayList<>(), account, null);
+        renovationRecordRepository.save(renovationRecord);
+        long renovationId = renovationRecord.getId();
+
+        mockMvc.perform(post("/addTag")
+                        .with(csrf())
+                        .param("tagName", INVALID_TAG_NAME)
+                        .param("renovationId", String.valueOf(renovationId)))
+                .andExpect(status().isBadRequest());
+
+        // Confirm tag hasn't been added to the reno record
+        RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        Assertions.assertTrue(updatedRenovationRecord.getTags().isEmpty());
+
+        // Confirm tag database is still empty
+        Assertions.assertTrue(tagService.getAllTags().isEmpty());
+    }
+
+    @Transactional
+    @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
+    @Test
+    void testAddTagToRenovationRecord_alreadyHas5Tags_TagNotAdded() throws Exception {
+        // Create 5 existing tags
+        List<Tag> existingTags = new ArrayList<>();
+        for (int i = 1; i <= 5; i++) {
+            Tag tag = new Tag("Tag" + i);
+            tagService.saveTag(tag);
+            existingTags.add(tag);
+        }
+
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, List.of(), account, List.of());
+        existingTags.forEach(renovationRecord::addTag);
+
+        renovationRecordRepository.save(renovationRecord);
+        long renovationId = renovationRecord.getId();
+
+        // Try to add a 6th tag
+        mockMvc.perform(post("/addTag")
+                        .with(csrf())
+                        .param("tagName", VALID_TAG_NAME)
+                        .param("renovationId", String.valueOf(renovationId)))
+                .andExpect(status().isBadRequest());
+
+        // Confirm only the original 5 tags remain
+        RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        Assertions.assertEquals(5, updatedRenovationRecord.getTags().size());
+
+        // Confirm "ExtraTag" is not in the database
+        boolean extraTagExists = tagService.getAllTags().stream()
+                .anyMatch(tag -> "ExtraTag".equals(tag.getName()));
+        Assertions.assertFalse(extraTagExists);
+    }
+
 
     @Test
     @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
