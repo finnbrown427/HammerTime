@@ -3,11 +3,13 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AddressService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -37,6 +39,7 @@ public class EditProfileTest {
 
     @MockBean
     private EmailService emailService;
+
     @MockBean
     private AddressService addressService;
 
@@ -54,12 +57,17 @@ public class EditProfileTest {
     private static final String CITY = "Christchurch";
     private static final String COUNTRY = "AMERICA";
 
+    private static final String STREET_ADDRESS2 = "12 Test road";
+    private static final String SUBURB2 = "Testwood";
+    private static final String CITY2 = "Testchurch";
+    private static final String COUNTRY2 = "Testland";
+
     @Test
     @WithMockUser(username = "jackdoe@gmail.com", password = "P@ssword1", roles = "CONFIRMED")
     void submitForm_ValidInputs_EditsProfile() throws Exception {
         Account retrievedUser = new Account("jackdoe@gmail.com", "John", "Doe", "P@ssword1");
+        retrievedUser.setAddress(new Address(STREET_ADDRESS2 , SUBURB2, CITY2, COUNTRY2, "POSTCODE"));
         accountService.addAccount(retrievedUser);
-
         mockMvc.perform(post("/editProfile")
                         .param("firstName", "Jane")
                         .param("lastName", "Bleep")
@@ -78,6 +86,13 @@ public class EditProfileTest {
         // ensure password and ID  haven't changed
         assertEquals(retrievedUser.getPassword(), editedAccount.getPassword());
         assertEquals(retrievedUser.getId(), editedAccount.getId());
+
+        //Verify address created and different to
+        Mockito.verify(addressService, Mockito.times(1)).save(Mockito.any(Address.class));
+//        assertNotEquals(STREET_ADDRESS2, editedAccount.getAddress().getStreetAddress());
+//        assertNotEquals(SUBURB2, editedAccount.getAddress().getSuburb());
+//        assertNotEquals(CITY2, editedAccount.getAddress().getCity());
+//        assertNotEquals(COUNTRY2, editedAccount.getAddress().getCountry());
     }
 
     @Test
