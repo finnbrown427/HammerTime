@@ -236,7 +236,7 @@ public class DisplayRenovationsController {
             responseHeaders.set("tagId", tag.getId().toString());
             return new ResponseEntity<>("Tag added successfully!", responseHeaders, HttpStatus.CREATED);
         } else {
-            return new ResponseEntity<>("Tag not added!", responseHeaders, HttpStatus.NOT_ACCEPTABLE);
+            return new ResponseEntity<>("Tags must be unique", responseHeaders, HttpStatus.NOT_ACCEPTABLE);
         }
 
     }
