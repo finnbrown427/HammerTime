@@ -1,9 +1,9 @@
-<div th:fragment="taskList(pagedTasks, currentPage, totalPages, baseUrl)">
+<div th:fragment="taskList(pagedTasks, currentPage, totalPages, baseUrl)" th:if="${totalTasks > 0}">
     <div class="card shadow-sm mt-3 p-3" th:each="task : ${pagedTasks}">
         <div class="row g-3 align-items-stretch">
             <div class="col-auto">
                 <div class="position-relative d-inline-block" style="width: 60px; height: 60px;">
-                    <img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon" class="img-fluid" style="width: 60px; height: 60px;">
+                    <img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon" class="img-fluid" style="width: 60px; height: 60px;"/>
                 </div>
             </div>
 
