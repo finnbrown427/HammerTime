@@ -102,6 +102,7 @@ public class DisplayRenovationsService {
         int toIndex = Math.min(fromIndex + pageSize, allRecords.size());
 
         List<RenovationRecord> pagedRecords = allRecords.subList(fromIndex, toIndex);
+
         // Pagination attributes
         setUpPagination(model, allRecords.size(), page, totalPages, baseUrl, pageSize);
         model.addAttribute("pagedRecords", pagedRecords);
