@@ -103,7 +103,7 @@ public class DisplayRenovationsController {
 
         // Pagination bar logic/page number calculation from ChatGPT
         List<Task> allTasks = renovationRecordService.getRenovationRecordById(id).getTasks();
-        displayRenovationsService.calculatePagination(model,allTasks,page, pageSize, false);
+        displayRenovationsService.calculateTaskPagination(model,allTasks,page, pageSize, false);
 
         // User access attributes
         model.addAttribute("isLoggedIn", accountService.isUserLoggedIn());
@@ -169,6 +169,7 @@ public class DisplayRenovationsController {
                                           @RequestParam(defaultValue = "3") int pageSize // dynamic size
     ) {
         logger.info("GET /{}/browseRenovationDetails", id);
+        RenovationRecord record = renovationRecordService.getRenovationRecordById(id);
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
@@ -182,19 +183,21 @@ public class DisplayRenovationsController {
         if (!accountService.checkRenovationRecordBelongsToUser(account, id)) {
             logger.info("Renovation record does not belong to user");
             model.addAttribute("userOwnsRecord",false);
+            if(!(record.getIsPublic())){
+                logger.info("Renovation record does not belong to user and is not public");
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation record does not belong to logged in user, please try another record");
+            }
         }
         else {
             logger.info("Renovation record belongs to user");
             model.addAttribute("userOwnsRecord",true);
         }
 
-
-
         // Pagination bar logic/page number calculation from ChatGPT
         List<Task> allTasks = renovationRecordService.getRenovationRecordById(id).getTasks();
-        displayRenovationsService.calculatePagination(model,allTasks,page, pageSize, true);
+        displayRenovationsService.calculateTaskPagination(model,allTasks,page, pageSize, true);
 
-        model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
+        model.addAttribute("renovationRecord", record);
         model.addAttribute("pageTitleUrl", "/browseRenovationsPage");
         model.addAttribute("pageTitle", "Browse Renovations");
         return "renovationRecordDetailsPage";
@@ -211,7 +214,7 @@ public class DisplayRenovationsController {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
         renovationRecord.setIsPublic(Boolean.parseBoolean(isPublic));
         renovationRecordService.save(renovationRecord);
-        return ResponseEntity.ok("Successfully made record public!"); // Success message
+        return ResponseEntity.ok("Successfully toggled record public to: " + isPublic); // Success message
     }
 
     /**
