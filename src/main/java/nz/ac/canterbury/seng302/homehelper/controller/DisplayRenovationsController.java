@@ -27,7 +27,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.UriUtils;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 @Controller
@@ -257,8 +259,11 @@ public class DisplayRenovationsController {
     }
 
     @GetMapping("/renovationSearchResultsPage")
-    public String showSearchResults(@RequestParam(value = "query", required = false, defaultValue = "") String query, Model model) {
+    public String showSearchResults(@RequestParam(value = "query", required = false, defaultValue = "") String query, Model model,
+                                    @RequestParam(defaultValue = "1") int page,
+                                    @RequestParam(defaultValue = "9") int pageSize) {
         logger.info("GET /renovationSearchResultsPage with query: '{}'", query);
+
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
@@ -269,7 +274,10 @@ public class DisplayRenovationsController {
         Account account = accountService.getAccountByEmail(accountEmail);
         Long accountId = account.getId();
 
+        String baseURL = "renovationSearchResultsPage?query=" + UriUtils.encode(query, StandardCharsets.UTF_8) + "&page=";
         List<RenovationRecord> searchResults = renovationRecordService.searchMyRenovationRecords(accountId, query);
+        displayRenovationsService.calculateRenovationRecordPagination(model, searchResults, page, pageSize, baseURL);
+
         model.addAttribute("records", searchResults);
         model.addAttribute("query", query);
         return "renovationSearchResultsPage";
