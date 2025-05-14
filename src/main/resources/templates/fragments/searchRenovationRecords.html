@@ -1,0 +1,15 @@
+
+<div th:fragment="renovationRecords(pagedRecords,currentPage, totalPages, baseUrl)">
+    <!-- Wrap in a row -->
+    <div class="row">
+        <div class="col-12 col-md-6 col-lg-4 mb-4" th:each="record : ${pagedRecords}">
+            <div class="card shadow text-center p-4 w-100 h-100 d-flex flex-column justify-content-center mx-auto position-relative">
+                <a th:href="@{/{id}/browseRenovationDetails(id=${record.id})}" class="stretched-link"></a>
+                <div class="my-5">
+                    <h5 th:text="${record.getName()}">Name of reno</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div th:insert="~{fragments/pagination :: pagination(${currentPage}, ${totalPages}, ${baseUrl})}"></div>
+</div>
