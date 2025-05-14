@@ -6,6 +6,10 @@
     <title>My Renovations</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+    <link rel="stylesheet"
+          th:href="@{https://cdn.jsdelivr.net/npm/awesomplete/awesomplete.css}" />
+    <script
+            th:src="@{https://cdn.jsdelivr.net/npm/awesomplete/awesomplete.js}" async></script>
 </head>
 
 <!-- If logged in, insert navbar_general_with_search -->
@@ -35,7 +39,8 @@
                     <h3 class="card-title mb-0" th:text="| ${renovationRecord.getName()}|"></h3>
                     <div th:if="${userOwnsRecord}" class="tag-input-wrapper">
                         <div>
-                            <input class="form-control tag-input-fullscreen" type="text" id="tagName" placeholder="Add tags here"/>
+                            <input
+                                    class="awesomplete form-control tag-input-fullscreen" type="text" id="tagName" placeholder="Add tags here"/>
                             <div class="invalid-feedback" th:text="${tagError}"></div>
                         </div>
                         <button class="btn btn-primary plus-btn" id="addTagsButton"></button>
@@ -147,6 +152,79 @@
     window.addEventListener('load', updatePageSize);
     window.addEventListener('resize', updatePageSize);
 
+</script>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    var allTagNames = /*[[${allTagNames}]]*/ [];
+    /*]]>*/
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var input = document.getElementById("tagName");
+        if (!input) {
+            console.error("Input element with id 'tagName' not found.");
+            return;
+        }
+
+        // Initialize Awesomplete with the current allTagNames
+        const awesomplete = new Awesomplete(input, {
+            list: allTagNames,
+            minChars: 1,
+            autoFirst: true,
+            maxItems: 5,
+            tabSelect: true,
+        });
+
+        function updateSuggestions() {
+            const value = input.value.trim();
+            if (!value) {
+                awesomplete.close();
+                return;
+            }
+
+            // Filter the list manually
+            const filtered = allTagNames.filter(function(item) {
+                return Awesomplete.FILTER_CONTAINS(item, value);
+            });
+
+            if (filtered.length === 0) {
+                // Show "No matching Tags"
+                awesomplete.ul.innerHTML = '';
+                const li = document.createElement('li');
+                li.className = 'no-match'; // optional, for styling
+                li.textContent = 'No matching Tags';
+                awesomplete.ul.appendChild(li);
+                awesomplete.open();
+            } else {
+                // Show filtered suggestions
+                awesomplete.list = filtered;
+            }
+        }
+
+        input.addEventListener('input', updateSuggestions);
+
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const value = input.value.trim();
+
+                const filtered = allTagNames.filter(function(item) {
+                    return Awesomplete.FILTER_CONTAINS(item, value);
+                });
+                const hasSuggestions = filtered.length > 0;
+
+                if (hasSuggestions) {
+                    e.preventDefault();
+                    awesomplete.select();
+                } else {
+                    e.preventDefault();
+                    awesomplete.close();
+                }
+            }
+        });
+    });
 </script>
 
 <script th:inline="javascript">
@@ -324,6 +402,8 @@
         updateTagListUI()
     });
 </script>
+
+
 
 
 
