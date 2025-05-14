@@ -40,6 +40,17 @@ public class AddressController {
             String ipInfoUrl = String.format("https://api.geoapify.com/v1/ipinfo?apiKey=%s", geoapifyApiKey);
             Map<String, Object> ipInfo = restTemplate.getForObject(ipInfoUrl, Map.class);
 
+            String cityName = "";
+
+            // Extract country and city info from IP info
+            if (ipInfo != null && ipInfo.containsKey("country") && ipInfo.containsKey("city")) {
+
+                Map<String, Object> city = (Map<String, Object>) ipInfo.get("city");
+                if (city.get("name") instanceof String retrievedCityName) {
+                    cityName = retrievedCityName;
+                }
+            }
+
             // Extract latitude and longitude from IP info
             if (ipInfo != null && ipInfo.containsKey("location")) {
                 Map<String, Object> location = (Map<String, Object>) ipInfo.get("location");
@@ -61,7 +72,7 @@ public class AddressController {
                 Map<String, Object> responseBody = response.getBody();
                 if (responseBody != null && responseBody.containsKey("features")) {
                     List<?> features = (List<?>) responseBody.get("features");
-                    return ResponseEntity.ok(features);
+                    return ResponseEntity.ok(List.of(features, cityName));
                 }
             }
 
