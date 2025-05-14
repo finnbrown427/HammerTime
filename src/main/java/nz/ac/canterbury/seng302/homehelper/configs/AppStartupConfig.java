@@ -58,6 +58,7 @@ public class AppStartupConfig implements ApplicationRunner {
     private TagService tagService;
 
     private static final int NUM_RECORDS = 5;
+    private static final int NUM_PUBLIC_RECORDS = 50;
     private static final int NUM_ROOMS_PER_RECORD = 5;
     private static final int NUM_TASKS_PER_RECORD = 25;
     private static final int LARGE_TASK_COUNT = 45;
@@ -119,7 +120,7 @@ public class AppStartupConfig implements ApplicationRunner {
 
         Random random = new Random();
 
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < NUM_PUBLIC_RECORDS; i++) {
             RenovationRecord renovationRecord = new RenovationRecord(recordNames.get(random.nextInt(recordNames.size())), "Renovation Record Description Goes Here", new ArrayList<>(), account, List.of());
             renovationRecord.setIsPublic(true);
             LocalDate baseDate = LocalDate.now().minusDays(1); // yesterday
@@ -130,14 +131,14 @@ public class AppStartupConfig implements ApplicationRunner {
             renovationRecord.setCreatedTimestamp(dateTime);
             List<Room> rooms = new ArrayList<>();
             List<Task> tasks = new ArrayList<>();
-            for (int j = 0; j < 5; j++) {
+            for (int j = 0; j < NUM_ROOMS_PER_RECORD; j++) {
                 Room room = new Room();
                 room.setName(roomNames.get(random.nextInt(roomNames.size())));
                 room.setRenovationRecord(renovationRecord);
                 rooms.add(room);
             }
 
-            for (int k = 0; k < 5; k++) {
+            for (int k = 0; k < NUM_TASKS_PER_RECORD; k++) {
                 Task task = new Task();
                 task.setName(taskNames.get(random.nextInt(taskDescriptions.size())));
                 task.setDescription(taskDescriptions.get(random.nextInt(taskDescriptions.size())));

@@ -1,4 +1,4 @@
-<div th:fragment="taskList(pagedTasks, currentPage, totalPages, baseUrl)" th:if="${totalTasks > 0}">
+<div th:fragment="taskList(pagedTasks, currentPage, totalPages, baseUrl)">
     <div class="card shadow-sm mt-3 p-3" th:each="task : ${pagedTasks}">
         <div class="row g-3 align-items-stretch">
             <div class="col-auto">
