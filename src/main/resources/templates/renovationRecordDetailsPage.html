@@ -207,7 +207,6 @@
 
         input.addEventListener('keydown', function (e) {
             if (e.key === 'Enter') {
-                e.preventDefault();
                 const value = input.value.trim();
 
                 const filtered = allTagNames.filter(function(item) {
