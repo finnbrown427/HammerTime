@@ -80,4 +80,42 @@
     const smallWindowCount = 4;
     /*]]>*/
 </script>
+I
+<script>
+    function updatePageSize() {
+        const url = new URL(window.location.href);
+        const width = window.innerWidth;
+
+        let newPageSize = 9;
+        if (width < 600) {
+            newPageSize = 8;
+        }
+
+        const currentPageSize = parseInt(url.searchParams.get("pageSize"), 10);
+
+        const pageInfo = document.getElementById('pageInfo');
+        const currentPage = Number(pageInfo.dataset.currentPage);
+        const lastPage = Number(pageInfo.dataset.totalPages);
+        const totalTasks = Number(pageInfo.dataset.totalTasks);
+
+        const totalPages = Math.ceil(totalTasks / newPageSize);
+
+        console.log("lastPage: " + lastPage + " currentPage: " + currentPage + " Total pages " + newPageSize);
+
+        if (currentPageSize !== newPageSize) {
+            url.searchParams.set("pageSize", newPageSize);
+            if (currentPage > totalPages) {
+                console.log("TRIGGERING PAGE REFRESH");
+                console.log(lastPage);
+                console.log("TOTAL PAGES: " + totalPages);
+                url.searchParams.set("page", totalPages);
+            }
+            window.location.href = url.toString(); // triggers page refresh
+        }
+    }
+
+    window.addEventListener('load', updatePageSize);
+    window.addEventListener('resize', updatePageSize);
+
+</script>
 
