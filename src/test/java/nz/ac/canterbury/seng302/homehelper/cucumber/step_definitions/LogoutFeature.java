@@ -65,8 +65,8 @@ public class LogoutFeature {
         assertEquals("/confirmation", result.getResponse().getRedirectedUrl());
     }
 
-    @Then("I can see a button called 'Log Out' on the {string} page")
-    public void i_can_see_a_button_called_log_out(String page) throws Exception {
+    @Then("I can see a button called {string} on the {string} page")
+    public void i_can_see_a_button_called_log_out(String buttonName,String page) throws Exception {
         MvcResult mvcResult = mockMvc.perform(get(page)
                         .session(session)
                         .with(csrf()))
@@ -74,7 +74,7 @@ public class LogoutFeature {
                 .andReturn();
 
         String html = mvcResult.getResponse().getContentAsString();
-        assertTrue(html.contains("Log Out"));
+        assertTrue(html.contains(buttonName));
     }
 
     @When("I click the 'Log Out' button")
