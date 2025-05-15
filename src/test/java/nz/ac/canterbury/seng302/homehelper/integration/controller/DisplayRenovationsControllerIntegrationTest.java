@@ -143,11 +143,11 @@ public class DisplayRenovationsControllerIntegrationTest {
         //Confirm Tag is in the renovation record
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
         Tag tagInRecord = updatedRenovationRecord.getTags().get(0);
-        Assertions.assertEquals(VALID_TAG_NAME, tagInRecord.getName());
+        Assertions.assertEquals(VALID_TAG_NAME.toLowerCase(), tagInRecord.getName());
 
         //Confirm Tag has been saved to database
         Tag tagInDatabase = tagService.getAllTags().get(0);
-        Assertions.assertEquals(VALID_TAG_NAME, tagInDatabase.getName());
+        Assertions.assertEquals(VALID_TAG_NAME.toLowerCase(), tagInDatabase.getName());
 
         Long tagId = tagInDatabase.getId();
         String htmlTagId = "tag-" + tagId.toString();
