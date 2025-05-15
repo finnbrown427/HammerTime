@@ -113,7 +113,7 @@ public class AppStartupConfig implements ApplicationRunner {
         List<String> tagNames = Arrays.asList("project", "rebuild", "upgrade", "demolition", "starter", "A REALLLLLLLLLYYYYYYY LOOOONNGGG Tag", "another really long tag that takes up a lot of space", "This is a task that should take up lots of space because big one");
         List<Tag> tags = new ArrayList<>();
         for (String tagName : tagNames) {
-            Tag tag = tagService.getTag(tagName);
+            Tag tag = tagService.getTag(tagName.toLowerCase());
             tags.add(tag);
         }
 
@@ -196,7 +196,7 @@ public class AppStartupConfig implements ApplicationRunner {
         List<String> tagNames = Arrays.asList("project", "rebuild", "upgrade", "demolition", "starter", "A REALLLLLLLLLYYYYYYY LOOOONNGGG Tag", "another really long tag that takes up a lot of space", "This is a task that should take up lots of space because big one");
         List<Tag> tags = new ArrayList<>();
         for (String tagName : tagNames) {
-            Tag tag = tagService.getTag(tagName);
+            Tag tag = tagService.getTag(tagName.toLowerCase());
             tags.add(tag);
         }
 

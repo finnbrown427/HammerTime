@@ -234,7 +234,7 @@
                     selectSuggestion(this.value.trim());
                 }
             }
-            if (action.key === 'ArrowDown') {
+            if (action.key === 'ArrowDown' || action.key === 'Tab') {
                 action.preventDefault();
                 currentFocus++;
                 if (items[currentFocus]) {
