@@ -84,35 +84,8 @@ public class DisplayRenovationsService {
      * @param allRecords the list of all renovation records (ideally belonging to the displayed renovation)
      * @param page the current page number
      * @param pageSize the number of renovation records per page
+     * @param baseUrl the base URL for pagination links
      */
-    public void calculateRenovationRecordPagination(Model model, List<RenovationRecord> allRecords, int page, int pageSize) {
-        if (pageSize <= 0) {
-            pageSize = 2;
-        }
-        if (page <= 0) {
-            page = 1;
-        }
-
-        if (allRecords.isEmpty()) {
-            setUpPagination(model, NO_ELEMENTS, NO_ELEMENTS, NO_ELEMENTS, "browseRenovationsPage?page=", NO_ELEMENTS);
-            model.addAttribute("pagedRecords", List.of());
-            return;
-        }
-
-        int totalPages = (int) Math.ceil((double) allRecords.size() / pageSize);
-        if (page > totalPages) {
-            page = totalPages;
-        }
-
-        int fromIndex = Math.min((page - 1) * pageSize, allRecords.size());
-        int toIndex = Math.min(fromIndex + pageSize, allRecords.size());
-
-        List<RenovationRecord> pagedRecords = allRecords.subList(fromIndex, toIndex);
-        // Pagination attributes
-        setUpPagination(model, allRecords.size(), page, totalPages, "browseRenovationsPage?page=", pageSize);
-        model.addAttribute("pagedRecords", pagedRecords);
-    }
-
     public void calculateRenovationRecordPagination(Model model, List<RenovationRecord> allRecords, int page, int pageSize, String baseUrl) {
         if (pageSize <= 0) {
             pageSize = 2;

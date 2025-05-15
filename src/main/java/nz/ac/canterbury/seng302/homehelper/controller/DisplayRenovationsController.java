@@ -161,7 +161,8 @@ public class DisplayRenovationsController {
         }
 
         List<RenovationRecord> publicRenovationRecords = renovationRecordService.getAllPublicRenovationRecords();
-        displayRenovationsService.calculateRenovationRecordPagination(model, publicRenovationRecords, page, pageSize);
+        String baseURL = "browseRenovationsPage?page=";
+        displayRenovationsService.calculateRenovationRecordPagination(model, publicRenovationRecords, page, pageSize, baseURL);
 
         model.addAttribute("records", publicRenovationRecords);
         return "browseRenovationsPage";
