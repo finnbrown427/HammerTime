@@ -34,7 +34,7 @@
             <div class="container">
                 <div class="row justify-content-center align-items-stretch">
                     <div id="renovationRecordsContainer"
-                         th:insert="~{fragments/searchRenovationRecords :: renovationRecords(${pagedRecords}, ${currentPage}, ${totalPages}, ${baseUrl})}">
+                         th:insert="~{fragments/renovationRecords :: renovationRecords(${pagedRecords}, ${currentPage}, ${totalPages}, ${baseUrl})}">
                     </div>
                 </div>
             </div>
@@ -55,23 +55,7 @@
 
 <!-- JavaScript to toggle the search form visibility -->
 <script th:src="@{/javascript/searchBar.js}"> </script>
-
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
-
-<script>
-    // chat-gpt assisted in making this script for triggering pop up on button delete
-    document.addEventListener("DOMContentLoaded", function () {
-        let deleteLink = document.getElementById("confirmDeleteBtn");
-
-        document.querySelectorAll(".delete-button").forEach(button => {
-            button.addEventListener("click", function () {
-                let href = this.getAttribute("data-href");
-                deleteLink.setAttribute("href", href);
-            });
-        });
-    });
-</script>
-
 <script th:src="@{/javascript/paginationPageCalculation.js}"></script>
 <script th:inline="javascript">
     /*<![CDATA[*/
