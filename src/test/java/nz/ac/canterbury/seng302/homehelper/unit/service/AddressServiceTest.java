@@ -22,6 +22,12 @@ public class AddressServiceTest {
     private final String COUNTRY_1 = "TestLand";
     private final String POSTAL_CODE_1 = "8041";
 
+    private final String STREET_2 = "2 unit st";
+    private final String SUBURB_2 = "Unit suburb";
+    private final String CITY_2 = "Unitville";
+    private final String COUNTRY_2 = "UnitLand";
+    private final String POSTAL_CODE_2 = "5010";
+
     @BeforeAll
     static void initMocks() {
         addressRepositorySpy = Mockito.mock(AddressRepository.class);
@@ -34,7 +40,7 @@ public class AddressServiceTest {
     }
 
     @Test
-    public void saveAddress_noAddressToUpdate_shouldCreateNewAddress() {
+    public void saveAddress_NoAddressToUpdate_CreatesNewAddress() {
         Address expectedAddress = new Address(STREET_1, SUBURB_1, CITY_1, COUNTRY_1, POSTAL_CODE_1);
         when(addressRepositorySpy.save(any(Address.class))).thenReturn(expectedAddress);
 
@@ -49,26 +55,18 @@ public class AddressServiceTest {
 
     }
 
-//    @Test
-//    public void checkAddressIsOwned_NullAddress_NoAddressDeleted() {
-//        addressService.deleteAddress(null);
-//        verify(addressRepositorySpy, never()).delete(any(Address.class));
-//    }
-//
-//    @Test
-//    public void checkAddressIsOwned_InvalidId_NoAddressDeleted() {
-//        Address address = new Address(STREET_1, SUBURB_1, CITY_1, COUNTRY_1, POSTAL_CODE_1);
-//        when(addressRepositorySpy.existsById(1L)).thenReturn(false);
-//        addressService.deleteAddress(address);
-//        verify(addressRepositorySpy, never()).delete(any(Address.class));
-//    }
-//
-//    @Test
-//    public void checkAddressIsOwned_ValidAddress_AddressDeleted() {
-//        Address address = new Address(STREET_1, SUBURB_1, CITY_1, COUNTRY_1, POSTAL_CODE_1);
-//        address.setId(1L);
-//        when(addressRepositorySpy.existsById(1L)).thenReturn(true);
-//        addressService.deleteAddress(address);
-//        verify(addressRepositorySpy, times(1)).delete(any(Address.class));
-//    }
+    @Test
+    public void saveAddress_ExistingAddressToUpdate_UpdatesExistingAddress() {
+        Address initialAddress = new Address(STREET_1, SUBURB_1, CITY_1, COUNTRY_1, POSTAL_CODE_1);
+        Address expectedAddress = new Address(STREET_2, SUBURB_2, CITY_2, COUNTRY_2, POSTAL_CODE_2);
+        when(addressRepositorySpy.save(any(Address.class))).thenReturn(expectedAddress);
+
+        Address address = addressService.save(initialAddress, STREET_2, SUBURB_2, CITY_2, COUNTRY_2, POSTAL_CODE_2);
+        Assertions.assertEquals(address.getStreetAddress(), expectedAddress.getStreetAddress());
+        Assertions.assertEquals(address.getSuburb(), expectedAddress.getSuburb());
+        Assertions.assertEquals(address.getCity(), expectedAddress.getCity());
+        Assertions.assertEquals(address.getCountry(), expectedAddress.getCountry());
+        Assertions.assertEquals(address.getPostcode(), expectedAddress.getPostcode());
+        verify(addressRepositorySpy, times(1)).save(any(Address.class));
+    }
 }
