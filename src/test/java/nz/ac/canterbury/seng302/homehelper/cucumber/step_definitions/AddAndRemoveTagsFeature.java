@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.UnsupportedEncodingException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -137,6 +138,28 @@ public class AddAndRemoveTagsFeature {
 
         RenovationRecord updatedRecord = renovationRecordService.getRenovationRecordById(renovationRecord.getId());
         assertFalse(updatedRecord.getTags().stream().anyMatch(t -> t.getName().equals(firstTagName)));
+    }
+
+    @When("I input a tag with inappropriate name {string}")
+    public void i_input_a_inappropriate_tag_name(String tagName) throws Exception {
+        result = mockMvc.perform(post("/addTag")
+                        .session(session)
+                        .with(csrf())
+                        .param("tagName", tagName)
+                        .param("renovationId", String.valueOf(renovationRecordId)))
+                .andReturn();
+    }
+
+    @Transactional
+    @Then("the tag with name {string} is not added to the renovation record, and I receive an error message telling me that my tag is not following the system language standards")
+    public void tag_not_added_and_error_message_shown(String tagNameToCheck) throws UnsupportedEncodingException {
+        assertEquals(400, result.getResponse().getStatus());
+
+        String responseBody = result.getResponse().getContentAsString();
+        assertTrue(responseBody.contains("Tag is not following the system language standards"));
+
+        RenovationRecord updatedRecord = renovationRecordService.getRenovationRecordById(renovationRecordId);
+        assertFalse(updatedRecord.getTags().stream().anyMatch(tag -> tag.getName().equalsIgnoreCase(tagNameToCheck)));
     }
 
 }

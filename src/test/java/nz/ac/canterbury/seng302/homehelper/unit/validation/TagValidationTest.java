@@ -1,8 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validation;
 
-import io.cucumber.java.BeforeAll;
 import nz.ac.canterbury.seng302.homehelper.validation.TagValidator;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -10,12 +9,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class TagValidationTest {
 
-    private TagValidator validator;
+    private static TagValidator validator;
 
-    @BeforeEach
-    public void setUp() {
+    @BeforeAll
+    public static void setUp() {
         validator = new TagValidator();
-        validator.loadConfigs();
     }
 
     @ParameterizedTest

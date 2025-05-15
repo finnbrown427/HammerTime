@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
@@ -11,7 +10,6 @@ import nz.ac.canterbury.seng302.homehelper.service.DisplayRenovationsService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.validation.TagValidator;
-import org.hibernate.annotations.NotFound;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -29,9 +27,11 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.Objects;
 
 @Controller
 public class DisplayRenovationsController {
@@ -236,10 +236,12 @@ public class DisplayRenovationsController {
     @PostMapping("/addTag")
     public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
-        boolean errored = tagValidator.validateTag(tagName, renovationRecord);
-        if (errored) {
-            return ResponseEntity.badRequest().body("Tags must contain letters");
+
+        HashMap<String, String> errored = tagValidator.validateTag(tagName, renovationRecord);
+        if (Objects.equals(errored.get("errored"), "true")) {
+            return ResponseEntity.badRequest().body(errored.get("message"));
         }
+
         Tag tag = tagService.getTag(tagName);
         boolean isCreated = renovationRecordService.addTagToRenovationRecord(renovationId, tag);
         HttpHeaders responseHeaders = new HttpHeaders();
@@ -247,7 +249,7 @@ public class DisplayRenovationsController {
             responseHeaders.set("tagId", tag.getId().toString());
             return new ResponseEntity<>("Tag added successfully!", responseHeaders, HttpStatus.CREATED);
         } else {
-            return new ResponseEntity<>("Tag not added!", responseHeaders, HttpStatus.NOT_ACCEPTABLE);
+            return new ResponseEntity<>("Tags must be unique", responseHeaders, HttpStatus.NOT_ACCEPTABLE);
         }
 
     }
