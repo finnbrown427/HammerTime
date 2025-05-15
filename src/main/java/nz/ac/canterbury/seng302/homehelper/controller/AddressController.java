@@ -17,24 +17,26 @@ public class AddressController {
 
     @Value("${geoapify.api-key}")
     private String geoapifyApiKey;
-    Logger logger = LoggerFactory.getLogger(AddressController.class);
+
+    private final RestTemplate restTemplate;
+    private static final Logger logger = LoggerFactory.getLogger(AddressController.class);
 
     // Default coordinates for Christchurch, New Zealand
-    double lat = -43.5321;
-    double lon = 172.6362;
+    private double lat = -43.5321;
+    private double lon = 172.6362;
 
     private static final Pattern LETTER_PATTERN = Pattern.compile("[a-zA-Z]");
+
+    public AddressController(RestTemplate restTemplate) {
+        this.restTemplate = restTemplate;
+    }
 
     @GetMapping("/search")
     public ResponseEntity<?> searchAddress(@RequestParam String query) {
         try {
-
-            if (query == null || query.trim().length() < 2 ||
-                    !LETTER_PATTERN.matcher(query).find()) {
+            if (query == null || query.trim().length() < 2 || !LETTER_PATTERN.matcher(query).find()) {
                 return ResponseEntity.ok(List.of());
             }
-
-            RestTemplate restTemplate = new RestTemplate();
 
             // Get location from Geoapify's IP info
             String ipInfoUrl = String.format("https://api.geoapify.com/v1/ipinfo?apiKey=%s", geoapifyApiKey);
@@ -44,7 +46,6 @@ public class AddressController {
 
             // Extract country and city info from IP info
             if (ipInfo != null && ipInfo.containsKey("country") && ipInfo.containsKey("city")) {
-
                 Map<String, Object> city = (Map<String, Object>) ipInfo.get("city");
                 if (city.get("name") instanceof String retrievedCityName) {
                     cityName = retrievedCityName;
