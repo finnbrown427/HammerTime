@@ -269,6 +269,16 @@ public class DisplayRenovationsController {
         return ResponseEntity.ok("Tag removed successfully!");
     }
 
+    /**
+     * Processes search queries to return both private records owned by the user and public renovation records
+     * matching the search query. It combines the private and public results, and then applies pagination
+     *
+     * @param query the search query string
+     * @param model the model to hold attributes for rendering the view
+     * @param page the current page number for pagination
+     * @param pageSize the number of records to display per page
+     * @return renovationSearchResultsPage template page
+     */
     @GetMapping("/renovationSearchResultsPage")
     public String showSearchResults(@RequestParam(value = "query", required = false, defaultValue = "") String query, Model model,
                                     @RequestParam(defaultValue = "1") int page,
