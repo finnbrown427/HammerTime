@@ -205,6 +205,15 @@ public class RenovationRecordService {
         return renovationRecordRepository.findByAccountIdAndQuery(accountId, query);
     }
 
+    /**
+     * Get all public renovation records that's name and/or description matches the search query provided
+     * @param query query to look for
+     * @return A list of public renovation records matching search
+     */
+    public List<RenovationRecord> searchPublicRecords(String query) {
+        return renovationRecordRepository.findByPublicAndQuery(query);
+    }
+
 
     /**
      * adds the given tag to the renovation record identified by renovationId

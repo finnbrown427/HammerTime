@@ -1,4 +1,4 @@
-<div th:fragment="pagination(currentPage, totalPages, baseUrl)" class="d-flex flex-column align-items-center justify-content-center mt-3">
+<div th:fragment="pagination(currentPage, totalPages, baseUrl)" class="d-flex flex-column align-items-center justify-content-center mt-3" th:if="${totalPages > 0}">
     <nav>
         <ul class="pagination">
             <!-- First -->
