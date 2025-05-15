@@ -178,6 +178,8 @@ area.addEventListener('input', function () {
     modal.style.display = 'block';
     if (backdrop) backdrop.style.display = 'block';
     document.body.style.overflow = 'hidden';
+    const firstButton = modal.querySelector('button.icon-button');
+    if (firstButton) firstButton.focus();
   }
 
   // Close modal
@@ -198,6 +200,42 @@ area.addEventListener('input', function () {
       icon.src = `/test/images/task_icons/${iconName}`;
     }
   }
+
+  // Trap focus within the modal so users cannot 'Tab' outside of it
+  document.addEventListener('keydown', function (e) {
+    const modal = document.getElementById('taskIconModal');
+    if (!modal || modal.style.display !== 'block') return;
+
+    const focusableElements = modal.querySelectorAll(
+            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+
+    if (focusableElements.length === 0) return;
+
+    const firstEl = focusableElements[0];
+    const lastEl = focusableElements[focusableElements.length - 1];
+
+    if (e.key === 'Tab') {
+      if (e.shiftKey) {
+        // Shift + Tab
+        if (document.activeElement === firstEl) {
+          lastEl.focus();
+          e.preventDefault();
+        }
+      } else {
+        // Tab
+        if (document.activeElement === lastEl) {
+          firstEl.focus();
+          e.preventDefault();
+        }
+      }
+    }
+
+    if (e.key === 'Escape') {
+      closeModal();
+    }
+  });
+
 </script>
 
 </body>
