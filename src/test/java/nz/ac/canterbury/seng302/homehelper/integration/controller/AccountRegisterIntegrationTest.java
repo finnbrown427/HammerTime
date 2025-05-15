@@ -12,10 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.AddressRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AddressService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +23,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.Authentication;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
 
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -51,6 +49,7 @@ public class AccountRegisterIntegrationTest {
 
     @MockBean
     private EmailService emailService;
+
     private HttpServletRequest request;
 
     private static final String VALID_FIRST_NAME = "John";
@@ -71,6 +70,16 @@ public class AccountRegisterIntegrationTest {
     @PostConstruct
     public void setupMockMvc() {
         mockMvc = MockMvcBuilders.standaloneSetup(accountController).build();
+    }
+
+    @BeforeEach
+    public void SetUp() {
+        accountRepository.deleteAll();
+    }
+
+    @AfterEach
+    public void tearDown() {
+        accountRepository.deleteAll();
     }
 
     @Test
