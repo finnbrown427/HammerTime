@@ -10,6 +10,7 @@ public class FormValidation {
     private static final String EMAIL_REQUIREMENTS = "^[\\p{Ll}0-9_+&*-]+(?:\\.[\\p{Ll}0-9_+&*-]+)*@" +
                     "(?:[\\p{Ll}0-9-]+\\.)+[a-zA-Z]{2,7}$";
     private static final String PASSWORD_REQUIREMENTS = "^(?=.*\\p{Ll})(?=.*\\p{Lu})(?=.*\\d)(?=.*[~`!@#$%^&*()_\\-+=\\[\\]{}|\\\\:;\"'<,>.?/]).{8,}$";
+    private static final String TAG_REQUIREMENTS = "^(?=.*\\p{L}.*\\p{L}).+$";
 
     /**
      * Checks if the input is empty.
@@ -62,7 +63,16 @@ public class FormValidation {
      * @param name the name to check
      * @return true if the name is too long, false otherwise
      */
-    public boolean nameNotTooLong(String name) {
+    public boolean isTooLong(String name) {
         return name.length() > MAX_NAME_LENGTH;
+    }
+
+    /**
+     * Checks if the tag address meets the specified requirements from the PO.
+     * @param tag the name of the tag to check
+     * @return true if the tag meets the requirements, false otherwise
+     */
+    public boolean correctTagRequirements(String tag) {
+        return tag.matches(TAG_REQUIREMENTS);
     }
 }

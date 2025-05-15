@@ -1,14 +1,17 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
+import io.cucumber.java.After;
 import io.cucumber.java.en.*;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -27,9 +30,17 @@ public class LogoutFeature {
     @Autowired
     private RenovationRecordService renovationRecordService;
 
+    @Autowired
+    private AccountRepository accountRepository;
+
     private MvcResult result;
     private MockHttpSession session;
     private Long renovationRecordId;
+
+    @After
+    public void tearDown() {
+        accountRepository.deleteAll();
+    }
 
     @Given("I create a new user with first name {string}, last name {string}, email {string} and password {string} and confirm the account")
     public void i_create_a_new_user(String firstName, String lastName, String email, String password) {
@@ -54,8 +65,8 @@ public class LogoutFeature {
         assertEquals("/confirmation", result.getResponse().getRedirectedUrl());
     }
 
-    @Then("I can see a button called 'Log Out' on the {string} page")
-    public void i_can_see_a_button_called_log_out(String page) throws Exception {
+    @Then("I can see a button called {string} on the {string} page")
+    public void i_can_see_a_button_called_log_out(String buttonName,String page) throws Exception {
         MvcResult mvcResult = mockMvc.perform(get(page)
                         .session(session)
                         .with(csrf()))
@@ -63,7 +74,7 @@ public class LogoutFeature {
                 .andReturn();
 
         String html = mvcResult.getResponse().getContentAsString();
-        assertTrue(html.contains("Log Out"));
+        assertTrue(html.contains(buttonName));
     }
 
     @When("I click the 'Log Out' button")

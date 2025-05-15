@@ -21,29 +21,37 @@
       </div>
     </div>
 
-    <div class="card p-4 shadow-sm mt-4">
+    <div class="card p-4 shadow-sm">
       <h4 class="card-title mb-4">Public Renovation Records:</h4>
 
       <div class="container">
         <div class="row justify-content-center align-items-stretch">
-          <div class="col-12 col-md-6 col-lg-4 mb-4 d-flex" th:each="record : ${records}">
-
-            <div class="card shadow text-center p-4 w-100 h-100 d-flex flex-column justify-content-center mx-auto position-relative">
-              <a th:href="@{/{id}/browseRenovationDetails(id=${record.id})}" class="stretched-link"></a>
-
-              <div class="my-5">
-                <h5 th:text="${record.getName()}">Name of reno</h5>
-              </div>
-            </div>
-
+          <div id="renovationRecordsContainer"
+               th:insert="~{fragments/renovationRecords :: renovationRecords(${pagedRecords}, ${currentPage}, ${totalPages}, ${baseUrl})}">
           </div>
         </div>
       </div>
     </div>
   </div>
 </div>
+<div id="pageInfo"
+     th:data-current-page="${currentPage}"
+     th:data-total-pages="${totalPages}"
+     th:data-total-elements="${totalElements}"
+     style="display: none;">
+</div>
 
 </body>
 </html>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/javascript/searchBar.js}"> </script>
+
+<script th:inline="javascript">
+  /*<![CDATA[*/
+  const baseCount = 9;
+  const mediumWindowCount = 8;
+  const smallWindowCount = 4;
+  /*]]>*/
+</script>
+<script th:src="@{/javascript/paginationPageCalculation.js}"></script>

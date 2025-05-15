@@ -33,4 +33,16 @@ public interface RenovationRecordRepository extends CrudRepository<RenovationRec
             "WHERE r.id = :id")
     void update(@Param("description") String description, @Param("name") String name, @Param("id") long id);
 
+    // ChatGPT helped fix this SQL query
+    @Query("SELECT r FROM RenovationRecord r WHERE r.account.id = :accountId AND " +
+            "(LOWER(r.name) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
+            "LOWER(r.renovationDescription) LIKE LOWER(CONCAT('%', :query, '%')))")
+    List<RenovationRecord> findByAccountIdAndQuery(@Param("accountId") Long accountId,
+                                                   @Param("query") String query);
+
+    @Query("SELECT r from RenovationRecord r WHERE r.isPublic = true AND" +
+            "(LOWER(r.name) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
+            "LOWER(r.renovationDescription) LIKE LOWER(CONCAT('%', :query, '%')))")
+    List<RenovationRecord> findByPublicAndQuery(@Param("query") String query);
+
 }
