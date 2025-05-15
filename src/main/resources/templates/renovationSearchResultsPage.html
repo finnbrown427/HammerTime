@@ -33,8 +33,7 @@
             <div class="container">
                 <div class="row justify-content-center align-items-stretch">
                     <div id="renovationRecordsContainer"
-                         th:insert="~{fragments/renovationRecords :: renovationRecords(${pagedRecords}, ${currentPage}, ${totalPages}, ${baseUrl})}">
-                        <a th:href="@{/{id}/renovationDetails(id=${record.id}, query=${query}, isSearching=true)}" class="stretched-link"></a>
+                         th:insert="~{fragments/renovationRecords :: renovationRecordsFromSearch(${pagedRecords}, ${currentPage}, ${totalPages}, ${baseUrl}, ${query})}">
                     </div>
                 </div>
             </div>
