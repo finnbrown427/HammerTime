@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
@@ -11,7 +10,6 @@ import nz.ac.canterbury.seng302.homehelper.service.DisplayRenovationsService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.validation.TagValidator;
-import org.hibernate.annotations.NotFound;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -46,6 +44,9 @@ public class DisplayRenovationsController {
 
     private final DisplayRenovationsService displayRenovationsService;
 
+    private static final String DEFAULT_FIRST_PAGE = "1";
+    private static final String DEFAULT_PAGE_SIZE = "9";
+    private static final String DEFAULT_QUERY = "";
 
     public DisplayRenovationsController(RenovationRecordService renovationRecordService, AccountService accountService, DisplayRenovationsService displayRenovationsService, TagService tagService) {
         this.renovationRecordService = renovationRecordService;
@@ -280,9 +281,9 @@ public class DisplayRenovationsController {
      * @return renovationSearchResultsPage template page
      */
     @GetMapping("/renovationSearchResultsPage")
-    public String showSearchResults(@RequestParam(value = "query", required = false, defaultValue = "") String query, Model model,
-                                    @RequestParam(defaultValue = "1") int page,
-                                    @RequestParam(defaultValue = "9") int pageSize) {
+    public String showSearchResults(@RequestParam(value = "query", required = false, defaultValue = DEFAULT_QUERY) String query, Model model,
+                                    @RequestParam(defaultValue = DEFAULT_FIRST_PAGE) int page,
+                                    @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) int pageSize) {
         logger.info("GET /renovationSearchResultsPage with query: '{}'", query);
 
 
