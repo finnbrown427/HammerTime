@@ -36,7 +36,7 @@
                     <div th:if="${userOwnsRecord}" class="tag-input-wrapper flex-column">
                         <div class="d-flex">
                             <input class="form-control tag-input-fullscreen" type="text" id="tagName" placeholder="Add tags here"/>
-                            <div id="suggestions" class="dropdown-menu show" style="width: 300px; max-height: 400px; overflow-y: auto; position: absolute; z-index: 1000;"></div>
+                            <div id="suggestions" class="dropdown-menu show" style="width: 300px; margin-top: 50px; max-height: 400px; overflow-y: auto; position: absolute; z-index: 1000;"></div>
                             <button class="btn btn-primary plus-btn" id="addTagsButton"></button>
                         </div>
                         <div class="invalid-feedback d-block" id="tagErrorDiv" th:text="${tagError}" style="margin-top: 4px;"></div>
