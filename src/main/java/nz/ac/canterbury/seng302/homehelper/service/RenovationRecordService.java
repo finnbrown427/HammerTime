@@ -10,6 +10,8 @@ import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -188,15 +190,6 @@ public class RenovationRecordService {
         renovationRecordRepository.save(renovationRecord);
     }
 
-
-    /**
-     * Get all public renovation records
-     * @return all public renovation records
-     */
-    public List<RenovationRecord> getAllPublicRenovationRecords() {
-        return renovationRecordRepository.findByIsPublicTrueOrderByCreatedTimestampDesc();
-    }
-
     /**
      * Get all my renovation records that's name and/or description match the search query
      * @return list of my renovation records matching search
@@ -230,6 +223,25 @@ public class RenovationRecordService {
             return true;
         }
         return false;
+    }
+
+
+    /**
+     * Get all public renovation records
+     * @return all public renovation records (uses pageable type list for pagination)
+     */
+    public Page<RenovationRecord> getAllPublicRenovationRecords(Pageable pageable) {
+        return renovationRecordRepository.findByIsPublicTrueOrderByCreatedTimestampDesc(pageable);
+    }
+
+
+
+    /**
+     * Get all user owned records and public renovation records (with no overlap)
+     * @return all public renovation records (uses pageable type list for pagination)
+     */
+    public Page<RenovationRecord> getOwnedAndPublicRecords(Long accountId, Pageable pageable) {
+        return(renovationRecordRepository.findAllOwnedOrPublicRecords(accountId,pageable));
     }
 }
 
