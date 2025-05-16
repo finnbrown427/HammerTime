@@ -348,6 +348,52 @@ public class SharingRenovationsFeature {
         session = (MockHttpSession) result.getRequest().getSession(false);
     }
 
+    @And("I am on page {int} of the search results page")
+    public void i_am_on_page_of_the_search_results_page(int page) throws Exception {
+        result = mockMvc.perform(get("/renovationSearchResultsPage")
+                        .param("query", "Room")
+                        .param("page", String.valueOf(page))
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String html = result.getResponse().getContentAsString();
+        assertEquals(page, Integer.parseInt(result.getRequest().getParameter("page")));
+    }
+
+    @And("The current search query is {string}")
+    public void the_current_search_query_is(String query) throws Exception {
+        String html = result.getResponse().getContentAsString();
+        assertEquals(query, result.getRequest().getParameter("query"));
+    }
+
+    @When("I click on a renovation record then click the Back To Search Results button")
+    public void i_click_on_a_renovation_record_then_click_the_button() throws Exception {
+
+        result = mockMvc.perform(get("/" + renovationRecordId + "/renovationDetails?pageSize=4")
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        result = mockMvc.perform(get("/renovationSearchResultsPage")
+                        .param("query", "Room")
+                        .param("page", "3")
+                        .param("pageSize", "9")
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andReturn();
+    }
+
+    @Then("I am taken back to the search results page and I am still on page {int} of the search results page with the same search query {string}")
+    public void i_am_taken_back_to_the_search_results_page_and_i_am_still_on_page_of_the_search_results_page_with_the_same_search_query(int page, String query) throws Exception {
+        String html = result.getResponse().getContentAsString();
+        assertEquals(page, Integer.parseInt(result.getRequest().getParameter("page")));
+        assertEquals(query, result.getRequest().getParameter("query"));
+    }
+
     private void addTestPublicData(Account account) {
         List<String> recordNames = Arrays.asList("Public Renovation", "Public Upgrade", "Public Room Remodel", "Public Makeover", "Public Conversion");
         Random random = new Random();

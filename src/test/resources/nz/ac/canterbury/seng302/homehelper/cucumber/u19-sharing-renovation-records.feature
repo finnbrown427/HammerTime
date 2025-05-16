@@ -74,3 +74,12 @@ Feature: U19 - As Inaya, I want to be able to make my renovation record public s
     And There exists a public renovation record titled "Kitchen Reno" that I do not own
     When I am on the browse renovations page, I click on the renovation record titled "Kitchen Reno"
     Then I am taken to the renovation details page for Kitchen Reno and I cannot see edit buttons for the renovation record named "Kitchen Reno"
+
+    Scenario: AC10 - Given I see a renovation record I found from a search, when I click a “Back to search results”
+    button, then I see the list of renovation records at the exact same page I was before clicking on that renovation record to see its details.
+      Given I am logged in as "inaya@example.com" with password "P4$$WORD!"
+      And I have a renovation record titled "Kitchen Reno" that I own
+      And I am on page 3 of the search results page
+      And The current search query is "Room"
+      When I click on a renovation record then click the Back To Search Results button
+      Then I am taken back to the search results page and I am still on page 3 of the search results page with the same search query "Room"
