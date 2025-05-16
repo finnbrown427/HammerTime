@@ -5,6 +5,8 @@ import nz.ac.canterbury.seng302.homehelper.validation.TagValidator;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+
+import java.util.HashMap;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -181,8 +183,8 @@ public class TagValidationTest {
     })
     public void testTagIsInvalidFormat(String tag, boolean expected) {
         List<Tag> tagArray = List.of();
-        boolean result = validator.validateTag(tag, tagArray);
-        assertEquals(expected, result, "Failed on input: " + tag);
+        HashMap<String, String> result = validator.validateTag(tag, tagArray);
+        assertEquals(expected, Boolean.valueOf(result.get("errored")), "Failed on input: " + tag);
     }
 }
 

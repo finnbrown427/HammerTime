@@ -24,10 +24,10 @@ public class TagValidator {
      * Tag names must contain at least 2 characters
      *
      * @param tagName Tag name to be validated
-     * @param renovationRecord the renovation record to which the tag is being added
+     * @param tagList the list of tags to which the tag is being added
      * @return HashMap with the error message (if any) and errored status
      */
-    public HashMap<String, String> validateTag(String tagName, RenovationRecord renovationRecord) {
+    public HashMap<String, String> validateTag(String tagName, List<Tag> tagList) {
         boolean errored = false;
         String message = "";
 
@@ -48,7 +48,7 @@ public class TagValidator {
         } else if (isProfaneTag(tagName)) {
             errored = true;
             message = "Tag is not following the system language standards";
-        } else if (renovationRecord.getTags().size() >= 5) {
+        } else if (tagList.size() >= 5) {
             errored = true;
             message = "You can only have 5 tags per renovation record";
         }

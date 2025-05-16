@@ -34,7 +34,8 @@ public class DisplayRenovationControllerTest {
     private static final String TAG_NAME5 = "WOW5";
     private static final String SUCCESS_RESPONSE_MESSAGE = "Tag added successfully!";
     private static final String NON_SUCCESS_RESPONSE_MESSAGE = "Tags must contain letters";
-    private static final String DUPLICATE_TAG_RESPONSE_MESSAGE = "Tag not added!";
+    private static final String DUPLICATE_TAG_RESPONSE_MESSAGE = "Tags must be unique";
+    private static final String TOO_MANY_TAGS_RESPONSE_MESSAGE = "You can only have 5 tags per renovation record";
 
     @BeforeAll
     static void initMockControllers() {
@@ -95,7 +96,7 @@ public class DisplayRenovationControllerTest {
         ResponseEntity<String> response = displayRenovationsController.addTag(TAG_NAME,id);
 
         assertEquals(400, response.getStatusCode().value());
-        assertEquals(NON_SUCCESS_RESPONSE_MESSAGE, response.getBody());
+        assertEquals(TOO_MANY_TAGS_RESPONSE_MESSAGE, response.getBody());
     }
 
     @Test
