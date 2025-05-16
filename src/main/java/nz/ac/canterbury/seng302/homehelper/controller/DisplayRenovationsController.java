@@ -221,8 +221,8 @@ public class DisplayRenovationsController {
     public String browseRenovationDetails(@PathVariable("id") Long id, Model model,
                                           @RequestParam(defaultValue = "1") int page,
                                           @RequestParam(defaultValue = "3") int pageSize, // dynamic size
-                                          @RequestParam(value = "isSearching", defaultValue = "false") boolean isSearching
-    ) {
+                                          @RequestParam(value = "isSearching", defaultValue = "false") boolean isSearching,
+                                          @RequestParam(value = "query", defaultValue = "") String query) {
         logger.info("GET /{}/browseRenovationDetails", id);
         RenovationRecord record = renovationRecordService.getRenovationRecordById(id);
 
@@ -270,6 +270,8 @@ public class DisplayRenovationsController {
 
         model.addAttribute("renovationRecord", record);
         model.addAttribute("pageTitleUrl", baseURL);
+        model.addAttribute("query", query);
+
         logger.info(isSearching ? "searching" : "browseRenovationDetails");
         model.addAttribute("isSearching", isSearching);
         model.addAttribute("pageTitle", "Browse Renovations");
