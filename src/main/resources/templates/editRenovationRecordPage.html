@@ -72,7 +72,7 @@
                 </li>
             </ul>
             <input type="hidden" name="roomErrorExists" id="hasError" value="false">
-            <div th:insert="~{fragments/general.html :: address-fields}"></div>
+            <div th:insert="~{fragments/addressField :: address-fields}"></div>
             <button type="submit" class="btn submission-button" style="margin-right: 5px;">Submit</button>
             <a th:href="@{/{id}/renovationDetails(id=${renovationRecord.id})}" class="btn btn-secondary">Cancel</a>
         </form>
