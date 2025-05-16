@@ -125,7 +125,7 @@ public class DisplayRenovationsController {
         Pageable pageable = PageRequest.of(page - 1, pageSize);
         Page<Task> allTasks = taskService.getPageableTasksFromRenovationId(id,pageable);
 
-        displayRenovationsService.calculateTaskPagination(model, allTasks,baseURL);
+        displayRenovationsService.calculateTaskPagination(model, allTasks,false);
 
         // User access attributes
         model.addAttribute("isLoggedIn", accountService.isUserLoggedIn());
@@ -195,7 +195,7 @@ public class DisplayRenovationsController {
         }
 
         String baseURL = "browseRenovationsPage?page=";
-        displayRenovationsService.calculateRenovationRecordPagination(model, pagedPublicRenovationRecords, "browseRenovationsPage?page=");
+        displayRenovationsService.calculateRenovationRecordPagination(model, pagedPublicRenovationRecords, baseURL);
 
         model.addAttribute("records", pagedPublicRenovationRecords);
         return "browseRenovationsPage";
@@ -252,7 +252,12 @@ public class DisplayRenovationsController {
         Pageable pageable = PageRequest.of(page - 1, pageSize);
         Page<Task> allTasks = taskService.getPageableTasksFromRenovationId(id,pageable);
 
-        displayRenovationsService.calculateTaskPagination(model, allTasks,baseURL);
+        if(page > allTasks.getTotalPages() && allTasks.getTotalPages() != 0) {
+            page = allTasks.getTotalPages();
+            allTasks = taskService.getPageableTasksFromRenovationId(id,(PageRequest.of(page - 1, pageSize)));
+        }
+
+        displayRenovationsService.calculateTaskPagination(model, allTasks,true);
 
         model.addAttribute("renovationRecord", record);
         model.addAttribute("pageTitleUrl", baseURL);

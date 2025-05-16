@@ -47,19 +47,19 @@ public class DisplayRenovationsService {
      * The paginated tasks and pagination attributes are added to the model.
      * @param model the model to add attributes to
      */
-    public void calculateTaskPagination(Model model, Page<Task> pagedRecords, String baseUrl) {
+    public void calculateTaskPagination(Model model, Page<Task> pagedRecords, boolean isPublicRecord) {
         int totalPages = pagedRecords.getTotalPages();
         int currentPage = pagedRecords.getNumber() + 1; // Page is 0-indexed
         int pageSize = pagedRecords.getSize();
         int totalElements = (int) pagedRecords.getTotalElements();
 
         if (totalPages == 0) {
-            setUpPagination(model, 0, 0, 0, baseUrl, pageSize);
+            setUpPagination(model, 0, 0, 0, !isPublicRecord ? "renovationDetails?page=" : "browseRenovationDetails?page=", pageSize);
             model.addAttribute("pagedRecords", List.of());
             return;
         }
 
-        setUpPagination(model, totalElements, currentPage, totalPages, baseUrl, pageSize);
+        setUpPagination(model, totalElements, currentPage, totalPages, !isPublicRecord ? "renovationDetails?page=" : "browseRenovationDetails?page=", pageSize);
         model.addAttribute("pagedTasks", pagedRecords.getContent());
     }
 
