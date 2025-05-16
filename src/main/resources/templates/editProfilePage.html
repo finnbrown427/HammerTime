@@ -70,22 +70,24 @@
         const fileInput = document.getElementById('fileInput');
         const maxFileSize = 10 * 1024 * 1024;
         const allowedTypes = ['image/png', 'image/jpeg', 'image/svg', 'image/jpg', 'image/svg+xml'];
+        const errorBox = document.querySelector('.invalid-feedback');
+        const validBox = document.querySelector('.valid-feedback');
 
         fileInput.addEventListener("change", function (event) {
             const file = event.target.files[0];
             if (file) {
                 if (!allowedTypes.includes(file.type)) {
                     const errorMessage = `Image must be of type png, jpg or svg`;
-                    document.querySelector('.invalid-feedback').innerText = errorMessage;
-                    document.querySelector('.invalid-feedback').style.display = 'block';
+                    errorBox.innerText = errorMessage;
+                    errorBox.style.display = 'block';
                     console.error(errorMessage);
                     return;
                 }
 
                 if (file.size > maxFileSize) {
                     const errorMessage = `Image must be less than 10MB`;
-                    document.querySelector('.invalid-feedback').innerText = errorMessage;
-                    document.querySelector('.invalid-feedback').style.display = 'block';
+                    errorBox.innerText = errorMessage;
+                    errorBox.style.display = 'block';
                     console.error(errorMessage);
                     return;
                 }
@@ -109,16 +111,17 @@
                     })
                     .then(data => {
                         if (data.error) {
-                            document.querySelector('.invalid-feedback').innerText = data.error;
-                            document.querySelector('.invalid-feedback').style.display = 'block';
+                            errorBox.innerText = data.error;
+                            errorBox.style.display = 'block';
                             image.src = currentImageUrl
                             console.error("Image upload failed:", data.error);
                         } else {
                             // Clear error message
-                            document.querySelector('.invalid-feedback').innerText = null;
-                            document.querySelector('.invalid-feedback').style.display = 'none';
-                            document.querySelector('.valid-feedback').innerText = data.success;
-                            document.querySelector('.valid-feedback').style.display = 'none';
+                            console.log(data.success)
+                            errorBox.innerText = null;
+                            errorBox.style.display = 'none';
+                            validBox.innerText = data.success;
+                            validBox.style.display = 'none';
                             image.src = data.url; // Only image preview if valid
                             currentImageUrl = data.url; // Update current image URL
                             window.location.reload();
@@ -127,9 +130,9 @@
                     })
                     .catch(error => {
                         console.error("Error uploading image:", error);
-                        feedback.innerText = "Unexpected error. Please try again.";
-                        feedback.style.display = "block";
-                        image.src = currentImageUrl; // Reset to previous image
+                        errorBox.innerText   = "Unexpected error. Please try again.";
+                        errorBox.style.display = "block";
+                        image.src = currentImageUrl;
                     });
             }
         });

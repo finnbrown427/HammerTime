@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
@@ -11,7 +10,6 @@ import nz.ac.canterbury.seng302.homehelper.service.DisplayRenovationsService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.validation.TagValidator;
-import org.hibernate.annotations.NotFound;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -27,8 +25,15 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.UriUtils;
 
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.Objects;
 
 @Controller
 public class DisplayRenovationsController {
@@ -41,6 +46,9 @@ public class DisplayRenovationsController {
 
     private final DisplayRenovationsService displayRenovationsService;
 
+    private static final String DEFAULT_FIRST_PAGE = "1";
+    private static final String DEFAULT_PAGE_SIZE = "9";
+    private static final String DEFAULT_QUERY = "";
 
     public DisplayRenovationsController(RenovationRecordService renovationRecordService, AccountService accountService, DisplayRenovationsService displayRenovationsService, TagService tagService) {
         this.renovationRecordService = renovationRecordService;
@@ -146,12 +154,20 @@ public class DisplayRenovationsController {
      * @return thymeleaf browseRenovationsPage
      */
     @GetMapping("/browseRenovationsPage")
-    public String browseRenovationsPage(Model model) {
+    public String browseRenovationsPage(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "9") int pageSize,
+            Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/login";
         }
-        model.addAttribute("records", renovationRecordService.getAllPublicRenovationRecords());
+
+        List<RenovationRecord> publicRenovationRecords = renovationRecordService.getAllPublicRenovationRecords();
+        String baseURL = "browseRenovationsPage?page=";
+        displayRenovationsService.calculateRenovationRecordPagination(model, publicRenovationRecords, page, pageSize, baseURL);
+
+        model.addAttribute("records", publicRenovationRecords);
         return "browseRenovationsPage";
     }
 
@@ -226,10 +242,12 @@ public class DisplayRenovationsController {
     @PostMapping("/addTag")
     public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
-        boolean errored = tagValidator.validateTag(tagName, renovationRecord);
-        if (errored) {
-            return ResponseEntity.badRequest().body("Tags must contain letters");
+
+        HashMap<String, String> errored = tagValidator.validateTag(tagName, renovationRecord);
+        if (Objects.equals(errored.get("errored"), "true")) {
+            return ResponseEntity.badRequest().body(errored.get("message"));
         }
+
         Tag tag = tagService.getTag(tagName);
         boolean isCreated = renovationRecordService.addTagToRenovationRecord(renovationId, tag);
         HttpHeaders responseHeaders = new HttpHeaders();
@@ -237,7 +255,7 @@ public class DisplayRenovationsController {
             responseHeaders.set("tagId", tag.getId().toString());
             return new ResponseEntity<>("Tag added successfully!", responseHeaders, HttpStatus.CREATED);
         } else {
-            return new ResponseEntity<>("Tag not added!", responseHeaders, HttpStatus.NOT_ACCEPTABLE);
+            return new ResponseEntity<>("Tags must be unique", responseHeaders, HttpStatus.NOT_ACCEPTABLE);
         }
 
     }
@@ -256,9 +274,22 @@ public class DisplayRenovationsController {
         return ResponseEntity.ok("Tag removed successfully!");
     }
 
+    /**
+     * Processes search queries to return both private records owned by the user and public renovation records
+     * matching the search query. It combines the private and public results, and then applies pagination
+     *
+     * @param query the search query string
+     * @param model the model to hold attributes for rendering the view
+     * @param page the current page number for pagination
+     * @param pageSize the number of records to display per page
+     * @return renovationSearchResultsPage template page
+     */
     @GetMapping("/renovationSearchResultsPage")
-    public String showSearchResults(@RequestParam(value = "query", required = false, defaultValue = "") String query, Model model) {
+    public String showSearchResults(@RequestParam(value = "query", required = false, defaultValue = DEFAULT_QUERY) String query, Model model,
+                                    @RequestParam(defaultValue = DEFAULT_FIRST_PAGE) int page,
+                                    @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) int pageSize) {
         logger.info("GET /renovationSearchResultsPage with query: '{}'", query);
+
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
@@ -269,8 +300,24 @@ public class DisplayRenovationsController {
         Account account = accountService.getAccountByEmail(accountEmail);
         Long accountId = account.getId();
 
-        List<RenovationRecord> searchResults = renovationRecordService.searchMyRenovationRecords(accountId, query);
-        model.addAttribute("records", searchResults);
+        List<RenovationRecord> privateResults = renovationRecordService.searchMyRenovationRecords(accountId, query);
+        List<RenovationRecord> publicResults = renovationRecordService.searchPublicRecords(query);
+
+        List<RenovationRecord> combined = new ArrayList<>(privateResults);
+        Set<Long> seenIds = privateResults.stream()
+                .map(RenovationRecord::getId)
+                .collect(Collectors.toSet());
+
+        for (RenovationRecord r : publicResults) {
+            if (seenIds.add(r.getId())) {
+                combined.add(r);
+            }
+        }
+
+        String baseURL = "renovationSearchResultsPage?query=" + UriUtils.encode(query, StandardCharsets.UTF_8) + "&page=";
+        displayRenovationsService.calculateRenovationRecordPagination(model, combined, page, pageSize, baseURL);
+
+        model.addAttribute("records", combined);
         model.addAttribute("query", query);
         return "renovationSearchResultsPage";
     }

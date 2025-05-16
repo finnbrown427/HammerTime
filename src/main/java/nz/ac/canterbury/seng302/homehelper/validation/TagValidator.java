@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 
 import java.io.*;
 import java.util.*;
+import java.util.regex.Pattern;
 
 /**
  * The TagValidator class is responsible for checking if a given tag contains profanity.
@@ -14,27 +15,38 @@ public class TagValidator {
     FormValidation formValidation = new FormValidation();
     ArrayList<String> words = new ArrayList<>();
 
+    public TagValidator() {
+        loadConfigs();
+    }
+
     /**
-     * Tag validation
-     * tag names must contain at least 2 characters
+     * Method performs tag validation for a number of scenarios
+     * Tag names must contain at least 2 characters
      *
      * @param tagName Tag name to be validated
-     * @return boolean
+     * @param renovationRecord the renovation record to which the tag is being added
+     * @return HashMap with the error message (if any) and errored status
      */
-    public boolean validateTag(String tagName, RenovationRecord renovationRecord) {
+    public HashMap<String, String> validateTag(String tagName, RenovationRecord renovationRecord) {
         boolean errored = false;
+        String message = "";
 
         if (!formValidation.correctTagRequirements(tagName)) {
             errored = true;
-        }
-
-        if (renovationRecord.getTags().size() >= 5) {
+            message = "Tags must contain letters";
+        } else if (isProfaneTag(tagName)) {
             errored = true;
+            message = "Tag is not following the system language standards";
+        } else if (renovationRecord.getTags().size() >= 5) {
+            errored = true;
+            message = "You can only have 5 tags per renovation record";
         }
 
-        return errored;
+        HashMap<String, String> tagNameErrors = new HashMap<>();
+        tagNameErrors.put("message", message);
+        tagNameErrors.put("errored", String.valueOf(errored));
+        return tagNameErrors;
     }
-
 
     /**
      * Loads a list of profane words from a CSV file located at:
@@ -45,7 +57,7 @@ public class TagValidator {
         String wordFilePath = System.getProperty("user.dir") + "/src/main/resources/profanity-list/words.csv";
         String line = "";
 
-        try (BufferedReader br = new BufferedReader(new FileReader(new File(wordFilePath)))) {
+        try (BufferedReader br = new BufferedReader(new FileReader(wordFilePath))) {
             while ((line = br.readLine()) != null) {
                 words.addAll(List.of(line.split(","))); // Add all words from the current line
             }
@@ -102,7 +114,8 @@ public class TagValidator {
 
         for (String input : tagArray) {
             for (String profane : words) {
-                if (profane.matches(input)) {
+                String literalPatternStr = Pattern.quote(input);
+                if (profane.matches(literalPatternStr)) {
                     return true; // Profane match found
                 }
             }
