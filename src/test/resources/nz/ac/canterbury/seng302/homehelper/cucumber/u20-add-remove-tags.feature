@@ -9,12 +9,6 @@ Feature: U20 - As Inaya, I want to be able to tag my renovation records with com
     When I click a little "x" icon next to the first tag
     Then only that tag is removed both from the ui and from that renovation record
 
-#   Commented out until we have Selenium or similar to interact with the frontend of the website to test features such as user entering input and autocomplete showing results
-#  Scenario: AC1 - Given I am on the renovation record details page for a record I own, when I start typing in the tag field, then there is auto completion showing existing tags that match my input.
-#    Given I am on the renovation details page for the existing record, I can see a list of tags with names "tag1,tag2,tag3,tag4"
-#    And there are also tags with names "tag5" and "tag6" stored in the system
-#    When I type "t" into the input field
-#    Then "tag5" and "tag6" are shown in the autocomplete fields.
 
   Scenario: AC2 -  Given I want to add a tag, when I input tags made of only special characters or numbers, then I see
     an error message telling me that “tags must contain letters”, and the tag is not added to the renovation
@@ -26,12 +20,28 @@ Feature: U20 - As Inaya, I want to be able to tag my renovation records with com
 
   Scenario: AC3 - Given I am on the renovation record details page for a public renovation record, then I can see a
   list of tags that the renovation has been marked with by its owner.
-#    Given there is an existing user with email "ilovetagsmore@tags.tags" and password "tagstagstagsagain999!!!"
-#    And there is an existing renovation record with name "test public renovation record", description "this is a test public renovation record description", and list of tags with names "tag1,tag2,tag3,tag4". The renovation record has no rooms or tasks, for user with email "ilovetagsmore@tags.tags"
-#    And  renovation record with name "test public renovation record" is marked as public.
-    Given There exists a public renovation record titled "test renovation record" that I do not own
-    When The record has tags named "test tag one" and "test tag two"
-    Then I am on the renovation details page for the existing record "test renovation record", I can see a list of tags with names "test tag one" and "test tag two"
+    Given there is an existing user with email "ilovetagsmore@tags.tags" and password "tagstagstagsagain999!!!"
+    And there is an existing renovation record with name "test public renovation record", description "this is a test public renovation record description", and list of tags with names "test tag one,test tag two". The renovation record has no rooms or tasks, for user with email "ilovetagsmore@tags.tags"
+    And  renovation record with name "test public renovation record" is marked as public.
+    When I am logged in as user with email "ilovetags@tags.tags" and password "tagstagstags999!!!" and view the public record
+    Then I can see tags with names "test tag one" and "test tag two"
+
+    Scenario: AC5 - Given I want to add a tag to my renovation record, when there are five tags associated to that
+    renovation record, then I cannot add another tag.
+      Given I am on the renovation details page for the existing record, I can see a list of tags with names "tag1,tag2,tag3,tag4"
+      And I add "tag5" to renovation record "test renovation record"
+      When I try to add "tag6" to renovation record "test renovation record"
+      Then The tag is not added to renovation record "test renovation record"
+      And error message "You can only have 5 tags per renovation record" is displayed
+
+
+#   Commented out until we have Selenium or similar to interact with the frontend of the website to test features such as user entering input and autocomplete showing results
+
+#  Scenario: AC1 - Given I am on the renovation record details page for a record I own, when I start typing in the tag field, then there is auto completion showing existing tags that match my input.
+#    Given I am on the renovation details page for the existing record, I can see a list of tags with names "tag1,tag2,tag3,tag4"
+#    And there are also tags with names "tag5" and "tag6" stored in the system
+#    When I type "t" into the input field
+#    Then "tag5" and "tag6" are shown in the autocomplete fields.
 
 #    Scenario: AC4 - Given I see autocomplete options, when I click on one suggestion, then that tag should be added to
 #    my renovation record and the textbox cleared.
@@ -43,13 +53,6 @@ Feature: U20 - As Inaya, I want to be able to tag my renovation records with com
 #      Then the input is cleared
 #      And "tag5" is added to renovation record "test renovation record"
 #
-#    Scenario: AC5 - Given I want to add a tag to my renovation record, when there are five tags associated to that
-#    renovation record, then I cannot add another tag.
-#      Given I am on the renovation details page for the existing record, I can see a list of tags with names "tag1,tag2,tag3,tag4"
-#      And I add "tag5"
-#      When I try to add "tag6"
-#      Then I cannot add another tag
-#      And error message "Tag not added!" is displayed
 #
 #    Scenario: AC6.1 - Given I have typed in a partial tag, when there are no existing tags that match, then I am shown the
 #    message “No matching tags” in place of the autocompletion options.

@@ -20,6 +20,7 @@ import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -81,9 +82,9 @@ public class AddAndRemoveTagsFeature {
     @And("the user is logged successfully into user {string} with password {string}")
     public void i_successfully_log_into_user(String username, String password) throws Exception {
         result = mockMvc.perform(post("/login")
-                        .param("username", username)
-                        .param("password", password)
-                        .with(csrf()))
+                                         .param("username", username)
+                                         .param("password", password)
+                                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andReturn();
 
@@ -95,45 +96,19 @@ public class AddAndRemoveTagsFeature {
     @Given("I am on the renovation details page for the existing record, I can see a list of tags with names {string}")
     public void i_am_on_the_renovation_details_page_for_the_existing_record(String listOfTagNames) throws Exception {
         result = mockMvc.perform(get("/" + renovationRecordId + "/renovationDetails")
-                        .session(session)
-                        .with(csrf()))
+                                         .session(session)
+                                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
 
         String html = result.getResponse().getContentAsString();
 
-        for (String expectedTag : listOfTagNames.split(",")) {
+        for(String expectedTag : listOfTagNames.split(",")) {
             String trimmed = expectedTag.trim();
             assertTrue(html.contains(trimmed));
         }
     }
 
-    @Transactional
-    @Given("The record has tags named {string} and {string}")
-    public void the_record_has_tags_named(String string, String string2) {
-        renovationRecord.setTags(new ArrayList<>());
-
-        Tag tag1 = tagService.saveTag(new Tag(string));
-        Tag tag2 = tagService.saveTag(new Tag(string2));
-
-        renovationRecord.addTag(tag1);
-        renovationRecord.addTag(tag2);
-
-        renovationRecordService.save(renovationRecord);
-
-        assertEquals(2, renovationRecordService.getRenovationRecordById(renovationRecordId).getTags().size());
-    }
-
-    @Then("I am on the renovation details page for the existing record {string}, I can see a list of tags with names {string} and {string}")
-    public void i_am_on_the_renovation_details_page_for_the_existing_record_i_can_see_a_list_of_tags_with_names(String recordName, String tag1, String tag2) throws Exception {
-        result = mockMvc.perform(get("/" + renovationRecordId + "/renovationDetails")
-                        .session(session)
-                        .with(csrf()))
-                .andExpect(status().isOk())
-                .andExpect(content().string((containsString(tag1))))
-                .andExpect(content().string((containsString(tag2))))
-                .andReturn();
-    }
 
     @When("I click a little \"x\" icon next to the first tag")
     public void i_click_the_x_icon_next_to_the_tag() throws Exception {
@@ -145,9 +120,9 @@ public class AddAndRemoveTagsFeature {
         int firstTagId = Integer.parseInt(m.group(1));
 
         mockMvc.perform(post("/removeTag")
-                        .with(csrf())
-                        .param("tagId", String.valueOf(firstTagId))
-                        .param("renovationId", String.valueOf(renovationRecordId)))
+                                .with(csrf())
+                                .param("tagId", String.valueOf(firstTagId))
+                                .param("renovationId", String.valueOf(renovationRecordId)))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Tag removed successfully!"));
     }
@@ -156,8 +131,8 @@ public class AddAndRemoveTagsFeature {
     @Then("only that tag is removed both from the ui and from that renovation record")
     public void the_tag_is_removed_both_from_the_tag_and_renovation_record() throws Exception {
         MvcResult mvcResult = mockMvc.perform(get("/" + renovationRecordId + "/renovationDetails")
-                        .session(session)
-                        .with(csrf()))
+                                                      .session(session)
+                                                      .with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
 
@@ -171,10 +146,10 @@ public class AddAndRemoveTagsFeature {
     @When("I input a tag with inappropriate name {string}")
     public void i_input_a_inappropriate_tag_name(String tagName) throws Exception {
         result = mockMvc.perform(post("/addTag")
-                        .session(session)
-                        .with(csrf())
-                        .param("tagName", tagName)
-                        .param("renovationId", String.valueOf(renovationRecordId)))
+                                         .session(session)
+                                         .with(csrf())
+                                         .param("tagName", tagName)
+                                         .param("renovationId", String.valueOf(renovationRecordId)))
                 .andReturn();
     }
 
@@ -195,10 +170,10 @@ public class AddAndRemoveTagsFeature {
     @When("I add the invalid tag {string}")
     public void i_add_the_invalid_tag(String invalidTag) throws Exception {
         result = mockMvc.perform(post("/addTag")
-                        .session(session)
-                        .with(csrf())
-                        .param("tagName", invalidTag)
-                        .param("renovationId", String.valueOf(renovationRecordId)))
+                                         .session(session)
+                                         .with(csrf())
+                                         .param("tagName", invalidTag)
+                                         .param("renovationId", String.valueOf(renovationRecordId)))
                 .andReturn();
         assertEquals(400, result.getResponse().getStatus());
     }
@@ -219,27 +194,77 @@ public class AddAndRemoveTagsFeature {
         assertFalse(updatedRecord.getTags().stream().anyMatch(tag -> tag.getName().equalsIgnoreCase(tagName)));
     }
 
+    //    AC3
+    @Transactional
+    @Given("renovation record with name {string} is marked as public.")
+    public void renovation_record_with_name_is_marked_as_public(String renovationRecordName) {
+        RenovationRecord retrievedRecord = renovationRecordService.getAllRenovationRecords().stream().filter(r -> Objects.equals(r.getName(), renovationRecordName)).toList().get(0);
+        retrievedRecord.setIsPublic(true);
+        renovationRecord = retrievedRecord;
+        renovationRecordId = retrievedRecord.getId();
+        renovationRecordService.save(retrievedRecord);
+    }
 
-    @Given("I add {string}")
-    public void i_add(String tag5) throws Exception {
-        result = mockMvc.perform(post("/addTag")
-                        .session(session)
-                        .with(csrf())
-                        .param("tagName", tag5)
-                        .param("renovationId", String.valueOf(renovationRecordId)))
+    @When("I am logged in as user with email {string} and password {string} and view the public record")
+    public void i_am_logged_in_as_user_with_email_and_password_and_view_the_public_record(String email, String password) throws Exception {
+        result = mockMvc.perform(post("/login")
+                                         .param("username", email)
+                                         .param("password", password)
+                                         .with(csrf()))
+                .andExpect(status().is3xxRedirection())
                 .andReturn();
-        assertEquals(200, result.getResponse().getStatus());
+
+        session = (MockHttpSession) result.getRequest().getSession(false);
+        assertNotNull(session);
+        assertEquals("/confirmation", result.getResponse().getRedirectedUrl());
+
+        result = mockMvc.perform(get("/" + renovationRecordId + "/browseRenovationDetails")
+                                         .session(session)
+                                         .with(csrf()))
+                .andExpect(status().isOk())
+                .andReturn();
+    }
+
+    @Then("I can see tags with names {string} and {string}")
+    public void i_can_see_tags_with_names_and(String tagName1, String tagName2) throws UnsupportedEncodingException {
+        String html = result.getResponse().getContentAsString();
+        assertTrue(html.contains(tagName1.trim().toLowerCase()));
+        assertTrue(html.contains(tagName2.trim().toLowerCase()));
+    }
+
+//    AC5
+
+    @Transactional
+    @Given("I add {string} to renovation record {string}")
+    public void i_add_to_renovation_record(String tag5, String renovationName) throws Exception {
+        result = mockMvc.perform(post("/addTag")
+                                         .session(session)
+                                         .with(csrf())
+                                         .param("tagName", tag5)
+                                         .param("renovationId", String.valueOf(renovationRecordId)))
+                .andReturn();
+        assertEquals(201, result.getResponse().getStatus());
+        renovationRecord = renovationRecordService.getRenovationRecordById(renovationRecordId);
+
+        assertEquals(5, renovationRecord.getTags().size());
     }
 
     @Transactional
-    @When("I try to add {string}")
-    public void i_try_to_add(String tag6) throws Exception {
+    @When("I try to add {string} to renovation record {string}")
+    public void i_try_to_add_to_renovation_record(String tag6, String renovationName) throws Exception {
         result = mockMvc.perform(post("/addTag")
-                        .session(session)
-                        .with(csrf())
-                        .param("tagName", tag6)
-                        .param("renovationId", String.valueOf(renovationRecordId)))
+                                         .session(session)
+                                         .with(csrf())
+                                         .param("tagName", tag6)
+                                         .param("renovationId", String.valueOf(renovationRecordId)))
                 .andReturn();
+    }
+
+    @Transactional
+    @Then("The tag is not added to renovation record {string}")
+    public void the_tag_is_not_added_to_renovation_record(String renovationName) {
+        renovationRecord = renovationRecordService.getRenovationRecordById(renovationRecordId);
+        assertEquals(renovationRecord.getTags().size(), 5);
     }
 
     @Transactional
@@ -250,99 +275,4 @@ public class AddAndRemoveTagsFeature {
         String responseBody = result.getResponse().getContentAsString();
         assertTrue(responseBody.contains(errorMessage));
     }
-
-    @Given("renovation record with name {string} is marked as public.")
-    public void renovation_record_with_name_is_marked_as_public(String string) {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
-    }
-
-    @Given("I am on the renovation details page for the existing record {string}, I can see a list of tags with names {string}")
-    public void i_am_on_the_renovation_details_page_for_the_existing_record_i_can_see_a_list_of_tags_with_names(String string, String string2) {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
-    }
-
-
-    @When("I click on {string}")
-    public void i_click_on(String string) {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
-    }
-
-    @Then("the input is cleared")
-    public void the_input_is_cleared() {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
-    }
-
-    @Then("Error Message {string} is displayed to the user")
-    public void error_message_is_displayed_to_the_user(String string) {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
-    }
-
-    @Then("{string} is added to renovation record {string}")
-    public void is_added_to_renovation_record(String string, String string2) {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
-    }
-
-
-
-    @Then("I cannot add another tag")
-    public void i_cannot_add_another_tag() {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
-    }
-
-
-    @Given("{string} is not part of any tags in the tag list saved")
-    public void is_not_part_of_any_tags_in_the_tag_list_saved(String string) {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
-    }
-
-    @When("I click the {string} button")
-    public void i_click_the_button(String string) {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
-    }
-
-    @Then("this tag is added to the database in lowercase")
-    public void this_tag_is_added_to_the_database_in_lowercase() {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
-    }
-
-    @Then("The tag appears in the autocomplete list when {string} is typed")
-    public void the_tag_appears_in_the_autocomplete_list_when_is_typed(String string) {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
-    }
-
-    @Then("The suggestions include {string} and {string}")
-    public void the_suggestions_include_and(String string, String string2) {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
-    }
-
-    @When("I type in the string {string}")
-    public void i_type_in_the_string(String string) {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
-    }
-
-    @Given("I type in {string}")
-    public void i_type_in(String string) {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
-    }
-
-    @Given("Message for error {string} is displayed")
-    public void message_for_error_is_displayed(String string) {
-        // Write code here that turns the phrase above into concrete actions
-        throw new io.cucumber.java.PendingException();
-    }
-
 }
