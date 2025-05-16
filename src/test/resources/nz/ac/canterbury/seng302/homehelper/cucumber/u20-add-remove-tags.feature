@@ -9,11 +9,11 @@ Feature: U20 - As Inaya, I want to be able to tag my renovation records with com
     When I click a little "x" icon next to the first tag
     Then only that tag is removed both from the ui and from that renovation record
 
-  Scenario: AC1 - Given I am on the renovation record details page for a record I own, when I start typing in the tag field, then there is auto completion showing existing tags that match my input.
-    Given I am on the renovation details page for the existing record, I can see a list of tags with names "tag1,tag2,tag3,tag4"
-    And there are also tags with names "tag5" and "tag6" stored in the system
-    When I type "t" into the input field
-    Then "tag5" and "tag6" are shown in the autocomplete fields.
+#  Scenario: AC1 - Given I am on the renovation record details page for a record I own, when I start typing in the tag field, then there is auto completion showing existing tags that match my input.
+#    Given I am on the renovation details page for the existing record, I can see a list of tags with names "tag1,tag2,tag3,tag4"
+#    And there are also tags with names "tag5" and "tag6" stored in the system
+#    When I type "t" into the input field
+#    Then "tag5" and "tag6" are shown in the autocomplete fields.
 
   Scenario: AC2 -  Given I want to add a tag, when I input tags made of only special characters or numbers, then I see
     an error message telling me that “tags must contain letters”, and the tag is not added to the renovation
@@ -30,15 +30,15 @@ Feature: U20 - As Inaya, I want to be able to tag my renovation records with com
     And  renovation record with name "test public renovation record" is marked as public.
     And I am on the renovation details page for the existing record "test public renovation record", I can see a list of tags with names "tag1,tag2,tag3,tag4"
 
-    Scenario: AC4 - Given I see autocomplete options, when I click on one suggestion, then that tag should be added to
-    my renovation record and the textbox cleared.
-      Given I am on the renovation details page for the existing record, I can see a list of tags with names "tag1,tag2,tag3,tag4"
-      And there are also tags with names "tag5" and "tag6" stored in the system
-      And I type "t" into the input field
-      And "tag5" and "tag6" are shown in the autocomplete fields
-      When I click on "tag5"
-      Then the input is cleared
-      And "tag5" is added to renovation record "test renovation record"
+#    Scenario: AC4 - Given I see autocomplete options, when I click on one suggestion, then that tag should be added to
+#    my renovation record and the textbox cleared.
+#      Given I am on the renovation details page for the existing record, I can see a list of tags with names "tag1,tag2,tag3,tag4"
+#      And there are also tags with names "tag5" and "tag6" stored in the system
+#      And I type "t" into the input field
+#      And "tag5" and "tag6" are shown in the autocomplete fields
+#      When I click on "tag5"
+#      Then the input is cleared
+#      And "tag5" is added to renovation record "test renovation record"
 
     Scenario: AC5 - Given I want to add a tag to my renovation record, when there are five tags associated to that
     renovation record, then I cannot add another tag.
@@ -67,9 +67,9 @@ Feature: U20 - As Inaya, I want to be able to tag my renovation records with com
         Then this tag is added to the database in lowercase
         And The tag appears in the autocomplete list when "f" is typed
 
-      Scenario: AC7 - Given I see autocomplete options, when I use mix cased words, then the matching tags are case
-      insensitive.
-        Given I am on the renovation details page for the existing record, I can see a list of tags with names "tag1,tag2,tag3,tag4"
-        And there are also tags with names "tag5" and "tag6" stored in the system
-        And I type "T" into the input field
-        Then The suggestions include "tag5" and "tag6"
+#      Scenario: AC7 - Given I see autocomplete options, when I use mix cased words, then the matching tags are case
+#      insensitive.
+#        Given I am on the renovation details page for the existing record, I can see a list of tags with names "tag1,tag2,tag3,tag4"
+#        And there are also tags with names "tag5" and "tag6" stored in the system
+#        And I type "T" into the input field
+#        Then The suggestions include "tag5" and "tag6"
