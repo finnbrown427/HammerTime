@@ -41,6 +41,7 @@
                             <button class="btn btn-outline-secondary" type="submit" aria-label="Search">
                                 <img th:src="@{/images/magnifying-glass-solid.svg}" alt="Search" style="width: 20px; height: 20px;">
                             </button>
+                            <div th:insert="~{fragments/autocomplete :: autocomplete('searchSuggestions', '100%', '400px', '40px')}" th:remove="tag"></div>
                         </div>
                         <button class="close-search-button" type="button" id="closeSearch" style="font-size: 1.5rem; border: none; background: none; color: #ffffff">&times;</button>
                     </form>
