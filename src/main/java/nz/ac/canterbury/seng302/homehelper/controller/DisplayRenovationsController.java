@@ -87,7 +87,7 @@ public class DisplayRenovationsController {
      *             (default is 1)
      * @param pageSize how many tasks to show per page
      * @param isSearching boolean value of whether the page has been reached via search result
-     * @param query //TODO
+     * @param query the search query string
      * @return redirect to /renovationRecordDetailsPage
      */
     @GetMapping("/{id}/renovationDetails")
@@ -287,15 +287,16 @@ public class DisplayRenovationsController {
      * matching the search query. It combines the private and public results, and then applies pagination
      *
      * @param query the search query string
-     * @param model the model to hold attributes for rendering the view
      * @param page the current page number for pagination
      * @param pageSize the number of records to display per page
+     * @param model the model to hold attributes for rendering the view
      * @return renovationSearchResultsPage template page
      */
     @GetMapping("/renovationSearchResultsPage")
-    public String showSearchResults(@RequestParam(value = "query", required = false, defaultValue = DEFAULT_QUERY) String query, Model model,
+    public String showSearchResults(@RequestParam(value = "query", required = false, defaultValue = DEFAULT_QUERY) String query,
                                     @RequestParam(defaultValue = DEFAULT_FIRST_PAGE) int page,
-                                    @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) int pageSize) {
+                                    @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) int pageSize,
+                                    Model model) {
         logger.info("GET /renovationSearchResultsPage with query: '{}'", query);
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
