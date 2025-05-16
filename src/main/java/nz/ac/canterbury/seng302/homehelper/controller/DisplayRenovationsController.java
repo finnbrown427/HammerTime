@@ -119,6 +119,7 @@ public class DisplayRenovationsController {
             pageSize = 9;  // default fallback until JS loads
         }
 
+        // Common base URL for pagination
         String baseURL = "/myRenovations";
 
         Pageable pageable = PageRequest.of(page - 1, pageSize);
