@@ -23,12 +23,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class AddAndRemoveTagsFeature {
@@ -160,6 +160,157 @@ public class AddAndRemoveTagsFeature {
 
         RenovationRecord updatedRecord = renovationRecordService.getRenovationRecordById(renovationRecordId);
         assertFalse(updatedRecord.getTags().stream().anyMatch(tag -> tag.getName().equalsIgnoreCase(tagNameToCheck)));
+    }
+
+    @Given("there are also tags with names {string} and {string} stored in the system")
+    public void there_are_also_tags_with_names_and_stored_in_the_system(String tag1Name, String tag2Name) {
+        Tag tag1 = tagService.saveTag(new Tag(tag1Name));
+        Tag tag2 = tagService.saveTag(new Tag(tag2Name));
+        assertEquals(tag1.getId(), tagService.getTag(tag1Name).getId());
+        assertEquals(tag2.getId(), tagService.getTag(tag2Name).getId());
+    }
+
+    @When("I type {string} into the input field")
+    public void i_type_into_the_input_field(String inputString) throws Exception {
+        result =  mockMvc.perform(get("/" + renovationRecord.getId() + "/renovationDetails")
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andReturn();  // Capture the result
+        result.getModelAndView().getModel().put("tagName", inputString);
+        assertEquals(inputString, result.getModelAndView().getModel().get("tagName").toString());
+    }
+
+    @Then("{string} and {string} are shown in the autocomplete fields.")
+    public void and_are_shown_in_the_autocomplete_fields(String tag5, String tag6) {
+        List<String> tagArray = result.getModelAndView().getModel().get("suggestions");
+    }
+
+    @When("I add the invalid tag {string}")
+    public void i_add_the_invalid_tag(String string) {
+        // Write code here that turns the phrase above into concrete actions
+        throw new io.cucumber.java.PendingException();
+    }
+
+    @Then("an error message saying {string} is displayed")
+    public void an_error_message_saying_is_displayed(String string) {
+        // Write code here that turns the phrase above into concrete actions
+        throw new io.cucumber.java.PendingException();
+    }
+
+    @Then("the tag is not added to the renovation record with name {string}")
+    public void the_tag_is_not_added_to_the_renovation_record_with_name(String string) {
+        // Write code here that turns the phrase above into concrete actions
+        throw new io.cucumber.java.PendingException();
+    }
+
+    @Given("renovation record with name {string} is marked as public.")
+    public void renovation_record_with_name_is_marked_as_public(String string) {
+        // Write code here that turns the phrase above into concrete actions
+        throw new io.cucumber.java.PendingException();
+    }
+
+    @Given("I am on the renovation details page for the existing record {string}, I can see a list of tags with names {string}")
+    public void i_am_on_the_renovation_details_page_for_the_existing_record_i_can_see_a_list_of_tags_with_names(String string, String string2) {
+        // Write code here that turns the phrase above into concrete actions
+        throw new io.cucumber.java.PendingException();
+    }
+
+
+    @When("I click on {string}")
+    public void i_click_on(String string) {
+        // Write code here that turns the phrase above into concrete actions
+        throw new io.cucumber.java.PendingException();
+    }
+
+    @Then("the input is cleared")
+    public void the_input_is_cleared() {
+        // Write code here that turns the phrase above into concrete actions
+        throw new io.cucumber.java.PendingException();
+    }
+
+    @Then("Error Message {string} is displayed to the user")
+    public void error_message_is_displayed_to_the_user(String string) {
+        // Write code here that turns the phrase above into concrete actions
+        throw new io.cucumber.java.PendingException();
+    }
+
+    @Then("{string} is added to renovation record {string}")
+    public void is_added_to_renovation_record(String string, String string2) {
+        // Write code here that turns the phrase above into concrete actions
+        throw new io.cucumber.java.PendingException();
+    }
+
+    @Given("I add {string}")
+    public void i_add(String string) {
+        // Write code here that turns the phrase above into concrete actions
+        throw new io.cucumber.java.PendingException();
+    }
+
+    @When("I try to add {string}")
+    public void i_try_to_add(String string) {
+        // Write code here that turns the phrase above into concrete actions
+        throw new io.cucumber.java.PendingException();
+    }
+
+    @Then("I cannot add another tag")
+    public void i_cannot_add_another_tag() {
+        // Write code here that turns the phrase above into concrete actions
+        throw new io.cucumber.java.PendingException();
+    }
+
+    @Then("error message {string} is displayed")
+    public void error_message_is_displayed(String string) {
+        // Write code here that turns the phrase above into concrete actions
+        throw new io.cucumber.java.PendingException();
+    }
+
+    @Given("{string} is not part of any tags in the tag list saved")
+    public void is_not_part_of_any_tags_in_the_tag_list_saved(String string) {
+        // Write code here that turns the phrase above into concrete actions
+        throw new io.cucumber.java.PendingException();
+    }
+
+    @When("I click the {string} button")
+    public void i_click_the_button(String string) {
+        // Write code here that turns the phrase above into concrete actions
+        throw new io.cucumber.java.PendingException();
+    }
+
+    @Then("this tag is added to the database in lowercase")
+    public void this_tag_is_added_to_the_database_in_lowercase() {
+        // Write code here that turns the phrase above into concrete actions
+        throw new io.cucumber.java.PendingException();
+    }
+
+    @Then("The tag appears in the autocomplete list when {string} is typed")
+    public void the_tag_appears_in_the_autocomplete_list_when_is_typed(String string) {
+        // Write code here that turns the phrase above into concrete actions
+        throw new io.cucumber.java.PendingException();
+    }
+
+    @Then("The suggestions include {string} and {string}")
+    public void the_suggestions_include_and(String string, String string2) {
+        // Write code here that turns the phrase above into concrete actions
+        throw new io.cucumber.java.PendingException();
+    }
+
+    @When("I type in the string {string}")
+    public void i_type_in_the_string(String string) {
+        // Write code here that turns the phrase above into concrete actions
+        throw new io.cucumber.java.PendingException();
+    }
+
+    @Given("I type in {string}")
+    public void i_type_in(String string) {
+        // Write code here that turns the phrase above into concrete actions
+        throw new io.cucumber.java.PendingException();
+    }
+
+    @Given("Message for error {string} is displayed")
+    public void message_for_error_is_displayed(String string) {
+        // Write code here that turns the phrase above into concrete actions
+        throw new io.cucumber.java.PendingException();
     }
 
 }

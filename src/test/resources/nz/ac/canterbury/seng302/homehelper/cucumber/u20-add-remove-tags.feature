@@ -13,7 +13,7 @@ Feature: U20 - As Inaya, I want to be able to tag my renovation records with com
     Given I am on the renovation details page for the existing record, I can see a list of tags with names "tag1,tag2,tag3,tag4"
     And there are also tags with names "tag5" and "tag6" stored in the system
     When I type "t" into the input field
-    Then "tag5" and "tag6" are sre shown in the autocomplete fields.
+    Then "tag5" and "tag6" are shown in the autocomplete fields.
 
   Scenario: AC2 -  Given I want to add a tag, when I input tags made of only special characters or numbers, then I see
     an error message telling me that “tags must contain letters”, and the tag is not added to the renovation
@@ -35,7 +35,7 @@ Feature: U20 - As Inaya, I want to be able to tag my renovation records with com
       Given I am on the renovation details page for the existing record, I can see a list of tags with names "tag1,tag2,tag3,tag4"
       And there are also tags with names "tag5" and "tag6" stored in the system
       And I type "t" into the input field
-      And "tag5" and "tag6" are sre shown in the autocomplete fields
+      And "tag5" and "tag6" are shown in the autocomplete fields
       When I click on "tag5"
       Then the input is cleared
       And "tag5" is added to renovation record "test renovation record"
@@ -52,8 +52,8 @@ Feature: U20 - As Inaya, I want to be able to tag my renovation records with com
     message “No matching tags” in place of the autocompletion options.
       Given I am on the renovation details page for the existing record, I can see a list of tags with names "tag1,tag2,tag3,tag4"
       And "ff" is not part of any tags in the tag list saved
-      When I type in "ff"
-      Then Message "No matching tags" is displayed
+      When I type in the string "ff"
+      Then Error Message "No matching tags" is displayed to the user
 
       Scenario: AC6.2 - Given I have typed in a partial tag, when there are no existing tags that match, and I am shown the
       message “No matching tags” in place of the autocompletion options, then I can add this new tag, and this
@@ -62,7 +62,7 @@ Feature: U20 - As Inaya, I want to be able to tag my renovation records with com
         Given I am on the renovation details page for the existing record, I can see a list of tags with names "tag1,tag2,tag3,tag4"
         And "ff" is not part of any tags in the tag list saved
         And I type in "ff"
-        And Message "No matching tags" is displayed
+        And Message for error "No matching tags" is displayed
         When I click the "+" button
         Then this tag is added to the database in lowercase
         And The tag appears in the autocomplete list when "f" is typed
