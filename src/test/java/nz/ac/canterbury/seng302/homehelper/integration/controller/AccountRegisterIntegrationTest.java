@@ -1,14 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import io.cucumber.java.bs.A;
 import jakarta.annotation.PostConstruct;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
-import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.AddressRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AddressService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
@@ -19,20 +16,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.core.Authentication;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.transaction.annotation.Transactional;
 
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 public class AccountRegisterIntegrationTest {

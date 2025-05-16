@@ -152,6 +152,7 @@ public class RenovationRecordService {
      * @param newName new name of the renovation record
      * @param newDescription new description of the renovation record
      * @param userEnteredRooms new rooms to be added to the renovation record
+     * @param address updated address object to be saved
      */
     public RenovationRecord saveEdits(RenovationRecord renovationRecord, String newName, String newDescription, List<Room> userEnteredRooms, Address address)
     {
