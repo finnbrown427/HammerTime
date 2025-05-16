@@ -2,6 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.repository;
 
 import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -21,6 +23,13 @@ public interface RenovationRecordRepository extends CrudRepository<RenovationRec
     List<RenovationRecord> findAll();
     List<RenovationRecord> findByIsPublicTrueOrderByCreatedTimestampDesc();
 
+    // Add this method to enable pagination for public records
+    @Query("SELECT r FROM RenovationRecord r WHERE r.isPublic = true ORDER BY r.createdTimestamp DESC")
+    Page<RenovationRecord> findByIsPublicTrueOrderByCreatedTimestampDesc(Pageable pageable);
+
+    @Query("SELECT DISTINCT r FROM RenovationRecord r " +
+            "WHERE r.isPublic = true OR r.account.id = :accountId")
+    Page<RenovationRecord> findAllOwnedOrPublicRecords(@Param("accountId") Long accountId, Pageable pageable);
 
     @Query("SELECT f FROM RenovationRecord f WHERE f.account.id = :accountID")
     List<RenovationRecord> findByAccount(@Param("accountID") long accountID);
