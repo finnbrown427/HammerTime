@@ -19,59 +19,136 @@
       <h2>My Renovations</h2>
     </a>
   </div>
-  <div class="card p-4 shadow-sm">
+  <div class="card p-4 shadow-sm " style="margin-bottom: 40px">
     <!-- Hidden field for form ID -->
     <input type="hidden" th:field="*{id}" th:value="${renovationTask.id}" />
     <h4 class="card-title mb-4" style="font-weight: bold;">Edit Renovation Task</h4>
     <form th:action="@{/editRenovationTask/{id}/update(id=${renovationTask.id})}" method="post">
-      <div class="mb-3">
-        <div>
-          <label for="name" class="form-label label-alternate">Name</label>
-          <input type="text" class="form-control" id="name" placeholder="Name"
-                 th:name="name" th:value="*{displayName}" th:classappend="${nameClass}" data-cy="name" autofocus>
-          <div class="invalid-feedback" th:text="${nameError}"></div>
-        </div>
-      </div>
-      <div class="mb-3">
-        <div>
-          <label for="taskDescription" class="form-label label-alternate">Task Description</label>
-          <textarea class="form-control" id="taskDescription" placeholder="Description"
-                    th:name="taskDescription" th:text="*{displayTaskDescription}" th:classappend="${descriptionClass}" data-cy="taskDescription"
-                    autofocus></textarea>
-          <div class="invalid-feedback" th:text="${descriptionError}"></div>
-          <p class="character-count label-alternate2" >
-            <span id="char" >0</span>/512
-          </p>
-        </div>
-      </div>
-      <div class="row g-3 pb-4">
-        <div class="col-md-6">
-          <div>
-            <label for="taskDueDate" class="form-label">Due Date</label>
-            <input id="taskDueDate" name="taskDueDate" class="form-control" th:value="*{displayDate}" th:name="taskDueDate" th:classappend="${dateClass}" type="date" />
-            <div class="invalid-feedback" th:text="${dateError}"></div>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <label for="roomSelection" class="form-label">Select Rooms</label>
-          <div class="dropdown" id="roomSelection">
-            <button class="btn btn-secondary dropdown-toggle w-100" type="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false">
-              Select Rooms
+
+      <div class="d-flex flex-column flex-md-row" style="gap: 30px;">
+
+        <!-- Icon and Modal Column -->
+        <div class="text-center mb-3 mb-md-0">
+          <div class="task-icon-container" style="position: relative; display: inline-block;">
+            <img th:id="iconImage" th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon"
+                 class="d-block mx-auto icon-image img-fluid" id="iconImage">
+            <button
+                    th:id="taskIconModalOpen"
+                    type="button"
+                    class="transparent-plus-btn position-absolute"
+                    style="top: -10px; right: -10px;"
+                    onclick="openModal()">
             </button>
-            <div class="dropdown-menu w-100" style="overflow-y: auto; max-height: 200px;">
-              <div th:each="room, iterStat : ${rooms}" class="dropdown-item" style="height: 30px" th:unless="${#lists.isEmpty(rooms)}">
-                <div class="form-check w-100">
-                  <input class="form-check-input" type="checkbox" name="roomSelection" th:value="${room.id}" th:id="'roomSelection' + ${iterStat.index}" style="margin-right: 10px;"
-                         th:checked="${#lists.contains(selectedRooms, room)}">
-                  <label class="form-check-label w-100 user-select-none" th:for="'roomSelection' + ${iterStat.index}" th:text="${room.name}" style="padding-left: 10px;"></label>
+          </div>
+
+          <!-- Grey Background -->
+          <div id="taskIconBackdrop" class="icon-modal-backdrop" onclick="closeModal()"></div>
+          <!-- Icon Picker Modal -->
+          <div id="taskIconModal" class="icon-modal">
+            <div class="modal-dialog" role="document" style="max-width: fit-content;">
+              <div class="modal-content p-3">
+                <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                  <h6 style="margin: 0;">Pick an Icon</h6>
+                  <button type="button" class="icon-modal-close-button" onclick="closeModal()" aria-label="Close">
+                    <img th:src="@{/images/x.svg}" alt="Close" width="26" height="26" />
+                  </button>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(3, 40px); grid-gap: 10px;">
+                  <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('wrench-adjustable-circle.svg'); ">
+                    <img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" class="img-fluid"
+                         style="width: 30px; height: 30px;" alt="Wrench Adjustable Circle">
+                  </button>
+                  <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('bricks.svg');">
+                    <img th:src="@{/images/task_icons/bricks.svg}" class="img-fluid" style="width: 30px; height: 30px;" alt="Bricks">
+                  </button>
+                  <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('brush.svg');">
+                    <img th:src="@{/images/task_icons/brush.svg}" class="img-fluid" style="width: 30px; height: 30px;" alt="Brush">
+                  </button>
+                  <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('bucket.svg');">
+                    <img th:src="@{/images/task_icons/bucket.svg}" class="img-fluid" style="width: 30px; height: 30px;" alt="Bucket">
+                  </button>
+                  <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('building.svg');">
+                    <img th:src="@{/images/task_icons/building.svg}" class="img-fluid"
+                         style="width: 30px; height: 30px;" alt="Building">
+                  </button>
+                  <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('cart2.svg');">
+                    <img th:src="@{/images/task_icons/cart2.svg}" class="img-fluid" style="width: 30px; height: 30px;" alt="Cart">
+                  </button>
+                  <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('cone-striped.svg');">
+                    <img th:src="@{/images/task_icons/cone-striped.svg}" class="img-fluid"
+                         style="width: 30px; height: 30px;" alt="Cone Striped">
+                  </button>
+                  <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('plug.svg');">
+                    <img th:src="@{/images/task_icons/plug.svg}" class="img-fluid" style="width: 30px; height: 30px;" alt="Plug">
+                  </button>
+                  <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('rulers.svg');">
+                    <img th:src="@{/images/task_icons/rulers.svg}" class="img-fluid" style="width: 30px; height: 30px;" alt="Rulers">
+                  </button>
                 </div>
               </div>
             </div>
           </div>
         </div>
+
+        <!-- Vertical Divider -->
+        <div class="d-none d-md-block" style="width: 1px; background-color: #ccc; height: auto; min-height: 400px;"></div>
+
+
+        <!-- Form Fields Column -->
+        <div style="flex-grow: 1;">
+          <!-- All form fields and buttons go here -->
+          <div class="mb-3">
+            <label for="name" class="form-label label-alternate">Name</label>
+            <input type="text" class="form-control" id="name" placeholder="Name"
+                   th:name="name" th:value="*{displayName}" th:classappend="${nameClass}" data-cy="name" autofocus>
+            <div class="invalid-feedback" th:text="${nameError}"></div>
+          </div>
+
+          <div class="mb-3">
+            <label for="taskDescription" class="form-label label-alternate">Task Description</label>
+            <textarea class="form-control" id="taskDescription" placeholder="Description"
+                      th:name="taskDescription" th:text="*{displayTaskDescription}" th:classappend="${descriptionClass}" data-cy="taskDescription"
+                      autofocus></textarea>
+            <div class="invalid-feedback" th:text="${descriptionError}"></div>
+            <p class="character-count label-alternate2"><span id="char">0</span>/512</p>
+          </div>
+
+          <div class="row g-3 pb-4">
+            <!-- Due Date -->
+            <div class="col-md-6">
+              <label for="taskDueDate" class="form-label">Due Date</label>
+              <input id="taskDueDate" name="taskDueDate" class="form-control" th:value="*{displayDate}" th:name="taskDueDate" th:classappend="${dateClass}" type="date" />
+              <div class="invalid-feedback" th:text="${dateError}"></div>
+            </div>
+
+            <!-- Room Selection -->
+            <div class="col-md-6">
+              <label for="roomSelection" class="form-label">Select Rooms</label>
+              <div class="dropdown" id="roomSelection">
+                <button class="btn btn-secondary dropdown-toggle w-100" type="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside" aria-expanded="false">
+                  Select Rooms
+                </button>
+                <div class="dropdown-menu w-100" style="overflow-y: auto; max-height: 200px;">
+                  <div th:each="room, iterStat : ${rooms}" class="dropdown-item" style="height: 30px" th:unless="${#lists.isEmpty(rooms)}">
+                    <div class="form-check w-100">
+                      <input class="form-check-input" type="checkbox" name="roomSelection" th:value="${room.id}"
+                             th:id="'roomSelection' + ${iterStat.index}" style="margin-right: 10px;"
+                             th:checked="${#lists.contains(selectedRooms, room)}">
+                      <label class="form-check-label w-100 user-select-none"
+                             th:for="'roomSelection' + ${iterStat.index}" th:text="${room.name}"
+                             style="padding-left: 10px;"></label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form Buttons -->
+          <button type="submit" class="btn submission-button" style="margin-right: 5px;">Submit</button>
+          <a th:href="@{/{id}/renovationDetails(id=${renovationTask.getRenovationRecordID()}, page=${page}, pageSize=${pageSize})}" class="btn secondary-button">Cancel</a>
+        </div>
       </div>
-      <button type="submit" class="btn submission-button" style="margin-right: 5px;">Submit</button>
-      <a th:href="@{/{id}/renovationDetails(id=${renovationTask.getRenovationRecordID()}, page=${page}, pageSize=${pageSize})}" class="btn secondary-button">Cancel</a>
     </form>
   </div>
 </div>
@@ -90,6 +167,74 @@ char.textContent = area.value.length;
 area.addEventListener('input', function () {
   char.textContent = this.value.length;
 });
+
+</script>
+
+<script>
+  // Open modal
+  function openModal() {
+    const modal = document.getElementById('taskIconModal');
+    const backdrop = document.getElementById('taskIconBackdrop');
+    modal.style.display = 'block';
+    if (backdrop) backdrop.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+    const firstButton = modal.querySelector('button.icon-button');
+    if (firstButton) firstButton.focus();
+  }
+
+  // Close modal
+  function closeModal() {
+    const modal = document.getElementById('taskIconModal');
+    const backdrop = document.getElementById('taskIconBackdrop');
+    modal.style.display = 'none';
+    if (backdrop) backdrop.style.display = 'none';
+    document.body.style.overflow = 'auto';
+  }
+
+  // Set task icon
+  function setTaskIcon(iconName) {
+    const icon = document.getElementById('iconImage');
+    if (icon && iconName) {
+      // WARNING THIS SRC LINK ONLY WORKS IN STAGING WILL NOT WORK IN PRODUCTION
+      // TODO Change this link in save to database task
+      icon.src = `/test/images/task_icons/${iconName}`;
+    }
+  }
+
+  // Trap focus within the modal so users cannot 'Tab' outside of it
+  document.addEventListener('keydown', function (e) {
+    const modal = document.getElementById('taskIconModal');
+    if (!modal || modal.style.display !== 'block') return;
+
+    const focusableElements = modal.querySelectorAll(
+            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+
+    if (focusableElements.length === 0) return;
+
+    const firstEl = focusableElements[0];
+    const lastEl = focusableElements[focusableElements.length - 1];
+
+    if (e.key === 'Tab') {
+      if (e.shiftKey) {
+        // Shift + Tab
+        if (document.activeElement === firstEl) {
+          lastEl.focus();
+          e.preventDefault();
+        }
+      } else {
+        // Tab
+        if (document.activeElement === lastEl) {
+          firstEl.focus();
+          e.preventDefault();
+        }
+      }
+    }
+
+    if (e.key === 'Escape') {
+      closeModal();
+    }
+  });
 
 </script>
 

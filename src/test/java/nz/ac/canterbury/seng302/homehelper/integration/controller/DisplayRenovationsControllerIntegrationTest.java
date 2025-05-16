@@ -312,7 +312,8 @@ public class DisplayRenovationsControllerIntegrationTest {
         Long accountId = account.getId();
 
         RenovationRecord record1 = new RenovationRecord("Bathroom Reno", "Tile and plumbing", new ArrayList<>(), account, null);
-        RenovationRecord record2 = new RenovationRecord("Kitchen Reno", "New cabinets and tile", new ArrayList<>(), account, null);
+        RenovationRecord record2 = new RenovationRecord("Public Kitchen Reno", "New cabinets and tile", new ArrayList<>(), account, null);
+        record2.setIsPublic(true);
         RenovationRecord record3 = new RenovationRecord("Garage", "Paint job", new ArrayList<>(), account, null);
         renovationRecordRepository.save(record1);
         renovationRecordRepository.save(record2);
@@ -323,7 +324,7 @@ public class DisplayRenovationsControllerIntegrationTest {
                 .toList();
         assertEquals(2, results.size());
         assertTrue(names.contains("Bathroom Reno"));
-        assertTrue(names.contains("Kitchen Reno"));
+        assertTrue(names.contains("Public Kitchen Reno"));
         assertFalse(names.contains("Garage"));
     }
 
