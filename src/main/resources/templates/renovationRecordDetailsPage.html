@@ -124,7 +124,7 @@
 <script th:inline="javascript">
     /*<![CDATA[*/
     const csrf_token = /*[[${_csrf.token}]]*/ 'token';
-    let allTagNames = /*[[${allTagNames}]]*/ [];
+    const allTagNames = /*[[${allTagNames}]]*/ [];
     /*]]>*/
 
     document.addEventListener("DOMContentLoaded", function() {

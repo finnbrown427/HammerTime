@@ -27,7 +27,7 @@ public class TagValidator {
      * @param tagList the list of tags to which the tag is being added
      * @return HashMap with the error message (if any) and errored status
      */
-    public HashMap<String, String> validateTag(String tagName, List<Tag> tagList) {
+    public Map<String, String> validateTag(String tagName, List<Tag> tagList) {
         boolean errored = false;
         String message = "";
 

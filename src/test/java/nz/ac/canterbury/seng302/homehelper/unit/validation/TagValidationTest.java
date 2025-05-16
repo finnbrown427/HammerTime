@@ -8,6 +8,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class TagValidationTest {
@@ -183,7 +185,7 @@ public class TagValidationTest {
     })
     public void testTagIsInvalidFormat(String tag, boolean expected) {
         List<Tag> tagArray = List.of();
-        HashMap<String, String> result = validator.validateTag(tag, tagArray);
+        Map<String, String> result = validator.validateTag(tag, tagArray);
         assertEquals(expected, Boolean.valueOf(result.get("errored")), "Failed on input: " + tag);
     }
 }

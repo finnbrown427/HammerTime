@@ -17,15 +17,12 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-
-import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -264,7 +261,7 @@ public class AddAndRemoveTagsFeature {
     @Then("The tag is not added to renovation record {string}")
     public void the_tag_is_not_added_to_renovation_record(String renovationName) {
         renovationRecord = renovationRecordService.getRenovationRecordById(renovationRecordId);
-        assertEquals(renovationRecord.getTags().size(), 5);
+        assertEquals(5, renovationRecord.getTags().size());
     }
 
     @Transactional

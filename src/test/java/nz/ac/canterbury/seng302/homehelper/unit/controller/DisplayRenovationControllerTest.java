@@ -27,6 +27,7 @@ public class DisplayRenovationControllerTest {
     private static final String RENOVATION_NAME = "House 2";
     private static final String OLD_DESCRIPTION = "Old description";
     private static final String TAG_NAME = "WOW";
+    private static final String INVALID_ONE_LETTER_TAGNAME = "w";
     private static final String TAG_NAME1 = "WOW1";
     private static final String TAG_NAME2 = "WOW2";
     private static final String TAG_NAME3 = "WOW3";
@@ -53,9 +54,9 @@ public class DisplayRenovationControllerTest {
         Account mockAccount = Mockito.mock(Account.class);
         when(mockAccount.getId()).thenReturn(accountId);
         when(mockAccount.getRenovationRecords()).thenReturn(new ArrayList<>());
-        RenovationRecord record = new RenovationRecord(RENOVATION_NAME, OLD_DESCRIPTION, new ArrayList<>(), mockAccount, null);
-        record.setId(id);
-        when(renovationRecordServiceSpy.getRenovationRecordById(id)).thenReturn(record);
+        RenovationRecord renoRecord = new RenovationRecord(RENOVATION_NAME, OLD_DESCRIPTION, new ArrayList<>(), mockAccount, null);
+        renoRecord.setId(id);
+        when(renovationRecordServiceSpy.getRenovationRecordById(id)).thenReturn(renoRecord);
 
 
         Long tagId = 1L;
@@ -82,10 +83,10 @@ public class DisplayRenovationControllerTest {
         Account mockAccount = Mockito.mock(Account.class);
         when(mockAccount.getId()).thenReturn(accountId);
         when(mockAccount.getRenovationRecords()).thenReturn(new ArrayList<>());
-        RenovationRecord record = new RenovationRecord(RENOVATION_NAME, OLD_DESCRIPTION, new ArrayList<>(), mockAccount, null);
-        record.setId(id);
-        record.setTags(tagArray);
-        when(renovationRecordServiceSpy.getRenovationRecordById(id)).thenReturn(record);
+        RenovationRecord renoRecord = new RenovationRecord(RENOVATION_NAME, OLD_DESCRIPTION, new ArrayList<>(), mockAccount, null);
+        renoRecord.setId(id);
+        renoRecord.setTags(tagArray);
+        when(renovationRecordServiceSpy.getRenovationRecordById(id)).thenReturn(renoRecord);
 
 
         Long tagId = 1L;
@@ -111,10 +112,10 @@ public class DisplayRenovationControllerTest {
         Account mockAccount = Mockito.mock(Account.class);
         when(mockAccount.getId()).thenReturn(accountId);
         when(mockAccount.getRenovationRecords()).thenReturn(new ArrayList<>());
-        RenovationRecord record = new RenovationRecord(RENOVATION_NAME, OLD_DESCRIPTION, new ArrayList<>(), mockAccount, null);
-        record.setId(id);
-        record.setTags(tagArray);
-        when(renovationRecordServiceSpy.getRenovationRecordById(id)).thenReturn(record);
+        RenovationRecord renoRecord = new RenovationRecord(RENOVATION_NAME, OLD_DESCRIPTION, new ArrayList<>(), mockAccount, null);
+        renoRecord.setId(id);
+        renoRecord.setTags(tagArray);
+        when(renovationRecordServiceSpy.getRenovationRecordById(id)).thenReturn(renoRecord);
 
         Long tagId = 1L;
         Tag tag = new Tag(TAG_NAME);
@@ -125,5 +126,33 @@ public class DisplayRenovationControllerTest {
 
         assertEquals(406, response.getStatusCode().value());
         assertEquals(DUPLICATE_TAG_RESPONSE_MESSAGE, response.getBody());
+    }
+
+    @Test
+    void testAddTag_InvalidNameWithOnlyOneLetter_TagNotAdded() {
+        Long id = 2L;
+        List<Tag> tagArray = new ArrayList<>();
+        tagArray.add(new Tag(TAG_NAME));
+        tagArray.add(new Tag(TAG_NAME1));
+        tagArray.add(new Tag(TAG_NAME2));
+        tagArray.add(new Tag(TAG_NAME3));
+
+        Account mockAccount = Mockito.mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(mockAccount.getRenovationRecords()).thenReturn(new ArrayList<>());
+        RenovationRecord renoRecord = new RenovationRecord(RENOVATION_NAME, OLD_DESCRIPTION, new ArrayList<>(), mockAccount, null);
+        renoRecord.setId(id);
+        renoRecord.setTags(tagArray);
+        when(renovationRecordServiceSpy.getRenovationRecordById(id)).thenReturn(renoRecord);
+
+        Long tagId = 1L;
+        Tag tag = new Tag(INVALID_ONE_LETTER_TAGNAME);
+        tag.setId(tagId);
+        when(tagServiceSpy.getTag(INVALID_ONE_LETTER_TAGNAME)).thenReturn(tag);
+        when(renovationRecordServiceSpy.addTagToRenovationRecord(id, tag)).thenReturn(false);
+        ResponseEntity<String> response = displayRenovationsController.addTag(INVALID_ONE_LETTER_TAGNAME,id);
+
+        assertEquals(400, response.getStatusCode().value());
+        assertEquals(NON_SUCCESS_RESPONSE_MESSAGE, response.getBody());
     }
 }
