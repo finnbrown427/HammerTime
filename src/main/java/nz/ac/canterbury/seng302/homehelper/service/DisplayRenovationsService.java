@@ -11,7 +11,10 @@ import java.util.List;
  */
 @Service
 public class DisplayRenovationsService {
+    private final int defaultPageSize = 2;
     private static final int NO_ELEMENTS = 0;
+
+
 
     /**
      * This method sets up the pagination attributes for the model.
@@ -29,6 +32,7 @@ public class DisplayRenovationsService {
         model.addAttribute("baseUrl", baseUrl);
         model.addAttribute("pageSize", pageSize);
     }
+
 
     /**
      * This method calculates the pagination for the renovation details page.
@@ -80,8 +84,9 @@ public class DisplayRenovationsService {
      * @param allRecords the list of all renovation records (ideally belonging to the displayed renovation)
      * @param page the current page number
      * @param pageSize the number of renovation records per page
+     * @param baseUrl the base URL for pagination links
      */
-    public void calculateRenovationRecordPagination(Model model, List<RenovationRecord> allRecords, int page, int pageSize) {
+    public void calculateRenovationRecordPagination(Model model, List<RenovationRecord> allRecords, int page, int pageSize, String baseUrl) {
         if (pageSize <= 0) {
             pageSize = 2;
         }
@@ -90,7 +95,7 @@ public class DisplayRenovationsService {
         }
 
         if (allRecords.isEmpty()) {
-            setUpPagination(model, NO_ELEMENTS, NO_ELEMENTS, NO_ELEMENTS, "browseRenovationsPage?page=", NO_ELEMENTS);
+            setUpPagination(model, NO_ELEMENTS, NO_ELEMENTS, NO_ELEMENTS, baseUrl, NO_ELEMENTS);
             model.addAttribute("pagedRecords", List.of());
             return;
         }
@@ -104,8 +109,10 @@ public class DisplayRenovationsService {
         int toIndex = Math.min(fromIndex + pageSize, allRecords.size());
 
         List<RenovationRecord> pagedRecords = allRecords.subList(fromIndex, toIndex);
+
         // Pagination attributes
-        setUpPagination(model, allRecords.size(), page, totalPages, "browseRenovationsPage?page=", pageSize);
+        setUpPagination(model, allRecords.size(), page, totalPages, baseUrl, pageSize);
         model.addAttribute("pagedRecords", pagedRecords);
     }
+
 }

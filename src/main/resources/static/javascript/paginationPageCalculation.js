@@ -8,9 +8,9 @@ function updatePageSize() {
     }
 
     let newPageSize = baseCount;
-    if (width < 990 && width >= 600) {
+    if (width < 990 && width >= 750) {
         newPageSize = mediumWindowCount;
-    } else if (width < 600) {
+    } else if (width < 750) {
         newPageSize = smallWindowCount;
     }
 

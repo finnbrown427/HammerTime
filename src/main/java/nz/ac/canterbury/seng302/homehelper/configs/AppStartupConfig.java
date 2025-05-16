@@ -1,38 +1,25 @@
 package nz.ac.canterbury.seng302.homehelper.configs;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
-import nz.ac.canterbury.seng302.homehelper.entity.Account;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.service.AccountService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.RoomService;
-import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.ui.Model;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
- * This class is used to create a default account if one does not exist
+ * This class creates default test data for development and staging profiles.
+ * Used ChatGPT to generate the test data.
  */
 @Profile("app | staging")
 @Configuration
@@ -40,7 +27,95 @@ import java.util.Random;
 @Transactional
 public class AppStartupConfig implements ApplicationRunner {
 
-    Logger logger = LoggerFactory.getLogger(AppStartupConfig.class);
+    private static final Logger logger = LoggerFactory.getLogger(AppStartupConfig.class);
+
+    private static final int PUBLIC_RECORDS_PER_USER = 50;
+    private static final int PRIVATE_RECORDS_PER_USER = 50;
+    private static final int MIN_TASKS = 30;
+    private static final int MAX_TASKS = 45;
+    private static final int MIN_ROOMS = 2;
+    private static final int MAX_ROOMS = 6;
+    private static final int MIN_TAGS = 1;
+    private static final int MAX_TAGS = 5;
+
+    private final List<String> recordNames = Arrays.asList(
+            "Modern Kitchen Revamp", "En-suite Bath Upgrade", "Spacious Living Area Remodel", "Cozy Bedroom Makeover",
+            "Garage Storage Overhaul", "Attic Conversion to Office", "Basement Home Theater Setup", "Outdoor Patio Expansion",
+            "Master Suite Transformation", "Guest Bathroom Refresh", "Open-plan Loft Renovation", "Custom Walk-in Closet Installation",
+            "Solar Roof Installation", "Home Gym Construction", "Pantry Organization Upgrade", "Mudroom Entry Conversion",
+            "Sunroom Enclosure Build", "Game Room Arcade Setup", "Wine Cellar Climate Control", "Garage Door Replacement",
+            "Basement Waterproofing Project", "Front Porch Restoration", "Exterior Facade Painting", "Master Bathroom Spa Remodel",
+            "Minimalist Studio Redesign", "Smart Home Office Integration", "Family Playroom Revitalization", "Eco-friendly Kitchen Retrofit",
+            "Rustic Cabin Interior Refresh", "Urban Loft Industrial Makeover", "Luxury Bathroom Retile and Remodel", "Vintage Style Dining Room Upgrade"
+    );
+
+    private final List<String> roomNames = Arrays.asList(
+            "Kitchen", "Bathroom", "Living Room", "Bedroom", "Garage", "Dining Room",
+            "Office", "Basement", "Attic", "Patio", "Closet", "Hallway", "Laundry Room",
+            "Sunroom", "Home Gym", "Pantry", "Mudroom", "Game Room", "Wine Cellar", "Front Porch"
+    );
+
+    /**
+     * Map of task title to its exact description to ensure consistency.
+     */
+    private final Map<String, String> taskMap = Map.ofEntries(
+            Map.entry("Paint Walls", "Apply two coats of paint to all interior walls."),
+            Map.entry("Install Cabinets", "Remove existing cabinets and install new soft-close units with hardware."),
+            Map.entry("Replace Flooring", "Fix subfloor imperfections then lay luxury vinyl plank flooring across the entire room."),
+            Map.entry("Upgrade Lighting", "Upgrade ceiling and wall fixtures to energy-efficient LEDs with dimmers."),
+            Map.entry("Landscape Garden", "Plant shrubs and install mulch in the front yard area."),
+            Map.entry("Install Insulation", "Add R-13 insulation to attic walls and ceilings for better thermal performance."),
+            Map.entry("Retile Shower", "Remove old tile and re-tile the shower stall with slip-resistant porcelain."),
+            Map.entry("Assemble Furniture", "Assemble and arrange Scandinavian-style furniture for optimal use of space."),
+            Map.entry("Mount TV", "Mount a 55-inch TV securely on the living room wall and conceal wires."),
+            Map.entry("Install Smart Thermostat", "Install a Wi-Fi enabled thermostat and configure programming schedules."),
+            Map.entry("Refinish Hardwood Floors", "Sand, stain, and seal hardwood floors to a matte finish."),
+            Map.entry("Repair Drywall", "Patch holes and smooth drywall joints before painting."),
+            Map.entry("Replace Windows", "Replace all window units with double-glazed frames for insulation."),
+            Map.entry("Seal Garage Floor", "Seal and epoxy the garage floor for durability and easy cleaning."),
+            Map.entry("Build Deck", "Construct a timber deck with railings and composite decking boards."),
+            Map.entry("Paint Trim", "Prime and paint all trim around doors and windows."),
+            Map.entry("Sand and Stain Deck", "Sand and stain the outdoor deck, then seal for weather protection."),
+            Map.entry("Install Kitchen Backsplash", "Install a decorative tile backsplash behind the kitchen counters."),
+            Map.entry("Install Mosaic Backsplash", "Install mosaic tile backsplash behind kitchen counters with grout sealing."),
+            Map.entry("Upgrade Bathroom Fixtures", "Upgrade the sink, faucet, and showerhead fixtures in the bathroom."),
+            Map.entry("Install New Doors", "Install solid-core interior doors with new hardware knobs and hinges."),
+            Map.entry("Install Solar Panels", "Install photovoltaic solar panels on the roof with proper mounting and wiring."),
+            Map.entry("Upgrade HVAC", "Replace old HVAC unit with a high-efficiency model and configure thermostat controls."),
+            Map.entry("Lay Carpet", "Install plush wall-to-wall carpet with moisture-resistant underlay."),
+            Map.entry("Install Smart Locks", "Fit keyless smart lock system on main entry doors and integrate with home network."),
+            Map.entry("Install Security System", "Install motion sensors, cameras, and alarm system connected to monitoring service."),
+            Map.entry("Build Pergola", "Construct a wooden pergola in the backyard with weather-treated beams."),
+            Map.entry("Install French Doors", "Install double French doors with glass panes and adjustable blinds."),
+            Map.entry("Refinish Bathroom Vanity", "Sand, repaint, and seal the bathroom vanity cabinets and countertop."),
+            Map.entry("Install Skylights", "Cut roof openings and install skylight windows with flashing and seals."),
+            Map.entry("Install Ceiling Fan", "Mount ceiling fan in bedroom and connect to existing wiring."),
+            Map.entry("Replace Bulbs", "Replace all light bulbs with energy-efficient LED bulbs."),
+            Map.entry("Clean Gutters", "Clean and clear gutters of debris and check for damage."),
+            Map.entry("Paint Exterior", "Apply exterior-grade paint to all external walls and trim."),
+            Map.entry("Power Wash Deck", "Power wash the deck surface to remove dirt and mildew."),
+            Map.entry("Seal Driveway", "Apply sealant to concrete driveway to protect against weather.")
+    );
+
+    private final List<LocalDate> possibleDates = Arrays.asList(
+            LocalDate.parse("2025-12-01"),
+            LocalDate.parse("2026-03-15"),
+            LocalDate.parse("2026-07-20"),
+            LocalDate.parse("2026-11-05"),
+            LocalDate.parse("2027-02-10"),
+            LocalDate.parse("2027-06-30"),
+            LocalDate.parse("2027-12-15"),
+            LocalDate.parse("2028-05-10"),
+            LocalDate.parse("2028-09-01"),
+            LocalDate.parse("2029-03-22")
+    );
+
+    private final List<String> tagNames = Arrays.asList(
+            "maintenance", "urgent", "electrical", "plumbing", "painting", "flooring", "carpentry",
+            "lighting", "landscaping", "decor", "insulation", "tiles", "roofing", "garden", "security",
+            "smart-home", "sustainability", "hvac", "roofing", "patio", "gym", "pantry", "mudroom",
+            "waterproofing", "cleaning", "storage", "power-wash"
+    );
 
     @Autowired
     private AccountService accountService;
@@ -57,207 +132,132 @@ public class AppStartupConfig implements ApplicationRunner {
     @Autowired
     private TagService tagService;
 
-    private static final int NUM_RECORDS = 5;
-    private static final int NUM_PUBLIC_RECORDS = 50;
-    private static final int NUM_ROOMS_PER_RECORD = 5;
-    private static final int NUM_TASKS_PER_RECORD = 25;
-    private static final int LARGE_TASK_COUNT = 45;
-    private final int NUM_TAGS_PER_RECORD = 5;
-
-
-    /**
-     * Creates a default account if one does not exist
-     * @param args command line arguments (required for override but never used)
-     */
     @Override
     public void run(ApplicationArguments args) {
         Account account1 = addDefaultAccount("john@example.com", "john", "j", "P4$$word", "ROLE_CONFIRMED");
         Account account2 = addDefaultAccount("jane@example.com", "jane", "j", "P4$$word", "ROLE_CONFIRMED");
         addDefaultAccount("bob@example.com", "bob", "b", "P4$$word", "ROLE_UNCONFIRMED");
 
-        addTestData(account1);
-        addTestData(account2);
-        addTestPublicData(account1);
-        addTestPublicData(account2);
+        addTestData(account1, false);
+        addTestData(account2, false);
+        addTestData(account1, true);
+        addTestData(account2, true);
     }
 
-    /**
-     * Adds a default account if one does not exist
-     * @param email the email address of the account
-     * @param firstName the first name of the account
-     * @param lastName the last name of the account
-     * @param password the password of the account
-     * @param role the role to give the account
-     */
     private Account addDefaultAccount(String email, String firstName, String lastName, String password, String role) {
         if (!accountService.accountExists(email)) {
             Account account = new Account(email, firstName, lastName, password);
             account.grantAuthority(role);
             accountService.addAccount(account);
-            if (role.equals("ROLE_CONFIRMED")) {
-                String confirmationCode = account.getConfirmationCode();
-                Model model = null;
-                accountService.confirmAccount(account, confirmationCode, model);
+            if ("ROLE_CONFIRMED".equals(role)) {
+                accountService.confirmAccount(account, account.getConfirmationCode(), null);
             }
             return account;
         }
         return null;
     }
 
-    private void addTestPublicData(Account account) {
-        List<String> recordNames = Arrays.asList("Public Renovation", "Public Upgrade", "Public Room Remodel", "Public Makeover", "Public Conversion");
-        List<String> roomNames = Arrays.asList("Kitchen", "Bathroom", "Living Room", "Bedroom", "Garage");
-        List<String> taskDescriptions = Arrays.asList("Paint walls", "Install new flooring", "Replace cabinets", "Upgrade lighting", "Add new furniture");
-        List<String> taskNames = Arrays.asList("Painting", "Flooring", "Cabinets", "Lighting", "Furniture");
-        List<LocalDate> localDate = Arrays.asList(LocalDate.parse("2026-11-12"), LocalDate.parse("2027-11-12"), LocalDate.parse("2027-08-02"), LocalDate.parse("2028-01-01"), LocalDate.parse("2029-01-01"), LocalDate.parse("2029-05-01"));
-
-        List<String> tagNames = Arrays.asList("project", "rebuild", "upgrade", "demolition", "starter", "A REALLLLLLLLLYYYYYYY LOOOONNGGG Tag", "another really long tag that takes up a lot of space", "This is a task that should take up lots of space because big one");
-        List<Tag> tags = new ArrayList<>();
-        for (String tagName : tagNames) {
-            Tag tag = tagService.getTag(tagName);
-            tags.add(tag);
-        }
-
+    /**
+     * Create test data with cohesive topics for either public or private records.
+     */
+    private void addTestData(Account account, boolean isPublic) {
         Random random = new Random();
+        int recordCount = isPublic ? PUBLIC_RECORDS_PER_USER : PRIVATE_RECORDS_PER_USER;
 
-        for (int i = 0; i < NUM_PUBLIC_RECORDS; i++) {
-            RenovationRecord renovationRecord = new RenovationRecord(recordNames.get(random.nextInt(recordNames.size())), "Renovation Record Description Goes Here", new ArrayList<>(), account, List.of());
-            renovationRecord.setIsPublic(true);
-            LocalDate baseDate = LocalDate.now().minusDays(1); // yesterday
-            LocalDateTime dateTime = baseDate.atStartOfDay()
-                    .plusHours(random.nextInt(24))
-                    .plusMinutes(random.nextInt(60))
-                    .plusSeconds(random.nextInt(60));
-            renovationRecord.setCreatedTimestamp(dateTime);
-            List<Room> rooms = new ArrayList<>();
-            List<Task> tasks = new ArrayList<>();
-            for (int j = 0; j < NUM_ROOMS_PER_RECORD; j++) {
-                Room room = new Room();
-                room.setName(roomNames.get(random.nextInt(roomNames.size())));
-                room.setRenovationRecord(renovationRecord);
-                rooms.add(room);
-            }
+        // Pre-fetch Tag entities
+        List<Tag> tagsPool = tagNames.stream()
+                .map(tagService::getTag)
+                .collect(Collectors.toList());
 
-            for (int k = 0; k < NUM_TASKS_PER_RECORD; k++) {
-                Task task = new Task();
-                task.setName(taskNames.get(random.nextInt(taskDescriptions.size())));
-                task.setDescription(taskDescriptions.get(random.nextInt(taskDescriptions.size())));
-                task.setRenovationRecord(renovationRecord);
-                task.setRooms(rooms);
-                task.setDate(localDate.get(random.nextInt(localDate.size())));
-                tasks.add(task);
-            }
+        for (int i = 0; i < recordCount; i++) {
+            String name = recordNames.get(random.nextInt(recordNames.size()));
+            String topicKey = Arrays.stream(name.toLowerCase().split("\\W+"))
+                    .filter(w -> roomNames.stream().anyMatch(r -> r.toLowerCase().contains(w)))
+                    .findFirst()
+                    .orElse("");
 
-            for (Room room : rooms) {
-                room.setTasks(tasks);
-            }
+            String description = String.format("Auto-generated %s for %s tasks.",
+                    isPublic ? "public record" : "private record", name.toLowerCase());
 
-            renovationRecord.setRooms(rooms);
-            renovationRecord.setTasks(tasks);
-
-            renovationRecordService.save(renovationRecord);
-
-            int numTags = random.nextInt(NUM_TAGS_PER_RECORD)+1;
-            for (int l = 0; l < numTags; l++) {
-                renovationRecordService.addTagToRenovationRecord(renovationRecord.getId(), tags.get(random.nextInt(tags.size())));
-            }
-
-            for (Room room : rooms) {
-                roomService.saveRoom(room);
-            }
-            for (Task task : tasks) {
-                taskService.saveTask(task);
-            }
-            for (Room room : rooms) {
-                roomService.saveRoom(room);
-            }
-        }
-    }
-
-    private void addTestData(Account account) {
-        List<String> recordNames = Arrays.asList("Kitchen Renovation", "Bathroom Upgrade", "Living Room Remodel", "Bedroom Makeover", "Garage Conversion");
-        List<String> roomNames = Arrays.asList("Kitchen", "Bathroom", "Living Room", "Bedroom", "Garage");
-        List<String> taskDescriptions = Arrays.asList(
-                "Paint all interior walls with a moisture-resistant primer followed by two coats of matte-finish color.",
-                "Install luxury vinyl plank flooring, ensuring all subfloor imperfections are corrected before laying.",
-                "Dismantle and replace old wooden cabinets with modern, soft-close modular units.",
-                "Upgrade ceiling and wall lighting to energy-efficient LED fixtures with dimming capabilities.",
-                "Assemble and arrange new Scandinavian-style furniture pieces to maximize space and usability."
-        );
-        List<String> taskNames = Arrays.asList("Painting", "Flooring", "Cabinets", "Lighting", "Furniture");
-        List<LocalDate> localDates = Arrays.asList(
-                LocalDate.parse("2026-11-12"),
-                LocalDate.parse("2027-11-12"),
-                LocalDate.parse("2027-08-02"),
-                LocalDate.parse("2028-01-01"),
-                LocalDate.parse("2029-01-01"),
-                LocalDate.parse("2029-05-01")
-        );
-
-        List<String> tagNames = Arrays.asList("project", "rebuild", "upgrade", "demolition", "starter", "A REALLLLLLLLLYYYYYYY LOOOONNGGG Tag", "another really long tag that takes up a lot of space", "This is a task that should take up lots of space because big one");
-        List<Tag> tags = new ArrayList<>();
-        for (String tagName : tagNames) {
-            Tag tag = tagService.getTag(tagName);
-            tags.add(tag);
-        }
-
-        Random random = new Random();
-
-        for (int i = 0; i < NUM_RECORDS; i++) {
-            RenovationRecord renovationRecord = new RenovationRecord(
-                    recordNames.get(i % recordNames.size()),
-                    "Renovation Record Description Goes Here",
-                    new ArrayList<>(),
-                    account,
-                    List.of()
+            RenovationRecord record = new RenovationRecord(name, description, new ArrayList<>(), account, List.of());
+            record.setIsPublic(isPublic);
+            record.setCreatedTimestamp(
+                    LocalDateTime.now()
+                            .minusDays(random.nextInt(30))
+                            .minusHours(random.nextInt(24))
+                            .minusMinutes(random.nextInt(60))
             );
 
-            List<Room> rooms = new ArrayList<>();
-            List<Task> tasks = new ArrayList<>();
+            // Rooms matching topic
+            List<String> matchedRoomNames = roomNames.stream()
+                    .filter(r -> r.toLowerCase().contains(topicKey))
+                    .collect(Collectors.toList());
+            if (matchedRoomNames.isEmpty()) {
+                matchedRoomNames = new ArrayList<>(roomNames);
+            }
 
-            for (int j = 0; j < NUM_ROOMS_PER_RECORD; j++) {
+            int numRooms = MIN_ROOMS + random.nextInt(MAX_ROOMS - MIN_ROOMS + 1);
+            // Ensure more than one room type
+            if (matchedRoomNames.size() == 1 && numRooms > 1) {
+                List<String> others = new ArrayList<>(roomNames);
+                others.remove(matchedRoomNames.get(0));
+                matchedRoomNames.add(others.get(random.nextInt(others.size())));
+            }
+
+            List<Room> rooms = new ArrayList<>();
+            for (int r = 0; r < numRooms; r++) {
+                String rm = matchedRoomNames.get(random.nextInt(matchedRoomNames.size()));
                 Room room = new Room();
-                room.setName(roomNames.get(j % roomNames.size()));
-                room.setRenovationRecord(renovationRecord);
+                room.setName(rm);
+                room.setRenovationRecord(record);
                 rooms.add(room);
             }
 
-            int taskCount = random.nextBoolean()
-                    ? NUM_TASKS_PER_RECORD
-                    : LARGE_TASK_COUNT;
+            // Tasks: select from taskMap to ensure title-description match
+            List<String> allTitles = new ArrayList<>(taskMap.keySet());
+            List<String> matchedTitles = allTitles.stream()
+                    .filter(t -> t.toLowerCase().contains(topicKey))
+                    .collect(Collectors.toList());
+            if (matchedTitles.isEmpty()) matchedTitles = allTitles;
 
-            logger.info("Adding {} tasks to renovation record with name {}", taskCount, renovationRecord.getName());
-            for (int k = 0; k < taskCount; k++) {
+            int taskCount = MIN_TASKS + random.nextInt(MAX_TASKS - MIN_TASKS + 1);
+            List<Task> tasks = new ArrayList<>();
+            for (int t = 0; t < taskCount; t++) {
+                String title = matchedTitles.get(random.nextInt(matchedTitles.size()));
                 Task task = new Task();
-                task.setName(taskNames.get(k % taskNames.size()) + " Task #" + (k + 1));
-                task.setDescription(taskDescriptions.get(k % taskDescriptions.size()));
-                task.setDate(localDates.get(k % localDates.size()));
-                task.setRooms(rooms);
-                task.setRenovationRecord(renovationRecord);
+                task.setName(title);
+                task.setDescription(taskMap.get(title));
+                if (random.nextBoolean()) {
+                    task.setDate(possibleDates.get(random.nextInt(possibleDates.size())));
+                }
+                if (random.nextBoolean()) {
+                    task.setRooms(rooms);
+                }
+                task.setRenovationRecord(record);
                 tasks.add(task);
             }
 
-            for (Room room : rooms) {
-                room.setTasks(tasks);
+            record.setRooms(rooms);
+            record.setTasks(tasks);
+            renovationRecordService.save(record);
+
+            // Tags matching topic
+            List<Tag> matchedTags = tagsPool.stream()
+                    .filter(t -> t.getName().toLowerCase().contains(topicKey))
+                    .collect(Collectors.toList());
+            if (matchedTags.isEmpty()) matchedTags = tagsPool;
+
+            int numTags = MIN_TAGS + random.nextInt(MAX_TAGS - MIN_TAGS + 1);
+            for (int tg = 0; tg < numTags; tg++) {
+                renovationRecordService.addTagToRenovationRecord(
+                        record.getId(), matchedTags.get(random.nextInt(matchedTags.size())));
             }
 
-            renovationRecord.setRooms(rooms);
-            renovationRecord.setTasks(tasks);
+            // Persist rooms & tasks
+            rooms.forEach(roomService::saveRoom);
+            tasks.forEach(taskService::saveTask);
 
-
-            renovationRecordService.save(renovationRecord);
-
-            int numTags = random.nextInt(NUM_TAGS_PER_RECORD)+1;
-            for (int l = 0; l < numTags; l++) {
-                renovationRecordService.addTagToRenovationRecord(renovationRecord.getId(), tags.get(random.nextInt(tags.size())));
-            }
-
-            for (Room room : rooms) {
-                roomService.saveRoom(room);
-            }
-            for (Task task : tasks) {
-                taskService.saveTask(task);
-            }
+            logger.debug("Created {} '{}' with {} rooms, {} tasks, {} tags", isPublic ? "public record" : "private record", name, rooms.size(), tasks.size(), numTags);
         }
     }
 }

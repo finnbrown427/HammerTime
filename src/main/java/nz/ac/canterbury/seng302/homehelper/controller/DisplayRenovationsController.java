@@ -25,7 +25,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.UriUtils;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -44,6 +46,9 @@ public class DisplayRenovationsController {
 
     private final DisplayRenovationsService displayRenovationsService;
 
+    private static final String DEFAULT_FIRST_PAGE = "1";
+    private static final String DEFAULT_PAGE_SIZE = "9";
+    private static final String DEFAULT_QUERY = "";
 
     public DisplayRenovationsController(RenovationRecordService renovationRecordService, AccountService accountService, DisplayRenovationsService displayRenovationsService, TagService tagService) {
         this.renovationRecordService = renovationRecordService;
@@ -159,7 +164,8 @@ public class DisplayRenovationsController {
         }
 
         List<RenovationRecord> publicRenovationRecords = renovationRecordService.getAllPublicRenovationRecords();
-        displayRenovationsService.calculateRenovationRecordPagination(model, publicRenovationRecords, page, pageSize);
+        String baseURL = "browseRenovationsPage?page=";
+        displayRenovationsService.calculateRenovationRecordPagination(model, publicRenovationRecords, page, pageSize, baseURL);
 
         model.addAttribute("records", publicRenovationRecords);
         return "browseRenovationsPage";
@@ -268,9 +274,22 @@ public class DisplayRenovationsController {
         return ResponseEntity.ok("Tag removed successfully!");
     }
 
+    /**
+     * Processes search queries to return both private records owned by the user and public renovation records
+     * matching the search query. It combines the private and public results, and then applies pagination
+     *
+     * @param query the search query string
+     * @param model the model to hold attributes for rendering the view
+     * @param page the current page number for pagination
+     * @param pageSize the number of records to display per page
+     * @return renovationSearchResultsPage template page
+     */
     @GetMapping("/renovationSearchResultsPage")
-    public String showSearchResults(@RequestParam(value = "query", required = false, defaultValue = "") String query, Model model) {
+    public String showSearchResults(@RequestParam(value = "query", required = false, defaultValue = DEFAULT_QUERY) String query, Model model,
+                                    @RequestParam(defaultValue = DEFAULT_FIRST_PAGE) int page,
+                                    @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) int pageSize) {
         logger.info("GET /renovationSearchResultsPage with query: '{}'", query);
+
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
@@ -294,6 +313,9 @@ public class DisplayRenovationsController {
                 combined.add(r);
             }
         }
+
+        String baseURL = "renovationSearchResultsPage?query=" + UriUtils.encode(query, StandardCharsets.UTF_8) + "&page=";
+        displayRenovationsService.calculateRenovationRecordPagination(model, combined, page, pageSize, baseURL);
 
         model.addAttribute("records", combined);
         model.addAttribute("query", query);
