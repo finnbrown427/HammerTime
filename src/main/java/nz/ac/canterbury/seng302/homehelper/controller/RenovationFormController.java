@@ -542,4 +542,23 @@ public class RenovationFormController {
         }
         return ResponseEntity.ok("Room added successfully!"); // Success message
     }
+
+    @PostMapping("/setTaskIcon")
+    public ResponseEntity<String> setTaskIcon(@RequestParam Long taskId, @RequestParam String iconFilename) {
+        Task task = taskService.getTaskById(taskId);
+
+        logger.info("Setting icon for task with ID: {}", taskId);
+        logger.info(task.toString());
+
+        if (task == null) {
+            return ResponseEntity.badRequest().body("Task not found");
+        }
+
+
+
+        task.setIcon(iconFilename);
+        taskService.saveTask(task);
+
+        return ResponseEntity.ok("Icon set successfully");
+    }
 }
