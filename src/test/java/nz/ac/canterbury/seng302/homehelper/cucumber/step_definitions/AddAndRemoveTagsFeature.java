@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.UnsupportedEncodingException;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -27,8 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 public class AddAndRemoveTagsFeature {
@@ -80,9 +80,9 @@ public class AddAndRemoveTagsFeature {
     @And("the user is logged successfully into user {string} with password {string}")
     public void i_successfully_log_into_user(String username, String password) throws Exception {
         result = mockMvc.perform(post("/login")
-                        .param("username", username)
-                        .param("password", password)
-                        .with(csrf()))
+                                         .param("username", username)
+                                         .param("password", password)
+                                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andReturn();
 
@@ -94,18 +94,19 @@ public class AddAndRemoveTagsFeature {
     @Given("I am on the renovation details page for the existing record, I can see a list of tags with names {string}")
     public void i_am_on_the_renovation_details_page_for_the_existing_record(String listOfTagNames) throws Exception {
         result = mockMvc.perform(get("/" + renovationRecordId + "/renovationDetails")
-                        .session(session)
-                        .with(csrf()))
+                                         .session(session)
+                                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
 
         String html = result.getResponse().getContentAsString();
 
-        for (String expectedTag : listOfTagNames.split(",")) {
+        for(String expectedTag : listOfTagNames.split(",")) {
             String trimmed = expectedTag.trim();
             assertTrue(html.contains(trimmed));
         }
     }
+
 
     @When("I click a little \"x\" icon next to the first tag")
     public void i_click_the_x_icon_next_to_the_tag() throws Exception {
@@ -117,9 +118,9 @@ public class AddAndRemoveTagsFeature {
         int firstTagId = Integer.parseInt(m.group(1));
 
         mockMvc.perform(post("/removeTag")
-                        .with(csrf())
-                        .param("tagId", String.valueOf(firstTagId))
-                        .param("renovationId", String.valueOf(renovationRecordId)))
+                                .with(csrf())
+                                .param("tagId", String.valueOf(firstTagId))
+                                .param("renovationId", String.valueOf(renovationRecordId)))
                 .andExpect(status().isOk())
                 .andExpect(content().string("Tag removed successfully!"));
     }
@@ -128,8 +129,8 @@ public class AddAndRemoveTagsFeature {
     @Then("only that tag is removed both from the ui and from that renovation record")
     public void the_tag_is_removed_both_from_the_tag_and_renovation_record() throws Exception {
         MvcResult mvcResult = mockMvc.perform(get("/" + renovationRecordId + "/renovationDetails")
-                        .session(session)
-                        .with(csrf()))
+                                                      .session(session)
+                                                      .with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
 
@@ -143,10 +144,10 @@ public class AddAndRemoveTagsFeature {
     @When("I input a tag with inappropriate name {string}")
     public void i_input_a_inappropriate_tag_name(String tagName) throws Exception {
         result = mockMvc.perform(post("/addTag")
-                        .session(session)
-                        .with(csrf())
-                        .param("tagName", tagName)
-                        .param("renovationId", String.valueOf(renovationRecordId)))
+                                         .session(session)
+                                         .with(csrf())
+                                         .param("tagName", tagName)
+                                         .param("renovationId", String.valueOf(renovationRecordId)))
                 .andReturn();
     }
 
@@ -162,4 +163,114 @@ public class AddAndRemoveTagsFeature {
         assertFalse(updatedRecord.getTags().stream().anyMatch(tag -> tag.getName().equalsIgnoreCase(tagNameToCheck)));
     }
 
+//    AC2
+
+    @When("I add the invalid tag {string}")
+    public void i_add_the_invalid_tag(String invalidTag) throws Exception {
+        result = mockMvc.perform(post("/addTag")
+                                         .session(session)
+                                         .with(csrf())
+                                         .param("tagName", invalidTag)
+                                         .param("renovationId", String.valueOf(renovationRecordId)))
+                .andReturn();
+        assertEquals(400, result.getResponse().getStatus());
+    }
+
+    @Then("an error message saying {string} is displayed")
+    public void an_error_message_saying_is_displayed(String errorMessage) throws Exception {
+        assertEquals(400, result.getResponse().getStatus());
+
+        String responseBody = result.getResponse().getContentAsString();
+        System.out.println(responseBody);
+        assertTrue(responseBody.contains(errorMessage));
+    }
+
+    @Transactional
+    @Then("the tag is not added to the renovation record with name {string}")
+    public void the_tag_is_not_added_to_the_renovation_record_with_name(String tagName) {
+        RenovationRecord updatedRecord = renovationRecordService.getRenovationRecordById(renovationRecordId);
+        assertFalse(updatedRecord.getTags().stream().anyMatch(tag -> tag.getName().equalsIgnoreCase(tagName)));
+    }
+
+    //    AC3
+    @Transactional
+    @Given("renovation record with name {string} is marked as public.")
+    public void renovation_record_with_name_is_marked_as_public(String renovationRecordName) {
+        RenovationRecord retrievedRecord = renovationRecordService.getAllRenovationRecords().stream().filter(r -> Objects.equals(r.getName(), renovationRecordName)).toList().get(0);
+        retrievedRecord.setIsPublic(true);
+        renovationRecord = retrievedRecord;
+        renovationRecordId = retrievedRecord.getId();
+        renovationRecordService.save(retrievedRecord);
+    }
+
+    @When("I am logged in as user with email {string} and password {string} and view the public record")
+    public void i_am_logged_in_as_user_with_email_and_password_and_view_the_public_record(String email, String password) throws Exception {
+        result = mockMvc.perform(post("/login")
+                                         .param("username", email)
+                                         .param("password", password)
+                                         .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+
+        session = (MockHttpSession) result.getRequest().getSession(false);
+        assertNotNull(session);
+        assertEquals("/confirmation", result.getResponse().getRedirectedUrl());
+
+        result = mockMvc.perform(get("/" + renovationRecordId + "/browseRenovationDetails")
+                                         .session(session)
+                                         .with(csrf()))
+                .andExpect(status().isOk())
+                .andReturn();
+    }
+
+    @Then("I can see tags with names {string} and {string}")
+    public void i_can_see_tags_with_names_and(String tagName1, String tagName2) throws UnsupportedEncodingException {
+        String html = result.getResponse().getContentAsString();
+        assertTrue(html.contains(tagName1.trim().toLowerCase()));
+        assertTrue(html.contains(tagName2.trim().toLowerCase()));
+    }
+
+//    AC5
+
+    @Transactional
+    @Given("I add {string} to renovation record {string}")
+    public void i_add_to_renovation_record(String tag5, String renovationName) throws Exception {
+        result = mockMvc.perform(post("/addTag")
+                                         .session(session)
+                                         .with(csrf())
+                                         .param("tagName", tag5)
+                                         .param("renovationId", String.valueOf(renovationRecordId)))
+                .andReturn();
+        assertEquals(201, result.getResponse().getStatus());
+        renovationRecord = renovationRecordService.getRenovationRecordById(renovationRecordId);
+
+        assertEquals(5, renovationRecord.getTags().size());
+    }
+
+    @Transactional
+    @When("I try to add {string} to renovation record {string}")
+    public void i_try_to_add_to_renovation_record(String tag6, String renovationName) throws Exception {
+        result = mockMvc.perform(post("/addTag")
+                                         .session(session)
+                                         .with(csrf())
+                                         .param("tagName", tag6)
+                                         .param("renovationId", String.valueOf(renovationRecordId)))
+                .andReturn();
+    }
+
+    @Transactional
+    @Then("The tag is not added to renovation record {string}")
+    public void the_tag_is_not_added_to_renovation_record(String renovationName) {
+        renovationRecord = renovationRecordService.getRenovationRecordById(renovationRecordId);
+        assertEquals(5, renovationRecord.getTags().size());
+    }
+
+    @Transactional
+    @Then("error message {string} is displayed")
+    public void error_message_is_displayed(String errorMessage) throws Exception {
+        assertEquals(400, result.getResponse().getStatus());
+
+        String responseBody = result.getResponse().getContentAsString();
+        assertTrue(responseBody.contains(errorMessage));
+    }
 }

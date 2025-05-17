@@ -27,6 +27,7 @@ public class RenovationFormController {
     Logger logger = LoggerFactory.getLogger(RenovationFormController.class);
 
     private final RenovationRecordService renovationRecordService;
+    private final AddressService addressService;
     private final RoomService roomService;
     private final TaskService taskService;
     private final AuthenticationService authenticationService = new AuthenticationService();
@@ -46,11 +47,12 @@ public class RenovationFormController {
 
     @Autowired
     public RenovationFormController(RenovationRecordService renovationRecordService, AccountService accountService, RoomService roomService,
-                                    TaskService taskService) {
+                                    TaskService taskService, AddressService addressService) {
         this.renovationRecordService = renovationRecordService;
         this.accountService = accountService;
         this.roomService = roomService;
         this.taskService = taskService;
+        this.addressService = addressService;
     }
 
     /**
@@ -125,6 +127,8 @@ public class RenovationFormController {
 
         renovationDescription = renovationDescription.trim();
         RenovationRecord renovationRecord = new RenovationRecord(trimmedName, renovationDescription, roomEntities, account, List.of());
+        Address address = addressService.save(null, streetAddress, suburb, city, country, "MOCKPOSTCODE"); // TODO Remove mock post code once post code exists
+        renovationRecord.setAddress(address);
         roomService.setRenovationRecords(roomEntities, renovationRecord);
 
         errored = false;
@@ -434,7 +438,9 @@ public class RenovationFormController {
                     roomService.saveRoom(room);
                 }
             }
-            renovationRecordService.saveEdits(originalRenovationRecord, trimmedName, newDescription, updatedRooms);
+            Address oldAddress = originalRenovationRecord.getAddress();
+            Address newAddress = addressService.save(oldAddress, streetAddress, suburb, city, country, "MOCKPOSTCODE"); //TODO REMOVE MOCKPOSTCODE
+            renovationRecordService.saveEdits(originalRenovationRecord, trimmedName, newDescription, updatedRooms, newAddress);
             return "redirect:/{id}/renovationDetails";
         }
     }

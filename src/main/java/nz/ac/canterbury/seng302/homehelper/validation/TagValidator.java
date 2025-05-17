@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.validation;
 
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 
 import java.io.*;
 import java.util.*;
@@ -24,25 +24,36 @@ public class TagValidator {
      * Tag names must contain at least 2 characters
      *
      * @param tagName Tag name to be validated
-     * @param renovationRecord the renovation record to which the tag is being added
-     * @return HashMap with the error message (if any) and errored status
+     * @param tagList the list of tags to which the tag is being added
+     * @return Map with the error message (if any) and errored status
      */
-    public HashMap<String, String> validateTag(String tagName, RenovationRecord renovationRecord) {
+    public Map<String, String> validateTag(String tagName, List<Tag> tagList) {
         boolean errored = false;
         String message = "";
 
+        if (tagName == null || tagName.isEmpty()) {
+            errored = true;
+            message = "Tags must contain letters";
+
+            Map<String, String> tagNameErrors = new HashMap<>();
+            tagNameErrors.put("message", message);
+            tagNameErrors.put("errored", String.valueOf(errored));
+            return tagNameErrors;
+        }
+
+        tagName = tagName.trim();
         if (!formValidation.correctTagRequirements(tagName)) {
             errored = true;
             message = "Tags must contain letters";
         } else if (isProfaneTag(tagName)) {
             errored = true;
             message = "Tag is not following the system language standards";
-        } else if (renovationRecord.getTags().size() >= 5) {
+        } else if (tagList.size() >= 5) {
             errored = true;
             message = "You can only have 5 tags per renovation record";
         }
 
-        HashMap<String, String> tagNameErrors = new HashMap<>();
+        Map<String, String> tagNameErrors = new HashMap<>();
         tagNameErrors.put("message", message);
         tagNameErrors.put("errored", String.valueOf(errored));
         return tagNameErrors;

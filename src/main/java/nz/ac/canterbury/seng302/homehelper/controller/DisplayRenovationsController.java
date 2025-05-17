@@ -28,12 +28,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.UriUtils;
 
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
-import java.util.Objects;
 
 @Controller
 public class DisplayRenovationsController {
@@ -113,7 +109,10 @@ public class DisplayRenovationsController {
         List<Task> allTasks = renovationRecordService.getRenovationRecordById(id).getTasks();
         displayRenovationsService.calculateTaskPagination(model,allTasks,page, pageSize, false);
 
+        List<String> allTagNames = tagService.getAllTags().stream().map(Tag::getName).toList();
+
         // User access attributes
+        model.addAttribute("allTagNames", allTagNames);
         model.addAttribute("isLoggedIn", accountService.isUserLoggedIn());
         model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
         model.addAttribute("pageTitleUrl", "/myRenovations");
@@ -243,7 +242,7 @@ public class DisplayRenovationsController {
     public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
 
-        HashMap<String, String> errored = tagValidator.validateTag(tagName, renovationRecord);
+        Map<String, String> errored = tagValidator.validateTag(tagName, renovationRecord.getTags());
         if (Objects.equals(errored.get("errored"), "true")) {
             return ResponseEntity.badRequest().body(errored.get("message"));
         }

@@ -7,29 +7,19 @@ import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.AddressService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.core.Authentication;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 public class AccountRegisterIntegrationTest {
@@ -42,7 +32,11 @@ public class AccountRegisterIntegrationTest {
     private AccountService accountService; //Autowire a real service
 
     @MockBean
+    private AddressService addressService;
+
+    @MockBean
     private EmailService emailService;
+
     private HttpServletRequest request;
 
     private static final String VALID_FIRST_NAME = "John";
@@ -53,14 +47,26 @@ public class AccountRegisterIntegrationTest {
     private static final String SUBURB = "Redwood";
     private static final String CITY = "Christchurch";
     private static final String COUNTRY = "USA";
+    private static final String POSTCODE = "MOCKPOSTCODE";
 
     @Autowired
     private AccountRepository accountRepository; //Autowire a real service
+
 
     //Manual setup of MockMvc
     @PostConstruct
     public void setupMockMvc() {
         mockMvc = MockMvcBuilders.standaloneSetup(accountController).build();
+    }
+
+    @BeforeEach
+    public void SetUp() {
+        accountRepository.deleteAll();
+    }
+
+    @AfterEach
+    public void tearDown() {
+        accountRepository.deleteAll();
     }
 
     @Test
@@ -125,6 +131,32 @@ public class AccountRegisterIntegrationTest {
         Assertions.assertNull(retrievedUser);
 
         Mockito.verify(emailService, Mockito.times(0)).sendConfirmationEmail(Mockito.eq("janeoe@gmail.com"), Mockito.anyString());
+    }
+    @Test
+    void submitFormCreatesAccount_validAddressData_AddressCreatedAndAccountCreatedAndEmailSent() throws Exception {
+        // Perform the registration request
+        mockMvc.perform(post("/register")
+                .param("firstName", VALID_FIRST_NAME)
+                .param("lastName", LAST_NAME)
+                .param("username", "johnnydepp@gmail.com")
+                .param("password", VALID_PASSWORD)
+                .param("confirmPassword", VALID_PASSWORD)
+                .param("streetAddress",STREET_ADDRESS)
+                .param("suburb", SUBURB)
+                .param("city", CITY)
+                .param("country", COUNTRY));
+
+        //Check the account has been added to persistence and has correct values
+        Account retrievedUser = accountRepository.findByEmail("johnnydepp@gmail.com");
+        Assertions.assertNotNull(retrievedUser);
+        Assertions.assertEquals("John", retrievedUser.getFName());
+        Assertions.assertEquals("Doe", retrievedUser.getLName());
+        //Email doesn't need checking as retrieval was succesful (or test failed)
+        Assertions.assertNotEquals("P@ssword1", retrievedUser.getPassword()); //get password shouldn't match as hashed
+
+        // Verify that the email service was called with the correct parameters
+        Mockito.verify(emailService, Mockito.times(1)).sendConfirmationEmail(Mockito.eq("johnnydepp@gmail.com"), Mockito.eq(retrievedUser.getConfirmationCode()));
+        Mockito.verify(addressService, Mockito.times(1)).save(Mockito.eq(null), Mockito.eq(STREET_ADDRESS), Mockito.eq(SUBURB), Mockito.eq(CITY), Mockito.eq(COUNTRY), Mockito.eq(POSTCODE));
     }
 
 }
