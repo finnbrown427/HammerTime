@@ -19,7 +19,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 
-
 public class RenovationFormControllerTest {
 
     private static RenovationFormController renovationFormController;
@@ -27,6 +26,7 @@ public class RenovationFormControllerTest {
     private static AccountService accountServiceSpy;
     private static RoomService roomService;
     private static TaskService taskService;
+    private static AddressService addressService;
 
     private static final long accountId = 1L;
 
@@ -51,10 +51,11 @@ public class RenovationFormControllerTest {
     static void initMockControllers() {
         renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
         accountServiceSpy = Mockito.mock(AccountService.class);
+        addressService = Mockito.mock(AddressService.class);
         roomService = Mockito.mock(RoomService.class);
         taskService = Mockito.mock(TaskService.class);
 
-        renovationFormController = new RenovationFormController(renovationRecordServiceSpy, accountServiceSpy, roomService, taskService);
+        renovationFormController = new RenovationFormController(renovationRecordServiceSpy, accountServiceSpy, roomService, taskService, addressService);
     }
 
     @BeforeEach

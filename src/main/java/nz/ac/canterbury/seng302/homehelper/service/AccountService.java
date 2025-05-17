@@ -2,12 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
-import nz.ac.canterbury.seng302.homehelper.validation.FormValidation;
-import nz.ac.canterbury.seng302.homehelper.validation.PasswordValidator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.EnableScheduling;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -154,10 +152,11 @@ public class AccountService {
      * @param lastName user's last name
      * @param newEmail user's new email address
      * @param oldEmail user's old email address, used to find user in database.
+     * @param address updated address object to store
      * @return returns the newly created account
      */
-    public Account updateAccount(String firstName, String lastName, String newEmail, String oldEmail) {
-        ACCOUNT_REPOSITORY.updateAccountBy(firstName, lastName, newEmail, oldEmail);
+    public Account updateAccount(String firstName, String lastName, String newEmail, String oldEmail, Address address) {
+        ACCOUNT_REPOSITORY.updateAccountBy(firstName, lastName, newEmail, oldEmail, address);
         return getAccountByEmail(newEmail);
     }
 
