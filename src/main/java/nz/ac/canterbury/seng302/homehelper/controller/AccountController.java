@@ -147,11 +147,8 @@ public class AccountController {
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, currentUserEmail, accountExists, true, false, false, false);
-        errored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
-        errored = addressValidator.isInvalidSuburb(suburb, errored, model);
-        errored = addressValidator.isInvalidCity(city, errored, model);
-        errored = addressValidator.isInvalidCountry(country, errored, model);
-        errored = addressValidator.isInvalidPostcode(postcode, errored, model);
+        errored = addressValidator.isInvalidAddress(streetAddress, suburb, city, country, postcode, errored, model);
+
 
         if (errored) {
             model.addAttribute("fNameText", firstName); // This is how we pass through the users inputs to the refreshed page
@@ -256,11 +253,7 @@ public class AccountController {
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, null, accountExists, false, false, true, false);
         errored = passwordValidator.validatePassword(password, confirmPassword, model, null, errored, false, false, accountExists, false, true, false);
-        errored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
-        errored = addressValidator.isInvalidSuburb(suburb, errored, model);
-        errored = addressValidator.isInvalidCity(city, errored, model);
-        errored = addressValidator.isInvalidCountry(country, errored, model);
-        errored = addressValidator.isInvalidPostcode(postcode, errored, model);
+        errored = addressValidator.isInvalidAddress(streetAddress, suburb, city, country, postcode, errored, model);
 
         if (errored) {
             model.addAttribute("firstName", firstName); // This is how we pass through the users inputs to the refreshed page

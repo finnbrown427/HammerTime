@@ -140,13 +140,9 @@ public class RenovationFormController {
         boolean nameErrored = renovationNameValidator.isValidRenovationName(renovationRecord.getName(), model, true, notUniqueForThisUser, trimmedName, false);
         boolean descErrored = renovationDescriptionValidator.isInvalidRenovationDescription(renovationRecord.getRenovationDescription(), model);
         boolean roomErrored = renovationRoomValidator.isInvalidRoom(model, roomEntities);
-        boolean streetAddressErrored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
-        boolean suburbErrored = addressValidator.isInvalidSuburb(suburb, errored, model);
-        boolean countryErrored = addressValidator.isInvalidCountry(country, errored, model);
-        boolean cityErrored = addressValidator.isInvalidCity(city,errored,model);
-        boolean postcodeErrored = addressValidator.isInvalidPostcode(postcode, errored, model);
+        boolean addressErrored = addressValidator.isInvalidAddress(streetAddress, suburb, city, country, postcode, errored, model);
 
-        errored = notUniqueForThisUser || nameErrored || descErrored || roomErrored || streetAddressErrored || suburbErrored || cityErrored || countryErrored || postcodeErrored;
+        errored = notUniqueForThisUser || nameErrored || descErrored || roomErrored || addressErrored;
         if (errored) {
             resetModel(model, name, renovationDescription, roomEntities, streetAddress, suburb, city, country, postcode);
         } else {
@@ -429,13 +425,9 @@ public class RenovationFormController {
         boolean nameErrored = renovationNameValidator.isValidRenovationName(trimmedName, model, false, isNotUniqueRecord, originalName, false);
         boolean descErrored = renovationDescriptionValidator.isInvalidRenovationDescription(newDescription, model);
         boolean roomErrored = renovationRoomValidator.isInvalidRoom(model, updatedRooms);
-        boolean streetAddressErrored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
-        boolean suburbErrored = addressValidator.isInvalidSuburb(suburb, errored, model);
-        boolean cityErrored = addressValidator.isInvalidCity(city, errored, model);
-        boolean countryErrored = addressValidator.isInvalidCountry(country, errored, model);
-        boolean postcodeErrored = addressValidator.isInvalidPostcode(postcode, errored, model);
+        boolean addressErrored = addressValidator.isInvalidAddress(streetAddress, suburb, city, country, postcode, errored, model);
 
-        boolean errored = isNotUniqueRecord || nameErrored || descErrored || roomErrored || streetAddressErrored || suburbErrored || cityErrored || countryErrored || postcodeErrored;
+        boolean errored = isNotUniqueRecord || nameErrored || descErrored || roomErrored|| addressErrored;
         if (errored) {
             resetModel(model, newName, newDescription, updatedRooms, streetAddress, suburb, city, country, postcode);
             model.addAttribute("renovationRecord", originalRenovationRecord);
