@@ -124,11 +124,7 @@ document.addEventListener("DOMContentLoaded", function() {
         }).then(async response => {
             suggestions.style.display = 'none';
             if (response.headers.get('tagId')) {
-                const id = parseInt(response.headers.get("tagId"))
-                tags.push({name: tagName, id: id})
-                updateTagListUI()
-                tagNameInput.value = '';
-                tagNameInput.classList.remove('is-invalid');
+                window.location.reload();
             } else {
                 tagNameInput.classList.add('is-invalid');
                 document.querySelector('.invalid-feedback').textContent = await response.text();
@@ -260,11 +256,7 @@ document.addEventListener("DOMContentLoaded", function() {
             })
                 .then(async response => {
                     if (response.headers.get("tagId")) {
-                        const id = parseInt(response.headers.get("tagId"))
-                        tags.push({name: tagName, id: id})
-                        updateTagListUI()
-                        tagNameInput.value = '';
-                        tagNameInput.classList.remove('is-invalid');
+                        window.location.reload();
                     } else {
                         tagNameInput.classList.add('is-invalid');
                         document.querySelector('.invalid-feedback').textContent = await response.text();

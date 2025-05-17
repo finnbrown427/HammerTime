@@ -4,14 +4,6 @@
 <div th:fragment="autocomplete(suggestionsId, tagInputId, width, height, marginTop, autocompleteType)" th:remove="tag">
     <div th:attr="id=${suggestionsId}" class="dropdown-menu show" th:style="'width:' + ${width} + '; max-height:' + ${height} + '; margin-top:' + ${marginTop} + '; max-height: 400px; overflow-y: auto; position: absolute; z-index: 1000;'"></div>
 
-<!--    one script for filling up the suggestion list for search-->
-<!--    one script for filling up the suggestion list for addtags -->
-<!--    -->
-<!--    one script for the public stuff (maybe in the same filling up script for addtags)-->
-<!--    -->
-<!--    one script for adding tag to list for addtags-->
-<!--    one new script for adding tag to search bar-->
-
     <script th:inline="javascript">
         /*<![CDATA[*/
         window.AutocompleteData = {
@@ -35,7 +27,10 @@
         window.PageData = {
             tags: [
                 /*[# th:each="tag : ${renovationRecord.tags}"]*/
-                { name: [[${tag.name}]], id: [[${tag.id}]] },
+                {
+                    name: `[(${tag.name})]`,
+                    id: `[(${tag.id})]`,
+                },
                 /*[/]*/
             ],
 

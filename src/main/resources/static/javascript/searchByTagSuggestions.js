@@ -5,21 +5,38 @@ const tagNameInput = document.getElementById(tagInputId);
 const suggestions = document.getElementById(suggestionsId);
 let currentFocus = -1;
 
+suggestions.innerHTML = `
+    <ul id="selected-section" class="selected-section" style="padding-inline-start: 10px; padding-inline-end: 10px"></ul>
+    <hr id="suggestions-divider" class="suggestions-divider" style="display:none">
+    <div id="suggestion-items" class="suggestion-items"></div>`;
 suggestions.style.display = 'none';
 
-tagNameInput.addEventListener('input', function() {
+const selectedSection = document.getElementById('selected-section');
+const divider = document.getElementById('suggestions-divider');
+const suggestionsContainer = document.getElementById('suggestion-items');
+
+tagNameInput.addEventListener('input', onInput);
+
+let selectedTags = [];
+
+selectedSection.style.display = 'none';
+
+function onInput() {
     const currentTagInput = this.value.trim().toLowerCase();
-    suggestions.innerHTML = '';
-    if (!currentTagInput) {
+    suggestionsContainer.innerHTML = '';
+    if (!currentTagInput && selectedTags.length === 0) {
         suggestions.style.display = 'none';
+        return;
+    } else if (!currentTagInput && selectedTags.length > 0) {
+        suggestionsContainer.style.display = 'none';
+        divider.style.display = 'none';
+        suggestions.style.display = 'block';
         return;
     }
 
     const tagNameMatches = allTagNames
-        .filter(name => name.toLowerCase().includes(currentTagInput))
+        .filter(name => name.toLowerCase().includes(currentTagInput) && !selectedTags.includes(name))
         .sort();
-
-    console.log('here')
 
     if (tagNameMatches.length) {
         tagNameMatches.forEach(name => {
@@ -30,34 +47,35 @@ tagNameInput.addEventListener('input', function() {
 
             // Add hover event listeners
             item.addEventListener('mouseenter', () => {
-                // Find index of this item
-                currentFocus = Array.prototype.indexOf.call(suggestions.children, item);
-                addActive(suggestions.children);
+                currentFocus = Array.prototype.indexOf.call(suggestionsContainer.children, item);
+                addActive(suggestionsContainer.children);
             });
             item.addEventListener('mouseleave', () => {
-                // Optionally, clear highlight on mouse leave
                 currentFocus = -1;
-                addActive(suggestions.children);
+                addActive(suggestionsContainer.children);
             });
 
-            // item.addEventListener('click', () => selectSuggestion(name));
+            item.addEventListener('click', () => addToSearch(name));
             // item.addEventListener('keydown', action => {
             //     if (action.key === 'Enter') {
             //         selectSuggestion(name);
             //     }
             // });
-            suggestions.appendChild(item);
+            suggestionsContainer.appendChild(item);
         });
+        suggestionsContainer.style.display = 'block';
+        divider.style.display = selectedTags.length ? 'block' : 'none';
+        suggestions.style.display = 'block';
+        currentFocus = -1;
     } else {
-        suggestions.style.display = 'none';
+        suggestionsContainer.style.display = 'none';
+        divider.style.display = 'none';
+        suggestions.style.display = selectedTags.length ? 'block' : 'none';
     }
-
-    suggestions.style.display = 'block';
-    currentFocus = -1;
-});
+}
 
 tagNameInput.addEventListener('keydown', function(action) {
-    const items = suggestions.getElementsByClassName('suggestion-item');
+    const items = suggestionsContainer.getElementsByClassName('suggestion-item');
     if (action.key === 'Enter') {
         action.preventDefault();
         if (currentFocus > -1 && items[currentFocus]) {
@@ -100,4 +118,44 @@ function addActive(items) {
     if (currentFocus >= 0 && currentFocus < items.length) {
         items[currentFocus].classList.add('suggestion-active');
     }
+}
+
+// hide dropdown if clicking away
+document.addEventListener('click', action => {
+    if (action.target !== tagNameInput && !suggestions.contains(action.target)) {
+        suggestionsContainer.style.display = 'none';
+        divider.style.display            = 'none';
+        suggestions.style.display        = selectedTags.length ? 'block' : 'none';
+    }
+});
+
+function addToSearch(name) {
+    selectedTags.push(name);
+
+    const li = document.createElement('li');
+    li.classList.add('tag-li', 'card');
+
+    const tagText = document.createElement('span');
+    tagText.classList.add('tag-text');
+    tagText.textContent = name;
+    tagText.addEventListener("click", () => {
+        li.classList.toggle("expanded");
+        tagText.classList.toggle("expanded");
+    });
+    li.appendChild(tagText);
+
+    const hiddenInput = document.createElement('input');
+    hiddenInput.type = 'hidden';
+    hiddenInput.name = 'tags';
+    hiddenInput.value = name;
+    li.appendChild(hiddenInput);
+
+    selectedSection.appendChild(li);
+
+    divider.style.display   = 'none';
+    selectedSection.style.display = '';
+
+    tagNameInput.value = '';
+
+    onInput.call(tagNameInput);
 }

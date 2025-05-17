@@ -320,38 +320,6 @@ label {
     filter: brightness(0.8);
 }
 
-.tag-li {
-    position: relative;
-    padding: 0px 24px 0px 8px;
-    border: 2px solid #7D1D25;
-    margin-top: 10px;
-    border-radius: 0.25rem;
-    background: #fff;
-    vertical-align: middle;
-
-    @media (min-width: 0px) {
-        min-width: 100%;
-        max-width: 100%;
-        margin-bottom:4px;
-    }
-    @media (min-width: 992px) {
-        margin-right: 4px;
-        min-width: 10%;
-        max-width: 50%;
-    }
-    @media (min-width: 1200px) {
-        margin-right: 4px;
-        min-width: 5%;
-        max-width: 30%;
-    }
-}
-
-.tag-li.expanded {
-    @media (min-width: 900px) {
-        max-width: none;
-    }
-}
-
 .tag-close-button {
     height: 100%;
     position: absolute;
@@ -368,29 +336,51 @@ label {
     outline: none;
 }
 
+/*ChatGPT helped here making the tag styling work better with the searching*/
+
+.tag-li {
+    position: relative;
+    padding: 0 24px 0 8px;
+    border: 2px solid #7D1D25;
+    margin-top: 10px;
+    border-radius: 0.25rem;
+    background: #fff;
+    vertical-align: middle;
+
+    display: flex;
+    align-items: center;
+    margin-right: 5px;
+}
+
 .tag-text {
-    display: inline-block;
-    align-content: center;
-    max-width: 100%;
-    flex:1;
-    height:100%;
-    cursor: pointer;
+    display: block;
+    width: 100%;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
 }
 
-.tag-text.expanded {
+.tag-li.expanded .tag-text {
+    overflow: visible;
+    white-space: normal;
+    text-overflow: unset;
+}
 
-    @media (min-width: 0px) {
-        overflow: visible;
-        white-space: normal;
-        text-overflow: unset;
+@media (max-width: 991px) {
+    .tag-li {
+        width: 100%;
+        max-width: 100%;
     }
-    @media (min-width: 900px){
+}
+
+@media (min-width: 900px) {
+    .tag-li.expanded {
+    }
+
+    .tag-li.expanded .tag-text {
+        overflow: hidden;
         white-space: nowrap;
-        text-overflow: unset;
-        overflow: visible;
+        text-overflow: ellipsis;
     }
 }
 
@@ -558,4 +548,21 @@ input:disabled {
     outline-offset: 2px;
 }
 
+.suggestion-items {
+    max-height: 200px;      /* or whatever fits your design */
+    overflow-y: auto;
+}
+
+.selected-section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px 0;
+}
+
+.suggestions-divider {
+    margin: 4px 0;
+    border: none;
+    border-top: 1px solid #7d1d25;
+}
 
