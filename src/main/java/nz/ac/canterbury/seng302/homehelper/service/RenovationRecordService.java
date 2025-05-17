@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -225,9 +226,17 @@ public class RenovationRecordService {
         return false;
     }
 
-
     /**
      * Get all public renovation records
+     * @return all public renovation records
+     */
+    public List<RenovationRecord> getAllPublicRenovationRecords() {
+        return getAllPublicRenovationRecords(PageRequest.of(0, Integer.MAX_VALUE)).getContent();
+    }
+
+
+    /**
+     * Get all public renovation records, overload of method to allow for pagination
      * @return all public renovation records (uses pageable type list for pagination)
      */
     public Page<RenovationRecord> getAllPublicRenovationRecords(Pageable pageable) {
@@ -243,6 +252,8 @@ public class RenovationRecordService {
     public Page<RenovationRecord> getOwnedAndPublicRecords(Long accountId, Pageable pageable) {
         return(renovationRecordRepository.findAllOwnedOrPublicRecords(accountId,pageable));
     }
+
+
 }
 
 

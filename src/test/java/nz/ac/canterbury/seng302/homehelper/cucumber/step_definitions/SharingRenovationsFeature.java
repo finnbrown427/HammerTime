@@ -22,6 +22,9 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
+import org.springframework.data.domain.Page;
+
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -255,22 +258,24 @@ public class SharingRenovationsFeature {
                 .andExpect(status().isOk())
                 .andExpect(content().string((containsString(recordName))))
                 .andReturn();
+
         session = (MockHttpSession) result.getRequest().getSession(false);
-        List<RenovationRecord> retrievedRecords = (List<RenovationRecord>) result.getModelAndView().getModel().get("records");
 
-        List<LocalDateTime> sortedDates = retrievedRecords.stream()
+        // Cast to Page<RenovationRecord>
+        Page<RenovationRecord> retrievedPage = (Page<RenovationRecord>) result.getModelAndView().getModel().get("records");
+        List<RenovationRecord> retrievedRecords = retrievedPage.getContent();
+
+        // Collect timestamps and check descending order
+        List<LocalDateTime> retrievedDates = retrievedRecords.stream()
                 .map(RenovationRecord::getCreatedTimestamp)
-                .sorted()
-                .collect(Collectors.toList())
-                .reversed();
+                .collect(Collectors.toList());
 
-        List<LocalDateTime> retrievedDates = new ArrayList<>();
+        List<LocalDateTime> sortedDates = new ArrayList<>(retrievedDates);
+        sortedDates.sort(Comparator.reverseOrder());  // Sort descending
 
-        for(RenovationRecord record : retrievedRecords) {
-            retrievedDates.add(record.getCreatedTimestamp());
-        }
         assertEquals(sortedDates, retrievedDates);
     }
+
 
     @Then("The renovation record titled {string} is visible in the browse renovations page")
     public void the_record_appears_in_the_browse_renovations_page(String recordName) throws Exception {
@@ -288,7 +293,11 @@ public class SharingRenovationsFeature {
                 .andExpect(content().string(containsString(recordName)))
                 .andReturn();  // Capture the result
 
-        List<RenovationRecord> retrievedRecords = (List<RenovationRecord>) result.getModelAndView().getModel().get("records");
+        Page<RenovationRecord> retrievedRecordsPage =
+                (Page<RenovationRecord>) result.getModelAndView().getModel().get("records");
+
+        List<RenovationRecord> retrievedRecords = retrievedRecordsPage.getContent();
+
         assertEquals(retrievedRecords.getFirst().getId(),renovationRecordId);
         assertEquals(retrievedRecords.getFirst().getName(),recordName);
     }
@@ -312,7 +321,10 @@ public class SharingRenovationsFeature {
                 .andExpect(content().string(not(containsString(recordName))))
                 .andReturn();
 
-        List<RenovationRecord> retrievedRecords = (List<RenovationRecord>) result.getModelAndView().getModel().get("records");
+        Page<RenovationRecord> retrievedRecordsPage =
+                (Page<RenovationRecord>) result.getModelAndView().getModel().get("records");
+
+        List<RenovationRecord> retrievedRecords = retrievedRecordsPage.getContent();
         assertTrue(retrievedRecords.isEmpty());
     }
 
