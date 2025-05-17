@@ -262,7 +262,7 @@ public class AddAndRemoveTagsFeature {
     @Then("The tag is not added to renovation record {string}")
     public void the_tag_is_not_added_to_renovation_record(String renovationName) {
         renovationRecord = renovationRecordService.getRenovationRecordById(renovationRecordId);
-        assertEquals(renovationRecord.getTags().size(), 5);
+        assertEquals(5, renovationRecord.getTags().size());
     }
 
     @Transactional
