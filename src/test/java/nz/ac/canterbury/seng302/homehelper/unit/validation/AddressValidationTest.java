@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.validation;
 import nz.ac.canterbury.seng302.homehelper.validation.AddressValidator;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mockito;
@@ -18,6 +19,12 @@ class AddressValidationTest {
     boolean errored;
 
     private Model model;
+
+    String VALID_STREET_ADDRESS = "123 Main Street";
+    String VALID_SUBURB = "Auckland";
+    String VALID_CITY = "Auckland";
+    String VALID_COUNTRY = "New Zealand";
+    String VALID_POSTCODE = "1234";
 
     @BeforeEach
     public void setUp() {
@@ -410,5 +417,63 @@ class AddressValidationTest {
     public void testCountryValidation(String country, boolean expectedValid) {
         boolean invalidCountry = addressValidator.isInvalidCountry(country, errored, model);
         Assertions.assertEquals(expectedValid, !invalidCountry, "Address validation failed for: " + country);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            // Valid postcode test cases
+            "'1234', true",                  // Only numbers
+            "'123-456', true",              // Numbers and hyphen
+            "'AB12', true",                 // Letters and numbers
+            "'AB-12', true",                // Letters, hyphen, numbers
+            "'A1 B2', true",                // Letters, numbers, and single space
+            "'A-B-C', true",                // Multiple hyphens
+            "'1A 2B', true",                // Mixed case, single space
+            "'-1234', true",              // Leading hyphen
+            "'1234-', true",              // Trailing hyphen
+            "'āēīōū123', true",               // Macron characters + numbers
+            "'Müller-42', true",              // Umlaut letter + hyphen + number
+            "'Tāmaki 2042', true",            // Māori macron + space + numbers
+            "'Zürich-8001', true",            // Accented characters
+            "'Óbidos', true",                 // Accented character (Ó)
+
+            // Invalid postcode test cases
+            "'', false",                    // Empty postcode
+            "'123$', false",               // Invalid symbol: $
+            "'12@34', false",              // Invalid symbol: @
+            "'AB#12', false",              // Invalid symbol: #
+            "'A*B*C', false",              // Invalid symbol: *
+            "'12 34 56', false",           // More than one space
+            "'A_B', false",                // Underscore
+            "'AB12!', false",              // Exclamation mark
+            "'(1234)', false",             // Brackets
+            "'1234.', false",              // Period at the end
+            "'12~34', false",              // Tilde
+            "'Hello World!', false"        // Space and punctuation
+    })
+    void testPostcodeValidation(String postcode, boolean expectedValid) {
+        boolean invalidPostcode = addressValidator.isInvalidPostcode(postcode, errored, model);
+        Assertions.assertEquals(expectedValid, !invalidPostcode, "Postcode validation failed for: " + postcode);
+    }
+
+    @Test
+    void testIsInvalidAddress_oneParameterInvalid_returnError() {
+        boolean errored = false;
+        boolean invalidAddress = addressValidator.isInvalidAddress("", VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, errored, model);
+        Assertions.assertTrue(invalidAddress);
+    }
+
+    @Test
+    void testIsInvalidAddress_allParametersValid_returnNoError() {
+        boolean errored = false;
+        boolean invalidAddress = addressValidator.isInvalidAddress(VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, errored, model);
+        Assertions.assertFalse(invalidAddress);
+    }
+
+    @Test
+    void testIsInvalidAddress_allParametersEmpty_returnNoError() {
+        boolean errored = false;
+        boolean invalidAddress = addressValidator.isInvalidAddress("", "", "", "", "", errored, model);
+        Assertions.assertFalse(invalidAddress);
     }
 }

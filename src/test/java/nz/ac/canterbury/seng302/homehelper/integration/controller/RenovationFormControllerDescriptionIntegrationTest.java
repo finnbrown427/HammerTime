@@ -59,6 +59,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
     private static final String SUBURB = "Redwood";
     private static final String CITY = "Christchurch";
     private static final String COUNTRY = "NZ";
+    private static final String POSTCODE = "1234";
 
     // Set up MockMvc manually
     @PostConstruct
@@ -95,7 +96,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("descriptionError", "Renovation record description must be 512 " +
@@ -126,7 +128,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("rooms", room1.getName(), room2.getName()).param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
@@ -161,7 +164,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
@@ -196,7 +200,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                             .param("streetAddress", STREET_ADDRESS)
                             .param("suburb", SUBURB)
                             .param("city", CITY)
-                            .param("country", COUNTRY))
+                            .param("country", COUNTRY)
+                            .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
@@ -233,7 +238,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
@@ -270,7 +276,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
@@ -325,7 +332,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(view().name("editRenovationRecordPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("descriptionError", "Renovation record description must be 512 " +
@@ -381,7 +389,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
@@ -433,7 +442,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
@@ -486,7 +496,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
@@ -539,7 +550,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 
@@ -593,7 +605,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(view().name("redirect:/{id}/renovationDetails"))
                 .andExpect(status().is3xxRedirection());
 

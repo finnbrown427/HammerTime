@@ -27,8 +27,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.UriUtils;
 
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
 import java.util.Objects;
+import java.util.*;
 
 @Controller
 public class DisplayRenovationsController {
@@ -131,7 +131,10 @@ public class DisplayRenovationsController {
         // Last variable isSearching determines the activation of the back to search results button
         displayRenovationsService.calculateTaskPagination(model, allTasks,false, false, query, parentPage);
 
+        List<String> allTagNames = tagService.getAllTags().stream().map(Tag::getName).toList();
+
         // User access attributes
+        model.addAttribute("allTagNames", allTagNames);
         model.addAttribute("isLoggedIn", accountService.isUserLoggedIn());
         model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
         model.addAttribute("pageTitleUrl", baseURL);
@@ -309,7 +312,7 @@ public class DisplayRenovationsController {
     public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
 
-        HashMap<String, String> errored = tagValidator.validateTag(tagName, renovationRecord);
+        Map<String, String> errored = tagValidator.validateTag(tagName, renovationRecord.getTags());
         if (Objects.equals(errored.get("errored"), "true")) {
             return ResponseEntity.badRequest().body(errored.get("message"));
         }

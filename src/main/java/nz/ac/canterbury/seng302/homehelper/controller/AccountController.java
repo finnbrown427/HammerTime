@@ -4,7 +4,9 @@ import jakarta.mail.AuthenticationFailedException;
 import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.AddressService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.validation.*;
@@ -31,10 +33,8 @@ import java.util.*;
 
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -55,6 +55,7 @@ public class AccountController {
     FormValidation formValidation = new FormValidation();
     AuthenticationService authenticationService = new AuthenticationService();
     private final AccountService accountService;
+    private final AddressService addressService;
     private final AuthenticationManager authenticationManager;
     private final EmailService emailService;
 
@@ -71,9 +72,10 @@ public class AccountController {
     private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpg", "image/jpeg", "image/png", "image/svg", "image/svg+xml");
 
     @Autowired
-    public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService) {
+    public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService, AddressService addressService) {
 
         this.accountService = accountService;
+        this.addressService = addressService;
         this.authenticationManager = authenticationManager;
         this.emailService = emailService;
         this.passwordValidator = new PasswordValidator();
@@ -112,6 +114,7 @@ public class AccountController {
      * @param suburb The user's suburb.
      * @param city The user's city
      * @param country The user's country
+     * @param postcode The user's postcode
      * @param model The Model object to pass data to the view.
      * @return The name of the Thymeleaf template to display: the profile page upon success, or the registration page with errors.
      */
@@ -125,6 +128,7 @@ public class AccountController {
                                         @RequestParam(name = "suburb") String suburb,
                                         @RequestParam(name = "city") String city,
                                         @RequestParam(name = "country") String country,
+                                        @RequestParam(name = "postcode") String postcode,
                                         Model model) {
         logger.info("POST /editProfile");
         boolean errored;
@@ -137,15 +141,14 @@ public class AccountController {
         suburb = suburb.trim();
         city = city.trim();
         country = country.trim();
+        postcode = postcode.trim();
         String currentUserEmail = accountService.getCurrentUserEmail();
 
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, currentUserEmail, accountExists, true, false, false, false);
-        errored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
-        errored = addressValidator.isInvalidSuburb(suburb, errored, model);
-        errored = addressValidator.isInvalidCity(city, errored, model);
-        errored = addressValidator.isInvalidCountry(country, errored, model);
+        errored = addressValidator.isInvalidAddress(streetAddress, suburb, city, country, postcode, errored, model);
+
 
         if (errored) {
             model.addAttribute("fNameText", firstName); // This is how we pass through the users inputs to the refreshed page
@@ -156,11 +159,13 @@ public class AccountController {
             model.addAttribute("suburb", suburb);
             model.addAttribute("city", city);
             model.addAttribute("country", country);
+            model.addAttribute("postcode", postcode);
             return "editProfilePage";
         } else {
-            logger.info("Current User is: {} ", currentUserEmail);
-            Account account = accountService.updateAccount(firstName, lastName, email, currentUserEmail);
-            logger.info("Current User updated email to {} ", account.getEmail());
+            Address oldAddress = accountService.getAccountByEmail(currentUserEmail).getAddress();
+            Address newAddress = addressService.save(oldAddress, streetAddress, suburb, city, country, postcode);
+            Account account = accountService.updateAccount(firstName, lastName, email, currentUserEmail, newAddress);
+
             // make a new token for the new user credentials
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
             Authentication authentication = authenticationManager.authenticate(token);
@@ -169,7 +174,6 @@ public class AccountController {
                 request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
                 model.addAttribute("account", account); // We need to pass the account through to the html to display info
             }
-            logger.info("Account edited: First Name={}, Last Name={} Email={}", firstName, lastName, email);
             return "redirect:/profile"; // Redirect so that url is updated
         }
     }
@@ -217,6 +221,7 @@ public class AccountController {
      * @param suburb The user's suburb.
      * @param city The user's city.
      * @param country The user's country.
+     * @param postcode The user's postcode.
      * @param model The Model object used to pass data to the view.
      * @return The name of the Thymeleaf template to render: the profile page upon successful registration,
      *         or the registration page with error messages and pre-filled inputs if validation fails.
@@ -232,6 +237,7 @@ public class AccountController {
             @RequestParam(name = "suburb") String suburb,
             @RequestParam(name = "city") String city,
             @RequestParam(name = "country") String country,
+            @RequestParam(name = "postcode") String postcode,
             Model model) {
         logger.info("POST /register");
 
@@ -242,14 +248,12 @@ public class AccountController {
         suburb = suburb.trim();
         city = city.trim();
         country = country.trim();
+        postcode = postcode.trim();
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, null, accountExists, false, false, true, false);
         errored = passwordValidator.validatePassword(password, confirmPassword, model, null, errored, false, false, accountExists, false, true, false);
-        errored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
-        errored = addressValidator.isInvalidSuburb(suburb, errored, model);
-        errored = addressValidator.isInvalidCity(city, errored, model);
-        errored = addressValidator.isInvalidCountry(country, errored, model);
+        errored = addressValidator.isInvalidAddress(streetAddress, suburb, city, country, postcode, errored, model);
 
         if (errored) {
             model.addAttribute("firstName", firstName); // This is how we pass through the users inputs to the refreshed page
@@ -259,9 +263,12 @@ public class AccountController {
             model.addAttribute("suburb", suburb);
             model.addAttribute("city",city);
             model.addAttribute("country", country);
+            model.addAttribute("postcode", postcode);
             return "registrationPage";
         } else {
             Account account = new Account(email, firstName, lastName, password);
+            Address address = addressService.save(null, streetAddress, suburb, city, country, postcode);
+            account.setAddress(address);
             account.grantAuthority("ROLE_UNCONFIRMED");
             long accountID = accountService.addAccount(account);
 

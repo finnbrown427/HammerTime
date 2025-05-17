@@ -64,6 +64,7 @@ public class SharingRenovationsFeature {
     private static final String SUBURB = "Redwood";
     private static final String CITY = "Christchurch";
     private static final String COUNTRY = "New Zealand";
+    private static final String POSTCODE = "1234";
 
     @After
     public void tearDownSecurityContext() {
@@ -110,7 +111,8 @@ public class SharingRenovationsFeature {
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country",COUNTRY)
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE)
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
@@ -166,6 +168,7 @@ public class SharingRenovationsFeature {
                         .param("suburb", SUBURB)
                         .param("city", CITY)
                         .param("country",COUNTRY)
+                        .param("postcode", POSTCODE)
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"))

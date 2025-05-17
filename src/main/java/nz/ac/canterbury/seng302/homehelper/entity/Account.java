@@ -58,6 +58,10 @@ public class Account {
     @Column
     private String profilePicture;
 
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name="address_id", referencedColumnName = "id")
+    private Address address;
+
     @Column()
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "account_id")
@@ -73,6 +77,14 @@ public class Account {
         this.lname = lname;
         this.password = password;
         this.profilePicture = "/images/add_profile_image.png";
+    }
+
+    public Address getAddress() {
+        return address;
+    }
+
+    public void setAddress(Address address) {
+        this.address = address;
     }
 
     public void setId(Long id) {
@@ -165,6 +177,7 @@ public class Account {
                 "id=" + id +
                 ", name='" + fname + " " + lname + '\'' +
                 ", createdTimestamp=" + createdTimestamp +
+                ", address=" + address +
                 '}';
     }
 

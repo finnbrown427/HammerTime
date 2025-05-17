@@ -53,6 +53,10 @@ public class RenovationRecord {
     @Column
     private Boolean isPublic;
 
+    @OneToOne
+    @JoinColumn(name="address_id", referencedColumnName = "id")
+    private Address address;
+
     /**
      * JPA required no-args constructor
      */
@@ -72,6 +76,14 @@ public class RenovationRecord {
         this.tasks = tasks;
         this.isPublic = false;
         this.tags = new ArrayList<>();
+    }
+
+    public Address getAddress() {
+        return address;
+    }
+
+    public void setAddress(Address address) {
+        this.address = address;
     }
 
     public Boolean getIsPublic() {

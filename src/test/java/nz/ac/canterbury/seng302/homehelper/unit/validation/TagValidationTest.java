@@ -1,9 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validation;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.validation.TagValidator;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -165,6 +170,23 @@ public class TagValidationTest {
     public void testCleanTags(String tag, boolean expected) {
         boolean result = validator.isProfaneTag(tag);
         assertEquals(expected, result, "Failed on input: " + tag);
+    }
+
+
+    @ParameterizedTest
+    @CsvSource({
+            "valid tag, false",
+            "ff, false",
+            "23, true",
+            "%^$$, true",
+            "34&&hjsdf, false",
+            " , true",
+            "f, true"
+    })
+    public void testTagIsInvalidFormat(String tag, boolean expected) {
+        List<Tag> tagArray = List.of();
+        Map<String, String> result = validator.validateTag(tag, tagArray);
+        assertEquals(expected, Boolean.valueOf(result.get("errored")), "Failed on input: " + tag);
     }
 }
 

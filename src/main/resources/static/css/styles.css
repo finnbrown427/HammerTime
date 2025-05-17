@@ -243,6 +243,10 @@ label {
     z-index: 3; /*Ensure element is positioned above triangle delete button*/
 }
 
+.suggestion-active {
+    background-color: #bde4ff;
+}
+
 .transparent-plus-btn {
     position: absolute;
     top: -30px;
@@ -432,6 +436,11 @@ label {
     border-width: 1px;
     outline: 0;
     box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.5);
+}
+
+.suggestion-warning {
+    color: black; /* Bootstrap danger color */
+    opacity: 0.75;
 }
 
 .query-truncate {
