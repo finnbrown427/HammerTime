@@ -33,12 +33,16 @@ public class AddressValidator {
      * @return true if any of the address fields are invalid or if errored was previously true
      */
     public boolean isInvalidAddress(String streetAddress, String suburb, String city, String country, String postcode, boolean errored, Model model) {
-        errored = isInvalidStreetAddress(streetAddress, errored, model);
-        errored = isInvalidSuburb(suburb, errored, model);
-        errored = isInvalidCity(city, errored, model);
-        errored = isInvalidCountry(country, errored, model);
-        errored = isInvalidPostcode(postcode, errored, model);
-        return errored;
+        if (streetAddress.trim().isEmpty() && suburb.trim().isEmpty() && city.trim().isEmpty() && country.trim().isEmpty() && postcode.trim().isEmpty()) {
+            return errored;
+        } else {
+            errored = isInvalidStreetAddress(streetAddress, errored, model);
+            errored = isInvalidSuburb(suburb, errored, model);
+            errored = isInvalidCity(city, errored, model);
+            errored = isInvalidCountry(country, errored, model);
+            errored = isInvalidPostcode(postcode, errored, model);
+            return errored;
+        }
     }
 
     /**

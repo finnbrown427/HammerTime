@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.validation;
 import nz.ac.canterbury.seng302.homehelper.validation.AddressValidator;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mockito;
@@ -18,6 +19,12 @@ class AddressValidationTest {
     boolean errored;
 
     private Model model;
+
+    String VALID_STREET_ADDRESS = "123 Main Street";
+    String VALID_SUBURB = "Auckland";
+    String VALID_CITY = "Auckland";
+    String VALID_COUNTRY = "New Zealand";
+    String VALID_POSTCODE = "1234";
 
     @BeforeEach
     public void setUp() {
@@ -449,4 +456,24 @@ class AddressValidationTest {
         Assertions.assertEquals(expectedValid, !invalidPostcode, "Postcode validation failed for: " + postcode);
     }
 
+    @Test
+    void testIsInvalidAddress_oneParameterInvalid_returnError() {
+        boolean errored = false;
+        boolean invalidAddress = addressValidator.isInvalidAddress("", VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, errored, model);
+        Assertions.assertTrue(invalidAddress);
+    }
+
+    @Test
+    void testIsInvalidAddress_allParametersValid_returnNoError() {
+        boolean errored = false;
+        boolean invalidAddress = addressValidator.isInvalidAddress(VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, errored, model);
+        Assertions.assertFalse(invalidAddress);
+    }
+
+    @Test
+    void testIsInvalidAddress_allParametersEmpty_returnNoError() {
+        boolean errored = false;
+        boolean invalidAddress = addressValidator.isInvalidAddress("", "", "", "", "", errored, model);
+        Assertions.assertFalse(invalidAddress);
+    }
 }
