@@ -23,11 +23,11 @@ public class AddressValidator {
 
     /**
      * Validates the address fields entered by the user
-     * @param streetAddress street address string entered by user when registering
-     * @param suburb  string entered by user when registering
-     * @param city  string entered by user when registering
-     * @param country  string entered by user when registering
-     * @param postcode  string entered by user when registering
+     * @param streetAddress street address string entered by user
+     * @param suburb  string entered by user
+     * @param city  string entered by user
+     * @param country  string entered by user
+     * @param postcode  string entered by user
      * @param errored the errored variable that is passed in from the controller
      * @param model  the model from the HTML to pass error messages back to the user
      * @return true if any of the address fields are invalid or if errored was previously true
