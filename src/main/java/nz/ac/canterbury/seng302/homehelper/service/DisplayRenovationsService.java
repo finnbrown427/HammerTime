@@ -4,13 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
-import org.springframework.web.util.UriUtils;
-
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * Service to assist display renovations and their details
@@ -19,8 +13,6 @@ import java.util.stream.Collectors;
 public class DisplayRenovationsService {
     private final int defaultPageSize = 2;
     private static final int NO_ELEMENTS = 0;
-
-
 
     /**
      * This method sets up the pagination attributes for the model.
@@ -36,9 +28,10 @@ public class DisplayRenovationsService {
         model.addAttribute("currentPage", currentPage);
         model.addAttribute("totalPages", totalPages);
         model.addAttribute("baseUrl", baseUrl);
+        model.addAttribute("pageTitleUrl", baseUrl);
         model.addAttribute("pageSize", pageSize);
-    }
 
+    }
 
     /**
      * This method calculates the pagination for the renovation details page.
@@ -46,20 +39,39 @@ public class DisplayRenovationsService {
      * It calculates the total number of pages and retrieves the tasks for the current page.
      * The paginated tasks and pagination attributes are added to the model.
      * @param model the model to add attributes to
+     * @param pagedRecords the list of all tasks
+     * @param isPublicRecord whether the record is public or not
+     * @param isSearching whether the user is searching or not
+     * @param query the search query
+     * @param parentPage the parent page number
      */
-    public void calculateTaskPagination(Model model, Page<Task> pagedRecords, boolean isPublicRecord) {
+    public void calculateTaskPagination(Model model, Page<Task> pagedRecords, boolean isPublicRecord, boolean isSearching, String query, int parentPage) {
         int totalPages = pagedRecords.getTotalPages();
         int currentPage = pagedRecords.getNumber() + 1; // Page is 0-indexed
         int pageSize = pagedRecords.getSize();
         int totalElements = (int) pagedRecords.getTotalElements();
 
+        // Set up the base URL for pagination links, including the search query if applicable
+        String newUrl;
+        if (!isPublicRecord) {
+            newUrl = "renovationDetails?";
+        } else {
+            newUrl = "browseRenovationDetails?";
+        }
+        if (isSearching) {
+            newUrl += "&isSearching=true";
+            newUrl += "&query="+ query + "&parentPage=" + parentPage;
+        }
+        newUrl += "&page=";
+        setUpPagination(model, 0, 0, 0, newUrl, pageSize);
+
         if (totalPages == 0) {
-            setUpPagination(model, 0, 0, 0, !isPublicRecord ? "renovationDetails?page=" : "browseRenovationDetails?page=", pageSize);
+            setUpPagination(model, 0, 0, 0, newUrl, pageSize);
             model.addAttribute("pagedRecords", List.of());
             return;
         }
 
-        setUpPagination(model, totalElements, currentPage, totalPages, !isPublicRecord ? "renovationDetails?page=" : "browseRenovationDetails?page=", pageSize);
+        setUpPagination(model, totalElements, currentPage, totalPages, newUrl, pageSize);
         model.addAttribute("pagedTasks", pagedRecords.getContent());
     }
 

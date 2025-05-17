@@ -27,11 +27,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.UriUtils;
 
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.Objects;
 
 @Controller
@@ -90,6 +86,8 @@ public class DisplayRenovationsController {
      * @param pageSize how many tasks to show per page
      * @param isSearching boolean value of whether the page has been reached via search result
      * @param query the search query string
+     * @param parentPage the page number of the parent page (from the search page)
+     * @param model (map-like) representation of results to be used by thymeleaf
      * @return redirect to /renovationRecordDetailsPage
      */
     @GetMapping("/{id}/renovationDetails")
@@ -98,6 +96,7 @@ public class DisplayRenovationsController {
                                     @RequestParam(defaultValue = "3") int pageSize, // dynamic size
                                     @RequestParam(value = "isSearching", defaultValue = "false") boolean isSearching,
                                     @RequestParam(value = "query", defaultValue = "") String query,
+                                    @RequestParam(value = "parentPage", defaultValue = DEFAULT_FIRST_PAGE) int parentPage,
                                     Model model) {
         logger.info("GET /{}/renovationDetails", id);
 
@@ -129,7 +128,8 @@ public class DisplayRenovationsController {
         Pageable pageable = PageRequest.of(page - 1, pageSize);
         Page<Task> allTasks = taskService.getPageableTasksFromRenovationId(id,pageable);
 
-        displayRenovationsService.calculateTaskPagination(model, allTasks,false);
+        // Last variable isSearching determines the activation of the back to search results button
+        displayRenovationsService.calculateTaskPagination(model, allTasks,false, false, query, parentPage);
 
         // User access attributes
         model.addAttribute("isLoggedIn", accountService.isUserLoggedIn());
@@ -212,9 +212,12 @@ public class DisplayRenovationsController {
     /**
      * Goes to renovation details page
      * @param id id of renovation record
-     * @param page of paginated tasks we are looking at
-     *             (default is 1)
+     * @param model (map-like) representation of results to be used by thymeleaf
+     * @param page of paginated tasks we are looking as (default is 1)
      * @param pageSize how many tasks to show per page
+     * @param isSearching boolean value of whether the page has been reached via search result
+     * @param query the search query string
+     * @param parentPage the page number of the parent page (from the search page)
      * @return redirect to /renovationRecordDetailsPage
      */
     @GetMapping("/{id}/browseRenovationDetails")
@@ -222,9 +225,13 @@ public class DisplayRenovationsController {
                                           @RequestParam(defaultValue = "1") int page,
                                           @RequestParam(defaultValue = "3") int pageSize, // dynamic size
                                           @RequestParam(value = "isSearching", defaultValue = "false") boolean isSearching,
-                                          @RequestParam(value = "query", defaultValue = "") String query) {
+                                          @RequestParam(value = "query", defaultValue = "") String query,
+                                          @RequestParam(value = "parentPage", defaultValue = DEFAULT_FIRST_PAGE) int parentPage) {
         logger.info("GET /{}/browseRenovationDetails", id);
+
         RenovationRecord record = renovationRecordService.getRenovationRecordById(id);
+
+        System.out.println(isSearching);
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
@@ -266,14 +273,14 @@ public class DisplayRenovationsController {
             allTasks = taskService.getPageableTasksFromRenovationId(id,(PageRequest.of(page - 1, pageSize)));
         }
 
-        displayRenovationsService.calculateTaskPagination(model, allTasks,true);
+        // Last variable isSearching determines the activation of the back to search results button
+        displayRenovationsService.calculateTaskPagination(model, allTasks,true, isSearching, query, parentPage);
 
         model.addAttribute("renovationRecord", record);
-        model.addAttribute("pageTitleUrl", baseURL);
         model.addAttribute("query", query);
 
-        logger.info(isSearching ? "searching" : "browseRenovationDetails");
         model.addAttribute("isSearching", isSearching);
+        model.addAttribute("parentPage", parentPage);
         model.addAttribute("pageTitle", "Browse Renovations");
         return "renovationRecordDetailsPage";
     }
@@ -385,6 +392,7 @@ public class DisplayRenovationsController {
         model.addAttribute("isSearching", isSearching);
         model.addAttribute("records", combined);
         model.addAttribute("query", query);
+        model.addAttribute("parentPage", page);
         return "renovationSearchResultsPage";
     }
 
