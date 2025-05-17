@@ -25,9 +25,9 @@ public class TagValidator {
      *
      * @param tagName Tag name to be validated
      * @param tagList the list of tags to which the tag is being added
-     * @return HashMap with the error message (if any) and errored status
+     * @return Map with the error message (if any) and errored status
      */
-    public HashMap<String, String> validateTag(String tagName, List<Tag> tagList) {
+    public Map<String, String> validateTag(String tagName, List<Tag> tagList) {
         boolean errored = false;
         String message = "";
 
@@ -35,7 +35,7 @@ public class TagValidator {
             errored = true;
             message = "Tags must contain letters";
 
-            HashMap<String, String> tagNameErrors = new HashMap<>();
+            Map<String, String> tagNameErrors = new HashMap<>();
             tagNameErrors.put("message", message);
             tagNameErrors.put("errored", String.valueOf(errored));
             return tagNameErrors;
@@ -53,7 +53,7 @@ public class TagValidator {
             message = "You can only have 5 tags per renovation record";
         }
 
-        HashMap<String, String> tagNameErrors = new HashMap<>();
+        Map<String, String> tagNameErrors = new HashMap<>();
         tagNameErrors.put("message", message);
         tagNameErrors.put("errored", String.valueOf(errored));
         return tagNameErrors;
