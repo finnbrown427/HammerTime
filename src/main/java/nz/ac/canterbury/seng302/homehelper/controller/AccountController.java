@@ -114,6 +114,7 @@ public class AccountController {
      * @param suburb The user's suburb.
      * @param city The user's city
      * @param country The user's country
+     * @param postcode The user's postcode
      * @param model The Model object to pass data to the view.
      * @return The name of the Thymeleaf template to display: the profile page upon success, or the registration page with errors.
      */
@@ -127,6 +128,7 @@ public class AccountController {
                                         @RequestParam(name = "suburb") String suburb,
                                         @RequestParam(name = "city") String city,
                                         @RequestParam(name = "country") String country,
+                                        @RequestParam(name = "postcode") String postcode,
                                         Model model) {
         logger.info("POST /editProfile");
         boolean errored;
@@ -139,15 +141,14 @@ public class AccountController {
         suburb = suburb.trim();
         city = city.trim();
         country = country.trim();
+        postcode = postcode.trim();
         String currentUserEmail = accountService.getCurrentUserEmail();
 
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, currentUserEmail, accountExists, true, false, false, false);
-        errored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
-        errored = addressValidator.isInvalidSuburb(suburb, errored, model);
-        errored = addressValidator.isInvalidCity(city, errored, model);
-        errored = addressValidator.isInvalidCountry(country, errored, model);
+        errored = addressValidator.isInvalidAddress(streetAddress, suburb, city, country, postcode, errored, model);
+
 
         if (errored) {
             model.addAttribute("fNameText", firstName); // This is how we pass through the users inputs to the refreshed page
@@ -158,10 +159,11 @@ public class AccountController {
             model.addAttribute("suburb", suburb);
             model.addAttribute("city", city);
             model.addAttribute("country", country);
+            model.addAttribute("postcode", postcode);
             return "editProfilePage";
         } else {
             Address oldAddress = accountService.getAccountByEmail(currentUserEmail).getAddress();
-            Address newAddress = addressService.save(oldAddress, streetAddress, suburb, city, country, "MOCKPOSTCODE"); //TODO Remove mocking
+            Address newAddress = addressService.save(oldAddress, streetAddress, suburb, city, country, postcode);
             Account account = accountService.updateAccount(firstName, lastName, email, currentUserEmail, newAddress);
 
             // make a new token for the new user credentials
@@ -219,6 +221,7 @@ public class AccountController {
      * @param suburb The user's suburb.
      * @param city The user's city.
      * @param country The user's country.
+     * @param postcode The user's postcode.
      * @param model The Model object used to pass data to the view.
      * @return The name of the Thymeleaf template to render: the profile page upon successful registration,
      *         or the registration page with error messages and pre-filled inputs if validation fails.
@@ -234,6 +237,7 @@ public class AccountController {
             @RequestParam(name = "suburb") String suburb,
             @RequestParam(name = "city") String city,
             @RequestParam(name = "country") String country,
+            @RequestParam(name = "postcode") String postcode,
             Model model) {
         logger.info("POST /register");
 
@@ -244,14 +248,12 @@ public class AccountController {
         suburb = suburb.trim();
         city = city.trim();
         country = country.trim();
+        postcode = postcode.trim();
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, null, accountExists, false, false, true, false);
         errored = passwordValidator.validatePassword(password, confirmPassword, model, null, errored, false, false, accountExists, false, true, false);
-        errored = addressValidator.isInvalidStreetAddress(streetAddress, errored, model);
-        errored = addressValidator.isInvalidSuburb(suburb, errored, model);
-        errored = addressValidator.isInvalidCity(city, errored, model);
-        errored = addressValidator.isInvalidCountry(country, errored, model);
+        errored = addressValidator.isInvalidAddress(streetAddress, suburb, city, country, postcode, errored, model);
 
         if (errored) {
             model.addAttribute("firstName", firstName); // This is how we pass through the users inputs to the refreshed page
@@ -261,10 +263,11 @@ public class AccountController {
             model.addAttribute("suburb", suburb);
             model.addAttribute("city",city);
             model.addAttribute("country", country);
+            model.addAttribute("postcode", postcode);
             return "registrationPage";
         } else {
             Account account = new Account(email, firstName, lastName, password);
-            Address address = addressService.save(null, streetAddress, suburb, city, country, "MOCKPOSTCODE"); // TODO Remove mock post code once post code exists
+            Address address = addressService.save(null, streetAddress, suburb, city, country, postcode);
             account.setAddress(address);
             account.grantAuthority("ROLE_UNCONFIRMED");
             long accountID = accountService.addAccount(account);

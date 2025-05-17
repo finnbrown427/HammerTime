@@ -47,7 +47,7 @@ public class AccountRegisterIntegrationTest {
     private static final String SUBURB = "Redwood";
     private static final String CITY = "Christchurch";
     private static final String COUNTRY = "USA";
-    private static final String POSTCODE = "MOCKPOSTCODE";
+    private static final String POSTCODE = "1234";
 
     @Autowired
     private AccountRepository accountRepository; //Autowire a real service
@@ -81,7 +81,35 @@ public class AccountRegisterIntegrationTest {
                 .param("streetAddress",STREET_ADDRESS)
                 .param("suburb", SUBURB)
                 .param("city", CITY)
-                .param("country", COUNTRY));
+                .param("country", COUNTRY)
+                .param("postcode", POSTCODE));
+
+        //Check the account has been added to persistence and has correct values
+        Account retrievedUser = accountRepository.findByEmail("johnnydepp@gmail.com");
+        Assertions.assertNotNull(retrievedUser);
+        Assertions.assertEquals("John", retrievedUser.getFName());
+        Assertions.assertEquals("Doe", retrievedUser.getLName());
+        //Email doesn't need checking as retrieval was succesful (or test failed)
+        Assertions.assertNotEquals("P@ssword1", retrievedUser.getPassword()); //get password shouldn't match as hashed
+
+        // Verify that the email service was called with the correct parameters
+        Mockito.verify(emailService, Mockito.times(1)).sendConfirmationEmail(Mockito.eq("johnnydepp@gmail.com"), Mockito.eq(retrievedUser.getConfirmationCode()));
+    }
+
+    @Test
+    void submitFormCreatesAccount_ValidInputsNoAddress_EmailSentAndAccountExists() throws Exception {
+        // Perform the registration request
+        mockMvc.perform(post("/register")
+                .param("firstName", VALID_FIRST_NAME)
+                .param("lastName", LAST_NAME)
+                .param("username", "johnnydepp@gmail.com")
+                .param("password", VALID_PASSWORD)
+                .param("confirmPassword", VALID_PASSWORD)
+                .param("streetAddress", "")
+                .param("suburb", "")
+                .param("city", "")
+                .param("country", "")
+                .param("postcode", ""));
 
         //Check the account has been added to persistence and has correct values
         Account retrievedUser = accountRepository.findByEmail("johnnydepp@gmail.com");
@@ -106,7 +134,8 @@ public class AccountRegisterIntegrationTest {
                 .param("confirmPassword", "P@ssword1")
                 .param("streetAddress",STREET_ADDRESS)
                 .param("suburb", SUBURB)
-                                .param("city", CITY));
+                .param("city", CITY)
+                .param("postcode", POSTCODE));
         //Check the account has not been added to persistence as invalid first name
         Account retrievedUser = accountRepository.findByEmail("janedoe@gmail.com");
         Assertions.assertNull(retrievedUser);
@@ -125,7 +154,8 @@ public class AccountRegisterIntegrationTest {
                 .param("confirmPassword", "P@ssword2")
                 .param("streetAddress","12 Ilam Road")
                 .param("suburb", "Redwood")
-                                .param("city", CITY));
+                .param("city", CITY)
+                .param("postcode", POSTCODE));
         //Check the account has not been added to persistence as invalid first name
         Account retrievedUser = accountRepository.findByEmail("janeoe@gmail.com");
         Assertions.assertNull(retrievedUser);
@@ -144,7 +174,8 @@ public class AccountRegisterIntegrationTest {
                 .param("streetAddress",STREET_ADDRESS)
                 .param("suburb", SUBURB)
                 .param("city", CITY)
-                .param("country", COUNTRY));
+                .param("country", COUNTRY)
+                .param("postcode", POSTCODE));
 
         //Check the account has been added to persistence and has correct values
         Account retrievedUser = accountRepository.findByEmail("johnnydepp@gmail.com");
