@@ -234,8 +234,6 @@ public class DisplayRenovationsController {
 
         RenovationRecord record = renovationRecordService.getRenovationRecordById(id);
 
-        System.out.println(isSearching);
-
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/login";
