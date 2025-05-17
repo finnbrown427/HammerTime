@@ -77,6 +77,7 @@ public class RenovationFormController {
         model.addAttribute("displayName", displayName.trim());
         model.addAttribute("displayRenovationDescription", displayRenovationDescription.trim());
         model.addAttribute("errorMessage", errorMessage); // Make sure errors persist
+        model.addAttribute("address", new Address("","","","",""));
 
         return "createRenovationRecordPage";
     }

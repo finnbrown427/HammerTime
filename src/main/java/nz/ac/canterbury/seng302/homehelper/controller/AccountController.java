@@ -89,13 +89,14 @@ public class AccountController {
      * @return thymeleaf registerPage HTML
      */
     @GetMapping("/register")
-    public String form() {
+    public String form(Model model) {
         logger.info("GET /register");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/main";
         }
+        model.addAttribute("address", new Address("", "", "", "", ""));
 
         return "registrationPage";
     }
@@ -195,12 +196,7 @@ public class AccountController {
 
         String username = authentication.getName();
         Account account = accountService.getAccountByEmail(username);
-        model.addAttribute("fNameText", account.getFName());
-        model.addAttribute("lNameText", account.getLName());
-        model.addAttribute("emailText", account.getEmail());
         model.addAttribute("account", account);
-        model.addAttribute("profilePicturePath", account.getProfilePicture());
-
         return "editProfilePage";
     }
 

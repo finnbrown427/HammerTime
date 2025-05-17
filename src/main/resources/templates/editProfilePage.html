@@ -22,25 +22,36 @@
                             +
                         </button>
                         <input type="file" id="fileInput" style="display:none;">
-                        <input type="hidden" id="currentProfilePicturePath" name="currentProfilePicturePath" th:value="${profilePicturePath}">
+                        <input type="hidden" id="currentProfilePicturePath"
+                               name="currentProfilePicturePath"
+                               th:value="${account.getProfilePicture()}">
                     </div>
                     <div class="invalid-feedback" style="display: none;"></div>
                     <div class="valid-feedback" style="display: none;"></div>
 
                     <div class="form-floating mb-3" style="margin-bottom: 20px;">
-                        <input type="text" class="form-control rounded-3" id="firstName" name="firstName" th:value="${fNameText}" th:classappend="${firstNameClass}"> <!-- The th:... stuff is how we assign values and classes, they are not required so use a null value if none are provided -->
+                        <input type="text" class="form-control rounded-3"
+                               id="firstName" name="firstName"
+                               th:value="${account.getFName()}"
+                               th:classappend="${firstNameClass}"> <!-- The th:... stuff is how we assign values and classes, they are not required so use a null value if none are provided -->
                         <label for="firstName">First Name</label>
                         <div class="invalid-feedback d-block" th:if="${firstNameError}" th:text="${firstNameError}"></div>
                     </div>
 
                     <div class="form-floating mb-3" style="margin-bottom: 20px;">
-                        <input type="text" class="form-control rounded-3" id="lastName" name="lastName" th:value="${lNameText}" th:classappend="${lastNameClass}">
+                        <input type="text" class="form-control rounded-3"
+                               id="lastName" name="lastName"
+                               th:value="${account.getLName()}"
+                               th:classappend="${lastNameClass}">
                         <label for="lastName">Last Name</label>
                         <div class="invalid-feedback d-block" th:if="${lastNameError}" th:text="${lastNameError}"></div>
                     </div>
 
                     <div class="form-floating mb-3" style="margin-bottom: 20px;">
-                        <input type="text" class="form-control rounded-3" id="emailAddress" name="emailAddress" th:value="${emailText}" th:classappend="${emailClass}">
+                        <input type="text" class="form-control rounded-3"
+                               id="emailAddress" name="emailAddress"
+                               th:value="${account.getEmail()}"
+                               th:classappend="${emailClass}">
                         <label for="emailAddress">Email address</label>
                         <div class="invalid-feedback d-block" th:if="${emailError}" th:text="${emailError}"></div>
                     </div>
@@ -50,8 +61,7 @@
                             <a class="btn btn-secondary mb-2" th:href="@{editPassword}" style="min-width: 200px;">Edit Password</a>
                         </div>
                     </div>
-
-                    <div th:insert="~{fragments/addressField.html :: address-fields}"></div>
+                    <div th:insert="~{fragments/addressField.html :: address-fields (${account.getAddress()})}"></div>
                     <div class = "d-flex justify-content-between pt-5">
                         <button type="submit" class="btn mb-2 w-25 submission-button">Submit</button>
                         <a class="btn mb-2 w-25 secondary-button" th:href="@{profile}">Cancel</a>
