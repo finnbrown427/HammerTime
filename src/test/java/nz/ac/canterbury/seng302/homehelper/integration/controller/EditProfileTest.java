@@ -159,7 +159,7 @@ public class EditProfileTest {
     @WithMockUser(username = JACK_EMAIL, password = TEST_PASSWORD, roles = "CONFIRMED")
     void submitForm_ExistingPreviousAddressWithValidInputs_EditsProfileAddress() throws Exception {
         Account retrievedUser = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD);
-        Address address = new Address(STREET_ADDRESS, SUBURB, CITY, COUNTRY, "MOCKPOSTCODE");
+        Address address = new Address(STREET_ADDRESS, SUBURB, CITY, COUNTRY, POSTCODE);
         retrievedUser.setAddress(address);
         accountService.addAccount(retrievedUser);
 
