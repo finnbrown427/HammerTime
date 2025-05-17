@@ -22,13 +22,13 @@ public class Tag {
 
     public Tag() {}
     public Tag(String name) {
-        this.name = name;
+        this.name = name.toLowerCase();
     }
 
     public Long getId() {return id;}
     public void setId(Long id) {this.id = id;}
     public String getName() {return name;}
-    public void setName(String name) {this.name = name;}
+    public void setName(String name) {this.name = name.toLowerCase();}
     public List<RenovationRecord> getRenovationRecords() {return renovationRecords;}
     public void addRenovationRecord(RenovationRecord renovationRecord) {renovationRecords.add(renovationRecord);}
 }
