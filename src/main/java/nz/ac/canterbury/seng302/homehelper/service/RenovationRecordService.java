@@ -191,7 +191,7 @@ public class RenovationRecordService {
     }
 
     /**
-     * Get all my renovation records that's name and/or description match the search query
+     * Get all my renovation records that's name and/or description match the search query.
      * @return list of my renovation records matching search
      */
     public List<RenovationRecord> searchMyRenovationRecords(Long accountId, String query) {
@@ -199,12 +199,33 @@ public class RenovationRecordService {
     }
 
     /**
-     * Get all public renovation records that's name and/or description matches the search query provided
+     * Get all my renovation records that's name and/or description match the search query, paginated.
+     * @param accountId the account ID to search under
+     * @param query search query
+     * @param pageable pagination information
+     * @return page of my renovation records matching search
+     */
+    public Page<RenovationRecord> searchMyRenovationRecords(Long accountId, String query, Pageable pageable) {
+        return renovationRecordRepository.findByAccountIdAndQuery(accountId, query, pageable);
+    }
+
+    /**
+     * Get all public renovation records that's name and/or description matches the search query provided.
      * @param query query to look for
      * @return A list of public renovation records matching search
      */
     public List<RenovationRecord> searchPublicRecords(String query) {
         return renovationRecordRepository.findByPublicAndQuery(query);
+    }
+
+    /**
+     * Get all public renovation records that's name and/or description matches the search query, paginated.
+     * @param query query to look for
+     * @param pageable pagination information
+     * @return A page of public renovation records matching search
+     */
+    public Page<RenovationRecord> searchPublicRecords(String query, Pageable pageable) {
+        return renovationRecordRepository.findByPublicAndQuery(query, pageable);
     }
 
 
@@ -248,7 +269,7 @@ public class RenovationRecordService {
      * Get all user owned records and public renovation records (with no overlap)
      * @return all public renovation records (uses pageable type list for pagination)
      */
-    public Page<RenovationRecord> getOwnedAndPublicRecords(Long accountId, Pageable pageable) {
+    public Page<RenovationRecord> getOwnedAndPublicRecords(Long accountId, Pageable pageable, String query) {
         return(renovationRecordRepository.findAllOwnedOrPublicRecords(accountId,pageable));
     }
 

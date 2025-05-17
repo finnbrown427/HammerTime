@@ -9,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.validation.TagValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
@@ -359,7 +360,7 @@ public class DisplayRenovationsController {
         logger.info("GET /renovationSearchResultsPage with query: '{}'", query);
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
 
@@ -372,29 +373,45 @@ public class DisplayRenovationsController {
             page = 1;
         }
         if (pageSize <= 0) {
-            pageSize = 9;  // default fallback until JS loads
+            pageSize = 9;  // fallback
         }
 
-        Pageable pageable = PageRequest.of(page - 1, pageSize);
-        Page<RenovationRecord> combined = renovationRecordService.getOwnedAndPublicRecords(accountId,pageable);
+        // Fetch all matching records first (owned + public)
+        List<RenovationRecord> owned = renovationRecordService.searchMyRenovationRecords(accountId, query);
+        List<RenovationRecord> publicRecords = renovationRecordService.searchPublicRecords(query);
+
+        // Combine and remove duplicates if needed
+        Set<RenovationRecord> combinedSet = new LinkedHashSet<>();
+        combinedSet.addAll(owned);
+        combinedSet.addAll(publicRecords);
+        List<RenovationRecord> combinedList = new ArrayList<>(combinedSet);
+
+        // Manual pagination
+        int total = combinedList.size();
+        int fromIndex = Math.min((page - 1) * pageSize, total);
+        int toIndex = Math.min(fromIndex + pageSize, total);
+        List<RenovationRecord> paginated = combinedList.subList(fromIndex, toIndex);
+        Page<RenovationRecord> pageResult = new PageImpl<>(paginated, PageRequest.of(page - 1, pageSize), total);
+
+        // If page exceeds total pages, redirect to last page
+        if (page > pageResult.getTotalPages() && pageResult.getTotalPages() != 0) {
+            logger.debug("Page is greater than total pages, setting page to last page");
+            page = pageResult.getTotalPages();
+            fromIndex = Math.min((page - 1) * pageSize, total);
+            toIndex = Math.min(fromIndex + pageSize, total);
+            paginated = combinedList.subList(fromIndex, toIndex);
+            pageResult = new PageImpl<>(paginated, PageRequest.of(page - 1, pageSize), total);
+        }
 
         String baseURL = "renovationSearchResultsPage?query=" + UriUtils.encode(query, StandardCharsets.UTF_8) + "&page=";
+        displayRenovationsService.calculateRenovationRecordPagination(model, pageResult, baseURL);
 
-        // If page exceeds total pages, set it to the last page
-        if(page > combined.getTotalPages() && combined.getTotalPages() != 0) {
-            logger.debug("Page is greater than total pages, setting page to last page");
-            page = combined.getTotalPages();
-            combined = renovationRecordService.getOwnedAndPublicRecords(accountId, PageRequest.of(page - 1, pageSize));
-        }
-
-        displayRenovationsService.calculateRenovationRecordPagination(model, combined, baseURL);
-
-        boolean isSearching = true;
-        model.addAttribute("isSearching", isSearching);
-        model.addAttribute("records", combined);
+        model.addAttribute("isSearching", true);
+        model.addAttribute("records", pageResult);
         model.addAttribute("query", query);
         model.addAttribute("parentPage", page);
         return "renovationSearchResultsPage";
     }
+
 
 }

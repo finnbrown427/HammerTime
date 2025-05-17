@@ -31,6 +31,7 @@ public interface RenovationRecordRepository extends CrudRepository<RenovationRec
             "WHERE r.isPublic = true OR r.account.id = :accountId")
     Page<RenovationRecord> findAllOwnedOrPublicRecords(@Param("accountId") Long accountId, Pageable pageable);
 
+
     @Query("SELECT f FROM RenovationRecord f WHERE f.account.id = :accountID")
     List<RenovationRecord> findByAccount(@Param("accountID") long accountID);
 
@@ -53,5 +54,19 @@ public interface RenovationRecordRepository extends CrudRepository<RenovationRec
             "(LOWER(r.name) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
             "LOWER(r.renovationDescription) LIKE LOWER(CONCAT('%', :query, '%')))")
     List<RenovationRecord> findByPublicAndQuery(@Param("query") String query);
+
+    @Query("SELECT r FROM RenovationRecord r WHERE r.account.id = :accountId AND " +
+            "(LOWER(r.name) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
+            "LOWER(r.renovationDescription) LIKE LOWER(CONCAT('%', :query, '%')))")
+    Page<RenovationRecord> findByAccountIdAndQuery(@Param("accountId") Long accountId,
+                                                   @Param("query") String query,
+                                                   Pageable pageable);
+
+    @Query("SELECT r FROM RenovationRecord r WHERE r.isPublic = true AND " +
+            "(LOWER(r.name) LIKE LOWER(CONCAT('%', :query, '%')) OR " +
+            "LOWER(r.renovationDescription) LIKE LOWER(CONCAT('%', :query, '%')))")
+    Page<RenovationRecord> findByPublicAndQuery(@Param("query") String query,
+                                                Pageable pageable);
+
 
 }
