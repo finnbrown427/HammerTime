@@ -113,10 +113,6 @@ public class DisplayRenovationsController {
         List<Task> allTasks = renovationRecordService.getRenovationRecordById(id).getTasks();
         displayRenovationsService.calculateTaskPagination(model,allTasks,page, pageSize, false);
 
-        List<String> allTagNames = tagService.getAllTags().stream().map(Tag::getName).toList();
-
-        // User access attributes
-        model.addAttribute("allTagNames", allTagNames);
         model.addAttribute("isLoggedIn", accountService.isUserLoggedIn());
         model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
         model.addAttribute("pageTitleUrl", "/myRenovations");

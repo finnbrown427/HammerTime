@@ -1,8 +1,87 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <body>
-<div th:fragment="autocomplete(suggestionsId, width, height, marginTop)" th:remove="tag">
+<div th:fragment="autocomplete(suggestionsId, tagInputId, width, height, marginTop, autocompleteType)" th:remove="tag">
     <div th:attr="id=${suggestionsId}" class="dropdown-menu show" th:style="'width:' + ${width} + '; max-height:' + ${height} + '; margin-top:' + ${marginTop} + '; max-height: 400px; overflow-y: auto; position: absolute; z-index: 1000;'"></div>
+
+    <script th:inline="javascript" th:if="${autocompleteType == 'search'}">
+        /*<![CDATA[*/
+        const csrf_token = /*[[${_csrf.token}]]*/ 'token';
+        let allTagNames = /*[[${allTagNames}]]*/ [];
+        let suggestionsId = /*[[${suggestionsId}]]*/ '';
+        let tagInputId = /*[[${tagInputId}]]*/ '';
+        /*]]>*/
+
+        const tagNameInput = document.getElementById(tagInputId);
+        const suggestions = document.getElementById(suggestionsId);
+        let currentFocus = -1;
+
+        suggestions.style.display = 'none';
+
+        tagNameInput.addEventListener('input', function() {
+            const currentTagInput = this.value.trim().toLowerCase();
+            suggestions.innerHTML = '';
+            if (!currentTagInput) {
+                suggestions.style.display = 'none';
+                return;
+            }
+
+            // const existingTagList = tags.map(tag => tag.name.toLowerCase());
+            // const tagNameMatches = allTagNames
+            //     .filter(name => name.toLowerCase().includes(currentTagInput))
+            //     .filter(name => !existingTagList.includes(name.toLowerCase()))
+            //     .sort();
+
+            if (allTagNames.length) {
+                allTagNames.forEach(name => {
+                    const item = document.createElement('div');
+                    item.textContent = name;
+                    item.classList.add('suggestion-item');
+                    item.tabIndex = 0;
+
+                    // Add hover event listeners
+                    item.addEventListener('mouseenter', () => {
+                        // Find index of this item
+                        currentFocus = Array.prototype.indexOf.call(suggestions.children, item);
+                        addActive(suggestions.children);
+                    });
+                    item.addEventListener('mouseleave', () => {
+                        // Optionally, clear highlight on mouse leave
+                        currentFocus = -1;
+                        addActive(suggestions.children);
+                    });
+
+                    // item.addEventListener('click', () => selectSuggestion(name));
+                    // item.addEventListener('keydown', action => {
+                    //     if (action.key === 'Enter') {
+                    //         selectSuggestion(name);
+                    //     }
+                    // });
+                    suggestions.appendChild(item);
+                });
+            } else {
+                const warn = document.createElement('div');
+                warn.textContent = 'No matching tags';
+                warn.classList.add('suggestion-warning');
+                suggestions.appendChild(warn);
+            }
+
+            suggestions.style.display = 'block';
+            currentFocus = -1;
+        });
+
+        function addActive(items) {
+            // Remove all active classes
+            for (let i = 0; i < items.length; i++) {
+                items[i].classList.remove('suggestion-active');
+            }
+            // Add class to current focus
+            if (currentFocus >= 0 && currentFocus < items.length) {
+                items[currentFocus].classList.add('suggestion-active');
+            }
+        }
+    </script>
 </div>
 </body>
 </html>
+

@@ -36,7 +36,7 @@
                     <div th:if="${userOwnsRecord}" class="tag-input-wrapper flex-column">
                         <div class="d-flex">
                             <input class="form-control tag-input-fullscreen" type="text" id="tagName" placeholder="Add tags here"/>
-                            <div th:insert="~{fragments/autocomplete :: autocomplete('suggestions', '300px', '400px', '50px')}" th:remove="tag"></div>
+                            <div th:replace="~{fragments/autocomplete :: autocomplete('suggestions', 'tagName', '300px', '400px', '50px', 'addTags')}"></div>
                             <button class="btn btn-primary plus-btn" id="addTagsButton"></button>
                         </div>
                         <div class="invalid-feedback d-block" id="tagErrorDiv" th:text="${tagError}" style="margin-top: 4px;"></div>
@@ -123,14 +123,10 @@
 <script th:src="@{/javascript/paginationPageCalculation.js}"></script>
 
 <script th:inline="javascript">
-    /*<![CDATA[*/
-    const csrf_token = /*[[${_csrf.token}]]*/ 'token';
-    let allTagNames = /*[[${allTagNames}]]*/ [];
-    /*]]>*/
-
     document.addEventListener("DOMContentLoaded", function() {
         const tagNameInput = document.getElementById('tagName');
         const suggestions = document.getElementById('suggestions');
+
         const MAX_TAGS = 5;
         let currentFocus = -1;
         let tags = []
