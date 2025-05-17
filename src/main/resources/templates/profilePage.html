@@ -16,29 +16,66 @@
 <div class="container mt-5 mb-5">
     <div class="main-tile-container p-5">
         <div class="text-center mb-4">
-            <img th:src="@{${profilePicturePath}}" alt="ProfileImage" class="profile-picture mb-3">
+            <img th:src="@{${account.getProfilePicture()}}"
+                 alt="ProfileImage" class="profile-picture mb-3">
         </div>
 
         <div class="row mb-3">
             <h5 class="col-12 col-md-6 fw-bold">First Name:</h5>
-            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end" style="color: #686565;" th:text="${fNameText}">None</h6>
+            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end"
+                style="color: #686565;" th:text="${account.getFName()}">None</h6>
         </div>
         <div class="row mb-3">
             <h5 class="col-12 col-md-6 fw-bold">Last Name:</h5>
-            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end" style="color: #686565;" th:text="${lNameText}">None</h6>
+            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end"
+                style="color: #686565;" th:text="${account.getLName()}">None</h6>
         </div>
         <div class="row mb-3">
             <h5 class="col-12 col-md-6 fw-bold">Email:</h5>
-            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end" style="color: #686565;" th:text="${emailText}">None</h6>
+            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end"
+                style="color: #686565;" th:text="${account.getEmail()}">None</h6>
         </div>
         <div class="row mb-3">
             <h5 class="col-12 col-md-6 fw-bold">Account Created:</h5>
-            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end" style="color: #686565;" th:text="${createdTimestampText}">None</h6>
+            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end"
+                style="color: #686565;" th:text="${account.getCreatedTimestamp()}">None</h6>
         </div>
         <div class="row mb-3">
-            <h5 class="col-12 col-md-6 fw-bold">Password:</h5>
-            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end" style="color: #686565;" >*******</h6>
+            <h5 class="col-12 col-md-6 fw-bold">Street Address: </h5>
+            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end"
+                style="color: #686565;"
+                th:text="${account.address?.streetAddress ?: ''}">None
+            </h6>
         </div>
+        <div class="row mb-3">
+            <h5 class="col-12 col-md-6 fw-bold">Suburb: </h5>
+            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end"
+                style="color: #686565;"
+                th:text="${account.address?.suburb ?: ''}">None
+            </h6>
+        </div>
+        <div class="row mb-3">
+            <h5 class="col-12 col-md-6 fw-bold">Postcode:  </h5>
+            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end"
+                style="color: #686565;"
+                th:text="${account.address?.postcode ?: ''}">None
+            </h6>
+        </div>
+        <div class="row mb-3">
+            <h5 class="col-12 col-md-6 fw-bold">City: </h5>
+            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end"
+                style="color: #686565;"
+                th:text="${account.address?.city ?: ''}">None
+            </h6>
+        </div>
+        <div class="row mb-3">
+            <h5 class="col-12 col-md-6 fw-bold">Country: </h5>
+            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end"
+                style="color: #686565;"
+                th:text="${account.address?.country ?: ''}">None
+            </h6>
+        </div>
+
 
         <div class="d-flex justify-content-end pt-3">
             <a th:href="@{editProfile}" class="btn mb-2 w-25 secondary-button">Edit</a>

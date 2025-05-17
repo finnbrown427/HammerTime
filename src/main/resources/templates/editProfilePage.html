@@ -17,7 +17,8 @@
     <div class="main-tile-container p-5">
                 <form th:action="@{/editProfile}" method="post" style="width: 100%;">
                     <div class="d-flex flex-column justify-content-center align-items-center mb-md-5">
-                        <img th:src="@{${profilePicturePath}}" alt="ProfileImage" class="profile-picture">
+                        <img th:src="@{${account.getProfilePicture()}}" alt="ProfileImage"
+                             class="profile-picture">
                         <button type="button" class="btn btn-outline-primary bottom-0 end-0 mt-6 rounded-circle" id="uploadProfilePicture" onclick="document.getElementById('fileInput').click();">
                             +
                         </button>
