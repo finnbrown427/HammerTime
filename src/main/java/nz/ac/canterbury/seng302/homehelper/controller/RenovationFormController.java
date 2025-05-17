@@ -118,6 +118,7 @@ public class RenovationFormController {
         suburb = suburb.trim();
         city = city.trim();
         country = country.trim();
+        postcode = postcode.trim();
         model.addAttribute("originalName", trimmedName);
         model.addAttribute("originalName", name);
         model.addAttribute("displayFloatingRoomName", floatingRoomName);
