@@ -411,4 +411,42 @@ class AddressValidationTest {
         boolean invalidCountry = addressValidator.isInvalidCountry(country, errored, model);
         Assertions.assertEquals(expectedValid, !invalidCountry, "Address validation failed for: " + country);
     }
+
+    @ParameterizedTest
+    @CsvSource({
+            // Valid postcode test cases
+            "'1234', true",                  // Only numbers
+            "'123-456', true",              // Numbers and hyphen
+            "'AB12', true",                 // Letters and numbers
+            "'AB-12', true",                // Letters, hyphen, numbers
+            "'A1 B2', true",                // Letters, numbers, and single space
+            "'A-B-C', true",                // Multiple hyphens
+            "'1A 2B', true",                // Mixed case, single space
+            "'-1234', true",              // Leading hyphen
+            "'1234-', true",              // Trailing hyphen
+            "'āēīōū123', true",               // Macron characters + numbers
+            "'Müller-42', true",              // Umlaut letter + hyphen + number
+            "'Tāmaki 2042', true",            // Māori macron + space + numbers
+            "'Zürich-8001', true",            // Accented characters
+            "'Óbidos', true",                 // Accented character (Ó)
+
+            // Invalid postcode test cases
+            "'', false",                    // Empty postcode
+            "'123$', false",               // Invalid symbol: $
+            "'12@34', false",              // Invalid symbol: @
+            "'AB#12', false",              // Invalid symbol: #
+            "'A*B*C', false",              // Invalid symbol: *
+            "'12 34 56', false",           // More than one space
+            "'A_B', false",                // Underscore
+            "'AB12!', false",              // Exclamation mark
+            "'(1234)', false",             // Brackets
+            "'1234.', false",              // Period at the end
+            "'12~34', false",              // Tilde
+            "'Hello World!', false"        // Space and punctuation
+    })
+    void testPostcodeValidation(String postcode, boolean expectedValid) {
+        boolean invalidPostcode = addressValidator.isInvalidPostcode(postcode, errored, model);
+        Assertions.assertEquals(expectedValid, !invalidPostcode, "Postcode validation failed for: " + postcode);
+    }
+
 }
