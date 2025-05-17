@@ -5,11 +5,13 @@ import nz.ac.canterbury.seng302.homehelper.controller.RenovationFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -36,6 +38,9 @@ class RenovationFormControllerIntegrationErrorTest {
 
     @MockBean
     private AccountService accountService; // Mock the account service
+
+    @MockBean
+    private TaskService taskService;
 
     @Autowired
     private AccountRepository accountRepository;
@@ -493,5 +498,19 @@ class RenovationFormControllerIntegrationErrorTest {
         RenovationRecord updatedRecord = renovationRecordRepository.findById(record.getId()).orElseThrow();
         Assertions.assertEquals("DiningRenovationUpdated", updatedRecord.getName());
         Assertions.assertEquals("Updated description for dining renovation.", updatedRecord.getRenovationDescription());
+    }
+
+    @Test
+    void testUpdateTaskIcon_TaskNotFound_UpdateUnsuccessful() throws Exception {
+        Long notFoundTaskId = 404L;
+        String icon = "icon.png";
+
+        Mockito.when(taskService.getTaskById(notFoundTaskId)).thenReturn(null);
+
+        mockMvc.perform(post("/setTaskIcon")
+                        .param("taskId", notFoundTaskId.toString())
+                        .param("iconFilename", icon))
+                .andExpect(status().isNotFound())
+                .andExpect(content().string(""));
     }
 }

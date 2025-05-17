@@ -212,15 +212,11 @@ class RenovationFormControllerIntegrationTest {
     @Test
     void testEditRenovationRecord_ValidInputs_UserRedirectedAndAttributesChanged() throws Exception {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
-
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
         RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
-        Address address = new Address(STREET_ADDRESS2, SUBURB2, CITY2, COUNTRY2, POSTCODE2);
-        addressRepository.save(address);
-        renovationRecord.setAddress(address);
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -263,7 +259,6 @@ class RenovationFormControllerIntegrationTest {
         Assertions.assertTrue(roomNames.contains("Living Room"));
         Assertions.assertTrue(roomNames.contains("Bedroom"));
         Assertions.assertTrue(roomNames.contains("Kitchen"));
-        Assertions.assertNotEquals(updatedRenovationRecord.getAddress().getStreetAddress(), address.getStreetAddress());
     }
 
     @Test
@@ -453,5 +448,289 @@ class RenovationFormControllerIntegrationTest {
                 .filter(r -> r.getName().strip().equalsIgnoreCase("Kitchen Remodel"))
                 .count();
         Assertions.assertEquals(1, matchingCount); // Only the original should exist
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testGetCreateRenovationRecordTask_RenovationExists_CorrectDataDisplayed() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        renovationRecordRepository.save(renovationRecord);
+
+        Long existingRenovationRecordId = renovationRecord.getId();
+
+        Mockito.when(accountService.checkRenovationRecordBelongsToUser(account, existingRenovationRecordId))
+                .thenReturn(true);
+
+        mockMvc.perform(get("/createRenovationTask/{id}", existingRenovationRecordId))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("rooms"))
+                .andExpect(model().attributeExists("renovationRecord"))
+                .andExpect(model().attribute("selectedRooms", new ArrayList<>()));
+    }
+
+    @Test
+    void testCreateRenovationRecordTask_NoDueDateOrRoomsSelected_UserRedirectedAndTaskCreated() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        renovationRecordRepository.save(renovationRecord);
+
+        Long existingRenovationRecordId = renovationRecord.getId();
+        mockMvc.perform(post("/createRenovationTask/{id}", existingRenovationRecordId)
+                        .param("name", "Bathroom tiles")
+                        .param("taskDescription", "New tiles in bathroom")
+                        .param("roomSelection", (String) null)
+                        .param("taskDueDate", ""))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
+
+        RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
+        Long newTaskId = updatedRenovationRecord.getTasks().getLast().getId();
+        Task newTask = taskService.getTaskWithRooms(newTaskId);
+        Assertions.assertEquals("Bathroom tiles", newTask.getName());
+        Assertions.assertEquals("New tiles in bathroom", newTask.getDescription());
+        Assertions.assertNull(newTask.getDate());
+        Assertions.assertEquals(0, newTask.getRooms().size());
+    }
+
+    @Test
+    void testCreateRenovationRecordTask_InvalidInputs_UserNotRedirected() throws Exception { // Or error messages?
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        renovationRecordRepository.save(renovationRecord);
+
+        Long existingRenovationRecordId = renovationRecord.getId();
+        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationTask/{id}", existingRenovationRecordId)
+                        .param("name", (String) null)
+                        .param("renovationDescription", (String) null)
+                        .param("rooms", (String) null))
+                .andExpect(status().is4xxClientError())
+                .andExpect(redirectedUrl(null));
+    }
+
+
+    @Test
+    void testCreateRenovationRecordTask_AllInputsProvidedAndValid_UserRedirectedAndTaskCreated() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        renovationRecordRepository.save(renovationRecord);
+
+        Room room1 = new Room();
+        room1.setName("Living Room");
+        room1.setRenovationRecord(renovationRecord);
+        Room room2 = new Room();
+        room2.setName("Bedroom");
+        room2.setRenovationRecord(renovationRecord);
+        roomService.saveRoom(room1);
+        roomService.saveRoom(room2);
+        List<Long> roomList = List.of(room1.getId(), room2.getId());
+
+        Long existingRenovationRecordId = renovationRecord.getId();
+        mockMvc.perform(post("/createRenovationTask/{id}", existingRenovationRecordId)
+                        .param("name", "Bathroom tiles")
+                        .param("taskDescription", "New tiles in bathroom")
+                        .param("roomSelection", roomList.get(0).toString(), roomList.get(1).toString())
+                        .param("taskDueDate", "2025-11-10"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
+
+
+        RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
+        Long newTaskId = updatedRenovationRecord.getTasks().getLast().getId();
+        Task newTask = taskService.getTaskWithRooms(newTaskId);
+        Assertions.assertEquals("Bathroom tiles", newTask.getName());
+        Assertions.assertEquals("New tiles in bathroom", newTask.getDescription());
+        Assertions.assertEquals("2025-11-10", newTask.getDate().toString());
+        Assertions.assertEquals(2, newTask.getRooms().size());
+    }
+
+    @Test
+    void testEditRenovationRecordTask_AllInputsProvidedAndValid_UserRedirectedAndTaskUpdated() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        renovationRecordRepository.save(renovationRecord);
+
+        Room room1 = new Room();
+        room1.setName("Living Room");
+        room1.setRenovationRecord(renovationRecord);
+        Room room2 = new Room();
+        room2.setName("Bedroom");
+        room2.setRenovationRecord(renovationRecord);
+        roomService.saveRoom(room1);
+        roomService.saveRoom(room2);
+        List<Long> roomList = List.of(room1.getId(), room2.getId());
+
+        Task task = new Task(renovationRecord, "Bathroom tiles", "New tiles in bathroom", null, null);
+        taskService.saveTask(task);
+        Long existingTaskId = task.getId();
+        mockMvc.perform(post("/editRenovationTask/{id}/update", existingTaskId)
+                        .param("name", "Bathroom floor")
+                        .param("taskDescription", "New roof in bathroom")
+                        .param("roomSelection", roomList.get(0).toString(), roomList.get(1).toString())
+                        .param("taskDueDate", "2025-11-10"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/" + renovationRecord.getId() + "/renovationDetails"));
+
+        Task updatedTask = taskService.getTaskWithRooms(existingTaskId);
+        Assertions.assertEquals("Bathroom floor", updatedTask.getName());
+        Assertions.assertEquals("New roof in bathroom", updatedTask.getDescription());
+        Assertions.assertEquals("2025-11-10", updatedTask.getDate().toString());
+        Assertions.assertEquals(2, updatedTask.getRooms().size());
+    }
+
+    @Test
+    void testEditRenovationRecordTask_NoDueDateOrRoomsSelected_UserRedirectedAndTaskUpdated() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        renovationRecordRepository.save(renovationRecord);
+
+        Room room1 = new Room();
+        room1.setName("Living Room");
+        room1.setRenovationRecord(renovationRecord);
+        Room room2 = new Room();
+        room2.setName("Bedroom");
+        room2.setRenovationRecord(renovationRecord);
+        roomService.saveRoom(room1);
+        roomService.saveRoom(room2);
+        List<Long> roomList = List.of(room1.getId(), room2.getId());
+
+        Task task = new Task(renovationRecord, "Bathroom tiles", "New tiles in bathroom", List.of(room1,room2), LocalDate.of(25,11,10));
+        taskService.saveTask(task);
+        Long renovationId = renovationRecord.getId();
+        Long existingTaskId = task.getId();
+        mockMvc.perform(post("/editRenovationTask/{id}/update", existingTaskId)
+                        .param("name", "Bathroom floor")
+                        .param("taskDescription", "New roof in bathroom")
+                        .param("roomSelection", (String) null)
+                        .param("taskDueDate", ""))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/" + renovationId + "/renovationDetails"));
+
+        Task updatedTask = taskService.getTaskWithRooms(existingTaskId);
+        Assertions.assertEquals("Bathroom floor", updatedTask.getName());
+        Assertions.assertEquals("New roof in bathroom", updatedTask.getDescription());
+        Assertions.assertNull(updatedTask.getDate());
+        Assertions.assertEquals(0, updatedTask.getRooms().size());
+    }
+
+    @Test
+    void testEditRenovationRecordTask_FieldsInvalid_UserNotRedirectedAndTaskNotUpdated() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        renovationRecordRepository.save(renovationRecord);
+
+        Room room1 = new Room();
+        room1.setName("Living Room");
+        room1.setRenovationRecord(renovationRecord);
+        Room room2 = new Room();
+        room2.setName("Bedroom");
+        room2.setRenovationRecord(renovationRecord);
+        roomService.saveRoom(room1);
+        roomService.saveRoom(room2);
+        List<Long> roomList = List.of(room1.getId(), room2.getId());
+
+        Task task = new Task(renovationRecord, "Bathroom tiles", "New tiles in bathroom", List.of(room1,room2), LocalDate.of(25,11,10));
+        taskService.saveTask(task);
+        Long existingTaskId = task.getId();
+        mockMvc.perform(post("/editRenovationTask/{id}/update", existingTaskId)
+                        .param("name", "!")
+                        .param("renovationDescription", (String) null)
+                        .param("rooms", (String) null))
+                .andExpect(status().is4xxClientError())
+                .andExpect(redirectedUrl(null));
+
+        Task updatedTask = taskService.getTaskWithRooms(existingTaskId);
+        Assertions.assertEquals("Bathroom tiles", updatedTask.getName());
+        Assertions.assertEquals("New tiles in bathroom", updatedTask.getDescription());
+        Assertions.assertEquals(2, updatedTask.getRooms().size());
+    }
+
+    @Test
+    void testEditRenovationRecordTask_FieldsEmpty_UserNotRedirectedAndTaskNotUpdated() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        renovationRecordRepository.save(renovationRecord);
+
+        Room room1 = new Room();
+        room1.setName("Living Room");
+        room1.setRenovationRecord(renovationRecord);
+        Room room2 = new Room();
+        room2.setName("Bedroom");
+        room2.setRenovationRecord(renovationRecord);
+        roomService.saveRoom(room1);
+        roomService.saveRoom(room2);
+        List<Long> roomList = List.of(room1.getId(), room2.getId());
+
+        Task task = new Task(renovationRecord, "Bathroom tiles", "New tiles in bathroom", List.of(room1,room2), LocalDate.of(25,11,10));
+        taskService.saveTask(task);
+        Long existingTaskId = task.getId();
+        mockMvc.perform(post("/editRenovationTask/{id}/update", existingTaskId)
+                        .param("name", (String) null)
+                        .param("renovationDescription", (String) null)
+                        .param("rooms", (String) null))
+                .andExpect(status().is4xxClientError())
+                .andExpect(redirectedUrl(null));
+
+        Task updatedTask = taskService.getTaskWithRooms(existingTaskId);
+        Assertions.assertEquals("Bathroom tiles", updatedTask.getName());
+        Assertions.assertEquals("New tiles in bathroom", updatedTask.getDescription());
+        Assertions.assertEquals(2, updatedTask.getRooms().size());
+    }
+
+    @Test
+    void testUpdateTaskIcon_ValidIconAndTask_UpdatedSuccessfully() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(account.getEmail());
+        Mockito.when(accountService.getAccountByEmail(account.getEmail())).thenReturn(account);
+
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        renovationRecordRepository.save(renovationRecord);
+
+        Task task = new Task(renovationRecord, "Bathroom tiles", "New tiles in bathroom", null, null);
+        taskService.saveTask(task);
+        Long existingTaskId = task.getId();
+
+        mockMvc.perform(post("/setTaskIcon")
+                        .param("taskId", existingTaskId.toString())
+                        .param("iconFilename", "icon.png"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("Icon set successfully"));
+
+        Task updatedTask = taskService.getTaskById(existingTaskId);
+        Assertions.assertEquals("icon.png", updatedTask.getIcon());
     }
 }

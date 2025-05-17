@@ -25,6 +25,9 @@ public class Task {
     @Column(nullable = true)
     private LocalDate date;
 
+    @Column
+    private String icon = "wrench-adjustable-circle.svg";
+
     // ChatGPT helped here to make sure that there was only a single join table
     @ManyToMany
     @JoinTable(
@@ -101,5 +104,13 @@ public class Task {
 
     public Long getRenovationRecordID() {
         return renovationRecord.getId();
+    }
+
+    public void setIcon(String icon) {
+        this.icon = icon;
+    }
+
+    public String getIcon() {
+        return icon;
     }
 }
