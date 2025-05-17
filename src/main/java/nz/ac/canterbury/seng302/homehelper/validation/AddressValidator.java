@@ -8,15 +8,17 @@ import java.util.regex.Pattern;
  * ChatGPT was used to refine the regex pattern to make sure that it worked correctly for all our test edge cases.
  */
 public class AddressValidator {
-    static String StreetFieldRegex = "^(PO Box \\d{1,6}" + "|(?!.*(?:\\.{2,}|\\s{2,}|-{2,}|/{2,}|\\t|\\n|(?<!\\p{L})\\.(?!\\p{L})))" + "(?=.{4,})" + "((\\d+[\\p{L}\\d/'’\\-]*\\s+(?:[\\p{L}\\d.'’\\-/]+\\s*)+)" + "|" + "((?:[\\p{L}\\d.'’\\-/]+\\s+)+\\d+[\\p{L}\\d.'’\\-/]*)))$";
-    static String suburbRegex1 = "^[\\p{L}0-9]+(?:[ '\\-][\\p{L}0-9]+)*$";
-    static String cityRegex = "^(?!.*[ '-]{2,})\\p{L}+(?:[ '-]\\p{L}+)*$";
+    private static final String StreetFieldRegex = "^(PO Box \\d{1,6}" + "|(?!.*(?:\\.{2,}|\\s{2,}|-{2,}|/{2,}|\\t|\\n|(?<!\\p{L})\\.(?!\\p{L})))" + "(?=.{4,})" + "((\\d+[\\p{L}\\d/'’\\-]*\\s+(?:[\\p{L}\\d.'’\\-/]+\\s*)+)" + "|" + "((?:[\\p{L}\\d.'’\\-/]+\\s+)+\\d+[\\p{L}\\d.'’\\-/]*)))$";
+    private static final String suburbRegex1 = "^[\\p{L}0-9]+(?:[ '\\-][\\p{L}0-9]+)*$";
+    private static final String cityRegex = "^(?!.*[ '-]{2,})\\p{L}+(?:[ '-]\\p{L}+)*$";
     private static final String countryRegex = "^[\\p{L}]+(?:[ '\\-’][\\p{L}]+)*$";
+    private static final String postcodeRegex = "^(?=[^ ]* ?[^ ]*$)[\\p{L}0-9- ]+$";
 
     private static final Pattern VALID_ADDRESS_PATTERN = Pattern.compile(StreetFieldRegex);
     private static final Pattern VALID_SUBURB_PATTERN = Pattern.compile(suburbRegex1);
     private static final Pattern VALID_CITY_PATTERN = Pattern.compile(cityRegex);
     private static final Pattern VALID_COUNTRY_PATTERN = Pattern.compile(countryRegex);
+    private static final Pattern VALID_POSTCODE_PATTERN = Pattern.compile(postcodeRegex);
 
     /**
      * Compares the street address for valid format and characters
@@ -100,6 +102,21 @@ public class AddressValidator {
         if (!VALID_CITY_PATTERN.matcher(city).matches()) {
             model.addAttribute("cityError", "City contains invalid characters.");
             model.addAttribute("cityClass", "is-invalid");
+            errored = true;
+        }
+        return errored;
+    }
+
+    public boolean isInvalidPostcode(String postcode, boolean errored, Model model) {
+        postcode = postcode.trim();
+        if (postcode.isEmpty()) {
+            errored = true;
+            model.addAttribute("postcodeError", "Postcode contains invalid characters.");
+            model.addAttribute("postcodeClass", "is-invalid");
+        }
+        if (!VALID_POSTCODE_PATTERN.matcher(postcode).matches()) {
+            model.addAttribute("postcodeError", "Postcode contains invalid characters.");
+            model.addAttribute("postcodeClass", "is-invalid");
             errored = true;
         }
         return errored;

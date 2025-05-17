@@ -94,6 +94,7 @@ public class RenovationFormController {
      * @param suburb The suburb where the renovation is taking place.
      * @param city The city where the renovation is based.
      * @param country The country where the renovation is based.
+     * @param postcode The postcode where the renovation is based.
      * @param model The Model object used to pass data to the Thymeleaf template.
      * @return The name of the Thymeleaf template to render (e.g., "demoFormTemplate").
      */
@@ -107,6 +108,7 @@ public class RenovationFormController {
                                @RequestParam(name = "suburb") String suburb,
                                @RequestParam(name="city") String city,
                                @RequestParam(name = "country") String country,
+                               @RequestParam(name ="postcode") String postcode,
                                Model model) {
         logger.info("POST /createRenovationRecord");
 
@@ -127,7 +129,7 @@ public class RenovationFormController {
 
         renovationDescription = renovationDescription.trim();
         RenovationRecord renovationRecord = new RenovationRecord(trimmedName, renovationDescription, roomEntities, account, List.of());
-        Address address = addressService.save(null, streetAddress, suburb, city, country, "MOCKPOSTCODE"); // TODO Remove mock post code once post code exists
+        Address address = addressService.save(null, streetAddress, suburb, city, country, postcode);
         renovationRecord.setAddress(address);
         roomService.setRenovationRecords(roomEntities, renovationRecord);
 
@@ -142,10 +144,11 @@ public class RenovationFormController {
         boolean suburbErrored = addressValidator.isInvalidSuburb(suburb, errored, model);
         boolean countryErrored = addressValidator.isInvalidCountry(country, errored, model);
         boolean cityErrored = addressValidator.isInvalidCity(city,errored,model);
+        boolean postcodeErrored = addressValidator.isInvalidPostcode(postcode, errored, model);
 
-        errored = notUniqueForThisUser || nameErrored || descErrored || roomErrored || streetAddressErrored || suburbErrored || cityErrored || countryErrored;
+        errored = notUniqueForThisUser || nameErrored || descErrored || roomErrored || streetAddressErrored || suburbErrored || cityErrored || countryErrored || postcodeErrored;
         if (errored) {
-            resetModel(model, name, renovationDescription, roomEntities, streetAddress, suburb, city, country);
+            resetModel(model, name, renovationDescription, roomEntities, streetAddress, suburb, city, country, postcode);
         } else {
             try {
                 renovationRecordService.addRenovationRecord(renovationRecord);
@@ -161,6 +164,7 @@ public class RenovationFormController {
                 model.addAttribute("suburb", suburb);
                 model.addAttribute("city", city);
                 model.addAttribute("country", country);
+                model.addAttribute("postcode", postcode);
             }
         }
         return "createRenovationRecordPage";
@@ -355,6 +359,7 @@ public class RenovationFormController {
      * @param suburb The suburb where the renovation is taking place.
      * @param city The city where the renovation is based.
      * @param country The country where the renovation is based.
+     * @param postcode The postcode where the renovation is based.
      * @return A string indicating the redirect URL to the user's renovations page.
      */
     @PostMapping("/editRenovationRecord/{id}/update")
@@ -369,6 +374,7 @@ public class RenovationFormController {
                              @RequestParam(name = "suburb") String suburb,
                              @RequestParam(name = "city") String city,
                              @RequestParam(name = "country") String country,
+                             @RequestParam(name = "postcode") String postcode,
                              Model model) {
         logger.info("POST /editRenovationRecord/{id}/update");
         model.addAttribute("displayFloatingRoomName", floatingRoomName);
@@ -380,6 +386,7 @@ public class RenovationFormController {
         suburb = suburb.trim();
         city = city.trim();
         country = country.trim();
+        postcode = postcode.trim();
 
         RenovationRecord originalRenovationRecord = renovationRecordService.getRenovationRecordById(id);
         List<Room> existingRooms = originalRenovationRecord.getRooms();
@@ -426,10 +433,11 @@ public class RenovationFormController {
         boolean suburbErrored = addressValidator.isInvalidSuburb(suburb, errored, model);
         boolean cityErrored = addressValidator.isInvalidCity(city, errored, model);
         boolean countryErrored = addressValidator.isInvalidCountry(country, errored, model);
+        boolean postcodeErrored = addressValidator.isInvalidPostcode(postcode, errored, model);
 
-        boolean errored = isNotUniqueRecord || nameErrored || descErrored || roomErrored || streetAddressErrored || suburbErrored || cityErrored || countryErrored;
+        boolean errored = isNotUniqueRecord || nameErrored || descErrored || roomErrored || streetAddressErrored || suburbErrored || cityErrored || countryErrored || postcodeErrored;
         if (errored) {
-            resetModel(model, newName, newDescription, updatedRooms, streetAddress, suburb, city, country);
+            resetModel(model, newName, newDescription, updatedRooms, streetAddress, suburb, city, country, postcode);
             model.addAttribute("renovationRecord", originalRenovationRecord);
             return "editRenovationRecordPage";
         } else {
@@ -439,7 +447,7 @@ public class RenovationFormController {
                 }
             }
             Address oldAddress = originalRenovationRecord.getAddress();
-            Address newAddress = addressService.save(oldAddress, streetAddress, suburb, city, country, "MOCKPOSTCODE"); //TODO REMOVE MOCKPOSTCODE
+            Address newAddress = addressService.save(oldAddress, streetAddress, suburb, city, country, postcode);
             renovationRecordService.saveEdits(originalRenovationRecord, trimmedName, newDescription, updatedRooms, newAddress);
             return "redirect:/{id}/renovationDetails";
         }
@@ -509,8 +517,9 @@ public class RenovationFormController {
      * @param suburb suburb input value
      * @param city city input value
      * @param country country input value
+     * @param postcode postcode input value
      */
-    private void resetModel(Model model, String name, String renovationDescription, List<Room> roomList, String streetAddress, String suburb, String city, String country) {
+    private void resetModel(Model model, String name, String renovationDescription, List<Room> roomList, String streetAddress, String suburb, String city, String country, String postcode) {
         model.addAttribute("displayName", name.trim());
         model.addAttribute("displayRenovationDescription", renovationDescription.trim());
         model.addAttribute("displayRooms", roomList);
@@ -519,6 +528,7 @@ public class RenovationFormController {
         model.addAttribute("suburb", suburb);
         model.addAttribute("city", city);
         model.addAttribute("country", country);
+        model.addAttribute("postcode", postcode);
     }
 
     /**
