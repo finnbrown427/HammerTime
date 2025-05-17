@@ -703,4 +703,28 @@ class RenovationFormControllerIntegrationTest {
         Assertions.assertEquals("New tiles in bathroom", updatedTask.getDescription());
         Assertions.assertEquals(2, updatedTask.getRooms().size());
     }
+
+    @Test
+    void testUpdateTaskIcon_ValidIconAndTask_UpdatedSuccessfully() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(account.getEmail());
+        Mockito.when(accountService.getAccountByEmail(account.getEmail())).thenReturn(account);
+
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        renovationRecordRepository.save(renovationRecord);
+
+        Task task = new Task(renovationRecord, "Bathroom tiles", "New tiles in bathroom", null, null);
+        taskService.saveTask(task);
+        Long existingTaskId = task.getId();
+
+        mockMvc.perform(post("/setTaskIcon")
+                        .param("taskId", existingTaskId.toString())
+                        .param("iconFilename", "icon.png"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("Icon set successfully"));
+
+        Task updatedTask = taskService.getTaskById(existingTaskId);
+        Assertions.assertEquals("icon.png", updatedTask.getIcon());
+    }
 }
