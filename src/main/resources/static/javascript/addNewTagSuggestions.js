@@ -173,7 +173,9 @@ document.addEventListener("DOMContentLoaded", function() {
                 tagId: tagId,
                 renovationId: renovationId
             })
-        });
+        }).then(async response => {
+            window.location.reload();
+        })
     }
 
     function updateTagListUI() {
