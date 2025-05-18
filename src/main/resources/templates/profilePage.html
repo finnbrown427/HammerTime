@@ -2,12 +2,13 @@
 
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org"
-       lang="en">
+      lang="en">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Home Helper | Profile</title>
-    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"
+          rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
 <body>
@@ -21,70 +22,90 @@
         </div>
 
         <div class="row mb-3">
-            <h5 class="col-12 col-md-6 fw-bold">First Name:</h5>
-            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end"
-                style="color: #686565;" th:text="${account.getFName()}">None</h6>
+            <h3 class="col-12 col-md-7 ps-md-0 ps-4 text-md-end"
+                style="color: #686565;">
+                <span th:text="${account.getFName() + ' ' + account.getLName()}"></span>
+            </h3>
         </div>
+        <br>
+
         <div class="row mb-3">
-            <h5 class="col-12 col-md-6 fw-bold">Last Name:</h5>
-            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end"
-                style="color: #686565;" th:text="${account.getLName()}">None</h6>
-        </div>
-        <div class="row mb-3">
-            <h5 class="col-12 col-md-6 fw-bold">Email:</h5>
-            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end"
-                style="color: #686565;" th:text="${account.getEmail()}">None</h6>
-        </div>
-        <div class="row mb-3">
-            <h5 class="col-12 col-md-6 fw-bold">Account Created:</h5>
-            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end"
-                style="color: #686565;" th:text="${account.getCreatedTimestamp()}">None</h6>
-        </div>
-        <div class="row mb-3">
-            <h5 class="col-12 col-md-6 fw-bold">Street Address: </h5>
-            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end"
-                style="color: #686565;"
-                th:text="${account.address?.streetAddress ?: ''}">None
+            <h6 class="col-12 col-md-3 ps-md-0 ps-4 text-md-end"
+                style="color: #686565;">
+                <span th:text="'mail'"></span>
             </h6>
-        </div>
-        <div class="row mb-3">
-            <h5 class="col-12 col-md-6 fw-bold">Suburb: </h5>
-            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end"
-                style="color: #686565;"
-                th:text="${account.address?.suburb ?: ''}">None
-            </h6>
-        </div>
-        <div class="row mb-3">
-            <h5 class="col-12 col-md-6 fw-bold">Postcode:  </h5>
-            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end"
-                style="color: #686565;"
-                th:text="${account.address?.postcode ?: ''}">None
-            </h6>
-        </div>
-        <div class="row mb-3">
-            <h5 class="col-12 col-md-6 fw-bold">City: </h5>
-            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end"
-                style="color: #686565;"
-                th:text="${account.address?.city ?: ''}">None
-            </h6>
-        </div>
-        <div class="row mb-3">
-            <h5 class="col-12 col-md-6 fw-bold">Country: </h5>
-            <h6 class="col-12 col-md-6 ps-md-0 ps-4 text-md-end"
-                style="color: #686565;"
-                th:text="${account.address?.country ?: ''}">None
+            <h6 class="col-12 col-md-9 ps-md-0 ps-4 text-md-end"
+                style="color: #686565;">
+                <span th:text="${account.getEmail()}"></span>
             </h6>
         </div>
 
+        <div class="row mb-3">
+            <h6 class="col-12 col-md-3 ps-md-0 ps-4 text-md-end"
+                style="color: #686565;">
+                <span th:text="'created on'"></span>
+            </h6>
+            <h6 class="col-12 col-md-9 ps-md-0 ps-4 text-md-end"
+                style="color: #686565;">
+                <span th:text="${account.getCreatedTimestamp()}"></span>
+            </h6>
+        </div>
 
+        <div th:if="${account.address != null}">
+            <hr class="my-4">
+            <div class="row mb-1">
+                <h6 class="col-12 col-md-3 ps-md-3 ps-4 text-md-end"
+                    style="color: #686565;"
+                    th:text="'address'">
+                </h6>
+                <h6 class="col-12 col-md-9 ps-md-0 ps-4 text-md-end"
+                    style="color: #686565;">
+                    <span th:text="${account.address.streetAddress} ?: ''"></span>
+                </h6>
+            </div>
+
+            <div class="row mb-1">
+                <h6 class="col-12 col-md-3 ps-md-3 ps-4 text-md-end"
+                    style="color: #686565;"
+                    >
+                </h6>
+                <h6 class="col-12 col-md-9 ps-md-0 ps-4 text-md-end"
+                    style="color: #686565;">
+                    <span th:text="${account.address.suburb} ?: ''"></span>
+                </h6>
+            </div>
+            <div class="row mb-1">
+                <h6 class="col-12 col-md-3 ps-md-3 ps-4 text-md-end"
+                    style="color: #686565;"
+                >
+                </h6>
+                <h6 class="col-12 col-md-9 ps-md-0 ps-4 text-md-end"
+                    style="color: #686565;">
+                    <span th:text="${account.address.city} + ' ' + ${account.address.postcode}"></span>
+                </h6>
+            </div>
+            <div class="row mb-1">
+                <h6 class="col-12 col-md-3 ps-md-3 ps-4 text-md-end"
+                    style="color: #686565;"
+                >
+                </h6>
+                <h6 class="col-12 col-md-9 ps-md-0 ps-4 text-md-end"
+                    style="color: #686565;">
+                    <span th:text="${account.address.country}"></span>
+                </h6>
+            </div>
+        </div>
+        <hr class="my-4">
+        <br>
         <div class="d-flex justify-content-end pt-3">
-            <a th:href="@{editProfile}" class="btn mb-2 w-25 secondary-button">Edit</a>
+            <a th:href="@{editProfile}"
+               class="btn mb-2 w-25 secondary-button">Edit</a>
         </div>
     </div>
 </div>
 
 <!-- JavaScript to toggle the search form visibility -->
-<script th:src="@{/javascript/searchBar.js}"> </script>
+<script th:src="@{/javascript/searchBar.js}"></script>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script>
