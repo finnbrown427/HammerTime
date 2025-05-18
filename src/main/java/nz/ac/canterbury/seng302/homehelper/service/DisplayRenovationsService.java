@@ -33,6 +33,9 @@ public class DisplayRenovationsService {
 
     }
 
+
+    // TODO: update docstring
+
     /**
      * This method calculates the pagination for the renovation details page.
      * It takes the model, a list of all tasks, the current page number, and the page size as parameters.
@@ -45,7 +48,14 @@ public class DisplayRenovationsService {
      * @param query the search query
      * @param parentPage the parent page number
      */
-    public void calculateTaskPagination(Model model, Page<Task> pagedRecords, boolean isPublicRecord, boolean isSearching, String query, int parentPage) {
+    public void calculateTaskPagination(Model model,
+                                        Page<Task> pagedRecords,
+                                        boolean isPublicRecord,
+                                        boolean isSearching,
+                                        String query,
+                                        List<String> tags,
+                                        int parentPage) {
+
         int totalPages = pagedRecords.getTotalPages();
         int currentPage = pagedRecords.getNumber() + 1; // Page is 0-indexed
         int pageSize = pagedRecords.getSize();
@@ -61,6 +71,9 @@ public class DisplayRenovationsService {
         if (isSearching) {
             newUrl += "&isSearching=true";
             newUrl += "&query="+ query + "&parentPage=" + parentPage;
+            for (String tag : tags) {
+                newUrl += "&tags=" + tag;
+            }
         }
         newUrl += "&page=";
         setUpPagination(model, 0, 0, 0, newUrl, pageSize);

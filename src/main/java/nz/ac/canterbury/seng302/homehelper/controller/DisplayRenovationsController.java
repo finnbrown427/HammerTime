@@ -79,6 +79,8 @@ public class DisplayRenovationsController {
         return "myRenovationsPage";
     }
 
+    // TODO: update docstring
+
     /**
      * Goes to renovation details page
      * @param id id of renovation record
@@ -97,6 +99,7 @@ public class DisplayRenovationsController {
                                     @RequestParam(defaultValue = "3") int pageSize, // dynamic size
                                     @RequestParam(value = "isSearching", defaultValue = "false") boolean isSearching,
                                     @RequestParam(value = "query", defaultValue = "") String query,
+                                    @RequestParam(value = "tags", required = false) List<String> tags,
                                     @RequestParam(value = "parentPage", defaultValue = DEFAULT_FIRST_PAGE) int parentPage,
                                     Model model) {
         logger.info("GET /{}/renovationDetails", id);
@@ -130,7 +133,7 @@ public class DisplayRenovationsController {
         Page<Task> allTasks = taskService.getPageableTasksFromRenovationId(id,pageable);
 
         // Last variable isSearching determines the activation of the back to search results button
-        displayRenovationsService.calculateTaskPagination(model, allTasks,false, false, query, parentPage);
+        displayRenovationsService.calculateTaskPagination(model, allTasks,false, false, query, tags, parentPage);
 
         model.addAttribute("isLoggedIn", accountService.isUserLoggedIn());
         model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
@@ -209,6 +212,8 @@ public class DisplayRenovationsController {
         return "browseRenovationsPage";
     }
 
+    // TODO: update docstring
+
     /**
      * Goes to renovation details page
      * @param id id of renovation record
@@ -226,6 +231,7 @@ public class DisplayRenovationsController {
                                           @RequestParam(defaultValue = "3") int pageSize, // dynamic size
                                           @RequestParam(value = "isSearching", defaultValue = "false") boolean isSearching,
                                           @RequestParam(value = "query", defaultValue = "") String query,
+                                          @RequestParam(value = "tags", required = false) List<String> tags,
                                           @RequestParam(value = "parentPage", defaultValue = DEFAULT_FIRST_PAGE) int parentPage) {
         logger.info("GET /{}/browseRenovationDetails", id);
 
@@ -270,13 +276,14 @@ public class DisplayRenovationsController {
         }
 
         // Last variable isSearching determines the activation of the back to search results button
-        displayRenovationsService.calculateTaskPagination(model, allTasks,true, isSearching, query, parentPage);
+        displayRenovationsService.calculateTaskPagination(model, allTasks,true, isSearching, query, tags, parentPage);
 
         model.addAttribute("renovationRecord", record);
         model.addAttribute("query", query);
 
         model.addAttribute("isSearching", isSearching);
         model.addAttribute("parentPage", parentPage);
+        model.addAttribute("tags", tags);
         model.addAttribute("pageTitle", "Browse Renovations");
         return "renovationRecordDetailsPage";
     }
@@ -382,8 +389,12 @@ public class DisplayRenovationsController {
         Set<RenovationRecord> combinedSet = new LinkedHashSet<>();
 
         if (tags != null && !tags.isEmpty()) {
-            List<RenovationRecord> tagOwned = renovationRecordService.searchMyRenovationRecordsByTag(accountId, query);
-            List<RenovationRecord> tagPublic = renovationRecordService.searchPublicRecordsByTag(query);
+            List<RenovationRecord> tagOwned = new ArrayList<>();
+            List<RenovationRecord> tagPublic = new ArrayList<>();
+            for (String tag : tags) {
+                tagOwned.addAll(renovationRecordService.searchMyRenovationRecordsByTag(accountId, tag));
+                tagPublic.addAll(renovationRecordService.searchPublicRecordsByTag(tag));
+            }
 
             Set<RenovationRecord> tagSet = new LinkedHashSet<>();
             tagSet.addAll(tagOwned);
@@ -421,6 +432,7 @@ public class DisplayRenovationsController {
         model.addAttribute("records", pageResult);
         model.addAttribute("query", query);
         model.addAttribute("parentPage", page);
+        model.addAttribute("tags", tags);
         return "renovationSearchResultsPage";
     }
 
