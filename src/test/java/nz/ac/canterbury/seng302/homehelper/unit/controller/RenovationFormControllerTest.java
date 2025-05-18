@@ -378,6 +378,39 @@ public class RenovationFormControllerTest {
     }
 
     @Test
+    void testUpdateTaskIcon_IconSelected_UpdateSuccessful() {
+        Long taskId = 1L;
+        String icon = "icon.png";
+        Account mockAccount = Mockito.mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+
+        Task task = new Task();
+        task.setId(taskId);
+        task.setIcon(icon);
+
+        when(taskService.getTaskById(taskId)).thenReturn(task);
+
+        ResponseEntity<String> result = renovationFormController.setTaskIcon(taskId, icon);
+
+        assertEquals(200, result.getStatusCodeValue());
+        assertEquals("Icon set successfully", result.getBody());
+        assertEquals("icon.png", task.getIcon());
+    }
+
+    @Test
+    void testUpdateTaskIcon_TaskNotFound_UpdateUnsuccessful() {
+        Long taskId = 1L;
+        String icon = "icon.png";
+
+        when(taskService.getTaskById(taskId)).thenReturn(null);
+
+        ResponseEntity<String> result = renovationFormController.setTaskIcon(taskId, icon);
+
+        assertEquals(404, result.getStatusCodeValue());
+        assertEquals(null, result.getBody());
+    }
+
+    @Test
     void testUpdateForm_invalidPostcode_UpdateUnsuccessful() {
 
         Account mockAccount = Mockito.mock(Account.class);

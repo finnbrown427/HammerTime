@@ -91,6 +91,37 @@ label {
     background: #5a6167;
     color: white;
 }
+
+
+.modal-submission-button {
+    min-width: 40px;
+    background: #7D1D25;
+    border: none;
+    display: inline-block;
+    white-space: nowrap;
+    box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
+    color: white;
+}
+.modal-submission-button:hover {
+    background: #671920;
+    color: white;
+}
+.modal-secondary-button {
+    min-width: 40px;
+    background-color: #6c757d;
+    display: inline-block;
+    white-space: nowrap;
+    border: none;
+    box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
+    color: white
+}
+.modal-secondary-button:hover {
+    background: #5a6167;
+    color: white;
+}
+
+
+
 .headerLink {
     text-decoration: none;
     color: inherit;
@@ -483,8 +514,8 @@ input:disabled {
 }
 
 .icon-button {
-    width: 40px;
-    height: 40px;
+    width: 70px;
+    height: 70px;
     background-color: #eee;
     border-radius: 4px;
     cursor: pointer;
@@ -493,6 +524,25 @@ input:disabled {
 
 .icon-button:hover {
     background-color: #ddd;
+}
+
+.icon-button:focus,
+.icon-modal-close-button:focus {
+    outline: 2px solid #0d6efd;
+    outline-offset: 2px;
+}
+
+.icon-button:hover.selected-icon {
+    outline: 3px solid #7D1D25;
+    border-radius: 8px;
+}
+.icon-button:focus.selected-icon {
+    outline: 3px solid #7D1D25;
+    border-radius: 8px;
+}
+.icon-button.selected-icon {
+    outline: 3px solid #7D1D25;
+    border-radius: 8px;
 }
 
 .icon-modal {
@@ -573,12 +623,6 @@ input:disabled {
     .icon-image {
         width: 200px;
     }
-}
-
-.icon-button:focus,
-.icon-modal-close-button:focus {
-    outline: 2px solid #0d6efd;
-    outline-offset: 2px;
 }
 
 
