@@ -616,7 +616,7 @@ input:disabled {
 }
 
 .suggestion-items {
-    max-height: 200px;      /* or whatever fits your design */
+    max-height: 200px;
     overflow-y: auto;
 }
 
