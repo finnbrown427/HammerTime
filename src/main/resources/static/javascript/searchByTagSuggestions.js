@@ -6,12 +6,16 @@ const suggestions = document.getElementById(suggestionsId);
 let currentFocus = -1;
 
 suggestions.innerHTML = `
-    <ul id="selected-section" class="selected-section" style="padding-inline-start: 10px; padding-inline-end: 10px"></ul>
+    <div id="selected-section-container" class="selected-section-container">
+        <p class="selected-section-title">Selected Tags:</p>
+        <ul id="selected-section" class="selected-section" style="padding-inline-start: 10px; padding-inline-end: 10px"></ul>
+    </div>
     <hr id="suggestions-divider" class="suggestions-divider" style="display:none">
     <div id="suggestion-items" class="suggestion-items"></div>`;
 suggestions.style.display = 'none';
 
 const selectedSection = document.getElementById('selected-section');
+const selectedSectionContainer = document.getElementById('selected-section-container');
 const divider = document.getElementById('suggestions-divider');
 const suggestionsContainer = document.getElementById('suggestion-items');
 
@@ -20,6 +24,7 @@ tagNameInput.addEventListener('input', onInput);
 let selectedTags = [];
 
 selectedSection.style.display = 'none';
+selectedSectionContainer.style.display = 'none';
 
 function onInput() {
     const currentTagInput = this.value.trim().toLowerCase();
@@ -31,6 +36,7 @@ function onInput() {
         suggestionsContainer.style.display = 'none';
         divider.style.display = 'none';
         suggestions.style.display = 'block';
+        selectedSectionContainer.style.display = 'block'
         return;
     }
 
@@ -153,6 +159,7 @@ function addToSearch(name) {
     selectedSection.appendChild(li);
 
     divider.style.display   = 'none';
+    selectedSection.style.display = '';
     selectedSection.style.display = '';
 
     tagNameInput.value = '';

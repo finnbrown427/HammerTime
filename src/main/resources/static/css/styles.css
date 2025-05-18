@@ -566,3 +566,19 @@ input:disabled {
     border-top: 1px solid #7d1d25;
 }
 
+.selected-section-container {
+    padding: 0 10px;
+}
+
+.selected-section-title {
+    display: block;
+    margin-bottom: 0.5em;
+    font-weight: bold;
+}
+
+.selected-section {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
