@@ -21,43 +21,36 @@
                  alt="ProfileImage" class="profile-picture mb-3">
         </div>
 
-        <div class="row mb-3">
+        <div class="row mb-1">
             <h3 class="col-12 col-md-7 ps-md-0 ps-4 text-md-end"
                 style="color: #686565;">
                 <span th:text="${account.getFName() + ' ' + account.getLName()}"></span>
             </h3>
+        </div>
+        <div class = "row mb-3">
+            <h6 class="col-12 col-md-8 ps-md-0 ps-4 text-md-end small"
+                style="color: #686565;">
+                <span th:text="${account.getEmail()}"></span>
+            </h6>
         </div>
         <br>
 
         <div class="row mb-3">
             <h6 class="col-12 col-md-3 ps-md-0 ps-4 text-md-end"
                 style="color: #686565;">
-                <span th:text="'mail'"></span>
             </h6>
             <h6 class="col-12 col-md-9 ps-md-0 ps-4 text-md-end"
                 style="color: #686565;">
-                <span th:text="${account.getEmail()}"></span>
+                <span th:text="'created on ' + ${account.getCreatedTimestamp()}"></span>
             </h6>
         </div>
 
-        <div class="row mb-3">
-            <h6 class="col-12 col-md-3 ps-md-0 ps-4 text-md-end"
-                style="color: #686565;">
-                <span th:text="'created on'"></span>
-            </h6>
-            <h6 class="col-12 col-md-9 ps-md-0 ps-4 text-md-end"
-                style="color: #686565;">
-                <span th:text="${account.getCreatedTimestamp()}"></span>
-            </h6>
-        </div>
-
-        <div
-                th:if="${account.address != null && account.address.streetAddress != ''}">
+        <div th:if="${account.address != null && account.address.streetAddress != ''}">
             <hr class="my-4">
             <div class="row mb-1">
                 <h6 class="col-12 col-md-3 ps-md-3 ps-4 text-md-end"
-                    style="color: #686565;"
-                    th:text="'address'">
+                    style="color: #686565;">
+
                 </h6>
                 <h6 class="col-12 col-md-9 ps-md-0 ps-4 text-md-end"
                     style="color: #686565;">
