@@ -5,11 +5,13 @@ import nz.ac.canterbury.seng302.homehelper.controller.RenovationFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -37,6 +39,9 @@ class RenovationFormControllerIntegrationErrorTest {
     @MockBean
     private AccountService accountService; // Mock the account service
 
+    @MockBean
+    private TaskService taskService;
+
     @Autowired
     private AccountRepository accountRepository;
 
@@ -55,6 +60,7 @@ class RenovationFormControllerIntegrationErrorTest {
     private static final String SUBURB = "Redwood";
     private static final String CITY = "Christchurch";
     private static final String COUNTRY = "UK";
+    private static final String POSTCODE = "1234";
 
     // Set up MockMvc manually
     @PostConstruct
@@ -90,7 +96,8 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeDoesNotExist("roomError"))
@@ -124,7 +131,8 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeDoesNotExist("roomError"))
@@ -157,7 +165,8 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeDoesNotExist("descriptionError"))
@@ -191,7 +200,8 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeDoesNotExist("descriptionError"))
@@ -223,7 +233,8 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeDoesNotExist("nameError"))
@@ -256,7 +267,8 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("nameError","Renovation record name cannot be empty"))
@@ -289,7 +301,8 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"))
                 .andExpect(model().attributeDoesNotExist("nameError"))
@@ -327,7 +340,8 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"))
                 .andExpect(model().attributeDoesNotExist("nameError"))
@@ -365,7 +379,8 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"))
                 .andExpect(model().attributeDoesNotExist("nameError"))
@@ -385,7 +400,8 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(view().name("editRenovationRecordPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("nameError", "Renovation record name must only include letters, numbers, spaces, dots, hyphens or apostrophes"))
@@ -416,7 +432,8 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"))
                 .andExpect(model().attributeDoesNotExist("nameError"))
@@ -434,7 +451,8 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(view().name("editRenovationRecordPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("nameError", "Renovation record name must only include letters, numbers, spaces, dots, hyphens or apostrophes"))
@@ -465,7 +483,8 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"))
                 .andExpect(model().attributeDoesNotExist("nameError"))
@@ -486,12 +505,27 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/" + record.getId() + "/renovationDetails"));
 
         RenovationRecord updatedRecord = renovationRecordRepository.findById(record.getId()).orElseThrow();
         Assertions.assertEquals("DiningRenovationUpdated", updatedRecord.getName());
         Assertions.assertEquals("Updated description for dining renovation.", updatedRecord.getRenovationDescription());
+    }
+
+    @Test
+    void testUpdateTaskIcon_TaskNotFound_UpdateUnsuccessful() throws Exception {
+        Long notFoundTaskId = 404L;
+        String icon = "icon.png";
+
+        Mockito.when(taskService.getTaskById(notFoundTaskId)).thenReturn(null);
+
+        mockMvc.perform(post("/setTaskIcon")
+                        .param("taskId", notFoundTaskId.toString())
+                        .param("iconFilename", icon))
+                .andExpect(status().isNotFound())
+                .andExpect(content().string(""));
     }
 }

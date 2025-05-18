@@ -61,6 +61,25 @@ label {
     background: #671920;
     color: white;
 }
+
+.page-title {
+    color: #000000;
+    font-size: 36px;
+}
+
+.back-button {
+    min-width: 80px;
+    background: #7D1D25;
+    border: none;
+    color: white;
+    font-size: 15px;
+}
+
+.back-button:hover {
+    background: #671920;
+    color: white;
+}
+
 .secondary-button {
     min-width: 80px;
     background-color: #6c757d;
@@ -72,6 +91,37 @@ label {
     background: #5a6167;
     color: white;
 }
+
+
+.modal-submission-button {
+    min-width: 40px;
+    background: #7D1D25;
+    border: none;
+    display: inline-block;
+    white-space: nowrap;
+    box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
+    color: white;
+}
+.modal-submission-button:hover {
+    background: #671920;
+    color: white;
+}
+.modal-secondary-button {
+    min-width: 40px;
+    background-color: #6c757d;
+    display: inline-block;
+    white-space: nowrap;
+    border: none;
+    box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
+    color: white
+}
+.modal-secondary-button:hover {
+    background: #5a6167;
+    color: white;
+}
+
+
+
 .headerLink {
     text-decoration: none;
     color: inherit;
@@ -95,8 +145,7 @@ label {
     font-weight: bold;
 }
 .myRenovationsTitle {
-    margin-bottom: 30px;
-
+    margin-bottom: 12px;
 }
 
  .ListOfRooms {
@@ -428,6 +477,11 @@ label {
     box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.5);
 }
 
+.suggestion-warning {
+    color: black; /* Bootstrap danger color */
+    opacity: 0.75;
+}
+
 .query-truncate {
     min-height: 25px;
     display: block;
@@ -450,8 +504,8 @@ input:disabled {
 }
 
 .icon-button {
-    width: 40px;
-    height: 40px;
+    width: 70px;
+    height: 70px;
     background-color: #eee;
     border-radius: 4px;
     cursor: pointer;
@@ -460,6 +514,25 @@ input:disabled {
 
 .icon-button:hover {
     background-color: #ddd;
+}
+
+.icon-button:focus,
+.icon-modal-close-button:focus {
+    outline: 2px solid #0d6efd;
+    outline-offset: 2px;
+}
+
+.icon-button:hover.selected-icon {
+    outline: 3px solid #7D1D25;
+    border-radius: 8px;
+}
+.icon-button:focus.selected-icon {
+    outline: 3px solid #7D1D25;
+    border-radius: 8px;
+}
+.icon-button.selected-icon {
+    outline: 3px solid #7D1D25;
+    border-radius: 8px;
 }
 
 .icon-modal {
@@ -542,11 +615,11 @@ input:disabled {
     }
 }
 
-.icon-button:focus,
-.icon-modal-close-button:focus {
-    outline: 2px solid #0d6efd;
-    outline-offset: 2px;
-}
+/*.icon-button:focus,*/
+/*.icon-modal-close-button:focus {*/
+/*    outline: 2px solid #0d6efd;*/
+/*    outline-offset: 2px;*/
+/*}*/
 
 .suggestion-items {
     max-height: 200px;      /* or whatever fits your design */

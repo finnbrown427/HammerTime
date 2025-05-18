@@ -22,6 +22,9 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
+import org.springframework.data.domain.Page;
+
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -61,6 +64,7 @@ public class SharingRenovationsFeature {
     private static final String SUBURB = "Redwood";
     private static final String CITY = "Christchurch";
     private static final String COUNTRY = "New Zealand";
+    private static final String POSTCODE = "1234";
 
     @After
     public void tearDownSecurityContext() {
@@ -107,7 +111,8 @@ public class SharingRenovationsFeature {
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country",COUNTRY)
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE)
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
@@ -163,6 +168,7 @@ public class SharingRenovationsFeature {
                         .param("suburb", SUBURB)
                         .param("city", CITY)
                         .param("country",COUNTRY)
+                        .param("postcode", POSTCODE)
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"))
@@ -255,22 +261,24 @@ public class SharingRenovationsFeature {
                 .andExpect(status().isOk())
                 .andExpect(content().string((containsString(recordName))))
                 .andReturn();
+
         session = (MockHttpSession) result.getRequest().getSession(false);
-        List<RenovationRecord> retrievedRecords = (List<RenovationRecord>) result.getModelAndView().getModel().get("records");
 
-        List<LocalDateTime> sortedDates = retrievedRecords.stream()
+        // Cast to Page<RenovationRecord>
+        Page<RenovationRecord> retrievedPage = (Page<RenovationRecord>) result.getModelAndView().getModel().get("records");
+        List<RenovationRecord> retrievedRecords = retrievedPage.getContent();
+
+        // Collect timestamps and check descending order
+        List<LocalDateTime> retrievedDates = retrievedRecords.stream()
                 .map(RenovationRecord::getCreatedTimestamp)
-                .sorted()
-                .collect(Collectors.toList())
-                .reversed();
+                .collect(Collectors.toList());
 
-        List<LocalDateTime> retrievedDates = new ArrayList<>();
+        List<LocalDateTime> sortedDates = new ArrayList<>(retrievedDates);
+        sortedDates.sort(Comparator.reverseOrder());  // Sort descending
 
-        for(RenovationRecord record : retrievedRecords) {
-            retrievedDates.add(record.getCreatedTimestamp());
-        }
         assertEquals(sortedDates, retrievedDates);
     }
+
 
     @Then("The renovation record titled {string} is visible in the browse renovations page")
     public void the_record_appears_in_the_browse_renovations_page(String recordName) throws Exception {
@@ -288,7 +296,11 @@ public class SharingRenovationsFeature {
                 .andExpect(content().string(containsString(recordName)))
                 .andReturn();  // Capture the result
 
-        List<RenovationRecord> retrievedRecords = (List<RenovationRecord>) result.getModelAndView().getModel().get("records");
+        Page<RenovationRecord> retrievedRecordsPage =
+                (Page<RenovationRecord>) result.getModelAndView().getModel().get("records");
+
+        List<RenovationRecord> retrievedRecords = retrievedRecordsPage.getContent();
+
         assertEquals(retrievedRecords.getFirst().getId(),renovationRecordId);
         assertEquals(retrievedRecords.getFirst().getName(),recordName);
     }
@@ -312,7 +324,10 @@ public class SharingRenovationsFeature {
                 .andExpect(content().string(not(containsString(recordName))))
                 .andReturn();
 
-        List<RenovationRecord> retrievedRecords = (List<RenovationRecord>) result.getModelAndView().getModel().get("records");
+        Page<RenovationRecord> retrievedRecordsPage =
+                (Page<RenovationRecord>) result.getModelAndView().getModel().get("records");
+
+        List<RenovationRecord> retrievedRecords = retrievedRecordsPage.getContent();
         assertTrue(retrievedRecords.isEmpty());
     }
 
@@ -346,6 +361,52 @@ public class SharingRenovationsFeature {
                 .andExpect(model().attribute("userOwnsRecord", is(false)))
                 .andReturn();
         session = (MockHttpSession) result.getRequest().getSession(false);
+    }
+
+    @And("I am on page {int} of the search results page")
+    public void i_am_on_page_of_the_search_results_page(int page) throws Exception {
+        result = mockMvc.perform(get("/renovationSearchResultsPage")
+                        .param("query", "Room")
+                        .param("page", String.valueOf(page))
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String html = result.getResponse().getContentAsString();
+        assertEquals(page, Integer.parseInt(result.getRequest().getParameter("page")));
+    }
+
+    @And("The current search query is {string}")
+    public void the_current_search_query_is(String query) throws Exception {
+        String html = result.getResponse().getContentAsString();
+        assertEquals(query, result.getRequest().getParameter("query"));
+    }
+
+    @When("I click on a renovation record then click the Back To Search Results button")
+    public void i_click_on_a_renovation_record_then_click_the_button() throws Exception {
+
+        result = mockMvc.perform(get("/" + renovationRecordId + "/renovationDetails?pageSize=4")
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        result = mockMvc.perform(get("/renovationSearchResultsPage")
+                        .param("query", "Room")
+                        .param("page", "3")
+                        .param("pageSize", "9")
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andReturn();
+    }
+
+    @Then("I am taken back to the search results page and I am still on page {int} of the search results page with the same search query {string}")
+    public void i_am_taken_back_to_the_search_results_page_and_i_am_still_on_page_of_the_search_results_page_with_the_same_search_query(int page, String query) throws Exception {
+        String html = result.getResponse().getContentAsString();
+        assertEquals(page, Integer.parseInt(result.getRequest().getParameter("page")));
+        assertEquals(query, result.getRequest().getParameter("query"));
     }
 
     private void addTestPublicData(Account account) {

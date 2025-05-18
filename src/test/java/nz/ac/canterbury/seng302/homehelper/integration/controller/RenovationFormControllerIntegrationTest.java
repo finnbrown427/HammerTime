@@ -3,10 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -19,7 +16,6 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -70,6 +66,15 @@ class RenovationFormControllerIntegrationTest {
     private static final String SUBURB = "Redwood";
     private static final String CITY = "Christchurch";
     private static final String COUNTRY = "Mexico";
+    private static final String POSTCODE = "12345";
+
+    private static final String STREET_ADDRESS2 = "5 Clyde ave";
+    private static final String SUBURB2 = "Brighton";
+    private static final String CITY2 = "Wellington";
+    private static final String COUNTRY2 = "New zealand ";
+    private static final String POSTCODE2 = "4812";
+    @Autowired
+    private AddressRepository addressRepository;
 
     // Set up MockMvc manually
     @PostConstruct
@@ -112,7 +117,8 @@ class RenovationFormControllerIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
@@ -123,6 +129,9 @@ class RenovationFormControllerIntegrationTest {
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
+
+        //Assert Address entity created
+        Assertions.assertNotNull(capturedFormResult.getAddress());
     }
 
     @Test
@@ -146,7 +155,8 @@ class RenovationFormControllerIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
@@ -173,7 +183,8 @@ class RenovationFormControllerIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
@@ -198,7 +209,8 @@ class RenovationFormControllerIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is4xxClientError())
                 .andExpect(redirectedUrl(null));
     }
@@ -211,6 +223,9 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
         RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        Address address = new Address(STREET_ADDRESS2, SUBURB2, CITY2, COUNTRY2, POSTCODE2);
+        addressRepository.save(address);
+        renovationRecord.setAddress(address);
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -239,7 +254,8 @@ class RenovationFormControllerIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
@@ -253,6 +269,7 @@ class RenovationFormControllerIntegrationTest {
         Assertions.assertTrue(roomNames.contains("Living Room"));
         Assertions.assertTrue(roomNames.contains("Bedroom"));
         Assertions.assertTrue(roomNames.contains("Kitchen"));
+        Assertions.assertNotEquals(updatedRenovationRecord.getAddress().getStreetAddress(), address.getStreetAddress());
     }
 
     @Test
@@ -290,7 +307,8 @@ class RenovationFormControllerIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
@@ -340,7 +358,8 @@ class RenovationFormControllerIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
@@ -400,7 +419,8 @@ class RenovationFormControllerIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().isOk()) // stays on same page, not redirected
                 .andExpect(view().name("editRenovationRecordPage"))
                 .andExpect(model().attributeExists("nameError"))
@@ -430,7 +450,8 @@ class RenovationFormControllerIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().isOk()) // stays on the same page
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(model().attributeExists("nameError"))
@@ -702,5 +723,29 @@ class RenovationFormControllerIntegrationTest {
         Assertions.assertEquals("Bathroom tiles", updatedTask.getName());
         Assertions.assertEquals("New tiles in bathroom", updatedTask.getDescription());
         Assertions.assertEquals(2, updatedTask.getRooms().size());
+    }
+
+    @Test
+    void testUpdateTaskIcon_ValidIconAndTask_UpdatedSuccessfully() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(account.getEmail());
+        Mockito.when(accountService.getAccountByEmail(account.getEmail())).thenReturn(account);
+
+        RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        renovationRecordRepository.save(renovationRecord);
+
+        Task task = new Task(renovationRecord, "Bathroom tiles", "New tiles in bathroom", null, null);
+        taskService.saveTask(task);
+        Long existingTaskId = task.getId();
+
+        mockMvc.perform(post("/setTaskIcon")
+                        .param("taskId", existingTaskId.toString())
+                        .param("iconFilename", "icon.png"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("Icon set successfully"));
+
+        Task updatedTask = taskService.getTaskById(existingTaskId);
+        Assertions.assertEquals("icon.png", updatedTask.getIcon());
     }
 }

@@ -117,6 +117,7 @@ deploy-staging:
     - echo "export DB_DRIVER_CLASS=${DB_DRIVER_CLASS}" >> /home/gitlab-runner/staging/.env
     - echo "export MAIL_USERNAME=${MAIL_USERNAME}" >> /home/gitlab-runner/staging/.env
     - echo "export MAIL_PASSWORD=${MAIL_PASSWORD}" >> /home/gitlab-runner/staging/.env
+    - echo "export GEOAPIFY_API_KEY=${GEOAPIFY_API_KEY}" >> /home/gitlab-runner/staging/.env
     - sudo systemctl restart staging
   artifacts:
     paths:
@@ -139,6 +140,7 @@ deploy-production:
     - echo "export DB_DRIVER_CLASS=${DB_DRIVER_CLASS}" >> /home/gitlab-runner/production/.env
     - echo "export MAIL_USERNAME=${MAIL_USERNAME}" >> /home/gitlab-runner/production/.env
     - echo "export MAIL_PASSWORD=${MAIL_PASSWORD}" >> /home/gitlab-runner/production/.env
+    - echo "export GEOAPIFY_API_KEY=${GEOAPIFY_API_KEY}" >> /home/gitlab-runner/production/.env
     - sudo systemctl restart production
   artifacts:
     paths:

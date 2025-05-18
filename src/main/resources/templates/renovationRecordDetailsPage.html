@@ -25,9 +25,12 @@
 <div>
     <div class="container mt-5">
         <div class="myRenovationsTitle">
-            <h2 style="color: #000000; font-size: x-large; font-weight: bold">
+            <h2 class="page-title">
                 <a th:href="@{${pageTitleUrl}}" class="headerLink" th:text="${pageTitle}" style="color: inherit; text-decoration: none;"></a>
             </h2>
+        </div>
+        <div class="mb-3">
+            <a th:if="${isSearching}" th:href="@{/renovationSearchResultsPage(query=${query}, page=${parentPage})}" class="btn back-button">Back to search results</a>
         </div>
         <div class="card p-4 shadow-sm mb-2">
             <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-2">
@@ -59,7 +62,6 @@
                     <input type="hidden" name="tags" th:value="${tag.name + ':' + tag.id}" />
                 </li>
             </ul>
-
             <input type="hidden" name="tagErrorExists" id="hasError" value="false">
             <hr>
             <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-stretch">

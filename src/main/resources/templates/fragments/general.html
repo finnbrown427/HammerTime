@@ -96,45 +96,6 @@
             </li>
         </ul>
     </div>
-
-    <div th:fragment="address-fields">
-        <div>
-            <h6 class="fw-bold mb-0 fs-6 text-secondary" style="padding-top: 20px">Address (Optional)</h6>
-            <p class="text-muted"></p>
-        </div>
-        <div class="form-floating mb-3" style="margin-bottom: 20px;">
-            <input type="text" class="form-control rounded-3" id="streetAddress" name="streetAddress" placeholder="123 Main St" th:classappend="${streetAddressClass}" th:value="${streetAddress}">
-            <label for="streetAddress">Street Address</label>
-            <div class="invalid-feedback" th:text="${streetAddressError}"></div>
-        </div>
-        <div class="row mb-3" style="margin-bottom: 20px;"> <!-- Suburb + Postcode side by side -->
-            <div class="col-md-6 mb-3 mb-md-0">
-                <div class="form-floating">
-                    <input type="text" class="form-control rounded-3" id="suburb" name="suburb" placeholder="Suburb (Optional)" th:classappend="${suburbClass}" th:value="${suburb}">
-                    <label for="suburb">Suburb (Optional)</label>
-                    <div class="invalid-feedback" th:text="${suburbError}"></div>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="form-floating">
-                    <input type="text" class="form-control rounded-3" id="postcode" name="postcode" placeholder="Postcode" th:classappend="${postcodeClass}" th:value="${postcode}">
-                    <label for="postcode">Postcode</label>
-                    <div class="invalid-feedback" th:text="${postcodeError}"></div>
-                </div>
-            </div>
-        </div>
-        <div class="form-floating mb-3" style="margin-bottom: 20px;">
-            <input type="text" class="form-control rounded-3" id="city" name="city" placeholder="City" th:classappend="${cityClass}" th:value="${city}">
-            <label for="city">City</label>
-            <div class="invalid-feedback" th:text="${cityError}"></div>
-        </div>
-        <div class="form-floating mb-3" style="margin-bottom: 20px;">
-            <input type="text" class="form-control rounded-3" id="country" name="country" placeholder="Country" th:classappend="${countryClass}" th:value="${country}">
-            <label for="country">Country</label>
-            <div class="invalid-feedback" th:text="${countryError}"></div>
-        </div>
-    </div>
-
 </div>
 </body>
 </html>

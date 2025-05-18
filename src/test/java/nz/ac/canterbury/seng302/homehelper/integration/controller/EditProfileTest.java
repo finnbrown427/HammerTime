@@ -3,18 +3,25 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.AddressRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.AddressService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.core.parameters.P;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -28,6 +35,12 @@ public class EditProfileTest {
 
     @Autowired
     private AccountController accountController;
+
+    @Autowired
+    private AddressService addressService;
+
+    @Autowired
+    private AddressRepository addressRepository;
 
     private MockMvc mockMvc;
 
@@ -46,84 +59,190 @@ public class EditProfileTest {
         mockMvc = MockMvcBuilders.standaloneSetup(accountController).build();
     }
 
+    @BeforeEach
+    public void SetUp() {
+        accountRepository.deleteAll();
+        addressRepository.deleteAll();
+    }
+
+    @AfterEach
+    public void tearDown() {
+        accountRepository.deleteAll();
+        addressRepository.deleteAll();
+    }
+
     private static final String STREET_ADDRESS = "12 Ilam road";
+    private static final String STREET_ADDRESS2 = "10 Clyde ave";
+
     private static final String SUBURB = "Redwood";
+    private static final String SUBURB2 = "Brighton";
+
     private static final String CITY = "Christchurch";
+    private static final String CITY2 = "Auckland";
+
     private static final String COUNTRY = "AMERICA";
+    private static final String COUNTRY2 = "New Zealand";
+
+    private static final String POSTCODE = "1234";
+    
+    private static final String JACK_EMAIL = "jackdoe@gmail.com";
+    private static final String JOHN_EMAIL = "johndoe@gmail.com";
+    private static final String JANE_EMAIL = "jane@gmail.com";
+    private static final String JIM_EMAIL = "jim@gmail.com";
+    private static final String TEST_PASSWORD = "P@ssword1";
+    private static final String JOHN_FNAME = "john";
+    private static final String DOE_LNAME = "Doe";
+
+
 
     @Test
-    @WithMockUser(username = "jackdoe@gmail.com", password = "P@ssword1", roles = "CONFIRMED")
+    @WithMockUser(username = JACK_EMAIL, password = TEST_PASSWORD, roles = "CONFIRMED")
     void submitForm_ValidInputs_EditsProfile() throws Exception {
-        Account retrievedUser = new Account("jackdoe@gmail.com", "John", "Doe", "P@ssword1");
+        Account retrievedUser = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD);
         accountService.addAccount(retrievedUser);
-
+        assertNull(retrievedUser.getAddress());
         mockMvc.perform(post("/editProfile")
                         .param("firstName", "Jane")
                         .param("lastName", "Bleep")
-                        .param("emailAddress", "jim@gmail.com")
+                        .param("emailAddress", JIM_EMAIL)
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection()) // Check for a redirection
                 .andExpect(redirectedUrl("/profile"));
         // Check the account has been updated
-        Account editedAccount = accountService.getAccountByEmail("jim@gmail.com");
+        Account editedAccount = accountService.getAccountByEmail(JIM_EMAIL);
         assertEquals("Jane", editedAccount.getFName());
         assertEquals("Bleep", editedAccount.getLName());
+
+        assertNotNull(editedAccount.getAddress());
+        assertEquals(STREET_ADDRESS, editedAccount.getAddress().getStreetAddress());
         // ensure password and ID  haven't changed
         assertEquals(retrievedUser.getPassword(), editedAccount.getPassword());
         assertEquals(retrievedUser.getId(), editedAccount.getId());
     }
 
     @Test
+    @WithMockUser(username = JACK_EMAIL, password = TEST_PASSWORD, roles = "CONFIRMED")
+    void submitForm_ValidInputsEmptyAddress_EditsProfile() throws Exception {
+        Account retrievedUser = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD);
+        accountService.addAccount(retrievedUser);
+        assertNull(retrievedUser.getAddress());
+        mockMvc.perform(post("/editProfile")
+                        .param("firstName", "Jane")
+                        .param("lastName", "Bleep")
+                        .param("emailAddress", JIM_EMAIL)
+                        .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
+                        .param("streetAddress", "")
+                        .param("suburb", "")
+                        .param("city", "")
+                        .param("country", "")
+                        .param("postcode", ""))
+                .andExpect(status().is3xxRedirection()) // Check for a redirection
+                .andExpect(redirectedUrl("/profile"));
+        // Check the account has been updated
+        Account editedAccount = accountService.getAccountByEmail(JIM_EMAIL);
+        assertEquals("Jane", editedAccount.getFName());
+        assertEquals("Bleep", editedAccount.getLName());
+
+        assertNotNull(editedAccount.getAddress());
+        assertEquals("", editedAccount.getAddress().getStreetAddress());
+        // ensure password and ID  haven't changed
+        assertEquals(retrievedUser.getPassword(), editedAccount.getPassword());
+        assertEquals(retrievedUser.getId(), editedAccount.getId());
+    }
+
+    @Test
+    @WithMockUser(username = JACK_EMAIL, password = TEST_PASSWORD, roles = "CONFIRMED")
+    void submitForm_ExistingPreviousAddressWithValidInputs_EditsProfileAddress() throws Exception {
+        Account retrievedUser = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD);
+        Address address = new Address(STREET_ADDRESS, SUBURB, CITY, COUNTRY, POSTCODE);
+        retrievedUser.setAddress(address);
+        accountService.addAccount(retrievedUser);
+
+        mockMvc.perform(post("/editProfile")
+                        .param("firstName", JOHN_FNAME)
+                        .param("lastName", DOE_LNAME)
+                        .param("emailAddress", JACK_EMAIL)
+                        .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
+                        .param("streetAddress", STREET_ADDRESS2)
+                        .param("suburb", SUBURB2)
+                        .param("city", CITY2)
+                        .param("country", COUNTRY2)
+                        .param("postcode", POSTCODE))
+                .andExpect(status().is3xxRedirection()) // Check for a redirection
+                .andExpect(redirectedUrl("/profile"));
+        // Check the account has been updated
+        Account editedAccount = accountService.getAccountByEmail(JACK_EMAIL);
+        assertNotNull(editedAccount.getAddress());
+
+        assertNotEquals(STREET_ADDRESS, editedAccount.getAddress().getStreetAddress());
+        assertNotEquals(SUBURB, editedAccount.getAddress().getSuburb());
+        assertNotEquals(CITY, editedAccount.getAddress().getCity());
+        assertNotEquals(COUNTRY, editedAccount.getAddress().getCountry());
+
+        // ensure password and ID  haven't changed
+        assertEquals(retrievedUser.getPassword(), editedAccount.getPassword());
+        assertEquals(retrievedUser.getId(), editedAccount.getId());
+    }
+
+    @Test
+    @Transactional
     void submitForm_InvalidInputs_DoesntEditProfile() throws Exception {
         //Form is submitted with valid data
         mockMvc.perform(post("/register")
-                .param("firstName", "John")
-                .param("lastName", "Doe")
-                .param("username", "johndoe@gmail.com")
-                .param("password", "P@ssword1")
-                .param("confirmPassword", "P@ssword1")
+                .param("firstName", JOHN_FNAME)
+                .param("lastName", DOE_LNAME)
+                .param("username", JOHN_EMAIL)
+                .param("password", TEST_PASSWORD)
+                .param("confirmPassword", TEST_PASSWORD)
                 .param("streetAddress", STREET_ADDRESS)
                 .param("suburb", SUBURB)
-                                .param("city", CITY)
-                .param("country", COUNTRY));
+                .param("city", CITY)
+                .param("country", COUNTRY)
+                .param("postcode", POSTCODE));
         // Check the account has been added to persistence and has correct values
-        Account retrievedUser = accountService.getAccountByEmail("johndoe@gmail.com");
+        Account retrievedUser = accountService.getAccountByEmail(JOHN_EMAIL);
         mockMvc.perform(post("/editProfile")
                         .param("firstName", "")
                         .param("lastName", "Bleep")
-                        .param("emailAddress", "jane@gmail.com")
+                        .param("emailAddress", JANE_EMAIL)
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is2xxSuccessful())
                 .andExpect(view().name("editProfilePage"));
+
         // Check the account hasn't been updated
-        Account editedAccount = accountService.getAccountByEmail("jane@gmail.com");
+        Account editedAccount = accountService.getAccountByEmail(JANE_EMAIL);
         assertNull(editedAccount);
-        assertEquals("johndoe@gmail.com", retrievedUser.getEmail());
-        assertEquals("Doe", retrievedUser.getLName());
-        assertEquals("John", retrievedUser.getFName());
+
+        assertEquals(JOHN_EMAIL, retrievedUser.getEmail());
+        assertEquals(DOE_LNAME, retrievedUser.getLName());
+        assertEquals(JOHN_FNAME, retrievedUser.getFName());
     }
 
     @Test
+    @Transactional
     void uploadProfilePicture_ValidFile_UpdatesProfilePicture() throws Exception {
         mockMvc.perform(post("/register")
-                .param("firstName", "John")
-                .param("lastName", "Doe")
-                .param("username", "johndoe@gmail.com")
-                .param("password", "P@ssword1")
-                .param("confirmPassword", "P@ssword1")
+                .param("firstName", JOHN_FNAME)
+                .param("lastName", DOE_LNAME)
+                .param("username", JOHN_EMAIL)
+                .param("password", TEST_PASSWORD)
+                .param("confirmPassword", TEST_PASSWORD)
                 .param("streetAddress", STREET_ADDRESS)
                 .param("suburb", SUBURB)
                 .param("city", CITY)
-                .param("country", COUNTRY));
-        Account retrievedUser = accountService.getAccountByEmail("johndoe@gmail.com");
+                .param("country", COUNTRY)
+                .param("postcode", POSTCODE));
+        Account retrievedUser = accountService.getAccountByEmail(JOHN_EMAIL);
         assertNotNull(retrievedUser);
 
         MockMultipartFile imageFile = new MockMultipartFile(
@@ -134,11 +253,11 @@ public class EditProfileTest {
         );
 
         mockMvc.perform(multipart("/image").file(imageFile)
-                        .with(user("johndoe@gmail.com").roles("USER"))) // Mock authentication
+                        .with(user(JOHN_EMAIL).roles("USER"))) // Mock authentication
                 .andExpect(status().is2xxSuccessful())
                 .andExpect(jsonPath("$.success").value("File uploaded successfully"));
 
-        Account updatedUser = accountService.getAccountByEmail("johndoe@gmail.com");
+        Account updatedUser = accountService.getAccountByEmail(JOHN_EMAIL);
         assertNotNull(updatedUser);
         assertFalse(updatedUser.getProfilePicture() == "/images/profile_picture.png");
     }
@@ -188,9 +307,9 @@ public class EditProfileTest {
     }
 
     @Test
-    @WithMockUser(username = "jackdough@gmail.com", password = "P@ssword1", roles = "CONFIRMED")
+    @WithMockUser(username = "jackdough@gmail.com", password = TEST_PASSWORD, roles = "CONFIRMED")
     void submitForm_WhitespaceValidInputs_EditsProfile() throws Exception {
-        Account retrievedUser = new Account("jackdough@gmail.com", "John", "Doe", "P@ssword1");
+        Account retrievedUser = new Account("jackdough@gmail.com", JOHN_FNAME, DOE_LNAME, TEST_PASSWORD);
         accountService.addAccount(retrievedUser);
 
         mockMvc.perform(post("/editProfile")
@@ -201,7 +320,8 @@ public class EditProfileTest {
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection()) // Check for a redirection
                 .andExpect(redirectedUrl("/profile"));
         // Check the account has been updated
