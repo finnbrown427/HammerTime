@@ -74,7 +74,8 @@
                             <li th:each="room : ${renovationRecord.rooms}" th:text="${room.name}"></li>
                         </ul>
                     </div><br>
-                        <div th:if="${renovationRecord.address != null}">
+                        <div
+                                th:if="${renovationRecord.address != null && renovationRecord.address.streetAddress !=''}">
                             <h4 class="text-nowrap">Address:</h4>
                             <p class="ms-3 mb-0"
                                th:text="${renovationRecord.address.streetAddress}">None</p>
