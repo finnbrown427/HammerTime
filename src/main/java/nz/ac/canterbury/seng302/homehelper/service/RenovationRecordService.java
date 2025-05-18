@@ -157,7 +157,7 @@ public class RenovationRecordService {
      * @param userEnteredRooms new rooms to be added to the renovation record
      * @param address updated address object to be saved
      */
-    public RenovationRecord saveEdits(RenovationRecord renovationRecord, String newName, String newDescription, List<Room> userEnteredRooms, Address address)
+    public void saveEdits(RenovationRecord renovationRecord, String newName, String newDescription, List<Room> userEnteredRooms, Address address)
     {
         renovationRecord.getRooms().clear();
         if (userEnteredRooms != null) {
@@ -167,7 +167,6 @@ public class RenovationRecordService {
         renovationRecord.setRenovationDescription(newDescription);
         renovationRecord.setAddress(address);
         save(renovationRecord);
-        return renovationRecord;
     }
 
     /**
@@ -228,6 +227,13 @@ public class RenovationRecordService {
         return renovationRecordRepository.findByPublicAndQuery(query, pageable);
     }
 
+    public List<RenovationRecord> searchMyRenovationRecordsByTag(Long accountId, String tagQuery) {
+        return renovationRecordRepository.findByAccountIdAndTagQuery(accountId, tagQuery);
+    }
+
+    public List<RenovationRecord> searchPublicRecordsByTag(String tagQuery) {
+        return renovationRecordRepository.findByPublicAndTagQuery(tagQuery);
+    }
 
     /**
      * adds the given tag to the renovation record identified by renovationId

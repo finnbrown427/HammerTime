@@ -348,6 +348,7 @@ public class DisplayRenovationsController {
      */
     @GetMapping("/renovationSearchResultsPage")
     public String showSearchResults(@RequestParam(value = "query", required = false, defaultValue = DEFAULT_QUERY) String query,
+                                    @RequestParam(value = "tags", required = false) List<String> tags,
                                     @RequestParam(defaultValue = DEFAULT_FIRST_PAGE) int page,
                                     @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) int pageSize,
                                     Model model) {
@@ -371,13 +372,30 @@ public class DisplayRenovationsController {
         }
 
         // Fetch all matching records first (owned + public)
-        List<RenovationRecord> owned = renovationRecordService.searchMyRenovationRecords(accountId, query);
-        List<RenovationRecord> publicRecords = renovationRecordService.searchPublicRecords(query);
+        List<RenovationRecord> searchOwned = renovationRecordService.searchMyRenovationRecords(accountId, query);
+        List<RenovationRecord> searchPublic = renovationRecordService.searchPublicRecords(query);
 
-        // Combine and remove duplicates if needed
+        Set<RenovationRecord> searchSet = new LinkedHashSet<>();
+        searchSet.addAll(searchOwned);
+        searchSet.addAll(searchPublic);
+
         Set<RenovationRecord> combinedSet = new LinkedHashSet<>();
-        combinedSet.addAll(owned);
-        combinedSet.addAll(publicRecords);
+
+        if (tags != null && !tags.isEmpty()) {
+            List<RenovationRecord> tagOwned = renovationRecordService.searchMyRenovationRecordsByTag(accountId, query);
+            List<RenovationRecord> tagPublic = renovationRecordService.searchPublicRecordsByTag(query);
+
+            Set<RenovationRecord> tagSet = new LinkedHashSet<>();
+            tagSet.addAll(tagOwned);
+            tagSet.addAll(tagPublic);
+
+            combinedSet.addAll(tagSet);
+            // Take the intersection of tagSet and searchSet
+            combinedSet.retainAll(searchSet);
+        } else {
+            combinedSet.addAll(searchSet);
+        }
+
         List<RenovationRecord> combinedList = new ArrayList<>(combinedSet);
 
         // Manual pagination

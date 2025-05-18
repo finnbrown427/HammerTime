@@ -68,5 +68,12 @@ public interface RenovationRecordRepository extends CrudRepository<RenovationRec
     Page<RenovationRecord> findByPublicAndQuery(@Param("query") String query,
                                                 Pageable pageable);
 
+    @Query("SELECT r FROM RenovationRecord r JOIN r.tags t WHERE r.account.id = :accountId AND " +
+            "LOWER(t.name) LIKE LOWER(CONCAT('%', :query, '%'))")
+    List<RenovationRecord> findByAccountIdAndTagQuery(@Param("accountId") Long accountId,
+                                                      @Param("query") String tagQuery);
 
+    @Query("SELECT r FROM RenovationRecord r JOIN r.tags t WHERE r.isPublic = true AND " +
+            "LOWER(t.name) LIKE LOWER(CONCAT('%', :query, '%'))")
+    List<RenovationRecord> findByPublicAndTagQuery(@Param("query") String tagQuery);
 }
