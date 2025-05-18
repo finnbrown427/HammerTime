@@ -27,9 +27,12 @@
                 <div th:if="${query != null}" style="max-width: 100%; overflow: hidden;">
                     <h5 class="query-truncate" th:utext="'Results for: &quot;' + ${query} + '&quot;'"></h5>
                     <div th:if="${tags != null}">
-                        <h6>Tags:</h6>
-                        <ul>
-                            <li th:each="tag : ${tags}" th:text="${tag}"></li>
+                        <h6>Showing renovations including:</h6>
+                        <ul id="tagUL" class="d-flex flex-lg-wrap align-items-start flex-column flex-lg-row">
+                            <li th:each="tag, iterStat : ${tags}">
+                                <span class="tag-li" th:text="${tag}"></span>
+                                <input type="hidden" name="tags" th:value="${tag}" />
+                            </li>
                         </ul>
                     </div>
                 </div>
