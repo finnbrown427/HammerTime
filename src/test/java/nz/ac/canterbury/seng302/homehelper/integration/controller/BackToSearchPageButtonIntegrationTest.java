@@ -106,11 +106,13 @@ class BackToSearchPageButtonIntegrationTest {
         addTestPublicData(account);
 
         String query = "kitchen";
+        String tags = "[carpentry]";
         int parentPage = 1;
 
         mockMvc.perform(get("/" + renovationRecord.getId() + "/browseRenovationDetails")
                         .param("isSearching", "true")
                         .param("query", query)
+                        .param("tags", tags)
                         .param("parentPage", String.valueOf(parentPage))
                         .param("pageSize", "1"))
                 .andExpect(status().isOk())
@@ -139,11 +141,13 @@ class BackToSearchPageButtonIntegrationTest {
         addTestPublicData(account);
 
         String query = "kitchen";
+        String tags = "[carpentry]";
         int parentPage = 2;
 
         MvcResult result = mockMvc.perform(get("/" + renovationRecord.getId() + "/browseRenovationDetails")
                         .param("isSearching", "true")
                         .param("query", query)
+                        .param("tags", tags)
                         .param("parentPage", String.valueOf(parentPage))
                         .param("pageSize", "1"))
                 .andExpect(status().isOk())
@@ -169,11 +173,13 @@ class BackToSearchPageButtonIntegrationTest {
         addTestPublicData(account);
 
         String query = "kitchen";
+        String tags = "[carpentry]";
         int parentPage = 2;
 
         MvcResult result = mockMvc.perform(get("/" + renovationRecord.getId() + "/browseRenovationDetails")
                         .param("isSearching", "false")
                         .param("query", query)
+                        .param("tags", tags)
                         .param("parentPage", String.valueOf(parentPage))
                         .param("pageSize", "1"))
                 .andExpect(status().isOk())
