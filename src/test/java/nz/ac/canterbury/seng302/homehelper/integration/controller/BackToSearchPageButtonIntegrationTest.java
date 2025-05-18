@@ -4,10 +4,9 @@ import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,7 +15,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -36,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class BackToSearchPageButtonIntegrationTest {
+class BackToSearchPageButtonIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
@@ -52,8 +50,6 @@ public class BackToSearchPageButtonIntegrationTest {
 
     @Autowired
     private AccountRepository accountRepository;
-
-    private Long renovationRecordId;
 
     private static final String RENOVATION_NAME = "House";
     private static final String RENOVATION_DESCRIPTION = "Living room renovation";
@@ -96,7 +92,6 @@ public class BackToSearchPageButtonIntegrationTest {
             renovationRecordService.save(renovationRecord);
             renovationRecords.add(renovationRecord);
         }
-        renovationRecordId = renovationRecords.get(0).getId();
     }
 
     @Test

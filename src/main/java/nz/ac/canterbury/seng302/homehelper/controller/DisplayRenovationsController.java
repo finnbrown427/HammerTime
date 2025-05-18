@@ -265,8 +265,6 @@ public class DisplayRenovationsController {
             pageSize = 9;  // default fallback until JS loads
         }
 
-        String baseURL = "/browseRenovationsPage";
-
         Pageable pageable = PageRequest.of(page - 1, pageSize);
         Page<Task> allTasks = taskService.getPageableTasksFromRenovationId(id,pageable);
 
@@ -395,7 +393,6 @@ public class DisplayRenovationsController {
 
         // If page exceeds total pages, redirect to last page
         if (page > pageResult.getTotalPages() && pageResult.getTotalPages() != 0) {
-            logger.debug("Page is greater than total pages, setting page to last page");
             page = pageResult.getTotalPages();
             fromIndex = Math.min((page - 1) * pageSize, total);
             toIndex = Math.min(fromIndex + pageSize, total);

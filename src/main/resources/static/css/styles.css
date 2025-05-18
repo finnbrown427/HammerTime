@@ -62,6 +62,11 @@ label {
     color: white;
 }
 
+.page-title {
+    color: #000000;
+    font-size: 36px;
+}
+
 .back-button {
     min-width: 80px;
     background: #7D1D25;
