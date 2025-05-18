@@ -62,11 +62,6 @@ function onInput() {
             });
 
             item.addEventListener('click', () => addToSearch(name));
-            // item.addEventListener('keydown', action => {
-            //     if (action.key === 'Enter') {
-            //         selectSuggestion(name);
-            //     }
-            // });
             suggestionsContainer.appendChild(item);
         });
         suggestionsContainer.style.display = 'block';
@@ -85,13 +80,11 @@ tagNameInput.addEventListener('keydown', function(action) {
     const lastIdx = items.length - 1;
 
     if (action.key === 'Enter') {
-        action.preventDefault();
         if (currentFocus > -1 && items[currentFocus]) {
+            action.preventDefault();
             items[currentFocus].click();
         }
-        // } else {
-        //     selectSuggestion(this.value.trim());
-        // }
+        return;
     }
     if (action.key === 'ArrowDown') {
         action.preventDefault();
