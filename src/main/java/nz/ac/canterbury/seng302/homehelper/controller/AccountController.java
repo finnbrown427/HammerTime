@@ -155,15 +155,7 @@ public class AccountController {
             Account account =  new Account(email, firstName, lastName, "");
             account.setAddress(address);
             model.addAttribute("account", account);
-//            model.addAttribute("fNameText", firstName); // This is how we pass through the users inputs to the refreshed page
-//            model.addAttribute("lNameText", lastName);
-//            model.addAttribute("emailText", email);
-//            model.addAttribute("profilePicturePath", profilePicturePath);
-//            model.addAttribute("streetAddress", streetAddress);
-//            model.addAttribute("suburb", suburb);
-//            model.addAttribute("city", city);
-//            model.addAttribute("country", country);
-//            model.addAttribute("postcode", postcode);
+
             return "editProfilePage";
         } else {
             Address oldAddress = accountService.getAccountByEmail(currentUserEmail).getAddress();
