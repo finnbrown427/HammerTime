@@ -32,7 +32,7 @@ public class AppStartupConfig implements ApplicationRunner {
     private static final int PUBLIC_RECORDS_PER_USER = 50;
     private static final int PRIVATE_RECORDS_PER_USER = 50;
     private static final int MIN_TASKS = 30;
-    private static final int MAX_TASKS = 45;
+    private static final int MAX_TASKS = 50;
     private static final int MIN_ROOMS = 2;
     private static final int MAX_ROOMS = 6;
     private static final int MIN_TAGS = 1;

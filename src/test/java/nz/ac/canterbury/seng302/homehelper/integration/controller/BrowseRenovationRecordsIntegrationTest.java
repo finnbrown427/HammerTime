@@ -26,8 +26,15 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 import static org.hamcrest.Matchers.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import org.springframework.data.domain.Page;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.web.servlet.ModelAndView;
+
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -169,10 +176,15 @@ public class BrowseRenovationRecordsIntegrationTest {
     @Test
     @WithMockUser(roles = "CONFIRMED")
     public void testBrowseRenovationsPage_whenUserLoggedIn_AllPublicRecordsBelongToModel() throws Exception {
-        mockMvc.perform(get("/browseRenovationsPage"))
+        MvcResult result = mockMvc.perform(get("/browseRenovationsPage"))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeExists("records"))
-                .andExpect(model().attribute("records", equalTo(publicRecords)));
+                .andReturn();
+
+        ModelAndView mv = result.getModelAndView();
+        Page<RenovationRecord> records = (Page<RenovationRecord>) mv.getModel().get("records");
+
+        assertEquals(publicRecords, records.getContent());
     }
 
     @Test
@@ -202,15 +214,23 @@ public class BrowseRenovationRecordsIntegrationTest {
         RenovationRecord createdRenovationRecord = createAndSavePublicRenovationRecord(
                 account, recordNames, roomNames, taskNames, taskDescriptions, taskDates
         );
+
         publicRecords.add(createdRenovationRecord);
         publicRecords.sort(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed()); // newest first
 
-        mockMvc.perform(get("/browseRenovationsPage"))
+        MvcResult result = mockMvc.perform(get("/browseRenovationsPage"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("browseRenovationsPage"))
-                .andExpect(model().attribute("records", equalTo(publicRecords)));  // Verify the model contains the expected records
+                .andExpect(model().attributeExists("records"))
+                .andReturn();
 
+        ModelAndView mv = result.getModelAndView();
+        Page<RenovationRecord> recordsPage = (Page<RenovationRecord>) mv.getModel().get("records");
+
+        // Compare contents, ignoring pagination wrapper
+        assertEquals(publicRecords, recordsPage.getContent());
     }
+
 
 
     @Test
@@ -230,18 +250,28 @@ public class BrowseRenovationRecordsIntegrationTest {
         RenovationRecord createdRenovationRecord = createAndSavePublicRenovationRecord(
                 account, recordNames, roomNames, taskNames, taskDescriptions, taskDates
         );
+
         publicRecords.add(createdRenovationRecord);
-        publicRecords.sort(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed()); // newest first
+        publicRecords.sort(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed());
+
+        // Change to private and save
         createdRenovationRecord.setIsPublic(false);
         renovationRecordRepository.save(createdRenovationRecord);
         publicRecords.remove(createdRenovationRecord);
 
-        mockMvc.perform(get("/browseRenovationsPage"))
+        MvcResult result = mockMvc.perform(get("/browseRenovationsPage"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("browseRenovationsPage"))
-                .andExpect(model().attribute("records", equalTo(publicRecords)));  // Verify the model contains the expected records
+                .andExpect(model().attributeExists("records"))
+                .andReturn();
 
+        ModelAndView mv = result.getModelAndView();
+        Page<RenovationRecord> recordsPage = (Page<RenovationRecord>) mv.getModel().get("records");
+
+        // Check that the private record is not in the list
+        assertEquals(publicRecords, recordsPage.getContent());
     }
+
 
 
     @Test
@@ -262,7 +292,9 @@ public class BrowseRenovationRecordsIntegrationTest {
                 account, recordNames, roomNames, taskNames, taskDescriptions, taskDates
         );
         publicRecords.add(createdRenovationRecord);
-        publicRecords.sort(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed()); // newest first
+        publicRecords.sort(Comparator.comparing(RenovationRecord::getCreatedTimestamp).reversed());
+
+        // Set all records to private and remove from publicRecords
         createdRenovationRecord.setIsPublic(false);
         Iterator<RenovationRecord> iterator = publicRecords.iterator();
         while (iterator.hasNext()) {
@@ -271,10 +303,16 @@ public class BrowseRenovationRecordsIntegrationTest {
             iterator.remove(); // Safely remove during iteration
         }
 
-        mockMvc.perform(get("/browseRenovationsPage"))
+        MvcResult result = mockMvc.perform(get("/browseRenovationsPage"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("browseRenovationsPage"))
-                .andExpect(model().attribute("records", hasSize(0)));
+                .andExpect(model().attributeExists("records"))
+                .andReturn();
+
+        ModelAndView mv = result.getModelAndView();
+        Page<RenovationRecord> recordsPage = (Page<RenovationRecord>) mv.getModel().get("records");
+
+        assertTrue(recordsPage.isEmpty(), "Expected no public records to be shown");
     }
 
     @Test

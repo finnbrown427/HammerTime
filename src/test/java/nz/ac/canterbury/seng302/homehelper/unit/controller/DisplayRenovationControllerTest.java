@@ -20,6 +20,7 @@ public class DisplayRenovationControllerTest {
     private static AccountService accountServiceSpy;
     private static DisplayRenovationsService displayRenovationsServiceSpy;
     private static TagService tagServiceSpy;
+    private static TaskService taskServiceSpy;
     private static final long accountId = 1L;
 
 
@@ -43,8 +44,9 @@ public class DisplayRenovationControllerTest {
         renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
         accountServiceSpy = Mockito.mock(AccountService.class);
         tagServiceSpy = Mockito.mock(TagService.class);
+        taskServiceSpy = Mockito.mock(TaskService.class);
 
-        displayRenovationsController = new DisplayRenovationsController(renovationRecordServiceSpy, accountServiceSpy, displayRenovationsServiceSpy, tagServiceSpy);
+        displayRenovationsController = new DisplayRenovationsController(renovationRecordServiceSpy, accountServiceSpy, displayRenovationsServiceSpy, tagServiceSpy, taskServiceSpy);
     }
 
 

@@ -4,14 +4,14 @@ import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.service.AccountService;
-import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
-import nz.ac.canterbury.seng302.homehelper.service.DisplayRenovationsService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validation.TagValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -28,14 +28,16 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.UriUtils;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Objects;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Controller
 public class DisplayRenovationsController {
+    private final TaskService taskService;
     Logger logger = LoggerFactory.getLogger(DisplayRenovationsController.class);
     private final RenovationRecordService renovationRecordService;
     private final AccountService accountService;
+
     private final AuthenticationService authenticationService = new AuthenticationService();
     private final TagService tagService;
     private final TagValidator tagValidator = new TagValidator();
@@ -46,9 +48,10 @@ public class DisplayRenovationsController {
     private static final String DEFAULT_PAGE_SIZE = "9";
     private static final String DEFAULT_QUERY = "";
 
-    public DisplayRenovationsController(RenovationRecordService renovationRecordService, AccountService accountService, DisplayRenovationsService displayRenovationsService, TagService tagService) {
+    public DisplayRenovationsController(RenovationRecordService renovationRecordService, AccountService accountService, DisplayRenovationsService displayRenovationsService, TagService tagService, TaskService taskService) {
         this.renovationRecordService = renovationRecordService;
         this.accountService = accountService;
+        this.taskService = taskService;
         this.tagService = tagService;
         this.displayRenovationsService = displayRenovationsService;
     }
@@ -82,12 +85,19 @@ public class DisplayRenovationsController {
      * @param page of paginated tasks we are looking at
      *             (default is 1)
      * @param pageSize how many tasks to show per page
+     * @param isSearching boolean value of whether the page has been reached via search result
+     * @param query the search query string
+     * @param parentPage the page number of the parent page (from the search page)
+     * @param model (map-like) representation of results to be used by thymeleaf
      * @return redirect to /renovationRecordDetailsPage
      */
     @GetMapping("/{id}/renovationDetails")
     public String renovationDetails(@PathVariable("id") Long id,
                                     @RequestParam(defaultValue = "1") int page,
                                     @RequestParam(defaultValue = "3") int pageSize, // dynamic size
+                                    @RequestParam(value = "isSearching", defaultValue = "false") boolean isSearching,
+                                    @RequestParam(value = "query", defaultValue = "") String query,
+                                    @RequestParam(value = "parentPage", defaultValue = DEFAULT_FIRST_PAGE) int parentPage,
                                     Model model) {
         logger.info("GET /{}/renovationDetails", id);
 
@@ -105,9 +115,22 @@ public class DisplayRenovationsController {
             model.addAttribute("userOwnsRecord",true);
         }
 
-        // Pagination bar logic/page number calculation from ChatGPT
-        List<Task> allTasks = renovationRecordService.getRenovationRecordById(id).getTasks();
-        displayRenovationsService.calculateTaskPagination(model,allTasks,page, pageSize, false);
+        // Page validation
+        if (page <= 0) {
+            page = 1;
+        }
+        if (pageSize <= 0) {
+            pageSize = 9;  // default fallback until JS loads
+        }
+
+        // Common base URL for pagination
+        String baseURL = "/myRenovations";
+
+        Pageable pageable = PageRequest.of(page - 1, pageSize);
+        Page<Task> allTasks = taskService.getPageableTasksFromRenovationId(id,pageable);
+
+        // Last variable isSearching determines the activation of the back to search results button
+        displayRenovationsService.calculateTaskPagination(model, allTasks,false, false, query, parentPage);
 
         List<String> allTagNames = tagService.getAllTags().stream().map(Tag::getName).toList();
 
@@ -115,8 +138,10 @@ public class DisplayRenovationsController {
         model.addAttribute("allTagNames", allTagNames);
         model.addAttribute("isLoggedIn", accountService.isUserLoggedIn());
         model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
-        model.addAttribute("pageTitleUrl", "/myRenovations");
+        model.addAttribute("pageTitleUrl", baseURL);
         model.addAttribute("pageTitle", "My Renovations");
+        model.addAttribute("query", query);
+        model.addAttribute("isSearching", isSearching);
         return "renovationRecordDetailsPage";
     }
 
@@ -150,6 +175,8 @@ public class DisplayRenovationsController {
     /**
      * Goes to the browse renovations page
      * @param model (map-like) representation of results to be used by thymeleaf
+     * @param page current page number
+     * @param pageSize current page size
      * @return thymeleaf browseRenovationsPage
      */
     @GetMapping("/browseRenovationsPage")
@@ -162,28 +189,50 @@ public class DisplayRenovationsController {
             return "redirect:/login";
         }
 
-        List<RenovationRecord> publicRenovationRecords = renovationRecordService.getAllPublicRenovationRecords();
-        String baseURL = "browseRenovationsPage?page=";
-        displayRenovationsService.calculateRenovationRecordPagination(model, publicRenovationRecords, page, pageSize, baseURL);
+        // Page validation
+        if (page <= 0) {
+            page = 1;
+        }
+        if (pageSize <= 0) {
+            pageSize = 9;  // default fallback until JS loads
+        }
 
-        model.addAttribute("records", publicRenovationRecords);
+        Pageable pageable = PageRequest.of(page - 1, pageSize);
+        Page<RenovationRecord> pagedPublicRenovationRecords = renovationRecordService.getAllPublicRenovationRecords(pageable);
+
+        // If page exceeds total pages, set it to the last page
+        if(page > pagedPublicRenovationRecords.getTotalPages() && pagedPublicRenovationRecords.getTotalPages() != 0) {
+            page = pagedPublicRenovationRecords.getTotalPages();
+            pagedPublicRenovationRecords = renovationRecordService.getAllPublicRenovationRecords(PageRequest.of(page - 1, pageSize));
+        }
+
+        String baseURL = "browseRenovationsPage?page=";
+        displayRenovationsService.calculateRenovationRecordPagination(model, pagedPublicRenovationRecords, baseURL);
+
+        model.addAttribute("records", pagedPublicRenovationRecords);
         return "browseRenovationsPage";
     }
 
     /**
      * Goes to renovation details page
      * @param id id of renovation record
-     * @param page of paginated tasks we are looking at
-     *             (default is 1)
+     * @param model (map-like) representation of results to be used by thymeleaf
+     * @param page of paginated tasks we are looking as (default is 1)
      * @param pageSize how many tasks to show per page
+     * @param isSearching boolean value of whether the page has been reached via search result
+     * @param query the search query string
+     * @param parentPage the page number of the parent page (from the search page)
      * @return redirect to /renovationRecordDetailsPage
      */
     @GetMapping("/{id}/browseRenovationDetails")
     public String browseRenovationDetails(@PathVariable("id") Long id, Model model,
                                           @RequestParam(defaultValue = "1") int page,
-                                          @RequestParam(defaultValue = "3") int pageSize // dynamic size
-    ) {
+                                          @RequestParam(defaultValue = "3") int pageSize, // dynamic size
+                                          @RequestParam(value = "isSearching", defaultValue = "false") boolean isSearching,
+                                          @RequestParam(value = "query", defaultValue = "") String query,
+                                          @RequestParam(value = "parentPage", defaultValue = DEFAULT_FIRST_PAGE) int parentPage) {
         logger.info("GET /{}/browseRenovationDetails", id);
+
         RenovationRecord record = renovationRecordService.getRenovationRecordById(id);
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -208,12 +257,30 @@ public class DisplayRenovationsController {
             model.addAttribute("userOwnsRecord",true);
         }
 
-        // Pagination bar logic/page number calculation from ChatGPT
-        List<Task> allTasks = renovationRecordService.getRenovationRecordById(id).getTasks();
-        displayRenovationsService.calculateTaskPagination(model,allTasks,page, pageSize, true);
+        // Page validation
+        if (page <= 0) {
+            page = 1;
+        }
+        if (pageSize <= 0) {
+            pageSize = 9;  // default fallback until JS loads
+        }
+
+        Pageable pageable = PageRequest.of(page - 1, pageSize);
+        Page<Task> allTasks = taskService.getPageableTasksFromRenovationId(id,pageable);
+
+        if(page > allTasks.getTotalPages() && allTasks.getTotalPages() != 0) {
+            page = allTasks.getTotalPages();
+            allTasks = taskService.getPageableTasksFromRenovationId(id,(PageRequest.of(page - 1, pageSize)));
+        }
+
+        // Last variable isSearching determines the activation of the back to search results button
+        displayRenovationsService.calculateTaskPagination(model, allTasks,true, isSearching, query, parentPage);
 
         model.addAttribute("renovationRecord", record);
-        model.addAttribute("pageTitleUrl", "/browseRenovationsPage");
+        model.addAttribute("query", query);
+
+        model.addAttribute("isSearching", isSearching);
+        model.addAttribute("parentPage", parentPage);
         model.addAttribute("pageTitle", "Browse Renovations");
         return "renovationRecordDetailsPage";
     }
@@ -278,20 +345,20 @@ public class DisplayRenovationsController {
      * matching the search query. It combines the private and public results, and then applies pagination
      *
      * @param query the search query string
-     * @param model the model to hold attributes for rendering the view
      * @param page the current page number for pagination
      * @param pageSize the number of records to display per page
+     * @param model the model to hold attributes for rendering the view
      * @return renovationSearchResultsPage template page
      */
     @GetMapping("/renovationSearchResultsPage")
-    public String showSearchResults(@RequestParam(value = "query", required = false, defaultValue = DEFAULT_QUERY) String query, Model model,
+    public String showSearchResults(@RequestParam(value = "query", required = false, defaultValue = DEFAULT_QUERY) String query,
                                     @RequestParam(defaultValue = DEFAULT_FIRST_PAGE) int page,
-                                    @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) int pageSize) {
+                                    @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) int pageSize,
+                                    Model model) {
         logger.info("GET /renovationSearchResultsPage with query: '{}'", query);
 
-
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
 
@@ -299,26 +366,49 @@ public class DisplayRenovationsController {
         Account account = accountService.getAccountByEmail(accountEmail);
         Long accountId = account.getId();
 
-        List<RenovationRecord> privateResults = renovationRecordService.searchMyRenovationRecords(accountId, query);
-        List<RenovationRecord> publicResults = renovationRecordService.searchPublicRecords(query);
+        // Page validation
+        if (page <= 0) {
+            page = 1;
+        }
+        if (pageSize <= 0) {
+            pageSize = 9;  // fallback
+        }
 
-        List<RenovationRecord> combined = new ArrayList<>(privateResults);
-        Set<Long> seenIds = privateResults.stream()
-                .map(RenovationRecord::getId)
-                .collect(Collectors.toSet());
+        // Fetch all matching records first (owned + public)
+        List<RenovationRecord> owned = renovationRecordService.searchMyRenovationRecords(accountId, query);
+        List<RenovationRecord> publicRecords = renovationRecordService.searchPublicRecords(query);
 
-        for (RenovationRecord r : publicResults) {
-            if (seenIds.add(r.getId())) {
-                combined.add(r);
-            }
+        // Combine and remove duplicates if needed
+        Set<RenovationRecord> combinedSet = new LinkedHashSet<>();
+        combinedSet.addAll(owned);
+        combinedSet.addAll(publicRecords);
+        List<RenovationRecord> combinedList = new ArrayList<>(combinedSet);
+
+        // Manual pagination
+        int total = combinedList.size();
+        int fromIndex = Math.min((page - 1) * pageSize, total);
+        int toIndex = Math.min(fromIndex + pageSize, total);
+        List<RenovationRecord> paginated = combinedList.subList(fromIndex, toIndex);
+        Page<RenovationRecord> pageResult = new PageImpl<>(paginated, PageRequest.of(page - 1, pageSize), total);
+
+        // If page exceeds total pages, redirect to last page
+        if (page > pageResult.getTotalPages() && pageResult.getTotalPages() != 0) {
+            page = pageResult.getTotalPages();
+            fromIndex = Math.min((page - 1) * pageSize, total);
+            toIndex = Math.min(fromIndex + pageSize, total);
+            paginated = combinedList.subList(fromIndex, toIndex);
+            pageResult = new PageImpl<>(paginated, PageRequest.of(page - 1, pageSize), total);
         }
 
         String baseURL = "renovationSearchResultsPage?query=" + UriUtils.encode(query, StandardCharsets.UTF_8) + "&page=";
-        displayRenovationsService.calculateRenovationRecordPagination(model, combined, page, pageSize, baseURL);
+        displayRenovationsService.calculateRenovationRecordPagination(model, pageResult, baseURL);
 
-        model.addAttribute("records", combined);
+        model.addAttribute("isSearching", true);
+        model.addAttribute("records", pageResult);
         model.addAttribute("query", query);
+        model.addAttribute("parentPage", page);
         return "renovationSearchResultsPage";
     }
+
 
 }
