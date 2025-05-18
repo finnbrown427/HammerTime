@@ -49,7 +49,7 @@ function onInput() {
             const item = document.createElement('div');
             item.textContent = name;
             item.classList.add('suggestion-item');
-            item.tabIndex = 0;
+            item.tabIndex = -1;
 
             // Add hover event listeners
             item.addEventListener('mouseenter', () => {
@@ -82,6 +82,8 @@ function onInput() {
 
 tagNameInput.addEventListener('keydown', function(action) {
     const items = suggestionsContainer.getElementsByClassName('suggestion-item');
+    const lastIdx = items.length - 1;
+
     if (action.key === 'Enter') {
         action.preventDefault();
         if (currentFocus > -1 && items[currentFocus]) {
@@ -91,7 +93,7 @@ tagNameInput.addEventListener('keydown', function(action) {
         //     selectSuggestion(this.value.trim());
         // }
     }
-    if (action.key === 'ArrowDown' || action.key === 'Tab') {
+    if (action.key === 'ArrowDown') {
         action.preventDefault();
         currentFocus++;
         if (items[currentFocus]) {
@@ -101,6 +103,17 @@ tagNameInput.addEventListener('keydown', function(action) {
             items[currentFocus].tabIndex = 0;
         }
         addActive(items);
+    }
+    if (action.key === 'Tab') {
+        if (suggestionsContainer.style.display === 'block') {
+            if (currentFocus < lastIdx) {
+                action.preventDefault();
+                currentFocus = currentFocus + 1;
+                addActive(items);
+            } else {
+                removeActive(items);
+            }
+        }
     }
     if (action.key === 'ArrowUp') {
         action.preventDefault();
@@ -123,6 +136,12 @@ function addActive(items) {
     // Add class to current focus
     if (currentFocus >= 0 && currentFocus < items.length) {
         items[currentFocus].classList.add('suggestion-active');
+    }
+}
+
+function removeActive(items) {
+    for (let i = 0; i < items.length; i++) {
+        items[i].classList.remove('suggestion-active');
     }
 }
 
