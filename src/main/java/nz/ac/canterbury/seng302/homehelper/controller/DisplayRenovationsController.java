@@ -58,12 +58,11 @@ public class DisplayRenovationsController {
 
     /**
      * Gets all form responses
-     * @param name optional string to search on name (partial matching)
      * @param model (map-like) representation of results to be used by thymeleaf
      * @return thymeleaf demoResponseTemplate
      */
     @GetMapping("/myRenovations")
-    public String myRenovationsPage(@RequestParam(value = "name", required = false) String name, Model model) {
+    public String myRenovationsPage(Model model){
         logger.info("GET /myRenovations");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -79,7 +78,6 @@ public class DisplayRenovationsController {
         return "myRenovationsPage";
     }
 
-    // TODO: update docstring
 
     /**
      * Goes to renovation details page
@@ -89,6 +87,7 @@ public class DisplayRenovationsController {
      * @param pageSize how many tasks to show per page
      * @param isSearching boolean value of whether the page has been reached via search result
      * @param query the search query string
+     * @param tags the list of tags to filter by
      * @param parentPage the page number of the parent page (from the search page)
      * @param model (map-like) representation of results to be used by thymeleaf
      * @return redirect to /renovationRecordDetailsPage
@@ -212,7 +211,6 @@ public class DisplayRenovationsController {
         return "browseRenovationsPage";
     }
 
-    // TODO: update docstring
 
     /**
      * Goes to renovation details page
@@ -222,6 +220,7 @@ public class DisplayRenovationsController {
      * @param pageSize how many tasks to show per page
      * @param isSearching boolean value of whether the page has been reached via search result
      * @param query the search query string
+     * @param tags the list of tags to filter by
      * @param parentPage the page number of the parent page (from the search page)
      * @return redirect to /renovationRecordDetailsPage
      */
@@ -425,8 +424,18 @@ public class DisplayRenovationsController {
             pageResult = new PageImpl<>(paginated, PageRequest.of(page - 1, pageSize), total);
         }
 
-        String baseURL = "renovationSearchResultsPage?query=" + UriUtils.encode(query, StandardCharsets.UTF_8) + "&page=";
-        displayRenovationsService.calculateRenovationRecordPagination(model, pageResult, baseURL);
+        StringBuilder baseURLBuilder = new StringBuilder("renovationSearchResultsPage?query=")
+                .append(UriUtils.encode(query, StandardCharsets.UTF_8));
+
+        if (tags != null && !tags.isEmpty()) {
+            for (String tag : tags) {
+                baseURLBuilder.append("&tags=").append(UriUtils.encode(tag, StandardCharsets.UTF_8));
+            }
+        }
+
+            baseURLBuilder.append("&page=");
+            String baseURL = baseURLBuilder.toString();
+            displayRenovationsService.calculateRenovationRecordPagination(model, pageResult, baseURL);
 
         model.addAttribute("isSearching", true);
         model.addAttribute("records", pageResult);
