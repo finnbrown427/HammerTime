@@ -132,10 +132,6 @@ public class DisplayRenovationsController {
         // Last variable isSearching determines the activation of the back to search results button
         displayRenovationsService.calculateTaskPagination(model, allTasks,false, false, query, parentPage);
 
-        List<String> allTagNames = tagService.getAllTags().stream().map(Tag::getName).toList();
-
-        // User access attributes
-        model.addAttribute("allTagNames", allTagNames);
         model.addAttribute("isLoggedIn", accountService.isUserLoggedIn());
         model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
         model.addAttribute("pageTitleUrl", baseURL);
