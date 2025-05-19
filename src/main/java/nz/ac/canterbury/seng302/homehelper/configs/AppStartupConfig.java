@@ -162,9 +162,14 @@ public class AppStartupConfig implements ApplicationRunner {
      * Create test data with cohesive topics for either public or private records.
      */
     private void addTestData(Account account, boolean isPublic) {
+        if (account == null) {
+            logger.info("Account is null likely as it already exists, skipping data generation");
+            return;
+        }
+
         long numberExistingRecords = renovationRecordService.countByAccountAndIsPublic(account, isPublic);
         if (numberExistingRecords > 0) {
-            logger.info("Skipping {} data for {} (already has {} records)", isPublic ? "public" : "private", account.getEmail(), numberExistingRecords);
+            logger.info("Account {} already has {} {} records", account.getEmail(), numberExistingRecords, isPublic ? "public" : "private");
             return;
         }
 
