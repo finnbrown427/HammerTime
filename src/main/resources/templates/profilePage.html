@@ -24,8 +24,19 @@
             margin-bottom: 1rem;
             padding-left: 1rem;
         }
+        #name-display {
+            max-height: none;
+            line-height: 1.2em;
+            display: block;
+            word-break: break-word;
+            word-wrap: break-word;
+            white-space: normal;
+        }
+
     </style>
 </head>
+
+
 <body>
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
@@ -35,8 +46,11 @@
         <div class="profile-header mb-4">
             <img th:src="@{${account.getProfilePicture()}}"
                  alt="ProfileImage" class="profile-picture mb-3">
-            <h2 th:text="${account.getFName() + ' ' + account.getLName()}"></h2>
-            <h4 th:text="${account.getEmail()}"></h4>
+            <h2 id="name-display" class="mt-2"
+                th:text="${account.getFName() + ' ' + account.getLName()}">
+            </h2>
+            <h4 id="email-display" th:text="${account.getEmail()}"></h4>
+
         </div>
 
         <div th:if="${account.address != null && account.address.streetAddress != ''}">
@@ -65,6 +79,8 @@
         </div>
     </div>
 </div>
+
+
 
 
 <script th:src="@{/javascript/searchBar.js}"></script>
@@ -110,5 +126,34 @@
         });
     });
 </script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const nameElement = document.getElementById("name-display");
+        const emailElement = document.getElementById("email-display");
+
+        const nameLength = nameElement.textContent.trim().length;
+
+        // Adjust these to control scaling aggressiveness
+        const maxFontSize = 2.0;   // rem (for short names)
+        const minFontSize = 0.65;  // rem (for very long names)
+        const maxLength = 128;     // beyond this, font size stays at min
+
+        // Linear interpolation
+        const clampedLength = Math.min(nameLength, maxLength);
+        const scale = maxFontSize - (clampedLength / maxLength) * (maxFontSize - minFontSize);
+        const fontSize = `${scale.toFixed(2)}rem`;
+
+        nameElement.style.fontSize = fontSize;
+        emailElement.style.fontSize = `${Math.max(scale * 0.9, 0.6).toFixed(2)}rem`;
+
+        console.log(`Name length: ${nameLength}, font size: ${fontSize}`);
+    });
+
+
+</script>
+
+
+
 </body>
 </html>
