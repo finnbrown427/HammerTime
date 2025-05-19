@@ -420,11 +420,8 @@ public class RenovationFormController {
         // Create a dummy record with the new name and current ID for uniqueness check
         RenovationRecord tempRecord = new RenovationRecord(trimmedName, newDescription, updatedRooms, account, null);
         tempRecord.setId(originalRenovationRecord.getId());
-        boolean isNotUniqueRecord = false;
-        // ensure a user can update a record without having to change the name every time
-        if (!trimmedName.equals(originalRenovationRecord.getName())) {
-            isNotUniqueRecord = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), tempRecord);
-        }
+        boolean isNotUniqueRecord = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), tempRecord);
+
         renovationRoomValidator.raiseRoomNameValidityError(model, roomErrorExists);
 
         boolean nameErrored = renovationNameValidator.isValidRenovationName(trimmedName, model, false, isNotUniqueRecord, originalName, false);
