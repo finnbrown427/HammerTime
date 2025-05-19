@@ -39,7 +39,7 @@
                     <div th:if="${userOwnsRecord}" class="tag-input-wrapper flex-column">
                         <div class="d-flex">
                             <input class="form-control tag-input-fullscreen" type="text" id="tagName" autocomplete="off" placeholder="Add tags here" maxlength="255"/>
-                            <div th:replace="~{fragments/autocomplete :: autocomplete('suggestions', 'tagName', '300px', '400px', '50px', 'addTags')}"></div>
+                            <div th:replace="~{fragments/autocomplete :: autocomplete('suggestions', 'tagName', '300px', '200px', '50px', 'addTags')}"></div>
                             <button class="btn btn-primary plus-btn" id="addTagsButton"></button>
                         </div>
                         <div class="invalid-feedback d-block" id="tagErrorDiv" th:text="${tagError}" style="margin-top: 4px;"></div>

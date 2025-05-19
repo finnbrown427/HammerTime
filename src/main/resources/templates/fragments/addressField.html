@@ -7,7 +7,7 @@
         <input type="text" class="form-control rounded-3" id="streetAddress" name="streetAddress"
                th:classappend="${streetAddressClass}"
                th:value="${address?.getStreetAddress() ?: ''}"
-               autocomplete="false">
+               autocomplete="off">
         <label for="streetAddress">Street Address</label>
         <div class="invalid-feedback" th:text="${streetAddressError}"></div>
         <!-- Suggestions dropdown -->
@@ -50,6 +50,10 @@
         <label for="country">Country</label>
         <div class="invalid-feedback" th:text="${countryError}"></div>
     </div>
+
+
+
+
 
 
     <script th:inline="javascript">
@@ -104,7 +108,7 @@
         addressInput.addEventListener("focus", () => {
             showSuggestions([]);
             dropdown.innerHTML = `<div class="suggestion-warning p-2">No location suggestions are available. Please start typing.</div>
-                                      <a class = "p-2" style= "font-size: small;" href = "https://www.geoapify.com/">Powered by Geoapify</a>`;
+                                    <a class = "p-2 suggestion-item" style= "font-size: small;" tabindex="0" href = "https://www.geoapify.com/">Powered by Geoapify</a>`;
             allowSuggestions = true;
             suggestionsDiv.style.display = "block";
         });
@@ -141,7 +145,7 @@
                             else {
                                 showSuggestions([]);
                                 dropdown.innerHTML = `<div class="suggestion-warning p-2">No location suggestions are available.</div>
-                                                          <a class = "p-2" style= "font-size: small;" href = "https://www.geoapify.com/">Powered by Geoapify</a>`;
+                                                          <a class= "p-2 suggestion-item" style= "font-size: small;" tabindex="0" href = "https://www.geoapify.com/">Powered by Geoapify</a>`;
                             }
                         });
                 }
@@ -157,6 +161,7 @@
                     item.textContent = suggestion.label;
                     item.classList.add('suggestion-item');
                     item.addEventListener('click', () => selectSuggestion(suggestion, retrievedCity));
+                    item.tabIndex = 0;
                     dropdown.appendChild(item);
                 });
                 // Add LocationIQ link at the bottom
@@ -166,6 +171,8 @@
                 creditLink.className = 'p-2 text-xs block border-t border-gray-200 mt-2';
                 creditLink.style.fontSize = 'smaller';
                 creditLink.target = '_blank'; // optional: open in new tab
+                creditLink.tabIndex = 0;
+                creditLink.classList.add('suggestion-item');
 
                 dropdown.appendChild(creditLink);
             }
@@ -189,6 +196,79 @@
             document.getElementById('country').value = addr.country || '';
             document.getElementById('suggestions').innerHTML = '';
         }
+
+        addressInput.addEventListener('keydown', function(action) {
+            const items = suggestionsDiv.getElementsByClassName('suggestion-item');
+            const link = suggestionsDiv.getElementsByTagName('a');
+            const lastIdx = items.length - 1;
+
+            if (action.key === 'Enter') {
+                if (currentFocus > -1 && (items[currentFocus] || link[currentFocus])) {
+                    action.preventDefault();
+                    if (items[currentFocus]) {
+                        items[currentFocus].click();
+                    } else if (link[currentFocus]) {
+                        link[currentFocus].click();
+                    }
+                }
+                return;
+            }
+            if (action.key === 'ArrowDown') {
+                action.preventDefault();
+                currentFocus++;
+                if (items[currentFocus]) {
+                    items[currentFocus].tabIndex++;
+                } else {
+                    currentFocus = 0;
+                    items[currentFocus].tabIndex = 0;
+                }
+                addActive(items);
+            }
+            if (action.key === 'Tab') {
+                if (suggestionsDiv.style.display === 'block') {
+                    if (currentFocus < lastIdx) {
+                        action.preventDefault();
+                        currentFocus = currentFocus + 1;
+                        addActive(items);
+                    } else {
+                        removeActive(items);
+                    }
+                }
+            }
+            if (action.key === 'ArrowUp') {
+                action.preventDefault();
+                currentFocus--;
+                if (items[currentFocus]) {
+                    items[currentFocus].tabIndex--;
+                } else {
+                    currentFocus = items.length - 1;
+                    items[currentFocus].tabIndex = currentFocus;
+                }
+                addActive(items);
+            }
+        });
+
+        function addActive(items) {
+            // Remove all active classes
+            for (let i = 0; i < items.length; i++) {
+                items[i].classList.remove('suggestion-active');
+            }
+            // Add class to current focus
+            if (currentFocus >= 0 && currentFocus < items.length) {
+                const currentItem = items[currentFocus];
+                currentItem.classList.add('suggestion-active');
+                currentItem.scrollIntoView({ block: "center", behavior: "smooth" });
+
+            }
+        }
+
+        function removeActive(items) {
+            for (let i = 0; i < items.length; i++) {
+                items[i].classList.remove('suggestion-active');
+            }
+        }
     </script>
+
+
 
 </div>
