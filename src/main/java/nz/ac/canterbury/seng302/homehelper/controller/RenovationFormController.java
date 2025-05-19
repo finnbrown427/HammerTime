@@ -554,9 +554,9 @@ public class RenovationFormController {
 
     /**
      * Sets the icon for a task
-     * @param taskId
-     * @param iconFilename
-     * @return
+     * @param taskId id of the task to set the icon for
+     * @param iconFilename filename of the icon to set
+     * @return response entity with success message
      */
     @PostMapping("/setTaskIcon")
     public ResponseEntity<String> setTaskIcon(@RequestParam Long taskId, @RequestParam String iconFilename) {
@@ -577,8 +577,8 @@ public class RenovationFormController {
 
     /**
      * Removes the icon for a task
-     * @param taskId
-     * @return
+     * @param taskId id of the task to remove the icon from
+     * @return response entity with success message
      */
     @PostMapping("/removeTaskIcon")
     public ResponseEntity<String> removeTaskIcon(@RequestParam Long taskId) {
