@@ -85,6 +85,7 @@ public class AccountController {
 
     /**
      * Gets register page to be displayed
+     * @param model  The Model object to pass data to the view.
      * @return thymeleaf registerPage HTML
      */
     @GetMapping("/register")
