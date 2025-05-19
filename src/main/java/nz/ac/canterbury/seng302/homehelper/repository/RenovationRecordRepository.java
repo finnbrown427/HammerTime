@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import jakarta.transaction.Transactional;
+import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -45,4 +46,5 @@ public interface RenovationRecordRepository extends CrudRepository<RenovationRec
             "LOWER(r.renovationDescription) LIKE LOWER(CONCAT('%', :query, '%')))")
     List<RenovationRecord> findByPublicAndQuery(@Param("query") String query);
 
+    long countByAccountAndIsPublic(Account account, boolean isPublic);
 }
