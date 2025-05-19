@@ -39,7 +39,7 @@
                     <div th:if="${userOwnsRecord}" class="tag-input-wrapper flex-column">
                         <div class="d-flex">
                             <input class="form-control tag-input-fullscreen" type="text" id="tagName" autocomplete="off" placeholder="Add tags here" maxlength="255"/>
-                            <div th:replace="~{fragments/autocomplete :: autocomplete('suggestions', 'tagName', '300px', '400px', '50px', 'addTags')}"></div>
+                            <div th:replace="~{fragments/autocomplete :: autocomplete('suggestions', 'tagName', '300px', '200px', '50px', 'addTags')}"></div>
                             <button class="btn btn-primary plus-btn" id="addTagsButton"></button>
                         </div>
                         <div class="invalid-feedback d-block" id="tagErrorDiv" th:text="${tagError}" style="margin-top: 4px;"></div>
@@ -67,16 +67,27 @@
             <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-stretch">
                 <div class=" col-11 col-xl-4 m-4">
                     <h3 class="text-nowrap">Renovation Details:</h3><br>
-                    <h5 class="text-nowrap">Renovation Name:</h5>
+                    <h5 class="text-nowrap">Name:</h5>
                     <p class="ms-3" th:text="${renovationRecord.getName()}">None</p>
-                    <h5 class="text-nowrap">Renovation Description: </h5>
+                    <h5 class="text-nowrap">Description: </h5>
                     <p class="ms-3" th:text="${renovationRecord.getRenovationDescription()}">None</p>
-                    <h5 class="text-nowrap">Renovation Rooms:</h5>
+                    <h5 class="text-nowrap">Rooms:</h5>
                     <div class="ms-3">
-                        <span th:each="room, iterStat : ${renovationRecord.getRooms()}">
-                            <span th:text="${room.name} + (${!iterStat.last} ? ', ': '')"></span>
-                        </span>
-                    </div>
+                        <ul>
+                            <li th:each="room : ${renovationRecord.rooms}" th:text="${room.name}"></li>
+                        </ul>
+                    </div><br>
+                        <div
+                                th:if="${renovationRecord.address != null && renovationRecord.address.streetAddress !=''}">
+                            <h4 class="text-nowrap">Address:</h4>
+                            <p class="ms-3 mb-0"
+                               th:text="${renovationRecord.address.streetAddress}">None</p>
+                            <p class="ms-3 mb-0"
+                             th:text="${renovationRecord.address.suburb}">None</p><p class="ms-3 mb-0"
+                               th:text="${renovationRecord.address.city} + ' ' + ${renovationRecord.address.postcode}">None</p>
+                            <p class="ms-3 mb-0"
+                               th:text="${renovationRecord.address.country}">None</p>
+                        </div>
 
                     </div>
                     <!--Next few lines adapted from ChatGPT using the following prompt:

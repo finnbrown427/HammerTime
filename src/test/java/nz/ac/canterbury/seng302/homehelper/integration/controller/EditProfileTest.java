@@ -16,17 +16,20 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.core.parameters.P;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -99,9 +102,25 @@ public class EditProfileTest {
     @WithMockUser(username = JACK_EMAIL, password = TEST_PASSWORD, roles = "CONFIRMED")
     void submitForm_ValidInputs_EditsProfile() throws Exception {
         Account retrievedUser = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD);
+        retrievedUser.grantAuthority("ROLE_CONFIRMED");
         accountService.addAccount(retrievedUser);
         assertNull(retrievedUser.getAddress());
-        mockMvc.perform(post("/editProfile")
+
+        MvcResult result;
+        result = mockMvc.perform(get("/profile")
+                        .with(user(JIM_EMAIL).roles("CONFIRMED"))
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andReturn();
+        Account account = (Account) result.getModelAndView().getModel().get("account");
+        assertNotNull(account);
+        assertNull(account.getAddress());
+        assertEquals(JACK_EMAIL,account.getEmail());
+
+        MockHttpSession session;
+        result = mockMvc.perform(post("/editProfile")
+                        .with(user(JACK_EMAIL).roles("CONFIRMED"))
+                        .with(csrf())
                         .param("firstName", "Jane")
                         .param("lastName", "Bleep")
                         .param("emailAddress", JIM_EMAIL)
@@ -112,11 +131,28 @@ public class EditProfileTest {
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection()) // Check for a redirection
-                .andExpect(redirectedUrl("/profile"));
+                .andExpect(redirectedUrl("/profile"))
+                .andReturn();
+
+        session = (MockHttpSession) result.getRequest().getSession();
+
+        result = mockMvc.perform(get("/profile")
+                        .with(user(JIM_EMAIL).roles("CONFIRMED"))
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andReturn();
         // Check the account has been updated
         Account editedAccount = accountService.getAccountByEmail(JIM_EMAIL);
+        account = (Account) result.getModelAndView().getModel().get("account");
+        assertNotNull(account);
+        assertEquals(STREET_ADDRESS, account.getAddress().getStreetAddress());
+        assertEquals(SUBURB, account.getAddress().getSuburb());
+        assertEquals(CITY, account.getAddress().getCity());
+        assertEquals(COUNTRY, account.getAddress().getCountry());
+        assertEquals(POSTCODE, account.getAddress().getPostcode());
         assertEquals("Jane", editedAccount.getFName());
         assertEquals("Bleep", editedAccount.getLName());
+        assertEquals(STREET_ADDRESS, editedAccount.getAddress().getStreetAddress());
 
         assertNotNull(editedAccount.getAddress());
         assertEquals(STREET_ADDRESS, editedAccount.getAddress().getStreetAddress());

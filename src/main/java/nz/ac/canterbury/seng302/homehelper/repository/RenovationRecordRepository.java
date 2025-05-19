@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import jakarta.transaction.Transactional;
+import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -69,4 +70,5 @@ public interface RenovationRecordRepository extends CrudRepository<RenovationRec
                                                 Pageable pageable);
 
 
+    long countByAccountAndIsPublic(Account account, boolean isPublic);
 }

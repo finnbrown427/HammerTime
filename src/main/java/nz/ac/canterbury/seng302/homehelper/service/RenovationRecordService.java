@@ -274,6 +274,16 @@ public class RenovationRecordService {
     }
 
 
+
+    /**
+     * Count the number of renovation records for a given account and isPublic status
+     * @param account the account to count renovation records for
+     * @param isPublic the isPublic status to filter by
+     * @return the count of renovation records
+     */
+    public long countByAccountAndIsPublic(Account account, boolean isPublic) {
+        return renovationRecordRepository.countByAccountAndIsPublic(account, isPublic);
+    }
 }
 
 
