@@ -14,6 +14,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -375,6 +376,93 @@ public class RenovationFormControllerTest {
         verify(model).addAttribute("cityError", "City contains invalid characters.");
         verify(model).addAttribute("cityClass", "is-invalid");
         assertEquals("editRenovationRecordPage", path);
+    }
+
+    @Test
+    void testUpdateTaskIcon_IconSelected_UpdateSuccessful() {
+        Long taskId = 1L;
+        String icon = "icon.png";
+        Account mockAccount = Mockito.mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+
+        Task task = new Task();
+        task.setId(taskId);
+        task.setIcon(icon);
+
+        when(taskService.getTaskById(taskId)).thenReturn(task);
+
+        ResponseEntity<String> result = renovationFormController.setTaskIcon(taskId, icon);
+
+        assertEquals(200, result.getStatusCodeValue());
+        assertEquals("Icon set successfully", result.getBody());
+        assertEquals("icon.png", task.getIcon());
+    }
+
+    @Test
+    void testRemoveTaskIcon_IconSelected_UpdateSuccessful() {
+        Long taskId = 1L;
+        String icon = "icon.png";
+        Account mockAccount = Mockito.mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+
+        Task task = new Task();
+        task.setId(taskId);
+        task.setIcon(icon);
+
+        when(taskService.getTaskById(taskId)).thenReturn(task);
+
+        ResponseEntity<String> response = renovationFormController.removeTaskIcon(taskId);
+
+        assertEquals(200, response.getStatusCodeValue());
+        assertEquals("Icon removed successfully", response.getBody());
+        assertEquals("wrench-adjustable-circle.svg", task.getIcon());
+        assertTrue(task.getIsDefaultIcon());
+        verify(taskService).saveTask(task);
+    }
+
+    @Test
+    void testRemoveTaskIcon_NoIconSelected_TaskUnchanged() {
+        Long taskId = 1L;
+        Account mockAccount = Mockito.mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+
+        Task task = new Task();
+        task.setId(taskId);
+
+        when(taskService.getTaskById(taskId)).thenReturn(task);
+
+        ResponseEntity<String> response = renovationFormController.removeTaskIcon(taskId);
+
+        assertEquals(200, response.getStatusCodeValue());
+        assertEquals("Icon removed successfully", response.getBody());
+        assertEquals("wrench-adjustable-circle.svg", task.getIcon());
+        assertTrue(task.getIsDefaultIcon());
+        verify(taskService).saveTask(task);
+    }
+
+    @Test
+    void testUpdateTaskIcon_TaskNotFound_UpdateUnsuccessful() {
+        Long taskId = 1L;
+        String icon = "icon.png";
+
+        when(taskService.getTaskById(taskId)).thenReturn(null);
+
+        ResponseEntity<String> result = renovationFormController.setTaskIcon(taskId, icon);
+
+        assertEquals(404, result.getStatusCodeValue());
+        assertEquals(null, result.getBody());
+    }
+
+    @Test
+    void testRemoveTaskIcon_TaskNotFound_RemoveUnsuccessful() {
+        Long taskId = 1L;
+
+        when(taskService.getTaskById(taskId)).thenReturn(null);
+
+        ResponseEntity<String> result = renovationFormController.removeTaskIcon(taskId);
+
+        assertEquals(404, result.getStatusCodeValue());
+        assertEquals(null, result.getBody());
     }
 
     @Test

@@ -30,14 +30,23 @@
         <!-- Icon and Modal Column -->
         <div class="text-center mb-3 mb-md-0">
           <div class="task-icon-container" style="position: relative; display: inline-block;">
-            <img th:id="iconImage" th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" alt="Task Icon"
+            <img th:id="iconImage" th:src="@{/images/task_icons/{iconFileName}(iconFileName=${renovationTask.icon})}"
                  class="d-block mx-auto icon-image img-fluid" id="iconImage">
             <button
                     th:id="taskIconModalOpen"
+                    th:if="${renovationTask.getIsDefaultIcon}"
                     type="button"
                     class="transparent-plus-btn position-absolute"
                     style="top: -10px; right: -10px;"
-                    onclick="openModal()">
+                    onclick="openIconModal()">
+            </button>
+            <button
+                    th:id="taskIconModalOpen"
+                    th:if="${!renovationTask.getIsDefaultIcon}"
+                    type="button"
+                    class="transparent-plus-btn position-absolute"
+                    style="top: -10px; right: -10px;"
+                    onclick="openButtonModal()">
             </button>
           </div>
 
@@ -53,40 +62,66 @@
                     <img th:src="@{/images/x.svg}" alt="Close" width="26" height="26" />
                   </button>
                 </div>
-                <div style="display: grid; grid-template-columns: repeat(3, 40px); grid-gap: 10px;">
-                  <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('wrench-adjustable-circle.svg'); ">
+                <div style="display: grid; grid-template-columns: repeat(3, 70px); grid-gap: 10px;">
+                  <button type="button" class="icon-button" onclick="selectIcon('wrench-adjustable-circle.svg', this); ">
                     <img th:src="@{/images/task_icons/wrench-adjustable-circle.svg}" class="img-fluid"
-                         style="width: 30px; height: 30px;" alt="Wrench Adjustable Circle">
+                         style="width: 60px; height: 60px;" alt="Wrench Adjustable Circle">
                   </button>
-                  <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('bricks.svg');">
-                    <img th:src="@{/images/task_icons/bricks.svg}" class="img-fluid" style="width: 30px; height: 30px;" alt="Bricks">
+                  <button type="button" class="icon-button" onclick="selectIcon('bricks.svg', this);">
+                    <img th:src="@{/images/task_icons/bricks.svg}" class="img-fluid" style="width: 60px; height: 60px;" alt="Bricks">
                   </button>
-                  <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('brush.svg');">
-                    <img th:src="@{/images/task_icons/brush.svg}" class="img-fluid" style="width: 30px; height: 30px;" alt="Brush">
+                  <button type="button" class="icon-button" onclick="selectIcon('brush.svg', this);">
+                    <img th:src="@{/images/task_icons/brush.svg}" class="img-fluid" style="width: 60px; height: 60px;" alt="Brush">
                   </button>
-                  <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('bucket.svg');">
-                    <img th:src="@{/images/task_icons/bucket.svg}" class="img-fluid" style="width: 30px; height: 30px;" alt="Bucket">
+                  <button type="button" class="icon-button" onclick="selectIcon('bucket.svg', this);">
+                    <img th:src="@{/images/task_icons/bucket.svg}" class="img-fluid" style="width: 60px; height: 60px;" alt="Bucket">
                   </button>
-                  <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('building.svg');">
+                  <button type="button" class="icon-button" onclick="selectIcon('building.svg', this);">
                     <img th:src="@{/images/task_icons/building.svg}" class="img-fluid"
-                         style="width: 30px; height: 30px;" alt="Building">
+                         style="width: 60px; height: 60px;" alt="Building">
                   </button>
-                  <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('cart2.svg');">
-                    <img th:src="@{/images/task_icons/cart2.svg}" class="img-fluid" style="width: 30px; height: 30px;" alt="Cart">
+                  <button type="button" class="icon-button" onclick="selectIcon('cart2.svg', this);">
+                    <img th:src="@{/images/task_icons/cart2.svg}" class="img-fluid" style="width: 60px; height: 60px;" alt="Cart">
                   </button>
-                  <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('cone-striped.svg');">
+                  <button type="button" class="icon-button" onclick="selectIcon('cone-striped.svg', this);">
                     <img th:src="@{/images/task_icons/cone-striped.svg}" class="img-fluid"
-                         style="width: 30px; height: 30px;" alt="Cone Striped">
+                         style="width: 60px; height: 60px;" alt="Cone Striped">
                   </button>
-                  <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('plug.svg');">
-                    <img th:src="@{/images/task_icons/plug.svg}" class="img-fluid" style="width: 30px; height: 30px;" alt="Plug">
+                  <button type="button" class="icon-button" onclick="selectIcon('plug.svg', this);">
+                    <img th:src="@{/images/task_icons/plug.svg}" class="img-fluid" style="width: 60px; height: 60px;" alt="Plug">
                   </button>
-                  <button type="button" class="icon-button" onclick="closeModal(); setTaskIcon('rulers.svg');">
-                    <img th:src="@{/images/task_icons/rulers.svg}" class="img-fluid" style="width: 30px; height: 30px;" alt="Rulers">
+                  <button type="button" class="icon-button" onclick="selectIcon('rulers.svg', this);">
+                    <img th:src="@{/images/task_icons/rulers.svg}" class="img-fluid" style="width: 60px; height: 60px;" alt="Rulers">
+                  </button>
+                </div>
+                <div class="d-flex justify-content-center mt-3 mt-2">
+                  <button type="button" class="btn mb-2 modal-submission-button" onclick="confirmIconSelection()" style="margin-right: 5px;">
+                    Confirm
                   </button>
                 </div>
               </div>
             </div>
+          </div>
+
+            <div id="taskButtonModal" class="icon-modal">
+              <div class="modal-dialog" role="document" style="max-width: fit-content;">
+                <div class="modal-content p-3">
+                  <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                    <button type="button" class="icon-modal-close-button" onclick="closeModal()" aria-label="Close">
+                      <img th:src="@{/images/x.svg}" alt="Close" width="26" height="26" />
+                    </button>
+                  </div>
+                  <div class="d-flex justify-content-center mt-3 mt-2">
+                    <button type="button" class="btn mb-2 modal-submission-button" onclick="openIconModal()" style="margin-right: 5px;">
+                      Change Icon
+                    </button>
+                    <button type="button" class="btn mb-2 modal-secondary-button" onclick="removeIcon()" style="margin-right: 5px;">
+                      Remove Icon
+                    </button>
+                  </div>
+
+                </div>
+              </div>
           </div>
         </div>
 
@@ -170,35 +205,134 @@ area.addEventListener('input', function () {
 
 </script>
 
-<script>
+<script th:inline="javascript">
+  /*<![CDATA[*/
+  const userHasSelectedIcon = /*[[${renovationTask.getIsDefaultIcon}]]*/ null;
+  /*]]>*/
+
+  let selectedIconName = null;
+  let previouslySelectedIconBtn = null;
+
   // Open modal
-  function openModal() {
+  function openIconModal() {
     const modal = document.getElementById('taskIconModal');
+    const buttonModal = document.getElementById('taskButtonModal');
+    if (buttonModal) buttonModal.style.display = 'none';
     const backdrop = document.getElementById('taskIconBackdrop');
     modal.style.display = 'block';
     if (backdrop) backdrop.style.display = 'block';
     document.body.style.overflow = 'hidden';
-    const firstButton = modal.querySelector('button.icon-button');
-    if (firstButton) firstButton.focus();
+
+    const currentIconPath = document.getElementById('iconImage').getAttribute('src');
+    const currentIcon = currentIconPath.substring(currentIconPath.lastIndexOf('/') + 1);
+    selectedIconName = currentIcon;
+
+    const iconBtns = modal.querySelectorAll('.icon-button');
+    iconBtns.forEach(btn => {
+      const img = btn.querySelector('img');
+      if (img && img.src.includes(currentIcon)) {
+        btn.classList.add('selected-icon');
+        previouslySelectedIconBtn = btn;
+      } else {
+        btn.classList.remove('selected-icon');
+      }
+    });
+  }
+
+  function openButtonModal() {
+    const modal = document.getElementById('taskButtonModal');
+    const backdrop = document.getElementById('taskIconBackdrop');
+    modal.style.display = 'block';
+    if (backdrop) backdrop.style.display = 'block';
+    document.body.style.overflow = 'hidden';
   }
 
   // Close modal
   function closeModal() {
-    const modal = document.getElementById('taskIconModal');
+    const iconModal = document.getElementById('taskIconModal');
+    const buttonModal = document.getElementById('taskButtonModal');
+    if (iconModal) iconModal.style.display = 'none';
+    if (buttonModal) buttonModal.style.display = 'none';
+
     const backdrop = document.getElementById('taskIconBackdrop');
-    modal.style.display = 'none';
     if (backdrop) backdrop.style.display = 'none';
     document.body.style.overflow = 'auto';
   }
 
-  // Set task icon
-  function setTaskIcon(iconName) {
-    const icon = document.getElementById('iconImage');
-    if (icon && iconName) {
-      // WARNING THIS SRC LINK ONLY WORKS IN STAGING WILL NOT WORK IN PRODUCTION
-      // TODO Change this link in save to database task
-      icon.src = `/test/images/task_icons/${iconName}`;
+  function selectIcon(iconName, buttonElement) {
+    selectedIconName = iconName;
+    if (previouslySelectedIconBtn) {
+      previouslySelectedIconBtn.classList.remove('selected-icon');
     }
+    buttonElement.classList.add('selected-icon');
+    previouslySelectedIconBtn = buttonElement;
+  }
+
+  // Set task icon
+  function removeIcon() {
+    const icon = document.getElementById('iconImage');
+    const removeIconURL = /*[[@{/removeTaskIcon}]]*/ '';
+    const defaultIconURL = 'wrench-adjustable-circle.svg';
+    fetch(removeIconURL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'X-CSRF-TOKEN': csrf_token
+      },
+      body: new URLSearchParams({
+        taskId: /*[[${renovationTask.id}]]*/ `${renovationTask.id}`,
+      })
+    }).then(response => {
+      if (response.ok) {
+        const imageBasePath = /*[[@{/images/task_icons/}]]*/ '/images/task_icons/';
+        icon.src = imageBasePath + encodeURIComponent(defaultIconURL);
+
+        document.querySelectorAll("#taskIconModalOpen").forEach(btn => {
+          btn.setAttribute("onclick", "openIconModal()");
+        });
+
+        closeModal();
+      } else {
+        console.error('Error setting task icon:', response.statusText);
+      }
+    }).catch(error => {
+      console.error('Error:', error);
+    });
+  }
+
+
+  // Set task icon
+  function confirmIconSelection() {
+    if (!selectedIconName) return;
+
+    const icon = document.getElementById('iconImage');
+    const setTaskIconURL = /*[[@{/setTaskIcon}]]*/ '';
+    fetch(setTaskIconURL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'X-CSRF-TOKEN': csrf_token
+      },
+      body: new URLSearchParams({
+        taskId: /*[[${renovationTask.id}]]*/ `${renovationTask.id}`,
+        iconFilename: selectedIconName
+      })
+    }).then(response => {
+      if (response.ok) {
+        const imageBasePath = /*[[@{/images/task_icons/}]]*/ '/images/task_icons/';
+        icon.src = imageBasePath + encodeURIComponent(selectedIconName);
+
+        document.querySelectorAll("#taskIconModalOpen").forEach(btn => {
+          btn.setAttribute("onclick", "openButtonModal()");
+        });
+
+        closeModal();
+      } else {
+        console.error('Error setting task icon:', response.statusText);
+      }
+    }).catch(error => {
+      console.error('Error:', error);
+    });
   }
 
   // Trap focus within the modal so users cannot 'Tab' outside of it
