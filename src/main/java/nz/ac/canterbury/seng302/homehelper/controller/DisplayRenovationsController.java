@@ -377,35 +377,8 @@ public class DisplayRenovationsController {
             pageSize = 9;  // fallback
         }
 
-        // Fetch all matching records first (owned + public)
-        List<RenovationRecord> searchOwned = renovationRecordService.searchMyRenovationRecords(accountId, query);
-        List<RenovationRecord> searchPublic = renovationRecordService.searchPublicRecords(query);
-
-        Set<RenovationRecord> searchSet = new LinkedHashSet<>();
-        searchSet.addAll(searchOwned);
-        searchSet.addAll(searchPublic);
-
-        Set<RenovationRecord> combinedSet = new LinkedHashSet<>();
-
-        if (tags != null && !tags.isEmpty()) {
-            Set<RenovationRecord> tagSet = new LinkedHashSet<>();
-
-            for (RenovationRecord record : searchSet) {
-                List<String> recordTags = record.getTags().stream()
-                        .map(Tag::getName)
-                        .toList();
-
-                if (new HashSet<>(recordTags).containsAll(tags)) {
-                    tagSet.add(record);
-                }
-            }
-
-            combinedSet.addAll(tagSet);
-        } else {
-            combinedSet.addAll(searchSet);
-        }
-
-        List<RenovationRecord> combinedList = new ArrayList<>(combinedSet);
+        // Get list of records matching the search query and tags
+        List<RenovationRecord> combinedList = renovationRecordService.buildSearchResults(accountId, query, tags);
 
         // Manual pagination
         int total = combinedList.size();

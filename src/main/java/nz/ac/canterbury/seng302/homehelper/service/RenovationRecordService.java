@@ -280,6 +280,41 @@ public class RenovationRecordService {
     }
 
 
+    /**
+     * Get all user owned records and public renovation records (with no overlap)
+     * @param accountId the account ID to search under
+     * @param query search query
+     * @param tags tags to filter by
+     * @return all public renovation records (uses pageable type list for pagination)
+     */
+    public List<RenovationRecord> buildSearchResults(Long accountId, String query, List<String> tags) {
+
+        Set<RenovationRecord> searchSet = new LinkedHashSet<>();
+        searchSet.addAll(searchMyRenovationRecords(accountId, query));
+        searchSet.addAll(searchPublicRecords(query));
+
+        Set<RenovationRecord> combinedSet = new LinkedHashSet<>();
+
+        if (tags != null && !tags.isEmpty()) {
+            Set<RenovationRecord> tagSet = new LinkedHashSet<>();
+
+            for (RenovationRecord record : searchSet) {
+                List<String> recordTags = record.getTags().stream()
+                        .map(Tag::getName)
+                        .toList();
+
+                if (new HashSet<>(recordTags).containsAll(tags)) {
+                    tagSet.add(record);
+                }
+            }
+
+            combinedSet.addAll(tagSet);
+        } else {
+            combinedSet.addAll(searchSet);
+        }
+        return new ArrayList<>(combinedSet);
+    }
+
 }
 
 
