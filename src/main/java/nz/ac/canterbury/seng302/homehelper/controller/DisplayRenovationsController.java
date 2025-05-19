@@ -283,6 +283,9 @@ public class DisplayRenovationsController {
         model.addAttribute("isSearching", isSearching);
         model.addAttribute("parentPage", parentPage);
         model.addAttribute("tags", tags);
+
+        String baseURL = "/browseRenovationsPage";
+        model.addAttribute("pageTitleUrl", baseURL);
         model.addAttribute("pageTitle", "Browse Renovations");
         return "renovationRecordDetailsPage";
     }

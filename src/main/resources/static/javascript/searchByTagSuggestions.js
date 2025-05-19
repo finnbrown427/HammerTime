@@ -168,6 +168,26 @@ function addToSearch(name) {
     hiddenInput.value = name;
     li.appendChild(hiddenInput);
 
+    const closeBtn = document.createElement("span");
+    closeBtn.classList.add("tag-close-button");
+    closeBtn.classList.add("close");
+    closeBtn.textContent = "\u00D7";
+
+    closeBtn.setAttribute("tabindex","0");
+    closeBtn.setAttribute("role","button");
+
+    closeBtn.addEventListener("click", function () {
+        li.remove();
+    });
+
+    closeBtn.addEventListener("keydown", e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            closeBtn.click();
+        }
+    });
+    li.appendChild(closeBtn);
+
     selectedSection.appendChild(li);
 
     divider.style.display   = 'none';
