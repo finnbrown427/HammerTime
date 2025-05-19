@@ -22,10 +22,6 @@
         }
         .info-item {
             margin-bottom: 1rem;
-            padding-left: 10rem;
-        }
-        .info-label {
-            font-weight: bold;
             padding-left: 1rem;
         }
     </style>
@@ -43,21 +39,8 @@
             <h4 th:text="${account.getEmail()}"></h4>
         </div>
 
-        <hr class="my-3">
-
-        <div>
-            <h6 class="info-label">Member Since:</h6>
-            <div class="info-item">
-                <p th:text="${account.getCreatedTimestamp()}"></p>
-            </div>
-        </div>
-
-
         <div th:if="${account.address != null && account.address.streetAddress != ''}">
             <hr class="my-4">
-            <div>
-                <h6 class="info-label">Address:</h6>
-            </div>
             <div class="info-item">
                 <p th:text="${account.address.streetAddress} ?: 'N/A'"></p>
             </div>
@@ -73,7 +56,10 @@
             <hr class="my-4">
         </div>
 
-        <div class="d-flex justify-content-end pt-3">
+        <div class="d-flex justify-content-between pt-3">
+            <div style="align-self: end">
+                <p th:text="|Member since: ${#temporals.format(account.createdTimestamp, 'dd/MM/yyyy')}|" style="padding-left: 1rem"></p>
+            </div>
             <a th:href="@{editProfile}"
                class="btn mb-2 w-25 secondary-button">Edit</a>
         </div>
@@ -94,7 +80,6 @@
 
                 const image = document.querySelector('img');
                 image.src = URL.createObjectURL(file);
-
 
                 const formData = new FormData();
                 formData.append("image", file);
