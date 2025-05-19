@@ -388,20 +388,19 @@ public class DisplayRenovationsController {
         Set<RenovationRecord> combinedSet = new LinkedHashSet<>();
 
         if (tags != null && !tags.isEmpty()) {
-            List<RenovationRecord> tagOwned = new ArrayList<>();
-            List<RenovationRecord> tagPublic = new ArrayList<>();
-            for (String tag : tags) {
-                tagOwned.addAll(renovationRecordService.searchMyRenovationRecordsByTag(accountId, tag));
-                tagPublic.addAll(renovationRecordService.searchPublicRecordsByTag(tag));
+            Set<RenovationRecord> tagSet = new LinkedHashSet<>();
+
+            for (RenovationRecord record : searchSet) {
+                List<String> recordTags = record.getTags().stream()
+                        .map(Tag::getName)
+                        .toList();
+
+                if (new HashSet<>(recordTags).containsAll(tags)) {
+                    tagSet.add(record);
+                }
             }
 
-            Set<RenovationRecord> tagSet = new LinkedHashSet<>();
-            tagSet.addAll(tagOwned);
-            tagSet.addAll(tagPublic);
-
             combinedSet.addAll(tagSet);
-            // Take the intersection of tagSet and searchSet
-            combinedSet.retainAll(searchSet);
         } else {
             combinedSet.addAll(searchSet);
         }
