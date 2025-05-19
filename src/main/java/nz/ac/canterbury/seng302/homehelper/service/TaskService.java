@@ -6,6 +6,8 @@ import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,6 +54,15 @@ public class TaskService {
      */
     public Task getTaskById(Long taskId) {
         return TASK_REPOSITORY.findById(taskId).orElseThrow(() -> new EntityNotFoundException("Task not found"));
+    }
+
+    /**
+     * Finds all tasks by their renovation record ID
+     * @param renovationRecordId ID of the renovation record to find tasks for
+     * @return a list of tasks with the given renovation record ID
+     */
+    public Page<Task> getPageableTasksFromRenovationId(Long renovationRecordId, Pageable pageable) {
+        return(TASK_REPOSITORY.FindByRenovationRecordId(renovationRecordId, pageable));
     }
 
     /**

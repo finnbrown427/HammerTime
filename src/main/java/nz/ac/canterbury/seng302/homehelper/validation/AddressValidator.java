@@ -8,27 +8,54 @@ import java.util.regex.Pattern;
  * ChatGPT was used to refine the regex pattern to make sure that it worked correctly for all our test edge cases.
  */
 public class AddressValidator {
-    static String StreetFieldRegex = "^(PO Box \\d{1,6}" + "|(?!.*(?:\\.{2,}|\\s{2,}|-{2,}|/{2,}|\\t|\\n|(?<!\\p{L})\\.(?!\\p{L})))" + "(?=.{4,})" + "((\\d+[\\p{L}\\d/'’\\-]*\\s+(?:[\\p{L}\\d.'’\\-/]+\\s*)+)" + "|" + "((?:[\\p{L}\\d.'’\\-/]+\\s+)+\\d+[\\p{L}\\d.'’\\-/]*)))$";
-    static String suburbRegex1 = "^[\\p{L}0-9]+(?:[ '\\-][\\p{L}0-9]+)*$";
-    static String cityRegex = "^(?!.*[ '-]{2,})\\p{L}+(?:[ '-]\\p{L}+)*$";
+    private static final String StreetFieldRegex = "^(PO Box \\d{1,6}" + "|(?!.*(?:\\.{2,}|\\s{2,}|-{2,}|/{2,}|\\t|\\n|(?<!\\p{L})\\.(?!\\p{L})))" + "(?=.{4,})" + "((\\d+[\\p{L}\\d/'’\\-]*\\s+(?:[\\p{L}\\d.'’\\-/]+\\s*)+)" + "|" + "((?:[\\p{L}\\d.'’\\-/]+\\s+)+\\d+[\\p{L}\\d.'’\\-/]*)))$";
+    private static final String suburbRegex1 = "^[\\p{L}0-9]+(?:[ '\\-][\\p{L}0-9]+)*$";
+    private static final String cityRegex = "^(?!.*[ '-]{2,})\\p{L}+(?:[ '-]\\p{L}+)*$";
     private static final String countryRegex = "^[\\p{L}]+(?:[ '\\-’][\\p{L}]+)*$";
+    private static final String postcodeRegex = "^(?=[^ ]* ?[^ ]*$)[\\p{L}0-9- ]+$";
 
     private static final Pattern VALID_ADDRESS_PATTERN = Pattern.compile(StreetFieldRegex);
     private static final Pattern VALID_SUBURB_PATTERN = Pattern.compile(suburbRegex1);
     private static final Pattern VALID_CITY_PATTERN = Pattern.compile(cityRegex);
     private static final Pattern VALID_COUNTRY_PATTERN = Pattern.compile(countryRegex);
+    private static final Pattern VALID_POSTCODE_PATTERN = Pattern.compile(postcodeRegex);
+
+
+    /**
+     * Validates the address fields entered by the user
+     * @param streetAddress street address string entered by user
+     * @param suburb  string entered by user
+     * @param city  string entered by user
+     * @param country  string entered by user
+     * @param postcode  string entered by user
+     * @param errored the errored variable that is passed in from the controller
+     * @param model  the model from the HTML to pass error messages back to the user
+     * @return true if any of the address fields are invalid or if errored was previously true
+     */
+    public boolean isInvalidAddress(String streetAddress, String suburb, String city, String country, String postcode, boolean errored, Model model) {
+        if (streetAddress.trim().isEmpty() && suburb.trim().isEmpty() && city.trim().isEmpty() && country.trim().isEmpty() && postcode.trim().isEmpty()) {
+            return errored;
+        } else {
+            errored = isInvalidStreetAddress(streetAddress, errored, model);
+            errored = isInvalidSuburb(suburb, errored, model);
+            errored = isInvalidCity(city, errored, model);
+            errored = isInvalidCountry(country, errored, model);
+            errored = isInvalidPostcode(postcode, errored, model);
+            return errored;
+        }
+    }
 
     /**
      * Compares the street address for valid format and characters
-     * @param address street address string entered by user when registering
+     * @param streetAddress street address string entered by user when registering
      * @param errored the errored variable that is passed in from the controller
      * @param model  the model from the HTML to pass error messages back to the user
      * @return true if the street address matches the pattern
      */
-    public boolean isInvalidStreetAddress(String address, boolean errored, Model model) {
+    public boolean isInvalidStreetAddress(String streetAddress, boolean errored, Model model) {
 
-        address = address.trim();
-        if (!VALID_ADDRESS_PATTERN.matcher(address).matches()) {
+        streetAddress = streetAddress.trim();
+        if (!VALID_ADDRESS_PATTERN.matcher(streetAddress).matches()) {
             model.addAttribute("streetAddressError", "Street address contains invalid characters.");
             model.addAttribute("streetAddressClass", "is-invalid");
             errored = true;
@@ -100,6 +127,30 @@ public class AddressValidator {
         if (!VALID_CITY_PATTERN.matcher(city).matches()) {
             model.addAttribute("cityError", "City contains invalid characters.");
             model.addAttribute("cityClass", "is-invalid");
+            errored = true;
+        }
+        return errored;
+    }
+
+    /**
+     * Validates the input postcode against a predefined pattern to ensure it contains only valid characters.
+     * The validation trims leading and trailing whitespace from the input and updates the model with error
+     * attributes if the postcode is invalid. Characters others than letters, hyphens, numbers and more than one space are not allowed
+     * @param postcode the postcode provided by user
+     * @param errored  a boolean flag indicating whether an error has already been detected; will be set to true if validation fails.
+     * @param model the Spring MVC Model used to pass attributes to the view, where error messages and CSS classes are added when invalid.
+     * @return the updated boolean flag indicating whether the input is invalid (true if invalid).
+     */
+    public boolean isInvalidPostcode(String postcode, boolean errored, Model model) {
+        postcode = postcode.trim();
+        if (postcode.isEmpty()) {
+            errored = true;
+            model.addAttribute("postcodeError", "Postcode contains invalid characters.");
+            model.addAttribute("postcodeClass", "is-invalid");
+        }
+        if (!VALID_POSTCODE_PATTERN.matcher(postcode).matches()) {
+            model.addAttribute("postcodeError", "Postcode contains invalid characters.");
+            model.addAttribute("postcodeClass", "is-invalid");
             errored = true;
         }
         return errored;

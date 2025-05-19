@@ -61,6 +61,25 @@ label {
     background: #671920;
     color: white;
 }
+
+.page-title {
+    color: #000000;
+    font-size: 36px;
+}
+
+.back-button {
+    min-width: 80px;
+    background: #7D1D25;
+    border: none;
+    color: white;
+    font-size: 15px;
+}
+
+.back-button:hover {
+    background: #671920;
+    color: white;
+}
+
 .secondary-button {
     min-width: 80px;
     background-color: #6c757d;
@@ -126,8 +145,7 @@ label {
     font-weight: bold;
 }
 .myRenovationsTitle {
-    margin-bottom: 30px;
-
+    margin-bottom: 12px;
 }
 
  .ListOfRooms {
@@ -351,6 +369,34 @@ label {
     filter: brightness(0.8);
 }
 
+.tag-close-button {
+    height: 100%;
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.tag-close-button:focus {
+    background-color: #f44336;
+    color: white;
+    outline: none;
+}
+
+/*ChatGPT helped here making the tag styling work better with the searching*/
+
+/* keep your UL reset as-is */
+#tagUL {
+    list-style-type: none;
+    padding-left: 0;
+    margin-left: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
 .tag-li {
     position: relative;
     padding: 0px 24px 0px 8px;
@@ -383,22 +429,6 @@ label {
     }
 }
 
-.tag-close-button {
-    height: 100%;
-    position: absolute;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 14px;
-    cursor: pointer;
-}
-
-.tag-close-button:focus {
-    background-color: #f44336;
-    color: white;
-    outline: none;
-}
-
 .tag-text {
     display: inline-block;
     align-content: center;
@@ -412,17 +442,11 @@ label {
 }
 
 .tag-text.expanded {
-
-    @media (min-width: 0px) {
-        overflow: visible;
-        white-space: normal;
-        text-overflow: unset;
-    }
-    @media (min-width: 900px){
-        white-space: nowrap;
-        text-overflow: unset;
-        overflow: visible;
-    }
+    overflow: visible;
+    white-space: normal;
+    text-overflow: unset;
+    word-break: break-word;
+    hyphens: auto;
 }
 
 #tagUL {
@@ -607,4 +631,37 @@ input:disabled {
     }
 }
 
+.suggestion-items {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.selected-section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px 0;
+}
+
+.suggestions-divider {
+    margin: 4px 0;
+    border: none;
+    border-top: 1px solid #7d1d25;
+}
+
+.selected-section-container {
+    padding: 0 10px;
+}
+
+.selected-section-title {
+    display: block;
+    margin-bottom: 0.5em;
+    font-weight: bold;
+}
+
+.selected-section {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
 

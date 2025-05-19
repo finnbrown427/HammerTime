@@ -118,7 +118,8 @@ class RenovationFormControllerIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
@@ -155,7 +156,8 @@ class RenovationFormControllerIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
@@ -182,7 +184,8 @@ class RenovationFormControllerIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/myRenovations"));
 
@@ -207,7 +210,8 @@ class RenovationFormControllerIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is4xxClientError())
                 .andExpect(redirectedUrl(null));
     }
@@ -220,6 +224,9 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
         RenovationRecord renovationRecord = new RenovationRecord("John", "Living room renovation", List.of(), account, List.of());
+        Address address = new Address(STREET_ADDRESS2, SUBURB2, CITY2, COUNTRY2, POSTCODE2);
+        addressRepository.save(address);
+        renovationRecord.setAddress(address);
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -248,7 +255,8 @@ class RenovationFormControllerIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
@@ -262,6 +270,7 @@ class RenovationFormControllerIntegrationTest {
         Assertions.assertTrue(roomNames.contains("Living Room"));
         Assertions.assertTrue(roomNames.contains("Bedroom"));
         Assertions.assertTrue(roomNames.contains("Kitchen"));
+        Assertions.assertNotEquals(updatedRenovationRecord.getAddress().getStreetAddress(), address.getStreetAddress());
     }
 
     @Test
@@ -299,7 +308,8 @@ class RenovationFormControllerIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
@@ -349,7 +359,8 @@ class RenovationFormControllerIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
@@ -409,7 +420,8 @@ class RenovationFormControllerIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().isOk()) // stays on same page, not redirected
                 .andExpect(view().name("editRenovationRecordPage"))
                 .andExpect(model().attributeExists("nameError"))
@@ -439,7 +451,8 @@ class RenovationFormControllerIntegrationTest {
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
-                        .param("country", COUNTRY))
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
                 .andExpect(status().isOk()) // stays on the same page
                 .andExpect(view().name("createRenovationRecordPage"))
                 .andExpect(model().attributeExists("nameError"))

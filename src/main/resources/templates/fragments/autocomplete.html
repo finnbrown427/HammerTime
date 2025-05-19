@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="autocomplete(suggestionsId, tagInputId, width, height, marginTop, autocompleteType)" th:remove="tag">
+    <div th:attr="id=${suggestionsId}" class="dropdown-menu show" th:style="'width:' + ${width} + '; max-height:' + ${height} + '; margin-top:' + ${marginTop} + '; max-height: 400px; overflow-y: auto; position: absolute; z-index: 1000;'"></div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        window.AutocompleteData = {
+            suggestionsId: /*[[${suggestionsId}]]*/ '',
+            tagInputId: /*[[${tagInputId}]]*/ ''
+        }
+        /*]]>*/
+    </script>
+
+    <script th:inline="javascript" th:if="${autocompleteType == 'search'}">
+        /*<![CDATA[*/
+        window.AppConfig = {
+            csrf_token: /*[[${_csrf.token}]]*/ '',
+            allTagNames: /*[[${allTagNames}]]*/ []
+        };
+        /*]]>*/
+    </script>
+
+    <script th:inline="javascript" th:if="${autocompleteType == 'addTags'}">
+        /*<![CDATA[*/
+        window.PageData = {
+            tags: [
+                /*[# th:each="tag : ${renovationRecord.tags}"]*/
+                {
+                    name: `[(${tag.name})]`,
+                    id: `[(${tag.id})]`,
+                },
+                /*[/]*/
+            ],
+
+            addTagUrl: /*[[@{/addTag}]]*/ '',
+            renovationId: /*[[${renovationRecord.id}]]*/ `${renovationRecord.id}`,
+            editIsPublicURL: /*[[@{/editIsPublic}]]*/ '',
+            removeTagURL: /*[[@{/removeTag}]]*/ '',
+            isOwned: /*[[${userOwnsRecord}]]*/''
+        }
+        /*]]>*/
+    </script>
+
+    <script th:src="@{/javascript/searchByTagSuggestions.js}" th:if="${autocompleteType == 'search'}"></script>
+    <script th:src="@{/javascript/addNewTagSuggestions.js}" th:if="${autocompleteType == 'addTags'}"></script>
+</div>
+</body>
+</html>
+
