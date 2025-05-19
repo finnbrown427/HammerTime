@@ -9,3 +9,9 @@ Feature: U16 - As Kaia, I want to add icon to my tasks so that I can identify th
   together with the task and saved to the database
     When I select a new icon and click confirm
     Then The selected icon updated for the task
+
+  Scenario: AC3.2 - Given I have selected an icon for a task, when I click the remove button, then the selected icon is removed
+    and the default icon (wrench) is displayed
+    And I select a new icon and click confirm
+    When I click the remove button
+    Then The selected icon is removed and the default icon (wrench) is displayed
