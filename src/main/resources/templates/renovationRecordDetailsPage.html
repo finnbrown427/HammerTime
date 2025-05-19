@@ -80,8 +80,8 @@
                             <p class="ms-3 mb-0"
                                th:text="${renovationRecord.address.streetAddress}">None</p>
                             <p class="ms-3 mb-0"
-                             th:text="${renovationRecord.address.suburb} + ' ' + ${renovationRecord.address.postcode}">None</p><p class="ms-3 mb-0"
-                               th:text="${renovationRecord.address.city}">None</p>
+                             th:text="${renovationRecord.address.suburb}">None</p><p class="ms-3 mb-0"
+                               th:text="${renovationRecord.address.city} + ' ' + ${renovationRecord.address.postcode}">None</p>
                             <p class="ms-3 mb-0"
                                th:text="${renovationRecord.address.country}">None</p>
                         </div>
