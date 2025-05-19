@@ -549,6 +549,12 @@ public class RenovationFormController {
         return ResponseEntity.ok("Room added successfully!"); // Success message
     }
 
+    /**
+     * Sets the icon for a task
+     * @param taskId
+     * @param iconFilename
+     * @return
+     */
     @PostMapping("/setTaskIcon")
     public ResponseEntity<String> setTaskIcon(@RequestParam Long taskId, @RequestParam String iconFilename) {
         Task task = taskService.getTaskById(taskId);
@@ -559,11 +565,28 @@ public class RenovationFormController {
             return ResponseEntity.notFound().build();
         }
 
-
-
         task.setIcon(iconFilename);
+        task.setIsDefaultIcon(false);
         taskService.saveTask(task);
 
         return ResponseEntity.ok("Icon set successfully");
+    }
+
+    /**
+     * Removes the icon for a task
+     * @param taskId
+     * @return
+     */
+    @PostMapping("/removeTaskIcon")
+    public ResponseEntity<String> removeTaskIcon(@RequestParam Long taskId) {
+        Task task = taskService.getTaskById(taskId);
+        logger.info("Removing icon for task with ID: {}", taskId);
+        if (task == null) {
+            return ResponseEntity.notFound().build();
+        }
+        task.setIcon("wrench-adjustable-circle.svg");
+        task.setIsDefaultIcon(true);
+        taskService.saveTask(task);
+        return ResponseEntity.ok("Icon removed successfully");
     }
 }
