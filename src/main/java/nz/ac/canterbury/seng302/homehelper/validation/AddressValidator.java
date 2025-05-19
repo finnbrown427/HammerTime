@@ -12,7 +12,7 @@ public class AddressValidator {
     private static final String suburbRegex1 = "^[\\p{L}0-9]+(?:[ '\\-][\\p{L}0-9]+)*$";
     private static final String cityRegex = "^(?!.*[ '-]{2,})\\p{L}+(?:[ '-]\\p{L}+)*$";
     private static final String countryRegex = "^[\\p{L}]+(?:[ '\\-’][\\p{L}]+)*$";
-    private static final String postcodeRegex = "^(?=[^ ]* ?[^ ]*$)[\\p{L}0-9- ]+$";
+    private static final String postcodeRegex = "^(?=[^ ]* ?[^ ]*$)[\\p{L}0-9 ]+$";
 
     private static final Pattern VALID_ADDRESS_PATTERN = Pattern.compile(StreetFieldRegex);
     private static final Pattern VALID_SUBURB_PATTERN = Pattern.compile(suburbRegex1);
