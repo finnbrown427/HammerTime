@@ -69,8 +69,10 @@ public class DisplayRenovationsService {
         if (isSearching) {
             newUrl.append("&isSearching=true");
             newUrl.append("&query=").append(query).append("&parentPage=").append(parentPage);
-            for (String tag : tags) {
-                newUrl.append("&tags=").append(tag);
+            if (tags != null && !tags.isEmpty()) {
+                for (String tag : tags) {
+                    newUrl.append("&tags=").append(tag);
+                }
             }
         }
         newUrl.append("&page=");

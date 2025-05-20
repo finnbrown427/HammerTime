@@ -6,6 +6,7 @@ const suggestions = document.getElementById(suggestionsId);
 let currentFocus = -1;
 
 suggestions.innerHTML = `
+    <div class="title-above-tag-suggestions">Tags:</div>
     <div id="selected-section-container" class="selected-section-container">
         <p class="selected-section-title">Selected Tags:</p>
         <ul id="selected-section" class="selected-section" style="padding-inline-start: 10px; padding-inline-end: 10px"></ul>
@@ -18,6 +19,7 @@ const selectedSection = document.getElementById('selected-section');
 const selectedSectionContainer = document.getElementById('selected-section-container');
 const divider = document.getElementById('suggestions-divider');
 const suggestionsContainer = document.getElementById('suggestion-items');
+const tagSuggestionsTitle = suggestions.querySelector('.title-above-tag-suggestions');
 
 tagNameInput.addEventListener('input', onInput);
 
@@ -31,12 +33,14 @@ function onInput() {
     suggestionsContainer.innerHTML = '';
     if (!currentTagInput && selectedTags.length === 0) {
         suggestions.style.display = 'none';
+        tagSuggestionsTitle.style.display = 'block';
         return;
     } else if (!currentTagInput && selectedTags.length > 0) {
         suggestionsContainer.style.display = 'none';
         divider.style.display = 'none';
         suggestions.style.display = 'block';
-        selectedSectionContainer.style.display = 'block'
+        selectedSectionContainer.style.display = 'block';
+        tagSuggestionsTitle.style.display = 'none';
         return;
     }
 
