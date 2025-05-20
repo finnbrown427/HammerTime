@@ -2,7 +2,7 @@
     <nav>
         <ul class="pagination">
             <!-- First -->
-            <li th:classappend="${currentPage == 1} ? 'disabled'" class="page-item">
+            <li th:if="${totalPages > 10}" th:classappend="${currentPage == 1} ? 'disabled'" class="page-item">
                 <a class="page-link" th:href="${baseUrl + (1)}">First</a>
             </li>
 
@@ -31,7 +31,7 @@
             </li>
 
             <!-- Last -->
-            <li th:classappend="${currentPage == totalPages} ? 'disabled'" class="page-item">
+            <li th:if="${totalPages > 10}" th:classappend="${currentPage == totalPages} ? 'disabled'" class="page-item">
                 <a class="page-link" th:href="${baseUrl + (totalPages)}">Last</a>
             </li>
         </ul>
