@@ -65,15 +65,21 @@ public class TagValidator {
      * Each line in the file can contain multiple comma-separated words.
      */
     public void loadConfigs() {
-        String wordFilePath = System.getProperty("user.dir") + "/src/main/resources/profanity-list/words.csv";
-        String line = "";
+        try (InputStream is = getClass().getClassLoader()
+                .getResourceAsStream("profanity-list/words.csv")) {
 
-        try (BufferedReader br = new BufferedReader(new FileReader(wordFilePath))) {
-            while ((line = br.readLine()) != null) {
-                words.addAll(List.of(line.split(","))); // Add all words from the current line
+            if (is == null) {
+                throw new FileNotFoundException("Could not find profanity-list/words.csv in resources.");
+            }
+
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(is))) {
+                String line;
+                while ((line = br.readLine()) != null) {
+                    words.addAll(List.of(line.split(",")));
+                }
             }
         } catch (IOException e) {
-            e.printStackTrace(); // Print stack trace if the file can't be read
+            e.printStackTrace();
         }
     }
 
