@@ -157,7 +157,7 @@ public class RenovationRecordService {
      * @param userEnteredRooms new rooms to be added to the renovation record
      * @param address updated address object to be saved
      */
-    public RenovationRecord saveEdits(RenovationRecord renovationRecord, String newName, String newDescription, List<Room> userEnteredRooms, Address address)
+    public void saveEdits(RenovationRecord renovationRecord, String newName, String newDescription, List<Room> userEnteredRooms, Address address)
     {
         renovationRecord.getRooms().clear();
         if (userEnteredRooms != null) {
@@ -167,7 +167,6 @@ public class RenovationRecordService {
         renovationRecord.setRenovationDescription(newDescription);
         renovationRecord.setAddress(address);
         save(renovationRecord);
-        return renovationRecord;
     }
 
     /**
@@ -228,6 +227,13 @@ public class RenovationRecordService {
         return renovationRecordRepository.findByPublicAndQuery(query, pageable);
     }
 
+    public List<RenovationRecord> searchMyRenovationRecordsByTag(Long accountId, String tagQuery) {
+        return renovationRecordRepository.findByAccountIdAndTagQuery(accountId, tagQuery);
+    }
+
+    public List<RenovationRecord> searchPublicRecordsByTag(String tagQuery) {
+        return renovationRecordRepository.findByPublicAndTagQuery(tagQuery);
+    }
 
     /**
      * adds the given tag to the renovation record identified by renovationId
@@ -273,8 +279,6 @@ public class RenovationRecordService {
         return(renovationRecordRepository.findAllOwnedOrPublicRecords(accountId,pageable));
     }
 
-
-
     /**
      * Count the number of renovation records for a given account and isPublic status
      * @param account the account to count renovation records for
@@ -284,6 +288,40 @@ public class RenovationRecordService {
     public long countByAccountAndIsPublic(Account account, boolean isPublic) {
         return renovationRecordRepository.countByAccountAndIsPublic(account, isPublic);
     }
+
+    /**
+     * Get all user owned records and public renovation records (with no overlap)
+     * @param accountId the account ID to search under
+     * @param query search query
+     * @param requiredTags tags to filter by
+     * @return all public renovation records (uses pageable type list for pagination)
+     */
+    public List<RenovationRecord> buildSearchResults(Long accountId, String query, List<String> requiredTags) {
+
+        Set<RenovationRecord> allMatchingRecords = new LinkedHashSet<>();
+        allMatchingRecords.addAll(searchMyRenovationRecords(accountId, query));
+        allMatchingRecords.addAll(searchPublicRecords(query));
+
+        Set<RenovationRecord> filteredRecordsByTags = new LinkedHashSet<>();
+
+        if (requiredTags != null && !requiredTags.isEmpty()) {
+            for (RenovationRecord renovationRecord : allMatchingRecords) {
+                List<String> recordTagNames = renovationRecord.getTags().stream()
+                        .map(Tag::getName)
+                        .toList();
+
+                if (new HashSet<>(recordTagNames).containsAll(requiredTags)) {
+                    filteredRecordsByTags.add(renovationRecord);
+                }
+            }
+            return new ArrayList<>(filteredRecordsByTags);
+        } else {
+            return new ArrayList<>(allMatchingRecords);
+        }
+    }
+
+
+
 }
 
 

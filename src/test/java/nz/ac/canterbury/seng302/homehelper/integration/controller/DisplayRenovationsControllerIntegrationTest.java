@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.Page;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -21,7 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -55,14 +55,16 @@ public class DisplayRenovationsControllerIntegrationTest {
     @Autowired
     private TagService tagService;
 
-    private static final String VALID_TAG_NAME = "testTag";
+    private static final String VALID_TAG_NAME = "Lighting";
     private static final String INVALID_TAG_NAME = "h123!";
     private static final String RENOVATION_NAME = "House";
+    private static final String VALID_QUERY = "House";
     private static final String RENOVATION_DESCRIPTION = "Living room renovation";
     private static final String ACCOUNT_EMAIL = "bob@email.com";
     private static final String ACCOUNT_FNAME = "bob";
     private static final String ACCOUNT_LNAME = "bobson";
     private static final String ACCOUNT_PASSWORD = "P4$$word";
+    private static final String EMPTY_QUERY = "";
     private Account account;
 
     @AfterEach
@@ -325,6 +327,210 @@ public class DisplayRenovationsControllerIntegrationTest {
         assertEquals(2, results.size());
         assertTrue(names.contains("Bathroom Reno"));
         assertTrue(names.contains("Public Kitchen Reno"));
+        assertFalse(names.contains("Garage"));
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
+    void testSearchRenovationRecordsByQueryAndTags_RenovationsMatchQueryAndTags_ReturnsMatchingResults() throws Exception {
+        List<Tag> existingTags = new ArrayList<>();
+        for (int i = 1; i <= 5; i++) {
+            Tag tag = new Tag(VALID_TAG_NAME + i);
+            tagService.saveTag(tag);
+            existingTags.add(tag);
+        }
+
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, List.of(), account, List.of());
+        existingTags.forEach(renovationRecord::addTag);
+        renovationRecordRepository.save(renovationRecord);
+
+        String tag1Name = existingTags.getFirst().getName();
+
+        assertEquals(5, renovationRecord.getTags().size());
+        assertEquals(tag1Name, renovationRecord.getTags().getFirst().getName());
+
+        renovationRecord.setIsPublic(true);
+
+        MvcResult result = mockMvc.perform(get("/renovationSearchResultsPage")
+                        .param("query", VALID_QUERY)
+                        .param("tags", tag1Name))
+                .andExpect(status().isOk())
+                .andExpect(view().name("renovationSearchResultsPage"))
+                .andExpect(model().attributeExists("records"))
+                .andExpect(model().attribute("tags", List.of(tag1Name)))
+                .andReturn();
+
+        Page<RenovationRecord> retrievedRecordsPage =
+                (Page<RenovationRecord>) result.getModelAndView().getModel().get("records");
+
+        List<RenovationRecord> retrievedRecords = retrievedRecordsPage.getContent();
+
+        List<String> names = retrievedRecords.stream()
+                .map(RenovationRecord::getName)
+                .toList();
+
+        assertEquals(1, retrievedRecords.size());
+        assertTrue(names.contains(RENOVATION_NAME));
+        assertFalse(names.contains("Garage"));
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
+    void testSearchRenovationRecordsByQueryAndTags_RenovationsMatchEmptyQueryAndTag_ReturnsMatchingResults() throws Exception {
+        List<Tag> existingTags = new ArrayList<>();
+        Tag tag = new Tag(VALID_TAG_NAME);
+        tagService.saveTag(tag);
+        existingTags.add(tag);
+
+
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, List.of(), account, List.of());
+        existingTags.forEach(renovationRecord::addTag);
+        renovationRecordRepository.save(renovationRecord);
+
+        String tag1Name = existingTags.getFirst().getName();
+
+        assertEquals(1, renovationRecord.getTags().size());
+        assertEquals(tag1Name, renovationRecord.getTags().getFirst().getName());
+
+        renovationRecord.setIsPublic(true);
+
+        MvcResult result = mockMvc.perform(get("/renovationSearchResultsPage")
+                        .param("query", EMPTY_QUERY)
+                        .param("tags", tag1Name))
+                .andExpect(status().isOk())
+                .andExpect(view().name("renovationSearchResultsPage"))
+                .andExpect(model().attributeExists("records"))
+                .andExpect(model().attribute("tags", List.of(tag1Name)))
+                .andReturn();
+
+        Page<RenovationRecord> retrievedRecordsPage =
+                (Page<RenovationRecord>) result.getModelAndView().getModel().get("records");
+
+        List<RenovationRecord> retrievedRecords = retrievedRecordsPage.getContent();
+
+        List<String> names = retrievedRecords.stream()
+                .map(RenovationRecord::getName)
+                .toList();
+
+        assertEquals(1, retrievedRecords.size());
+        assertTrue(names.contains(RENOVATION_NAME));
+        assertFalse(names.contains("Garage"));
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
+    void testSearchRenovationRecordsByQueryAndTags_TagDoesntExist_ReturnsNothing() throws Exception {
+
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, List.of(), account, List.of());
+        renovationRecordRepository.save(renovationRecord);
+
+        renovationRecord.setIsPublic(true);
+
+        MvcResult result = mockMvc.perform(get("/renovationSearchResultsPage")
+                        .param("query", EMPTY_QUERY)
+                        .param("tags", VALID_TAG_NAME))
+                .andExpect(status().isOk())
+                .andExpect(view().name("renovationSearchResultsPage"))
+                .andExpect(model().attributeExists("records"))
+                .andExpect(model().attribute("tags", List.of(VALID_TAG_NAME)))
+                .andReturn();
+
+        Page<RenovationRecord> retrievedRecordsPage =
+                (Page<RenovationRecord>) result.getModelAndView().getModel().get("records");
+
+        List<RenovationRecord> retrievedRecords = retrievedRecordsPage.getContent();
+
+        assertEquals(0, retrievedRecords.size());
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "sarah@email.com", roles = "CONFIRMED")
+    void testSearchOthersPublicRenovationRecordsByQueryAndTags_RenovationsMatchQueryAndTags_ReturnsMatchingResults() throws Exception {
+        List<Tag> existingTags = new ArrayList<>();
+        for (int i = 1; i <= 5; i++) {
+            Tag tag = new Tag(VALID_TAG_NAME + i);
+            tagService.saveTag(tag);
+            existingTags.add(tag);
+        }
+
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, List.of(), account, List.of());
+        existingTags.forEach(renovationRecord::addTag);
+        renovationRecordRepository.save(renovationRecord);
+
+        String tag1Name = existingTags.getFirst().getName();
+
+        assertEquals(5, renovationRecord.getTags().size());
+        assertEquals(tag1Name, renovationRecord.getTags().getFirst().getName());
+
+        renovationRecord.setIsPublic(true);
+
+        MvcResult result = mockMvc.perform(get("/renovationSearchResultsPage")
+                        .param("query", VALID_QUERY)
+                        .param("tags", tag1Name))
+                .andExpect(status().isOk())
+                .andExpect(view().name("renovationSearchResultsPage"))
+                .andExpect(model().attributeExists("records"))
+                .andExpect(model().attribute("tags", List.of(tag1Name)))
+                .andReturn();
+
+        Page<RenovationRecord> retrievedRecordsPage =
+                (Page<RenovationRecord>) result.getModelAndView().getModel().get("records");
+
+        List<RenovationRecord> retrievedRecords = retrievedRecordsPage.getContent();
+
+        List<String> names = retrievedRecords.stream()
+                .map(RenovationRecord::getName)
+                .toList();
+
+        assertEquals(1, retrievedRecords.size());
+        assertTrue(names.contains(RENOVATION_NAME));
+        assertFalse(names.contains("Garage"));
+    }
+
+    @Test
+    @Transactional
+    @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
+    void testSearchOwnedPrivateRenovationRecordsByQueryAndTags_RenovationsMatchQueryAndTags_ReturnsMatchingResults() throws Exception {
+        List<Tag> existingTags = new ArrayList<>();
+        for (int i = 1; i <= 5; i++) {
+            Tag tag = new Tag(VALID_TAG_NAME + i);
+            tagService.saveTag(tag);
+            existingTags.add(tag);
+        }
+
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, List.of(), account, List.of());
+        existingTags.forEach(renovationRecord::addTag);
+        renovationRecordRepository.save(renovationRecord);
+
+        String tag1Name = existingTags.getFirst().getName();
+
+        assertEquals(5, renovationRecord.getTags().size());
+        assertEquals(tag1Name, renovationRecord.getTags().getFirst().getName());
+
+        MvcResult result = mockMvc.perform(get("/renovationSearchResultsPage")
+                        .param("query", VALID_QUERY)
+                        .param("tags", tag1Name))
+                .andExpect(status().isOk())
+                .andExpect(view().name("renovationSearchResultsPage"))
+                .andExpect(model().attributeExists("records"))
+                .andExpect(model().attribute("tags", List.of(tag1Name)))
+                .andReturn();
+
+        Page<RenovationRecord> retrievedRecordsPage =
+                (Page<RenovationRecord>) result.getModelAndView().getModel().get("records");
+
+        List<RenovationRecord> retrievedRecords = retrievedRecordsPage.getContent();
+
+        List<String> names = retrievedRecords.stream()
+                .map(RenovationRecord::getName)
+                .toList();
+
+        assertEquals(1, retrievedRecords.size());
+        assertTrue(names.contains(RENOVATION_NAME));
         assertFalse(names.contains("Garage"));
     }
 
