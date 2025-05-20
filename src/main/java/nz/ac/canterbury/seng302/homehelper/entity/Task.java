@@ -28,6 +28,9 @@ public class Task {
     @Column
     private String icon = "wrench-adjustable-circle.svg";
 
+    @Column
+    private boolean isDefaultIcon = true;
+
     // ChatGPT helped here to make sure that there was only a single join table
     @ManyToMany
     @JoinTable(
@@ -113,4 +116,8 @@ public class Task {
     public String getIcon() {
         return icon;
     }
+
+    public boolean getIsDefaultIcon() {return isDefaultIcon;}
+
+    public void setIsDefaultIcon(boolean defaultIcon) {isDefaultIcon = defaultIcon;}
 }

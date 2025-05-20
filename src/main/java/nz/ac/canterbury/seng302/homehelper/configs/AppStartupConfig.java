@@ -29,6 +29,7 @@ public class AppStartupConfig implements ApplicationRunner {
 
     private static final Logger logger = LoggerFactory.getLogger(AppStartupConfig.class);
 
+    private final Set<String> usedRecordNames = new HashSet<>();
     private static final int PUBLIC_RECORDS_PER_USER = 50;
     private static final int PRIVATE_RECORDS_PER_USER = 50;
     private static final int MIN_TASKS = 30;
@@ -161,6 +162,17 @@ public class AppStartupConfig implements ApplicationRunner {
      * Create test data with cohesive topics for either public or private records.
      */
     private void addTestData(Account account, boolean isPublic) {
+        if (account == null) {
+            logger.info("Account is null likely as it already exists, skipping data generation");
+            return;
+        }
+
+        long numberExistingRecords = renovationRecordService.countByAccountAndIsPublic(account, isPublic);
+        if (numberExistingRecords > 0) {
+            logger.info("Account {} already has {} {} records", account.getEmail(), numberExistingRecords, isPublic ? "public" : "private");
+            return;
+        }
+
         Random random = new Random();
         int recordCount = isPublic ? PUBLIC_RECORDS_PER_USER : PRIVATE_RECORDS_PER_USER;
 
@@ -170,14 +182,22 @@ public class AppStartupConfig implements ApplicationRunner {
                 .collect(Collectors.toList());
 
         for (int i = 0; i < recordCount; i++) {
-            String name = recordNames.get(random.nextInt(recordNames.size()));
-            String topicKey = Arrays.stream(name.toLowerCase().split("\\W+"))
+            String base = recordNames.get(random.nextInt(recordNames.size()));
+            String name = base;
+            int uniqueifier = 1;
+
+            while (usedRecordNames.contains(name)) {
+                name = base + " - " + uniqueifier++;
+            }
+            usedRecordNames.add(name);
+
+            String topicKey = Arrays.stream(base.toLowerCase().split("\\W+"))
                     .filter(w -> roomNames.stream().anyMatch(r -> r.toLowerCase().contains(w)))
                     .findFirst()
                     .orElse("");
 
             String description = String.format("Auto-generated %s for %s tasks.",
-                    isPublic ? "public record" : "private record", name.toLowerCase());
+                    isPublic ? "public record" : "private record", base.toLowerCase());
 
             RenovationRecord record = new RenovationRecord(name, description, new ArrayList<>(), account, List.of());
             record.setIsPublic(isPublic);

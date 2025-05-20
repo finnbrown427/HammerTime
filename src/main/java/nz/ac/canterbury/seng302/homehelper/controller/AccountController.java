@@ -52,7 +52,6 @@ import static org.apache.commons.lang3.StringUtils.substring;
 @Controller
 public class AccountController {
     Logger logger = LoggerFactory.getLogger(AccountController.class);
-    FormValidation formValidation = new FormValidation();
     AuthenticationService authenticationService = new AuthenticationService();
     private final AccountService accountService;
     private final AddressService addressService;
@@ -86,16 +85,18 @@ public class AccountController {
 
     /**
      * Gets register page to be displayed
+     * @param model  The Model object to pass data to the view.
      * @return thymeleaf registerPage HTML
      */
     @GetMapping("/register")
-    public String form() {
+    public String form(Model model) {
         logger.info("GET /register");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/main";
         }
+        model.addAttribute("address", new Address("", "", "", "", ""));
 
         return "registrationPage";
     }
@@ -151,15 +152,11 @@ public class AccountController {
 
 
         if (errored) {
-            model.addAttribute("fNameText", firstName); // This is how we pass through the users inputs to the refreshed page
-            model.addAttribute("lNameText", lastName);
-            model.addAttribute("emailText", email);
-            model.addAttribute("profilePicturePath", profilePicturePath);
-            model.addAttribute("streetAddress", streetAddress);
-            model.addAttribute("suburb", suburb);
-            model.addAttribute("city", city);
-            model.addAttribute("country", country);
-            model.addAttribute("postcode", postcode);
+            Address address = new Address(streetAddress, suburb, city,country,postcode);
+            Account account =  new Account(email, firstName, lastName, "");
+            account.setAddress(address);
+            model.addAttribute("account", account);
+
             return "editProfilePage";
         } else {
             Address oldAddress = accountService.getAccountByEmail(currentUserEmail).getAddress();
@@ -195,12 +192,7 @@ public class AccountController {
 
         String username = authentication.getName();
         Account account = accountService.getAccountByEmail(username);
-        model.addAttribute("fNameText", account.getFName());
-        model.addAttribute("lNameText", account.getLName());
-        model.addAttribute("emailText", account.getEmail());
         model.addAttribute("account", account);
-        model.addAttribute("profilePicturePath", account.getProfilePicture());
-
         return "editProfilePage";
     }
 
@@ -497,12 +489,7 @@ public class AccountController {
 
         String username = authentication.getName();
         Account account = accountService.getAccountByEmail(username);
-        model.addAttribute("fNameText", account.getFName());
-        model.addAttribute("lNameText", account.getLName());
-        model.addAttribute("emailText", account.getEmail());
-        model.addAttribute("createdTimestampText", account.getCreatedTimestamp());
         model.addAttribute("account", account);
-        model.addAttribute("profilePicturePath", account.getProfilePicture());
 
         return "profilePage";
     }

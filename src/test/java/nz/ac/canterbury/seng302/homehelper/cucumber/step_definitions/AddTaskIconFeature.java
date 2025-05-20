@@ -65,6 +65,7 @@ public class AddTaskIconFeature {
     private Long taskId;
 
     private static final String ICON_PATH = "new-icon.png";
+    private static final String DEFAULT_ICON_PATH = "wrench-adjustable-circle.svg";
     private static final String STREET_ADDRESS = "12 Ilam road";
     private static final String SUBURB = "Redwood";
     private static final String CITY = "Christchurch";
@@ -151,6 +152,7 @@ public class AddTaskIconFeature {
                         .param("iconFilename", ICON_PATH)
                         .session(session)
                         .with(csrf()))
+                .andExpect(status().isOk())
                 .andReturn();
     }
 
@@ -158,6 +160,22 @@ public class AddTaskIconFeature {
     public void the_selected_icon_updated_for_the_task() {
         String iconPath = taskService.getTaskById(taskId).getIcon();
         assertEquals(ICON_PATH, iconPath);
+    }
+
+    @When("I click the remove button")
+    public void i_click_the_remove_button() throws Exception {
+        mockMvc.perform(post("/removeTaskIcon")
+                        .param("taskId", taskId.toString())
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andReturn();
+    }
+
+    @Then("The selected icon is removed and the default icon \\(wrench) is displayed")
+    public void the_selected_icon_is_removed_and_the_default_icon_wrench_is_displayed() {
+        String iconPath = taskService.getTaskById(taskId).getIcon();
+        assertEquals(DEFAULT_ICON_PATH, iconPath);
     }
 
 
