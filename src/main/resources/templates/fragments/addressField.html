@@ -106,6 +106,7 @@
 
         // Hide suggestions when clicking outside
         addressInput.addEventListener("focus", () => {
+            currentFocus = -1;
             showSuggestions([]);
             dropdown.innerHTML = `<div class="suggestion-warning p-2">No location suggestions are available. Please start typing.</div>
                                     <a class = "p-2 suggestion-item" style= "font-size: small;" tabindex="0" href = "https://www.geoapify.com/">Powered by Geoapify</a>`;
@@ -154,6 +155,7 @@
 
         function showSuggestions(suggestions, retrievedCity) {
             if(allowSuggestions) {
+                currentFocus = -1;
                 const dropdown = document.getElementById('suggestions');
                 dropdown.innerHTML = '';
                 suggestions.forEach(suggestion => {
@@ -224,7 +226,17 @@
                 }
                 addActive(items);
             }
-            if (action.key === 'Tab') {
+            if (action.shiftKey && action.key === 'Tab') {
+                if (suggestionsDiv.style.display === 'block') {
+                    if (currentFocus > 0) {
+                        action.preventDefault();
+                        currentFocus -= 1;
+                        addActive(items);
+                    } else {
+                        removeActive(items);
+                    }
+                }
+            } else if (action.key === 'Tab') {
                 if (suggestionsDiv.style.display === 'block') {
                     if (currentFocus < lastIdx) {
                         action.preventDefault();
