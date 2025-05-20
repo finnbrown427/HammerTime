@@ -34,8 +34,6 @@ public class DisplayRenovationsService {
     }
 
 
-    // TODO: update docstring
-
     /**
      * This method calculates the pagination for the renovation details page.
      * It takes the model, a list of all tasks, the current page number, and the page size as parameters.
@@ -62,29 +60,31 @@ public class DisplayRenovationsService {
         int totalElements = (int) pagedRecords.getTotalElements();
 
         // Set up the base URL for pagination links, including the search query if applicable
-        String newUrl;
+        StringBuilder newUrl;
         if (!isPublicRecord) {
-            newUrl = "renovationDetails?";
+            newUrl = new StringBuilder("renovationDetails?");
         } else {
-            newUrl = "browseRenovationDetails?";
+            newUrl = new StringBuilder("browseRenovationDetails?");
         }
         if (isSearching) {
-            newUrl += "&isSearching=true";
-            newUrl += "&query="+ query + "&parentPage=" + parentPage;
-            for (String tag : tags) {
-                newUrl += "&tags=" + tag;
+            newUrl.append("&isSearching=true");
+            newUrl.append("&query=").append(query).append("&parentPage=").append(parentPage);
+            if (tags != null && !tags.isEmpty()) {
+                for (String tag : tags) {
+                    newUrl.append("&tags=").append(tag);
+                }
             }
         }
-        newUrl += "&page=";
-        setUpPagination(model, 0, 0, 0, newUrl, pageSize);
+        newUrl.append("&page=");
+        setUpPagination(model, 0, 0, 0, newUrl.toString(), pageSize);
 
         if (totalPages == 0) {
-            setUpPagination(model, 0, 0, 0, newUrl, pageSize);
+            setUpPagination(model, 0, 0, 0, newUrl.toString(), pageSize);
             model.addAttribute("pagedRecords", List.of());
             return;
         }
 
-        setUpPagination(model, totalElements, currentPage, totalPages, newUrl, pageSize);
+        setUpPagination(model, totalElements, currentPage, totalPages, newUrl.toString(), pageSize);
         model.addAttribute("pagedTasks", pagedRecords.getContent());
     }
 
