@@ -101,18 +101,8 @@ tagNameInput.addEventListener('keydown', function(action) {
         }
         addActive(items);
     }
-    if (action.shiftKey && action.key === 'Tab') {
-        if (suggestionsDiv.style.display === 'block') {
-            if (currentFocus > 0) {
-                action.preventDefault();
-                currentFocus -= 1;
-                addActive(items);
-            } else {
-                removeActive(items);
-            }
-        }
-    } else if (action.key === 'Tab') {
-        if (suggestionsDiv.style.display === 'block') {
+    if (action.key === 'Tab') {
+        if (suggestionsContainer.style.display === 'block') {
             if (currentFocus < lastIdx) {
                 action.preventDefault();
                 currentFocus = currentFocus + 1;
@@ -194,6 +184,15 @@ function addToSearch(name) {
 
     closeBtn.addEventListener("click", function () {
         li.remove();
+        selectedTags = selectedTags.filter(tag => tag !== name);
+        if (selectedTags.length === 0) {
+            suggestions.style.display = 'none';
+            selectedSectionContainer.style.display = 'none';
+            tagSuggestionsTitle.style.display = 'block';
+        }
+        divider.style.display = selectedTags.length ? 'block' : 'none';
+        suggestions.style.display = selectedTags.length ? 'block' : 'none';
+        tagNameInput.focus();
     });
 
     closeBtn.addEventListener("keydown", e => {
