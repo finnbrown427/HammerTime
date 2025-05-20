@@ -63,6 +63,7 @@ public class TagValidator {
      * Loads a list of profane words from a CSV file located at:
      * src/main/resources/profanity-list/words.csv
      * Each line in the file can contain multiple comma-separated words.
+     * Uses steam so it can work on deployment
      */
     public void loadConfigs() {
         try (InputStream is = getClass().getClassLoader()

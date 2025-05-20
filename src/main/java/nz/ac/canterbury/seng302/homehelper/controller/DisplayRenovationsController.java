@@ -414,6 +414,7 @@ public class DisplayRenovationsController {
 
         model.addAttribute("isSearching", true);
         model.addAttribute("records", pageResult);
+        model.addAttribute("emptyCheck", pageResult.getContent());
         model.addAttribute("query", query);
         model.addAttribute("parentPage", page);
         model.addAttribute("tags", tags);
