@@ -101,7 +101,18 @@ tagNameInput.addEventListener('keydown', function(action) {
         }
         addActive(items);
     }
-    if (action.key === 'Tab') {
+    if (action.shiftKey && action.key === 'Tab') {
+        action.preventDefault();
+        currentFocus--;
+        if (items[currentFocus]) {
+            items[currentFocus].tabIndex--;
+        } else {
+            currentFocus = items.length - 1;
+            items[currentFocus].tabIndex = currentFocus;
+        }
+        addActive(items);
+    }
+    else if (action.key === 'Tab') {
         if (suggestionsContainer.style.display === 'block') {
             if (currentFocus < lastIdx) {
                 action.preventDefault();

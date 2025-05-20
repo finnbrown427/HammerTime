@@ -31,7 +31,12 @@ document.addEventListener("DOMContentLoaded", function() {
                 const item = document.createElement('div');
                 item.textContent = name;
                 item.classList.add('suggestion-item');
-                item.tabIndex = -1;
+                item.tabIndex = 0;
+                item.addEventListener('focus', () => {
+                    currentFocus = Array.prototype.indexOf.call(suggestions.children, item);
+                    addActive(suggestions.children);
+                    item.style.outline = 'none';
+                });
 
                 // Add hover event listeners
                 item.addEventListener('mouseenter', () => {
