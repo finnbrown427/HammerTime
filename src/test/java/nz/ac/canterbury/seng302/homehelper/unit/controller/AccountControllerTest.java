@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AddressService;
@@ -14,6 +15,8 @@ import nz.ac.canterbury.seng302.homehelper.validation.PasswordValidator;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.Mockito;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockMultipartFile;
@@ -31,8 +34,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -54,6 +56,7 @@ public class AccountControllerTest {
     private SecurityContext securityContext;
     private HttpServletRequest request;
     private Account account;
+    public ArgumentCaptor<Account> captor = ArgumentCaptor.forClass(Account.class);
     private static final String VALID_FIRST_NAME = "John";
     private static final String INVALID_CHARACTER_NAME = "Doe+Doe";
     private static final String LAST_NAME = "Doe";
@@ -158,10 +161,7 @@ public class AccountControllerTest {
         String viewName = accountController.profilePage(model);
 
         Assertions.assertEquals("profilePage", viewName);
-        Mockito.verify(model).addAttribute("fNameText", "John");
-        Mockito.verify(model).addAttribute("lNameText", "Doe");
-        Mockito.verify(model).addAttribute("emailText", "john.doe@example.com");
-        Mockito.verify(model).addAttribute("createdTimestampText", LocalDate.of(2025, 1, 1));
+        Mockito.verify(model).addAttribute("account", account);
     }
 
     @Test
@@ -183,10 +183,7 @@ public class AccountControllerTest {
         String viewName = accountController.profilePage(model);
 
         Assertions.assertEquals("profilePage", viewName);
-        Mockito.verify(model).addAttribute("fNameText", "John");
-        Mockito.verify(model).addAttribute("lNameText", null);
-        Mockito.verify(model).addAttribute("emailText", "john.doe@example.com");
-        Mockito.verify(model).addAttribute("createdTimestampText", LocalDate.of(2025, 1, 1));
+        Mockito.verify(model).addAttribute("account", account);
     }
 
     @Test
@@ -208,10 +205,7 @@ public class AccountControllerTest {
         String viewName = accountController.profilePage(model);
 
         Assertions.assertEquals("profilePage", viewName);
-        Mockito.verify(model).addAttribute("fNameText", "Jòhn");
-        Mockito.verify(model).addAttribute("lNameText", null);
-        Mockito.verify(model).addAttribute("emailText", "jòhn.doe@example.com");
-        Mockito.verify(model).addAttribute("createdTimestampText", LocalDate.of(2025, 1, 1));
+        Mockito.verify(model).addAttribute("account", account);
     }
 
     @Test
@@ -228,10 +222,7 @@ public class AccountControllerTest {
         String viewName = accountController.profilePage(model);
 
         Assertions.assertEquals("profilePage", viewName);
-        Mockito.verify(model).addAttribute("fNameText", null);
-        Mockito.verify(model).addAttribute("lNameText", null);
-        Mockito.verify(model).addAttribute("emailText", null);
-        Mockito.verify(model).addAttribute("createdTimestampText", null);
+        Mockito.verify(model).addAttribute("account", account);
     }
 
     @Test
@@ -527,14 +518,16 @@ public class AccountControllerTest {
         String path = accountController.submitEditProfileForm(request, "", LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
         verify(model).addAttribute("firstNameError", "First name cannot be empty");
         verify(model).addAttribute("firstNameClass", "is-invalid");
-        verify(model).addAttribute("fNameText", "");
-        verify(model).addAttribute("lNameText", LAST_NAME);
-        verify(model).addAttribute("emailText", VALID_EMAIL);
-        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
-        verify(model).addAttribute("suburb", VALID_SUBURB);
-        verify(model).addAttribute("city", VALID_CITY);
-        verify(model).addAttribute("country", VALID_COUNTRY);
-        verify(model).addAttribute("postcode", VALID_POSTCODE);
+        verify(model).addAttribute(eq("account"), captor.capture());
+        Account capturedAccount = captor.getValue();
+        assertEquals("", capturedAccount.getFName());
+        assertEquals(LAST_NAME, capturedAccount.getLName());
+        assertEquals(VALID_EMAIL, capturedAccount.getEmail());
+        assertEquals(VALID_STREET_ADDRESS, capturedAccount.getAddress().getStreetAddress());
+        assertEquals(VALID_POSTCODE, capturedAccount.getAddress().getPostcode());
+        assertEquals(VALID_CITY, capturedAccount.getAddress().getCity());
+        assertEquals(VALID_COUNTRY, capturedAccount.getAddress().getCountry());
+        assertEquals(VALID_SUBURB, capturedAccount.getAddress().getSuburb());
         assertEquals("editProfilePage", path);
     }
 
@@ -543,14 +536,16 @@ public class AccountControllerTest {
         String path = accountController.submitEditProfileForm(request, INVALID_CHARACTER_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
         verify(model).addAttribute("firstNameError", "First name must only include letters, spaces, hyphens or apostrophes");
         verify(model).addAttribute("firstNameClass", "is-invalid");
-        verify(model).addAttribute("fNameText", INVALID_CHARACTER_NAME);
-        verify(model).addAttribute("lNameText", LAST_NAME);
-        verify(model).addAttribute("emailText", VALID_EMAIL);
-        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
-        verify(model).addAttribute("suburb", VALID_SUBURB);
-        verify(model).addAttribute("city", VALID_CITY);
-        verify(model).addAttribute("country", VALID_COUNTRY);
-        verify(model).addAttribute("postcode", VALID_POSTCODE);
+        verify(model).addAttribute(eq("account"), captor.capture());
+        Account capturedAccount = captor.getValue();
+        assertEquals(INVALID_CHARACTER_NAME, capturedAccount.getFName());
+        assertEquals(LAST_NAME, capturedAccount.getLName());
+        assertEquals(VALID_EMAIL, capturedAccount.getEmail());
+        assertEquals(VALID_STREET_ADDRESS, capturedAccount.getAddress().getStreetAddress());
+        assertEquals(VALID_POSTCODE, capturedAccount.getAddress().getPostcode());
+        assertEquals(VALID_CITY, capturedAccount.getAddress().getCity());
+        assertEquals(VALID_COUNTRY, capturedAccount.getAddress().getCountry());
+        assertEquals(VALID_SUBURB, capturedAccount.getAddress().getSuburb());
         assertEquals("editProfilePage", path);
     }
 
@@ -560,77 +555,89 @@ public class AccountControllerTest {
         String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
         verify(model, times(1)).addAttribute(eq("emailError"), eq("This email address is already in use"));
         verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
-        verify(model).addAttribute("fNameText", VALID_FIRST_NAME);
-        verify(model).addAttribute("lNameText", LAST_NAME);
-        verify(model).addAttribute("emailText", VALID_EMAIL);
-        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
-        verify(model).addAttribute("suburb", VALID_SUBURB);
-        verify(model).addAttribute("city", VALID_CITY);
-        verify(model).addAttribute("country", VALID_COUNTRY);
-        verify(model).addAttribute("postcode", VALID_POSTCODE);
+        verify(model).addAttribute(eq("account"), captor.capture());
+        Account capturedAccount = captor.getValue();
+        assertEquals(VALID_FIRST_NAME, capturedAccount.getFName());
+        assertEquals(LAST_NAME, capturedAccount.getLName());
+        assertEquals(VALID_EMAIL, capturedAccount.getEmail());
+        assertEquals(VALID_STREET_ADDRESS, capturedAccount.getAddress().getStreetAddress());
+        assertEquals(VALID_POSTCODE, capturedAccount.getAddress().getPostcode());
+        assertEquals(VALID_CITY, capturedAccount.getAddress().getCity());
+        assertEquals(VALID_COUNTRY, capturedAccount.getAddress().getCountry());
+        assertEquals(VALID_SUBURB, capturedAccount.getAddress().getSuburb());
         assertEquals("editProfilePage", path);
     }
 
     @Test
     void testSubmitEditProfileForm_invalidStreetAddress_returnEditProfileForm() {
         String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",INVALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
-        verify(model).addAttribute("emailText", VALID_EMAIL);
-        verify(model).addAttribute("fNameText", VALID_FIRST_NAME);
-        verify(model).addAttribute("lNameText", LAST_NAME);
-        verify(model).addAttribute("emailText", VALID_EMAIL);
         verify(model).addAttribute("streetAddressError", "Street address contains invalid characters.");
         verify(model).addAttribute("streetAddressClass", "is-invalid");
-        verify(model).addAttribute("suburb", VALID_SUBURB);
-        verify(model).addAttribute("city", VALID_CITY);
-        verify(model).addAttribute("postcode", VALID_POSTCODE);
-        verify(model).addAttribute("country", VALID_COUNTRY);
+        verify(model).addAttribute(eq("account"), captor.capture());
+        Account capturedAccount = captor.getValue();
+        assertEquals(VALID_FIRST_NAME, capturedAccount.getFName());
+        assertEquals(LAST_NAME, capturedAccount.getLName());
+        assertEquals(VALID_EMAIL, capturedAccount.getEmail());
+        assertEquals(INVALID_STREET_ADDRESS, capturedAccount.getAddress().getStreetAddress());
+        assertEquals(VALID_POSTCODE, capturedAccount.getAddress().getPostcode());
+        assertEquals(VALID_CITY, capturedAccount.getAddress().getCity());
+        assertEquals(VALID_COUNTRY, capturedAccount.getAddress().getCountry());
+        assertEquals(VALID_SUBURB, capturedAccount.getAddress().getSuburb());
         assertEquals("editProfilePage", path);
     }
 
     @Test
     void testSubmitEditProfileForm_invalidCity_returnEditProfileForm() {
         String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, VALID_SUBURB, INVALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
-        verify(model).addAttribute("emailText", VALID_EMAIL);
-        verify(model).addAttribute("fNameText", VALID_FIRST_NAME);
-        verify(model).addAttribute("lNameText", LAST_NAME);
-        verify(model).addAttribute("emailText", VALID_EMAIL);
-        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
-        verify(model).addAttribute("suburb", VALID_SUBURB);
         verify(model).addAttribute("cityError", "City contains invalid characters.");
         verify(model).addAttribute("cityClass", "is-invalid");
-        verify(model).addAttribute("postcode", VALID_POSTCODE);
+        verify(model).addAttribute(eq("account"), captor.capture());
+        Account capturedAccount = captor.getValue();
+        assertEquals(VALID_FIRST_NAME, capturedAccount.getFName());
+        assertEquals(LAST_NAME, capturedAccount.getLName());
+        assertEquals(VALID_EMAIL, capturedAccount.getEmail());
+        assertEquals(VALID_STREET_ADDRESS, capturedAccount.getAddress().getStreetAddress());
+        assertEquals(VALID_POSTCODE, capturedAccount.getAddress().getPostcode());
+        assertEquals(INVALID_CITY, capturedAccount.getAddress().getCity());
+        assertEquals(VALID_COUNTRY, capturedAccount.getAddress().getCountry());
+        assertEquals(VALID_SUBURB, capturedAccount.getAddress().getSuburb());
         assertEquals("editProfilePage", path);
     }
 
     @Test
     void testSubmitEditProfileForm_invalidSuburb_returnEditProfileForm() {
         String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, INVALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
-        verify(model).addAttribute("emailText", VALID_EMAIL);
-        verify(model).addAttribute("fNameText", VALID_FIRST_NAME);
-        verify(model).addAttribute("lNameText", LAST_NAME);
-        verify(model).addAttribute("emailText", VALID_EMAIL);
-        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburbError", "Suburb contains invalid characters.");
         verify(model).addAttribute("suburbClass", "is-invalid");
-        verify(model).addAttribute("city", VALID_CITY);
-        verify(model).addAttribute("country", VALID_COUNTRY);
-        verify(model).addAttribute("postcode", VALID_POSTCODE);
+        verify(model).addAttribute(eq("account"), captor.capture());
+        Account capturedAccount = captor.getValue();
+        assertEquals(VALID_FIRST_NAME, capturedAccount.getFName());
+        assertEquals(LAST_NAME, capturedAccount.getLName());
+        assertEquals(VALID_EMAIL, capturedAccount.getEmail());
+        assertEquals(VALID_STREET_ADDRESS, capturedAccount.getAddress().getStreetAddress());
+        assertEquals(VALID_POSTCODE, capturedAccount.getAddress().getPostcode());
+        assertEquals(VALID_CITY, capturedAccount.getAddress().getCity());
+        assertEquals(VALID_COUNTRY, capturedAccount.getAddress().getCountry());
+        assertEquals(INVALID_SUBURB, capturedAccount.getAddress().getSuburb());
+
         assertEquals("editProfilePage", path);
     }
 
     @Test
     void testSubmitEditProfileForm_invalidCountry_returnEditProfileForm() {
         String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, INVALID_COUNTRY, VALID_POSTCODE, model);
-        verify(model).addAttribute("emailText", VALID_EMAIL);
-        verify(model).addAttribute("fNameText", VALID_FIRST_NAME);
-        verify(model).addAttribute("lNameText", LAST_NAME);
-        verify(model).addAttribute("emailText", VALID_EMAIL);
-        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("countryError", "Country contains invalid characters.");
         verify(model).addAttribute("countryClass", "is-invalid");
-        verify(model).addAttribute("country", INVALID_COUNTRY);
-        verify(model).addAttribute("suburb", VALID_SUBURB);
-        verify(model).addAttribute("postcode", VALID_POSTCODE);
+        verify(model).addAttribute(eq("account"), captor.capture());
+        Account capturedAccount = captor.getValue();
+        assertEquals(VALID_FIRST_NAME, capturedAccount.getFName());
+        assertEquals(LAST_NAME, capturedAccount.getLName());
+        assertEquals(VALID_EMAIL, capturedAccount.getEmail());
+        assertEquals(VALID_STREET_ADDRESS, capturedAccount.getAddress().getStreetAddress());
+        assertEquals(VALID_POSTCODE, capturedAccount.getAddress().getPostcode());
+        assertEquals(VALID_CITY, capturedAccount.getAddress().getCity());
+        assertEquals(INVALID_COUNTRY, capturedAccount.getAddress().getCountry());
+        assertEquals(VALID_SUBURB, capturedAccount.getAddress().getSuburb());
         assertEquals("editProfilePage", path);
     }
 

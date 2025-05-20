@@ -22,7 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -334,7 +333,7 @@ public class DisplayRenovationsControllerIntegrationTest {
     @Test
     @Transactional
     @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
-    public void testSearchRenovationRecordsByQueryAndTags_RenovationsMatchQueryAndTags_ReturnsMatchingResults() throws Exception {
+    void testSearchRenovationRecordsByQueryAndTags_RenovationsMatchQueryAndTags_ReturnsMatchingResults() throws Exception {
         List<Tag> existingTags = new ArrayList<>();
         for (int i = 1; i <= 5; i++) {
             Tag tag = new Tag(VALID_TAG_NAME + i);
@@ -369,7 +368,7 @@ public class DisplayRenovationsControllerIntegrationTest {
 
         List<String> names = retrievedRecords.stream()
                 .map(RenovationRecord::getName)
-                .collect(Collectors.toList());
+                .toList();
 
         assertEquals(1, retrievedRecords.size());
         assertTrue(names.contains(RENOVATION_NAME));
@@ -379,7 +378,7 @@ public class DisplayRenovationsControllerIntegrationTest {
     @Test
     @Transactional
     @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
-    public void testSearchRenovationRecordsByQueryAndTags_RenovationsMatchEmptyQueryAndTag_ReturnsMatchingResults() throws Exception {
+    void testSearchRenovationRecordsByQueryAndTags_RenovationsMatchEmptyQueryAndTag_ReturnsMatchingResults() throws Exception {
         List<Tag> existingTags = new ArrayList<>();
         Tag tag = new Tag(VALID_TAG_NAME);
         tagService.saveTag(tag);
@@ -413,7 +412,7 @@ public class DisplayRenovationsControllerIntegrationTest {
 
         List<String> names = retrievedRecords.stream()
                 .map(RenovationRecord::getName)
-                .collect(Collectors.toList());
+                .toList();
 
         assertEquals(1, retrievedRecords.size());
         assertTrue(names.contains(RENOVATION_NAME));
@@ -423,7 +422,7 @@ public class DisplayRenovationsControllerIntegrationTest {
     @Test
     @Transactional
     @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
-    public void testSearchRenovationRecordsByQueryAndTags_TagDoesntExist_ReturnsNothing() throws Exception {
+    void testSearchRenovationRecordsByQueryAndTags_TagDoesntExist_ReturnsNothing() throws Exception {
 
         RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, List.of(), account, List.of());
         renovationRecordRepository.save(renovationRecord);
@@ -443,10 +442,6 @@ public class DisplayRenovationsControllerIntegrationTest {
                 (Page<RenovationRecord>) result.getModelAndView().getModel().get("records");
 
         List<RenovationRecord> retrievedRecords = retrievedRecordsPage.getContent();
-
-        List<String> names = retrievedRecords.stream()
-                .map(RenovationRecord::getName)
-                .collect(Collectors.toList());
 
         assertEquals(0, retrievedRecords.size());
     }

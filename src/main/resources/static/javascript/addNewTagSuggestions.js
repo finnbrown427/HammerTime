@@ -119,7 +119,9 @@ document.addEventListener("DOMContentLoaded", function() {
         }
         // Add class to current focus
         if (currentFocus >= 0 && currentFocus < items.length) {
-            items[currentFocus].classList.add('suggestion-active');
+            const currentItem = items[currentFocus];
+            currentItem.classList.add('suggestion-active');
+            currentItem.scrollIntoView({ block: "center", behavior: "smooth" });
         }
     }
 

@@ -63,8 +63,7 @@ public class RenovationRecordServiceTest {
 
 
     @Test
-    public void addRenovationRecordTest() {
-        // mock (spy) setup \/
+    public void testAddNewRecord_useAddRecordToMakeNewRecord_RecordIsCreated() {
         Mockito.doAnswer(invocation -> invocation.getArgument(0)).when(renovationRecordRepositorySpy).save(Mockito.any(RenovationRecord.class));
 
         RenovationRecord renovationRecord = new RenovationRecord("Mansion", "It's completely empty", null, mockAccount, null);
@@ -74,18 +73,15 @@ public class RenovationRecordServiceTest {
 
         renovationRecordService.addRenovationRecord(renovationRecord);
 
-        // get argument passed to formRepository.save() \/
         ArgumentCaptor<RenovationRecord> formResultCaptor = ArgumentCaptor.forClass(RenovationRecord.class);
         Mockito.verify(renovationRecordRepositorySpy).save(formResultCaptor.capture());
 
-        // validate argument passed is as expected \/
         RenovationRecord capturedRenovationRecord = formResultCaptor.getValue();
         Assertions.assertNotNull(capturedRenovationRecord);
         assertEquals("Mansion", capturedRenovationRecord.getName());
         assertEquals("It's completely empty", capturedRenovationRecord.getRenovationDescription());
 
 
-        // validate timestamp is set and is recent \/
         Assertions.assertNotNull(capturedRenovationRecord.getCreatedTimestamp());
         assertTrue(capturedRenovationRecord.getCreatedTimestamp().isAfter(LocalDateTime.now().minusSeconds(1)));
         assertTrue(capturedRenovationRecord.getCreatedTimestamp().isBefore(LocalDateTime.now().plusSeconds(1)));
@@ -93,7 +89,7 @@ public class RenovationRecordServiceTest {
 
 
     @Test
-    public void testNonUniqueNameDifferentId_ReturnsTrue() {
+    public void testNonUniqueName_DifferentId_ReturnsTrue() {
         RenovationRecord existingRecord = new RenovationRecord("House", "Old description", null, mockAccount, null);
         List<RenovationRecord> existingRecords = List.of(existingRecord);
 
@@ -109,7 +105,7 @@ public class RenovationRecordServiceTest {
 
 
     @Test
-    public void checkNameUniquenessWithUniqueName() {
+    public void testNameUniqueness_checkNameUniqueness_NameIsUnique() {
         Account mockAccount = Mockito.mock(Account.class);
         when(mockAccount.getId()).thenReturn(1L);
 
@@ -132,7 +128,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testNonUniqueNameSameId_ReturnsTrue() {
+    public void testNonUnique_nameSameId_ReturnsTrue() {
         Account mockAccount = Mockito.mock(Account.class);
         when(mockAccount.getId()).thenReturn(1L);
 
@@ -155,7 +151,7 @@ public class RenovationRecordServiceTest {
 
 
     @Test
-    public void getRenovationRecordbyIDTest() {
+    public void testRenovationRecord_getRenovationRecordby_IDTest() {
         RenovationRecord renovationRecord = new RenovationRecord("House", "What a lovely house!", null, mockAccount, null);
         Long renoID = 1L; // Set a valid ID
         renovationRecord.setId(renoID); // Manually set the ID
@@ -177,7 +173,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testDeleteRenovationRecordById_Success() {
+    public void testDelete_getRenovationRecordById_DeleteSuccess() {
         Long renovationRecordId = 1L;
         RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount, null);
         renovationRecord.setId(renovationRecordId);
@@ -193,7 +189,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testDeleteRenovationRecordById_NullId() {
+    public void testDelete_getRenovationRecordById_NullId() {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
             renovationRecordService.deleteRenovationRecordById(null);
         });
@@ -268,7 +264,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testGetRenovationRecord() {
+    public void testGetRenovationRecord_CreateRenovationRecord_ReturnsCorrectRecord() {
         // Arrange
         long accountId = 1L;
         RenovationRecord record1 = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount, null);
@@ -286,7 +282,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testSaveEdits() {
+    public void testSaveEdits_MakeValidEdits_CorrectlyUpdatesRecord() {
         RenovationRecord renovationRecord = new RenovationRecord("OldName", "OldDescription", new ArrayList<>(), mockAccount, null);
         Room room1 = new Room();
         room1.setName("Living Room");
@@ -304,7 +300,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testSaveEdits_EmptyRooms() {
+    public void testSaveEdits_EmptyRooms_SavesEditsCorrectly() {
         RenovationRecord renovationRecord = new RenovationRecord("OldName", "OldDescription", new ArrayList<>(), mockAccount, null);
         List<Room> newRooms = new ArrayList<>();
         Address address = new Address("1 Tester st", "TestSuburb", "Testville", "Testland", "8011");
@@ -317,7 +313,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testSaveEdits_NullRooms() {
+    public void testSaveEdits_NullRooms_SavesEditsWithoutRooms() {
         RenovationRecord renovationRecord = new RenovationRecord("OldName", "OldDescription", new ArrayList<>(), mockAccount, null);
         Address address = new Address("1 Tester st", "TestSuburb", "Testville", "Testland", "8011");
         renovationRecordService.saveEdits(renovationRecord, "NewName", "NewDescription", null, address);
