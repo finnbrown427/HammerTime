@@ -5,14 +5,18 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.AddressService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.validation.EmailValidator;
 import nz.ac.canterbury.seng302.homehelper.validation.PasswordValidator;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.Mockito;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockMultipartFile;
@@ -21,6 +25,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -29,8 +34,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -40,9 +44,9 @@ import static org.mockito.Mockito.times;
 public class AccountControllerTest {
 
     private AccountController accountController;
-    private AccountRepository accountRepository;
     private AuthenticationManager authenticationManager;
     private AccountService accountService;
+    private AddressService addressService;
     private Model model;
     private Authentication authentication;
     private RedirectAttributes redirectAttributes;
@@ -52,24 +56,38 @@ public class AccountControllerTest {
     private SecurityContext securityContext;
     private HttpServletRequest request;
     private Account account;
-    private final String VALID_FIRST_NAME = "John";
-    private final String INVALID_CHARACTER_NAME = "Doe+Doe";
-    private final String LAST_NAME = "Doe";
-    private final String VALID_EMAIL = "john.doe@uclive.ac.nz";
-    private final String VALID_PASSWORD = "aA1!1111";
-    private final String INVALID_PASSWORD = "password";
-    private final String LONG_NAME = "BobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBob";
+    public ArgumentCaptor<Account> captor = ArgumentCaptor.forClass(Account.class);
+    private static final String VALID_FIRST_NAME = "John";
+    private static final String INVALID_CHARACTER_NAME = "Doe+Doe";
+    private static final String LAST_NAME = "Doe";
+    private static final String VALID_EMAIL = "john.doe@uclive.ac.nz";
+    private static final String VALID_PASSWORD = "aA1!1111";
+    private static final String INVALID_PASSWORD = "password";
+    private static final String LONG_NAME = "BobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBobBob";
+
+    private static final String VALID_STREET_ADDRESS = "12 ilam road";
+    private static final String INVALID_STREET_ADDRESS = "12 ilam road!!";
+    private static final String VALID_SUBURB = "Redwood";
+    private static final String INVALID_SUBURB = "!!!!!!";
+    private static final String VALID_CITY = "Christchurch";
+    private static final String INVALID_CITY = "Christ!church";
+    private static final String VALID_COUNTRY = "New York";
+    private static final String INVALID_COUNTRY = "New York!!!";
+    private static final String VALID_POSTCODE = "123 West";
+    private static final String INVALID_POSTCODE = "1 23 West!!!";
 
     @BeforeEach
     void setUp() {
         accountService = Mockito.mock(AccountService.class);
         accountService.addAccount(new Account("jane@email.com", "Jane", "Doe", "P@ssword123"));
+        addressService = Mockito.mock(AddressService.class);
         authenticationManager = Mockito.mock(AuthenticationManager.class);
         emailService = Mockito.mock(EmailService.class);
-        accountController = new AccountController(accountService, authenticationManager, emailService);
         model = Mockito.mock(Model.class);
         redirectAttributes = Mockito.mock(RedirectAttributes.class);
         passwordValidator = Mockito.mock(PasswordValidator.class);
+        accountController = new AccountController(accountService, authenticationManager, emailService, addressService);
+        ReflectionTestUtils.setField(accountController, "appBaseUrl", "http://localhost:8080"); // As we aren't running the controller as @autowired, spring doesn't inject variable from app.properties, we have to inject the appBaseUrl manually
 
         request = Mockito.mock(HttpServletRequest.class);
         authentication = Mockito.mock(Authentication.class);
@@ -143,10 +161,7 @@ public class AccountControllerTest {
         String viewName = accountController.profilePage(model);
 
         Assertions.assertEquals("profilePage", viewName);
-        Mockito.verify(model).addAttribute("fNameText", "John");
-        Mockito.verify(model).addAttribute("lNameText", "Doe");
-        Mockito.verify(model).addAttribute("emailText", "john.doe@example.com");
-        Mockito.verify(model).addAttribute("createdTimestampText", LocalDate.of(2025, 1, 1));
+        Mockito.verify(model).addAttribute("account", account);
     }
 
     @Test
@@ -168,10 +183,7 @@ public class AccountControllerTest {
         String viewName = accountController.profilePage(model);
 
         Assertions.assertEquals("profilePage", viewName);
-        Mockito.verify(model).addAttribute("fNameText", "John");
-        Mockito.verify(model).addAttribute("lNameText", null);
-        Mockito.verify(model).addAttribute("emailText", "john.doe@example.com");
-        Mockito.verify(model).addAttribute("createdTimestampText", LocalDate.of(2025, 1, 1));
+        Mockito.verify(model).addAttribute("account", account);
     }
 
     @Test
@@ -193,10 +205,7 @@ public class AccountControllerTest {
         String viewName = accountController.profilePage(model);
 
         Assertions.assertEquals("profilePage", viewName);
-        Mockito.verify(model).addAttribute("fNameText", "Jòhn");
-        Mockito.verify(model).addAttribute("lNameText", null);
-        Mockito.verify(model).addAttribute("emailText", "jòhn.doe@example.com");
-        Mockito.verify(model).addAttribute("createdTimestampText", LocalDate.of(2025, 1, 1));
+        Mockito.verify(model).addAttribute("account", account);
     }
 
     @Test
@@ -213,10 +222,7 @@ public class AccountControllerTest {
         String viewName = accountController.profilePage(model);
 
         Assertions.assertEquals("profilePage", viewName);
-        Mockito.verify(model).addAttribute("fNameText", null);
-        Mockito.verify(model).addAttribute("lNameText", null);
-        Mockito.verify(model).addAttribute("emailText", null);
-        Mockito.verify(model).addAttribute("createdTimestampText", null);
+        Mockito.verify(model).addAttribute("account", account);
     }
 
     @Test
@@ -228,7 +234,7 @@ public class AccountControllerTest {
 
         String viewName = accountController.profilePage(model);
 
-        Assertions.assertEquals("redirect:/home", viewName);
+        Assertions.assertEquals("redirect:/login", viewName);
         Mockito.verify(model, Mockito.never()).addAttribute(Mockito.anyString(), Mockito.any());
     }
 
@@ -240,18 +246,16 @@ public class AccountControllerTest {
 
         String viewName = accountController.profilePage(model);
 
-        Assertions.assertEquals("redirect:/home", viewName);
+        Assertions.assertEquals("redirect:/login", viewName);
         Mockito.verify(model, Mockito.never()).addAttribute(Mockito.anyString(), Mockito.any());
     }
 
-    //FAILING TEST CHECK ISSUES WITH BEFORE TIMEOUT CALL GET ID IN ACCOUNT CONTROLLER
-    //TEST IS SAME AS UNIT TEST WITH SAME NAME AS WAS TRYING BOTH TYPES
     @Test
     void testSubmitForm_validCredentialsEntered_redirectToConfirmationPageAndStartTimeout() {
         when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
         when(accountService.addAccount(any(Account.class))).thenReturn(1L);
 
-        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
 
         assertEquals("redirect:/confirmation", userDetails);
         SecurityContextHolder.setContext(securityContext);
@@ -262,56 +266,81 @@ public class AccountControllerTest {
 
     @Test
     void testSubmitForm_leaveFirstNameEmpty_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = accountController.submitRegistrationForm(request, "", LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
+        String userDetails = accountController.submitRegistrationForm(request, "", LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
         verify(model).addAttribute("firstNameError", "First name cannot be empty");
         verify(model).addAttribute("firstNameClass", "is-invalid");
         verify(model).addAttribute("firstName", "");
         verify(model).addAttribute("lastName", LAST_NAME);
         verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
+        verify(model).addAttribute("country", VALID_COUNTRY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
         assertEquals("registrationPage", userDetails);
     }
 
     @Test
     void testSubmitForm_invalidCharactersInFirstName_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = accountController.submitRegistrationForm(request, INVALID_CHARACTER_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
+        String userDetails = accountController.submitRegistrationForm(request, INVALID_CHARACTER_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
         verify(model).addAttribute("firstNameError", "First name must only include letters, spaces, hyphens or apostrophes");
         verify(model).addAttribute("firstNameClass", "is-invalid");
         verify(model).addAttribute("firstName", INVALID_CHARACTER_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
         verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
+        verify(model).addAttribute("country", VALID_COUNTRY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
         assertEquals("registrationPage", userDetails);
     }
 
     @Test
     void testSubmitForm_firstNameTooLong_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = accountController.submitRegistrationForm(request, LONG_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
+        String userDetails = accountController.submitRegistrationForm(request, LONG_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
         verify(model).addAttribute("firstNameError", "First name must be 64 characters long or less");
         verify(model).addAttribute("firstNameClass", "is-invalid");
         verify(model).addAttribute("firstName", LONG_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
         verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
+        verify(model).addAttribute("country", VALID_COUNTRY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
         assertEquals("registrationPage", userDetails);
     }
 
     @Test
     void testSubmitForm_invalidCharactersInLastName_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, INVALID_CHARACTER_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, INVALID_CHARACTER_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
         verify(model).addAttribute("lastNameError", "Last name must only include letters spaces, hyphens or apostrophes");
         verify(model).addAttribute("lastNameClass", "is-invalid");
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", INVALID_CHARACTER_NAME);
         verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
+        verify(model).addAttribute("country", VALID_COUNTRY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
         assertEquals("registrationPage", userDetails);
     }
 
     @Test
     void testSubmitForm_lastNameTooLong_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LONG_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LONG_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
         verify(model).addAttribute("lastNameError", "Last name must be 64 characters long or less");
         verify(model).addAttribute("lastNameClass", "is-invalid");
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LONG_NAME);
         verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
+        verify(model).addAttribute("country", VALID_COUNTRY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
         assertEquals("registrationPage", userDetails);
     }
 
@@ -319,18 +348,23 @@ public class AccountControllerTest {
     void testSubmitForm_lastNameEmpty_returnProfilePage() {
         when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
         when(accountService.addAccount(any(Account.class))).thenReturn(1L);
-        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, "", VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, "", VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
         assertEquals("redirect:/confirmation", userDetails);
     }
 
     @Test
     void testSubmitForm_emailInputEmpty_returnRegistrationPageLoginUnsuccessful() {
-        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, "", VALID_PASSWORD, VALID_PASSWORD, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, "", VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
         verify(model, times(1)).addAttribute(eq("emailError"), eq("Email address must be in the form 'jane@doe.nz'"));
         verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
         verify(model).addAttribute("emailAddress", "");
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
+        verify(model).addAttribute("country", VALID_COUNTRY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
         assertEquals("registrationPage", userDetails);
     }
 
@@ -339,83 +373,271 @@ public class AccountControllerTest {
         when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
         accountService.addAccount(new Account(VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD));
         when(accountService.accountExists(VALID_EMAIL)).thenReturn(true);
-        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
         verify(model, times(1)).addAttribute(eq("emailError"),eq( "This email address is already in use"));
         verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
         verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
+        verify(model).addAttribute("country", VALID_COUNTRY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
         assertEquals("registrationPage", userDetails);
     }
 
     @Test
     void testSubmitForm_passwordAndConfirmPasswordDontMatch_returnRegistrationPageLoginUnsuccessful() {
         String DIFFERENT_PASSWORD = "1!aAaaaa";
-        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, DIFFERENT_PASSWORD, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, DIFFERENT_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
         verify(model).addAttribute("confirmPasswordError", "Passwords do not match");
         verify(model).addAttribute("confirmPasswordClass", "is-invalid");
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
         verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("country", VALID_COUNTRY);
+        verify(model).addAttribute("city", VALID_CITY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
         assertEquals("registrationPage", userDetails);
     }
 
     @Test
     void testSubmitForm_passwordWrongFormat_returnRegistrationPageLoginUnsuccessful() {
         String INVALID_PASSWORD = "password";
-        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, INVALID_PASSWORD, INVALID_PASSWORD, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, INVALID_PASSWORD, INVALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
         verify(model).addAttribute("passwordError", "Your password must be at least 8 characters long and include at least one uppercase letter, one lowercase letter, one number, and one special character.");
         verify(model).addAttribute("passwordClass", "is-invalid");
         verify(model).addAttribute("confirmPasswordClass", "is-invalid");
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
         verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("country", VALID_COUNTRY);
+        verify(model).addAttribute("city", VALID_CITY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
+        assertEquals("registrationPage", userDetails);
+    }
+
+    @Test
+    void testSubmitRegistrationForm_streetAddressInvalid_returnRegistrationPageLoginUnsuccessful() {
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,INVALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
+        verify(model).addAttribute("firstName", VALID_FIRST_NAME);
+        verify(model).addAttribute("lastName", LAST_NAME);
+        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("streetAddressError", "Street address contains invalid characters.");
+        verify(model).addAttribute("streetAddressClass", "is-invalid");
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("country", VALID_COUNTRY);
+        verify(model).addAttribute("city", VALID_CITY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
+        assertEquals("registrationPage", userDetails);
+    }
+
+    @Test
+    void testSubmitRegistrationForm_suburbInvalid_returnRegistrationPageLoginUnsuccessful() {
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, INVALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
+        verify(model).addAttribute("firstName", VALID_FIRST_NAME);
+        verify(model).addAttribute("lastName", LAST_NAME);
+        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburbError", "Suburb contains invalid characters.");
+        verify(model).addAttribute("suburbClass", "is-invalid");
+        verify(model).addAttribute("city", VALID_CITY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
+        assertEquals("registrationPage", userDetails);
+    }
+
+    @Test
+    void testSubmitRegistrationForm_cityInvalid_returnRegistrationPageLoginUnsuccessful() {
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, VALID_STREET_ADDRESS, VALID_SUBURB, INVALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
+        verify(model).addAttribute("firstName", VALID_FIRST_NAME);
+        verify(model).addAttribute("lastName", LAST_NAME);
+        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("cityError", "City contains invalid characters.");
+        verify(model).addAttribute("cityClass", "is-invalid");
+        verify(model).addAttribute("city", INVALID_CITY);
+        verify(model).addAttribute("country", VALID_COUNTRY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
+        assertEquals("registrationPage", userDetails);
+    }
+
+    @Test
+    void testSubmitRegistrationForm_countryInvalid_returnRegistrationPageLoginUnsuccessful() {
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, INVALID_COUNTRY, VALID_POSTCODE, model);
+        verify(model).addAttribute("firstName", VALID_FIRST_NAME);
+        verify(model).addAttribute("lastName", LAST_NAME);
+        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("countryError", "Country contains invalid characters.");
+        verify(model).addAttribute("countryClass", "is-invalid");
+        verify(model).addAttribute("country", INVALID_COUNTRY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
+        assertEquals("registrationPage", userDetails);
+    }
+
+    @Test
+    void testSubmitRegistrationForm_postcodeInvalid_returnRegistrationPageLoginUnsuccessful() {
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, INVALID_POSTCODE, model);
+        verify(model).addAttribute("firstName", VALID_FIRST_NAME);
+        verify(model).addAttribute("lastName", LAST_NAME);
+        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("postcodeError", "Postcode contains invalid characters.");
+        verify(model).addAttribute("postcodeClass", "is-invalid");
+        verify(model).addAttribute("country", VALID_COUNTRY);
+        verify(model).addAttribute("postcode", INVALID_POSTCODE);
         assertEquals("registrationPage", userDetails);
     }
 
     @Test
     void testSubmitForm_emailInvalidFormat_returnRegistrationPageLoginUnsuccessful() {
         String INVALID_EMAIL = "?!john.doeuclive.ac.nz";
-        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, INVALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, model);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, INVALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
         verify(model, times(1)).addAttribute(eq("emailError"), eq("Email address must be in the form 'jane@doe.nz'"));
         verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
         verify(model).addAttribute("emailAddress", INVALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
         assertEquals("registrationPage", userDetails);
     }
 
     @Test
     void testSubmitEditProfileForm_emptyFirstName_returnEditProfileForm() {
-        String path = accountController.submitEditProfileForm(request, "", LAST_NAME, VALID_EMAIL, model);
+        String path = accountController.submitEditProfileForm(request, "", LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
         verify(model).addAttribute("firstNameError", "First name cannot be empty");
         verify(model).addAttribute("firstNameClass", "is-invalid");
-        verify(model).addAttribute("fNameText", "");
-        verify(model).addAttribute("lNameText", LAST_NAME);
-        verify(model).addAttribute("emailText", VALID_EMAIL);
+        verify(model).addAttribute(eq("account"), captor.capture());
+        Account capturedAccount = captor.getValue();
+        assertEquals("", capturedAccount.getFName());
+        assertEquals(LAST_NAME, capturedAccount.getLName());
+        assertEquals(VALID_EMAIL, capturedAccount.getEmail());
+        assertEquals(VALID_STREET_ADDRESS, capturedAccount.getAddress().getStreetAddress());
+        assertEquals(VALID_POSTCODE, capturedAccount.getAddress().getPostcode());
+        assertEquals(VALID_CITY, capturedAccount.getAddress().getCity());
+        assertEquals(VALID_COUNTRY, capturedAccount.getAddress().getCountry());
+        assertEquals(VALID_SUBURB, capturedAccount.getAddress().getSuburb());
         assertEquals("editProfilePage", path);
     }
 
     @Test
     void testSubmitEditProfileForm_invalidFirstName_returnEditProfileForm() {
-        String path = accountController.submitEditProfileForm(request, INVALID_CHARACTER_NAME, LAST_NAME, VALID_EMAIL, model);
+        String path = accountController.submitEditProfileForm(request, INVALID_CHARACTER_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
         verify(model).addAttribute("firstNameError", "First name must only include letters, spaces, hyphens or apostrophes");
         verify(model).addAttribute("firstNameClass", "is-invalid");
-        verify(model).addAttribute("fNameText", INVALID_CHARACTER_NAME);
-        verify(model).addAttribute("lNameText", LAST_NAME);
-        verify(model).addAttribute("emailText", VALID_EMAIL);
+        verify(model).addAttribute(eq("account"), captor.capture());
+        Account capturedAccount = captor.getValue();
+        assertEquals(INVALID_CHARACTER_NAME, capturedAccount.getFName());
+        assertEquals(LAST_NAME, capturedAccount.getLName());
+        assertEquals(VALID_EMAIL, capturedAccount.getEmail());
+        assertEquals(VALID_STREET_ADDRESS, capturedAccount.getAddress().getStreetAddress());
+        assertEquals(VALID_POSTCODE, capturedAccount.getAddress().getPostcode());
+        assertEquals(VALID_CITY, capturedAccount.getAddress().getCity());
+        assertEquals(VALID_COUNTRY, capturedAccount.getAddress().getCountry());
+        assertEquals(VALID_SUBURB, capturedAccount.getAddress().getSuburb());
         assertEquals("editProfilePage", path);
     }
 
     @Test
     void testSubmitEditProfileForm_emailExistsAndDoesntBelongToCurrentUser_returnEditProfileForm() {
         when(accountService.accountExists(VALID_EMAIL)).thenReturn(true);
-        String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, model);
+        String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
         verify(model, times(1)).addAttribute(eq("emailError"), eq("This email address is already in use"));
         verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
-        verify(model).addAttribute("fNameText", VALID_FIRST_NAME);
-        verify(model).addAttribute("lNameText", LAST_NAME);
-        verify(model).addAttribute("emailText", VALID_EMAIL);
+        verify(model).addAttribute(eq("account"), captor.capture());
+        Account capturedAccount = captor.getValue();
+        assertEquals(VALID_FIRST_NAME, capturedAccount.getFName());
+        assertEquals(LAST_NAME, capturedAccount.getLName());
+        assertEquals(VALID_EMAIL, capturedAccount.getEmail());
+        assertEquals(VALID_STREET_ADDRESS, capturedAccount.getAddress().getStreetAddress());
+        assertEquals(VALID_POSTCODE, capturedAccount.getAddress().getPostcode());
+        assertEquals(VALID_CITY, capturedAccount.getAddress().getCity());
+        assertEquals(VALID_COUNTRY, capturedAccount.getAddress().getCountry());
+        assertEquals(VALID_SUBURB, capturedAccount.getAddress().getSuburb());
+        assertEquals("editProfilePage", path);
+    }
+
+    @Test
+    void testSubmitEditProfileForm_invalidStreetAddress_returnEditProfileForm() {
+        String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",INVALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
+        verify(model).addAttribute("streetAddressError", "Street address contains invalid characters.");
+        verify(model).addAttribute("streetAddressClass", "is-invalid");
+        verify(model).addAttribute(eq("account"), captor.capture());
+        Account capturedAccount = captor.getValue();
+        assertEquals(VALID_FIRST_NAME, capturedAccount.getFName());
+        assertEquals(LAST_NAME, capturedAccount.getLName());
+        assertEquals(VALID_EMAIL, capturedAccount.getEmail());
+        assertEquals(INVALID_STREET_ADDRESS, capturedAccount.getAddress().getStreetAddress());
+        assertEquals(VALID_POSTCODE, capturedAccount.getAddress().getPostcode());
+        assertEquals(VALID_CITY, capturedAccount.getAddress().getCity());
+        assertEquals(VALID_COUNTRY, capturedAccount.getAddress().getCountry());
+        assertEquals(VALID_SUBURB, capturedAccount.getAddress().getSuburb());
+        assertEquals("editProfilePage", path);
+    }
+
+    @Test
+    void testSubmitEditProfileForm_invalidCity_returnEditProfileForm() {
+        String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, VALID_SUBURB, INVALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
+        verify(model).addAttribute("cityError", "City contains invalid characters.");
+        verify(model).addAttribute("cityClass", "is-invalid");
+        verify(model).addAttribute(eq("account"), captor.capture());
+        Account capturedAccount = captor.getValue();
+        assertEquals(VALID_FIRST_NAME, capturedAccount.getFName());
+        assertEquals(LAST_NAME, capturedAccount.getLName());
+        assertEquals(VALID_EMAIL, capturedAccount.getEmail());
+        assertEquals(VALID_STREET_ADDRESS, capturedAccount.getAddress().getStreetAddress());
+        assertEquals(VALID_POSTCODE, capturedAccount.getAddress().getPostcode());
+        assertEquals(INVALID_CITY, capturedAccount.getAddress().getCity());
+        assertEquals(VALID_COUNTRY, capturedAccount.getAddress().getCountry());
+        assertEquals(VALID_SUBURB, capturedAccount.getAddress().getSuburb());
+        assertEquals("editProfilePage", path);
+    }
+
+    @Test
+    void testSubmitEditProfileForm_invalidSuburb_returnEditProfileForm() {
+        String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, INVALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
+        verify(model).addAttribute("suburbError", "Suburb contains invalid characters.");
+        verify(model).addAttribute("suburbClass", "is-invalid");
+        verify(model).addAttribute(eq("account"), captor.capture());
+        Account capturedAccount = captor.getValue();
+        assertEquals(VALID_FIRST_NAME, capturedAccount.getFName());
+        assertEquals(LAST_NAME, capturedAccount.getLName());
+        assertEquals(VALID_EMAIL, capturedAccount.getEmail());
+        assertEquals(VALID_STREET_ADDRESS, capturedAccount.getAddress().getStreetAddress());
+        assertEquals(VALID_POSTCODE, capturedAccount.getAddress().getPostcode());
+        assertEquals(VALID_CITY, capturedAccount.getAddress().getCity());
+        assertEquals(VALID_COUNTRY, capturedAccount.getAddress().getCountry());
+        assertEquals(INVALID_SUBURB, capturedAccount.getAddress().getSuburb());
+
+        assertEquals("editProfilePage", path);
+    }
+
+    @Test
+    void testSubmitEditProfileForm_invalidCountry_returnEditProfileForm() {
+        String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, INVALID_COUNTRY, VALID_POSTCODE, model);
+        verify(model).addAttribute("countryError", "Country contains invalid characters.");
+        verify(model).addAttribute("countryClass", "is-invalid");
+        verify(model).addAttribute(eq("account"), captor.capture());
+        Account capturedAccount = captor.getValue();
+        assertEquals(VALID_FIRST_NAME, capturedAccount.getFName());
+        assertEquals(LAST_NAME, capturedAccount.getLName());
+        assertEquals(VALID_EMAIL, capturedAccount.getEmail());
+        assertEquals(VALID_STREET_ADDRESS, capturedAccount.getAddress().getStreetAddress());
+        assertEquals(VALID_POSTCODE, capturedAccount.getAddress().getPostcode());
+        assertEquals(VALID_CITY, capturedAccount.getAddress().getCity());
+        assertEquals(INVALID_COUNTRY, capturedAccount.getAddress().getCountry());
+        assertEquals(VALID_SUBURB, capturedAccount.getAddress().getSuburb());
         assertEquals("editProfilePage", path);
     }
 
@@ -466,13 +688,13 @@ public class AccountControllerTest {
     }
 
     @Test
-    void tryToAccessConfirmationCodePage_UserNotLoggedIn_RedirectToHomePage() {
+    void tryToAccessConfirmationCodePage_UserNotLoggedIn_RedirectToLoginPage() {
         Mockito.when(securityContext.getAuthentication()).thenReturn(null);
         SecurityContextHolder.setContext(securityContext);
 
         String result = accountController.confirmationPage();
 
-        assertEquals("redirect:/home", result);
+        assertEquals("redirect:/login", result);
     }
 
     @Test
@@ -524,17 +746,22 @@ public class AccountControllerTest {
 
     @Test
     void testSubmitPasswordForm_newPasswordsDontMatch_returnEditPasswordForm() {
+        Account account = new Account("john.doe@example.com", "John", "Doe", "password");
+        String newPassword = "newPassword1!";
+        String confirmPassword = "1anotherNewPassword!";
+
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
         Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
-        Mockito.when(account.getEmail()).thenReturn("john@example.com");
         Mockito.when(accountService.isValidPassword(account.getEmail(), VALID_PASSWORD)).thenReturn(true);
+        Mockito.when(passwordValidator.validatePassword(newPassword, confirmPassword, model, account, false, false, false, false, false, true, true)).thenReturn(true);
 
         SecurityContextHolder.setContext(securityContext);
-        String view = accountController.updatePassword(request, VALID_PASSWORD, "newPassword1!", "1anotherNewPassword!", model);
+
+        String view = accountController.updatePassword(request, VALID_PASSWORD, newPassword, confirmPassword, model);
         verify(model).addAttribute("confirmPasswordError", "The new passwords do not match");
         verify(model).addAttribute("confirmPasswordClass", "is-invalid");
         assertEquals("editPasswordPage", view);
@@ -542,14 +769,17 @@ public class AccountControllerTest {
 
     @Test
     void testSubmitPasswordForm_newPasswordWrongFormat_returnEditPasswordForm() {
+        Account account = new Account("john.doe@example.com", "John", "Doe", "password");
+
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
         Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
-        Mockito.when(account.getEmail()).thenReturn("john@example.com");
         Mockito.when(accountService.isValidPassword(account.getEmail(), VALID_PASSWORD)).thenReturn(true);
+        Mockito.when(passwordValidator.validatePassword(INVALID_PASSWORD, INVALID_PASSWORD, model, account, false, false, false, false, false, true, true)).thenReturn(true);
+
         SecurityContextHolder.setContext(securityContext);
 
         String view = accountController.updatePassword(request, VALID_PASSWORD, INVALID_PASSWORD, INVALID_PASSWORD, model);
@@ -560,14 +790,17 @@ public class AccountControllerTest {
 
     @Test
     void testSubmitPasswordForm_oldPasswordDoesntMatch_returnEditPasswordForm() {
+        Account account = new Account("john.doe@example.com", "John", "Doe", "password");
+
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
         Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
-        Mockito.when(account.getEmail()).thenReturn("john@example.com");
         Mockito.when(accountService.isValidPassword(account.getEmail(), VALID_PASSWORD)).thenReturn(false);
+        Mockito.when(passwordValidator.validatePassword(VALID_PASSWORD, VALID_PASSWORD, model, account, false, false, false, false, false, true, true)).thenReturn(true);
+
         SecurityContextHolder.setContext(securityContext);
 
         String view = accountController.updatePassword(request, VALID_PASSWORD, INVALID_PASSWORD, INVALID_PASSWORD, model);
@@ -588,10 +821,16 @@ public class AccountControllerTest {
         when(authentication.getName()).thenReturn("jane@email.com");
         when(accountService.getAccountByEmail("jane@email.com")).thenReturn(account);
 
-        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(jpgFile);
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getScheme()).thenReturn("http");
+        when(request.getServerName()).thenReturn("localhost");
+        when(request.getServerPort()).thenReturn(8080);
+        when(request.getContextPath()).thenReturn("");
+
+        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(jpgFile, request);
 
         assertEquals(200, response.getStatusCodeValue());
-        verify(accountService).updateProfilePicture(account, "http://localhost:8080/images/user_123.jpg");
+        verify(accountService).updateProfilePicture(account, "/images/user_123.jpg");
     }
 
     @Test
@@ -606,10 +845,16 @@ public class AccountControllerTest {
         when(authentication.getName()).thenReturn("jane@email.com");
         when(accountService.getAccountByEmail("jane@email.com")).thenReturn(account);
 
-        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(svgFile);
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getScheme()).thenReturn("http");
+        when(request.getServerName()).thenReturn("localhost");
+        when(request.getServerPort()).thenReturn(8080);
+        when(request.getContextPath()).thenReturn("");
+
+        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(svgFile, request);
 
         assertEquals(200, response.getStatusCodeValue());
-        verify(accountService).updateProfilePicture(account, "http://localhost:8080/images/user_456.svg");
+        verify(accountService).updateProfilePicture(account, "/images/user_456.svg");
     }
 
     @Test
@@ -624,10 +869,16 @@ public class AccountControllerTest {
         when(authentication.getName()).thenReturn("jane@email.com");
         when(accountService.getAccountByEmail("jane@email.com")).thenReturn(account);
 
-        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(pngFile);
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getScheme()).thenReturn("http");
+        when(request.getServerName()).thenReturn("localhost");
+        when(request.getServerPort()).thenReturn(8080);
+        when(request.getContextPath()).thenReturn("");
+
+        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(pngFile, request);
 
         assertEquals(200, response.getStatusCodeValue());
-        verify(accountService).updateProfilePicture(account, "http://localhost:8080/images/user_789.png");
+        verify(accountService).updateProfilePicture(account, "/images/user_789.png");
     }
 
    @Test
@@ -639,7 +890,14 @@ public class AccountControllerTest {
         when(authentication.isAuthenticated()).thenReturn(true);
         when(authentication.getName()).thenReturn("john.doe@example.com");
         when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
-        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(file);
+
+       HttpServletRequest request = mock(HttpServletRequest.class);
+       when(request.getScheme()).thenReturn("http");
+       when(request.getServerName()).thenReturn("localhost");
+       when(request.getServerPort()).thenReturn(8080);
+       when(request.getContextPath()).thenReturn("");
+
+        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(file, request);
         assertEquals("Image must be of type png, jpg or svg", response.getBody().get("error"));
     }
 
@@ -654,7 +912,13 @@ public class AccountControllerTest {
         when(authentication.getName()).thenReturn("john.doe@example.com");
         when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
 
-        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(file);
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getScheme()).thenReturn("http");
+        when(request.getServerName()).thenReturn("localhost");
+        when(request.getServerPort()).thenReturn(8080);
+        when(request.getContextPath()).thenReturn("");
+
+        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(file, request);
         assertEquals("Image must be less than 10MB", response.getBody().get("error"));
     }
 
@@ -668,7 +932,13 @@ public class AccountControllerTest {
         when(authentication.getName()).thenReturn("john.doe@example.com");
         when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
 
-        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(emptyFile);
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getScheme()).thenReturn("http");
+        when(request.getServerName()).thenReturn("localhost");
+        when(request.getServerPort()).thenReturn(8080);
+        when(request.getContextPath()).thenReturn("");
+
+        ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(emptyFile, request);
         assertEquals("No file uploaded", response.getBody().get("error"));
     }
 
@@ -680,7 +950,13 @@ public class AccountControllerTest {
         Mockito.when(accountService.accountExists(email)).thenReturn(true);
         Mockito.when(accountService.getAccountByEmail(email)).thenReturn(account);
 
-        String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(email, model));
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getScheme()).thenReturn("http");
+        when(request.getServerName()).thenReturn("localhost");
+        when(request.getServerPort()).thenReturn(8080);
+        when(request.getContextPath()).thenReturn("");
+
+        String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(email, model, request));
         Mockito.verify(accountService, times(1)).saveResetPasswordToken(eq(account), anyString());
         Mockito.verify(emailService, times(1)).sendResetPasswordEmail(eq(email), anyString());
         Mockito.verify(model).addAttribute("confirmationMessage", "An email was sent to the address if it was recognised");
@@ -693,7 +969,13 @@ public class AccountControllerTest {
         String email = "nonexistent@uclive.ac.nz";
         Mockito.when(accountService.accountExists(email)).thenReturn(false);
 
-        String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(email, model));
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getScheme()).thenReturn("http");
+        when(request.getServerName()).thenReturn("localhost");
+        when(request.getServerPort()).thenReturn(8080);
+        when(request.getContextPath()).thenReturn("");
+
+        String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(email, model, request));
 
         Mockito.verify(accountService, Mockito.never()).getAccountByEmail(Mockito.anyString());
         Mockito.verify(accountService, Mockito.never()).saveResetPasswordToken(Mockito.any(Account.class), Mockito.anyString());
@@ -710,7 +992,13 @@ public class AccountControllerTest {
         Mockito.when(accountService.accountExists(invalidEmail)).thenReturn(false);
         Mockito.when(emailValidator.validateEmail("invalid-email", false, model, "", false, false, false, false, false)).thenReturn(true);
 
-        String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(invalidEmail, model));
+        HttpServletRequest request = mock(HttpServletRequest.class);
+        when(request.getScheme()).thenReturn("http");
+        when(request.getServerName()).thenReturn("localhost");
+        when(request.getServerPort()).thenReturn(8080);
+        when(request.getContextPath()).thenReturn("");
+
+        String view = assertDoesNotThrow(() -> accountController.submitPasswordResetRequest(invalidEmail, model, request));
 
         Mockito.verify(accountService, Mockito.never()).getAccountByEmail(Mockito.anyString());
         Mockito.verify(accountService, Mockito.never()).saveResetPasswordToken(Mockito.any(Account.class), Mockito.anyString());

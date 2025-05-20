@@ -1,0 +1,195 @@
+package nz.ac.canterbury.seng302.homehelper.integration.controller;
+
+import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Random;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class BackToSearchPageButtonIntegrationTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private RenovationRecordService renovationRecordService; // Autowire a real service
+
+    @Autowired
+    private RenovationRecordRepository renovationRecordRepository;
+
+    @MockBean
+    private AccountService accountService; // Mock the account service
+
+    @Autowired
+    private AccountRepository accountRepository;
+
+    private static final String RENOVATION_NAME = "House";
+    private static final String RENOVATION_DESCRIPTION = "Living room renovation";
+    private static final String ACCOUNT_EMAIL = "bob@email.com";
+    private static final String ACCOUNT_FNAME = "bob";
+    private static final String ACCOUNT_LNAME = "bobson";
+    private static final String ACCOUNT_PASSWORD = "P4$$word";
+    private Account account;
+
+    @AfterEach
+    void tearDown() {
+        renovationRecordRepository.deleteAll();
+        accountRepository.deleteAll();
+    }
+
+    @BeforeEach
+    void setUp() {
+        account = new Account(ACCOUNT_EMAIL, ACCOUNT_FNAME, ACCOUNT_LNAME, ACCOUNT_PASSWORD);
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(ACCOUNT_EMAIL);
+        Mockito.when(accountService.getAccountByEmail(ACCOUNT_EMAIL)).thenReturn(account);
+    }
+
+    private void addTestPublicData(Account account) {
+        List<String> recordNames = Arrays.asList("Public Renovation", "Public Upgrade", "Public Room Remodel", "Public Makeover", "Public Conversion");
+        Random random = new Random();
+
+        List<RenovationRecord> renovationRecords = new ArrayList<>();
+
+        for (int i = 0; i < 5; i++) {
+            RenovationRecord renovationRecord = new RenovationRecord(recordNames.get(random.nextInt(recordNames.size())), "Renovation Record Description Goes Here", new ArrayList<>(), account, List.of());
+            renovationRecord.setIsPublic(true);
+            LocalDate baseDate = LocalDate.now().minusDays(1); // yesterday
+            LocalDateTime dateTime = baseDate.atStartOfDay()
+                    .plusHours(random.nextInt(24))
+                    .plusMinutes(random.nextInt(60))
+                    .plusSeconds(random.nextInt(60));
+            renovationRecord.setCreatedTimestamp(dateTime);
+
+            renovationRecordService.save(renovationRecord);
+            renovationRecords.add(renovationRecord);
+        }
+    }
+
+    @Test
+    @WithMockUser(username = ACCOUNT_EMAIL, roles = "CONFIRMED")
+    void testSearchModelAttributesPersist_FromRenovationDetailsToSearchPage_QueryPersists() throws Exception {
+        // Create a renovation record
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, new ArrayList<>(), account, List.of());
+        renovationRecord.setIsPublic(true);
+        renovationRecordService.save(renovationRecord);
+
+        // Add test public data
+        addTestPublicData(account);
+
+        String query = "kitchen";
+        String tags = "[carpentry]";
+        int parentPage = 1;
+
+        mockMvc.perform(get("/" + renovationRecord.getId() + "/browseRenovationDetails")
+                        .param("isSearching", "true")
+                        .param("query", query)
+                        .param("tags", tags)
+                        .param("parentPage", String.valueOf(parentPage))
+                        .param("pageSize", "1"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("renovationRecord"))
+                .andExpect(model().attribute("query", query))
+                .andExpect(model().attribute("isSearching", true))
+                .andExpect(model().attribute("parentPage", parentPage))
+                .andReturn();
+
+        mockMvc.perform(get("/renovationSearchResultsPage")
+                        .param("query", query))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("query", query))
+                .andExpect(model().attribute("parentPage", parentPage));
+    }
+
+    @Test
+    @WithMockUser(username = ACCOUNT_EMAIL, roles = "CONFIRMED")
+    void testGoToBrowseRenovationDetailsPage_UserIsSearching_BackToSearchButtonExists() throws Exception {
+        // Create a renovation record
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, new ArrayList<>(), account, List.of());
+        renovationRecord.setIsPublic(true);
+        renovationRecordService.save(renovationRecord);
+
+        // Add test public data
+        addTestPublicData(account);
+
+        String query = "kitchen";
+        String tags = "[carpentry]";
+        int parentPage = 2;
+
+        MvcResult result = mockMvc.perform(get("/" + renovationRecord.getId() + "/browseRenovationDetails")
+                        .param("isSearching", "true")
+                        .param("query", query)
+                        .param("tags", tags)
+                        .param("parentPage", String.valueOf(parentPage))
+                        .param("pageSize", "1"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("renovationRecord"))
+                .andExpect(model().attribute("query", query))
+                .andExpect(model().attribute("isSearching", true))
+                .andExpect(model().attribute("parentPage", parentPage))
+                .andReturn();
+
+        String content = result.getResponse().getContentAsString();
+        assertTrue(content.contains("Back to search results"), "Expected HTML to contain 'Back to search results'");
+    }
+
+    @Test
+    @WithMockUser(username = ACCOUNT_EMAIL, roles = "CONFIRMED")
+    void testGoToBrowseRenovationDetailsPage_UserIsNotSearching_BackToSearchButtonDoesNotExist() throws Exception {
+        // Create a renovation record
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, new ArrayList<>(), account, List.of());
+        renovationRecord.setIsPublic(true);
+        renovationRecordService.save(renovationRecord);
+
+        // Add test public data
+        addTestPublicData(account);
+
+        String query = "kitchen";
+        String tags = "[carpentry]";
+        int parentPage = 2;
+
+        MvcResult result = mockMvc.perform(get("/" + renovationRecord.getId() + "/browseRenovationDetails")
+                        .param("isSearching", "false")
+                        .param("query", query)
+                        .param("tags", tags)
+                        .param("parentPage", String.valueOf(parentPage))
+                        .param("pageSize", "1"))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("renovationRecord"))
+                .andExpect(model().attribute("query", query))
+                .andExpect(model().attribute("isSearching", false))
+                .andExpect(model().attribute("parentPage", parentPage))
+                .andReturn();
+
+        String content = result.getResponse().getContentAsString();
+        assertFalse(content.contains("Back to search results"), "Expected HTML to contain 'Back to search results'");
+    }
+}

@@ -1,10 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.AddressService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,10 +16,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.parameters.P;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
@@ -45,17 +45,25 @@ public class EditPasswordTest {
     private AccountService accountService;
 
     @MockBean
+    private AddressService addressService;
+
+    @MockBean
     private EmailService emailService;
 
     //Manual setup of MockMvc
     @PostConstruct
     public void setupMockMvc() {mockMvc = MockMvcBuilders.standaloneSetup(accountController).build();}
 
-    private final String VALID_FIRST_NAME = "John";
-    private final String LAST_NAME = "Doe";
-    private final String VALID_EMAIL = "john.doe@uclive.ac.nz";
+    private static final String VALID_FIRST_NAME = "John";
+    private static final String LAST_NAME = "Doe";
+    private static final String VALID_EMAIL = "john.doe@uclive.ac.nz";
     private static final String VALID_OLD_PASSWORD = "P@ssword1";
     private static final String VALID_NEW_PASSWORD = "aA1!1111";
+    private static final String STREET_ADDRESS = "12 Ilam road";
+    private static final String SUBURB = "Redwood";
+    private static final String CITY = "Christchurch";
+    private static final String POSTCODE = "1234";
+    private final String COUNTRY = "UK";
 
     public Account retrievedUser;
 
@@ -67,7 +75,12 @@ public class EditPasswordTest {
                 .param("lastName", LAST_NAME)
                 .param("username", VALID_EMAIL)
                 .param("password", VALID_OLD_PASSWORD)
-                .param("confirmPassword", VALID_OLD_PASSWORD));
+                .param("confirmPassword", VALID_OLD_PASSWORD)
+                .param("streetAddress",STREET_ADDRESS)
+                .param("suburb", SUBURB)
+                .param("city", CITY)
+                .param("country", COUNTRY)
+                .param("postcode", POSTCODE));
         // Check the account has been added to persistence and has correct values
         retrievedUser = accountService.getAccountByEmail(VALID_EMAIL);
         assertEquals(retrievedUser.getFName(), VALID_FIRST_NAME);
@@ -134,6 +147,7 @@ public class EditPasswordTest {
         String EMPTY_PASSWORD = "";
         String DIFFERENT_PASSWORD = "differentPassword";
         String SHORT_PASSWORD = "short";
+        String CONTAINS_PROFILE_DETAILS_PASSWORD = "JohnDoe123!";
 
         return Stream.of(
                 Arguments.of(INCORRECT_OLD_PASSWORD, VALID_NEW_PASSWORD, VALID_NEW_PASSWORD),
@@ -142,7 +156,8 @@ public class EditPasswordTest {
                 Arguments.of(EMPTY_PASSWORD, EMPTY_PASSWORD, EMPTY_PASSWORD),
                 Arguments.of(VALID_OLD_PASSWORD, VALID_NEW_PASSWORD, EMPTY_PASSWORD),
                 Arguments.of(VALID_OLD_PASSWORD, VALID_NEW_PASSWORD, DIFFERENT_PASSWORD),
-                Arguments.of(VALID_OLD_PASSWORD, SHORT_PASSWORD, SHORT_PASSWORD)
+                Arguments.of(VALID_OLD_PASSWORD, SHORT_PASSWORD, SHORT_PASSWORD),
+                Arguments.of(VALID_OLD_PASSWORD, CONTAINS_PROFILE_DETAILS_PASSWORD, CONTAINS_PROFILE_DETAILS_PASSWORD)
         );
     }
 

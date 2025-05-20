@@ -8,7 +8,7 @@
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
 
-<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-myRenovations}, '/main')}"></nav>
+<nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <script>
     /* Resets cursor on load, more user-friendly */
@@ -18,7 +18,7 @@
 </script>
 
 <body>
-<div class="container mt-5">
+<div class="container mt-5 mb-5">
     <div class="myRenovationsTitle">
         <a th:href="@{/myRenovations}" class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
             <h2>My Renovations</h2>
@@ -32,53 +32,56 @@
 
         <!-- Form for editing renovation -->
         <form action="#" method="post" th:action="@{/editRenovationRecord/{id}/update(id=${renovationRecord.id})}" th:object="${renovationRecord}">
-            <div class="mb-3">
-                <p class="label-alternate">Name: (must be unique)</p>
-                <input type="text" class="form-control" id="name" placeholder="Name"
-                       th:name="name" th:value="${displayName}"  th:classappend="${nameClass}" autofocus />
+            <div class="form-floating mb-3" style="margin-bottom: 20px;">
+                <input type="text" class="form-control rounded-3" id="name" placeholder="Name"
+                       th:name="name" th:value="${displayName}" th:classappend="${nameClass}" autofocus />
+                <label for="name">Name (must be unique)</label>
                 <div class="invalid-feedback" th:text="${nameError}"></div>
-                <input type="hidden" name="originalName" th:value="${renovationRecord.name}" /> <!--Storing original name as a hidden field - from ChatGPT-->
+                <input type="hidden" name="originalName" th:value="${renovationRecord.name}" />
+                <!--Storing original name as a hidden field - from ChatGPT-->
             </div>
-            <div class="mb-3">
-                <label for="renovationDescription" class="form-label label-alternate">Renovation Description:</label>
+
+            <div class="form-floating mb-3" style="margin-bottom: 20px;">
+        <textarea class="form-control rounded-3" id="renovationDescription" placeholder="Description"
+                  th:name="renovationDescription" th:text="${displayRenovationDescription}" th:classappend="${descriptionClass}" style="height: 100px;" data-cy="renovationDescription"></textarea>
+                <label for="renovationDescription">Renovation Description</label>
                 <div class="invalid-feedback" th:text="${descriptionError}"></div>
-                <textarea class="form-control" id="renovationDescription" placeholder="Description"
-                          th:name="renovationDescription" th:text="${renovationRecord.renovationDescription}" th:classappend="${descriptionClass}" data-cy="renovationDescription"
-                          autofocus></textarea>
                 <p class="character-count label-alternate2">
                     <span id="char">0</span>/512
                 </p>
             </div>
-            <div class="mb-3">
-                <label for="listOfRooms" class="form-label label-alternate">List of Rooms:</label>
-                <div class="invalid-feedback" th:text="${roomError}"></div>
-                <div class="ListOfRooms">
-                    <input type="text" class="form-control" id="listOfRooms" th:classappend="${roomClass}" placeholder="Room Name">
-                    <button type="button" class="btn submission-button" id="addRoom" >Add Room</button>
+
+            <div class="mb-3" style="margin-bottom: 20px;">
+                <div class="form-floating">
+                    <input type="text" class="form-control rounded-3" id="listOfRooms" th:classappend="${roomClass}" placeholder="Room Name" th:name="floatingRoomName" th:value="${displayFloatingRoomName}" />
+                    <div class="invalid-feedback" th:text="${roomError}"></div>
+                    <label for="listOfRooms">Room Name</label>
                 </div>
-                <ul id="myUL">
-                    <li th:each="room, iterStat : ${displayRooms}"
-                        th:id="'room-' + ${room.id}"
-                        th:if="${iterStat.index != 0 or (room != null and #strings.trim(room.name) != '' and (nameValidityRegex == null or room.name.matches(nameValidityRegex)))}">
-                        <span th:text="${room.name}"></span>
-                        <input type="hidden" name="rooms" th:value="${room.name + ':' + room.id}" />
-                    </li>
-                </ul>
             </div>
 
-            <!-- Error Messages -->
-            <div th:if="${errorMessage != null and #strings.trim(errorMessage) != ''}" class="alert alert-danger mt-3" role="alert">
-                <span th:text="${errorMessage}"></span>
+            <div class="d-flex gap-2 align-items-start mb-3">
+                <button type="button" class="btn submission-button" id="addRoom">Add Room</button>
             </div>
+
+            <ul id="myUL">
+                <li th:each="room, iterStat : ${displayRooms}"
+                    th:id="'room-' + ${room.id}"
+                    th:if="${iterStat.index != 0 or (room != null and #strings.trim(room.name) != '' and (nameValidityRegex == null or room.name.matches(nameValidityRegex)))}">
+                    <span th:text="${room.name}"></span>
+                    <input type="hidden" name="rooms" th:value="${room.name + ':' + room.id}" />
+                </li>
+            </ul>
+            <input type="hidden" name="roomErrorExists" id="hasError" value="false">
+            <div th:insert="~{fragments/addressField.html :: address-fields (${renovationRecord.address})}"></div>
             <button type="submit" class="btn submission-button" style="margin-right: 5px;">Submit</button>
-            <a th:href="@{/myRenovations}" class="btn btn-secondary">Cancel</a>
+            <a th:href="@{/{id}/renovationDetails(id=${renovationRecord.id})}" class="btn btn-secondary">Cancel</a>
         </form>
-    </div>
 
-    <div class="mt-4">
-        <a th:href="@{/home}" class="btn btn-secondary">Back to Home</a>
     </div>
 </div>
+
+<!-- JavaScript to toggle the search form visibility -->
+<script th:src="@{/javascript/searchBar.js}"> </script>
 
 <script> //Logic for the active character count - help from chatGPT to debug
 let area = document.getElementById('renovationDescription')
@@ -91,15 +94,37 @@ area.addEventListener('input', function () {
 });
 </script>
 
+<script>
+    // Prevent form submission when pressing Enter key in the room input field
+    document.getElementById('listOfRooms').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('addRoom').click();
+        }
+    });
+
+    document.querySelector('form').addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.target !== document.getElementById('listOfRooms')) {
+            return;
+        }
+    });
+</script>
+
+
 <script th:inline="javascript">
-    /*<![CDATA[*/
-    const csrf_token = /*[[${_csrf.token}]]*/ 'token';
-    /*]]>*/
 
     document.addEventListener("DOMContentLoaded", function () {
         const roomList = document.querySelector("#myUL");
         const roomInput = document.querySelector("#listOfRooms");
         const addRoomButton = document.querySelector("#addRoom");
+
+        const roomErrorDiv = document.querySelector('#listOfRooms + .invalid-feedback');
+        const hasErrorField = document.getElementById('hasError');
+        if (roomErrorDiv && roomErrorDiv.textContent.trim().length > 0) {
+            hasErrorField.value = true;
+        } else {
+            hasErrorField.value = false;
+        }
 
         let rooms = [];
 
@@ -143,10 +168,9 @@ area.addEventListener('input', function () {
             const roomName = roomInput.value.trim();
             if (!roomName) return; // Don't add empty rooms
 
-            const roomNameValidityRegex =  /^[\p{L}\d\s'-]*$/u;
-
             // Send to the controller using AJAX
-            fetch('/add-room-edit', {
+            const addRoomUrl = /*[[@{/add-room-create}]]*/ '';
+            fetch(addRoomUrl, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
@@ -172,17 +196,19 @@ area.addEventListener('input', function () {
                             errorMessageDiv.remove();
                         }
                     } else {
-                        // If error message div exists, update its text content
-                        if (errorMessageDiv) {
-                            errorMessageDiv.textContent = data; // Set the error message in the div
+                        roomInput.value = roomName;
+                        roomInput.classList.add('is-invalid');
+
+                        const roomErrorDiv = document.querySelector('#listOfRooms + .invalid-feedback');
+                        if (roomErrorDiv && !roomErrorDiv.textContent) {
+                            roomErrorDiv.textContent = data;
+                        }
+
+                        const hasErrorField = document.getElementById('hasError');
+                        if (roomErrorDiv && roomErrorDiv.textContent.trim().length > 0) {
+                            hasErrorField.value = true;
                         } else {
-                            roomInput.classList.add('is-invalid');
-                            // If no error message div exists, create and append one
-                            const errorDiv = document.createElement('div');
-                            errorDiv.classList.add('alert', 'alert-danger', 'mt-3');
-                            errorDiv.textContent = data;
-                            const formContainer = document.querySelector('.card');
-                            formContainer.querySelector('form').insertBefore(errorDiv, formContainer.querySelector('button[type="submit"]'));
+                            hasErrorField.value = false;
                         }
                     }
                 })

@@ -10,20 +10,34 @@ import java.util.List;
 @Entity
 @Table(name = "renovation_record_task")
 public class Task {
+    public static final int MAX_DESCRIPTION_LENGTH = 512;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 512)
     private String name;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = MAX_DESCRIPTION_LENGTH)
     private String description;
 
     @Column(nullable = true)
     private LocalDate date;
 
-    @ManyToMany // This creates a new table named renovation_record
+    @Column
+    private String icon = "wrench-adjustable-circle.svg";
+
+    @Column
+    private boolean isDefaultIcon = true;
+
+    // ChatGPT helped here to make sure that there was only a single join table
+    @ManyToMany
+    @JoinTable(
+            name = "task_room",
+            joinColumns = @JoinColumn(name = "task_id"),
+            inverseJoinColumns = @JoinColumn(name = "room_id")
+    )
     private List<Room> rooms;
 
     @ManyToOne
@@ -94,4 +108,16 @@ public class Task {
     public Long getRenovationRecordID() {
         return renovationRecord.getId();
     }
+
+    public void setIcon(String icon) {
+        this.icon = icon;
+    }
+
+    public String getIcon() {
+        return icon;
+    }
+
+    public boolean getIsDefaultIcon() {return isDefaultIcon;}
+
+    public void setIsDefaultIcon(boolean defaultIcon) {isDefaultIcon = defaultIcon;}
 }

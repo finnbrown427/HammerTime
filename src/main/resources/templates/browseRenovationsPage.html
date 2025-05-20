@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Browse Renovations</title>
+  <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+  <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+</head>
+
+
+<nav th:insert="~{fragments/general.html :: navbar_general_with_search( ~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
+
+<body>
+
+<div>
+  <div class="container mt-5 mb-5">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-center">
+      <div class="myRenovationsTitle">
+        <h2 class="page-title">
+          Browse Renovations
+        </h2>
+      </div>
+    </div>
+
+    <div class="card p-4 shadow-sm">
+      <h4 class="card-title mb-4">Public Renovation Records:</h4>
+
+      <div class="container">
+        <div class="row justify-content-center align-items-stretch">
+          <div id="renovationRecordsContainer"
+               th:insert="~{fragments/renovationRecords :: renovationRecords(${pagedRecords}, ${currentPage}, ${totalPages}, ${baseUrl})}">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="pageInfo"
+     th:data-current-page="${currentPage}"
+     th:data-total-pages="${totalPages}"
+     th:data-total-elements="${totalElements}"
+     style="display: none;">
+</div>
+
+</body>
+</html>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/javascript/searchBar.js}"> </script>
+
+<script th:inline="javascript">
+  /*<![CDATA[*/
+  const baseCount = 9;
+  const mediumWindowCount = 8;
+  const smallWindowCount = 4;
+  /*]]>*/
+</script>
+<script th:src="@{/javascript/paginationPageCalculation.js}"></script>

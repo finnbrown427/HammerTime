@@ -22,6 +22,16 @@ label {
     color: #959595;
 }
 
+.navbar-browse-button {
+    background: white;
+    color: black;
+    width: 180px;
+    box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
+}
+.navbar-browse-button:hover {
+    background: #b3b3b3;
+}
+
 .navbar-button {
     background: white;
     color: black;
@@ -31,6 +41,15 @@ label {
 .navbar-button:hover {
     background: #b3b3b3;
 }
+
+.search-button:hover {
+    opacity: 0.8;
+}
+
+.close-search-button:hover {
+    opacity: 0.8;
+}
+
 .submission-button {
     min-width: 80px;
     background: #7D1D25;
@@ -42,6 +61,25 @@ label {
     background: #671920;
     color: white;
 }
+
+.page-title {
+    color: #000000;
+    font-size: 36px;
+}
+
+.back-button {
+    min-width: 80px;
+    background: #7D1D25;
+    border: none;
+    color: white;
+    font-size: 15px;
+}
+
+.back-button:hover {
+    background: #671920;
+    color: white;
+}
+
 .secondary-button {
     min-width: 80px;
     background-color: #6c757d;
@@ -53,6 +91,37 @@ label {
     background: #5a6167;
     color: white;
 }
+
+
+.modal-submission-button {
+    min-width: 40px;
+    background: #7D1D25;
+    border: none;
+    display: inline-block;
+    white-space: nowrap;
+    box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
+    color: white;
+}
+.modal-submission-button:hover {
+    background: #671920;
+    color: white;
+}
+.modal-secondary-button {
+    min-width: 40px;
+    background-color: #6c757d;
+    display: inline-block;
+    white-space: nowrap;
+    border: none;
+    box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
+    color: white
+}
+.modal-secondary-button:hover {
+    background: #5a6167;
+    color: white;
+}
+
+
+
 .headerLink {
     text-decoration: none;
     color: inherit;
@@ -61,9 +130,8 @@ label {
     border-color: #dc3545;
     padding-right: 0.75rem;
     background: none;
+    box-shadow: none !important; /* Remove the default Bootstrap shadow for tag input*/
 }
-
-
 
 /* Alternate styles for renovation records (gho74) */
 .label-alternate {
@@ -77,8 +145,7 @@ label {
     font-weight: bold;
 }
 .myRenovationsTitle {
-    margin-bottom: 30px;
-
+    margin-bottom: 12px;
 }
 
  .ListOfRooms {
@@ -174,9 +241,6 @@ label {
     border: 1px solid #ddd;
 }
 
-
-
-
 .summary-bar {
     cursor: pointer;
     padding: 10px;
@@ -194,3 +258,418 @@ label {
     object-fit: cover;
     border-radius: 50%;
 }
+
+.triangle-delete {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 80px;
+    height: 80px;
+    background-color: #dc3545;
+    clip-path: polygon(100% 0%, 100% 100%, 0% 0%);
+    text-indent: -9999px;
+    z-index: 2; /*Ensure button is on top of the stretched card with <a> */
+}
+
+.triangle-delete:hover {
+    border-top-color: #bb2d3b; /* Darker red on hover */
+    border-right-color: #bb2d3b;
+}
+
+.triangle-delete:active {
+    border-top-color: #a62733; /* Darker red on hover */
+    border-right-color: #a62733;
+    border-bottom-color: transparent;
+    border-left-color: transparent;
+}
+
+.triangle-text {
+    position: absolute;
+    color: white;
+    top: 0;
+    right: 10px;
+    pointer-events: none;
+    z-index: 3; /*Ensure element is positioned above triangle delete button*/
+}
+
+.suggestion-active {
+    background-color: #bde4ff;
+}
+
+.transparent-plus-btn {
+    position: absolute;
+    top: -30px;
+    right: -30px;
+    width: 40px;
+    height:40px;
+    font-weight: bold;
+    font-size: 20px;
+    opacity: 0.65;
+    border-radius: 50%;
+    border: 3px solid black;
+    background-image: url('../images/Plus_icon.png');
+    background-size: contain;
+    padding: 0;
+    transition: background 0.2s;
+}
+
+.transparent-plus-btn:focus {
+    outline: none;
+    border: 3px solid #0b5dd8;
+    box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.4);
+    border-radius: 50%;
+}
+
+.plus-btn {
+    margin-top: 16px;
+    height: 30px;
+    width: 30px;
+    background-image: url('../images/white-plus-lg.svg');
+    background-size: 70%; /* Scales down the icon to 50% of the button size */
+    background-repeat: no-repeat; /* Ensures the image doesn't repeat */
+    background-position: center; /* Centers the icon within the button */
+}
+
+.transparent-plus-btn:hover{
+    opacity: 0.8;
+}
+
+.tag-input-wrapper {
+    display: flex;
+    margin-top: 0px;
+    margin-bottom: 0px;
+}
+
+.tag-input-fullscreen {
+    margin-top: 16px;
+    margin-right: 16px;
+    width: 300px;
+    height: 30px;
+    font-size: 16px;
+    padding: 0 8px;
+}
+
+.tag-add-button {
+    margin-left: 0px;
+    margin-top: 16px;
+    height: 30px;
+    width: 30px;
+    font-size: 18px;
+    font-weight: bold;
+    color: white;
+    background-color: #007bff;
+    border-top: 2px solid #ccc;
+    border-bottom: 2px solid #ccc;
+    border-right: 2px solid #ccc;
+    border-left: 2px solid #ccc;
+    border-radius: 0 5px 5px 0;
+}
+
+.tag-add-button:hover {
+    filter: brightness(0.8);
+}
+
+.tag-close-button {
+    height: 100%;
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.tag-close-button:focus {
+    background-color: #f44336;
+    color: white;
+    outline: none;
+}
+
+/*ChatGPT helped here making the tag styling work better with the searching*/
+
+/* keep your UL reset as-is */
+#tagUL {
+    list-style-type: none;
+    padding-left: 0;
+    margin-left: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.tag-li {
+    position: relative;
+    padding: 0px 24px 0px 8px;
+    border: 2px solid #7D1D25;
+    margin-top: 10px;
+    border-radius: 0.25rem;
+    background: #fff;
+    vertical-align: middle;
+
+    @media (min-width: 0px) {
+        min-width: 100%;
+        max-width: 100%;
+        margin-bottom:4px;
+    }
+    @media (min-width: 992px) {
+        margin-right: 4px;
+        min-width: 10%;
+        max-width: 50%;
+    }
+    @media (min-width: 1200px) {
+        margin-right: 4px;
+        min-width: 5%;
+        max-width: 30%;
+    }
+}
+
+.tag-li.expanded {
+    @media (min-width: 900px) {
+        max-width: none;
+    }
+}
+
+.tag-text {
+    display: inline-block;
+    align-content: center;
+    max-width: 100%;
+    flex:1;
+    height:100%;
+    cursor: pointer;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.tag-text.expanded {
+    overflow: visible;
+    white-space: normal;
+    text-overflow: unset;
+    word-break: break-word;
+    hyphens: auto;
+}
+
+#tagUL {
+    list-style-type: none;
+    padding-left: 0;
+    margin-left: 0;
+}
+
+.public-checkbox .form-check-input {
+    cursor: pointer;
+    box-shadow: none;
+    border-color: black;
+}
+
+.public-checkbox .form-check-input:checked {
+    cursor: pointer;
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.public-checkbox .form-check-label {
+    cursor: pointer;
+
+    @media (min-width: 0px) {
+        font-size: 1em;
+    }
+
+    /* Large screens (desktops) */
+    @media (min-width: 1200px) {
+        font-size: 0.8em;;
+    }
+}
+
+.public-checkbox:hover {
+    border-color: #08509e;
+}
+
+.public-checkbox .form-check-input:focus {
+    /*Consistent with bootstrap btn-primary*/
+    color: #fff;
+    border-color: #0a58ca;
+    border-width: 1px;
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.5);
+}
+
+.suggestion-warning {
+    color: black; /* Bootstrap danger color */
+    opacity: 0.75;
+}
+
+.query-truncate {
+    min-height: 25px;
+    display: block;
+    max-width: 100%;
+    white-space: pre;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+button:disabled {
+    background-color: #bababa;
+    color: #575757;
+    cursor: not-allowed;
+}
+
+input:disabled {
+    background-color: #bababa;
+    color: #000000;
+    cursor: not-allowed;
+}
+
+.icon-button {
+    width: 70px;
+    height: 70px;
+    background-color: #eee;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 20px;
+}
+
+.icon-button:hover {
+    background-color: #ddd;
+}
+
+.icon-button:focus,
+.icon-modal-close-button:focus {
+    outline: 2px solid #0d6efd;
+    outline-offset: 2px;
+}
+
+.icon-button:hover.selected-icon {
+    outline: 3px solid #7D1D25;
+    border-radius: 8px;
+}
+.icon-button:focus.selected-icon {
+    outline: 3px solid #7D1D25;
+    border-radius: 8px;
+}
+.icon-button.selected-icon {
+    outline: 3px solid #7D1D25;
+    border-radius: 8px;
+}
+
+.icon-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 1050;
+    transform: translate(-50%, -50%);
+    background: #fff;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 1rem;
+    display: none;
+}
+
+.icon-modal-open {
+    overflow: hidden;
+}
+
+.icon-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1040;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: none;
+}
+
+.icon-modal-close-button {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    transition: background-color 0.2s ease;
+    padding: 0;
+}
+
+.icon-modal-close-button:hover {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.icon-modal-close-button img {
+    display: block;
+}
+
+.icon-image {
+    width: 100px;
+    height: auto;
+}
+
+@media (min-width: 576px) {
+    .icon-image {
+        width: 120px;
+    }
+}
+
+@media (min-width: 768px) {
+    .icon-image {
+        width: 150px;
+    }
+}
+
+@media (min-width: 992px) {
+    .icon-image {
+        width: 180px;
+    }
+}
+
+@media (min-width: 1200px) {
+    .icon-image {
+        width: 200px;
+    }
+}
+
+.suggestion-items {
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.selected-section {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px 0;
+}
+
+.suggestions-divider {
+    margin: 4px 0;
+    border: none;
+    border-top: 1px solid #7d1d25;
+}
+
+.selected-section-container {
+    padding: 0 10px;
+}
+
+.selected-section-title {
+    display: block;
+    margin-bottom: 0.5em;
+    font-weight: bold;
+}
+
+.selected-section {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.title-above-tag-suggestions{
+    font-weight: bold;
+    margin-bottom: 0.5em;
+}
+
+
+
+

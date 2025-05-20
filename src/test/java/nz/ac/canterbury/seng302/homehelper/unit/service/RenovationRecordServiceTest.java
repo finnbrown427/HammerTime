@@ -1,8 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Account;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
@@ -65,8 +63,7 @@ public class RenovationRecordServiceTest {
 
 
     @Test
-    public void addRenovationRecordTest() {
-        // mock (spy) setup \/
+    public void testAddNewRecord_useAddRecordToMakeNewRecord_RecordIsCreated() {
         Mockito.doAnswer(invocation -> invocation.getArgument(0)).when(renovationRecordRepositorySpy).save(Mockito.any(RenovationRecord.class));
 
         RenovationRecord renovationRecord = new RenovationRecord("Mansion", "It's completely empty", null, mockAccount, null);
@@ -76,18 +73,15 @@ public class RenovationRecordServiceTest {
 
         renovationRecordService.addRenovationRecord(renovationRecord);
 
-        // get argument passed to formRepository.save() \/
         ArgumentCaptor<RenovationRecord> formResultCaptor = ArgumentCaptor.forClass(RenovationRecord.class);
         Mockito.verify(renovationRecordRepositorySpy).save(formResultCaptor.capture());
 
-        // validate argument passed is as expected \/
         RenovationRecord capturedRenovationRecord = formResultCaptor.getValue();
         Assertions.assertNotNull(capturedRenovationRecord);
         assertEquals("Mansion", capturedRenovationRecord.getName());
         assertEquals("It's completely empty", capturedRenovationRecord.getRenovationDescription());
 
 
-        // validate timestamp is set and is recent \/
         Assertions.assertNotNull(capturedRenovationRecord.getCreatedTimestamp());
         assertTrue(capturedRenovationRecord.getCreatedTimestamp().isAfter(LocalDateTime.now().minusSeconds(1)));
         assertTrue(capturedRenovationRecord.getCreatedTimestamp().isBefore(LocalDateTime.now().plusSeconds(1)));
@@ -95,7 +89,7 @@ public class RenovationRecordServiceTest {
 
 
     @Test
-    public void testNonUniqueNameDifferentId_ReturnsTrue() {
+    public void testNonUniqueName_DifferentId_ReturnsTrue() {
         RenovationRecord existingRecord = new RenovationRecord("House", "Old description", null, mockAccount, null);
         List<RenovationRecord> existingRecords = List.of(existingRecord);
 
@@ -111,7 +105,7 @@ public class RenovationRecordServiceTest {
 
 
     @Test
-    public void checkNameUniquenessWithUniqueName() {
+    public void testNameUniqueness_checkNameUniqueness_NameIsUnique() {
         Account mockAccount = Mockito.mock(Account.class);
         when(mockAccount.getId()).thenReturn(1L);
 
@@ -134,7 +128,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testNonUniqueNameSameId_ReturnsTrue() {
+    public void testNonUnique_nameSameId_ReturnsTrue() {
         Account mockAccount = Mockito.mock(Account.class);
         when(mockAccount.getId()).thenReturn(1L);
 
@@ -157,7 +151,7 @@ public class RenovationRecordServiceTest {
 
 
     @Test
-    public void getRenovationRecordbyIDTest() {
+    public void testRenovationRecord_getRenovationRecordby_IDTest() {
         RenovationRecord renovationRecord = new RenovationRecord("House", "What a lovely house!", null, mockAccount, null);
         Long renoID = 1L; // Set a valid ID
         renovationRecord.setId(renoID); // Manually set the ID
@@ -179,7 +173,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testDeleteRenovationRecordById_Success() {
+    public void testDelete_getRenovationRecordById_DeleteSuccess() {
         Long renovationRecordId = 1L;
         RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount, null);
         renovationRecord.setId(renovationRecordId);
@@ -195,7 +189,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testDeleteRenovationRecordById_NullId() {
+    public void testDelete_getRenovationRecordById_NullId() {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
             renovationRecordService.deleteRenovationRecordById(null);
         });
@@ -270,7 +264,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testGetRenovationRecord() {
+    public void testGetRenovationRecord_CreateRenovationRecord_ReturnsCorrectRecord() {
         // Arrange
         long accountId = 1L;
         RenovationRecord record1 = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount, null);
@@ -288,15 +282,16 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testSaveEdits() {
+    public void testSaveEdits_MakeValidEdits_CorrectlyUpdatesRecord() {
         RenovationRecord renovationRecord = new RenovationRecord("OldName", "OldDescription", new ArrayList<>(), mockAccount, null);
         Room room1 = new Room();
         room1.setName("Living Room");
         Room room2 = new Room();
         room2.setName("Bedroom");
         List<Room> newRooms = Arrays.asList(room1, room2);
+        Address address = new Address("1 Tester st", "TestSuburb", "Testville", "Testland", "8011");
 
-        renovationRecordService.saveEdits(renovationRecord, "NewName", "NewDescription", newRooms);
+        renovationRecordService.saveEdits(renovationRecord, "NewName", "NewDescription", newRooms, address);
 
         assertEquals("NewName", renovationRecord.getName());
         assertEquals("NewDescription", renovationRecord.getRenovationDescription());
@@ -305,11 +300,11 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testSaveEdits_EmptyRooms() {
+    public void testSaveEdits_EmptyRooms_SavesEditsCorrectly() {
         RenovationRecord renovationRecord = new RenovationRecord("OldName", "OldDescription", new ArrayList<>(), mockAccount, null);
         List<Room> newRooms = new ArrayList<>();
-
-        renovationRecordService.saveEdits(renovationRecord, "NewName", "NewDescription", newRooms);
+        Address address = new Address("1 Tester st", "TestSuburb", "Testville", "Testland", "8011");
+        renovationRecordService.saveEdits(renovationRecord, "NewName", "NewDescription", newRooms, address);
 
         assertEquals("NewName", renovationRecord.getName());
         assertEquals("NewDescription", renovationRecord.getRenovationDescription());
@@ -318,10 +313,10 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testSaveEdits_NullRooms() {
+    public void testSaveEdits_NullRooms_SavesEditsWithoutRooms() {
         RenovationRecord renovationRecord = new RenovationRecord("OldName", "OldDescription", new ArrayList<>(), mockAccount, null);
-
-        renovationRecordService.saveEdits(renovationRecord, "NewName", "NewDescription", null);
+        Address address = new Address("1 Tester st", "TestSuburb", "Testville", "Testland", "8011");
+        renovationRecordService.saveEdits(renovationRecord, "NewName", "NewDescription", null, address);
 
         assertEquals("NewName", renovationRecord.getName());
         assertEquals("NewDescription", renovationRecord.getRenovationDescription());
@@ -329,6 +324,117 @@ public class RenovationRecordServiceTest {
         verify(renovationRecordRepositorySpy).save(renovationRecord);
     }
 
+    @Test
+    public void testRemoveTag_RenovationRecordHasTag_TagRemoved() {
+        RenovationRecord renovationRecord = new RenovationRecord("TestRenoRecord", "OldDescription", new ArrayList<>(), mockAccount, null);
+        Tag tag = new Tag("TestTag");
+        tag.setId(1L);
+        tag.addRenovationRecord(renovationRecord);
+        renovationRecord.setTags(List.of(tag));
 
+        renovationRecordService.removeTagFromRenovationRecord(renovationRecord, Math.toIntExact(tag.getId()));
+
+        assertTrue(renovationRecord.getTags().isEmpty());
+    }
+
+    @Test
+    public void testRemoveTag_RenovationRecordDoesNotHasTag_NoChange() {
+        RenovationRecord renovationRecord = new RenovationRecord("TestRenoRecord", "OldDescription", new ArrayList<>(), mockAccount, null);
+        Tag tag = new Tag("TestTag");
+        tag.setId(1L);
+        tag.addRenovationRecord(renovationRecord);
+        renovationRecord.setTags(List.of(tag));
+
+        int tagToRemove = 100000;
+
+        renovationRecordService.removeTagFromRenovationRecord(renovationRecord, tagToRemove);
+
+        assertEquals(1, renovationRecord.getTags().size());
+    }
+
+    @Test
+    public void testAddTagToRenovationRecord_RenovationRecordHasTag_ReturnFalse() {
+        Long renovationRecordId = 1L;
+        RenovationRecord renovationRecord = new RenovationRecord("TestRenoRecord", "OldDescription", new ArrayList<>(), mockAccount, null);
+        Tag tag = new Tag("TestTag");
+        renovationRecord.setTags(List.of(tag));
+        when(renovationRecordRepositorySpy.findById(renovationRecordId)).thenReturn(Optional.of(renovationRecord));
+
+        boolean isAdded = renovationRecordService.addTagToRenovationRecord(renovationRecordId, tag);
+
+        assertFalse(isAdded);
+        assertEquals(1, renovationRecord.getTags().size());
+    }
+
+    @Test
+    public void testAddTagToRenovationRecord_RenovationRecordDoesNotHaveTag_ReturnTrueAndTagAdded() {
+        Long renovationRecordId = 1L;
+        RenovationRecord renovationRecord = new RenovationRecord("TestRenoRecord", "OldDescription", new ArrayList<>(), mockAccount, null);
+        Tag tag = new Tag("TestTag");
+
+        when(renovationRecordRepositorySpy.findById(renovationRecordId)).thenReturn(Optional.of(renovationRecord));
+        when(renovationRecordRepositorySpy.save(renovationRecord)).thenReturn(renovationRecord);
+
+        boolean isAdded = renovationRecordService.addTagToRenovationRecord(renovationRecordId, tag);
+
+        assertTrue(isAdded);
+        assertEquals(1, renovationRecord.getTags().size());
+    }
+
+    @Test
+    public void testSearchRenovationRecordsByQuery_RenovationsMatchQuery_ReturnsMatchingResults() {
+        RenovationRecord record1 = new RenovationRecord("Bathroom Reno", "Tile and plumbing", new ArrayList<>(), mockAccount, null);
+        RenovationRecord record2 = new RenovationRecord("Kitchen Reno", "New cabinets and tile", new ArrayList<>(), mockAccount, null);
+        RenovationRecord record3 = new RenovationRecord("Garage", "Paint job", new ArrayList<>(), mockAccount, null);
+
+        when(renovationRecordRepositorySpy.findByAccountIdAndQuery(accountId, "tile")).thenReturn(List.of(record1, record2));
+
+        List<RenovationRecord> results = renovationRecordService.searchMyRenovationRecords(accountId, "tile");
+
+        assertEquals(2, results.size());
+        assertTrue(results.contains(record1));
+        assertTrue(results.contains(record2));
+        assertFalse(results.contains(record3));
+    }
+
+    @Test
+    public void testSearchPublicRecordsByQuery_RenovationsMatchQuery_ReturnsMatchingResults() {
+        RenovationRecord record1 = new RenovationRecord("Bathroom Reno", "Tile and plumbing", new ArrayList<>(), mockAccount, null);
+        RenovationRecord record2 = new RenovationRecord("Kitchen Reno", "New cabinets and tile", new ArrayList<>(), mockAccount, null);
+        RenovationRecord record3 = new RenovationRecord("Garage", "Paint job", new ArrayList<>(), mockAccount, null);
+
+        record1.setIsPublic(true);
+        record2.setIsPublic(true);
+        record3.setIsPublic(true);
+
+        when(renovationRecordRepositorySpy.findByPublicAndQuery("tile")).thenReturn(List.of(record1, record2));
+
+        List<RenovationRecord> results = renovationRecordService.searchPublicRecords("tile");
+
+        assertEquals(2, results.size());
+        assertTrue(results.contains(record1));
+        assertTrue(results.contains(record2));
+        assertFalse(results.contains(record3));
+    }
+
+    @Test
+    public void testSearchPublicRecordsByQuery_RenovationsDoNotMatchQuery_ReturnsNoResults() {
+        RenovationRecord record1 = new RenovationRecord("Bathroom Reno", "Tile and plumbing", new ArrayList<>(), mockAccount, null);
+        RenovationRecord record2 = new RenovationRecord("Kitchen Reno", "New cabinets and tile", new ArrayList<>(), mockAccount, null);
+        RenovationRecord record3 = new RenovationRecord("Garage", "Paint job", new ArrayList<>(), mockAccount, null);
+
+        record1.setIsPublic(true);
+        record2.setIsPublic(true);
+        record3.setIsPublic(true);
+
+        when(renovationRecordRepositorySpy.findByPublicAndQuery("bad search query")).thenReturn(List.of());
+
+        List<RenovationRecord> results = renovationRecordService.searchPublicRecords("tile");
+
+        assertEquals(0, results.size());
+        assertFalse(results.contains(record1));
+        assertFalse(results.contains(record2));
+        assertFalse(results.contains(record3));
+    }
 
 }

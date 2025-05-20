@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
@@ -162,9 +163,10 @@ public class AccountServiceTest {
         String newFirstName = "Sandra";
         String newLastName = "Perry";
         String newEmail = "Sandra@Perry.com";
+        Address address = new Address("Street", "City", "State", "Country", "Postcode");
 
-        accountService.updateAccount(newFirstName, newLastName, newEmail, EMAIL_1);
-        verify(accountRepositorySpy).updateAccountBy(newFirstName, newLastName, newEmail, EMAIL_1);
+        accountService.updateAccount(newFirstName, newLastName, newEmail, EMAIL_1, address);
+        verify(accountRepositorySpy).updateAccountBy(newFirstName, newLastName, newEmail, EMAIL_1, address);
     }
 
     @Test
@@ -286,5 +288,13 @@ public class AccountServiceTest {
         when(account.getRenovationRecords()).thenReturn(List.of(renovationRecord));
 
         assertFalse(accountService.checkRenovationRecordBelongsToUser(account, renovationRecord.getId() + 200));
+    }
+
+    @Test
+    void accountExists_trimmedWhitespace_duplicateDetected() {
+        Account mockAccount = new Account("jimmy@gmail.com", "Jimmy", "Doe", "password123");
+        when(accountRepositorySpy.findByEmail("jimmy@gmail.com")).thenReturn(mockAccount); // Mock the repository method
+        boolean isTaken = accountService.accountExists("    jimmy@gmail.com    "); // Test with trimmed email
+        assertTrue(isTaken); // Assert that the email is detected as duplicate
     }
 }

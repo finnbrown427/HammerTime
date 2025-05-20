@@ -1,0 +1,63 @@
+<div th:fragment="pagination(currentPage, totalPages, baseUrl)" class="d-flex flex-column align-items-center justify-content-center mt-3" th:if="${totalPages > 0}">
+    <nav>
+        <ul class="pagination">
+            <!-- First -->
+            <li th:if="${totalPages > 10}" th:classappend="${currentPage == 1} ? 'disabled'" class="page-item">
+                <a class="page-link" th:href="${baseUrl + (1)}">First</a>
+            </li>
+
+            <!-- Prev -->
+            <li th:classappend="${currentPage == 1} ? 'disabled'" class="page-item">
+                <a class="page-link" th:href="${baseUrl + (currentPage - 1)}">Prev</a>
+            </li>
+
+            <!-- Pages (really small screens) -->
+            <li class="page-item d-inline-block d-sm-none active">
+                <a class="page-link" th:href="${baseUrl + currentPage}" th:text="${currentPage}">1</a>
+            </li>
+
+            <!-- Pages otherwise -->
+            <li class="page-item d-none d-sm-inline-block"
+                th:each="i : ${#numbers.sequence(
+                      currentPage > 2 ? currentPage - 2 : 1,
+                      totalPages < currentPage + 2 ? totalPages : currentPage + 2)}"
+                th:classappend="${i == currentPage} ? ' active'">
+                <a class="page-link" th:href="${baseUrl + i}" th:text="${i}">1</a>
+            </li>
+
+            <!-- Next -->
+            <li th:classappend="${currentPage == totalPages} ? 'disabled'" class="page-item">
+                <a class="page-link" th:href="${baseUrl + (currentPage + 1)}">Next</a>
+            </li>
+
+            <!-- Last -->
+            <li th:if="${totalPages > 10}" th:classappend="${currentPage == totalPages} ? 'disabled'" class="page-item">
+                <a class="page-link" th:href="${baseUrl + (totalPages)}">Last</a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Input -->
+    <div th:if="${totalPages > 10}" class="d-flex justify-content-center mt-2">
+        <div class="d-flex align-items-center gap-2">
+            <div class="d-flex flex-column align-items-center position-relative">
+                <input type="number"
+                       th:attr="max=${totalPages}"
+                       th:value="${currentPage}"
+                       id="pageInput"
+                       class="form-control text-center"
+                       style="width: 80px;" />
+                <div id="paginationInputError" class="invalid-feedback text-start w-100" style="display: none;"></div>
+            </div>
+            <button id="goToPageBtn" class="btn btn-primary" style="display: none;">Go</button>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        window.currentPage = /*[[${currentPage}]]*/ 1;
+        window.baseUrl = /*[[${baseUrl}]]*/ '';
+        /*]]>*/
+    </script>
+    <script type="module" th:src="@{/javascript/paginationInputLogic.js}"></script>
+</div>

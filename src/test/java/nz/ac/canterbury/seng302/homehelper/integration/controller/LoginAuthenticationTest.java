@@ -62,12 +62,13 @@ public class LoginAuthenticationTest {
     @Test
     void submitFormAuthenticatesUser_invalidInputs_LoginUnsuccessful() throws Exception {
         account = Mockito.mock(Account.class);
+        when(account.getPassword()).thenReturn(passwordEncoder.encode(PASSWORD_1));
+
         AccountService accountService = new AccountService(accountRepository);
         if ( !accountService.accountExists(DEFAULT_EMAIl_1)) {
             account = new Account(DEFAULT_EMAIl_1, USER_FNAME_1, USER_LNAME_1, PASSWORD_1);
             accountService.addAccount(account);
         }
-        when(account.getPassword()).thenReturn(passwordEncoder.encode(PASSWORD_1));
         SecurityContextHolder.getContext().setAuthentication(null);
         mockMvc.perform(post("/login")
                 .param("username", DEFAULT_EMAIl_1)
@@ -75,4 +76,4 @@ public class LoginAuthenticationTest {
 
         assertNull(SecurityContextHolder.getContext().getAuthentication());
     }
-    }
+}

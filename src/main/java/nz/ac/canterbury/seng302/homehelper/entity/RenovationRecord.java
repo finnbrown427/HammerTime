@@ -2,7 +2,9 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
 
+import java.awt.print.Pageable;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -11,6 +13,8 @@ import java.util.List;
  */
 @Entity
 public class RenovationRecord {
+    public static final int MAX_DESCRIPTION_LENGTH = 512;
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "renovation_record_id")
@@ -19,7 +23,7 @@ public class RenovationRecord {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false, length = 512)
+    @Column(nullable = false, length = MAX_DESCRIPTION_LENGTH)
     private String renovationDescription;
 
     @Column(name = "room")
@@ -30,14 +34,6 @@ public class RenovationRecord {
     @Column
     private LocalDateTime createdTimestamp;
 
-    public Account getAccount() {
-        return account;
-    }
-
-    public void setAccount(Account account) {
-        this.account = account;
-    }
-
     @ManyToOne
     @JoinColumn(name = "account_id")
     private Account account;
@@ -46,6 +42,20 @@ public class RenovationRecord {
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "renovation_record_id")
     private List<Task> tasks;
+
+    @ManyToMany
+    @JoinTable( name = "record_tag",
+            joinColumns = @JoinColumn(name = "renovation_id"),
+            inverseJoinColumns = @JoinColumn(name = "tag_id")
+    )
+    private List<Tag> tags;
+
+    @Column
+    private Boolean isPublic;
+
+    @OneToOne
+    @JoinColumn(name="address_id", referencedColumnName = "id")
+    private Address address;
 
     /**
      * JPA required no-args constructor
@@ -64,6 +74,32 @@ public class RenovationRecord {
         this.rooms = room;
         this.account = account;
         this.tasks = tasks;
+        this.isPublic = false;
+        this.tags = new ArrayList<>();
+    }
+
+    public Address getAddress() {
+        return address;
+    }
+
+    public void setAddress(Address address) {
+        this.address = address;
+    }
+
+    public Boolean getIsPublic() {
+        return isPublic;
+    }
+
+    public void setIsPublic(Boolean isPublic) {
+    this.isPublic = isPublic;
+}
+
+    public Account getAccount() {
+        return account;
+    }
+
+    public void setAccount(Account account) {
+        this.account = account;
     }
 
     public Long getId() {
@@ -103,8 +139,8 @@ public class RenovationRecord {
     }
 
     public LocalDateTime getCreatedTimestamp() {
-            return createdTimestamp;
-        }
+        return createdTimestamp;
+    }
 
     public List<Room> getRooms() {
         return rooms;
@@ -113,6 +149,13 @@ public class RenovationRecord {
     public void setCreatedTimestamp(LocalDateTime createdTimestamp) {
         this.createdTimestamp = createdTimestamp;
     }
+
+    public List<Tag> getTags () {return tags;}
+
+    public void setTags (List<Tag> tags){this.tags = tags;}
+
+    public void addTag (Tag tag) {this.tags.add(tag);}
+
 
     @Override
     public String toString() {

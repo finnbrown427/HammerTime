@@ -1,54 +1,89 @@
-<!--Image attribution for profile logo: <a href="https://www.freepik.com/icons/profile">Icon by Viktor Turchyn</a>-->
-
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org"
-       lang="en">
+      lang="en">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Home Helper | Profile</title>
-    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"
+          rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+    <style>
+        /* Custom Styles */
+        .profile-header h2, .profile-header h4, .profile-header h6 {
+            color: #686565;
+        }
+        .profile-header {
+            text-align: center;
+        }
+        .profile-picture {
+            border-radius: 50%;
+            max-width: 150px;
+        }
+        .info-item {
+            margin-bottom: 1rem;
+            padding-left: 1rem;
+        }
+        #name-display {
+            max-height: none;
+            line-height: 1.2em;
+            display: block;
+            word-break: break-word;
+            word-wrap: break-word;
+            white-space: normal;
+        }
+
+    </style>
 </head>
+
+
 <body>
-<nav th:insert="~{/fragments/general.html :: navbar_general(~{/fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
+<nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <div class="container mt-5 mb-5">
-    <div class="main-tile-container">
-        <div class="modal-header p-5 pb-4 border-bottom-0">
-            <div class="modal-body-d p-5 pt-0" >
-                <div class="d-flex flex-column justify-content-center align-items-center m-lg-5">
-                    <img th:src="${profilePicturePath}" alt="ProfileImage" class="profile-picture">
-                </div>
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h5>First Name:</h5>
-                    <h6 style="color: #686565;" th:text="${fNameText}">None</h6>
-                </div>
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h5>Last Name:</h5>
-                    <h6 style="color: #686565;" th:text="${lNameText}">None</h6>
-                </div>
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h5>Email:</h5>
-                    <h6 style="color: #686565;" th:text="${emailText}">None</h6>
-                </div>
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h5>Account Created:</h5>
-                    <h6 style="color: #686565;" th:text="${createdTimestampText}">None</h6>
-                </div>
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h5>Password:</h5>
-                    <h6 style="color: #686565;">*******</h6>
-                </div>
+    <div class="main-tile-container p-5">
 
-                <div class="d-flex justify-content-end pt-3">
-                    <a th:href="@{editProfile}" class="btn mb-2 w-25 secondary-button">Edit</a>
-                </div>
+        <div class="profile-header mb-4">
+            <img th:src="@{${account.getProfilePicture()}}"
+                 alt="ProfileImage" class="profile-picture mb-3">
+            <h2 id="name-display" class="mt-2"
+                th:text="${account.getFName() + ' ' + account.getLName()}">
+            </h2>
+            <h4 id="email-display" th:text="${account.getEmail()}"></h4>
+
+        </div>
+
+        <div th:if="${account.address != null && account.address.streetAddress != ''}">
+            <hr class="my-4">
+            <div class="info-item">
+                <p th:text="${account.address.streetAddress} ?: 'N/A'"></p>
             </div>
-       </div>
+            <div class="info-item">
+                <p th:text="${account.address.suburb} ?: 'N/A'"></p>
+            </div>
+            <div class="info-item">
+                <p th:text="${account.address.city} + ' ' + ${account.address.postcode}"></p>
+            </div>
+            <div class="info-item">
+                <p th:text="${account.address.country}"></p>
+            </div>
+            <hr class="my-4">
+        </div>
+
+        <div class="d-flex justify-content-between pt-3">
+            <div style="align-self: end">
+                <p th:text="|Member since: ${#temporals.format(account.createdTimestamp, 'dd/MM/yyyy')}|" style="padding-left: 1rem"></p>
+            </div>
+            <a th:href="@{editProfile}"
+               class="btn mb-2 w-25 secondary-button">Edit</a>
+        </div>
     </div>
 </div>
 
+
+
+
+<script th:src="@{/javascript/searchBar.js}"></script>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
@@ -62,7 +97,6 @@
                 const image = document.querySelector('img');
                 image.src = URL.createObjectURL(file);
 
-                // Send to backend
                 const formData = new FormData();
                 formData.append("image", file);
 
@@ -71,7 +105,7 @@
                     body: formData
                 })
                     .then(response => {
-                        return response.json(); // Parse JSON response
+                        return response.json();
                     })
                     .then(data => {
                         if (data.error) {
@@ -92,5 +126,34 @@
         });
     });
 </script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const nameElement = document.getElementById("name-display");
+        const emailElement = document.getElementById("email-display");
+
+        const nameLength = nameElement.textContent.trim().length;
+
+        // Adjust these to control scaling aggressiveness
+        const maxFontSize = 2.0;   // rem (for short names)
+        const minFontSize = 0.65;  // rem (for very long names)
+        const maxLength = 128;     // beyond this, font size stays at min
+
+        // Linear interpolation
+        const clampedLength = Math.min(nameLength, maxLength);
+        const scale = maxFontSize - (clampedLength / maxLength) * (maxFontSize - minFontSize);
+        const fontSize = `${scale.toFixed(2)}rem`;
+
+        nameElement.style.fontSize = fontSize;
+        emailElement.style.fontSize = `${Math.max(scale * 0.9, 0.6).toFixed(2)}rem`;
+
+        console.log(`Name length: ${nameLength}, font size: ${fontSize}`);
+    });
+
+
+</script>
+
+
+
 </body>
 </html>

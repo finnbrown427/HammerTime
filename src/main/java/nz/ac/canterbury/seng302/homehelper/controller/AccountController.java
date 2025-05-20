@@ -4,17 +4,16 @@ import jakarta.mail.AuthenticationFailedException;
 import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.AddressService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
-import nz.ac.canterbury.seng302.homehelper.validation.EmailValidator;
-import nz.ac.canterbury.seng302.homehelper.validation.FormValidation;
-import nz.ac.canterbury.seng302.homehelper.validation.NameValidator;
-import nz.ac.canterbury.seng302.homehelper.validation.PasswordValidator;
-import org.apache.tomcat.util.codec.binary.Base64;
+import nz.ac.canterbury.seng302.homehelper.validation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -34,8 +33,8 @@ import java.util.*;
 
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.util.UriComponentsBuilder;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -53,106 +52,128 @@ import static org.apache.commons.lang3.StringUtils.substring;
 @Controller
 public class AccountController {
     Logger logger = LoggerFactory.getLogger(AccountController.class);
-    FormValidation formValidation = new FormValidation();
     AuthenticationService authenticationService = new AuthenticationService();
     private final AccountService accountService;
+    private final AddressService addressService;
     private final AuthenticationManager authenticationManager;
     private final EmailService emailService;
 
     private final PasswordValidator passwordValidator;
     private final EmailValidator emailValidator;
     private final NameValidator nameValidator;
+    private final AddressValidator addressValidator;
     private final int TIMEOUT = 600;
 
+    @Value("${app.base-url}")
+    private String appBaseUrl;
 
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024;
-    private static final String IMAGE_RESOURCE_URL= "http://localhost:8080/images/";
     private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpg", "image/jpeg", "image/png", "image/svg", "image/svg+xml");
 
     @Autowired
-    public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService) {
+    public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService, AddressService addressService) {
 
         this.accountService = accountService;
+        this.addressService = addressService;
         this.authenticationManager = authenticationManager;
         this.emailService = emailService;
         this.passwordValidator = new PasswordValidator();
         this.emailValidator = new EmailValidator();
         this.nameValidator = new NameValidator();
+        this.addressValidator = new AddressValidator();
     }
 
     /**
      * Gets register page to be displayed
+     * @param model  The Model object to pass data to the view.
      * @return thymeleaf registerPage HTML
      */
     @GetMapping("/register")
-    public String form() {
+    public String form(Model model) {
         logger.info("GET /register");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/main";
         }
+        model.addAttribute("address", new Address("", "", "", "", ""));
 
         return "registrationPage";
     }
 
     /**
-     * Submits the edit profile form, updates user account details, re-authenticates user with new details and validates user input
-     * @param firstName user's first name
-     * @param lastName user's last name
-     * @param email user's email
-     * @param model model to pass data to the view
-     * @return thymeleaf profilePage HTML if successful, sends back to registrationPage HTML if errors, passing through the user's inputs
+     * Handles the POST request to submit the profile edit form.
+     * Validates input data, updates user account details, re-authenticates the user with the new information,
+     * and determines the appropriate view to return based on success or validation errors.
+     *
+     * @param request The HttpServletRequest object for accessing request details.
+     * @param firstName The user's first name.
+     * @param lastName The user's last name.
+     * @param email The user's email address.
+     * @param profilePicturePath The path to the user's profile picture.
+     * @param streetAddress The user's street address.
+     * @param suburb The user's suburb.
+     * @param city The user's city
+     * @param country The user's country
+     * @param postcode The user's postcode
+     * @param model The Model object to pass data to the view.
+     * @return The name of the Thymeleaf template to display: the profile page upon success, or the registration page with errors.
      */
     @PostMapping("/editProfile")
     public String submitEditProfileForm(HttpServletRequest request,
                                         @RequestParam(name = "firstName") String firstName,
                                         @RequestParam(name = "lastName") String lastName,
                                         @RequestParam(name = "emailAddress") String email,
+                                        @RequestParam(name = "currentProfilePicturePath") String profilePicturePath,
+                                        @RequestParam(name = "streetAddress") String streetAddress,
+                                        @RequestParam(name = "suburb") String suburb,
+                                        @RequestParam(name = "city") String city,
+                                        @RequestParam(name = "country") String country,
+                                        @RequestParam(name = "postcode") String postcode,
                                         Model model) {
         logger.info("POST /editProfile");
         boolean errored;
-
+        firstName = firstName.trim();
+        lastName = lastName.trim();
+        // THIS EMAIL.TRIM MAKES SURE EMAIL HAS NO LEADING OR TRAILING SPACES
+        email = email.trim();
         email = email.toLowerCase();
+        streetAddress = streetAddress.trim();
+        suburb = suburb.trim();
+        city = city.trim();
+        country = country.trim();
+        postcode = postcode.trim();
         String currentUserEmail = accountService.getCurrentUserEmail();
-
-        // Get the user's ID and set the filename to user_{id}.extension
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        Account account;
-        String profilePicturePath = "/images/add_profile_image.png";
-        if (authentication != null && authentication.isAuthenticated()) {
-            String username = authentication.getName();
-            account = accountService.getAccountByEmail(username);
-            profilePicturePath = account.getProfilePicture();
-        }
-
 
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, currentUserEmail, accountExists, true, false, false, false);
+        errored = addressValidator.isInvalidAddress(streetAddress, suburb, city, country, postcode, errored, model);
+
+
         if (errored) {
-            model.addAttribute("fNameText", firstName); // This is how we pass through the users inputs to the refreshed page
-            model.addAttribute("lNameText", lastName);
-            model.addAttribute("emailText", email);
-            model.addAttribute("profilePicturePath", profilePicturePath);
+            Address address = new Address(streetAddress, suburb, city,country,postcode);
+            Account account =  new Account(email, firstName, lastName, "");
+            account.setAddress(address);
+            model.addAttribute("account", account);
+
             return "editProfilePage";
         } else {
-            logger.info("Current User is: {} ", currentUserEmail);
-            account = accountService.updateAccount(firstName, lastName, email, currentUserEmail);
-            logger.info("Current User updated email to {} ", account.getEmail());
+            Address oldAddress = accountService.getAccountByEmail(currentUserEmail).getAddress();
+            Address newAddress = addressService.save(oldAddress, streetAddress, suburb, city, country, postcode);
+            Account account = accountService.updateAccount(firstName, lastName, email, currentUserEmail, newAddress);
+
             // make a new token for the new user credentials
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
+            Authentication authentication = authenticationManager.authenticate(token);
             if (authentication.isAuthenticated()) {
                 SecurityContextHolder.getContext().setAuthentication(authentication);
                 request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
                 model.addAttribute("account", account); // We need to pass the account through to the html to display info
             }
-            logger.info("Account edited: First Name={}, Last Name={} Email={}", firstName, lastName, email);
             return "redirect:/profile"; // Redirect so that url is updated
         }
     }
-
-
 
     /**
      * Gets editProfilePage to be displayed
@@ -166,31 +187,36 @@ public class AccountController {
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
             return "redirect:/confirmation";
         } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            return "redirect:/home";
+            return "redirect:/login";
         }
 
         String username = authentication.getName();
         Account account = accountService.getAccountByEmail(username);
-        model.addAttribute("fNameText", account.getFName());
-        model.addAttribute("lNameText", account.getLName());
-        model.addAttribute("emailText", account.getEmail());
         model.addAttribute("account", account);
-        model.addAttribute("profilePicturePath", account.getProfilePicture());
-
         return "editProfilePage";
     }
 
 
 
     /**
-     * Submits registration form and validates user input
-     * @param firstName user's first name
-     * @param lastName user's last name
-     * @param email user's email
-     * @param password user's password
-     * @param confirmPassword user's password confirmation
-     * @param model model to pass data to the view
-     * @return thymeleaf profilePage HTML if successful, sends back to registrationPage HTML if errors, passing through the user's inputs
+     * Handles the POST request to process user registration.
+     * Validates user input, creates a new user account if validation passes,
+     * and determines the view to display based on success or errors.
+     *
+     * @param request The HttpServletRequest object for accessing request details.
+     * @param firstName The user's first name.
+     * @param lastName The user's last name.
+     * @param email The user's email address (used as username).
+     * @param password The user's chosen password.
+     * @param confirmPassword Confirmation of the user's password.
+     * @param streetAddress The user's street address.
+     * @param suburb The user's suburb.
+     * @param city The user's city.
+     * @param country The user's country.
+     * @param postcode The user's postcode.
+     * @param model The Model object used to pass data to the view.
+     * @return The name of the Thymeleaf template to render: the profile page upon successful registration,
+     *         or the registration page with error messages and pre-filled inputs if validation fails.
      */
     @PostMapping("/register")
     public String submitRegistrationForm(HttpServletRequest request,
@@ -199,24 +225,42 @@ public class AccountController {
             @RequestParam(name = "username") String email,
             @RequestParam(name = "password") String password,
             @RequestParam(name = "confirmPassword") String confirmPassword,
+            @RequestParam(name = "streetAddress") String streetAddress,
+            @RequestParam(name = "suburb") String suburb,
+            @RequestParam(name = "city") String city,
+            @RequestParam(name = "country") String country,
+            @RequestParam(name = "postcode") String postcode,
             Model model) {
         logger.info("POST /register");
 
         boolean errored;
 
         email = email.toLowerCase();
+        streetAddress = streetAddress.trim();
+        suburb = suburb.trim();
+        city = city.trim();
+        country = country.trim();
+        postcode = postcode.trim();
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, null, accountExists, false, false, true, false);
         errored = passwordValidator.validatePassword(password, confirmPassword, model, null, errored, false, false, accountExists, false, true, false);
+        errored = addressValidator.isInvalidAddress(streetAddress, suburb, city, country, postcode, errored, model);
 
         if (errored) {
             model.addAttribute("firstName", firstName); // This is how we pass through the users inputs to the refreshed page
             model.addAttribute("lastName", lastName);
             model.addAttribute("emailAddress", email);
+            model.addAttribute("streetAddress", streetAddress);
+            model.addAttribute("suburb", suburb);
+            model.addAttribute("city",city);
+            model.addAttribute("country", country);
+            model.addAttribute("postcode", postcode);
             return "registrationPage";
         } else {
             Account account = new Account(email, firstName, lastName, password);
+            Address address = addressService.save(null, streetAddress, suburb, city, country, postcode);
+            account.setAddress(address);
             account.grantAuthority("ROLE_UNCONFIRMED");
             long accountID = accountService.addAccount(account);
 
@@ -258,7 +302,7 @@ public class AccountController {
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/main";
         } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
-            return "redirect:/home";
+            return "redirect:/login";
         }
 
         return "confirmationPage";
@@ -308,8 +352,13 @@ public class AccountController {
             if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
                 return "redirect:/confirmation";
             }
-            return "redirect:/home";
+            return "redirect:/login";
         }
+
+        String email = authentication.getName();
+        Account user = accountService.getAccountByEmail(email);
+        model.addAttribute("user", user);
+
         return "editPasswordPage";
     }
 
@@ -335,9 +384,10 @@ public class AccountController {
         // check old password matches the password in database
         boolean isMatch = accountService.isValidPassword(account.getEmail(), oldPassword);
         // validate password entries and pass error messages to html
-        boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, null, !isMatch, true, false, false, false, false, false);
+        boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, account, !isMatch, true, false, false, false, false, false);
 
         if (errored) {
+            model.addAttribute("user", account);
             return "editPasswordPage";
         }
         //update password in database
@@ -434,17 +484,12 @@ public class AccountController {
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
             return "redirect:/confirmation";
         } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
-            return "redirect:/home";
+            return "redirect:/login";
         }
 
         String username = authentication.getName();
         Account account = accountService.getAccountByEmail(username);
-        model.addAttribute("fNameText", account.getFName());
-        model.addAttribute("lNameText", account.getLName());
-        model.addAttribute("emailText", account.getEmail());
-        model.addAttribute("createdTimestampText", account.getCreatedTimestamp());
         model.addAttribute("account", account);
-        model.addAttribute("profilePicturePath", account.getProfilePicture());
 
         return "profilePage";
     }
@@ -456,7 +501,11 @@ public class AccountController {
      */
     @PostMapping("/image")
     @ResponseBody
-    public ResponseEntity<Map<String, String>> uploadProfilePicture(@RequestParam("image") MultipartFile file) {
+    public ResponseEntity<Map<String, String>> uploadProfilePicture(
+            @RequestParam("image") MultipartFile file,
+            HttpServletRequest request) {
+        logger.info("POST /image");
+
         Map<String, String> response = new HashMap<>();
         String type;
 
@@ -502,7 +551,6 @@ public class AccountController {
             Path uploadDir = Paths.get("uploads/images/");
             Path targetLocation = uploadDir.resolve(newFileName);
 
-
             try {
                 Files.createDirectories(uploadDir);
 
@@ -510,15 +558,15 @@ public class AccountController {
                 oldFilePath = oldFilePath.substring(oldFilePath.lastIndexOf('/') + 1);
                 oldFilePath = "uploads/images/" + oldFilePath;
 
-                if (oldFilePath != null && !oldFilePath.isEmpty()) {
-                    Path oldFile = Paths.get(oldFilePath);
-                    if (Files.exists(oldFile)) {
-                        Files.delete(oldFile);
-                    }
+                Path oldFile = Paths.get(oldFilePath);
+                if (Files.exists(oldFile)) {
+                    Files.delete(oldFile);
                 }
 
                 file.transferTo(targetLocation);
-                String fileUrl = IMAGE_RESOURCE_URL + newFileName;
+
+                String fileUrl = "/images/" + newFileName;  // Context path set in app properties
+
                 accountService.updateProfilePicture(account, fileUrl);
 
                 response.put("success", "File uploaded successfully");
@@ -556,7 +604,8 @@ public class AccountController {
     @PostMapping("/forgotPassword")
     public String submitPasswordResetRequest(
             @RequestParam(name = "username") String email,
-            Model model) throws MessagingException {
+            Model model,
+            HttpServletRequest request) throws MessagingException {
         logger.info("POST /forgotPassword");
         boolean errored = false;
         email = email.toLowerCase();
@@ -572,7 +621,14 @@ public class AccountController {
             String token = UUID.randomUUID().toString(); // UUID token idea from Chat-GPT
             accountService.resetPasswordTokenTimeoutStart(token, TIMEOUT);
             accountService.saveResetPasswordToken(account, token);
-            emailService.sendResetPasswordEmail(email, token);
+            String resetLink = UriComponentsBuilder
+                    .fromHttpUrl(appBaseUrl)
+                    .path(request.getContextPath() + "/resetPassword")
+                    .queryParam("token", token)
+                    .build()
+                    .toUriString();
+
+            emailService.sendResetPasswordEmail(account.getEmail(), resetLink);
         }
         return "forgotPasswordPage";
     }
@@ -591,6 +647,7 @@ public class AccountController {
             redirectAttributes.addFlashAttribute("tokenError", "Reset password link has expired");
             return "redirect:/login";
         }
+        model.addAttribute("user", account);
         model.addAttribute("token", token);
         return "resetPasswordPage";
     }
@@ -620,6 +677,7 @@ public class AccountController {
 
         boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, account, false, false, false, false, false, true, true);
         if (errored) {
+            model.addAttribute("user", account);
             model.addAttribute( "token", token);
             return "resetPasswordPage";
         }

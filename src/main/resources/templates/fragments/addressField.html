@@ -1,0 +1,286 @@
+<div th:fragment="address-fields (address)">
+    <div>
+        <h6 class="fw-bold mb-0 fs-6 text-secondary" style="padding-top: 20px">Address (Optional)</h6>
+        <p class="text-muted"></p>
+    </div>
+    <div class="form-floating mb-3 position-relative" style="margin-bottom: 20px;">
+        <input type="text" class="form-control rounded-3" id="streetAddress" name="streetAddress"
+               th:classappend="${streetAddressClass}"
+               th:value="${address?.getStreetAddress() ?: ''}"
+               autocomplete="off">
+        <label for="streetAddress">Street Address</label>
+        <div class="invalid-feedback" th:text="${streetAddressError}"></div>
+        <!-- Suggestions dropdown -->
+        <div id="suggestions" class="dropdown-menu show" style="width: 100%; max-height: 200px; overflow-y: auto; position: absolute; z-index: 1000;"></div>
+    </div>
+    <div class="row mb-3" style="margin-bottom: 20px;"> <!-- Suburb + Postcode side by side -->
+        <div class="col-md-6 mb-3 mb-md-0">
+            <div class="form-floating">
+                <input type="text" class="form-control rounded-3" id="suburb"
+                       name="suburb" placeholder="Suburb (Optional)"
+                       th:classappend="${suburbClass}"
+                       th:value="${address?.getSuburb() ?: ''}">
+                <label for="suburb">Suburb (Optional)</label>
+                <div class="invalid-feedback" th:text="${suburbError}"></div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-floating">
+                <input type="text" class="form-control rounded-3"
+                       id="postcode" name="postcode" placeholder="Postcode"
+                       th:classappend="${postcodeClass}"
+                       th:value="${address?.getPostcode() ?: ''}">
+                <label for="postcode">Postcode</label>
+                <div class="invalid-feedback" th:text="${postcodeError}"></div>
+            </div>
+        </div>
+    </div>
+    <div class="form-floating mb-3" style="margin-bottom: 20px;">
+        <input type="text" class="form-control rounded-3" id="city"
+               name="city" placeholder="City" th:classappend="${cityClass}"
+               th:value="${address?.getCity() ?: ''}">
+        <label for="city">City</label>
+        <div class="invalid-feedback" th:text="${cityError}"></div>
+    </div>
+    <div class="form-floating mb-3" style="margin-bottom: 20px;">
+        <input type="text" class="form-control rounded-3" id="country"
+               name="country" placeholder="Country"
+               th:classappend="${countryClass}"
+               th:value="${address?.getCountry() ?: ''}">
+        <label for="country">Country</label>
+        <div class="invalid-feedback" th:text="${countryError}"></div>
+    </div>
+
+
+
+
+
+
+    <script th:inline="javascript">
+        let debounceTimeout;
+        let allowSuggestions = false;
+
+        const addressInput = document.getElementById("streetAddress");
+        const suggestionsDiv = document.getElementById("suggestions");
+        const dropdown = document.getElementById('suggestions');
+        suggestionsDiv.style.display = "none";
+
+        const knownNzCities = [
+            'Whangarei',
+            'Auckland',
+            'Pukekohe',
+            'Hamilton',
+            'Cambridge',
+            'Tauranga',
+            'Whakatāne',
+            'Rotorua',
+            'Taupō',
+            'Gisborne',
+            'Napier',
+            'Hastings',
+            'New Plymouth',
+            'Feilding',
+            'Palmerston North',
+            'Levin',
+            'Masterton',
+            'Upper Hutt',
+            'Lower Hutt',
+            'Porirua',
+            'Wellington',
+            'Nelson',
+            'Blenheim',
+            'Greymouth',
+            'Westport',
+            'Ashburton',
+            'Christchurch',
+            'Timaru',
+            'Oamaru',
+            'Alexandra',
+            'Wanaka',
+            'Queenstown',
+            'Te Anau',
+            'Dunedin',
+            'Invercargill'
+        ];
+
+
+        // Hide suggestions when clicking outside
+        addressInput.addEventListener("focus", () => {
+            currentFocus = -1;
+            showSuggestions([]);
+            dropdown.innerHTML = `<div class="suggestion-warning p-2">No location suggestions are available. Please start typing.</div>
+                                    <a class = "p-2 suggestion-item" style= "font-size: small;" tabindex="0" href = "https://www.geoapify.com/">Powered by Geoapify</a>`;
+            allowSuggestions = true;
+            suggestionsDiv.style.display = "block";
+        });
+
+        addressInput.addEventListener("blur", () => {
+            // Allows user to still click on suggestions box content
+            setTimeout(() => {
+                allowSuggestions = false;
+                suggestionsDiv.style.display = "none";
+            }, 200);
+        });
+
+        document.getElementById('streetAddress').addEventListener('input', function () {
+            const query = this.value;
+            clearTimeout(debounceTimeout);
+
+            debounceTimeout = setTimeout(function () {
+                if (query.length > 1) {
+                    const locationSearchUrl = /*[[@{/api/address/search?query=}]]*/ '';
+                    fetch(`${locationSearchUrl}${encodeURIComponent(query)}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (Array.isArray(data[0]) && data[0].length > 0) {
+                                const suggestions = data[0].map(item => {
+                                    const props = item.properties || {};
+                                    return {
+                                        label: props.formatted || `${props.address_line1 || ''}, ${props.city || ''}, ${props.country || ''}`,
+                                        address: props
+                                    };
+                                });
+                                const retrievedCity = data[1];
+                                showSuggestions(suggestions, retrievedCity);
+                            }
+                            else {
+                                showSuggestions([]);
+                                dropdown.innerHTML = `<div class="suggestion-warning p-2">No location suggestions are available.</div>
+                                                          <a class= "p-2 suggestion-item" style= "font-size: small;" tabindex="0" href = "https://www.geoapify.com/">Powered by Geoapify</a>`;
+                            }
+                        });
+                }
+            }, 500);  // Wait 500ms after the last keystroke to prevent a user from creating too many requests
+        });
+
+        function showSuggestions(suggestions, retrievedCity) {
+            if(allowSuggestions) {
+                currentFocus = -1;
+                const dropdown = document.getElementById('suggestions');
+                dropdown.innerHTML = '';
+                suggestions.forEach(suggestion => {
+                    const item = document.createElement('div');
+                    item.textContent = suggestion.label;
+                    item.classList.add('suggestion-item');
+                    item.addEventListener('click', () => selectSuggestion(suggestion, retrievedCity));
+                    item.tabIndex = 0;
+                    dropdown.appendChild(item);
+                });
+                // Add LocationIQ link at the bottom
+                const creditLink = document.createElement('a');
+                creditLink.href = "https://www.geoapify.com/";
+                creditLink.textContent = 'Powered by Geoapify';
+                creditLink.className = 'p-2 text-xs block border-t border-gray-200 mt-2';
+                creditLink.style.fontSize = 'smaller';
+                creditLink.target = '_blank'; // optional: open in new tab
+                creditLink.tabIndex = 0;
+                creditLink.classList.add('suggestion-item');
+
+                dropdown.appendChild(creditLink);
+            }
+
+        }
+
+        function selectSuggestion(suggestion, retrievedCity) {
+            const addr = suggestion.address || {};
+            document.getElementById('streetAddress').value = addr.address_line1 || '';
+            document.getElementById('suburb').value = addr.suburb || '';
+            document.getElementById('postcode').value = addr.postcode || '';
+
+            // Try to force a known city
+            const matchCity = knownNzCities.find(city =>
+                addr.county && addr.county.toLowerCase().includes(city.toLowerCase())
+            ) || knownNzCities.find(city =>
+                addr.state && addr.state.toLowerCase().includes(city.toLowerCase())
+            ) || addr.city;
+
+            document.getElementById('city').value = matchCity;
+            document.getElementById('country').value = addr.country || '';
+            document.getElementById('suggestions').innerHTML = '';
+        }
+
+        addressInput.addEventListener('keydown', function(action) {
+            const items = suggestionsDiv.getElementsByClassName('suggestion-item');
+            const link = suggestionsDiv.getElementsByTagName('a');
+            const lastIdx = items.length - 1;
+
+            if (action.key === 'Enter') {
+                if (currentFocus > -1 && (items[currentFocus] || link[currentFocus])) {
+                    action.preventDefault();
+                    if (items[currentFocus]) {
+                        items[currentFocus].click();
+                    } else if (link[currentFocus]) {
+                        link[currentFocus].click();
+                    }
+                }
+                return;
+            }
+            if (action.key === 'ArrowDown') {
+                action.preventDefault();
+                currentFocus++;
+                if (items[currentFocus]) {
+                    items[currentFocus].tabIndex++;
+                } else {
+                    currentFocus = 0;
+                    items[currentFocus].tabIndex = 0;
+                }
+                addActive(items);
+            }
+            if (action.shiftKey && action.key === 'Tab') {
+                if (suggestionsDiv.style.display === 'block') {
+                    if (currentFocus > 0) {
+                        action.preventDefault();
+                        currentFocus -= 1;
+                        addActive(items);
+                    } else {
+                        removeActive(items);
+                    }
+                }
+            } else if (action.key === 'Tab') {
+                if (suggestionsDiv.style.display === 'block') {
+                    if (currentFocus < lastIdx) {
+                        action.preventDefault();
+                        currentFocus = currentFocus + 1;
+                        addActive(items);
+                    } else {
+                        removeActive(items);
+                    }
+                }
+            }
+            if (action.key === 'ArrowUp') {
+                action.preventDefault();
+                currentFocus--;
+                if (items[currentFocus]) {
+                    items[currentFocus].tabIndex--;
+                } else {
+                    currentFocus = items.length - 1;
+                    items[currentFocus].tabIndex = currentFocus;
+                }
+                addActive(items);
+            }
+        });
+
+        function addActive(items) {
+            // Remove all active classes
+            for (let i = 0; i < items.length; i++) {
+                items[i].classList.remove('suggestion-active');
+            }
+            // Add class to current focus
+            if (currentFocus >= 0 && currentFocus < items.length) {
+                const currentItem = items[currentFocus];
+                currentItem.classList.add('suggestion-active');
+                currentItem.scrollIntoView({ block: "center", behavior: "smooth" });
+
+            }
+        }
+
+        function removeActive(items) {
+            for (let i = 0; i < items.length; i++) {
+                items[i].classList.remove('suggestion-active');
+            }
+        }
+    </script>
+
+
+
+</div>
