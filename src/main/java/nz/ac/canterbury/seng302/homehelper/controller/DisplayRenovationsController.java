@@ -413,7 +413,7 @@ public class DisplayRenovationsController {
             displayRenovationsService.calculateRenovationRecordPagination(model, pageResult, baseURL);
 
         model.addAttribute("isSearching", true);
-        model.addAttribute("records", pageResult);
+        model.addAttribute("records", pageResult.getContent());
         model.addAttribute("query", query);
         model.addAttribute("parentPage", page);
         model.addAttribute("tags", tags);
