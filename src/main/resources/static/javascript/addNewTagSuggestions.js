@@ -31,7 +31,12 @@ document.addEventListener("DOMContentLoaded", function() {
                 const item = document.createElement('div');
                 item.textContent = name;
                 item.classList.add('suggestion-item');
-                item.tabIndex = -1;
+                item.tabIndex = 0;
+                item.addEventListener('focus', () => {
+                    currentFocus = Array.prototype.indexOf.call(suggestions.children, item);
+                    addActive(suggestions.children);
+                    item.style.outline = 'none';
+                });
 
                 // Add hover event listeners
                 item.addEventListener('mouseenter', () => {
@@ -76,8 +81,18 @@ document.addEventListener("DOMContentLoaded", function() {
                 selectSuggestion(this.value.trim());
             }
         }
-        if (action.key === 'Tab') {
-            if (suggestions.style.display === 'block') {
+        if (action.shiftKey && action.key === 'Tab') {
+            if (suggestionsDiv.style.display === 'block') {
+                if (currentFocus > 0) {
+                    action.preventDefault();
+                    currentFocus -= 1;
+                    addActive(items);
+                } else {
+                    removeActive(items);
+                }
+            }
+        } else if (action.key === 'Tab') {
+            if (suggestionsDiv.style.display === 'block') {
                 if (currentFocus < lastIdx) {
                     action.preventDefault();
                     currentFocus = currentFocus + 1;

@@ -101,7 +101,18 @@ tagNameInput.addEventListener('keydown', function(action) {
         }
         addActive(items);
     }
-    if (action.key === 'Tab') {
+    if (action.shiftKey && action.key === 'Tab') {
+        action.preventDefault();
+        currentFocus--;
+        if (items[currentFocus]) {
+            items[currentFocus].tabIndex--;
+        } else {
+            currentFocus = items.length - 1;
+            items[currentFocus].tabIndex = currentFocus;
+        }
+        addActive(items);
+    }
+    else if (action.key === 'Tab') {
         if (suggestionsContainer.style.display === 'block') {
             if (currentFocus < lastIdx) {
                 action.preventDefault();
@@ -173,6 +184,35 @@ function addToSearch(name) {
     hiddenInput.name = 'tags';
     hiddenInput.value = name;
     li.appendChild(hiddenInput);
+
+    const closeBtn = document.createElement("span");
+    closeBtn.classList.add("tag-close-button");
+    closeBtn.classList.add("close");
+    closeBtn.textContent = "\u00D7";
+
+    closeBtn.setAttribute("tabindex","0");
+    closeBtn.setAttribute("role","button");
+
+    closeBtn.addEventListener("click", function () {
+        li.remove();
+        selectedTags = selectedTags.filter(tag => tag !== name);
+        if (selectedTags.length === 0) {
+            suggestions.style.display = 'none';
+            selectedSectionContainer.style.display = 'none';
+            tagSuggestionsTitle.style.display = 'block';
+        }
+        divider.style.display = selectedTags.length ? 'block' : 'none';
+        suggestions.style.display = selectedTags.length ? 'block' : 'none';
+        tagNameInput.focus();
+    });
+
+    closeBtn.addEventListener("keydown", e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            closeBtn.click();
+        }
+    });
+    li.appendChild(closeBtn);
 
     selectedSection.appendChild(li);
 
