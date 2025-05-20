@@ -76,8 +76,18 @@ document.addEventListener("DOMContentLoaded", function() {
                 selectSuggestion(this.value.trim());
             }
         }
-        if (action.key === 'Tab') {
-            if (suggestions.style.display === 'block') {
+        if (action.shiftKey && action.key === 'Tab') {
+            if (suggestionsDiv.style.display === 'block') {
+                if (currentFocus > 0) {
+                    action.preventDefault();
+                    currentFocus -= 1;
+                    addActive(items);
+                } else {
+                    removeActive(items);
+                }
+            }
+        } else if (action.key === 'Tab') {
+            if (suggestionsDiv.style.display === 'block') {
                 if (currentFocus < lastIdx) {
                     action.preventDefault();
                     currentFocus = currentFocus + 1;
