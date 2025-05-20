@@ -305,13 +305,13 @@ public class RenovationRecordService {
         Set<RenovationRecord> filteredRecordsByTags = new LinkedHashSet<>();
 
         if (requiredTags != null && !requiredTags.isEmpty()) {
-            for (RenovationRecord record : allMatchingRecords) {
-                List<String> recordTagNames = record.getTags().stream()
+            for (RenovationRecord renovationRecord : allMatchingRecords) {
+                List<String> recordTagNames = renovationRecord.getTags().stream()
                         .map(Tag::getName)
                         .toList();
 
                 if (new HashSet<>(recordTagNames).containsAll(requiredTags)) {
-                    filteredRecordsByTags.add(record);
+                    filteredRecordsByTags.add(renovationRecord);
                 }
             }
             return new ArrayList<>(filteredRecordsByTags);
@@ -319,6 +319,7 @@ public class RenovationRecordService {
             return new ArrayList<>(allMatchingRecords);
         }
     }
+
 
 
 }
