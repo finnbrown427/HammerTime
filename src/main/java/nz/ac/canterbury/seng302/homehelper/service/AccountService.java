@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
-import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
@@ -16,8 +15,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
@@ -27,9 +24,6 @@ import java.util.Objects;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
-
 
 /**
  * Service class for Users, defined by @link{Service} annotation/
@@ -44,15 +38,6 @@ public class AccountService {
     private static final int CONFIRMATION_CODE_LENGTH = 5;
     private static final SecureRandom RANDOM = new SecureRandom();
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
-
-    Logger logger = LoggerFactory.getLogger(AccountController.class);
-
-    private static final String CHARACTERS = "abcdefghijklmnopqrstuvwxyz";
-    private static final int DEFAULT_LENGTH = 15;
-    private static final SecureRandom secureRandom = new SecureRandom();
-
-
-
 
     @Autowired
     public AccountService(AccountRepository accountrepository) {
@@ -96,30 +81,6 @@ public class AccountService {
             return null;
         }
         return ACCOUNT_REPOSITORY.findById(id).orElse(null);
-    }
-
-    /**
-     * Gets all ids of users
-     * co-pilot helped with this method
-     * @return a list of ids of all users
-     */
-    public List<Long> getAllUserIds() {
-        return StreamSupport.stream(ACCOUNT_REPOSITORY.findAll().spliterator(), false)
-                .map(Account::getId)
-                .collect(Collectors.toList());
-    }
-
-    /**
-     * Gets user's confirmation status
-     * @param id id of user to retrieve
-     * @return confirmation status
-     */
-    public boolean isAccountConfirmed(Long id) {
-        Account account = getAccountById(id);
-        if (account != null) {
-            return account.isConfirmed();
-        }
-        return false;
     }
 
     /**
