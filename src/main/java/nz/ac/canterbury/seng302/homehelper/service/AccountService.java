@@ -4,7 +4,6 @@ import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.AddressRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
