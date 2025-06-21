@@ -369,5 +369,50 @@ public class EditProfileTest {
         assertEquals(retrievedUser.getId(), editedAccount.getId());
     }
 
+    @Test
+    @WithMockUser(username = JACK_EMAIL, password = TEST_PASSWORD, roles = "CONFIRMED")
+    void submitForm_EmptyEmailAddress_ReturnsError() throws Exception {
+        Account retrievedUser = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD);
+        accountService.addAccount(retrievedUser);
+
+        mockMvc.perform(post("/editProfile")
+                        .param("firstName", "Jane")
+                        .param("lastName", "Bleep")
+                        .param("emailAddress", "")
+                        .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
+                        .param("streetAddress", STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
+                .andExpect(status().is2xxSuccessful())
+                .andExpect(view().name("editProfilePage"));
+    }
+
+    @Test
+    @WithMockUser(username = JACK_EMAIL, password = TEST_PASSWORD, roles = "CONFIRMED")
+    void submitForm_EmailAddressChanged_AccountEmailIsChangedSuccessfully() throws Exception {
+        Account retrievedUser = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD);
+        accountService.addAccount(retrievedUser);
+
+        mockMvc.perform(post("/editProfile")
+                        .param("firstName", "Jane")
+                        .param("lastName", "Bleep")
+                        .param("emailAddress", JIM_EMAIL)
+                        .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
+                        .param("streetAddress", STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/profile"));
+
+        // Check the account has been updated
+        Account editedAccount = accountService.getAccountByEmail(JIM_EMAIL);
+        assertNotNull(editedAccount);
+        assertEquals(JIM_EMAIL, editedAccount.getEmail());
+    }
+
 }
 

@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
+import nz.ac.canterbury.seng302.homehelper.repository.AddressRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -14,6 +15,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -155,9 +157,15 @@ public class AccountService {
      * @param address updated address object to store
      * @return returns the newly created account
      */
+    @Transactional
     public Account updateAccount(String firstName, String lastName, String newEmail, String oldEmail, Address address) {
-        ACCOUNT_REPOSITORY.updateAccountBy(firstName, lastName, newEmail, oldEmail, address);
-        return getAccountByEmail(newEmail);
+        Account account = getAccountByEmail(oldEmail); // Have to update account within the method rather than repository so changes are reflected in cached data
+        account.setFName(firstName);
+        account.setLName(lastName);
+        account.setEmail(newEmail);
+        account.setAddress(address);
+        ACCOUNT_REPOSITORY.save(account);
+        return account;
     }
 
     /**
