@@ -120,11 +120,13 @@ public class AccountService {
     @Transactional
     public Account updateAccount(String firstName, String lastName, String newEmail, String oldEmail, Address address) {
         Account account = getAccountByEmail(oldEmail); // Have to update account within the method rather than repository so changes are reflected in cached data
-        account.setFName(firstName);
-        account.setLName(lastName);
-        account.setEmail(newEmail);
-        account.setAddress(address);
-        ACCOUNT_REPOSITORY.save(account);
+        if (account != null) {
+            account.setFName(firstName);
+            account.setLName(lastName);
+            account.setEmail(newEmail);
+            account.setAddress(address);
+            ACCOUNT_REPOSITORY.save(account);
+        }
         return account;
     }
 
