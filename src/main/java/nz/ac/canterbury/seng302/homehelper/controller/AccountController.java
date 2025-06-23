@@ -169,7 +169,6 @@ public class AccountController {
             if (authentication.isAuthenticated()) {
                 SecurityContextHolder.getContext().setAuthentication(authentication);
                 request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
-                model.addAttribute("account", account); // We need to pass the account through to the html to display info
             }
             return "redirect:/profile"; // Redirect so that url is updated
         }

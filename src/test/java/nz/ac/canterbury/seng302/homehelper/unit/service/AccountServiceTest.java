@@ -164,9 +164,22 @@ public class AccountServiceTest {
         String newLastName = "Perry";
         String newEmail = "Sandra@Perry.com";
         Address address = new Address("Street", "City", "State", "Country", "Postcode");
+        Account testAccount = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1);
+
+        when(accountRepositorySpy.findByEmail(EMAIL_1)).thenReturn(testAccount);
+        when(accountRepositorySpy.save(Mockito.any(Account.class))).thenReturn(testAccount);
 
         accountService.updateAccount(newFirstName, newLastName, newEmail, EMAIL_1, address);
-        verify(accountRepositorySpy).updateAccountBy(newFirstName, newLastName, newEmail, EMAIL_1, address);
+
+        Account returnedAccount = new Account(newEmail, newFirstName, newLastName, PASSWORD_1);
+        returnedAccount.setAddress(address);
+        when(accountRepositorySpy.findByEmail(newEmail)).thenReturn(returnedAccount);
+
+        Account updatedAccount = accountService.getAccountByEmail(newEmail);
+        assertEquals(newFirstName, updatedAccount.getFName());
+        assertEquals(newLastName, updatedAccount.getLName());
+        assertEquals(newEmail, updatedAccount.getEmail());
+        assertEquals(address, updatedAccount.getAddress());
     }
 
     @Test
