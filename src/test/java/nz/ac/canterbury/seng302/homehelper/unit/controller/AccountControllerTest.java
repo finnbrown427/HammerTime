@@ -12,6 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.service.AddressService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.validation.EmailValidator;
 import nz.ac.canterbury.seng302.homehelper.validation.PasswordValidator;
+import nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -405,6 +406,24 @@ public class AccountControllerTest {
     }
 
     @Test
+    void testSubmitForm_passwordTooLong_returnRegistrationPageLoginUnsuccessful() {
+        String longPassword = new String(new char[ValidationLimits.MAX_PASSWORD_LENGTH]).replace('\0', 'x');
+        longPassword += "2A!";
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, longPassword, longPassword,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
+        verify(model).addAttribute("passwordError", "Your password cannot be longer than 65 characters.");
+        verify(model).addAttribute("passwordClass", "is-invalid");
+        verify(model).addAttribute("firstName", VALID_FIRST_NAME);
+        verify(model).addAttribute("lastName", LAST_NAME);
+        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("country", VALID_COUNTRY);
+        verify(model).addAttribute("city", VALID_CITY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
+        assertEquals("registrationPage", userDetails);
+    }
+
+    @Test
     void testSubmitForm_passwordWrongFormat_returnRegistrationPageLoginUnsuccessful() {
         String INVALID_PASSWORD = "password";
         String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, INVALID_PASSWORD, INVALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
@@ -511,6 +530,35 @@ public class AccountControllerTest {
         verify(model).addAttribute("city", VALID_CITY);
         verify(model).addAttribute("postcode", VALID_POSTCODE);
         assertEquals("registrationPage", userDetails);
+    }
+
+    @Test
+    void testSubmitForm_emailTooLong65Characters_returnRegistrationPageLoginUnsuccessful() {
+        String longString  = "a".repeat(ValidationLimits.MAX_EMAIL_LENGTH - 19);
+        String INVALID_EMAIL = longString + "john@univerity.ac.nz";
+        assertEquals(INVALID_EMAIL.length(), 65);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, INVALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
+        verify(model, times(1)).addAttribute(eq("emailError"), eq("Email cannot exceed 64 characters"));
+        verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
+        verify(model).addAttribute("firstName", VALID_FIRST_NAME);
+        verify(model).addAttribute("lastName", LAST_NAME);
+        verify(model).addAttribute("emailAddress", INVALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
+        assertEquals("registrationPage", userDetails);
+    }
+
+    @Test
+    void testSubmitForm_email64Characters_LoginSuccessful() {
+        when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
+        when(accountService.addAccount(any(Account.class))).thenReturn(1L);
+        String longString  = "a".repeat(ValidationLimits.MAX_EMAIL_LENGTH - 20);
+        String validEmail = longString + "john@univerity.ac.nz";
+        assertEquals(validEmail.length(), 64);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, validEmail, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
+        assertEquals("redirect:/confirmation", userDetails);
     }
 
     @Test

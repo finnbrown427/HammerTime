@@ -24,6 +24,11 @@ public class EmailValidator {
             model.addAttribute("emailClass", "is-invalid");
             errored = true;
         }
+        if (email.trim().length() > ValidationLimits.MAX_EMAIL_LENGTH) {
+            model.addAttribute("emailError", "Email cannot exceed 64 characters");
+            model.addAttribute("emailClass", "is-invalid");
+            errored = true;
+        }
         if (isLoggingIn && !accountExists) {
             model.addAttribute("generalError", "The email address is unknown, or the password is invalid");
             model.addAttribute("emailClass", "is-invalid");

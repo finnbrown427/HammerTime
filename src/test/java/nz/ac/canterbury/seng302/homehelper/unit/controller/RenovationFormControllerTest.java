@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
+import nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -163,7 +164,7 @@ public class RenovationFormControllerTest {
 
     @Test
     void testSubmitForm_DescriptionExceedsCharacterLimit() {
-        String longDescription = "a".repeat(513);
+        String longDescription = "a".repeat(ValidationLimits.MAX_DESCRIPTION_LENGTH + 1);
         String viewName = renovationFormController.submitRecord("ValidName", longDescription, Arrays.asList("Living Room", "Bedroom"), null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
 
         assertEquals("createRenovationRecordPage", viewName);

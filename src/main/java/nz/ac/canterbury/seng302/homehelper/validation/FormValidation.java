@@ -5,7 +5,7 @@ package nz.ac.canterbury.seng302.homehelper.validation;
  * Class to validate user input from a form in Home Helper.
  */
 public class FormValidation {
-    private static final int MAX_NAME_LENGTH = 64;
+
     private static final String NAME_REQUIREMENTS = "[\\p{L}\\p{So}\\s'-]*$";
     private static final String EMAIL_REQUIREMENTS = "^[\\p{Ll}0-9_+&*-]+(?:\\.[\\p{Ll}0-9_+&*-]+)*@" +
                     "(?:[\\p{Ll}0-9-]+\\.)+[a-zA-Z]{2,7}$";
@@ -64,7 +64,7 @@ public class FormValidation {
      * @return true if the name is too long, false otherwise
      */
     public boolean isTooLong(String name) {
-        return name.length() > MAX_NAME_LENGTH;
+        return name.length() > ValidationLimits.MAX_ACCOUNT_NAME_LENGTH;
     }
 
     /**

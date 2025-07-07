@@ -230,8 +230,8 @@ public class RenovationFormController {
         }
 
         // Validation here
-        boolean nameError = renovationNameValidator.isValidRenovationName(taskName, model, false, false, "", true);
-        boolean descriptionError = renovationDescriptionValidator.isInvalidTaskDescription(taskDescription, model);
+        boolean nameError = renovationNameValidator.isValidRenovationName(taskName.trim(), model, false, false, "", true);
+        boolean descriptionError = renovationDescriptionValidator.isInvalidTaskDescription(taskDescription.trim(), model);
         boolean dateErrorFormat = false;
         boolean dateErrorTimeframe = false;
 
@@ -250,7 +250,7 @@ public class RenovationFormController {
             return "createRenovationTaskPage";
         }
 
-        Task newTask = new Task(renovationRecord, taskName, taskDescription, chosenRooms, parsedDueDate);
+        Task newTask = new Task(renovationRecord, taskName.trim(), taskDescription.trim(), chosenRooms, parsedDueDate);
 
         // add task to reno record
         List<Task> newTaskList = renovationRecord.getTasks();
@@ -418,14 +418,14 @@ public class RenovationFormController {
         // validate new entries
         errored = false;
         // Create a dummy record with the new name and current ID for uniqueness check
-        RenovationRecord tempRecord = new RenovationRecord(trimmedName, newDescription, updatedRooms, account, null);
+        RenovationRecord tempRecord = new RenovationRecord(trimmedName, newDescription.trim(), updatedRooms, account, null);
         tempRecord.setId(originalRenovationRecord.getId());
         boolean isNotUniqueRecord = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), tempRecord);
 
         renovationRoomValidator.raiseRoomNameValidityError(model, roomErrorExists);
 
         boolean nameErrored = renovationNameValidator.isValidRenovationName(trimmedName, model, false, isNotUniqueRecord, originalName, false);
-        boolean descErrored = renovationDescriptionValidator.isInvalidRenovationDescription(newDescription, model);
+        boolean descErrored = renovationDescriptionValidator.isInvalidRenovationDescription(newDescription.trim(), model);
         boolean roomErrored = renovationRoomValidator.isInvalidRoom(model, updatedRooms);
         boolean addressErrored = addressValidator.isInvalidAddress(streetAddress, suburb, city, country, postcode, errored, model);
 
@@ -442,7 +442,7 @@ public class RenovationFormController {
             }
             Address oldAddress = originalRenovationRecord.getAddress();
             Address newAddress = addressService.save(oldAddress, streetAddress, suburb, city, country, postcode);
-            renovationRecordService.saveEdits(originalRenovationRecord, trimmedName, newDescription, updatedRooms, newAddress);
+            renovationRecordService.saveEdits(originalRenovationRecord, trimmedName, newDescription.trim(), updatedRooms, newAddress);
             return "redirect:/{id}/renovationDetails";
         }
     }
@@ -476,8 +476,8 @@ public class RenovationFormController {
         List<Room> updatedRooms = roomService.getRoomsByIds(roomsSelectedIds);
 
         // Validation here
-        boolean nameError = renovationNameValidator.isValidRenovationName(newName, model, false, false, "", true);
-        boolean descriptionError = renovationDescriptionValidator.isInvalidTaskDescription(newDescription, model);
+        boolean nameError = renovationNameValidator.isValidRenovationName(newName.trim(), model, false, false, "", true);
+        boolean descriptionError = renovationDescriptionValidator.isInvalidTaskDescription(newDescription.trim(), model);
         boolean dateErrorFormat = false;
         boolean dateErrorTimeframe = false;
 
@@ -496,7 +496,7 @@ public class RenovationFormController {
             return "editRenovationTaskPage";
         }
 
-        taskService.saveEdits(originalTask, newName, newDescription, parsedDueDate, updatedRooms);
+        taskService.saveEdits(originalTask, newName.trim(), newDescription.trim(), parsedDueDate, updatedRooms);
 
         return "redirect:/" + renovationRecordID + "/renovationDetails";
     }

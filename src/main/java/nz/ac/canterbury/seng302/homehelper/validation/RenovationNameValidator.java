@@ -38,6 +38,12 @@ public class RenovationNameValidator {
             return true;
         }
 
+        if (name.length() > ValidationLimits.MAX_TASK_NAME_LENGTH) {
+            model.addAttribute("nameError", "Name cannot exceed 256 characters");
+            model.addAttribute("nameClass", "is-invalid");
+            return true;
+        }
+
         if (isNewRecord && recordIsNotUnique || !isNewRecord && recordIsNotUnique && !originalName.equals(renovationName)) {
             model.addAttribute("nameError", "Renovation names must be unique");
             model.addAttribute("nameClass", "is-invalid");
