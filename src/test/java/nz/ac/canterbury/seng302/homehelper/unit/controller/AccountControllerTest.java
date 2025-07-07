@@ -5,8 +5,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
-import nz.ac.canterbury.seng302.homehelper.entity.Address;
-import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AddressService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
@@ -17,7 +15,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InOrder;
 import org.mockito.Mockito;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockMultipartFile;
@@ -47,7 +44,6 @@ public class AccountControllerTest {
     private AccountController accountController;
     private AuthenticationManager authenticationManager;
     private AccountService accountService;
-    private AddressService addressService;
     private Model model;
     private Authentication authentication;
     private RedirectAttributes redirectAttributes;
@@ -81,7 +77,7 @@ public class AccountControllerTest {
     void setUp() {
         accountService = Mockito.mock(AccountService.class);
         accountService.addAccount(new Account("jane@email.com", "Jane", "Doe", "P@ssword123"));
-        addressService = Mockito.mock(AddressService.class);
+        AddressService addressService = Mockito.mock(AddressService.class);
         authenticationManager = Mockito.mock(AuthenticationManager.class);
         emailService = Mockito.mock(EmailService.class);
         model = Mockito.mock(Model.class);
@@ -858,7 +854,7 @@ public class AccountControllerTest {
     }
 
     @Test
-    void testUploadProfilePicture_jpgImage_updateSuccessful() throws Exception {
+    void testUploadProfilePicture_jpgImage_updateSuccessful()  {
         MockMultipartFile jpgFile = new MockMultipartFile("image", "profile.jpg", "image/jpeg", "test image content".getBytes());
         Account account = new Account("jane@email.com", "Jane", "Doe", "P@ssword123");
         account.setId(123L);
@@ -882,7 +878,7 @@ public class AccountControllerTest {
     }
 
     @Test
-    void testUploadProfilePicture_svgImage_updateSuccessful() throws Exception {
+    void testUploadProfilePicture_svgImage_updateSuccessful() {
         MockMultipartFile svgFile = new MockMultipartFile("image", "profile.svg", "image/svg+xml", "test image content".getBytes());
         Account account = new Account("jane@email.com", "Jane", "Doe", "P@ssword123");
         account.setId(456L);
@@ -906,7 +902,7 @@ public class AccountControllerTest {
     }
 
     @Test
-    void testUploadProfilePicture_pngImage_updateSuccessful() throws Exception {
+    void testUploadProfilePicture_pngImage_updateSuccessful(){
         MockMultipartFile pngFile = new MockMultipartFile("image", "profile.png", "image/png", "test image content".getBytes());
         Account account = new Account("jane@email.com", "Jane", "Doe", "P@ssword123");
         account.setId(789L);

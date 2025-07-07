@@ -295,7 +295,6 @@ public class RenovationFormController {
         }
 
         String currentUser = accountService.getCurrentUserEmail();
-        Account account = accountService.getAccountByEmail(currentUser);
         Task renovationTask = taskService.getTaskById(taskId);
         RenovationRecord renovationRecord = renovationTask.getRenovationRecord();
         List<Room> allRooms = renovationRecord.getRooms();
@@ -393,7 +392,7 @@ public class RenovationFormController {
         List<String> existingRoomIds = existingRooms.stream()
                 .filter(room -> room.getId() != null && room.getId() > 0) // Exclude new rooms
                 .map(room -> String.valueOf(room.getId()))
-                .collect(Collectors.toList());
+                .toList();
 
         if (roomList != null) {
             updatedRooms = roomService.processRoomData(roomList, originalRenovationRecord, new ArrayList<>());
@@ -401,7 +400,7 @@ public class RenovationFormController {
 
         List<String> updatedRoomIds = updatedRooms.stream()
                 .map(room -> String.valueOf(room.getId()))
-                .collect(Collectors.toList());
+                .toList();
 
         List<String> removedRoomIds = existingRoomIds.stream()
                 .filter(roomId -> !updatedRoomIds.contains(roomId))

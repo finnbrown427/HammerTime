@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits;
 
-import java.awt.print.Pageable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;

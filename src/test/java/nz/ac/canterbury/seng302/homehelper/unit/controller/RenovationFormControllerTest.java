@@ -14,8 +14,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -28,7 +27,6 @@ public class RenovationFormControllerTest {
     private static AccountService accountServiceSpy;
     private static RoomService roomService;
     private static TaskService taskService;
-    private static AddressService addressService;
 
     private static final long accountId = 1L;
 
@@ -41,7 +39,6 @@ public class RenovationFormControllerTest {
     private static final String VALID_CITY = "Christchurch";
     private static final String INVALID_CITY = "Christch!ucrhc";
     private final String VALID_COUNTRY = "New York";
-    private final String INVALID_COUNTRY = "New York!!!";
     private static final String VALID_POSTCODE = "123 West";
     private static final String INVALID_POSTCODE = "1 23 West!!!";
     private static final Long ID = 2L;
@@ -55,7 +52,7 @@ public class RenovationFormControllerTest {
     static void initMockControllers() {
         renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
         accountServiceSpy = Mockito.mock(AccountService.class);
-        addressService = Mockito.mock(AddressService.class);
+        AddressService addressService = Mockito.mock(AddressService.class);
         roomService = Mockito.mock(RoomService.class);
         taskService = Mockito.mock(TaskService.class);
 
@@ -342,6 +339,7 @@ public class RenovationFormControllerTest {
         recordToEdit.setId(ID);
         when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
 
+        String INVALID_COUNTRY = "New York!!!";
         String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, INVALID_COUNTRY, VALID_POSTCODE, model);
         verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE.trim());
         verify(model).addAttribute("displayRenovationDescription", NEW_DESCRIPTION);
@@ -463,7 +461,7 @@ public class RenovationFormControllerTest {
         ResponseEntity<String> result = renovationFormController.removeTaskIcon(taskId);
 
         assertEquals(404, result.getStatusCodeValue());
-        assertEquals(null, result.getBody());
+        assertNull(result.getBody());
     }
 
     @Test

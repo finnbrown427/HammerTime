@@ -15,7 +15,7 @@ public class EmailValidator {
      * @param isUpdatingProfile   True if the user is updating their profile
      * @param isResettingPassword True if the user is resetting their password
      * @param isRegistering       True if the user is registering
-     * @param isLoggingIn
+     * @param isLoggingIn         True if the user is logging in
      * @return errored to main method
      */
     public boolean validateEmail(String email, boolean errored, Model model, String currentUserEmail, boolean accountExists, boolean isUpdatingProfile, boolean isResettingPassword, boolean isRegistering, boolean isLoggingIn) {
