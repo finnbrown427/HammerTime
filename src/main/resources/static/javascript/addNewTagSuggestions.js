@@ -69,7 +69,7 @@ document.addEventListener("DOMContentLoaded", function() {
         currentFocus = -1;
     });
 
-    tagNameInput.addEventListener('keydown', function(action) {
+    tagNameInput.addEventListener('keydown', async function (action) {
         const items = suggestions.getElementsByClassName('suggestion-item');
         const lastIdx = items.length - 1;
 
@@ -78,9 +78,14 @@ document.addEventListener("DOMContentLoaded", function() {
             if (currentFocus > -1 && items[currentFocus]) {
                 items[currentFocus].click();
             } else {
-                selectSuggestion(this.value.trim());
+                const tag = this.value.trim();
+                const isClean = await moderateTagName(tag, "tagErrorDiv");
+                if (isClean) {
+                    selectSuggestion(tag);
+                }
             }
         }
+
         if (action.shiftKey && action.key === 'Tab') {
             if (suggestionsDiv.style.display === 'block') {
                 if (currentFocus > 0) {
@@ -279,8 +284,14 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     if (addTagsButton) {
-        addTagsButton.addEventListener("click", function() {
-            const tagName = tagNameInput.value;
+        addTagsButton.addEventListener("click", async function () {
+            const tagName = tagNameInput.value.trim();
+
+            // Run moderation first
+            const isClean = await moderateTagName(tagName, "tagErrorDiv");
+            if (!isClean) return; // Block submission if toxic
+
+            // If clean, proceed with adding tag
             fetch(addTagUrl, {
                 method: 'POST',
                 headers: {
@@ -303,5 +314,55 @@ document.addEventListener("DOMContentLoaded", function() {
                 });
         });
     }
+
     updateTagListUI();
 });
+
+async function moderateTagName(text, resultId) {
+    const moderationUrl = window.AppConfig.moderation_url;
+
+    const response = await fetch(moderationUrl, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': window.AppConfig.csrf_token
+        },
+        body: JSON.stringify({ text })
+    });
+
+    try {
+        const result = await response.json();
+
+        if (!result.attributeScores) throw new Error("Invalid response");
+
+        const output = document.getElementById(resultId);
+        const input = document.getElementById(tagInputId);
+
+        // Find the max of all scores for safest check
+        const scores = result.attributeScores;
+        const score = Math.max(
+            scores.TOXICITY?.summaryScore.value || 0,
+            scores.INSULT?.summaryScore.value || 0,
+            scores.PROFANITY?.summaryScore.value || 0,
+            scores.IDENTITY_ATTACK?.summaryScore.value || 0,
+            scores.THREAT?.summaryScore.value || 0,
+            scores.SEVERE_TOXICITY?.summaryScore.value || 0
+        );
+
+        if (score >= 0.65) {
+            output.innerText = `This tag is not following system language standards. ⚠️ Chance of being toxic (score: ${score.toFixed(2)})`;
+            output.style.color = "red";
+            input.classList.add("is-invalid");
+            return false;
+        } else {
+            output.innerText = "";
+            input.classList.remove("is-invalid");
+            return true;
+        }
+
+    } catch (e) {
+        console.error("Moderation error:", e);
+        document.getElementById(resultId).innerText = "Moderation failed.";
+        return false;
+    }
+}

@@ -16,6 +16,7 @@
     <script th:inline="javascript" th:if="${autocompleteType == 'search'}">
         /*<![CDATA[*/
         window.AppConfig = {
+            moderation_url: /*[[@{/moderation/analyse}]]*/ '',
             csrf_token: /*[[${_csrf.token}]]*/ '',
             allTagNames: /*[[${allTagNames}]]*/ []
         };

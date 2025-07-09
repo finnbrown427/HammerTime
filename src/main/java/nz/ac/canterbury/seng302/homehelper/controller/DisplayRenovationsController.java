@@ -314,10 +314,11 @@ public class DisplayRenovationsController {
     public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
 
-        Map<String, String> errored = tagValidator.validateTag(tagName, renovationRecord.getTags());
-        if (Objects.equals(errored.get("errored"), "true")) {
-            return ResponseEntity.badRequest().body(errored.get("message"));
-        }
+        //Todo remove this code or combine it with current tag validation
+//        Map<String, String> errored = tagValidator.validateTag(tagName, renovationRecord.getTags());
+//        if (Objects.equals(errored.get("errored"), "true")) {
+//            return ResponseEntity.badRequest().body(errored.get("message"));
+//        }
 
         Tag tag = tagService.getTag(tagName);
         boolean isCreated = renovationRecordService.addTagToRenovationRecord(renovationId, tag);
