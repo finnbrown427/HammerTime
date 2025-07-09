@@ -211,79 +211,6 @@ public class RenovationFormControllerTest {
     }
 
     @Test
-    void testSubmitRecord_NameWithWhitespaceIsNotUnique_UpdateUnsuccessful() {
-        // Init variables
-        String nameWithWhitespace = "   NonUniqueName   "; // Simulate user input with extra whitespace
-        String trimmedName = "NonUniqueName"; // What the system should internally compare against
-        String renovationDescription = "Valid Description";
-        List<String> roomList = Arrays.asList("Living Room", "Bedroom");
-
-        // Mock room entities
-        Room room1 = new Room();
-        room1.setName("Living Room");
-        Room room2 = new Room();
-        room2.setName("Bedroom");
-        List<Room> roomEntities = Arrays.asList(room1, room2);
-
-        // Mock room service conversion
-        when(roomService.convertToRooms(roomList)).thenReturn(roomEntities);
-
-        // Simulate name is not unique even after trimming
-        when(renovationRecordServiceSpy.recordNameNotUniqueForThisUser(eq(accountId), argThat(record ->
-                record.getName().equals(trimmedName)))).thenReturn(true);
-
-        // Mock the model to check attributes
-        Model model = Mockito.mock(Model.class);
-        when(model.getAttribute("originalName")).thenReturn("DifferentName");
-
-        // Call the controller method
-        String result = renovationFormController.submitRecord(nameWithWhitespace, renovationDescription, roomList, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
-
-        // Assert that we go back to the form due to non-unique name
-        assertEquals("createRenovationRecordPage", result);
-
-        // Verify that the name was not trimmed and validation triggered the error
-        verify(model).addAttribute("nameError", "Renovation names must be unique");
-        verify(model).addAttribute("displayName", nameWithWhitespace.trim());
-        verify(model).addAttribute("displayRenovationDescription", renovationDescription);
-        verify(model).addAttribute("displayRooms", roomEntities);
-    }
-
-
-    @Test
-    void testUpdateForm_NameNotUniqueDueToWhitespaceName_UpdateUnsuccessful() {
-        Long id = 2L;
-        String originalName = "House 2";
-        String nameWithWhitespace = "     House     ";
-        String trimmedName = nameWithWhitespace.trim(); // "House"
-        String newDescription = "Updated description";
-        List<String> roomList = new ArrayList<>();
-
-        Account mockAccount = Mockito.mock(Account.class);
-        when(mockAccount.getId()).thenReturn(accountId);
-        when(mockAccount.getRenovationRecords()).thenReturn(new ArrayList<>());
-
-        RenovationRecord recordToEdit = new RenovationRecord(originalName, "Old desc", new ArrayList<>(), mockAccount, null);
-        recordToEdit.setId(id);
-        when(renovationRecordServiceSpy.getRenovationRecordById(id)).thenReturn(recordToEdit);
-
-        // Simulate that another record with name "House" already exists
-        when(renovationRecordServiceSpy.recordNameNotUniqueForThisUser(eq(accountId), argThat(record ->
-                record.getName().equals(trimmedName)))).thenReturn(true);
-
-        String result = renovationFormController.updateForm(id, nameWithWhitespace, newDescription, roomList, originalName, "", false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
-
-        // Assert: should stay on the edit page
-        assertEquals("editRenovationRecordPage", result);
-
-        // Check expected model attributes
-        Mockito.verify(model).addAttribute("nameError", "Renovation names must be unique");
-        Mockito.verify(model).addAttribute("displayName", nameWithWhitespace.trim());
-        Mockito.verify(model).addAttribute("displayRenovationDescription", newDescription);
-        Mockito.verify(model).addAttribute("displayRooms", roomList);
-    }
-
-    @Test
     void testUpdateForm_invalidStreetAddress_UpdateUnsuccessful() {
 
         Account mockAccount = Mockito.mock(Account.class);
@@ -295,7 +222,7 @@ public class RenovationFormControllerTest {
         when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
 
         String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, INVALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
-        verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE.trim());
+        verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE);
         verify(model).addAttribute("displayRenovationDescription", NEW_DESCRIPTION);
         verify(model).addAttribute("displayRooms", EMPTY_ROOM_LIST);
         verify(model).addAttribute("streetAddressError", "Street address contains invalid characters.");
@@ -318,7 +245,7 @@ public class RenovationFormControllerTest {
         when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
 
         String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, VALID_STREET_ADDRESS, INVALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
-        verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE.trim());
+        verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE);
         verify(model).addAttribute("displayRenovationDescription", NEW_DESCRIPTION);
         verify(model).addAttribute("displayRooms", EMPTY_ROOM_LIST);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
@@ -342,7 +269,7 @@ public class RenovationFormControllerTest {
         when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
 
         String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, INVALID_COUNTRY, VALID_POSTCODE, model);
-        verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE.trim());
+        verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE);
         verify(model).addAttribute("displayRenovationDescription", NEW_DESCRIPTION);
         verify(model).addAttribute("displayRooms", EMPTY_ROOM_LIST);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
@@ -366,7 +293,7 @@ public class RenovationFormControllerTest {
         when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
 
         String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, VALID_STREET_ADDRESS, VALID_SUBURB, INVALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
-        verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE.trim());
+        verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE);
         verify(model).addAttribute("displayRenovationDescription", NEW_DESCRIPTION);
         verify(model).addAttribute("displayRooms", EMPTY_ROOM_LIST);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
@@ -477,7 +404,7 @@ public class RenovationFormControllerTest {
         when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
 
         String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, VALID_STREET_ADDRESS, VALID_SUBURB, INVALID_CITY, VALID_COUNTRY, INVALID_POSTCODE, model);
-        verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE.trim());
+        verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE);
         verify(model).addAttribute("displayRenovationDescription", NEW_DESCRIPTION);
         verify(model).addAttribute("displayRooms", EMPTY_ROOM_LIST);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);

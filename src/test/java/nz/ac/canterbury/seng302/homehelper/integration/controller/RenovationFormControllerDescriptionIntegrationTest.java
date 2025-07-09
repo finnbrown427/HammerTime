@@ -173,14 +173,14 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         // most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
-        Assertions.assertEquals("", capturedFormResult.getRenovationDescription());
+        Assertions.assertEquals(validLongDescription, capturedFormResult.getRenovationDescription());
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
     }
 
     @Test
-    void testCreateRenovationRecord_ValidInputsDescriptionSpacesGreaterThanMaxLength_RecordCreaterUserRedirectedAndDescriptionTrimmed() throws Exception {
+    void testCreateRenovationRecord_ValidInputsDescriptionSpacesGreaterThanMaxLength_RecordNotCreatedUserNotRedirectedAndDescriptionNotTrimmed() throws Exception {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
@@ -191,7 +191,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         Room room2 = new Room();
         room2.setName("Bedroom");
 
-        String validLongDescription = " ".repeat(MAX_DESCRIPTION_LENGTH + 1);
+        String validLongDescription = " ".repeat(MAX_DESCRIPTION_LENGTH + 100);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                             .param("name", "John")
@@ -202,21 +202,16 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                             .param("city", CITY)
                             .param("country", COUNTRY)
                             .param("postcode", POSTCODE))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"));
+                .andExpect(status().is2xxSuccessful())
+                .andExpect(forwardedUrl("createRenovationRecordPage"));
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
         // most recent record
-        RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
-        Assertions.assertEquals("John", capturedFormResult.getName());
-        Assertions.assertEquals("", capturedFormResult.getRenovationDescription());
-        Assertions.assertEquals(2, capturedFormResult.getRooms().size());
-        Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
-        Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
+        Assertions.assertEquals(0, renovationRecords.size());
     }
 
     @Test
-    void testCreateRenovationRecord_ValidInputsDescriptionSpacesAtTheStart_RecordCreaterUserRedirectedAndDescriptionTrimmed() throws Exception {
+    void testCreateRenovationRecord_ValidInputsDescriptionSpacesAtTheStart_RecordCreatedUserRedirectedAndDescriptionTrimmed() throws Exception {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
@@ -247,7 +242,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         // most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
-        Assertions.assertEquals("Renovation description with spaces at the start",
+        Assertions.assertEquals(validSpacesAtStartDescription,
                                 capturedFormResult.getRenovationDescription());
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
@@ -285,8 +280,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         // most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
-        Assertions.assertEquals("Renovation description with spaces at the end",
-                                capturedFormResult.getRenovationDescription());
+        Assertions.assertEquals(validSpacesAtEndDescription, capturedFormResult.getRenovationDescription());
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
@@ -451,7 +445,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         // most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
-        Assertions.assertEquals("", capturedFormResult.getRenovationDescription());
+        Assertions.assertEquals(validLongDescription, capturedFormResult.getRenovationDescription());
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
@@ -498,14 +492,14 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("city", CITY)
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
-                .andExpect(view().name("redirect:/{id}/renovationDetails"))
-                .andExpect(status().is3xxRedirection());
+                .andExpect(view().name("editRenovationRecordPage"))
+                .andExpect(status().is2xxSuccessful());
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
         // most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
-        Assertions.assertEquals("", capturedFormResult.getRenovationDescription());
+        Assertions.assertEquals("Living room renovation", capturedFormResult.getRenovationDescription());
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
@@ -559,8 +553,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         // most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
-        Assertions.assertEquals("Renovation description with spaces at the start",
-                                capturedFormResult.getRenovationDescription());
+        Assertions.assertEquals(validSpacesAtStartDescription, capturedFormResult.getRenovationDescription());
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
@@ -614,8 +607,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         // most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
-        Assertions.assertEquals("Renovation description with spaces at the end",
-                                capturedFormResult.getRenovationDescription());
+        Assertions.assertEquals(validSpacesAtEndDescription, capturedFormResult.getRenovationDescription());
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
