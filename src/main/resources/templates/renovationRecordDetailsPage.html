@@ -36,6 +36,8 @@
         <div class="card p-4 shadow-sm mb-2">
             <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-2">
                 <div>
+                    <h3 class="card-title mb-0" th:text="${#strings.length(renovationRecord.getName()) > 40} ? ${#strings.substring(renovationRecord.getName(), 0, 40)} + '...' : ${renovationRecord.getName()}"></h3>
+
                     <h3 class="card-title mb-0" style="word-break: break-word; white-space: pre-wrap;" th:utext="${#strings.escapeXml(renovationRecord.getName()).replaceAll('\n','<br/>')}"></h3>
                     <div th:if="${userOwnsRecord}" class="tag-input-wrapper flex-column">
                         <div class="d-flex">

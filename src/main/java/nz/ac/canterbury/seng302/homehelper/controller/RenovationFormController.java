@@ -74,8 +74,8 @@ public class RenovationFormController {
         }
 
         model.addAttribute("nameValidityRegex", nameValidityRegex);
-        model.addAttribute("displayName", displayName);
-        model.addAttribute("displayRenovationDescription", displayRenovationDescription);
+        model.addAttribute("displayName", displayName.trim());
+        model.addAttribute("displayRenovationDescription", displayRenovationDescription.trim());
         model.addAttribute("errorMessage", errorMessage); // Make sure errors persist
         model.addAttribute("address", new Address("","","","",""));
 
@@ -86,7 +86,7 @@ public class RenovationFormController {
      * Handles the POST request to create a new renovation record.
      * Processes input parameters, adds relevant data to the model, and returns the view name for the form.
      *
-     * @param renovationName The name of the house or renovation.
+     * @param name The name of the house or renovation.
      * @param renovationDescription The description provided by the user, e.g., their favorite programming language.
      * @param roomList The list of rooms associated with the renovation (can be null).
      * @param floatingRoomName The name of a floating room if applicable (can be null).
@@ -100,7 +100,7 @@ public class RenovationFormController {
      * @return The name of the Thymeleaf template to render (e.g., "demoFormTemplate").
      */
     @PostMapping("/createRenovationRecord")
-    public String submitRecord(@RequestParam(name="name") String renovationName,
+    public String submitRecord(@RequestParam(name="name") String name,
                                @RequestParam(name = "renovationDescription") String renovationDescription,
                                @RequestParam(name = "rooms", required = false) List<String> roomList,
                                @RequestParam(name = "floatingRoomName", required = false) String floatingRoomName,
@@ -114,12 +114,14 @@ public class RenovationFormController {
         logger.info("POST /createRenovationRecord");
 
         model.addAttribute("nameValidityRegex", nameValidityRegex);
+        String trimmedName = name.trim();
         streetAddress = streetAddress.trim();
         suburb = suburb.trim();
         city = city.trim();
         country = country.trim();
         postcode = postcode.trim();
-        model.addAttribute("originalName", renovationName);
+        model.addAttribute("originalName", trimmedName);
+        model.addAttribute("originalName", name);
         model.addAttribute("displayFloatingRoomName", floatingRoomName);
 
         String accountEmail = accountService.getCurrentUserEmail();
@@ -127,7 +129,8 @@ public class RenovationFormController {
 
         List<Room> roomEntities = roomService.convertToRooms(roomList);
 
-        RenovationRecord renovationRecord = new RenovationRecord(renovationName, renovationDescription, roomEntities, account, List.of());
+        renovationDescription = renovationDescription.trim();
+        RenovationRecord renovationRecord = new RenovationRecord(trimmedName, renovationDescription, roomEntities, account, List.of());
         Address address = addressService.save(null, streetAddress, suburb, city, country, postcode);
         renovationRecord.setAddress(address);
         roomService.setRenovationRecords(roomEntities, renovationRecord);
@@ -136,14 +139,14 @@ public class RenovationFormController {
 
         renovationRoomValidator.raiseRoomNameValidityError(model, roomErrorExists);
         boolean notUniqueForThisUser = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), renovationRecord);
-        boolean nameErrored = renovationNameValidator.isValidRenovationName(renovationRecord.getName(), model, true, notUniqueForThisUser, renovationName, false);
+        boolean nameErrored = renovationNameValidator.isValidRenovationName(renovationRecord.getName(), model, true, notUniqueForThisUser, trimmedName, false);
         boolean descErrored = renovationDescriptionValidator.isInvalidRenovationDescription(renovationRecord.getRenovationDescription(), model);
         boolean roomErrored = renovationRoomValidator.isInvalidRoom(model, roomEntities);
         boolean addressErrored = addressValidator.isInvalidAddress(streetAddress, suburb, city, country, postcode, errored, model);
 
         errored = notUniqueForThisUser || nameErrored || descErrored || roomErrored || addressErrored;
         if (errored) {
-            resetModel(model, renovationName, renovationDescription, roomEntities, streetAddress, suburb, city, country, postcode);
+            resetModel(model, name, renovationDescription, roomEntities, streetAddress, suburb, city, country, postcode);
         } else {
             try {
                 renovationRecordService.addRenovationRecord(renovationRecord);
@@ -151,8 +154,8 @@ public class RenovationFormController {
                 return "redirect:/myRenovations";
             } catch (IllegalArgumentException e) {
                 logger.warn("Form submission error: " + e.getMessage());
-                model.addAttribute("name", renovationName);
-                model.addAttribute("renovationDescription", renovationDescription);
+                model.addAttribute("name", name);
+                model.addAttribute("renovationDescription", renovationDescription.trim());
                 model.addAttribute("rooms", roomList);
                 model.addAttribute("errorMessage", "Invalid input: " + e.getMessage());
                 model.addAttribute("streetAddress", streetAddress);
@@ -227,8 +230,8 @@ public class RenovationFormController {
         }
 
         // Validation here
-        boolean nameError = renovationNameValidator.isValidRenovationName(taskName, model, false, false, "", true);
-        boolean descriptionError = renovationDescriptionValidator.isInvalidTaskDescription(taskDescription, model);
+        boolean nameError = renovationNameValidator.isValidRenovationName(taskName.trim(), model, false, false, "", true);
+        boolean descriptionError = renovationDescriptionValidator.isInvalidTaskDescription(taskDescription.trim(), model);
         boolean dateErrorFormat = false;
         boolean dateErrorTimeframe = false;
 
@@ -247,7 +250,7 @@ public class RenovationFormController {
             return "createRenovationTaskPage";
         }
 
-        Task newTask = new Task(renovationRecord, taskName, taskDescription, chosenRooms, parsedDueDate);
+        Task newTask = new Task(renovationRecord, taskName.trim(), taskDescription.trim(), chosenRooms, parsedDueDate);
 
         // add task to reno record
         List<Task> newTaskList = renovationRecord.getTasks();
@@ -292,7 +295,6 @@ public class RenovationFormController {
         }
 
         String currentUser = accountService.getCurrentUserEmail();
-        Account account = accountService.getAccountByEmail(currentUser);
         Task renovationTask = taskService.getTaskById(taskId);
         RenovationRecord renovationRecord = renovationTask.getRenovationRecord();
         List<Room> allRooms = renovationRecord.getRooms();
@@ -344,7 +346,7 @@ public class RenovationFormController {
      * Processes form data, performs the update operations, and redirects to the user's renovation list.
      *
      * @param id The ID of the renovation record to update.
-     * @param newRenovationName The new name for the renovation.
+     * @param newName The new name for the renovation.
      * @param newDescription The updated description of the renovation.
      * @param roomList The list of rooms associated with the renovation (can be null).
      * @param originalName The original name of the renovation before update.
@@ -359,7 +361,7 @@ public class RenovationFormController {
      */
     @PostMapping("/editRenovationRecord/{id}/update")
     public String updateForm(@PathVariable("id") Long id,
-                             @RequestParam(name = "name") String newRenovationName,
+                             @RequestParam(name = "name") String newName,
                              @RequestParam(name = "renovationDescription") String newDescription,
                              @RequestParam(name = "rooms", required = false) List<String> roomList,
                              @RequestParam(name = "originalName") String originalName,
@@ -374,6 +376,9 @@ public class RenovationFormController {
         logger.info("POST /editRenovationRecord/{id}/update");
         model.addAttribute("displayFloatingRoomName", floatingRoomName);
 
+        newDescription = newDescription.trim();
+
+        String trimmedName = newName.trim(); // Trim name so that names with whitespace are not considered unique to identical names without whitespace
         streetAddress = streetAddress.trim();
         suburb = suburb.trim();
         city = city.trim();
@@ -387,7 +392,7 @@ public class RenovationFormController {
         List<String> existingRoomIds = existingRooms.stream()
                 .filter(room -> room.getId() != null && room.getId() > 0) // Exclude new rooms
                 .map(room -> String.valueOf(room.getId()))
-                .collect(Collectors.toList());
+                .toList();
 
         if (roomList != null) {
             updatedRooms = roomService.processRoomData(roomList, originalRenovationRecord, new ArrayList<>());
@@ -395,7 +400,7 @@ public class RenovationFormController {
 
         List<String> updatedRoomIds = updatedRooms.stream()
                 .map(room -> String.valueOf(room.getId()))
-                .collect(Collectors.toList());
+                .toList();
 
         List<String> removedRoomIds = existingRoomIds.stream()
                 .filter(roomId -> !updatedRoomIds.contains(roomId))
@@ -412,20 +417,20 @@ public class RenovationFormController {
         // validate new entries
         errored = false;
         // Create a dummy record with the new name and current ID for uniqueness check
-        RenovationRecord tempRecord = new RenovationRecord(newRenovationName, newDescription, updatedRooms, account, null);
+        RenovationRecord tempRecord = new RenovationRecord(trimmedName, newDescription.trim(), updatedRooms, account, null);
         tempRecord.setId(originalRenovationRecord.getId());
         boolean isNotUniqueRecord = renovationRecordService.recordNameNotUniqueForThisUser(account.getId(), tempRecord);
 
         renovationRoomValidator.raiseRoomNameValidityError(model, roomErrorExists);
 
-        boolean nameErrored = renovationNameValidator.isValidRenovationName(newRenovationName, model, false, isNotUniqueRecord, originalName, false);
-        boolean descErrored = renovationDescriptionValidator.isInvalidRenovationDescription(newDescription, model);
+        boolean nameErrored = renovationNameValidator.isValidRenovationName(trimmedName, model, false, isNotUniqueRecord, originalName, false);
+        boolean descErrored = renovationDescriptionValidator.isInvalidRenovationDescription(newDescription.trim(), model);
         boolean roomErrored = renovationRoomValidator.isInvalidRoom(model, updatedRooms);
         boolean addressErrored = addressValidator.isInvalidAddress(streetAddress, suburb, city, country, postcode, errored, model);
 
         boolean errored = isNotUniqueRecord || nameErrored || descErrored || roomErrored|| addressErrored;
         if (errored) {
-            resetModel(model, newRenovationName, newDescription, updatedRooms, streetAddress, suburb, city, country, postcode);
+            resetModel(model, newName, newDescription, updatedRooms, streetAddress, suburb, city, country, postcode);
             model.addAttribute("renovationRecord", originalRenovationRecord);
             return "editRenovationRecordPage";
         } else {
@@ -436,7 +441,7 @@ public class RenovationFormController {
             }
             Address oldAddress = originalRenovationRecord.getAddress();
             Address newAddress = addressService.save(oldAddress, streetAddress, suburb, city, country, postcode);
-            renovationRecordService.saveEdits(originalRenovationRecord, newRenovationName, newDescription, updatedRooms, newAddress);
+            renovationRecordService.saveEdits(originalRenovationRecord, trimmedName, newDescription.trim(), updatedRooms, newAddress);
             return "redirect:/{id}/renovationDetails";
         }
     }
@@ -470,8 +475,8 @@ public class RenovationFormController {
         List<Room> updatedRooms = roomService.getRoomsByIds(roomsSelectedIds);
 
         // Validation here
-        boolean nameError = renovationNameValidator.isValidRenovationName(newName, model, false, false, "", true);
-        boolean descriptionError = renovationDescriptionValidator.isInvalidTaskDescription(newDescription, model);
+        boolean nameError = renovationNameValidator.isValidRenovationName(newName.trim(), model, false, false, "", true);
+        boolean descriptionError = renovationDescriptionValidator.isInvalidTaskDescription(newDescription.trim(), model);
         boolean dateErrorFormat = false;
         boolean dateErrorTimeframe = false;
 
@@ -490,7 +495,7 @@ public class RenovationFormController {
             return "editRenovationTaskPage";
         }
 
-        taskService.saveEdits(originalTask, newName, newDescription, parsedDueDate, updatedRooms);
+        taskService.saveEdits(originalTask, newName.trim(), newDescription.trim(), parsedDueDate, updatedRooms);
 
         return "redirect:/" + renovationRecordID + "/renovationDetails";
     }
@@ -508,8 +513,8 @@ public class RenovationFormController {
      * @param postcode postcode input value
      */
     private void resetModel(Model model, String name, String renovationDescription, List<Room> roomList, String streetAddress, String suburb, String city, String country, String postcode) {
-        model.addAttribute("displayName", name);
-        model.addAttribute("displayRenovationDescription", renovationDescription);
+        model.addAttribute("displayName", name.trim());
+        model.addAttribute("displayRenovationDescription", renovationDescription.trim());
         model.addAttribute("displayRooms", roomList);
         model.addAttribute("nameValidityRegex", nameValidityRegex);
         model.addAttribute("streetAddress", streetAddress);
