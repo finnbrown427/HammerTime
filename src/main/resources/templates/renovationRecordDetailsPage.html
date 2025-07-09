@@ -36,7 +36,7 @@
         <div class="card p-4 shadow-sm mb-2">
             <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-2">
                 <div>
-                    <h3 class="card-title mb-0" th:text="| ${renovationRecord.getName()}|"></h3>
+                    <h3 class="card-title mb-0" style="word-break: break-word; white-space: pre-wrap;" th:utext="${#strings.escapeXml(renovationRecord.getName()).replaceAll('\n','<br/>')}"></h3>
                     <div th:if="${userOwnsRecord}" class="tag-input-wrapper flex-column">
                         <div class="d-flex">
                             <input class="form-control tag-input-fullscreen" type="text" id="tagName" autocomplete="off" placeholder="Add tags here" maxlength="255"/>
@@ -67,38 +67,36 @@
             <hr>
             <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-stretch">
                 <div class=" col-11 col-xl-4 m-4">
-                    <h3 class="text-nowrap">Renovation Details:</h3><br>
-                    <h5 class="text-nowrap">Name:</h5>
-                    <p class="ms-3" th:text="${renovationRecord.getName()}">None</p>
-                    <h5 class="text-nowrap">Description: </h5>
-                    <p class="ms-3" th:text="${renovationRecord.getRenovationDescription()}">None</p>
-                    <h5 class="text-nowrap">Rooms:</h5>
-                    <div class="ms-3">
-                        <ul>
-                            <li th:each="room : ${renovationRecord.rooms}" th:text="${room.name}"></li>
-                        </ul>
-                    </div><br>
-                        <div
-                                th:if="${renovationRecord.address != null && renovationRecord.address.streetAddress !=''}">
-                            <h4 class="text-nowrap">Address:</h4>
-                            <p class="ms-3 mb-0"
-                               th:text="${renovationRecord.address.streetAddress}">None</p>
-                            <p class="ms-3 mb-0"
-                             th:text="${renovationRecord.address.suburb}">None</p><p class="ms-3 mb-0"
-                               th:text="${renovationRecord.address.city} + ' ' + ${renovationRecord.address.postcode}">None</p>
-                            <p class="ms-3 mb-0"
-                               th:text="${renovationRecord.address.country}">None</p>
+                    <div class="mb-3">
+                        <span style="font-size: 1.1rem; color: #555; font-style: italic; white-space: pre-wrap; display: block;"
+                              th:utext="${#strings.escapeXml(renovationRecord.getRenovationDescription()).replaceAll('\n','<br/>')}">None</span>
+                    </div>
+                    <div class="mb-2">
+                        <span style="font-weight: 500;">Rooms:</span>
+                        <div class="ms-3">
+                            <ul>
+                                <li th:each="room : ${renovationRecord.rooms}" th:text="${room.name}"></li>
+                            </ul>
                         </div>
+                    </div>
+                    <br>
+                    <div th:if="${renovationRecord.address != null && renovationRecord.address.streetAddress !=''}">
+                        <span style="font-weight: 500;">Address:</span>
+                        <p class="ms-3 mb-0" th:text="${renovationRecord.address.streetAddress}">None</p>
+                        <p class="ms-3 mb-0" th:text="${renovationRecord.address.suburb}">None</p>
+                        <p class="ms-3 mb-0" th:text="${renovationRecord.address.city} + ' ' + ${renovationRecord.address.postcode}">None</p>
+                        <p class="ms-3 mb-0" th:text="${renovationRecord.address.country}">None</p>
+                    </div>
 
-                    </div>
-                    <!--Next few lines adapted from ChatGPT using the following prompt:
-                     How do I change between a vertical line and a horizontal line when switching between mobile view and laptop view on a web application using bootstrap
-                    The first line makes a vertical line (rule) that is none for small screens and displays for medium screens or above
-                    The second line makes a horizontal line (rule) that shows for small and doesn't for medium screens or above,-->
-                    <div class="col-xl-1 d-none d-xl-flex justify-content-center">
-                        <div style="height: 100%; width: 1px; background-color: rgba(0, 0, 0, 0.25);"></div>
-                    </div>
-                    <hr class="d-block d-xl-none mx-3"/>
+                </div>
+                <!--Next few lines adapted from ChatGPT using the following prompt:
+                 How do I change between a vertical line and a horizontal line when switching between mobile view and laptop view on a web application using bootstrap
+                The first line makes a vertical line (rule) that is none for small screens and displays for medium screens or above
+                The second line makes a horizontal line (rule) that shows for small and doesn't for medium screens or above,-->
+                <div class="col-xl-1 d-none d-xl-flex justify-content-center">
+                    <div style="height: 100%; width: 1px; background-color: rgba(0, 0, 0, 0.25);"></div>
+                </div>
+                <hr class="d-block d-xl-none mx-3"/>
 
                 <div class="col-11 col-xl-6 m-4">
                     <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-2">
@@ -144,4 +142,3 @@
     };
     /*]]>*/
 </script>
-
