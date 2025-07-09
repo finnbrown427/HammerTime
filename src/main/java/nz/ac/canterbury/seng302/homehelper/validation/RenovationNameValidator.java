@@ -44,7 +44,7 @@ public class RenovationNameValidator {
             return true;
         }
 
-        String nameValidityRegex = "[\\p{L}\\d\\s'-]*$";
+        String nameValidityRegex = "[\\p{L}\\d\\s.'-]*$";
         if (!name.matches(nameValidityRegex)) {//Checks name against regular expression for character validation
             if (isTask) {
                 model.addAttribute("nameError", "Task name cannot be empty and must only include letters, numbers, " +
