@@ -7,7 +7,7 @@ import org.springframework.ui.Model;
  */
 public class RenovationDescriptionValidator {
 
-    private final int MAX_DESCRIPTION_LENGTH = 512;
+
 
 
     /**
@@ -17,7 +17,7 @@ public class RenovationDescriptionValidator {
      * @return whether the description meets validation
      */
     public boolean isInvalidRenovationDescription(String description, Model model) {
-        if (description.length() > MAX_DESCRIPTION_LENGTH) { //Check if renovation description is longer than character limit then errors
+        if (description.length() > ValidationLimits.MAX_DESCRIPTION_LENGTH) { //Check if renovation description is longer than character limit then errors
             model.addAttribute("descriptionError", "Renovation record description must be 512 characters or less");
             model.addAttribute("descriptionClass", "is-invalid");
             return true;
@@ -37,7 +37,7 @@ public class RenovationDescriptionValidator {
             model.addAttribute("descriptionClass", "is-invalid");
             return true;
         }
-        if (description.length() > MAX_DESCRIPTION_LENGTH) {
+        if (description.length() > ValidationLimits.MAX_DESCRIPTION_LENGTH) {
             model.addAttribute("descriptionError", "Task description must be 512 characters or less");
             model.addAttribute("descriptionClass", "is-invalid");
             return true;

@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.validation;
 
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationDescriptionValidator;
 import nz.ac.canterbury.seng302.homehelper.validation.RenovationNameValidator;
+import nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -15,6 +16,7 @@ public class RenovationTaskValidationTest {
     Model model;
     private RenovationNameValidator renovationNameValidator;
     private RenovationDescriptionValidator renovationDescriptionValidator;
+
 
     @BeforeEach
     public void setup() {
@@ -30,6 +32,22 @@ public class RenovationTaskValidationTest {
         assertTrue(isInvalid);
         verify(model).addAttribute("nameError", "Task name cannot be empty and must only include letters, numbers, spaces, dots, hyphens or apostrophes");
         verify(model).addAttribute("nameClass", "is-invalid");
+    }
+
+    @Test
+    public void validateTaskName_257Characters_ReturnsErrored() {
+        String taskName = new String(new char[ValidationLimits.MAX_TASK_NAME_LENGTH + 1]).replace('\0', 'x');
+        boolean isInvalid = renovationNameValidator.isValidRenovationName(taskName, model, true, false, null, true);
+        assertTrue(isInvalid);
+        verify(model).addAttribute("nameError", "Name cannot exceed 256 characters");
+        verify(model).addAttribute("nameClass", "is-invalid");
+    }
+
+    @Test
+    public void validateTaskName_256Characters_ReturnsValid() {
+        String taskName = new String(new char[ValidationLimits.MAX_TASK_NAME_LENGTH]).replace('\0', 'x');
+        boolean isInvalid = renovationNameValidator.isValidRenovationName(taskName, model, true, false, null, true);
+        assertFalse(isInvalid);
     }
 
     @Test
@@ -59,7 +77,7 @@ public class RenovationTaskValidationTest {
 
     @Test
     public void validateTaskDescription_TooLong_ReturnsErrored() {
-        String taskDescription = "a".repeat(513); // 513 characters
+        String taskDescription = "a".repeat(ValidationLimits.MAX_DESCRIPTION_LENGTH + 1); // 513 characters
         boolean isInvalid = renovationDescriptionValidator.isInvalidTaskDescription(taskDescription, model);
         assertTrue(isInvalid);
         verify(model).addAttribute("descriptionError", "Task description must be 512 characters or less");
