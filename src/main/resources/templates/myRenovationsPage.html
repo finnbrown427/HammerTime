@@ -42,7 +42,7 @@
                             <a th:href="@{/{id}/renovationDetails(id=${record.id})}" class="stretched-link"></a>
 
                             <div class="my-5">
-                                <h5 th:text="${record.getName()}">Name of reno</h5>
+                                <h5 style="word-break: break-word; white-space: pre-wrap;" th:utext="${#strings.escapeXml(record.getName()).replaceAll('\n','<br/>')}"></h5>
                             </div>
                         </div>
 
