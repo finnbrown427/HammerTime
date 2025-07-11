@@ -457,6 +457,8 @@ public class RenovationFormController {
                              @RequestParam(name = "taskDescription") String newDescription,
                              @RequestParam(name = "roomSelection", required = false) List<String> roomsSelected,
                              @RequestParam(name = "taskDueDate") String newDate,
+                             @RequestParam(name = "page", required = false, defaultValue = "0") int page,
+                             @RequestParam(name = "pageSize", required = false, defaultValue = "0") int pageSize,
                              Model model) {
         logger.info("POST /editRenovationTask/{id}/update");
 
@@ -491,13 +493,13 @@ public class RenovationFormController {
             resetTaskModel(model, newName, newDescription, newDate, updatedRooms);
             model.addAttribute("renovationTask", originalTask);
             model.addAttribute("rooms", renovationRecord.getRooms());
-
+            model.addAttribute("page", page);
+            model.addAttribute("pageSize", pageSize);
             return "editRenovationTaskPage";
         }
 
         taskService.saveEdits(originalTask, newName.trim(), newDescription.trim(), parsedDueDate, updatedRooms);
-
-        return "redirect:/" + renovationRecordID + "/renovationDetails";
+        return "redirect:/" + renovationRecordID + "/renovationDetails?page=" + page + "&pageSize=" + pageSize;
     }
 
     /**
