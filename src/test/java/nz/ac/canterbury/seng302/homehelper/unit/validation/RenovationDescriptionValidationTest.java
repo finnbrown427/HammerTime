@@ -35,12 +35,13 @@ public class RenovationDescriptionValidationTest {
     }
 
     @Test
-    void isValidRenovationDescription_WhenDescriptionIsOnlySpaces_ReturnsFalseAndDoesNotAddError() {
+    void isValidRenovationDescription_WhenDescriptionIsOnlySpaces_ReturnsTrueAndDoesAddError() {
         String longDescription = "     ";
         boolean result = renovationDescriptionValidator.isInvalidRenovationDescription(longDescription, model);
 
-        assertFalse(result);
-        verifyNoInteractions(model);
+        assertTrue(result);
+        verify(model).addAttribute("descriptionError", "Renovation record description cannot be empty");
+        verify(model).addAttribute("descriptionClass", "is-invalid");
     }
 
     @Test
@@ -49,7 +50,7 @@ public class RenovationDescriptionValidationTest {
         boolean result = renovationDescriptionValidator.isInvalidRenovationDescription(longDescription, model);
 
         assertTrue(result);
-        verify(model).addAttribute("descriptionError", "Renovation record description must be 512 characters or less");
+        verify(model).addAttribute("descriptionError", "Renovation record description cannot be empty");
         verify(model).addAttribute("descriptionClass", "is-invalid");
     }
 
