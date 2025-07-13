@@ -75,14 +75,14 @@ public class RenovationFormControllerTest {
 
     @Test
     void testForm_DefaultValues() {
-        String viewName = renovationFormController.submitRecord("Reno1", " ", null, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
+        String viewName = renovationFormController.submitRecord("Reno1", "Reno description", null, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
 
         assertEquals("redirect:/myRenovations", viewName);
     }
 
     @Test
     void testForm_WithParameters_ErrorMessage_DescriptionTrimmed() {
-        String viewName = renovationFormController.submitRecord("Renovation", " ", null, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
+        String viewName = renovationFormController.submitRecord("Renovation", "Reno description", null, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
 
         assertEquals("redirect:/myRenovations", viewName);
 

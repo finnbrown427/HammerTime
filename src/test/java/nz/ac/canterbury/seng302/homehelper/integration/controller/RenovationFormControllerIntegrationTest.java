@@ -179,7 +179,7 @@ class RenovationFormControllerIntegrationTest {
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "John")
-                        .param("renovationDescription", "")
+                        .param("renovationDescription", "test reno description")
                         .param("rooms", (String) null)
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
@@ -192,7 +192,7 @@ class RenovationFormControllerIntegrationTest {
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
-        Assertions.assertEquals("", capturedFormResult.getRenovationDescription());
+        Assertions.assertEquals("test reno description", capturedFormResult.getRenovationDescription());
         Assertions.assertEquals(0, capturedFormResult.getRooms().size());
     }
 

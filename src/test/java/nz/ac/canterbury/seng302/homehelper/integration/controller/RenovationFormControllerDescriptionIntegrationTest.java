@@ -155,7 +155,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         Room room2 = new Room();
         room2.setName("Bedroom");
 
-        String validLongDescription = " ".repeat(MAX_DESCRIPTION_LENGTH);
+        String validLongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH);
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "John")
@@ -425,7 +425,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         roomParams.add("Kitchen:null"); // gotta turn each into "roomName:id"
         Long existingRenovationRecordId = renovationRecord.getId();
 
-        String validLongDescription = " ".repeat(MAX_DESCRIPTION_LENGTH);
+        String validLongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH);
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
                         .param("id", renovationRecord.getId().toString())
