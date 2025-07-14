@@ -437,4 +437,88 @@ public class RenovationRecordServiceTest {
         assertFalse(results.contains(record3));
     }
 
+    @Test
+    public void testSearchRecordsByQuery_QueryContainsEmojiCharactersAndRecordWithEmojisExists_ReturnsMatchingResults() {
+        RenovationRecord record1 = new RenovationRecord("Bathroom Reno ❤\uFE0F", "Tile and plumbing", new ArrayList<>(), mockAccount, null);
+        RenovationRecord record2 = new RenovationRecord("Kitchen Reno", "New cabinets and tile", new ArrayList<>(), mockAccount, null);
+        RenovationRecord record3 = new RenovationRecord("Garage", "Paint job", new ArrayList<>(), mockAccount, null);
+
+        record1.setIsPublic(true);
+        record2.setIsPublic(true);
+        record3.setIsPublic(true);
+
+        when(renovationRecordRepositorySpy.findByAccountIdAndQuery(accountId, "❤\uFE0F")).thenReturn(List.of(record1));
+        when(renovationRecordRepositorySpy.findByPublicAndQuery("❤\uFE0F")).thenReturn(List.of(record1));
+
+        List<RenovationRecord> results = renovationRecordService.buildSearchResults(accountId, "❤\uFE0F", List.of());
+
+        assertEquals(1, results.size());
+        assertTrue(results.contains(record1));
+        assertFalse(results.contains(record2));
+        assertFalse(results.contains(record3));
+    }
+
+    @Test
+    public void testSearchRecordsByQuery_QueryContainsEmojiCharactersAndNoRecordsWithEmojisExists_ReturnsNoResults() {
+        RenovationRecord record1 = new RenovationRecord("Bathroom Reno", "Tile and plumbing", new ArrayList<>(), mockAccount, null);
+        RenovationRecord record2 = new RenovationRecord("Kitchen Reno", "New cabinets and tile", new ArrayList<>(), mockAccount, null);
+        RenovationRecord record3 = new RenovationRecord("Garage", "Paint job", new ArrayList<>(), mockAccount, null);
+
+        record1.setIsPublic(true);
+        record2.setIsPublic(true);
+        record3.setIsPublic(true);
+
+        when(renovationRecordRepositorySpy.findByAccountIdAndQuery(accountId, "❤\uFE0F")).thenReturn(List.of());
+        when(renovationRecordRepositorySpy.findByPublicAndQuery("❤\uFE0F")).thenReturn(List.of());
+
+        List<RenovationRecord> results = renovationRecordService.buildSearchResults(accountId, "❤\uFE0F", List.of());
+
+        assertEquals(0, results.size());
+        assertFalse(results.contains(record1));
+        assertFalse(results.contains(record2));
+        assertFalse(results.contains(record3));
+    }
+
+    @Test
+    public void testSearchRecordsByQuery_QueryContainsAccentedCharacters_ReturnsOnlyMatchingResults() {
+        RenovationRecord record1 = new RenovationRecord("Bathroom Rēno", "Tile and plumbing", new ArrayList<>(), mockAccount, null);
+        RenovationRecord record2 = new RenovationRecord("Kitchen Rēno", "New cabinets and tile", new ArrayList<>(), mockAccount, null);
+        RenovationRecord record3 = new RenovationRecord("Garage", "Paint job", new ArrayList<>(), mockAccount, null);
+
+        record1.setIsPublic(true);
+        record2.setIsPublic(true);
+        record3.setIsPublic(true);
+
+        when(renovationRecordRepositorySpy.findByAccountIdAndQuery(accountId, "ē")).thenReturn(List.of(record1, record2));
+        when(renovationRecordRepositorySpy.findByPublicAndQuery("ē")).thenReturn(List.of(record1, record2));
+
+        List<RenovationRecord> results = renovationRecordService.buildSearchResults(accountId, "ē", List.of());
+
+        assertEquals(2, results.size());
+        assertTrue(results.contains(record1));
+        assertTrue(results.contains(record2));
+        assertFalse(results.contains(record3));
+    }
+
+    @Test
+    public void testSearchRecordsByQuery_QueryContainsAcuteAccentCharacters_ReturnsOnlyMatchingResults() {
+        RenovationRecord record1 = new RenovationRecord("Bathróóm Reno", "Tile and plumbing", new ArrayList<>(), mockAccount, null);
+        RenovationRecord record2 = new RenovationRecord("Kitchen Reno", "New cabinets and tile", new ArrayList<>(), mockAccount, null);
+        RenovationRecord record3 = new RenovationRecord("Garage", "Paint job", new ArrayList<>(), mockAccount, null);
+
+        record1.setIsPublic(true);
+        record2.setIsPublic(true);
+        record3.setIsPublic(true);
+
+        when(renovationRecordRepositorySpy.findByAccountIdAndQuery(accountId, "ó")).thenReturn(List.of(record1));
+        when(renovationRecordRepositorySpy.findByPublicAndQuery("ó")).thenReturn(List.of(record1));
+
+        List<RenovationRecord> results = renovationRecordService.buildSearchResults(accountId, "ó", List.of());
+
+        assertEquals(1, results.size());
+        assertTrue(results.contains(record1));
+        assertFalse(results.contains(record2));
+        assertFalse(results.contains(record3));
+    }
+
 }
