@@ -2,15 +2,20 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.repository.TagRepository;
+import nz.ac.canterbury.seng302.homehelper.validation.TagValidator;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
 public class TagService {
     private final TagRepository tagRepository;
+    private TagValidator tagValidator;
 
     @Autowired
     public TagService(TagRepository tagRepository) {
@@ -27,6 +32,14 @@ public class TagService {
 
     public Tag saveTag(Tag tag) {
         return tagRepository.save(tag);
+    }
+
+    public boolean isValidTag(String tagName, List<Tag> tags) {
+        Map<String, String> errored = tagValidator.validateTag(tagName, tags);
+        if (Objects.equals(errored.get("errored"), "true")) {
+            return false;
+        }
+        return true;
     }
 
 

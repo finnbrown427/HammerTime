@@ -304,6 +304,13 @@ public class DisplayRenovationsController {
         return ResponseEntity.ok("Successfully toggled record public to: " + isPublic); // Success message
     }
 
+    @PostMapping("/checkTagValidation")
+    public boolean checkTagValidation(@RequestParam String tagName, @RequestParam Long renovationId){
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        boolean result = tagService.isValidTag(tagName, renovationRecord.getTags());
+        return result;
+    }
+
     /**
      * Adds a tag to the renovation record and saves it to database
      * @param tagName name of the tag
@@ -312,9 +319,10 @@ public class DisplayRenovationsController {
      */
     @PostMapping("/addTag")
     public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
-        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+//        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
 
         //Todo remove this code or combine it with current tag validation
+//        ResponseEntity result = tagService.validateTag(tagName, renovationRecord.getTags());
 //        Map<String, String> errored = tagValidator.validateTag(tagName, renovationRecord.getTags());
 //        if (Objects.equals(errored.get("errored"), "true")) {
 //            return ResponseEntity.badRequest().body(errored.get("message"));

@@ -3,7 +3,7 @@ let tags = window.PageData.tags;
 suggestionsId = window.AutocompleteData.suggestionsId;
 tagInputId = window.AutocompleteData.tagInputId;
 
-document.addEventListener("DOMContentLoaded", function() {
+document.addEventListener("DOMContentLoaded", function () {
     const tagNameInput = document.getElementById(tagInputId);
     const suggestions = document.getElementById(suggestionsId);
 
@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
     suggestions.style.display = 'none';
 
-    tagNameInput.addEventListener('input', function() {
+    tagNameInput.addEventListener('input', function () {
         const currentTagInput = this.value.trim().toLowerCase();
         suggestions.innerHTML = '';
         if (!currentTagInput) {
@@ -141,7 +141,7 @@ document.addEventListener("DOMContentLoaded", function() {
         if (currentFocus >= 0 && currentFocus < items.length) {
             const currentItem = items[currentFocus];
             currentItem.classList.add('suggestion-active');
-            currentItem.scrollIntoView({ block: "center", behavior: "smooth" });
+            currentItem.scrollIntoView({block: "center", behavior: "smooth"});
         }
     }
 
@@ -155,7 +155,7 @@ document.addEventListener("DOMContentLoaded", function() {
         fetch(addTagUrl, {
             method: 'POST',
             headers: {
-                'Content-Type':'application/x-www-form-urlencoded',
+                'Content-Type': 'application/x-www-form-urlencoded',
                 'X-CSRF-TOKEN': csrf_token
             },
             body: new URLSearchParams({
@@ -203,7 +203,7 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
 
-    function removeTagFromRecord (tagId) {
+    function removeTagFromRecord(tagId) {
         fetch(removeTagURL, {
             method: 'POST',
             headers: {
@@ -248,8 +248,8 @@ document.addEventListener("DOMContentLoaded", function() {
                 closeBtn.classList.add("close");
                 closeBtn.textContent = "\u00D7";
 
-                closeBtn.setAttribute("tabindex","0");
-                closeBtn.setAttribute("role","button");
+                closeBtn.setAttribute("tabindex", "0");
+                closeBtn.setAttribute("role", "button");
 
                 closeBtn.addEventListener("click", function () {
                     tags = tags.filter(t => t !== tag);
@@ -320,49 +320,62 @@ document.addEventListener("DOMContentLoaded", function() {
 
 async function moderateTagName(text, resultId) {
     const moderationUrl = window.AppConfig.moderation_url;
+    let score = 0;
+    const output = document.getElementById(resultId);
+    const input = document.getElementById(tagInputId);
+    const data = { tagName: text,  renovationId: resultId };
 
-    const response = await fetch(moderationUrl, {
+    const backendCheck = await fetch('/checkTagValidation', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
             'X-CSRF-TOKEN': window.AppConfig.csrf_token
         },
-        body: JSON.stringify({ text })
+        body: JSON.stringify(data)
     });
+    const isValid = backendCheck.json();
 
-    try {
-        const result = await response.json();
+    if (isValid === true) {
+        const response = await fetch(moderationUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': window.AppConfig.csrf_token
+            },
+            body: JSON.stringify({text})
+        });
+        try {
+            const result = await response.json();
 
-        if (!result.attributeScores) throw new Error("Invalid response");
+            if (!result.attributeScores) throw new Error("Invalid response");
 
-        const output = document.getElementById(resultId);
-        const input = document.getElementById(tagInputId);
 
-        // Find the max of all scores for safest check
-        const scores = result.attributeScores;
-        const score = Math.max(
-            scores.TOXICITY?.summaryScore.value || 0,
-            scores.INSULT?.summaryScore.value || 0,
-            scores.PROFANITY?.summaryScore.value || 0,
-            scores.IDENTITY_ATTACK?.summaryScore.value || 0,
-            scores.THREAT?.summaryScore.value || 0,
-            scores.SEVERE_TOXICITY?.summaryScore.value || 0
-        );
-
-        if (score >= 0.65) {
-            output.innerText = `This tag is not following system language standards. ⚠️ Chance of being toxic (score: ${score.toFixed(2)})`;
-            output.style.color = "red";
-            input.classList.add("is-invalid");
+            // Find the max of all scores for safest check
+            const scores = result.attributeScores;
+            score = Math.max(
+                scores.TOXICITY?.summaryScore.value || 0,
+                scores.INSULT?.summaryScore.value || 0,
+                scores.PROFANITY?.summaryScore.value || 0,
+                scores.IDENTITY_ATTACK?.summaryScore.value || 0,
+                scores.THREAT?.summaryScore.value || 0,
+                scores.SEVERE_TOXICITY?.summaryScore.value || 0
+            );
+        } catch (e) {
+            console.error("Moderation error:", e);
+            document.getElementById(resultId).innerText = "Moderation failed.";
             return false;
-        } else {
-            output.innerText = "";
-            input.classList.remove("is-invalid");
-            return true;
         }
-
-    } catch (e) {
-        console.error("Moderation error:", e);
-        document.getElementById(resultId).innerText = "Moderation failed.";
-        return false;
+    } else {
+        score = 1;
     }
-}
+    if (score >= 0.65) {
+        output.innerText = `This tag is not following system language standards. ⚠️ Chance of being toxic (score: ${score.toFixed(2)})`;
+        output.style.color = "red";
+        input.classList.add("is-invalid");
+        return false;
+    } else {
+        output.innerText = "";
+        input.classList.remove("is-invalid");
+        return true;
+    }
+    }
