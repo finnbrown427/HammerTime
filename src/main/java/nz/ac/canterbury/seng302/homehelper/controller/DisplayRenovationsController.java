@@ -305,10 +305,11 @@ public class DisplayRenovationsController {
     }
 
     @PostMapping("/checkTagValidation")
-    public boolean checkTagValidation(@RequestParam String tagName, @RequestParam Long renovationId){
+    public ResponseEntity<Boolean> checkTagValidation(@RequestParam String tagName, @RequestParam Long renovationId){
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
         boolean result = tagService.isValidTag(tagName, renovationRecord.getTags());
-        return result;
+        ResponseEntity<Boolean> response = new ResponseEntity<>(result, HttpStatus.OK);
+        return response;
     }
 
     /**

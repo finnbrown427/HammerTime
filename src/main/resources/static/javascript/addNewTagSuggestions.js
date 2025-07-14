@@ -318,22 +318,22 @@ document.addEventListener("DOMContentLoaded", function () {
     updateTagListUI();
 });
 
+
 async function moderateTagName(text, resultId) {
     const moderationUrl = window.AppConfig.moderation_url;
     let score = 0;
     const output = document.getElementById(resultId);
     const input = document.getElementById(tagInputId);
-    const data = { tagName: text,  renovationId: resultId };
+    const baseUrl = '/test/checkTagValidation';
+    const url = `${baseUrl}?tagName=${encodeURIComponent(text)}&renovationId=${encodeURIComponent(renovationId)}`;
 
-    const backendCheck = await fetch('/checkTagValidation', {
+    const backendCheck   = await fetch(url, {
         method: 'POST',
         headers: {
-            'Content-Type': 'application/json',
             'X-CSRF-TOKEN': window.AppConfig.csrf_token
-        },
-        body: JSON.stringify(data)
+        }
     });
-    const isValid = backendCheck.json();
+    const isValid = await backendCheck.json();
 
     if (isValid === true) {
         const response = await fetch(moderationUrl, {

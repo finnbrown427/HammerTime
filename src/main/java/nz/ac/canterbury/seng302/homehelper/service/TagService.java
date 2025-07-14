@@ -15,7 +15,7 @@ import java.util.Optional;
 @Service
 public class TagService {
     private final TagRepository tagRepository;
-    private TagValidator tagValidator;
+    private TagValidator tagValidator = new TagValidator();
 
     @Autowired
     public TagService(TagRepository tagRepository) {
