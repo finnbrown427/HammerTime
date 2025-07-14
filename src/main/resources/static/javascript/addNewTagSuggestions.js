@@ -1,4 +1,4 @@
-const {addTagUrl, renovationId, editIsPublicURL, removeTagURL, isOwned} = window.PageData
+const {addTagUrl, renovationId, editIsPublicURL, removeTagURL, isOwned, checkValidTagUrl} = window.PageData
 let tags = window.PageData.tags;
 suggestionsId = window.AutocompleteData.suggestionsId;
 tagInputId = window.AutocompleteData.tagInputId;
@@ -324,8 +324,7 @@ async function moderateTagName(text, resultId) {
     let score = 0;
     const output = document.getElementById(resultId);
     const input = document.getElementById(tagInputId);
-    const baseUrl = '/test/checkTagValidation';
-    const url = `${baseUrl}?tagName=${encodeURIComponent(text)}&renovationId=${encodeURIComponent(renovationId)}`;
+    const url = checkValidTagUrl + `?tagName=${encodeURIComponent(text)}&renovationId=${encodeURIComponent(renovationId)}`;
 
     const backendCheck   = await fetch(url, {
         method: 'POST',
@@ -349,7 +348,6 @@ async function moderateTagName(text, resultId) {
 
             if (!result.attributeScores) throw new Error("Invalid response");
 
-
             // Find the max of all scores for safest check
             const scores = result.attributeScores;
             score = Math.max(
@@ -362,14 +360,14 @@ async function moderateTagName(text, resultId) {
             );
         } catch (e) {
             console.error("Moderation error:", e);
-            document.getElementById(resultId).innerText = "Moderation failed.";
+            document.getElementById(resultId).innerText = "Moderation is not available at this time. Please try again later.";
             return false;
         }
     } else {
         score = 1;
     }
     if (score >= 0.65) {
-        output.innerText = `This tag is not following system language standards. ⚠️ Chance of being toxic (score: ${score.toFixed(2)})`;
+        output.innerText = `This tag is not following system language standards.`;
         output.style.color = "red";
         input.classList.add("is-invalid");
         return false;

@@ -1,5 +1,9 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.TagService;
+import nz.ac.canterbury.seng302.homehelper.validation.TagValidator;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
@@ -11,10 +15,23 @@ import java.util.Map;
 @RestController
 @RequestMapping("/moderation")
 public class TagModerationController {
+    private RenovationRecordService renovationRecordService;
+    private TagService tagService;
+
 
     @Value("${PERSPECTIVE_API_KEY}")
     private String apiKey;
 
+    public TagModerationController(RenovationRecordService renovationRecordService, TagService tagService) {
+        this.renovationRecordService = renovationRecordService;
+        this.tagService = tagService;
+    }
+
+    /**
+     * Calls Perspective API with tag name entered by user which creates a profanity score.
+     * @param request Request passed to the fetch call in JS
+     * @return API profanity scores
+     */
     @PostMapping("/analyse")
     public ResponseEntity<Map<String, Object>> analyze(@RequestBody Map<String, String> request) {
         String text = request.get("text");
@@ -46,6 +63,20 @@ public class TagModerationController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Map.of("error", "Perspective API failed"));
         }
+    }
+
+    /**
+     * Endpoint that is called on manually moderate tags by checking against the words list.
+     * @param tagName tag name entered by user
+     * @param renovationId associated renovation record Id
+     * @return Response Entity with a boolean if the tag is valid it is true, otherwise false.
+     */
+    @PostMapping("/checkTagValidation")
+    public ResponseEntity<Boolean> checkTagValidation(@RequestParam String tagName, @RequestParam Long renovationId){
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        boolean result = tagService.isValidTag(tagName, renovationRecord.getTags());
+        ResponseEntity<Boolean> response = new ResponseEntity<>(result, HttpStatus.OK);
+        return response;
     }
 }
 

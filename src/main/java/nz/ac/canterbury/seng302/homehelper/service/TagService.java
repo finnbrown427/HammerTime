@@ -34,6 +34,12 @@ public class TagService {
         return tagRepository.save(tag);
     }
 
+    /**
+     * Validates Tag names
+     * @param tagName name of tag as entered by user
+     * @param tags list of tags  to check
+     * @return true if the tag is valid or false if invalid
+     */
     public boolean isValidTag(String tagName, List<Tag> tags) {
         Map<String, String> errored = tagValidator.validateTag(tagName, tags);
         if (Objects.equals(errored.get("errored"), "true")) {

@@ -28,7 +28,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.UriUtils;
 
 import java.nio.charset.StandardCharsets;
-import java.util.Objects;
 import java.util.*;
 
 @Controller
@@ -304,13 +303,6 @@ public class DisplayRenovationsController {
         return ResponseEntity.ok("Successfully toggled record public to: " + isPublic); // Success message
     }
 
-    @PostMapping("/checkTagValidation")
-    public ResponseEntity<Boolean> checkTagValidation(@RequestParam String tagName, @RequestParam Long renovationId){
-        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
-        boolean result = tagService.isValidTag(tagName, renovationRecord.getTags());
-        ResponseEntity<Boolean> response = new ResponseEntity<>(result, HttpStatus.OK);
-        return response;
-    }
 
     /**
      * Adds a tag to the renovation record and saves it to database
@@ -320,15 +312,6 @@ public class DisplayRenovationsController {
      */
     @PostMapping("/addTag")
     public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
-//        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
-
-        //Todo remove this code or combine it with current tag validation
-//        ResponseEntity result = tagService.validateTag(tagName, renovationRecord.getTags());
-//        Map<String, String> errored = tagValidator.validateTag(tagName, renovationRecord.getTags());
-//        if (Objects.equals(errored.get("errored"), "true")) {
-//            return ResponseEntity.badRequest().body(errored.get("message"));
-//        }
-
         Tag tag = tagService.getTag(tagName);
         boolean isCreated = renovationRecordService.addTagToRenovationRecord(renovationId, tag);
         HttpHeaders responseHeaders = new HttpHeaders();
@@ -338,7 +321,6 @@ public class DisplayRenovationsController {
         } else {
             return new ResponseEntity<>("Tags must be unique", responseHeaders, HttpStatus.NOT_ACCEPTABLE);
         }
-
     }
 
     /**
