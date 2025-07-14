@@ -63,7 +63,7 @@ public class RenovationRecordServiceTest {
 
 
     @Test
-    public void testAddNewRecord_useAddRecordToMakeNewRecord_RecordIsCreated() {
+    void testAddNewRecord_useAddRecordToMakeNewRecord_RecordIsCreated() {
         Mockito.doAnswer(invocation -> invocation.getArgument(0)).when(renovationRecordRepositorySpy).save(Mockito.any(RenovationRecord.class));
 
         RenovationRecord renovationRecord = new RenovationRecord("Mansion", "It's completely empty", null, mockAccount, null);
@@ -89,7 +89,7 @@ public class RenovationRecordServiceTest {
 
 
     @Test
-    public void testNonUniqueName_DifferentId_ReturnsTrue() {
+    void testNonUniqueName_DifferentId_ReturnsTrue() {
         RenovationRecord existingRecord = new RenovationRecord("House", "Old description", null, mockAccount, null);
         List<RenovationRecord> existingRecords = List.of(existingRecord);
 
@@ -105,7 +105,7 @@ public class RenovationRecordServiceTest {
 
 
     @Test
-    public void testNameUniqueness_checkNameUniqueness_NameIsUnique() {
+    void testNameUniqueness_checkNameUniqueness_NameIsUnique() {
         Account mockAccount = Mockito.mock(Account.class);
         when(mockAccount.getId()).thenReturn(1L);
 
@@ -128,7 +128,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testNonUnique_nameSameId_ReturnsTrue() {
+    void testNonUnique_nameSameId_ReturnsTrue() {
         Account mockAccount = Mockito.mock(Account.class);
         when(mockAccount.getId()).thenReturn(1L);
 
@@ -151,7 +151,7 @@ public class RenovationRecordServiceTest {
 
 
     @Test
-    public void testRenovationRecord_getRenovationRecordby_IDTest() {
+    void testRenovationRecord_getRenovationRecordby_IDTest() {
         RenovationRecord renovationRecord = new RenovationRecord("House", "What a lovely house!", null, mockAccount, null);
         Long renoID = 1L; // Set a valid ID
         renovationRecord.setId(renoID); // Manually set the ID
@@ -173,7 +173,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testDelete_getRenovationRecordById_DeleteSuccess() {
+    void testDelete_getRenovationRecordById_DeleteSuccess() {
         Long renovationRecordId = 1L;
         RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount, null);
         renovationRecord.setId(renovationRecordId);
@@ -189,7 +189,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testDelete_getRenovationRecordById_NullId() {
+    void testDelete_getRenovationRecordById_NullId() {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
             renovationRecordService.deleteRenovationRecordById(null);
         });
@@ -199,7 +199,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testDeleteRenovationRecordById_RecordNotFound() {
+    void testDeleteRenovationRecordById_RecordNotFound() {
         Long renovationRecordId = 1L;
 
         when(renovationRecordRepositorySpy.findById(renovationRecordId)).thenReturn(Optional.empty());
@@ -214,7 +214,7 @@ public class RenovationRecordServiceTest {
 
 
     @Test
-    public void testDeleteRoomFromRenovationRecord_RoomNotFound() {
+    void testDeleteRoomFromRenovationRecord_RoomNotFound() {
         Long roomId = 1L;
         RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount, null);
         renovationRecord.setId(1L);
@@ -228,7 +228,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testDeleteRoomFromRenovationRecord_Success() {
+    void testDeleteRoomFromRenovationRecord_Success() {
         Long roomId = 1L;
         RenovationRecord renovationRecord = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount, null);
         renovationRecord.setId(1L);
@@ -247,7 +247,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testDeleteRoomFromRenovationRecord_RoomNotInRenovationRecord() {
+    void testDeleteRoomFromRenovationRecord_RoomNotInRenovationRecord() {
         Long roomId = 1L;
         Room room = new Room();
         room.setId(roomId);
@@ -264,7 +264,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testGetRenovationRecord_CreateRenovationRecord_ReturnsCorrectRecord() {
+    void testGetRenovationRecord_CreateRenovationRecord_ReturnsCorrectRecord() {
         // Arrange
         long accountId = 1L;
         RenovationRecord record1 = new RenovationRecord("House", "Description", new ArrayList<>(), mockAccount, null);
@@ -282,7 +282,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testSaveEdits_MakeValidEdits_CorrectlyUpdatesRecord() {
+    void testSaveEdits_MakeValidEdits_CorrectlyUpdatesRecord() {
         RenovationRecord renovationRecord = new RenovationRecord("OldName", "OldDescription", new ArrayList<>(), mockAccount, null);
         Room room1 = new Room();
         room1.setName("Living Room");
@@ -300,7 +300,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testSaveEdits_EmptyRooms_SavesEditsCorrectly() {
+    void testSaveEdits_EmptyRooms_SavesEditsCorrectly() {
         RenovationRecord renovationRecord = new RenovationRecord("OldName", "OldDescription", new ArrayList<>(), mockAccount, null);
         List<Room> newRooms = new ArrayList<>();
         Address address = new Address("1 Tester st", "TestSuburb", "Testville", "Testland", "8011");
@@ -313,7 +313,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testSaveEdits_NullRooms_SavesEditsWithoutRooms() {
+    void testSaveEdits_NullRooms_SavesEditsWithoutRooms() {
         RenovationRecord renovationRecord = new RenovationRecord("OldName", "OldDescription", new ArrayList<>(), mockAccount, null);
         Address address = new Address("1 Tester st", "TestSuburb", "Testville", "Testland", "8011");
         renovationRecordService.saveEdits(renovationRecord, "NewName", "NewDescription", null, address);
@@ -325,7 +325,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testRemoveTag_RenovationRecordHasTag_TagRemoved() {
+    void testRemoveTag_RenovationRecordHasTag_TagRemoved() {
         RenovationRecord renovationRecord = new RenovationRecord("TestRenoRecord", "OldDescription", new ArrayList<>(), mockAccount, null);
         Tag tag = new Tag("TestTag");
         tag.setId(1L);
@@ -338,7 +338,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testRemoveTag_RenovationRecordDoesNotHasTag_NoChange() {
+    void testRemoveTag_RenovationRecordDoesNotHasTag_NoChange() {
         RenovationRecord renovationRecord = new RenovationRecord("TestRenoRecord", "OldDescription", new ArrayList<>(), mockAccount, null);
         Tag tag = new Tag("TestTag");
         tag.setId(1L);
@@ -353,7 +353,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testAddTagToRenovationRecord_RenovationRecordHasTag_ReturnFalse() {
+    void testAddTagToRenovationRecord_RenovationRecordHasTag_ReturnFalse() {
         Long renovationRecordId = 1L;
         RenovationRecord renovationRecord = new RenovationRecord("TestRenoRecord", "OldDescription", new ArrayList<>(), mockAccount, null);
         Tag tag = new Tag("TestTag");
@@ -367,7 +367,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testAddTagToRenovationRecord_RenovationRecordDoesNotHaveTag_ReturnTrueAndTagAdded() {
+    void testAddTagToRenovationRecord_RenovationRecordDoesNotHaveTag_ReturnTrueAndTagAdded() {
         Long renovationRecordId = 1L;
         RenovationRecord renovationRecord = new RenovationRecord("TestRenoRecord", "OldDescription", new ArrayList<>(), mockAccount, null);
         Tag tag = new Tag("TestTag");
@@ -382,7 +382,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testSearchRenovationRecordsByQuery_RenovationsMatchQuery_ReturnsMatchingResults() {
+    void testSearchRenovationRecordsByQuery_RenovationsMatchQuery_ReturnsMatchingResults() {
         RenovationRecord record1 = new RenovationRecord("Bathroom Reno", "Tile and plumbing", new ArrayList<>(), mockAccount, null);
         RenovationRecord record2 = new RenovationRecord("Kitchen Reno", "New cabinets and tile", new ArrayList<>(), mockAccount, null);
         RenovationRecord record3 = new RenovationRecord("Garage", "Paint job", new ArrayList<>(), mockAccount, null);
@@ -398,7 +398,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testSearchPublicRecordsByQuery_RenovationsMatchQuery_ReturnsMatchingResults() {
+    void testSearchPublicRecordsByQuery_RenovationsMatchQuery_ReturnsMatchingResults() {
         RenovationRecord record1 = new RenovationRecord("Bathroom Reno", "Tile and plumbing", new ArrayList<>(), mockAccount, null);
         RenovationRecord record2 = new RenovationRecord("Kitchen Reno", "New cabinets and tile", new ArrayList<>(), mockAccount, null);
         RenovationRecord record3 = new RenovationRecord("Garage", "Paint job", new ArrayList<>(), mockAccount, null);
@@ -418,7 +418,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testSearchPublicRecordsByQuery_RenovationsDoNotMatchQuery_ReturnsNoResults() {
+    void testSearchPublicRecordsByQuery_RenovationsDoNotMatchQuery_ReturnsNoResults() {
         RenovationRecord record1 = new RenovationRecord("Bathroom Reno", "Tile and plumbing", new ArrayList<>(), mockAccount, null);
         RenovationRecord record2 = new RenovationRecord("Kitchen Reno", "New cabinets and tile", new ArrayList<>(), mockAccount, null);
         RenovationRecord record3 = new RenovationRecord("Garage", "Paint job", new ArrayList<>(), mockAccount, null);
@@ -438,7 +438,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testSearchRecordsByQuery_QueryContainsEmojiCharactersAndRecordWithEmojisExists_ReturnsMatchingResults() {
+    void testSearchRecordsByQuery_QueryContainsEmojiCharactersAndRecordWithEmojisExists_ReturnsMatchingResults() {
         RenovationRecord record1 = new RenovationRecord("Bathroom Reno ❤\uFE0F", "Tile and plumbing", new ArrayList<>(), mockAccount, null);
         RenovationRecord record2 = new RenovationRecord("Kitchen Reno", "New cabinets and tile", new ArrayList<>(), mockAccount, null);
         RenovationRecord record3 = new RenovationRecord("Garage", "Paint job", new ArrayList<>(), mockAccount, null);
@@ -459,7 +459,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testSearchRecordsByQuery_QueryContainsEmojiCharactersAndNoRecordsWithEmojisExists_ReturnsNoResults() {
+    void testSearchRecordsByQuery_QueryContainsEmojiCharactersAndNoRecordsWithEmojisExists_ReturnsNoResults() {
         RenovationRecord record1 = new RenovationRecord("Bathroom Reno", "Tile and plumbing", new ArrayList<>(), mockAccount, null);
         RenovationRecord record2 = new RenovationRecord("Kitchen Reno", "New cabinets and tile", new ArrayList<>(), mockAccount, null);
         RenovationRecord record3 = new RenovationRecord("Garage", "Paint job", new ArrayList<>(), mockAccount, null);
@@ -480,7 +480,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testSearchRecordsByQuery_QueryContainsAccentedCharacters_ReturnsOnlyMatchingResults() {
+    void testSearchRecordsByQuery_QueryContainsAccentedCharacters_ReturnsOnlyMatchingResults() {
         RenovationRecord record1 = new RenovationRecord("Bathroom Rēno", "Tile and plumbing", new ArrayList<>(), mockAccount, null);
         RenovationRecord record2 = new RenovationRecord("Kitchen Rēno", "New cabinets and tile", new ArrayList<>(), mockAccount, null);
         RenovationRecord record3 = new RenovationRecord("Garage", "Paint job", new ArrayList<>(), mockAccount, null);
@@ -501,7 +501,7 @@ public class RenovationRecordServiceTest {
     }
 
     @Test
-    public void testSearchRecordsByQuery_QueryContainsAcuteAccentCharacters_ReturnsOnlyMatchingResults() {
+    void testSearchRecordsByQuery_QueryContainsAcuteAccentCharacters_ReturnsOnlyMatchingResults() {
         RenovationRecord record1 = new RenovationRecord("Bathróóm Reno", "Tile and plumbing", new ArrayList<>(), mockAccount, null);
         RenovationRecord record2 = new RenovationRecord("Kitchen Reno", "New cabinets and tile", new ArrayList<>(), mockAccount, null);
         RenovationRecord record3 = new RenovationRecord("Garage", "Paint job", new ArrayList<>(), mockAccount, null);
