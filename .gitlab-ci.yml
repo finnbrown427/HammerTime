@@ -4,6 +4,7 @@ stages:
   - test
   - sonarqube
   - deploy
+  - e2eTests
 
 workflow:
   rules:
@@ -147,3 +148,10 @@ deploy-production:
       - build/libs
   only:
     - tags
+
+endToEndTests:
+  stage: e2eTests
+  script:
+    - ./gradlew end2end
+  only:
+    - dev

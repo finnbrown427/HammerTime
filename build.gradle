@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+
 plugins {
 	id 'java'
 	id 'org.springframework.boot' version '3.2.2'
@@ -37,6 +39,7 @@ dependencies {
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testImplementation 'org.springframework.security:spring-security-test'
+	testImplementation "com.microsoft.playwright:playwright:1.45.0"
 }
 
 jacoco {
@@ -44,7 +47,7 @@ jacoco {
 }
 
 tasks.named("check") {
-	dependsOn test, integration, cucumber
+	dependsOn test, integration, cucumber, end2end
 }
 
 tasks.named('test', Test) {
@@ -90,6 +93,23 @@ tasks.register("cucumber", Test) {
 	// The cucumberTestReport will be run after the cucumber test task has completed
 	finalizedBy "cucumberTestReport"
 }
+
+tasks.register("end2end", Test) {
+	testLogging.showStandardStreams = true
+	useJUnitPlatform()
+	filter {
+		// Ensure this lines up with the package your end2end tests are located in
+		includeTestsMatching "testing.example.springe2etestingexample.end2end.*"
+	}
+	testLogging {
+		events "passed", "skipped", "failed", "standardOut", "standardError"
+		exceptionFormat TestExceptionFormat.FULL
+	}
+
+	// The end2endTestReport will be run after the cucumber test task has completed
+	finalizedBy "end2endTestReport"
+}
+
 
 jacocoTestReport { // Generate a report for all generated test data
 	dependsOn test
@@ -177,6 +197,27 @@ tasks.register("cucumberTestReport", JacocoReport) { // Generate a report for cu
 	}
 }
 
+tasks.register("end2endTestReport", JacocoReport) { // Generate a report for cucumber tests
+	group = 'verification'
+
+	onlyIf { // Allow the report to be skipped when -PskipTestReport is passed via commandline
+		return !project.hasProperty('skipTestReport')
+	}
+
+	dependsOn end2end
+
+	executionData project.tasks.end2end
+
+	sourceDirectories.setFrom(project.files(project.sourceSets.main.allSource.srcDirs))
+	classDirectories.setFrom(project.sourceSets.main.output)
+
+	reports {
+		// The jacoco coverage report will ge generated in the destination below
+		html.destination file("${buildDir}/reports/coverage/end2end")
+	}
+}
+
 tasks.named("unitTestReport").configure { finalizedBy 'jacocoTestReport' }
 tasks.named("integrationTestReport").configure { finalizedBy 'jacocoTestReport' }
 tasks.named("cucumberTestReport").configure { finalizedBy 'jacocoTestReport' }
+tasks.named("end2endTestReport").configure { finalizedBy "jacocoTestReport" }
