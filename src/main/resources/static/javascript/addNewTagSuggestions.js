@@ -321,59 +321,69 @@ document.addEventListener("DOMContentLoaded", function () {
 
 async function moderateTagName(text, resultId) {
     const moderationUrl = window.AppConfig.moderation_url;
-    let score = 0;
     const output = document.getElementById(resultId);
     const input = document.getElementById(tagInputId);
-    const url = checkValidTagUrl + `?tagName=${encodeURIComponent(text)}&renovationId=${encodeURIComponent(renovationId)}`;
+    const url = `${checkValidTagUrl}?tagName=${encodeURIComponent(text)}&renovationId=${encodeURIComponent(renovationId)}`;
 
-    const backendCheck   = await fetch(url, {
-        method: 'POST',
-        headers: {
-            'X-CSRF-TOKEN': window.AppConfig.csrf_token
+    try {
+        const backendCheck = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': window.AppConfig.csrf_token
+            }
+        });
+
+        const validationResult = await backendCheck.json();
+
+        // ✅ If validation failed → show message and stop
+        if (validationResult.errored === "true" || validationResult.errored === true) {
+            output.innerText = validationResult.message || "Invalid tag";
+            output.style.color = "red";
+            input.classList.add("is-invalid");
+            return false;
         }
-    });
-    const isValid = await backendCheck.json();
 
-    if (isValid === true) {
+        // ✅ Tag is valid → now check moderation
         const response = await fetch(moderationUrl, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': window.AppConfig.csrf_token
             },
-            body: JSON.stringify({text})
+            body: JSON.stringify({ text })
         });
-        try {
-            const result = await response.json();
 
-            if (!result.attributeScores) throw new Error("Invalid response");
+        const result = await response.json();
+        if (!result.attributeScores) throw new Error("Invalid response");
 
-            // Find the max of all scores for safest check
-            const scores = result.attributeScores;
-            score = Math.max(
-                scores.TOXICITY?.summaryScore.value || 0,
-                scores.INSULT?.summaryScore.value || 0,
-                scores.PROFANITY?.summaryScore.value || 0,
-                scores.IDENTITY_ATTACK?.summaryScore.value || 0,
-                scores.THREAT?.summaryScore.value || 0,
-                scores.SEVERE_TOXICITY?.summaryScore.value || 0
-            );
-        } catch (e) {
-            console.error("Moderation error:", e);
-            document.getElementById(resultId).innerText = "Moderation is not available at this time. Please try again later.";
+        // Find the max score for safety
+        const scores = result.attributeScores;
+        const score = Math.max(
+            scores.TOXICITY?.summaryScore.value || 0,
+            scores.INSULT?.summaryScore.value || 0,
+            scores.PROFANITY?.summaryScore.value || 0,
+            scores.IDENTITY_ATTACK?.summaryScore.value || 0,
+            scores.THREAT?.summaryScore.value || 0,
+            scores.SEVERE_TOXICITY?.summaryScore.value || 0
+        );
+
+        if (score >= 0.65) {
+            output.innerText = `This tag is not following system language standards.`;
+            output.style.color = "red";
+            input.classList.add("is-invalid");
             return false;
         }
-    } else {
-        score = 1;
-    }
-    if (score >= 0.65) {
-        output.innerText = `This tag is not following system language standards.`;
-        output.style.color = "red";
-        input.classList.add("is-invalid");
-        return false;
-    } else {
+
+        // ✅ Passed both checks → clear errors and return true
         output.innerText = "";
         input.classList.remove("is-invalid");
         return true;
+
+    } catch (e) {
+        console.error("Moderation error:", e);
+        output.innerText = "Moderation is not available at this time. Please try again later.";
+        output.style.color = "red";
+        input.classList.add("is-invalid");
+        return false;
     }
-    }
+}

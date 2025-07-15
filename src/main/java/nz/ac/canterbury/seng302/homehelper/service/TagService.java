@@ -40,12 +40,8 @@ public class TagService {
      * @param tags list of tags  to check
      * @return true if the tag is valid or false if invalid
      */
-    public boolean isValidTag(String tagName, List<Tag> tags) {
-        Map<String, String> errored = tagValidator.validateTag(tagName, tags);
-        if (Objects.equals(errored.get("errored"), "true")) {
-            return false;
-        }
-        return true;
+    public Map<String, String> isValidTag(String tagName, List<Tag> tags) {
+        return tagValidator.validateTag(tagName, tags);
     }
 
 

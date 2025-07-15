@@ -72,11 +72,11 @@ public class TagModerationController {
      * @return Response Entity with a boolean if the tag is valid it is true, otherwise false.
      */
     @PostMapping("/checkTagValidation")
-    public ResponseEntity<Boolean> checkTagValidation(@RequestParam String tagName, @RequestParam Long renovationId){
+    public ResponseEntity<Map<String, String>> checkTagValidation(@RequestParam String tagName,
+                                                                  @RequestParam Long renovationId) {
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
-        boolean result = tagService.isValidTag(tagName, renovationRecord.getTags());
-        ResponseEntity<Boolean> response = new ResponseEntity<>(result, HttpStatus.OK);
-        return response;
+        Map<String, String> result = tagService.isValidTag(tagName, renovationRecord.getTags());
+        return ResponseEntity.ok(result);
     }
 }
 
