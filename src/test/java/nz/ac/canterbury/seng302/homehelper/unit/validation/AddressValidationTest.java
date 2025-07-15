@@ -68,7 +68,8 @@ class AddressValidationTest {
             "// street', false", "'1 main street //', false", "'.. 1 main street', false", "'1 .. main street', " +
             "false", "'1 main..street', false", "'1 main .. street', false", "'-1 main street', false",
             "'1111111111111111', false", "'1--1 clyde road', false", "'1 clyde -- road', false", "'1 clyde--road', " +
-            "false", "'', false"
+            "false", "'', false",
+            "'\uD83D\uDE01', false"         //emoji is not allowed
 
     })
     void testAddressValidation(String address, boolean expectedValid) {
@@ -145,7 +146,8 @@ class AddressValidationTest {
             "'123 Main St..', false",       // Double dots after street name
             "'New--Lynn', false",            //double hyphen
             "'Mt  victoria', false",          // double spaces
-            "'L''''Esplanade', false"          //double apostrophes (with escape chars)
+            "'L''''Esplanade', false",          //double apostrophes (with escape chars)
+            "'\uD83D\uDE01', false"         //emoji is not allowed
     })
     void testSuburbValidation(String suburb, boolean expectedValid) {
         boolean invalidSuburb = addressValidator.isInvalidSuburb(suburb, errored, model);
@@ -204,7 +206,8 @@ class AddressValidationTest {
             "'''', false",                // only one apostrophe needs to be escaped and wrapped in single quotes
             "'''''', false",               // multiple apostrophes
             " -London, false",
-            "London- , false"
+            "London- , false",
+            "'\uD83D\uDE01', false"         //emoji is not allowed
     })
     void testCityValidation(String city, boolean expectedValid) {
         boolean invalidCity = addressValidator.isInvalidCity(city, errored, model);
@@ -420,7 +423,8 @@ class AddressValidationTest {
             "'!Hillside', false",           // leading '!'
             "'123 Main St.', false",        // starts with number
             "'*Mount Eden', false",         // '*' not allowed
-            "'Wang$ton', false"             // '$' not allowed
+            "'Wang$ton', false",             // '$' not allowed
+            "'\uD83D\uDE01', false"         //emoji is not allowed
     })
     public void testCountryValidation(String country, boolean expectedValid) {
         boolean invalidCountry = addressValidator.isInvalidCountry(country, errored, model);
@@ -457,7 +461,8 @@ class AddressValidationTest {
             "'1234.', false",              // Period at the end
             "'12~34', false",              // Tilde
             "'Hello World!', false"  ,      // Space and punctuation
-            "-, false"                      // hyphen is not allowed
+            "-, false",                      // hyphen is not allowed
+            "'\uD83D\uDE01', false"         //emoji is not allowed
     })
     void testPostcodeValidation(String postcode, boolean expectedValid) {
         boolean invalidPostcode = addressValidator.isInvalidPostcode(postcode, errored, model);
