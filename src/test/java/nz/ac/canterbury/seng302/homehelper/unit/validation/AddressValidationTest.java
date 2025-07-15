@@ -36,7 +36,7 @@ class AddressValidationTest {
 
     @ParameterizedTest
     @CsvSource({
-            // Valid test cases (successful addresses)
+//             Valid test cases (successful addresses)
             "'123 Main St.', true", "'4B Elm Street', true", "'123 Māin St.', true",  // Macron example
             "'Zeppelinstrasse 4', true", "'12 Fatima Street', true", "'1-3 clyde Road', true", "'1/133 clyde road', " +
             "true", "'12 Sir William Pickering Drive', true", "'1 clyde-road', true", "'PO Box 17999', true", "'4 st." +
@@ -44,6 +44,8 @@ class AddressValidationTest {
 
             // ChatGPT created these extra cases
             "'1 O’Connell Street', true",         // Unicode apostrophe
+            "'66 kFXMAGEAKMGdGMRUpxZMEUyPfMhDCLtUPxqnARSqBNBpUmmGbbRzVexhAvKtqYDiDJcSQRSUhYFPzuBbjPtdpgnNZTHBHmbuWUxkKmUbqbQTJzTZAXVinZmRNTnZDaBpkFXMAGEAKMGdGMRUpxZMEUyPfMhDCLtUPxqnARSqBNBpUmmGbbRzVexhAvKtqYDiDJcSQRSUhYFPzuBbjPtdpgnNZTHBHmbuWUxkKmUbqbQTJzTZAXVinZmRNTnZD', true",  // 256 characters long
+            "'66 kFXMAGEAKMGdGMRUpxZMEUyPfMhDCLtUPxqnARSqBNBpUmmGbbRzVexhAvKtqYDiDJcSQRSUhYFPzuBbjPtdpgnNZTHBHmbuWUxkKmUbqbQTJzTZAXVinZmRNTnZDaBpkFXMAGEAKMGdGMRUpxZMEUyPfMhDCLtUPxqnARSqBNBpUmmGbbRzVexhAvKtqYDiDJcSQRSUhYFPzuBbjPtdpgnNZTHBHmbuWUxkKmUbqbQTJzTZAXVinZmRNTnZD1', false",  // 257 characters long
             "'123 Élysée Ave.', true",            // Accented letters
             "'PO Box 123', true",                 // Valid PO Box without symbols
             "'1-2/3-4 Complex Blvd', true",       // Compound unit/street number
@@ -78,6 +80,7 @@ class AddressValidationTest {
     @CsvSource({
             // Valid test cases (successful suburbs)
             "'Māngere', true",              // Māori name with macron
+            "'aBpkFXMAGEAKMGdGMRUpxZMEUyPfMhDCLtUPxqnARSqBNBpUmmGbbRzVexhAvKtqYDiDJcSQRSUhYFPzuBbjPtdpgnNZTHBHmbuWUxkKmUbqbQTJzTZAXVinZmRNTnZD', true",  // 128 characters long
             "'Tāmaki', true",               // Māori name with macron
             "'Wellington', true",           // Standard suburb name
             "'Auckland Central', true",     // City center name
@@ -109,6 +112,7 @@ class AddressValidationTest {
 
             // Invalid test cases (unsuccessful suburbs)
             "'Main@Street', false",         // Invalid @ symbol
+            "'aBpkFXMAGEAKMGdGMRUpxZMEUyPfMhDCLtUPxqnARSqBNBpUmmGbbRzVexhAvKtqYDiDJcSQRSUhYFPzuBbjPtdpgnNZTHBHmbuWUxkKmUbqbQTJzTZAXVinZmRNTnZDw', false",  // 129 characters long
             "'/Victoria', false",           // invalid character
             "'1/2-4 Broadway@ Rd.', false", // Invalid @ symbol in the middle
             "'#Bayside', false",            // Invalid starting character '#'
@@ -171,9 +175,11 @@ class AddressValidationTest {
             "Bogotá, true",
             "Cape Town, true",
             "City With Spaces, true",              // spaces inside
+            "'aBpkFXMAGEAKMGdGMRUpxZMEUyPfMhDCLtUPxqnARSqBNBpUmmGbbRzVexhAvKtqYDiDJcSQRSUhYFPzuBbjPtdpgnNZTHBHmbuWUxkKmUbqbQTJzTZAXVinZmRNTnZD', true",  // 128 characters long
 
 //             Invalid test cases
             "New--York, false",                   // double hyphen
+            "'aBpkFXMAGEAKMGdGMRUpxZMEUyPfMhDCLtUPxqnARSqBNBpUmmGbbRzVexhAvKtqYDiDJcSQRSUhYFPzuBbjPtdpgnNZTHBHmbuWUxkKmUbqbQTJzTZAXVinZmRNTnZDw', false",  // 129 characters long
             "citywitha!, false",                   // special character '!'
             "citywith2.., false",                  // consecutive dots
             "citywith2..inthemiddle, false",      // dots in middle
@@ -403,8 +409,10 @@ class AddressValidationTest {
             "'Yemen', true",
             "'Zambia', true",
             "'Zimbabwe', true",
+            "'aBpkFXMAGEAKMGdGMRUpxZMEUyPfMhDCLtUPxqnARSqBNBpUmmGbbRzVexhAvKtqYDiDJcSQRSUhYFPzuBbjPtdpgnNZTHBHmbuWUxkKmUbqbQTJzTZAXVinZmRNTnZD', true",  // 128 characters long
 
             // Invalid
+            "'aBpkFXMAGEAKMGdGMRUpxZMEUyPfMhDCLtUPxqnARSqBNBpUmmGbbRzVexhAvKtqYDiDJcSQRSUhYFPzuBbjPtdpgnNZTHBHmbuWUxkKmUbqbQTJzTZAXVinZmRNTnZDw', false",  // 129 characters long
             "'Main@Street', false",         // invalid '@'
             "'/Victoria', false",           // leading slash
             "'1/2-4 Broadway@ Rd.', false", // mixed bad chars
@@ -430,8 +438,10 @@ class AddressValidationTest {
             "'āēīōū123', true",               // Macron characters + numbers
             "'Tāmaki 2042', true",            // Māori macron + space + numbers
             "'Óbidos', true",                 // Accented character (Ó)
+            "'2030924815387068154716707123314817020819885806995733008842656908', true",  // 64 characters long
 
             // Invalid postcode test cases
+            "'20309248153870681547167071233148170208198858069957330088426569087', false",  // 65 characters long
             "'', false",                    // Empty postcode
             "'Zürich-8001', false",            // Accented characters and hyphen
             "'Müller-42', false",              // Umlaut letter + hyphen + number
