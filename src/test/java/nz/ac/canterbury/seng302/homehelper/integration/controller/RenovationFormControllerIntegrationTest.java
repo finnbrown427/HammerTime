@@ -678,4 +678,36 @@ class RenovationFormControllerIntegrationTest {
         Task updatedTask = taskService.getTaskById(existingTaskId);
         Assertions.assertEquals("icon.png", updatedTask.getIcon());
     }
+
+    @Test
+    void testCreateRenovationRecord_RenovationRecordContainsEmojisInName_RecordNotCreatedAndUserNotRedirected() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        Room room1 = new Room();
+        room1.setName("Living Room");
+        Room room2 = new Room();
+        room2.setName("Bedroom");
+
+        String validLongDescription = "😂";
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+                        .param("name", "🥸")
+                        .param("renovationDescription", validLongDescription)
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress", STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
+                .andExpect(status().is2xxSuccessful()) // means that the user ends up on the same page, does not redirect to a new page
+                .andExpect(forwardedUrl("createRenovationRecordPage"));
+
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
+        // most recent record
+        Assertions.assertEquals(0, renovationRecords.size());
+    }
+
 }
