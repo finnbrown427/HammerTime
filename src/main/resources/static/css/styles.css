@@ -670,6 +670,16 @@ input:disabled {
     margin-bottom: 0.5em;
 }
 
+.truncate {
+    max-width: 180px;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+
+
 
 
 
