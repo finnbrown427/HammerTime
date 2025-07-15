@@ -534,7 +534,7 @@ public class AccountControllerTest {
         String INVALID_EMAIL = longString + "john@univerity.ac.nz";
         assertEquals(ValidationLimits.MAX_EMAIL_LENGTH + 1, INVALID_EMAIL.length());
         String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, INVALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
-        verify(model, times(1)).addAttribute(eq("emailError"), eq("Email cannot exceed " + ValidationLimits.MAX_EMAIL_LENGTH + "characters"));
+        verify(model, times(1)).addAttribute(eq("emailError"), eq("Email cannot exceed " + ValidationLimits.MAX_EMAIL_LENGTH + " characters"));
         verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
