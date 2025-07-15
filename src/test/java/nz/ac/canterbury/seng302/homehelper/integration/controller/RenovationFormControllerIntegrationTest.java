@@ -691,11 +691,12 @@ class RenovationFormControllerIntegrationTest {
         Room room2 = new Room();
         room2.setName("Bedroom");
 
-        String validLongDescription = "😂";
+        String validEmojiDescription = "Boi ts renovation is tufff 😂🫱";
+        String invalidEmojiName = "🥸";
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                        .param("name", "🥸")
-                        .param("renovationDescription", validLongDescription)
+                        .param("name", invalidEmojiName)
+                        .param("renovationDescription", validEmojiDescription)
                         .param("rooms", room1.getName(), room2.getName())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
