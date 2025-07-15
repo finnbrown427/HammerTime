@@ -85,10 +85,10 @@
                     <br>
                     <div th:if="${renovationRecord.address != null && renovationRecord.address.streetAddress !=''}">
                         <span style="font-weight: 500;">Address:</span>
-                        <p class="ms-3 mb-0" th:text="${renovationRecord.address.streetAddress}">None</p>
-                        <p class="ms-3 mb-0" th:text="${renovationRecord.address.suburb}">None</p>
-                        <p class="ms-3 mb-0" th:text="${renovationRecord.address.city} + ' ' + ${renovationRecord.address.postcode}">None</p>
-                        <p class="ms-3 mb-0" th:text="${renovationRecord.address.country}">None</p>
+                        <p class="ms-3 mb-0 truncate" th:text="${renovationRecord.address.streetAddress}">None</p>
+                        <p class="ms-3 mb-0 truncate" th:text="${renovationRecord.address.suburb}">None</p>
+                        <p class="ms-3 mb-0 truncate" th:text="${renovationRecord.address.city} + ' ' + ${renovationRecord.address.postcode}">None</p>
+                        <p class="ms-3 mb-0 truncate" th:text="${renovationRecord.address.country}">None</p>
                     </div>
 
                 </div>
