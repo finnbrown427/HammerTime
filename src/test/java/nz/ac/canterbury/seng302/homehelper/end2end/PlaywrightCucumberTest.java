@@ -18,7 +18,7 @@ import java.util.Objects;
 @IncludeEngines("cucumber")
 @SelectClasspathResource("features/end2end")
 @ConfigurationParameters({
-        @ConfigurationParameter(key = Constants.GLUE_PROPERTY_NAME, value = "testing.example.springe2etestingexample.end2end"),
+        @ConfigurationParameter(key = Constants.GLUE_PROPERTY_NAME, value = "nz.ac.canterbury.seng302.homehelper.end2end"),
         @ConfigurationParameter(key = Constants.PLUGIN_PROPERTY_NAME,value = "pretty, html:target/cucumber-report/cucumber.html"),
         @ConfigurationParameter(key = Constants.PLUGIN_PUBLISH_QUIET_PROPERTY_NAME, value = "true")
 })
@@ -43,7 +43,7 @@ public class PlaywrightCucumberTest {
         browser = playwright.chromium().launch();
         // The current config runs the tests headlessly - this means that the browser is not displayed.
         // To run the browser headed (you can see the browser GUI as the tests run), switch to the following line:
-        browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(false));
+        browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(false).setSlowMo(1000));
 
     }
 
