@@ -9,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.AddressRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AddressService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
+import nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,14 +19,14 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.security.core.parameters.P;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 
-import static org.hamcrest.Matchers.containsString;
+import java.util.Objects;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -40,18 +41,12 @@ public class EditProfileTest {
     private AccountController accountController;
 
     @Autowired
-    private AddressService addressService;
-
-    @Autowired
     private AddressRepository addressRepository;
 
     private MockMvc mockMvc;
 
     @Autowired
     private AccountService accountService;
-
-    @MockBean
-    private EmailService emailService;
 
     @Autowired
     private AccountRepository accountRepository; // Mock the repository
@@ -112,12 +107,11 @@ public class EditProfileTest {
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andReturn();
-        Account account = (Account) result.getModelAndView().getModel().get("account");
+        Account account = (Account) Objects.requireNonNull(result.getModelAndView()).getModel().get("account");
         assertNotNull(account);
         assertNull(account.getAddress());
         assertEquals(JACK_EMAIL,account.getEmail());
 
-        MockHttpSession session;
         result = mockMvc.perform(post("/editProfile")
                         .with(user(JACK_EMAIL).roles("CONFIRMED"))
                         .with(csrf())
@@ -134,8 +128,6 @@ public class EditProfileTest {
                 .andExpect(redirectedUrl("/profile"))
                 .andReturn();
 
-        session = (MockHttpSession) result.getRequest().getSession();
-
         result = mockMvc.perform(get("/profile")
                         .with(user(JIM_EMAIL).roles("CONFIRMED"))
                         .with(csrf()))
@@ -143,7 +135,7 @@ public class EditProfileTest {
                 .andReturn();
         // Check the account has been updated
         Account editedAccount = accountService.getAccountByEmail(JIM_EMAIL);
-        account = (Account) result.getModelAndView().getModel().get("account");
+        account = (Account) Objects.requireNonNull(result.getModelAndView()).getModel().get("account");
         assertNotNull(account);
         assertEquals(STREET_ADDRESS, account.getAddress().getStreetAddress());
         assertEquals(SUBURB, account.getAddress().getSuburb());
@@ -266,6 +258,44 @@ public class EditProfileTest {
 
     @Test
     @Transactional
+    void submitForm_InvalidAddressInputsLengthExceeded_DoesntEditProfile() throws Exception {
+        //Form is submitted with valid data
+        mockMvc.perform(post("/register")
+                .param("firstName", JOHN_FNAME)
+                .param("lastName", DOE_LNAME)
+                .param("username", JOHN_EMAIL)
+                .param("password", TEST_PASSWORD)
+                .param("confirmPassword", TEST_PASSWORD)
+                .param("streetAddress", STREET_ADDRESS)
+                .param("suburb", SUBURB)
+                .param("city", CITY)
+                .param("country", COUNTRY)
+                .param("postcode", POSTCODE));
+        // Check the account has been added to persistence and has correct values
+        Account retrievedUser = accountService.getAccountByEmail(JOHN_EMAIL);
+        mockMvc.perform(post("/editProfile")
+                        .param("firstName", JOHN_FNAME)
+                        .param("lastName", DOE_LNAME)
+                        .param("emailAddress", JANE_EMAIL)
+                        .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
+                        .param("streetAddress", STREET_ADDRESS)
+                        .param("suburb", "x".repeat(ValidationLimits.MAX_SUBURB_LENGTH + 1))
+                        .param("city", CITY)
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
+                .andExpect(status().is2xxSuccessful())
+                .andExpect(view().name("editProfilePage"));
+
+        // Check the account hasn't been updated
+        Account editedAccount = accountService.getAccountByEmail(JANE_EMAIL);
+        assertNull(editedAccount);
+
+        assertEquals(JOHN_EMAIL, retrievedUser.getEmail());
+        assertEquals(SUBURB, retrievedUser.getAddress().getSuburb());
+    }
+
+    @Test
+    @Transactional
     void uploadProfilePicture_ValidFile_UpdatesProfilePicture() throws Exception {
         mockMvc.perform(post("/register")
                 .param("firstName", JOHN_FNAME)
@@ -295,7 +325,7 @@ public class EditProfileTest {
 
         Account updatedUser = accountService.getAccountByEmail(JOHN_EMAIL);
         assertNotNull(updatedUser);
-        assertFalse(updatedUser.getProfilePicture() == "/images/profile_picture.png");
+        assertNotSame("/images/profile_picture.png", updatedUser.getProfilePicture());
     }
 
     @Test
