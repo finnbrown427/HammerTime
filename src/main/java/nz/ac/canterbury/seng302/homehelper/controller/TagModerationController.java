@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
-import nz.ac.canterbury.seng302.homehelper.validation.TagValidator;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
@@ -17,14 +16,17 @@ import java.util.Map;
 public class TagModerationController {
     private RenovationRecordService renovationRecordService;
     private TagService tagService;
-
+    private final RestTemplate restTemplate;
 
     @Value("${PERSPECTIVE_API_KEY}")
     private String apiKey;
 
-    public TagModerationController(RenovationRecordService renovationRecordService, TagService tagService) {
+    public TagModerationController(RenovationRecordService renovationRecordService,
+                                   TagService tagService,
+                                   RestTemplate restTemplate) {
         this.renovationRecordService = renovationRecordService;
         this.tagService = tagService;
+        this.restTemplate = restTemplate;
     }
 
     /**
@@ -56,7 +58,6 @@ public class TagModerationController {
         String url = "https://commentanalyzer.googleapis.com/v1alpha1/comments:analyze?key=" + apiKey;
 
         try {
-            RestTemplate restTemplate = new RestTemplate();
             ResponseEntity<Map> response = restTemplate.postForEntity(url, entity, Map.class);
             return ResponseEntity.ok(response.getBody());
         } catch (Exception e) {
