@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Start New Livestream</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+</head>
+
+<nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
+
+<body>
+<div class="container mt-5 mb-5" >
+    <div class="myRenovationsTitle">
+        <a class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
+            <h2>Livestream</h2>
+        </a>
+    </div>
+    <div class="card p-4 shadow-sm">
+        <h4 class="card-title mb-4" style="font-weight: bold;">Start New Livestream</h4>
+        <form th:action="@{/stream/check}" method="post">
+            <div class="form-floating mb-3" style="margin-bottom: 20px;">
+                <input type="text" class="form-control rounded-3" id="title" name="title" placeholder="Stream Title" th:classappend="${nameClass}">
+                <label for="title">Stream Title</label>
+                <div class="invalid-feedback" th:text="${nameError}"></div>
+            </div>
+            <div class="form-floating mb-3" style="margin-bottom: 20px;">
+                <textarea class="form-control rounded-3" id="streamDescription" name="streamDescription" placeholder="Stream Description" th:classappend="${descriptionClass}" style="height: 100px;"></textarea>
+                <label for="streamDescription">Stream Description</label>
+                <div class="invalid-feedback" th:text="${descriptionError}"></div>
+                <p class="character-count label-alternate2">
+                    <span id="char">0</span>/512
+                </p>
+            </div>
+            <div class="form-floating mb-3">
+                <select id="genre" name="genre" class="form-control w-100" >
+                    <option value="" disabled selected class="text-muted">Genre</option>                    <option value="DIY Tutorial">DIY Tutorial</option>
+                    <option value="Tool & Product Demo">Tool & Product Demo</option>
+                    <option value="Before-and-After Reveal">Before-and-After Reveal</option>
+                    <option value="Progress Check-In">Progress Check-In</option>
+                    <option value="Budget Breakdown">Budget Breakdown</option>
+                    <option value="Style Showcase">Style Showcase</option>
+                    <option value="Material Spotlight">Material Spotlight</option>
+                    <option value="Quick Fixes & Hacks">Quick Fixes & Hacks</option>
+                    <option value="Troubleshooting Clinic">Troubleshooting Clinic</option>
+                    <option value="Just Chatting">Just Chatting</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-floating mb-3">
+                <select id="Renovation Record" name="Renovation Record" class="form-control w-100" >
+                    <option value="" disabled selected class="text-muted">Link My Renovation Record</option>
+                    <option value="Tool & Product Demo">Record 1</option>
+                </select>
+            </div>
+
+            <div class="form-floating mb-3">
+                <select id="Renovation Record Task" name="Renovation Record" class="form-control w-100" >
+                    <option value="" disabled selected class="text-muted">Link My Renovation Record's Task</option>
+                    <option value="Tool & Product Demo">Record 1</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn submission-button" style="margin-right: 5px;">Start Stream</button>
+            <a th:href="@{/myRenovations}" class="btn secondary-button">Cancel</a>
+        </form>
+    </div>
+</div>
+</body>
+</html>
