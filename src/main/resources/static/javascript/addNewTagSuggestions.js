@@ -335,7 +335,6 @@ async function moderateTagName(text, resultId) {
 
         const validationResult = await backendCheck.json();
 
-        // ✅ If validation failed → show message and stop
         if (validationResult.errored === "true" || validationResult.errored === true) {
             output.innerText = validationResult.message || "Invalid tag";
             output.style.color = "red";
@@ -343,7 +342,6 @@ async function moderateTagName(text, resultId) {
             return false;
         }
 
-        // ✅ Tag is valid → now check moderation
         const response = await fetch(moderationUrl, {
             method: 'POST',
             headers: {
@@ -374,7 +372,6 @@ async function moderateTagName(text, resultId) {
             return false;
         }
 
-        // ✅ Passed both checks → clear errors and return true
         output.innerText = "";
         input.classList.remove("is-invalid");
         return true;

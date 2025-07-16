@@ -35,7 +35,7 @@ public class TagModerationController {
      * @return API profanity scores
      */
     @PostMapping("/analyse")
-    public ResponseEntity<Map<String, Object>> analyze(@RequestBody Map<String, String> request) {
+    public ResponseEntity<Map<String, Object>> analyse(@RequestBody Map<String, String> request) {
         String text = request.get("text");
 
         HttpHeaders headers = new HttpHeaders();

@@ -54,7 +54,7 @@ public class TagModerationControllerTest {
         when(restTemplate.postForEntity(eq(url), any(), eq(Map.class)))
                 .thenReturn(new ResponseEntity<>(mockResponse, HttpStatus.OK));
 
-        ResponseEntity<Map<String, Object>> response = tagModerationController.analyze(Map.of("text", text));
+        ResponseEntity<Map<String, Object>> response = tagModerationController.analyse(Map.of("text", text));
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertTrue(response.getBody().containsKey("attributeScores"));
@@ -65,7 +65,7 @@ public class TagModerationControllerTest {
         when(restTemplate.postForEntity(anyString(), any(), eq(Map.class)))
                 .thenThrow(new RuntimeException("API down"));
 
-        ResponseEntity<Map<String, Object>> response = tagModerationController.analyze(Map.of("text", "bad tag"));
+        ResponseEntity<Map<String, Object>> response = tagModerationController.analyse(Map.of("text", "bad tag"));
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
         assertEquals("Perspective API failed", response.getBody().get("error"));
