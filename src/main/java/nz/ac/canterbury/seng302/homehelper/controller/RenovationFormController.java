@@ -146,9 +146,10 @@ public class RenovationFormController {
             resetModel(model, renovationName, renovationDescription, roomEntities, streetAddress, suburb, city, country, postcode);
         } else {
             try {
-                renovationRecordService.addRenovationRecord(renovationRecord);
+                long newId = renovationRecordService.addRenovationRecord(renovationRecord);
                 roomService.saveRoomList(roomEntities);
-                return "redirect:/myRenovations";
+                return "redirect:/" + newId + "/renovationDetails";
+//                return "redirect:/myRenovations";
             } catch (IllegalArgumentException e) {
                 logger.warn("Form submission error: " + e.getMessage());
                 model.addAttribute("name", renovationName);
