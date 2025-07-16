@@ -678,8 +678,10 @@ input:disabled {
     text-overflow: ellipsis;
 }
 
-
-
-
-
-
+.truncate-task-description{
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;  /* show two lines */
+    overflow: hidden;
+    min-width: 0;           /* again, so it can shrink */
+}
