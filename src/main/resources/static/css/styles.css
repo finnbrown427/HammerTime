@@ -671,17 +671,31 @@ input:disabled {
 }
 
 .truncate {
-    max-width: 180px;
+    display: block;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    word-break: break-word;
     min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    flex-grow: 1;
 }
+
+@media (max-width: 576px) {
+    .truncate {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 150px;
+    }
+}
+
+
+
 
 .truncate-task-description{
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;  /* show two lines */
+    -webkit-line-clamp: 2;
     overflow: hidden;
-    min-width: 0;           /* again, so it can shrink */
+    min-width: 0;
 }
