@@ -677,6 +677,13 @@ input:disabled {
     margin-bottom: 0.5em;
 }
 
-
+.renovation-details-tab-button {
+    border-radius: 10px 10px 0 0;
+    height: 30px;
+    width: 100px;
+    margin-right: 5px;
+    border-color: #7D1D25;
+    border-width: 2px;
+}
 
 
