@@ -149,7 +149,6 @@ public class RenovationFormController {
                 long newId = renovationRecordService.addRenovationRecord(renovationRecord);
                 roomService.saveRoomList(roomEntities);
                 return "redirect:/" + newId + "/renovationDetails";
-//                return "redirect:/myRenovations";
             } catch (IllegalArgumentException e) {
                 logger.warn("Form submission error: " + e.getMessage());
                 model.addAttribute("name", renovationName);
