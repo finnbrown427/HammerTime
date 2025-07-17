@@ -532,9 +532,9 @@ public class AccountControllerTest {
     void testSubmitForm_emailTooLong65Characters_returnRegistrationPageLoginUnsuccessful() {
         String longString  = "a".repeat(ValidationLimits.MAX_EMAIL_LENGTH - 19);
         String INVALID_EMAIL = longString + "john@univerity.ac.nz";
-        assertEquals(INVALID_EMAIL.length(), 65);
+        assertEquals(ValidationLimits.MAX_EMAIL_LENGTH + 1, INVALID_EMAIL.length());
         String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, INVALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
-        verify(model, times(1)).addAttribute(eq("emailError"), eq("Email cannot exceed 64 characters"));
+        verify(model, times(1)).addAttribute(eq("emailError"), eq("Email cannot exceed " + ValidationLimits.MAX_EMAIL_LENGTH + " characters"));
         verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
@@ -547,12 +547,28 @@ public class AccountControllerTest {
     }
 
     @Test
+    void testSubmitRegistrationForm_countryTooLong129Characters_returnRegistrationPageLoginUnsuccessful() {
+        String longCountry = "x".repeat(ValidationLimits.MAX_COUNTRY_LENGTH + 1);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, longCountry, VALID_POSTCODE, model);
+        verify(model).addAttribute("firstName", VALID_FIRST_NAME);
+        verify(model).addAttribute("lastName", LAST_NAME);
+        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("countryError", "Country exceeds maximum length of " + ValidationLimits.MAX_COUNTRY_LENGTH + " characters.");
+        verify(model).addAttribute("countryClass", "is-invalid");
+        verify(model).addAttribute("country", longCountry);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
+        assertEquals("registrationPage", userDetails);
+    }
+
+    @Test
     void testSubmitForm_email64Characters_LoginSuccessful() {
         when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
         when(accountService.addAccount(any(Account.class))).thenReturn(1L);
         String longString  = "a".repeat(ValidationLimits.MAX_EMAIL_LENGTH - 20);
         String validEmail = longString + "john@univerity.ac.nz";
-        assertEquals(validEmail.length(), 64);
+        assertEquals(ValidationLimits.MAX_EMAIL_LENGTH, validEmail.length());
         String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, validEmail, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
         assertEquals("redirect:/confirmation", userDetails);
     }

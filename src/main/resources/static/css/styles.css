@@ -241,6 +241,13 @@ label {
     border: 1px solid #ddd;
 }
 
+.truncate {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 400px;
+}
+
 .summary-bar {
     cursor: pointer;
     padding: 10px;
@@ -670,6 +677,64 @@ input:disabled {
     margin-bottom: 0.5em;
 }
 
+.truncate-task-description{
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    min-width: 0;
+}
 
+.task-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1rem;
+    align-items: center;
+}
 
+.task-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+}
 
+.task-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+@media (max-width: 576px) {
+    .task-header {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+
+    .task-actions {
+        text-align: right;
+    }
+
+    .task-name {
+        max-width: 150px;
+    }
+}
+
+.nav-tabs .nav-link {
+    color: #000000;
+    background-color: #fdfdfd;
+    border: 1px solid #7D1D25;
+    margin-bottom: -1px;
+}
+
+.nav-tabs .nav-link.active {
+    background-color: #7D1D25;
+    color: white;
+    border: 1px solid #7D1D25;
+}
+
+.nav-tabs .nav-link:hover {
+    color: black;
+    background-color: #9f9f9f;
+}

@@ -9,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AddressService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
+import nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits;
 import org.junit.jupiter.api.*;
 
 import org.mockito.Mockito;
@@ -28,20 +29,14 @@ public class AccountRegisterIntegrationTest {
 
     private MockMvc mockMvc;
 
-    @Autowired
-    private AccountService accountService; //Autowire a real service
-
     @MockBean
     private AddressService addressService;
 
     @MockBean
     private EmailService emailService;
 
-    private HttpServletRequest request;
-
     private static final String VALID_FIRST_NAME = "John";
     private static final String LAST_NAME = "Doe";
-    private static final String VALID_EMAIL = "john.doe@example.com";
     private static final String VALID_PASSWORD = "P@ssword1";
     private static final String STREET_ADDRESS = "12 Ilam road";
     private static final String SUBURB = "Redwood";
@@ -188,6 +183,29 @@ public class AccountRegisterIntegrationTest {
         // Verify that the email service was called with the correct parameters
         Mockito.verify(emailService, Mockito.times(1)).sendConfirmationEmail(Mockito.eq("johnnydepp@gmail.com"), Mockito.eq(retrievedUser.getConfirmationCode()));
         Mockito.verify(addressService, Mockito.times(1)).save(Mockito.eq(null), Mockito.eq(STREET_ADDRESS), Mockito.eq(SUBURB), Mockito.eq(CITY), Mockito.eq(COUNTRY), Mockito.eq(POSTCODE));
+    }
+
+    @Test
+    void submitRegistrationForm_invalidAddressData_AccountNotCreated() throws Exception {
+        // Perform the registration request
+        mockMvc.perform(post("/register")
+                .param("firstName", VALID_FIRST_NAME)
+                .param("lastName", LAST_NAME)
+                .param("username", "johnnydepp2@gmail.com")
+                .param("password", VALID_PASSWORD)
+                .param("confirmPassword", VALID_PASSWORD)
+                .param("streetAddress","x".repeat(ValidationLimits.MAX_STREET_ADDRESS_LENGTH + 1))
+                .param("suburb", SUBURB)
+                .param("city", CITY)
+                .param("country", COUNTRY)
+                .param("postcode", POSTCODE));
+
+        //Check the account has been added to persistence and has correct values
+        Account retrievedUser = accountRepository.findByEmail("johnnydepp2@gmail.com");
+        Assertions.assertNull(retrievedUser);
+
+        Mockito.verify(emailService, Mockito.times(0)).sendConfirmationEmail(Mockito.eq("johnnydepp2@gmail.com"), Mockito.anyString());
+
     }
 
 }
