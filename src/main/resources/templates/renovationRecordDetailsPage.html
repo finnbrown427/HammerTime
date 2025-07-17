@@ -84,8 +84,6 @@
                 </li>
             </ul>
 
-            <hr th:style="${userOwnsRecord} ? 'margin-top: 1px' : 'margin-top: 16px'"/>
-
             <div class="tab-content mt-3" id="renovationTabsContent">
                 <div class="tab-pane fade show active" id="detailsContent" role="tabpanel" aria-labelledby="details-tab">
                 <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-stretch">
@@ -147,6 +145,7 @@
          th:data-total-elements="${totalElements}"
          style="display: none;">
     </div>
+</div>
 </body>
 </html>
 
@@ -173,33 +172,21 @@
 </script>
 
 <script>
-    function setTab(tabName) {
-        localStorage.setItem('currentlySelectedTab', tabName);
+    document.addEventListener('DOMContentLoaded', function () {
+        // This JS makes the calendar tabs tabbable for NFR2. Note that arrow keys can still be used
+        const tabs = document.querySelectorAll('.nav-tabs .nav-link');
 
-        const tabInput = document.getElementById('currentlySelectedTab');
-        if (tabInput) tabInput.value = tabName;
-
-        const detailsBtn = document.getElementById('detailsButton');
-        const calendarBtn = document.getElementById('calendarButton');
-
-        if (tabName === 'detailsPage') {
-            detailsBtn.style.backgroundColor = '#8F8F8F';
-            detailsBtn.style.color = "white";
-            calendarBtn.style.backgroundColor = '#D9D9D9';
-            calendarBtn.style.color = "black";
-        } else {
-            detailsBtn.style.backgroundColor = '#D9D9D9';
-            detailsBtn.style.color = "black";
-            calendarBtn.style.backgroundColor = '#8F8F8F';
-            calendarBtn.style.color = "white";
+        function makeTabsTabbable() {
+            tabs.forEach(tab => tab.setAttribute('tabindex', '0'));
         }
 
-        document.getElementById('detailsContent').style.display = (tabName === 'detailsPage') ? 'block' : 'none';
-        document.getElementById('calendarContent').style.display = (tabName === 'calendarPage') ? 'block' : 'none';
-    }
+        // Short delay to work on page load
+        setTimeout(makeTabsTabbable, 50);
 
-    document.addEventListener("DOMContentLoaded", function () {
-        const storedTab = 'detailsPage';
-        setTab(storedTab);
+        document.getElementById('renovationTabs')
+            .addEventListener('shown.bs.tab', makeTabsTabbable);
     });
 </script>
+
+
+
