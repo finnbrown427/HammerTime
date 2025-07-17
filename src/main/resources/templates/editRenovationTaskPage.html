@@ -182,6 +182,7 @@
           <!-- Form Buttons -->
           <input type="hidden" name="page" th:value="${page}" />
           <input type="hidden" name="pageSize" th:value="${pageSize}" />
+          <input type="hidden" name="returnTo" th:value="${param.returnTo}" />
           <button type="submit" class="btn submission-button" style="margin-right: 5px;">Submit</button>
           <a th:href="@{/{id}/renovationDetails(id=${renovationTask.getRenovationRecordID()}, page=${page}, pageSize=${pageSize})}" class="btn secondary-button">Cancel</a>
         </div>

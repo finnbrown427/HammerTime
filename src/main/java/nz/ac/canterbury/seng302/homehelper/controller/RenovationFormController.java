@@ -443,7 +443,7 @@ public class RenovationFormController {
     /**
      * Updates form with new data, calling interactions with database
      * @param id id of task to update
-     * @return redirects to my renovations
+     * @return redirects to task details page or renovation details page
      */
     @PostMapping("/editRenovationTask/{id}/update")
     public String updateTask(@PathVariable("id") Long id,
@@ -453,6 +453,7 @@ public class RenovationFormController {
                              @RequestParam(name = "taskDueDate") String newDate,
                              @RequestParam(name = "page", required = false, defaultValue = "0") int page,
                              @RequestParam(name = "pageSize", required = false, defaultValue = "0") int pageSize,
+                             @RequestParam(name = "returnTo", required = false) String returnTo,
                              Model model) {
         logger.info("POST /editRenovationTask/{id}/update");
 
@@ -493,7 +494,11 @@ public class RenovationFormController {
         }
 
         taskService.saveEdits(originalTask, newName.trim(), newDescription.trim(), parsedDueDate, updatedRooms);
-        return "redirect:/" + renovationRecordID + "/renovationDetails?page=" + page + "&pageSize=" + pageSize;
+        if ("taskDetails".equals(returnTo)) {
+            return "redirect:/taskDetails/" + id;
+        } else {
+            return "redirect:/" + renovationRecordID + "/renovationDetails?page=" + page + "&pageSize=" + pageSize;
+        }
     }
 
     /**
@@ -592,12 +597,12 @@ public class RenovationFormController {
     @GetMapping("/taskDetails/{taskId}")
     public String taskDetails(@PathVariable("taskId") Long taskId, Model model) {
         logger.info("GET /taskDetails/{}", taskId);
-
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/login";
         }
 
+        model.addAttribute("isLoggedIn", true);
         String currentUser = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(currentUser);
         Task task = taskService.getTaskById(taskId);

@@ -29,7 +29,7 @@
         </a>
         <div class="task-actions">
             <a th:if="${userOwnsRecord}"
-               th:href="@{/editRenovationTask/{id}(id=${task.id}, page=${currentPage}, pageSize=${pagedTasks.size()})}"
+               th:href="@{/editRenovationTask/{id}(id=${task.id}, page=${currentPage}, pageSize=${pagedTasks.size()}, returnTo='renovationDetails')}"
                class="btn btn-primary">
                 Edit Task
             </a>

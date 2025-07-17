@@ -48,7 +48,7 @@
                 </div>
                 <div class="d-flex flex-column">
                     <a th:if="${userOwnsRecord}"
-                       th:href="@{/editRenovationTask/{id}(id=${task.id})}"
+                       th:href="@{/editRenovationTask/{id}(id=${task.id},page=0,pageSize=0,returnTo='taskDetails')}"
                        class="btn btn-primary">
                         Edit Task
                     </a>
@@ -70,10 +70,16 @@
 
                 <div class="flex-grow-1">
                     <div class="mb-3">
-            <span style="font-size: 1.1rem; color: #555; font-style: italic; white-space: pre-wrap; display: block;"
-                  th:utext="${#strings.escapeXml(task.getDescription()).replaceAll('\n','<br/>')}">
-                None
-            </span>
+                        <div class="row g-0 align-items-center">
+                            <div class="col-12 col-md-8">
+                                <span style="font-size: 1.1rem; color: #555; font-style: italic; display: block;">
+                                    <span th:utext="${#strings.escapeXml(task.getDescription()).replaceAll('\n','<br/>')}">None</span>
+                                </span>
+                            </div>
+                            <div class="col-12 col-md-4 text-md-end mt-2 mt-md-0">
+                                <small class="text-muted" th:if="${task.date}" th:text="|Due: ${#temporals.format(task.date, 'dd/MM/yyyy')}|"></small>
+                            </div>
+                        </div>
                     </div>
                     <div class="mb-2">
                         <span style="font-weight: 500;">Rooms:</span>
