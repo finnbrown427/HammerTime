@@ -588,4 +588,41 @@ public class RenovationFormController {
         taskService.saveTask(task);
         return ResponseEntity.ok("Icon removed successfully");
     }
+
+    @GetMapping("/taskDetails/{taskId}")
+    public String taskDetails(@PathVariable("taskId") Long taskId, Model model) {
+        logger.info("GET /taskDetails/{}", taskId);
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            return "redirect:/login";
+        }
+
+        String currentUser = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountByEmail(currentUser);
+        Task task = taskService.getTaskById(taskId);
+        Long renovationRecordId = task.getRenovationRecordID();
+        RenovationRecord record = renovationRecordService.getRenovationRecordById(renovationRecordId);
+
+        if (!accountService.checkRenovationRecordBelongsToUser(account, renovationRecordId)) {
+            logger.info("Renovation record does not belong to user");
+            model.addAttribute("userOwnsRecord",false);
+            if(!(record.getIsPublic())){
+                logger.info("Renovation record does not belong to user and is not public");
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation record does not belong to logged in user, please try another record");
+            }
+        }
+        else {
+            logger.info("Renovation record belongs to user");
+            model.addAttribute("userOwnsRecord",true);
+        }
+
+        RenovationRecord renovationRecord = task.getRenovationRecord();
+        List<Room> rooms = renovationRecord.getRooms();
+
+        model.addAttribute("task", task);
+        model.addAttribute("renovationRecord", renovationRecord);
+        model.addAttribute("rooms", rooms);
+        return "taskDetailsPage";
+    }
 }
