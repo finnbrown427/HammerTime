@@ -12,43 +12,6 @@ const months = [
     'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
-// function openTaskModal(day, month, year) {
-//     const modal = document.getElementById('task-modal');
-//     const modalTitle = document.getElementById('modal-date-title');
-//     const taskInput = document.getElementById('task-input');
-//     modal.style.display = 'flex';
-//     modalTitle.textContent = `Add Task for ${day} ${months[month]} ${year}`;
-//     taskInput.value = '';
-//     taskInput.focus();
-//     modal.setAttribute('data-day', day);
-//     modal.setAttribute('data-month', month);
-//     modal.setAttribute('data-year', year);
-// }
-
-// function closeTaskModal() {
-//     document.getElementById('task-modal').style.display = 'none';
-// }
-//
-// document.getElementById('close-modal').onclick = closeTaskModal;
-// document.getElementById('task-modal').onclick = function(e) {
-//     if (e.target === this) closeTaskModal();
-// };
-
-// document.getElementById('save-task').onclick = function() {
-//     const modal = document.getElementById('task-modal');
-//     const day = modal.getAttribute('data-day');
-//     const month = modal.getAttribute('data-month');
-//     const year = modal.getAttribute('data-year');
-//     const key = `${year}-${month}-${day}`;
-//     const task = document.getElementById('task-input').value.trim();
-//     if (task) {
-//         if (!taskList[key]) taskList[key] = [];
-//         taskList[key].push(task);
-//     }
-//     closeTaskModal();
-//     renderCalendar(currentMonth, currentYear);
-// };
-
 function renderCalendar(month, year) {
     calendarDates.innerHTML = '';
     monthYear.textContent = `${months[month]} ${year}`;
@@ -69,7 +32,7 @@ function renderCalendar(month, year) {
     for (let i = 1; i <= daysInMonth; i++) {
         const day = document.createElement('div');
         day.classList.add('calendar-date');
-        // Add day number
+
         const dayNumber = document.createElement('div');
         dayNumber.classList.add('calendar-date-number');
         dayNumber.textContent = i;
@@ -77,14 +40,26 @@ function renderCalendar(month, year) {
 
         const taskList = document.createElement('ul');
         taskList.className = 'calendar-task-list';
-        const key = `${year}-${month}-${i}`;
-        console.log(key);
-        console.log(calendarTaskList);
+        const key = `${year}-${month+1}-${i}`;
+        let taskCounter = 0;
         for (let task of calendarTaskList) {
-            if (task.date != null && task.key === key) {
+            if (task.date != null && task.key === key && taskCounter < 3) {
                 const li = document.createElement('li');
                 li.textContent = task.name;
                 taskList.appendChild(li);
+                taskCounter++;
+            } else if (task.date != null && task.key === key && taskCounter === 3) {
+                taskList.removeChild(taskList.lastChild);
+
+                const li = document.createElement('li');
+                li.textContent = "...";
+                li.classList.add('task-overflow');
+                li.onclick = function(e) {
+                    e.stopPropagation();
+                    showTaskDropdown(e.target, key);
+                };
+                taskList.appendChild(li);
+                taskCounter++;
             }
         }
         day.appendChild(taskList);
@@ -110,6 +85,41 @@ function renderCalendar(month, year) {
         }
     });
 
+}
+
+// AI helped here to set up the task dropdown
+function showTaskDropdown(liElement, key) {
+    const existingDropdown = document.querySelector('.task-dropdown');
+    if (existingDropdown) {
+        existingDropdown.remove();
+    }
+
+    // filter the first 2 days out if dropdown is needed
+    const tasksForDay = calendarTaskList.filter(task => task.key === key && task.date != null).slice(2);
+
+    const dropdown = document.createElement('div');
+    dropdown.className = 'task-dropdown';
+
+    tasksForDay.forEach(task => {
+        const taskDiv = document.createElement('div');
+        taskDiv.className = 'task-dropdown-item';
+        taskDiv.textContent = task.name;
+        dropdown.appendChild(taskDiv);
+    });
+
+    const rect = liElement.getBoundingClientRect();
+    dropdown.style.position = 'absolute';
+    dropdown.style.top = `${rect.bottom + window.scrollY}px`;
+    dropdown.style.left = `${rect.left + window.scrollX}px`;
+
+    document.body.appendChild(dropdown);
+
+    document.addEventListener('click', function onClickOutside(event) {
+        if (!dropdown.contains(event.target) && event.target !== liElement) {
+            dropdown.remove();
+            document.removeEventListener('click', onClickOutside);
+        }
+    });
 }
 
 renderCalendar(currentMonth, currentYear);

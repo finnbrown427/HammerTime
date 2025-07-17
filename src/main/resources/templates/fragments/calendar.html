@@ -44,7 +44,6 @@
             min-height: 30px;
             margin-top: 2px;
             font-size: 0.95em;
-            overflow-y: auto;
         }
         .calendar-task-list li {
             background: #ff9c9c;
@@ -96,6 +95,24 @@
                 width: 100%;
                 margin: 0 10px;
             }
+        }
+        .task-dropdown {
+            background: white;
+            border: 1px solid #ccc;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            z-index: 1000;
+            max-height: 200px;
+            overflow-y: auto;
+            min-width: 150px;
+        }
+
+        .task-dropdown-item {
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+
+        .task-dropdown-item:hover {
+            background-color: #f0f0f0;
         }
         .task-modal {
             position: fixed;
