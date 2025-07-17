@@ -1,4 +1,4 @@
-const { calendarTaskList } = window.CalendarConfig;
+const {calendarTaskList} = window.CalendarConfig;
 
 const calendarDates = document.querySelector('.calendar-dates');
 const monthYear = document.getElementById('month-year');
@@ -48,7 +48,7 @@ function renderCalendar(month, year) {
         const taskList = document.createElement('ul');
         taskList.className = 'calendar-task-list';
         taskList.style.padding = '0px';
-        const key = `${year}-${month+1}-${i}`;
+        const key = `${year}-${month + 1}-${i}`;
         let taskCounter = 0;
 
         for (let task of calendarTaskList) {
@@ -102,12 +102,28 @@ function showTaskDropdown(liElement, key) {
 
     const dropdown = document.createElement('div');
     dropdown.className = 'task-dropdown';
+    dropdown.setAttribute('tabindex', '-1');
 
+    const taskItems = [];
     tasksForDay.forEach(task => {
         const taskDiv = document.createElement('div');
-        taskDiv.className = 'task-dropdown-item';
+        taskDiv.classList.add('task-dropdown-item', 'hover-color');
         taskDiv.textContent = truncateText(task.name, 15);
+        taskDiv.setAttribute('tabindex', '0'); // make each item focusable
+        taskDiv.addEventListener('mouseenter', () => {
+            taskDiv.classList.add('highlight');
+        });
+        taskDiv.addEventListener('mouseleave', () => {
+            taskDiv.classList.remove('highlight');
+        });
+        taskDiv.addEventListener('focus', () => {
+            taskDiv.classList.add('highlight');
+        });
+        taskDiv.addEventListener('blur', () => {
+            taskDiv.classList.remove('highlight');
+        });
         dropdown.appendChild(taskDiv);
+        taskItems.push(taskDiv);
     });
 
     const rect = liElement.getBoundingClientRect();
@@ -116,6 +132,33 @@ function showTaskDropdown(liElement, key) {
     dropdown.style.left = `${rect.left + window.scrollX}px`;
 
     document.body.appendChild(dropdown);
+
+    // Focus the first item when dropdown opens
+    if (taskItems.length > 0) {
+        taskItems[0].focus();
+    }
+
+    // Handle keyboard navigation within dropdown
+    dropdown.addEventListener('keydown', (e) => {
+        const focusedIndex = taskItems.indexOf(document.activeElement);
+        if (focusedIndex === -1) return;
+
+        if (e.key === 'ArrowUp' || e.key === 'Tab' && e.key === 'Shift') {
+            e.preventDefault();
+            const prevIndex = (focusedIndex - 1 + taskItems.length) % taskItems.length;
+            taskItems[prevIndex].focus();
+        } else if (e.key === 'ArrowDown' || e.key === 'Tab') {
+            e.preventDefault();
+            const nextIndex = (focusedIndex + 1) % taskItems.length;
+            taskItems[nextIndex].focus();
+        } else if (e.key === 'Enter' || e.key === ' ') {
+            document.activeElement.click();
+        } else if (e.key === 'Escape') {
+            dropdown.remove();
+            document.removeEventListener('click', onClickOutside);
+        }
+    });
+
 
     function onClickOutside(event) {
         // Check if the click target is outside the dropdown and the liElement
