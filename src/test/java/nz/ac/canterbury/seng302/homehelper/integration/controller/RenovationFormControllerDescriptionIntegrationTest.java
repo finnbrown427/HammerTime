@@ -22,6 +22,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.test.web.servlet.MvcResult;
+import org.thymeleaf.spring6.expression.Mvc;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -638,7 +639,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
 
         String validLongDescription = "😂💯";
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "John")
                         .param("renovationDescription", validLongDescription)
                         .param("rooms", room1.getName(), room2.getName())
@@ -648,7 +649,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"));
+                .andReturn();
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
         // most recent record
@@ -658,6 +659,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
+
+        Assertions.assertEquals("/" + capturedFormResult.getId() + "/renovationDetails", result.getResponse().getRedirectedUrl());
     }
 
     @Test
@@ -674,7 +677,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
 
         String validLongDescription = "💯".repeat(MAX_DESCRIPTION_LENGTH / 2); // Emojis are 2 bytes each, so 256 emojis fit within the 512 byte limit
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "John")
                         .param("renovationDescription", validLongDescription)
                         .param("rooms", room1.getName(), room2.getName())
@@ -684,7 +687,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"));
+                .andReturn();
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
         // most recent record
@@ -694,6 +697,8 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
+
+        Assertions.assertEquals("/" + capturedFormResult.getId() + "/renovationDetails", result.getResponse().getRedirectedUrl());
     }
 
     @Test
