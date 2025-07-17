@@ -149,6 +149,16 @@
 </body>
 </html>
 
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    window.AppConfig = {
+        moderation_url: /*[[@{/moderation/analyse}]]*/ '',
+        csrf_token: /*[[${_csrf.token}]]*/ '',
+        allTagNames: /*[[${allTagNames}]]*/ []
+    };
+    /*]]>*/
+</script>
+
 <!-- JavaScript to toggle the search form visibility -->
 <script th:src="@{/javascript/searchBar.js}"></script>
 
@@ -162,14 +172,8 @@
 </script>
 <script th:src="@{/javascript/paginationPageCalculation.js}"></script>
 
-<script th:inline="javascript">
-    /*<![CDATA[*/
-    window.AppConfig = {
-        csrf_token: /*[[${_csrf.token}]]*/ '',
-        allTagNames: /*[[${allTagNames}]]*/ []
-    };
-    /*]]>*/
-</script>
+
+
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {
