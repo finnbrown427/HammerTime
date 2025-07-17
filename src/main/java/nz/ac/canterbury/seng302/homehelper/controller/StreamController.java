@@ -1,33 +1,86 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import java.util.List;
 
 @Controller
 public class StreamController {
     private final AuthenticationService authenticationService = new AuthenticationService();
     Logger logger = LoggerFactory.getLogger(HomePageController.class);
+    private final RenovationRecordService renovationRecordService;
+    private final AccountService accountService;
+
+    public StreamController(RenovationRecordService renovationRecordService, AccountService accountService) {
+        this.renovationRecordService = renovationRecordService;
+        this.accountService = accountService;
+    }
+
+    /**
+     * Returns a list of tasks for a given renovation record.
+     * @param id the ID of the renovation record
+     * @return a list of tasks associated with the renovation record
+     */
+    @GetMapping("/renovationRecord/{id}/tasks")
+    @ResponseBody
+    public List<Task> getTasksForRenovationRecord(@PathVariable Long id) {
+        logger.info("GET /test/renovationRecord/{}/tasks", id);
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
+        List<Task> tasks = renovationRecord.getTasks();
+        logger.info("found tasks list of size {}", tasks.size());
+        return tasks;
+    }
 
     /**
      * Redirects GET default url '/' to '/home'
      * @return redirect to /home
      */
     @GetMapping("/startLivestream")
-    public String home() {
+    public String startLivestream(Model model) {
         logger.info("GET /startLivestream");
 
-        //todo check if user is authenticated and has the correct role
-//        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-//        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-//            return "startLivestreamPage";
-//        }
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            return "redirect:/login";
+        }
+
+        String accountEmail = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountByEmail(accountEmail);
+        Long accountId = account.getId();
+
+        model.addAttribute("publicRecords", renovationRecordService.getPublicRecordsByAccountId(accountId));
+
+        List<String> genres = List.of(
+                "DIY Tutorial",
+                "Tool & Product Demo",
+                "Before-and-After Reveal",
+                "Progress Check-In",
+                "Budget Breakdown",
+                "Style Showcase",
+                "Material Spotlight",
+                "Quick Fixes & Hacks",
+                "Troubleshooting Clinic",
+                "Just Chatting",
+                "Other"
+        );
+        model.addAttribute("genres", genres);
 
         return "startLivestreamPage";
     }
