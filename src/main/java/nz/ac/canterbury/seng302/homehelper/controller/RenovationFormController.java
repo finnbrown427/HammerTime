@@ -291,7 +291,6 @@ public class RenovationFormController {
             return "redirect:/login";
         }
 
-        String currentUser = accountService.getCurrentUserEmail();
         Task renovationTask = taskService.getTaskById(taskId);
         RenovationRecord renovationRecord = renovationTask.getRenovationRecord();
         List<Room> allRooms = renovationRecord.getRooms();
