@@ -12,6 +12,13 @@ const months = [
     'July', 'August', 'September', 'October', 'November', 'December'
 ];
 
+function truncateText(str, maxLength) {
+    if (str.length > maxLength) {
+        return str.slice(0, maxLength) + '...';
+    }
+    return str;
+}
+
 function renderCalendar(month, year) {
     calendarDates.innerHTML = '';
     monthYear.textContent = `${months[month]} ${year}`;
@@ -43,17 +50,19 @@ function renderCalendar(month, year) {
         taskList.style.padding = '0px';
         const key = `${year}-${month+1}-${i}`;
         let taskCounter = 0;
+
         for (let task of calendarTaskList) {
             if (task.date != null && task.key === key && taskCounter < 3) {
                 const li = document.createElement('li');
-                li.textContent = task.name;
+                li.textContent = truncateText(task.name, 15);
+                li.classList.add('hover-color');
                 taskList.appendChild(li);
                 taskCounter++;
             } else if (task.date != null && task.key === key && taskCounter === 3) {
                 taskList.removeChild(taskList.lastChild);
 
                 const li = document.createElement('li');
-                li.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-three-dots" viewBox="0 0 16 16">
+                li.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-three-dots" viewBox="0 0 16 16">
                     <path d="M3 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3"/>
                 </svg>`;
 
@@ -97,7 +106,7 @@ function showTaskDropdown(liElement, key) {
     tasksForDay.forEach(task => {
         const taskDiv = document.createElement('div');
         taskDiv.className = 'task-dropdown-item';
-        taskDiv.textContent = task.name;
+        taskDiv.textContent = truncateText(task.name, 15);
         dropdown.appendChild(taskDiv);
     });
 

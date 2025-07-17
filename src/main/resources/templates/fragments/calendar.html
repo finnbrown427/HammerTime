@@ -11,6 +11,13 @@
             align-items: center;
             padding: 10px;
         }
+        .hover-color {
+            transition: background-color 0.3s; /* smooth transition */
+        }
+
+        .hover-color:hover {
+            background-color: #ff8000; /* change to your desired hover color */
+        }
         .calendar-header button {
             background-color: transparent;
             border: none;
@@ -47,7 +54,7 @@
             list-style: none;
         }
         .calendar-task-list li {
-            background: #ff9c9c;
+            background: #f39c5b;
             margin: 2px 0;
             padding: 2px 4px;
             border-radius: 3px;
@@ -98,7 +105,7 @@
             }
         }
         .task-dropdown {
-            background: white;
+            background: #f39c5b;
             border: 1px solid #ccc;
             box-shadow: 0 2px 8px rgba(0,0,0,0.2);
             z-index: 1000;
@@ -112,9 +119,6 @@
             cursor: pointer;
         }
 
-        .task-dropdown-item:hover {
-            background-color: #f0f0f0;
-        }
         .task-modal {
             position: fixed;
             top: 0;
