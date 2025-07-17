@@ -677,6 +677,46 @@ input:disabled {
     margin-bottom: 0.5em;
 }
 
+.truncate-task-description{
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    min-width: 0;
+}
 
+.task-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1rem;
+    align-items: center;
+}
 
+.task-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+}
 
+.task-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+@media (max-width: 576px) {
+    .task-header {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+
+    .task-actions {
+        text-align: right;
+    }
+
+    .task-name {
+        max-width: 150px;
+    }
+}
