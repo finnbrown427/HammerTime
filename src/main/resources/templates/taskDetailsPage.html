@@ -23,30 +23,18 @@
 <body>
 <div>
     <div class="container mt-5 mb-5">
+        <a th:href="@{/}" class="btn back-button">Back to Renovation</a>
+
         <!-- Title Section -->
         <div class="myRenovationsTitle">
             <h2 class="page-title">
-                <a th:if="${isSearching}"
-                   th:href="@{/renovationSearchResultsPage(query=${query}, tags=${tags}, page=${parentPage})}"
-                   class="headerLink"
-                   style="color: inherit; text-decoration: none;">
-                    Search Results
-                </a>
-                <a th:if="!${isSearching}"
+                <a
                    th:href="@{${pageTitleUrl}}"
                    class="headerLink"
                    th:text="${pageTitle}"
                    style="color: inherit; text-decoration: none;">
                 </a>
             </h2>
-        </div>
-
-        <div class="mb-3">
-            <a th:if="${isSearching}"
-               th:href="@{/renovationSearchResultsPage(query=${query}, tags=${tags}, page=${parentPage})}"
-               class="btn back-button">
-                Back to search results
-            </a>
         </div>
 
         <div class="card p-4 shadow-sm mb-2">
