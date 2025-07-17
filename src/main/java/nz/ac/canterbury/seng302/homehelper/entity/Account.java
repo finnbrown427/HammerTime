@@ -67,6 +67,10 @@ public class Account {
     @JoinColumn(name = "account_id")
     private List<RenovationRecord> renovationRecords;
 
+    @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JoinColumn(name = "account_id")
+    private List<Stream> streams;
+
     protected Account() {
         // JPA empty constructor
     }

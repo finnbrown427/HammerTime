@@ -20,7 +20,7 @@ public class StreamController {
      * @return redirect to /home
      */
     @GetMapping("/startLivestream")
-    public String home() {
+    public String getStartStreamForm() {
         logger.info("GET /startLivestream");
 
         //todo check if user is authenticated and has the correct role
@@ -30,6 +30,21 @@ public class StreamController {
 //        }
 
         return "startLivestreamPage";
+    }
+
+    @PostMapping("/startLiveStream")
+    public String submitStartStream() {
+
+        return "redirect:/stream/check";
+    }
+
+    @GetMapping("/stream/check")
+    public String getAVCheck() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
+            return "redirect:/login";
+        }
+        return "av-check";
     }
 
     @PostMapping("/stream/check")
