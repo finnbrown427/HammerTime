@@ -99,16 +99,12 @@ public class AppStartupConfig implements ApplicationRunner {
     );
 
     private final List<LocalDate> possibleDates = Arrays.asList(
-            LocalDate.parse("2025-12-01"),
-            LocalDate.parse("2026-03-15"),
-            LocalDate.parse("2026-07-20"),
-            LocalDate.parse("2026-11-05"),
-            LocalDate.parse("2027-02-10"),
-            LocalDate.parse("2027-06-30"),
-            LocalDate.parse("2027-12-15"),
-            LocalDate.parse("2028-05-10"),
-            LocalDate.parse("2028-09-01"),
-            LocalDate.parse("2029-03-22")
+            LocalDate.now().plusDays(1),
+            LocalDate.now().plusDays(2),
+            LocalDate.now().plusDays(5),
+            LocalDate.now().plusDays(10),
+            LocalDate.now().plusMonths(1),
+            LocalDate.now().plusMonths(3)
     );
 
     private final List<String> tagNames = Arrays.asList(

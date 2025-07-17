@@ -40,6 +40,7 @@ function renderCalendar(month, year) {
 
         const taskList = document.createElement('ul');
         taskList.className = 'calendar-task-list';
+        taskList.style.padding = '0px';
         const key = `${year}-${month+1}-${i}`;
         let taskCounter = 0;
         for (let task of calendarTaskList) {
@@ -52,11 +53,15 @@ function renderCalendar(month, year) {
                 taskList.removeChild(taskList.lastChild);
 
                 const li = document.createElement('li');
-                li.textContent = "...";
+                li.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" className="bi bi-three-dots" viewBox="0 0 16 16">
+                    <path d="M3 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3"/>
+                </svg>`;
+
+                // li.textContent = "...";
                 li.classList.add('task-overflow');
-                li.onclick = function(e) {
+                li.onclick = function (e) {
                     e.stopPropagation();
-                    showTaskDropdown(e.target, key);
+                    showTaskDropdown(li, key);
                 };
                 taskList.appendChild(li);
                 taskCounter++;
@@ -72,19 +77,8 @@ function renderCalendar(month, year) {
             dayNumber.classList.add('current-date-number');
             dayNumber.classList.remove('current-date');
         }
-        day.onclick = function(e) {
-            e.stopPropagation();
-            // openTaskModal(i, month, year);
-        };
         calendarDates.appendChild(day);
     }
-
-    calendarDates.addEventListener('click', (e) => {
-        if (e.target.textContent !== '') {
-            alert(`You clicked on ${e.target.textContent} ${months[currentMonth]} ${currentYear}`);
-        }
-    });
-
 }
 
 // AI helped here to set up the task dropdown
@@ -114,12 +108,16 @@ function showTaskDropdown(liElement, key) {
 
     document.body.appendChild(dropdown);
 
-    document.addEventListener('click', function onClickOutside(event) {
-        if (!dropdown.contains(event.target) && event.target !== liElement) {
+    function onClickOutside(event) {
+        // Check if the click target is outside the dropdown and the liElement
+        if (!dropdown.contains(event.target) && !liElement.contains(event.target)) {
             dropdown.remove();
             document.removeEventListener('click', onClickOutside);
         }
-    });
+    }
+
+    // Attach the listener to the whole document
+    document.addEventListener('click', onClickOutside);
 }
 
 renderCalendar(currentMonth, currentYear);
