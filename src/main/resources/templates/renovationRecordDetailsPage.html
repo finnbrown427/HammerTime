@@ -68,6 +68,8 @@
             </ul>
             <input type="hidden" name="tagErrorExists" id="hasError" value="false">
 
+            <input type="hidden" name="renovationRecordTasks" id="renovationRecordTasks">
+
             <div th:if="${userOwnsRecord}" class="d-flex flex-row">
                 <button class="renovation-details-tab-button" id="detailsButton" onclick="setTab('detailsPage')">Details</button>
                 <button class="renovation-details-tab-button" id="calendarButton" onclick="setTab('calendarPage')">Calendar</button>
@@ -120,11 +122,11 @@
                     </div>
                 </div>
             </div>
+            <div id="calendarContent" th:if="${userOwnsRecord}">
+                <div th:insert="~{fragments/calendar :: calendar}"></div>
+            </div>
         </div>
 
-        <div id="calendarContent" th:if="${!userOwnsRecord}">
-            <div th:insert="~{fragments/calendar.html :: calendar}"></div>
-        </div>
 
 
     </div>
@@ -142,8 +144,6 @@
 <!-- JavaScript to toggle the search form visibility -->
 <script th:src="@{/javascript/searchBar.js}"></script>
 
-<script th:src="@{/javascript/calendarLogic.js}"> </script>
-
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script th:inline="javascript">
     /*<![CDATA[*/
@@ -160,8 +160,14 @@
         csrf_token: /*[[${_csrf.token}]]*/ '',
         allTagNames: /*[[${allTagNames}]]*/ []
     };
+
+    window.CalendarConfig = {
+        calendarTaskList: /*[[${renovationRecordTasks}]]*/ []
+    };
     /*]]>*/
 </script>
+
+<script th:src="@{/javascript/calendarLogic.js}"> </script>
 
 <script>
     function setTab(tabName) {

@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.CalendarComponents.CalendarTask;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
@@ -134,12 +135,21 @@ public class DisplayRenovationsController {
         // Last variable isSearching determines the activation of the back to search results button
         displayRenovationsService.calculateTaskPagination(model, allTasks,false, false, query, tags, parentPage);
 
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
+
+        List<Task> renovationRecordTasks = renovationRecord.getTasks();
+        List<CalendarTask> calendarTasks = new ArrayList<>();
+        for (Task renovationRecordTask : renovationRecordTasks) {
+            calendarTasks.add(new CalendarTask(renovationRecordTask));
+        }
+
         model.addAttribute("isLoggedIn", accountService.isUserLoggedIn());
-        model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
+        model.addAttribute("renovationRecord", renovationRecord);
         model.addAttribute("pageTitleUrl", baseURL);
         model.addAttribute("pageTitle", "My Renovations");
         model.addAttribute("query", query);
         model.addAttribute("isSearching", isSearching);
+        model.addAttribute("renovationRecordTasks", calendarTasks);
         return "renovationRecordDetailsPage";
     }
 
