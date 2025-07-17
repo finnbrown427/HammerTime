@@ -366,7 +366,7 @@ async function moderateTagName(text, resultId) {
         );
 
         if (score >= 0.65) {
-            output.innerText = `This tag is not following system language standards.`;
+            output.innerText = `Tag is not following the system language standards`;
             output.style.color = "red";
             input.classList.add("is-invalid");
             return false;
