@@ -25,7 +25,7 @@ public class Livestream {
     private String streamGenre;
 
     @ManyToOne
-    @JoinColumn(name = "renovation_record_id", nullable = true)
+    @JoinColumn(name = "renovation_record_id")
     private RenovationRecord renovationRecord;
 
     @ManyToOne
@@ -33,7 +33,7 @@ public class Livestream {
     private Account account;
 
     @Column
-    private Boolean isActive;
+    private LivestreamState isActive;
 
 
     /**
@@ -47,7 +47,7 @@ public class Livestream {
         this.streamGenre = genre;
         this.renovationRecord = record;
         this.account = account;
-        this.isActive = false;
+        this.isActive = LivestreamState.PENDING;
     }
 
     public void setId(Long id) {
@@ -98,12 +98,12 @@ public class Livestream {
         this.account = account;
     }
 
-    public Boolean getIsActive() {
+    public LivestreamState getIsActive() {
         return isActive;
     }
 
-    public void setIsActive(Boolean isActive) {
-        this.isActive = isActive;
+    public void setIsActive(LivestreamState newState) {
+        this.isActive = newState;
     }
 
 }
