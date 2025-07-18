@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
@@ -106,7 +105,7 @@ public class StreamController {
             //error handling
         } else {
             Livestream stream = new Livestream(streamTitle, streamDescription, genre, renovationRecord, account);
-            streamService.save(stream);
+            streamService.initialiseStream(stream);
             return "redirect:/stream/check";
         }
         return "startLivestreamPage";
