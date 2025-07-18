@@ -1,8 +1,10 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
+import nz.ac.canterbury.seng302.homehelper.service.StreamService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -14,6 +16,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 public class StreamController {
     private final AuthenticationService authenticationService = new AuthenticationService();
     Logger logger = LoggerFactory.getLogger(HomePageController.class);
+    private final StreamService streamService;
+
+    @Autowired
+    public StreamController(StreamService streamService) {
+        this.streamService = streamService;
+    }
 
     /**
      * Redirects GET default url '/' to '/home'
