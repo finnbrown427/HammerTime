@@ -16,6 +16,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
@@ -127,7 +128,6 @@ public class AddTaskIconFeature {
                         .param("postcode", POSTCODE)
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"))
                 .andReturn();
         session = (MockHttpSession) result.getRequest().getSession(false);
 
@@ -137,6 +137,8 @@ public class AddTaskIconFeature {
         }
 
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationRecordId);
+        Assertions.assertEquals("/" + renovationRecord.getId() + "/renovationDetails", result.getResponse().getRedirectedUrl());
+
         Task task1 = new Task(renovationRecord, "Task 1", "Task 1 description", List.of(room1), LocalDate.now());
         renovationRecord.setTasks(List.of(task1));
         taskService.saveTask(task1);

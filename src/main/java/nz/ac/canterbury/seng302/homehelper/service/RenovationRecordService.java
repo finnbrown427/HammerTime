@@ -49,11 +49,13 @@ public class RenovationRecordService {
 
     /**
      * Adds a renovationRecord to persistence, adds a timestamp for creation time
+     *
      * @param renovationRecord object to persist
+     * @return the id of the newly saved record
      */
-    public void addRenovationRecord(RenovationRecord renovationRecord) {
+    public long addRenovationRecord(RenovationRecord renovationRecord) {
         renovationRecord.setCreatedTimestamp(LocalDateTime.now());
-        renovationRecordRepository.save(renovationRecord);
+        return renovationRecordRepository.save(renovationRecord).getId();
     }
 
     /**
