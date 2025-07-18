@@ -286,6 +286,13 @@ public class DisplayRenovationsController {
         // Last variable isSearching determines the activation of the back to search results button
         displayRenovationsService.calculateTaskPagination(model, allTasks,true, isSearching, query, tags, parentPage);
 
+        List<Task> renovationRecordTasks = record.getTasks();
+        List<CalendarTask> calendarTasks = new ArrayList<>();
+        for (Task renovationRecordTask : renovationRecordTasks) {
+            calendarTasks.add(new CalendarTask(renovationRecordTask));
+        }
+
+        model.addAttribute("renovationRecordTasks", calendarTasks);
         model.addAttribute("renovationRecord", record);
         model.addAttribute("query", query);
 

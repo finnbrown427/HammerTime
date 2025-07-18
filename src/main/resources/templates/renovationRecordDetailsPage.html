@@ -79,7 +79,7 @@
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="calendar-tab" th:if="${userOwnsRecord}" data-bs-toggle="tab" data-bs-target="#calendarContent"
+                    <button class="nav-link" id="calendar-tab" data-bs-toggle="tab" data-bs-target="#calendarContent"
                             type="button" role="tab" aria-controls="calendarContent" aria-selected="false">
                         Calendar
                     </button>
@@ -133,7 +133,7 @@
                 </div>
             </div>
         </div>
-            <div class="tab-pane fade" id="calendarContent" role="tabpanel" aria-labelledby="calendar-tab" th:if="${userOwnsRecord}">
+            <div class="tab-pane fade" id="calendarContent" role="tabpanel" aria-labelledby="calendar-tab">
                 <div th:insert="~{fragments/calendar :: calendar}"></div>
             </div>
 
