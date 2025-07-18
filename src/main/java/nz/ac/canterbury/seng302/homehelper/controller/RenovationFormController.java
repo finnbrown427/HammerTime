@@ -283,6 +283,7 @@ public class RenovationFormController {
     public String editRenovationTask(@PathVariable("id") Long taskId,
                                      @RequestParam int page,
                                      @RequestParam int pageSize, // dynamic size
+                                     @RequestParam(name = "returnTo", required = false) String returnTo,
                                      Model model){
         logger.info("GET /editRenovationTask/{}", taskId);
 
@@ -304,6 +305,7 @@ public class RenovationFormController {
         model.addAttribute("displayDate", renovationTask.getDate());
         model.addAttribute("page", page);
         model.addAttribute("pageSize", pageSize);
+        model.addAttribute("returnTo", returnTo);
         return "editRenovationTaskPage";
     }
 
@@ -490,6 +492,7 @@ public class RenovationFormController {
             model.addAttribute("rooms", renovationRecord.getRooms());
             model.addAttribute("page", page);
             model.addAttribute("pageSize", pageSize);
+            model.addAttribute("returnTo", returnTo);
             return "editRenovationTaskPage";
         }
 
@@ -594,6 +597,12 @@ public class RenovationFormController {
         return ResponseEntity.ok("Icon removed successfully");
     }
 
+    /**
+     * Displays the details of a task
+     * @param taskId id of the task to display
+     * @param model model to add attributes to
+     * @return thymeleaf taskDetailsPage
+     */
     @GetMapping("/taskDetails/{taskId}")
     public String taskDetails(@PathVariable("taskId") Long taskId, Model model) {
         logger.info("GET /taskDetails/{}", taskId);

@@ -184,7 +184,8 @@
           <input type="hidden" name="pageSize" th:value="${pageSize}" />
           <input type="hidden" name="returnTo" th:value="${param.returnTo}" />
           <button type="submit" class="btn submission-button" style="margin-right: 5px;">Submit</button>
-          <a th:href="@{/{id}/renovationDetails(id=${renovationTask.getRenovationRecordID()}, page=${page}, pageSize=${pageSize})}" class="btn secondary-button">Cancel</a>
+          <a th:if="${returnTo == 'taskDetails'}" th:href="@{/taskDetails/{id}(id=${renovationTask.id})}" class="btn secondary-button">Cancel</a>
+          <a th:if="${returnTo != 'taskDetails'}" th:href="@{/{id}/renovationDetails(id=${renovationTask.getRenovationRecordID()}, page=${page}, pageSize=${pageSize})}"  class="btn secondary-button">Cancel</a>
         </div>
       </div>
     </form>
