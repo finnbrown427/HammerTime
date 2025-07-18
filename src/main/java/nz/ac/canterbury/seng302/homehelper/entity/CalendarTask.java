@@ -1,21 +1,16 @@
-package nz.ac.canterbury.seng302.homehelper.entity.CalendarComponents;
-
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
+package nz.ac.canterbury.seng302.homehelper.entity;
 
 import java.time.LocalDate;
 
+/**
+ * Represents a task in the calendar, it is a simplified version of the Task entity
+ * that only contains the necessary fields for calendar display.
+ */
 public class CalendarTask {
     private Long id;
     private String name;
     private LocalDate date;
     private String key;
-
-    public CalendarTask(Long id, String name, LocalDate date, String key) {
-        this.id = id;
-        this.name = name;
-        this.date = date;
-        this.key = date != null ? date.getYear() + "-" + date.getMonthValue() + "-" + date.getDayOfMonth() : "";
-    }
 
     public CalendarTask(Task task) {
         this.id = task.getId();
