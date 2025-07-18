@@ -93,8 +93,8 @@ public class StreamController {
     public String submitStartStream(@RequestParam(name = "title") String streamTitle,
                                     @RequestParam(name = "streamDescription") String streamDescription,
                                     @RequestParam(name = "genre") String genre,
-                                    @RequestParam(name = "RenovationRecord") RenovationRecord renovationRecord,
-                                    @RequestParam(name = "RenovationRecordTask") List<Task> renovationRecordTasks,
+                                    @RequestParam(name = "RenovationRecord", required = false) RenovationRecord renovationRecord,
+                                    @RequestParam(name = "RenovationRecordTask", required = false) List<Task> renovationRecordTasks,
                                     Model model) {
         String accountEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(accountEmail);
@@ -106,7 +106,7 @@ public class StreamController {
             //error handling
         } else {
             Livestream stream = new Livestream(streamTitle, streamDescription, genre, renovationRecord, account);
-            streamService.save(stream);
+            model.addAttribute("stream", stream);
             return "redirect:/stream/check";
         }
         return "startLivestreamPage";

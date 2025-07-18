@@ -25,7 +25,7 @@ public class Livestream {
     private String streamGenre;
 
     @ManyToOne
-    @JoinColumn(name = "renovation_record_id")
+    @JoinColumn(name = "renovation_record_id", nullable = true)
     private RenovationRecord renovationRecord;
 
     @ManyToOne
