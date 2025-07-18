@@ -70,12 +70,8 @@
 
             <input type="hidden" name="renovationRecordTasks" id="renovationRecordTasks">
 
-            <div th:if="${userOwnsRecord}" class="d-flex flex-row">
-                <button class="renovation-details-tab-button" id="detailsButton" onclick="setTab('detailsPage')">Details</button>
-                <button class="renovation-details-tab-button" id="calendarButton" onclick="setTab('calendarPage')">Calendar</button>
-            </div>
             <!-- Tabs for calendar and renovation details Tab -->
-            <ul class="nav nav-tabs" id="renovationTabs" role="tablist">
+            <ul class="nav nav-tabs" id="renovationTabs" role="tablist"  >
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active" id="details-tab" data-bs-toggle="tab" data-bs-target="#detailsContent"
                             type="button" role="tab" aria-controls="detailsContent" aria-selected="true">
@@ -83,14 +79,14 @@
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="calendar-tab" data-bs-toggle="tab" data-bs-target="#calendarContent"
+                    <button class="nav-link" id="calendar-tab" th:if="${userOwnsRecord}" data-bs-toggle="tab" data-bs-target="#calendarContent"
                             type="button" role="tab" aria-controls="calendarContent" aria-selected="false">
                         Calendar
                     </button>
                 </li>
             </ul>
 
-            <div class="tab-content mt-3" id="renovationTabsContent" th:if="${userOwnsRecord}">
+            <div class="tab-content mt-3" id="renovationTabsContent" >
                 <div class="tab-pane fade show active" id="detailsContent" role="tabpanel" aria-labelledby="details-tab">
                 <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-stretch">
                     <div class=" col-11 col-xl-4 m-4">
@@ -137,9 +133,7 @@
                 </div>
             </div>
         </div>
-
-            <!--todo calender div to go here-->
-            <div class="tab-pane fade" id="calendarContent" role="tabpanel" aria-labelledby="calendar-tab">
+            <div class="tab-pane fade" id="calendarContent" role="tabpanel" aria-labelledby="calendar-tab" th:if="${userOwnsRecord}">
                 <div th:insert="~{fragments/calendar :: calendar}"></div>
             </div>
 
