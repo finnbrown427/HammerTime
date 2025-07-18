@@ -4,14 +4,12 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits;
 
-import java.util.List;
-
 /**
  * Entity class reflecting an entry of stream title, description and genre
  * along with its relevant links to records and users
  */
 @Entity
-public class Stream {
+public class Livestream {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "stream_id")
@@ -41,9 +39,9 @@ public class Stream {
     /**
      * JPA required no-args constructor
      */
-    public Stream() {}
+    public Livestream() {}
 
-    public Stream(String title, String description, String genre, RenovationRecord record, Account account) {
+    public Livestream(String title, String description, String genre, RenovationRecord record, Account account) {
         this.streamTitle = title;
         this.streamDescription = description;
         this.streamGenre = genre;
