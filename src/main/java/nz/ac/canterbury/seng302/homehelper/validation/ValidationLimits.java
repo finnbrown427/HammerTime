@@ -13,4 +13,7 @@ public class ValidationLimits {
     public static final int MAX_CITY_LENGTH = 128;
     public static final int MAX_COUNTRY_LENGTH = 128;
     public static final int MAX_POST_CODE_LENGTH = 64;
+
+    public static final int MAX_STREAM_TITLE_LENGTH = 256;
+    public static final int MAX_STREAM_DESCRIPTION_LENGTH = 512;
 }

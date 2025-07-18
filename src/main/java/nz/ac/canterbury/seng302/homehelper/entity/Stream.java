@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 
 import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits;
 
 import java.util.List;
 
@@ -16,10 +17,10 @@ public class Stream {
     @Column(name = "stream_id")
     private Long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = ValidationLimits.MAX_STREAM_TITLE_LENGTH)
     private String streamTitle;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = ValidationLimits.MAX_STREAM_DESCRIPTION_LENGTH)
     private String streamDescription;
 
     @Column(nullable = false)
@@ -32,6 +33,9 @@ public class Stream {
     @ManyToOne
     @JoinColumn(name = "account_id")
     private Account account;
+
+    @Column
+    private Boolean isActive;
 
 
     /**
