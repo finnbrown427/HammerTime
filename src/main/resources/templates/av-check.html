@@ -12,29 +12,29 @@
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <body>
-<div class="stream-container">
-    <h1 class="stream-title">Check Your Audio and Video</h1>
+    <div class="stream-container">
+        <h1 class="stream-title">Check Your Audio and Video</h1>
 
-    <div class="video-container">
-        <video id="videoPreview" autoplay muted playsinline></video>
+        <div class="video-container">
+            <video id="videoPreview" autoplay muted playsinline></video>
+        </div>
+
+        <div class="controls-container">
+            <button id="startRecording" class="stream-button" disabled>Record Audio Test</button>
+            <button id="stopRecording" class="stream-button" disabled>Stop Recording</button>
+        </div>
+
+        <div id="audioPlaybackContainer" class="audio-container">
+            <h3>Audio Test Playback</h3>
+            <audio id="audioPlayback" controls></audio>
+        </div>
+
+        <div class="controls-container" style="margin-top: 40px;">
+            <button id="proceedToStream" type="submit" class="stream-button">Start Streaming</button>
+        </div>
+        <div id="errorMessage" class="error-message"></div>
     </div>
 
-    <div class="controls-container">
-        <button id="startRecording" class="stream-button" disabled>Record Audio Test</button>
-        <button id="stopRecording" class="stream-button" disabled>Stop Recording</button>
-    </div>
-
-    <div id="audioPlaybackContainer" class="audio-container">
-        <h3>Audio Test Playback</h3>
-        <audio id="audioPlayback" controls></audio>
-    </div>
-
-    <div class="controls-container" style="margin-top: 40px;">
-        <button id="proceedToStream" class="stream-button">Start Streaming</button>
-    </div>
-
-    <div id="errorMessage" class="error-message"></div>
-</div>
 
 <script th:src="@{/javascript/avCheck.js}"></script>
 </body>

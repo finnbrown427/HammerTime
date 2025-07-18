@@ -106,7 +106,7 @@ public class StreamController {
             //error handling
         } else {
             Livestream stream = new Livestream(streamTitle, streamDescription, genre, renovationRecord, account);
-            model.addAttribute("stream", stream);
+            streamService.save(stream);
             return "redirect:/stream/check";
         }
         return "startLivestreamPage";
@@ -123,7 +123,7 @@ public class StreamController {
     }
 
     @PostMapping("/stream/check")
-    public String avCheck() {
+    public String avCheck(Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
