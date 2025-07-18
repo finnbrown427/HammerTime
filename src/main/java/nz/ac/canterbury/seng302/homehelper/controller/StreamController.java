@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Stream;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
@@ -16,10 +17,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -30,6 +28,7 @@ public class StreamController {
     private final StreamService streamService;
     private final RenovationRecordService renovationRecordService;
     private final AccountService accountService;
+    boolean errored = false;
 
     @Autowired
     public StreamController(StreamService streamService, RenovationRecordService renovationRecordService, AccountService accountService) {
@@ -91,13 +90,31 @@ public class StreamController {
     }
 
     @PostMapping("/startLiveStream")
-    public String submitStartStream() {
+    public String submitStartStream(@RequestParam(name = "title") String streamTitle,
+                                    @RequestParam(name = "streamDescription") String streamDescription,
+                                    @RequestParam(name = "genre") String genre,
+                                    @RequestParam(name = "RenovationRecord") RenovationRecord renovationRecord,
+                                    @RequestParam(name = "RenovationRecordTask") List<Task> renovationRecordTasks,
+                                    Model model) {
+        String accountEmail = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountByEmail(accountEmail);
+        errored = false;
 
-        return "redirect:/stream/check";
+        //validation here
+
+        if (errored) {
+            //error handling
+        } else {
+            Stream stream = new Stream(streamTitle, streamDescription, genre, renovationRecord, account);
+            streamService.save(stream);
+            return "redirect:/stream/check";
+        }
+        return "startLivestreamPage";
     }
 
     @GetMapping("/stream/check")
     public String getAVCheck() {
+        logger.info("GET /stream/check");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";

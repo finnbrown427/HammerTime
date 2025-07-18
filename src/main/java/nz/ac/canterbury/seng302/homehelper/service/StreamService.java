@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Stream;
 import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,5 +19,9 @@ public class StreamService {
     @Autowired
     public StreamService(StreamRepository streamRepository) {
         this.streamRepository = streamRepository;
+    }
+
+    public void save(Stream stream) {
+        streamRepository.save(stream);
     }
 }

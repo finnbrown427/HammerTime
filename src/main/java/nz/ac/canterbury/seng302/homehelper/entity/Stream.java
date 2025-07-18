@@ -43,6 +43,15 @@ public class Stream {
      */
     public Stream() {}
 
+    public Stream(String title, String description, String genre, RenovationRecord record, Account account) {
+        this.streamTitle = title;
+        this.streamDescription = description;
+        this.streamGenre = genre;
+        this.renovationRecord = record;
+        this.account = account;
+        this.isActive = false;
+    }
+
     public void setId(Long id) {
         this.id = id;
     }
@@ -50,4 +59,53 @@ public class Stream {
     public Long getId() {
         return id;
     }
+
+    public String getStreamTitle() {
+        return streamTitle;
+    }
+
+    public void setStreamTitle(String streamTitle) {
+        this.streamTitle = streamTitle;
+    }
+
+    public String getStreamDescription() {
+        return streamDescription;
+    }
+
+    public void setStreamDescription(String streamDescription) {
+        this.streamDescription = streamDescription;
+    }
+
+    public String getStreamGenre() {
+        return streamGenre;
+    }
+
+    public void setStreamGenre(String streamGenre) {
+        this.streamGenre = streamGenre;
+    }
+
+    public RenovationRecord getRenovationRecord() {
+        return renovationRecord;
+    }
+
+    public void setRenovationRecord(RenovationRecord renovationRecord) {
+        this.renovationRecord = renovationRecord;
+    }
+
+    public Account getAccount() {
+        return account;
+    }
+
+    public void setAccount(Account account) {
+        this.account = account;
+    }
+
+    public Boolean getIsActive() {
+        return isActive;
+    }
+
+    public void setIsActive(Boolean isActive) {
+        this.isActive = isActive;
+    }
+
 }
