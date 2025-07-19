@@ -28,6 +28,12 @@ public class StreamService {
         this.streamRepository = streamRepository;
     }
 
+    /**
+     * Initialise a stream entity with a pending state
+     * and start a timer to delete it if it isn't started
+     * @param stream stream objet to save
+     * @return newly made id of stream
+     */
     public Long initialiseStream(Livestream stream) {
         Long id = streamRepository.save(stream).getId();
         streamPendingTimeout(id, TEN_MINUTE_TIMEOUT);
@@ -52,5 +58,27 @@ public class StreamService {
         if ((pendingStream != null) && pendingStream.getIsActive() == LivestreamState.PENDING) {
             streamRepository.delete(pendingStream);
         }
+    }
+
+    /**
+     * Changes state of livestream entity from pending to active
+     * @param streamId id of stream to update
+     */
+    public void startStream(long streamId) {
+        Livestream stream = streamRepository.findById(streamId);
+        logger.info("Starting stream {}", stream.getStreamTitle());
+        stream.setIsActive(LivestreamState.ACTIVE);
+        streamRepository.save(stream);
+    }
+
+    /**
+     * Changes state of the livestream entity from active to completed
+     * @param streamId if of stream to update
+     */
+    public void endStream(long streamId) {
+        Livestream stream = streamRepository.findById(streamId);
+        logger.info("Ending stream {}", stream.getStreamTitle());
+        stream.setIsActive(LivestreamState.COMPLETED);
+        streamRepository.save(stream);
     }
 }
