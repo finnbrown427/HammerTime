@@ -16,6 +16,7 @@
     <script th:inline="javascript" th:if="${autocompleteType == 'search'}">
         /*<![CDATA[*/
         window.AppConfig = {
+            moderation_url: /*[[@{/moderation/analyse}]]*/ '',
             csrf_token: /*[[${_csrf.token}]]*/ '',
             allTagNames: /*[[${allTagNames}]]*/ []
         };
@@ -38,7 +39,8 @@
             renovationId: /*[[${renovationRecord.id}]]*/ `${renovationRecord.id}`,
             editIsPublicURL: /*[[@{/editIsPublic}]]*/ '',
             removeTagURL: /*[[@{/removeTag}]]*/ '',
-            isOwned: /*[[${userOwnsRecord}]]*/''
+            isOwned: /*[[${userOwnsRecord}]]*/'',
+            checkValidTagUrl: /*[[@{/moderation/checkTagValidation}]]*/''
         }
         /*]]>*/
     </script>
