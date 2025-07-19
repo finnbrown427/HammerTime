@@ -1,0 +1,131 @@
+.calendar {
+    width: 350px;
+    background-color: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+.calendar-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+}
+.hover-color {
+    transition: background-color 0.3s; /* smooth transition */
+}
+
+.hover-color:hover {
+    background-color: #ff8000;
+}
+.calendar-header button {
+    background-color: transparent;
+    border: none;
+    font-size: 1.5em;
+    cursor: pointer;
+}
+#month-year {
+    font-size: 1.2em;
+    font-weight: bold;
+}
+
+.calendar-date, .calendar-blank {
+    min-height: 90px;
+    height: 160px;
+    padding: 8px 6px 8px 6px;
+    border: 1px solid #ddd;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    background: #fff;
+    position: relative;
+}
+.calendar-date-number {
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+.calendar-task-list {
+    flex: 1;
+    width: 100%;
+    min-height: 30px;
+    margin-top: 2px;
+    font-size: 0.95em;
+    list-style: none;
+}
+.calendar-task-list li {
+    background: #f39c5b;
+    margin: 2px 0;
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-size: 0.92em;
+}
+.calendar-weekdays, .calendar-dates {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+}
+.calendar-weekdays div, .calendar-dates div {
+    text-align: center;
+    padding: 10px;
+}
+.calendar-weekdays {
+    background-color: #eaeef3;
+}
+.calendar-weekdays div {
+    font-weight: bold;
+}
+.calendar-dates div {
+    border-bottom: 1px solid #eaeef3;
+    cursor: pointer;
+}
+.calendar-dates div:hover {
+    background-color: #f1f1f1;
+    color: black;
+}
+.calendar-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.current-date-number {
+    background-color: #0d6efd;
+    border-radius: 100%;
+    width: 50px;
+    color: white;
+}
+@media (max-width: 400px) {
+    .calendar {
+        width: 100%;
+        margin: 0 10px;
+    }
+}
+.task-dropdown {
+    background: #f39c5b;
+    border: 1px solid #ccc;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    z-index: 1000;
+    max-height: 200px;
+    overflow-y: auto;
+    min-width: 150px;
+}
+
+.task-dropdown-item {
+    cursor: pointer;
+    margin: 2px 2px;
+    padding: 2px 4px;
+    font-size: 0.92em;
+}
+
+.task-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    display: none;
+}
