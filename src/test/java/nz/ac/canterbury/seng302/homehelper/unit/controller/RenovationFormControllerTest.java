@@ -413,4 +413,35 @@ public class RenovationFormControllerTest {
         verify(model).addAttribute("postcodeClass", "is-invalid");
         assertEquals("editRenovationRecordPage", path);
     }
+
+    @Test
+    void testSubmitForm_InvalidStreetAddress_InputsNotCleared() {
+        // Use an invalid street address to trigger validation error
+        String invalidStreet = "12 ilam road!!😭";
+        String validSuburb = "Redwood";
+        String validCity = "Christchurch";
+        String validCountry = "New Zealand";
+        String validPostcode = "1234";
+
+        String viewName = renovationFormController.submitRecord(
+                "ValidName", "Valid Description", Arrays.asList("Living Room"), null, false,
+                invalidStreet, validSuburb, validCity, validCountry, validPostcode, model);
+
+        // Should stay on the same page
+        assertEquals("createRenovationRecordPage", viewName);
+        // Address fields should be set back in the model
+        Mockito.verify(model).addAttribute("streetAddress", invalidStreet);
+        Mockito.verify(model).addAttribute("suburb", validSuburb);
+        Mockito.verify(model).addAttribute("city", validCity);
+        Mockito.verify(model).addAttribute("country", validCountry);
+        Mockito.verify(model).addAttribute("postcode", validPostcode);
+        Mockito.verify(model).addAttribute(Mockito.eq("address"), Mockito.argThat(addr ->
+                addr instanceof nz.ac.canterbury.seng302.homehelper.entity.Address &&
+                ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getStreetAddress().equals(invalidStreet) &&
+                ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getSuburb().equals(validSuburb) &&
+                ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getCity().equals(validCity) &&
+                ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getCountry().equals(validCountry) &&
+                ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getPostcode().equals(validPostcode)
+        ));
+    }
 }

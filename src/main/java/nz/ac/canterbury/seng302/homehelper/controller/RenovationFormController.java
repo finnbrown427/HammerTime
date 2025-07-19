@@ -525,6 +525,7 @@ public class RenovationFormController {
         model.addAttribute("city", city);
         model.addAttribute("country", country);
         model.addAttribute("postcode", postcode);
+        model.addAttribute("address", new nz.ac.canterbury.seng302.homehelper.entity.Address(streetAddress, suburb, city, country, postcode));
     }
 
     /**
