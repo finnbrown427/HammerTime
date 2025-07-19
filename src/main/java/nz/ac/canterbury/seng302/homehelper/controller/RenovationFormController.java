@@ -167,6 +167,8 @@ public class RenovationFormController {
 
     /**
      * Returns the create task template
+     * @param renovationId id of parent renovation record
+     * @param model model to add attributes to
      * @return thymeleaf createRenovationTaskPage
      */
     @GetMapping("/createRenovationTask/{id}")
@@ -236,6 +238,7 @@ public class RenovationFormController {
      * @param roomList list of rooms to add
      * @param taskDescription description of task to submit
      * @param dueDate due date to submit in LocalDate format
+     * @param returnTo page to redirect to once form submitted
      * @param model model
      * @return page to redirect to once form submitted
      */
