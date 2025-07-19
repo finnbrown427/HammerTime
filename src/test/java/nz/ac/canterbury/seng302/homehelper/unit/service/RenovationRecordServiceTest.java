@@ -68,6 +68,7 @@ public class RenovationRecordServiceTest {
 
         RenovationRecord renovationRecord = new RenovationRecord("Mansion", "It's completely empty", null, mockAccount, null);
         renovationRecord.setRooms(Collections.singletonList(new Room(renovationRecord)));
+        renovationRecord.setId(1L);
         roomService.saveRoomList(renovationRecord.getRooms());
 
 
