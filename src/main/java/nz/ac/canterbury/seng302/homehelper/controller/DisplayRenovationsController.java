@@ -142,6 +142,8 @@ public class DisplayRenovationsController {
             calendarTasks.add(new CalendarTask(renovationRecordTask));
         }
 
+        model.addAttribute("page", page);
+        model.addAttribute("pageSize", pageSize);
         model.addAttribute("isLoggedIn", accountService.isUserLoggedIn());
         model.addAttribute("renovationRecord", renovationRecord);
         model.addAttribute("pageTitleUrl", baseURL);

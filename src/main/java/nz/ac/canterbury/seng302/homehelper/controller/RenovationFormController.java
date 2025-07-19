@@ -603,7 +603,10 @@ public class RenovationFormController {
      * @return thymeleaf taskDetailsPage
      */
     @GetMapping("/taskDetails/{taskId}")
-    public String taskDetails(@PathVariable("taskId") Long taskId, Model model) {
+    public String taskDetails(@PathVariable("taskId") Long taskId,
+                              @RequestParam(name = "page", required = false, defaultValue = "0") int page,
+                              @RequestParam(name = "pageSize", required = false, defaultValue = "0") int pageSize,
+                              Model model) {
         logger.info("GET /taskDetails/{}", taskId);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
@@ -633,6 +636,8 @@ public class RenovationFormController {
         RenovationRecord renovationRecord = task.getRenovationRecord();
         List<Room> rooms = renovationRecord.getRooms();
 
+        model.addAttribute("page", page);
+        model.addAttribute("pageSize", pageSize);
         model.addAttribute("task", task);
         model.addAttribute("renovationRecord", renovationRecord);
         model.addAttribute("rooms", rooms);
