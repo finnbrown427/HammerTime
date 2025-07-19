@@ -172,4 +172,28 @@ function showTaskDropdown(liElement, key) {
     document.addEventListener('click', onClickOutside);
 }
 
+
+// Month navigation button logic from: https://dev.to/wizdomtek/creating-a-dynamic-calendar-using-html-css-and-javascript-29m
+const previousMonthButton = document.getElementById('prev-month')
+
+previousMonthButton.addEventListener('click', () => {
+    currentMonth--;
+    if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+    }
+    renderCalendar(currentMonth, currentYear);
+});
+
+const nextMonthButton = document.getElementById('next-month')
+
+nextMonthButton.addEventListener('click', () => {
+    currentMonth++;
+    if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+    }
+    renderCalendar(currentMonth, currentYear);
+});
+
 renderCalendar(currentMonth, currentYear);
