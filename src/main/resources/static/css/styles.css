@@ -720,3 +720,21 @@ input:disabled {
         max-width: 150px;
     }
 }
+
+.nav-tabs .nav-link {
+    color: #000000;
+    background-color: #fdfdfd;
+    border: 1px solid #7D1D25;
+    margin-bottom: -1px;
+}
+
+.nav-tabs .nav-link.active {
+    background-color: #7D1D25;
+    color: white;
+    border: 1px solid #7D1D25;
+}
+
+.nav-tabs .nav-link:hover {
+    color: black;
+    background-color: #9f9f9f;
+}

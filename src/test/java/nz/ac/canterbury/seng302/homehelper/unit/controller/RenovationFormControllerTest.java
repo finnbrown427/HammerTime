@@ -77,14 +77,14 @@ public class RenovationFormControllerTest {
     void testForm_DefaultValues() {
         String viewName = renovationFormController.submitRecord("Reno1", "Reno description", null, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
 
-        assertEquals("redirect:/myRenovations", viewName);
+        assertEquals("redirect:/0/renovationDetails", viewName);
     }
 
     @Test
     void testForm_WithParameters_ErrorMessage_DescriptionTrimmed() {
         String viewName = renovationFormController.submitRecord("Renovation", "Reno description", null, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
 
-        assertEquals("redirect:/myRenovations", viewName);
+        assertEquals("redirect:/0/renovationDetails", viewName);
 
     }
 
@@ -92,7 +92,7 @@ public class RenovationFormControllerTest {
     void testSubmitForm() {
         String viewName = renovationFormController.submitRecord("John", "Example Description", null, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
 
-        assertEquals("redirect:/myRenovations", viewName);
+        assertEquals("redirect:/0/renovationDetails", viewName);
     }
 
 
@@ -100,7 +100,7 @@ public class RenovationFormControllerTest {
     void testSubmitForm_ValidForm_FormSubmitted() {
         String viewName = renovationFormController.submitRecord("UniqueName", "Valid Description", Arrays.asList("Living Room", "Bedroom"), null, false,  VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
 
-        assertEquals("redirect:/myRenovations", viewName);
+        assertEquals("redirect:/0/renovationDetails", viewName);
     }
 
     @Test
