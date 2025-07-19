@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>My Renovations</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+</head>
+
+<!-- If logged in, insert navbar_general_with_search -->
+<nav th:if="${isLoggedIn}"
+     th:insert="~{fragments/general.html :: navbar_general_with_search(
+         ~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}">
+</nav>
+
+<!-- If not logged in, insert nav_bar_general -->
+<nav th:unless="${isLoggedIn}"
+     th:insert="~{fragments/general.html :: navbar_general(
+         ~{fragments/general.html :: navbar-buttons-homepage}, '/main')}">
+</nav>
+
+<body>
+<div>
+    <div class="container mt-5 mb-5">
+        <a th:href="@{/}" class="btn back-button">Back to Renovation</a>
+
+        <!-- Title Section -->
+        <div class="myRenovationsTitle">
+            <h2 class="page-title">
+                <a
+                   th:href="@{${pageTitleUrl}}"
+                   class="headerLink"
+                   th:text="${pageTitle}"
+                   style="color: inherit; text-decoration: none;">
+                </a>
+            </h2>
+        </div>
+
+        <div class="card p-4 shadow-sm mb-2">
+            <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-2">
+                <div>
+                    <span class="h3 card-title mb-0"
+                          th:utext="${#strings.length(task.getName()) > 40} ?
+                                    ${#strings.escapeXml(#strings.substring(task.getName(), 0, 40)).replaceAll('\n','<br/>').replaceAll(' ','&nbsp;')} + '...' :
+                                    ${#strings.escapeXml(task.getName()).replaceAll('\n','<br/>').replaceAll(' ','&nbsp;')}">
+                    </span>
+                </div>
+                <div class="d-flex flex-column">
+                    <a th:if="${userOwnsRecord}"
+                       th:href="@{/editRenovationTask/{id}(id=${task.id},page=0,pageSize=0,returnTo='taskDetails')}"
+                       class="btn btn-primary">
+                        Edit Task
+                    </a>
+                </div>
+            </div>
+
+            <hr>
+
+            <div class="d-flex flex-column flex-xl-row align-items-start">
+                <div class="d-flex flex-column align-items-center me-4">
+                    <img th:src="@{/images/task_icons/{iconFileName}(iconFileName=${task.icon})}"
+                         alt="Task Icon"
+                         class="img-fluid mb-2"
+                         style="width: 80px; height: 80px; object-fit: contain;"/>
+                </div>
+
+                <!-- Vertical Divider (visible on xl and up) -->
+                <div class="d-none d-xl-block" style="width: 3px; background-color: rgba(0, 0, 0, 0.25); margin-right: 1rem;"></div>
+
+                <div class="flex-grow-1">
+                    <div class="mb-3">
+                        <div class="row g-0 align-items-center">
+                            <div class="col-12 col-md-8">
+                                <span style="font-size: 1.1rem; color: #555; font-style: italic; display: block;">
+                                    <span th:utext="${#strings.escapeXml(task.getDescription()).replaceAll('\n','<br/>')}">None</span>
+                                </span>
+                            </div>
+                            <div class="col-12 col-md-4 text-md-end mt-2 mt-md-0">
+                                <small class="text-muted" th:if="${task.date}" th:text="|Due: ${#temporals.format(task.date, 'dd/MM/yyyy')}|"></small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-2" th:if="${task.rooms != null and #lists.size(task.rooms) > 0}">
+                        <span style="font-weight: 500;">Rooms:</span>
+                        <div class="ms-3">
+                            <ul>
+                                <li th:each="room : ${task.rooms}" th:text="${room.name}"></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+</body>
+</html>
