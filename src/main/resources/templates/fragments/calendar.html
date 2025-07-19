@@ -1,6 +1,14 @@
 <div th:fragment="calendar" id="calendar">
-    <div class="calendar-header">
+<div class="calendar-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <button id="prev-month"
+                class="btn month-browse-button">
+            Previous month
+        </button>
         <div id="month-year"></div>
+        <button id="next-month" type="button"
+                class="btn month-browse-button">
+            Next month
+        </button>
     </div>
     <div class="calendar-body">
             <div class="calendar-weekdays">

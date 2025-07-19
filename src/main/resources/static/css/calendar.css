@@ -16,12 +16,7 @@
 .hover-color:hover {
     background-color: #ff8000;
 }
-.calendar-header button {
-    background-color: transparent;
-    border: none;
-    font-size: 1.5em;
-    cursor: pointer;
-}
+
 #month-year {
     font-size: 1.2em;
     font-weight: bold;
@@ -128,4 +123,19 @@
     align-items: center;
     z-index: 1000;
     display: none;
+}
+
+.month-browse-button {
+    min-width: 40px;
+    font-size: 15px;
+    background-color: #c1c1c1;
+    display: inline-block;
+    white-space: nowrap;
+    border: none;
+    box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
+    color: #000000
+}
+.month-browse-button:hover {
+    background: #616161;
+    color : #ffffff;
 }
