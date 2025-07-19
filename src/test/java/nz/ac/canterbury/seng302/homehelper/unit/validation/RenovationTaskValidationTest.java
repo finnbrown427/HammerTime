@@ -114,7 +114,7 @@ public class RenovationTaskValidationTest {
 
     @Test
     void isInvalidTaskDescription_WhenDescriptionContainsEmojisAndExceedsMaxLength_ReturnsTrueAndAddsError() {
-        String emojis = "🤪".repeat(ValidationLimits.MAX_DESCRIPTION_LENGTH + 1);
+        String emojis = "🤪".repeat(ValidationLimits.MAX_DESCRIPTION_LENGTH / 2 + 1);
         boolean result = renovationDescriptionValidator.isInvalidTaskDescription(emojis, model);
 
         assertTrue(result);
