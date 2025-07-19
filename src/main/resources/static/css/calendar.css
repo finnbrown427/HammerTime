@@ -34,6 +34,10 @@
     background: #fff;
     position: relative;
 }
+.calendar-blank {
+    background: #efefef;
+    cursor: not-allowed !important;
+}
 .calendar-date-number {
     font-weight: bold;
     margin-bottom: 6px;

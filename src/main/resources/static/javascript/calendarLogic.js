@@ -1,4 +1,4 @@
-const {calendarTaskList} = window.CalendarConfig;
+const {calendarTaskList, contextPath, renovationRecordId} = window.CalendarConfig;
 
 const calendarDates = document.querySelector('.calendar-dates');
 const monthYear = document.getElementById('month-year');
@@ -39,6 +39,13 @@ function renderCalendar(month, year) {
     for (let i = 1; i <= daysInMonth; i++) {
         const day = document.createElement('div');
         day.classList.add('calendar-date');
+
+        day.addEventListener('click', function () {
+            const monthStr = String(month + 1).padStart(2, '0');
+            const dayStr = String(i).padStart(2, '0');
+            const dateStr = `${year}-${monthStr}-${dayStr}`;
+            window.location.href = contextPath + `createCalendarTask/${renovationRecordId}?date=${dateStr}`;
+        });
 
         const dayNumber = document.createElement('div');
         dayNumber.classList.add('calendar-date-number');
@@ -87,6 +94,14 @@ function renderCalendar(month, year) {
             dayNumber.classList.remove('current-date');
         }
         calendarDates.appendChild(day);
+    }
+
+    const totalCells = firstDay + daysInMonth;
+    const endBlanks = (7 - (totalCells % 7)) % 7;
+    for (let i = 0; i < endBlanks; i++) {
+        const blank = document.createElement('div');
+        blank.classList.add('calendar-blank');
+        calendarDates.appendChild(blank);
     }
 }
 
@@ -172,6 +187,12 @@ function showTaskDropdown(liElement, key) {
     document.addEventListener('click', onClickOutside);
 }
 
+function setCalendarDate(date) {
+    currentDate = date.split('-');
+    currentMonth = parseInt(currentDate[1], 10) - 1; // JS months are 0 indexed
+    currentYear = currentDate[0];
+    renderCalendar(currentMonth, currentYear);
+}
 
 // Month navigation button logic from: https://dev.to/wizdomtek/creating-a-dynamic-calendar-using-html-css-and-javascript-29m
 const previousMonthButton = document.getElementById('prev-month')
