@@ -1,0 +1,99 @@
+package nz.ac.canterbury.seng302.homehelper.unit.controller;
+
+import io.cucumber.java.BeforeAll;
+import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
+import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
+import nz.ac.canterbury.seng302.homehelper.entity.Room;
+import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.StreamService;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.ui.Model;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+
+import java.util.*;
+
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+public class StreamControllerTest {
+    private static StreamController streamController;
+    private static StreamService streamServiceSpy;
+    private static RenovationRecordService renovationRecordServiceSpy;
+    private static AccountService accountServiceSpy;
+    private static RedirectAttributes redirectAttributes;
+
+    private MockMvc mockMvc;
+    private Model model;
+    private static final long accountId = 1L;
+    private static final long renovationRecordId = 2L;
+
+    private static RenovationRecord renovationRecord;
+    private static List<Task> renovationTasks;
+    private static List<Task> selectedTasks;
+
+    private static final String VALID_STREAM_TITLE = "My amazing renovation stream";
+    private static final String VALID_STREAM_DESCRIPTION = "This stream is about my new house";
+    private static final String VALID_STREAM_GENRE = "Other";
+
+    @BeforeEach
+    public void setup () {
+        renovationRecordServiceSpy = mock(RenovationRecordService.class);
+        accountServiceSpy = mock(AccountService.class);
+        streamServiceSpy = mock(StreamService.class);
+        redirectAttributes = mock(RedirectAttributes.class);
+        streamController = new StreamController(streamServiceSpy, renovationRecordServiceSpy, accountServiceSpy);
+        model = mock(Model.class);
+
+        Account mockAccount = mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
+        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
+
+        Task task1 = new Task();
+        task1.setName("Task1");
+        task1.setId(1L);
+        Task task2 = new Task();
+        task2.setName("Task2");
+        task2.setId(2L);
+        renovationTasks = Arrays.asList(task1, task2);
+        selectedTasks = List.of(task1);
+
+        Room room = new Room();
+        renovationRecord = new RenovationRecord("Test name", "Test description", List.of(room), mockAccount, renovationTasks);
+        renovationRecord.setId(renovationRecordId);
+
+        when(renovationRecordServiceSpy.getRenovationRecordById(renovationRecordId)).thenReturn(renovationRecord);
+    }
+
+
+    @Test
+    void testStartLiveStream_allValidValues_RedirectedAVCheckPage () {
+        String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, renovationRecord, selectedTasks, redirectAttributes, model);
+        Assertions.assertEquals("redirect:/stream/check", viewname);
+    }
+    @Test
+    void testStartLiveStream_validWithNoTasks_RedirectedAVCheckPage () {
+        String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, renovationRecord, null, redirectAttributes, model);
+        Assertions.assertEquals("redirect:/stream/check", viewname);
+    }
+
+    @Test
+    void testStartLiveStream_validWithNoRenovation_RedirectedAVCheckPage () {
+        String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, null, null, redirectAttributes, model);
+        Assertions.assertEquals("redirect:/stream/check", viewname);
+    }
+    @Test
+    void testGetRenovationTasks_noUserAuth_EmptyMapReturned () {
+        Map<Long, String> taskMap = streamController.getRenovationTasks(renovationRecordId);
+        Assertions.assertEquals(Collections.emptyMap(), taskMap);
+    }
+}
