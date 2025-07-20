@@ -4,10 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
-import nz.ac.canterbury.seng302.homehelper.service.AccountService;
-import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
-import nz.ac.canterbury.seng302.homehelper.service.StreamService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,13 +15,13 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @Controller
 public class StreamController {
     private final AuthenticationService authenticationService = new AuthenticationService();
+    private final TaskService taskService;
     Logger logger = LoggerFactory.getLogger(HomePageController.class);
     private final StreamService streamService;
     private final RenovationRecordService renovationRecordService;
@@ -32,10 +29,11 @@ public class StreamController {
     boolean errored = false;
 
     @Autowired
-    public StreamController(StreamService streamService, RenovationRecordService renovationRecordService, AccountService accountService) {
+    public StreamController(StreamService streamService, RenovationRecordService renovationRecordService, AccountService accountService, TaskService taskService) {
         this.streamService = streamService;
         this.renovationRecordService = renovationRecordService;
         this.accountService = accountService;
+        this.taskService = taskService;
     }
 
     /**
@@ -107,19 +105,19 @@ public class StreamController {
                                     @RequestParam(name = "streamDescription") String streamDescription,
                                     @RequestParam(name = "genre") String genre,
                                     @RequestParam(name = "RenovationRecord", required = false) RenovationRecord renovationRecord,
-                                    @RequestParam(name = "RenovationRecordTask", required = false) List<Task> renovationRecordTasks,
+                                    @RequestParam(name = "RenovationRecordTasks", required = false) List<Task> renovationRecordTasks,
                                     RedirectAttributes redirectAttributes,
                                     Model model) {
         String accountEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(accountEmail);
         errored = false;
 
-        //validation here
+        //todo validation here
 
         if (errored) {
-            //error handling
+            //todo error handling
         } else {
-            Livestream stream = new Livestream(streamTitle, streamDescription, genre, renovationRecord, account);
+            Livestream stream = new Livestream(streamTitle, streamDescription, genre, renovationRecord, account, renovationRecordTasks);
             long id = streamService.initialiseStream(stream);
             redirectAttributes.addAttribute("streamId", id);
             return "redirect:/stream/check";

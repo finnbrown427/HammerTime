@@ -4,6 +4,8 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits;
 
+import java.util.List;
+
 /**
  * Entity class reflecting an entry of stream title, description and genre
  * along with its relevant links to records and users
@@ -32,6 +34,9 @@ public class Livestream {
     @JoinColumn(name = "account_id")
     private Account account;
 
+    @ManyToMany(mappedBy = "livestreams")
+    private List<Task> tasks;
+
     @Column
     private LivestreamState isActive;
 
@@ -41,12 +46,13 @@ public class Livestream {
      */
     public Livestream() {}
 
-    public Livestream(String title, String description, String genre, RenovationRecord record, Account account) {
+    public Livestream(String title, String description, String genre, RenovationRecord record, Account account, List<Task> tasks) {
         this.streamTitle = title;
         this.streamDescription = description;
         this.streamGenre = genre;
         this.renovationRecord = record;
         this.account = account;
+        this.tasks = tasks;
         this.isActive = LivestreamState.PENDING;
     }
 
@@ -106,4 +112,11 @@ public class Livestream {
         this.isActive = newState;
     }
 
+    public List<Task> getTasks() {
+        return tasks;
+    }
+
+    public void setTasks(List<Task> tasks) {
+        this.tasks = tasks;
+    }
 }
