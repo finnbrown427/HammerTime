@@ -43,12 +43,7 @@ public class Task {
     @JoinColumn(name = "renovation_record_id")
     private RenovationRecord renovationRecord;
 
-    @ManyToMany
-    @JoinTable(
-            name = "livestream_tasks",
-            joinColumns = @JoinColumn(name = "task_id"),
-            inverseJoinColumns = @JoinColumn(name = "livestream_id")
-    )
+    @ManyToMany(mappedBy = "tasks")
     private List<Livestream> livestreams;
 
     /**

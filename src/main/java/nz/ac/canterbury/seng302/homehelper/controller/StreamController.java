@@ -128,6 +128,13 @@ public class StreamController {
         return "startLivestreamPage";
     }
 
+
+    /**
+     * returns tasks as a map of their Ids to their names for use in
+     * the livestream form
+     * @param renovationId id of renovation to get tasks from
+     * @return map of ids to task names
+     */
     @GetMapping("/getRenovationTasks")
     @ResponseBody
     public Map<Long, String> getRenovationTasks(@RequestParam Long renovationId) {

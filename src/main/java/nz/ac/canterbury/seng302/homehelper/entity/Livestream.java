@@ -34,8 +34,14 @@ public class Livestream {
     @JoinColumn(name = "account_id")
     private Account account;
 
-    @ManyToMany(mappedBy = "livestreams")
+    @ManyToMany
+    @JoinTable(
+            name = "livestream_tasks",
+            joinColumns = @JoinColumn(name = "stream_id"),
+            inverseJoinColumns = @JoinColumn(name = "task_id")
+    )
     private List<Task> tasks;
+
 
     @Column
     private LivestreamState isActive;
