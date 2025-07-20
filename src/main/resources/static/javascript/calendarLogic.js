@@ -63,6 +63,7 @@ function renderCalendar(month, year) {
                 const li = document.createElement('li');
                 li.textContent = truncateText(task.name, 15);
                 li.classList.add('hover-color');
+                li.setAttribute('tabindex', '0');
 
                 // Link click of task to the task details page
                 li.style.cursor = 'pointer';
@@ -83,6 +84,7 @@ function renderCalendar(month, year) {
 
                 // li.textContent = "...";
                 li.classList.add('task-overflow');
+                li.setAttribute('tabindex', '0');
                 li.onclick = function (e) {
                     e.stopPropagation();
                     showTaskDropdown(li, key);
