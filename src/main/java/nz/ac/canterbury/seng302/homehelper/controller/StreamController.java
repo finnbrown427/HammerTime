@@ -90,14 +90,10 @@ public class StreamController {
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return null;
         }
-        RenovationRecord record = renovationRecordService.getRenovationRecordById(renovationId);
 
-        //todo extract to service
-        List<String> taskNames = new ArrayList<>();
-        for(Task task : record.getTasks()) {
-            taskNames.add(task.getName());
-        }
-        return taskNames;
+        return getTasksForRenovationRecord(renovationId).stream()
+                .map(Task::getName)
+                .toList();
     }
 
     @PostMapping("/stream/check")
