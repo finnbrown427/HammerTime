@@ -497,7 +497,9 @@ public class RenovationFormController {
 
         taskService.saveEdits(originalTask, newName.trim(), newDescription.trim(), parsedDueDate, updatedRooms);
         if ("taskDetails".equals(returnTo)) {
-            return "redirect:/taskDetails/" + id;
+            model.addAttribute("page", page);
+            model.addAttribute("pageSize", pageSize);
+            return "redirect:/taskDetails/" + id + "?page=" + page + "&pageSize=" + pageSize;
         } else {
             return "redirect:/" + renovationRecordID + "/renovationDetails?page=" + page + "&pageSize=" + pageSize;
         }

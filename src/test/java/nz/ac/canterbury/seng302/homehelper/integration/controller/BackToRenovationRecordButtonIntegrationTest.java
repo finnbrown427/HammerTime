@@ -98,7 +98,7 @@ class BackToRenovationRecordButtonIntegrationTest {
 
         int page = 2;
         int pageSize = 4;
-        Task task = account.getRenovationRecords().get(0).getTasks().get(4);
+        Task task = account.getRenovationRecords().get(0).getTasks().get(pageSize);
         Long taskId = task.getId();
 
         //navigate to task details page
