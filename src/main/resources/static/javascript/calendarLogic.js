@@ -63,6 +63,14 @@ function renderCalendar(month, year) {
                 const li = document.createElement('li');
                 li.textContent = truncateText(task.name, 15);
                 li.classList.add('hover-color');
+
+                // Link click of task to the task details page
+                li.style.cursor = 'pointer';
+                li.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    window.location.href = contextPath + "taskDetails/" + task.id;
+                });
+
                 taskList.appendChild(li);
                 taskCounter++;
             } else if (task.date != null && task.key === key && taskCounter === 3) {
@@ -125,6 +133,14 @@ function showTaskDropdown(liElement, key) {
         taskDiv.classList.add('task-dropdown-item', 'hover-color');
         taskDiv.textContent = truncateText(task.name, 15);
         taskDiv.setAttribute('tabindex', '0'); // make each item focusable
+
+        // Link click of task to the task details page
+        taskDiv.style.cursor = 'pointer';
+        taskDiv.addEventListener('click', function(e) {
+            e.stopPropagation();
+            window.location.href = contextPath + "taskDetails/" + task.id;
+        });
+
         taskDiv.addEventListener('mouseenter', () => {
             taskDiv.classList.add('highlight');
         });
