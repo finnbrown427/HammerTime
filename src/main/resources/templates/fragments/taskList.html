@@ -1,5 +1,6 @@
 <div th:fragment="taskList(pagedTasks, currentPage, totalPages, baseUrl)">
-    <div class="card shadow-sm mt-3 p-3" th:each="task : ${pagedTasks}">
+    <div class="card shadow-sm mt-3 p-3 task-card" th:each="task : ${pagedTasks}">
+        <a th:href="@{/taskDetails/{id}(id=${task.id})}" style="text-decoration: none; color: inherit; display: block;" class="task-link">
             <div class="task-header mb-3">
                 <div class="task-content">
                     <img th:src="@{/images/task_icons/{iconFileName}(iconFileName=${task.icon})}"
@@ -10,28 +11,28 @@
                         [[${task.name}]]
                     </h5>
                 </div>
-                <div class="task-actions">
-                    <a th:if="${userOwnsRecord}"
-                       th:href="@{/editRenovationTask/{id}(id=${task.id}, page=${currentPage}, pageSize=${pagedTasks.size()})}"
-                       class="btn btn-primary">
-                        Edit Task
-                    </a>
+            </div>
+            <div class="ps-2">
+                <p class="mb-1"
+                   th:text="${#strings.length(task.description) > 100
+               ? #strings.substring(task.description,0,100) + '…'
+               : task.description}">
+                </p>
+                <div class="text-end">
+                    <small class="text-muted"
+                           th:if="${task.date}"
+                           th:text="|Due: ${#temporals.format(task.date, 'dd/MM/yyyy')}|">
+                        Due: N/A
+                    </small>
                 </div>
             </div>
-
-        <div class="ps-2">
-            <p class="mb-1"
-               th:text="${#strings.length(task.description) > 100
-           ? #strings.substring(task.description,0,100) + '…'
-           : task.description}">
-            </p>
-            <div class="text-end">
-                <small class="text-muted"
-                       th:if="${task.date}"
-                       th:text="|Due: ${#temporals.format(task.date, 'dd/MM/yyyy')}|">
-                    Due: N/A
-                </small>
-            </div>
+        </a>
+        <div class="task-actions">
+            <a th:if="${userOwnsRecord}"
+               th:href="@{/editRenovationTask/{id}(id=${task.id}, page=${currentPage}, pageSize=${pagedTasks.size()}, returnTo='renovationDetails')}"
+               class="btn btn-primary">
+                Edit Task
+            </a>
         </div>
     </div>
 

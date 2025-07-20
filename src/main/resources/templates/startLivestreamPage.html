@@ -43,12 +43,20 @@
                     <option value="" selected class="text-muted">Link My Renovation Record</option>
                     <option th:each="record : ${publicRecords}" th:value="${record.id}" th:text="${record.name}"></option>
                 </select>
+                <label for="renovationRecord">Renovation Record</label>
             </div>
 
-            <div id="taskDropdownContainer" class="form-floating mb-3" style="display: none;">
-                <select id="renovationRecordTask" name="RenovationRecordTask" class="form-control w-100" multiple>
-                    <option value="" selected class="text-muted">Select Task(s)</option>
-                </select>
+            <div class="col-md-6 form-control mb-3" id="taskDropdownContainer" style="display: none;">
+                <div class="dropdown" id="taskSelectionDropdown">
+                    <button class="btn btn-secondary dropdown-toggle w-100" type="button"
+                            data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside"
+                            aria-expanded="false">
+                        Select Task(s)
+                    </button>
+                    <div class="dropdown-menu w-100" id="taskCheckboxList"
+                         style="overflow-y: auto; max-height: 200px;">
+                    </div>
+                </div>
             </div>
 
             <button type="submit" class="btn submission-button" style="margin-right: 5px;">Start Stream</button>
@@ -59,34 +67,76 @@
 </body>
 </html>
 
-<script>
-    const renovationRecordDropdown = document.getElementById('renovationRecord');
-    const taskDropdownContainer = document.getElementById('taskDropdownContainer');
-    const taskDropdown = document.getElementById('renovationRecordTask');
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 
-    renovationRecordDropdown.addEventListener('change', function () {
-        const renovationRecordId = this.value;
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function () {
+        const recordSelect = document.getElementById('renovationRecord');
+        const taskDropdownContainer = document.getElementById('taskDropdownContainer');
 
-        if (renovationRecordId && renovationRecordId !== "") {
-            taskDropdownContainer.style.display = 'block';
+        const baseUrl = /*[[ @{/getRenovationTasks} ]]*/ '/getRenovationTasks';
 
-            taskDropdown.innerHTML = '<option value="" selected class="text-muted">Select Task(s)</option>';
+        const taskCheckboxList = document.getElementById('taskCheckboxList');
 
-            fetch(`/renovationRecord/${renovationRecordId}/tasks`)
-                .then(response => response.json())
-                .then(tasks => {
-                    tasks.forEach(task => {
-                        const option = document.createElement('option');
-                        option.value = task.id;
-                        option.textContent = task.name;
-                        taskDropdown.appendChild(option);
-                    });
+        const populateTasks = (renovationId) => {
+            if (!renovationId) {
+                taskDropdownContainer.style.display = 'none';
+                return;
+            }
+
+            fetch(`${baseUrl}?renovationId=${renovationId}`, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json'
+                }
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Network response error");
+                    }
+                    return response.json();
+                })
+                .then(taskNames => {
+                    taskCheckboxList.innerHTML = ''; // Clear existing checkboxes
+
+                    if (taskNames.length > 0) {
+                        taskDropdownContainer.style.display = 'block';
+
+                        taskNames.forEach((name, index) => {
+                            const checkboxId = `taskSelection${index}`;
+
+                            const wrapper = document.createElement('div');
+                            wrapper.className = 'dropdown-item';
+                            wrapper.style.height = '30px';
+
+                            wrapper.innerHTML = `
+                        <div class="form-check w-100">
+                            <input class="form-check-input" type="checkbox"
+                                   name="taskNames" value="${name}" id="${checkboxId}"
+                                   style="margin-right: 10px;">
+                            <label class="form-check-label w-100 user-select-none"
+                                   for="${checkboxId}" style="padding-left: 10px; color: black;">
+                                ${name}
+                            </label>
+                        </div>
+                    `;
+                            taskCheckboxList.appendChild(wrapper);
+                        });
+                    } else {
+                        taskDropdownContainer.style.display = 'none';
+                    }
                 })
                 .catch(error => {
-                    console.error('Error fetching tasks:', error);
+                    console.error("Error fetching tasks:", error);
                 });
-        } else {
-            taskDropdownContainer.style.display = 'none';
+        };
+
+        if (recordSelect.value) {
+            populateTasks(recordSelect.value);
         }
+
+        recordSelect.addEventListener('change', function () {
+            populateTasks(recordSelect.value);
+        });
     });
 </script>

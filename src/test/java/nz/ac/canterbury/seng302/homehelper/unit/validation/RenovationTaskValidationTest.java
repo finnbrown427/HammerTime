@@ -93,4 +93,32 @@ public class RenovationTaskValidationTest {
         verify(model, Mockito.never()).addAttribute("descriptionError", "Task description cannot be empty.");
         verify(model, Mockito.never()).addAttribute("descriptionClass", "is-invalid");
     }
+
+    @Test
+    void isInvalidTaskDescription_WhenDescriptionContainsEmojis_ReturnsFalseAndDoesNotAddError() {
+        String emojis = "🤪🤨🤓🥸🙂‍↔️";
+        boolean result = renovationDescriptionValidator.isInvalidTaskDescription(emojis, model);
+
+        assertFalse(result);
+        Mockito.verifyNoInteractions(model);
+    }
+
+    @Test
+    void isInvalidTaskDescription_WhenDescriptionContainsEmojisAndText_ReturnsFalseAndDoesNotAddError() {
+        String emojisAndText = "Great task!😙🥶🥳️";
+        boolean result = renovationDescriptionValidator.isInvalidTaskDescription(emojisAndText, model);
+
+        assertFalse(result);
+        Mockito.verifyNoInteractions(model);
+    }
+
+    @Test
+    void isInvalidTaskDescription_WhenDescriptionContainsEmojisAndExceedsMaxLength_ReturnsTrueAndAddsError() {
+        String emojis = "🤪".repeat(ValidationLimits.MAX_DESCRIPTION_LENGTH / 2 + 1);
+        boolean result = renovationDescriptionValidator.isInvalidTaskDescription(emojis, model);
+
+        assertTrue(result);
+        verify(model).addAttribute("descriptionError", "Task description must be 512 characters or less");
+        verify(model).addAttribute("descriptionClass", "is-invalid");
+    }
 }

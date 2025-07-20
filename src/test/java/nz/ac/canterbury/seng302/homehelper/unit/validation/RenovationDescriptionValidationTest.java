@@ -99,4 +99,31 @@ public class RenovationDescriptionValidationTest {
         verify(model).addAttribute("descriptionClass", "is-invalid");
     }
 
+    @Test
+    void isInvalidRenovationDescription_WhenDescriptionContainsEmojis_ReturnsFalseAndDoesNotAddError() {
+        String emojis = "🤪🤨🤓🥸🙂‍↔️";
+        boolean result = renovationDescriptionValidator.isInvalidRenovationDescription(emojis, model);
+
+        assertFalse(result);
+        verifyNoInteractions(model);
+    }
+
+    @Test
+    void isInvalidRenovationDescription_WhenDescriptionContainsEmojisAndText_ReturnsFalseAndDoesNotAddError() {
+        String emojisAndText = "Great renovation!😙🥶🥳️";
+        boolean result = renovationDescriptionValidator.isInvalidRenovationDescription(emojisAndText, model);
+
+        assertFalse(result);
+        verifyNoInteractions(model);
+    }
+
+    @Test
+    void isInvalidRenovationDescription_WhenDescriptionContainsEmojisAndExceedsMaxLength_ReturnsTrueAndAddsError() {
+        String emojis = "🤪".repeat(MAX_DESCRIPTION_LENGTH / 2 + 1);
+        boolean result = renovationDescriptionValidator.isInvalidRenovationDescription(emojis, model);
+
+        assertTrue(result);
+        verify(model).addAttribute("descriptionError", "Renovation record description must be 512 characters or less");
+        verify(model).addAttribute("descriptionClass", "is-invalid");
+    }
 }

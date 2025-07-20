@@ -18,6 +18,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -125,6 +126,20 @@ public class StreamController {
         }
         return "startLivestreamPage";
     }
+
+    @GetMapping("/getRenovationTasks")
+    @ResponseBody
+    public List<String> getRenovationTasks(@RequestParam Long renovationId) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
+            return null;
+        }
+
+        return getTasksForRenovationRecord(renovationId).stream()
+                .map(Task::getName)
+                .toList();
+    }
+
 
     /**
      * Get the audio and visuals check template and add the hidden streamId
