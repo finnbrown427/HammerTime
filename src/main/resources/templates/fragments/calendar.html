@@ -1,0 +1,38 @@
+<div th:fragment="calendar" id="calendar">
+<div class="calendar-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <button id="prev-month"
+                class="btn month-browse-button">
+            Previous Month
+        </button>
+        <div id="month-year"></div>
+        <button id="next-month" type="button"
+                class="btn month-browse-button">
+            Next Month
+        </button>
+    </div>
+    <div class="calendar-body">
+            <div class="calendar-weekdays">
+                <div>Sun</div>
+                <div>Mon</div>
+                <div>Tue</div>
+                <div>Wed</div>
+                <div>Thu</div>
+                <div>Fri</div>
+                <div>Sat</div>
+            </div>
+        <div class="calendar-dates">
+            <!-- Dates will be populated here -->
+        </div>
+    </div>
+    <!-- Modal for adding tasks -->
+    <div id="task-modal" class="task-modal">
+        <div style="background:white; padding:20px; border-radius:8px; min-width:250px; max-width:90vw;">
+            <h3 id="modal-date-title">Add Task</h3>
+            <input type="text" id="task-input" placeholder="Enter task..." style="width:100%; margin-bottom:10px;" />
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button id="close-modal" type="button">Cancel</button>
+                <button id="save-task" type="button">Save</button>
+            </div>
+        </div>
+    </div>
+</div>

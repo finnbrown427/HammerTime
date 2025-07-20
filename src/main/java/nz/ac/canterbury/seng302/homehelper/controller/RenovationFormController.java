@@ -146,9 +146,9 @@ public class RenovationFormController {
             resetModel(model, renovationName, renovationDescription, roomEntities, streetAddress, suburb, city, country, postcode);
         } else {
             try {
-                renovationRecordService.addRenovationRecord(renovationRecord);
+                long newId = renovationRecordService.addRenovationRecord(renovationRecord);
                 roomService.saveRoomList(roomEntities);
-                return "redirect:/myRenovations";
+                return "redirect:/" + newId + "/renovationDetails";
             } catch (IllegalArgumentException e) {
                 logger.warn("Form submission error: " + e.getMessage());
                 model.addAttribute("name", renovationName);
@@ -283,6 +283,7 @@ public class RenovationFormController {
     public String editRenovationTask(@PathVariable("id") Long taskId,
                                      @RequestParam int page,
                                      @RequestParam int pageSize, // dynamic size
+                                     @RequestParam(name = "returnTo", required = false) String returnTo,
                                      Model model){
         logger.info("GET /editRenovationTask/{}", taskId);
 
@@ -291,7 +292,6 @@ public class RenovationFormController {
             return "redirect:/login";
         }
 
-        String currentUser = accountService.getCurrentUserEmail();
         Task renovationTask = taskService.getTaskById(taskId);
         RenovationRecord renovationRecord = renovationTask.getRenovationRecord();
         List<Room> allRooms = renovationRecord.getRooms();
@@ -304,6 +304,7 @@ public class RenovationFormController {
         model.addAttribute("displayDate", renovationTask.getDate());
         model.addAttribute("page", page);
         model.addAttribute("pageSize", pageSize);
+        model.addAttribute("returnTo", returnTo);
         return "editRenovationTaskPage";
     }
 
@@ -443,7 +444,7 @@ public class RenovationFormController {
     /**
      * Updates form with new data, calling interactions with database
      * @param id id of task to update
-     * @return redirects to my renovations
+     * @return redirects to task details page or renovation details page
      */
     @PostMapping("/editRenovationTask/{id}/update")
     public String updateTask(@PathVariable("id") Long id,
@@ -453,6 +454,7 @@ public class RenovationFormController {
                              @RequestParam(name = "taskDueDate") String newDate,
                              @RequestParam(name = "page", required = false, defaultValue = "0") int page,
                              @RequestParam(name = "pageSize", required = false, defaultValue = "0") int pageSize,
+                             @RequestParam(name = "returnTo", required = false) String returnTo,
                              Model model) {
         logger.info("POST /editRenovationTask/{id}/update");
 
@@ -489,11 +491,16 @@ public class RenovationFormController {
             model.addAttribute("rooms", renovationRecord.getRooms());
             model.addAttribute("page", page);
             model.addAttribute("pageSize", pageSize);
+            model.addAttribute("returnTo", returnTo);
             return "editRenovationTaskPage";
         }
 
         taskService.saveEdits(originalTask, newName.trim(), newDescription.trim(), parsedDueDate, updatedRooms);
-        return "redirect:/" + renovationRecordID + "/renovationDetails?page=" + page + "&pageSize=" + pageSize;
+        if ("taskDetails".equals(returnTo)) {
+            return "redirect:/taskDetails/" + id;
+        } else {
+            return "redirect:/" + renovationRecordID + "/renovationDetails?page=" + page + "&pageSize=" + pageSize;
+        }
     }
 
     /**
@@ -587,5 +594,48 @@ public class RenovationFormController {
         task.setIsDefaultIcon(true);
         taskService.saveTask(task);
         return ResponseEntity.ok("Icon removed successfully");
+    }
+
+    /**
+     * Displays the details of a task
+     * @param taskId id of the task to display
+     * @param model model to add attributes to
+     * @return thymeleaf taskDetailsPage
+     */
+    @GetMapping("/taskDetails/{taskId}")
+    public String taskDetails(@PathVariable("taskId") Long taskId, Model model) {
+        logger.info("GET /taskDetails/{}", taskId);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            return "redirect:/login";
+        }
+
+        model.addAttribute("isLoggedIn", true);
+        String currentUser = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountByEmail(currentUser);
+        Task task = taskService.getTaskById(taskId);
+        Long renovationRecordId = task.getRenovationRecordID();
+        RenovationRecord record = renovationRecordService.getRenovationRecordById(renovationRecordId);
+
+        if (!accountService.checkRenovationRecordBelongsToUser(account, renovationRecordId)) {
+            logger.info("Renovation record does not belong to user");
+            model.addAttribute("userOwnsRecord",false);
+            if(!(record.getIsPublic())){
+                logger.info("Renovation record does not belong to user and is not public");
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation record does not belong to logged in user, please try another record");
+            }
+        }
+        else {
+            logger.info("Renovation record belongs to user");
+            model.addAttribute("userOwnsRecord",true);
+        }
+
+        RenovationRecord renovationRecord = task.getRenovationRecord();
+        List<Room> rooms = renovationRecord.getRooms();
+
+        model.addAttribute("task", task);
+        model.addAttribute("renovationRecord", renovationRecord);
+        model.addAttribute("rooms", rooms);
+        return "taskDetailsPage";
     }
 }

@@ -87,10 +87,18 @@
 let area = document.getElementById('renovationDescription')
 let char = document.getElementById('char');
 
-char.textContent = area.value.length;
+function countAdjustedLength(text) {
+    // Replace each newline with two characters (e.g., two spaces or just 'xx')
+    // to simulate counting each newline as two characters.
+    let adjustedText = text.replace(/\r\n/g, 'xx').replace(/\n/g, 'xx');
+    return adjustedText.length;
+}
+
+// Initial count
+char.textContent = countAdjustedLength(area.value);
 
 area.addEventListener('input', function () {
-    char.textContent = this.value.length;
+    char.textContent = countAdjustedLength(this.value);
 });
 </script>
 

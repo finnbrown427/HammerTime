@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.CalendarTask;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
@@ -28,7 +29,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.UriUtils;
 
 import java.nio.charset.StandardCharsets;
-import java.util.Objects;
 import java.util.*;
 
 @Controller
@@ -134,12 +134,21 @@ public class DisplayRenovationsController {
         // Last variable isSearching determines the activation of the back to search results button
         displayRenovationsService.calculateTaskPagination(model, allTasks,false, false, query, tags, parentPage);
 
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
+
+        List<Task> renovationRecordTasks = renovationRecord.getTasks();
+        List<CalendarTask> calendarTasks = new ArrayList<>();
+        for (Task renovationRecordTask : renovationRecordTasks) {
+            calendarTasks.add(new CalendarTask(renovationRecordTask));
+        }
+
         model.addAttribute("isLoggedIn", accountService.isUserLoggedIn());
-        model.addAttribute("renovationRecord", renovationRecordService.getRenovationRecordById(id));
+        model.addAttribute("renovationRecord", renovationRecord);
         model.addAttribute("pageTitleUrl", baseURL);
         model.addAttribute("pageTitle", "My Renovations");
         model.addAttribute("query", query);
         model.addAttribute("isSearching", isSearching);
+        model.addAttribute("renovationRecordTasks", calendarTasks);
         return "renovationRecordDetailsPage";
     }
 
@@ -277,6 +286,13 @@ public class DisplayRenovationsController {
         // Last variable isSearching determines the activation of the back to search results button
         displayRenovationsService.calculateTaskPagination(model, allTasks,true, isSearching, query, tags, parentPage);
 
+        List<Task> renovationRecordTasks = record.getTasks();
+        List<CalendarTask> calendarTasks = new ArrayList<>();
+        for (Task renovationRecordTask : renovationRecordTasks) {
+            calendarTasks.add(new CalendarTask(renovationRecordTask));
+        }
+
+        model.addAttribute("renovationRecordTasks", calendarTasks);
         model.addAttribute("renovationRecord", record);
         model.addAttribute("query", query);
 
@@ -304,31 +320,38 @@ public class DisplayRenovationsController {
         return ResponseEntity.ok("Successfully toggled record public to: " + isPublic); // Success message
     }
 
+
     /**
      * Adds a tag to the renovation record and saves it to database
-     * @param tagName name of the tag
-     * @param renovationId id of the record the tag should be linked to
-     * @return response entity
+     *
+     * @param tagName      Name of the tag
+     * @param renovationId ID of the record the tag should be linked to
+     * @return ResponseEntity with status and message
      */
     @PostMapping("/addTag")
     public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
+        // ✅ Fetch the renovation record
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
 
+        // ✅ Validate the tag using tagValidator
         Map<String, String> errored = tagValidator.validateTag(tagName, renovationRecord.getTags());
         if (Objects.equals(errored.get("errored"), "true")) {
-            return ResponseEntity.badRequest().body(errored.get("message"));
+            return ResponseEntity.badRequest().body(errored.get("message")); // 400 Bad Request
         }
 
+        // ✅ Create or retrieve the tag
         Tag tag = tagService.getTag(tagName);
+
+        // ✅ Add tag to renovation
         boolean isCreated = renovationRecordService.addTagToRenovationRecord(renovationId, tag);
         HttpHeaders responseHeaders = new HttpHeaders();
-        if (isCreated){
-            responseHeaders.set("tagId", tag.getId().toString());
-            return new ResponseEntity<>("Tag added successfully!", responseHeaders, HttpStatus.CREATED);
-        } else {
-            return new ResponseEntity<>("Tags must be unique", responseHeaders, HttpStatus.NOT_ACCEPTABLE);
-        }
 
+        if (isCreated) {
+            responseHeaders.set("tagId", String.valueOf(tag.getId()));
+            return new ResponseEntity<>("Tag added successfully!", responseHeaders, HttpStatus.CREATED); // 201 Created
+        } else {
+            return new ResponseEntity<>("Tags must be unique", responseHeaders, HttpStatus.NOT_ACCEPTABLE); // 406
+        }
     }
 
     /**

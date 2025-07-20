@@ -24,13 +24,14 @@ On Linux:
 ```
 ./gradlew bootRun
 ```
-
+[application-production.properties](src/main/resources/application-production.properties)
 On Windows:
 ```
 gradlew bootRun
 ```
 
-By default, the application will run on local port 8080 [http://localhost:8080](http://localhost:8080)
+By default, the application will run on local port 8080 [http://localhost:8080/test](http://localhost:8080/test)
+Our Production environment is at [https://csse-seng302-team700.canterbury.ac.nz/prod/home](https://csse-seng302-team700.canterbury.ac.nz/prod/home)
 
 ### 2 - Using the application
  
