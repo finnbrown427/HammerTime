@@ -24,7 +24,6 @@ import java.util.stream.Collectors;
 @Controller
 public class StreamController {
     private final AuthenticationService authenticationService = new AuthenticationService();
-    private final TaskService taskService;
     Logger logger = LoggerFactory.getLogger(HomePageController.class);
     private final StreamService streamService;
     private final RenovationRecordService renovationRecordService;
@@ -32,26 +31,10 @@ public class StreamController {
     boolean errored = false;
 
     @Autowired
-    public StreamController(StreamService streamService, RenovationRecordService renovationRecordService, AccountService accountService, TaskService taskService) {
+    public StreamController(StreamService streamService, RenovationRecordService renovationRecordService, AccountService accountService) {
         this.streamService = streamService;
         this.renovationRecordService = renovationRecordService;
         this.accountService = accountService;
-        this.taskService = taskService;
-    }
-
-    /**
-     * Returns a list of tasks for a given renovation record.
-     * @param id the ID of the renovation record
-     * @return a list of tasks associated with the renovation record
-     */
-    @GetMapping("/renovationRecord/{id}/tasks")
-    @ResponseBody
-    public List<Task> getTasksForRenovationRecord(@PathVariable Long id) {
-        logger.info("GET /test/renovationRecord/{}/tasks", id);
-        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
-        List<Task> tasks = renovationRecord.getTasks();
-        logger.info("found tasks list of size {}", tasks.size());
-        return tasks;
     }
 
     /**
@@ -142,7 +125,8 @@ public class StreamController {
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return Collections.emptyMap();
         }
-        List<Task> tasks = getTasksForRenovationRecord(renovationId);
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        List<Task> tasks = renovationRecord.getTasks();
         return tasks.stream().collect(Collectors.toMap(Task::getId, Task::getName));
     }
 
