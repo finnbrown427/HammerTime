@@ -96,15 +96,14 @@
                     }
                     return response.json();
                 })
-                .then(taskNames => {
+                .then(taskMap => {
                     taskCheckboxList.innerHTML = ''; // Clear existing checkboxes
-
-                    if (taskNames.length > 0) {
+                    const taskEntries = Object.entries(taskMap);
+                    if (taskEntries.length > 0) {
                         taskDropdownContainer.style.display = 'block';
 
-                        taskNames.forEach((name, index) => {
+                        taskEntries.forEach(([id, name], index) => {
                             const checkboxId = `taskSelection${index}`;
-
                             const wrapper = document.createElement('div');
                             wrapper.className = 'dropdown-item';
                             wrapper.style.height = '30px';
@@ -112,7 +111,7 @@
                             wrapper.innerHTML = `
                         <div class="form-check w-100">
                             <input class="form-check-input" type="checkbox"
-                                   name="RenovationRecordTasks" value="${name}" id="${checkboxId}"
+                                   name="RenovationRecordTasks" value='${id}' id="${checkboxId}"
                                    style="margin-right: 10px;">
                             <label class="form-check-label w-100 user-select-none"
                                    for="${checkboxId}" style="padding-left: 10px; color: black;">

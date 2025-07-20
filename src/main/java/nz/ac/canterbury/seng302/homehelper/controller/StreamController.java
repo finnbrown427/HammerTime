@@ -16,7 +16,10 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Controller
 public class StreamController {
@@ -127,15 +130,13 @@ public class StreamController {
 
     @GetMapping("/getRenovationTasks")
     @ResponseBody
-    public List<String> getRenovationTasks(@RequestParam Long renovationId) {
+    public Map<Long, String> getRenovationTasks(@RequestParam Long renovationId) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
-            return null;
+            return Collections.emptyMap();
         }
-
-        return getTasksForRenovationRecord(renovationId).stream()
-                .map(Task::getName)
-                .toList();
+        List<Task> tasks = getTasksForRenovationRecord(renovationId);
+        return tasks.stream().collect(Collectors.toMap(Task::getId, Task::getName));
     }
 
 
