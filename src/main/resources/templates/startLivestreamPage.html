@@ -39,20 +39,19 @@
             </div>
 
             <div class="form-floating mb-3">
-                <select id="renovationRecord" name="RenovationRecord" class="form-control w-100" required>
+                <select id="renovationRecord" name="RenovationRecord" class="form-control w-100">
                     <option value="" selected class="text-muted">Link My Renovation Record</option>
                     <option th:each="record : ${publicRecords}" th:value="${record.id}" th:text="${record.name}"></option>
                 </select>
                 <label for="renovationRecord">Renovation Record</label>
             </div>
 
-            <div class="col-md-6" id="taskDropdownContainer" style="display: none;">
-                <label class="form-label">Select Tasks</label>
+            <div class="col-md-6 form-control mb-3" id="taskDropdownContainer" style="display: none;">
                 <div class="dropdown" id="taskSelectionDropdown">
                     <button class="btn btn-secondary dropdown-toggle w-100" type="button"
                             data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside"
                             aria-expanded="false">
-                        Select Tasks
+                        Select Task(s)
                     </button>
                     <div class="dropdown-menu w-100" id="taskCheckboxList"
                          style="overflow-y: auto; max-height: 200px;">
