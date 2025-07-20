@@ -223,5 +223,10 @@
 
         document.getElementById('renovationTabs')
             .addEventListener('shown.bs.tab', makeTabsTabbable);
+
+        // // remove stored tab from local storage when the page is closed
+        // window.addEventListener('beforeunload', function () {
+        //     localStorage.removeItem('activeRenovationTab');
+        // });
     });
 </script>
