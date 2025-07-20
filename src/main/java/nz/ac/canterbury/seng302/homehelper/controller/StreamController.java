@@ -14,11 +14,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Controller
@@ -83,6 +81,23 @@ public class StreamController {
         model.addAttribute("genres", genres);
 
         return "startLivestreamPage";
+    }
+
+    @GetMapping("/getRenovationTasks")
+    @ResponseBody
+    public List<String> getRenovationTasks(@RequestParam Long renovationId) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
+            return null;
+        }
+        RenovationRecord record = renovationRecordService.getRenovationRecordById(renovationId);
+
+        //todo extract to service
+        List<String> taskNames = new ArrayList<>();
+        for(Task task : record.getTasks()) {
+            taskNames.add(task.getName());
+        }
+        return taskNames;
     }
 
     @PostMapping("/stream/check")
