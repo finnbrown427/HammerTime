@@ -19,23 +19,24 @@
         <h4 class="card-title mb-4" style="font-weight: bold;">Start New Livestream</h4>
         <form th:action="@{startLiveStream}" method="post">
             <div class="form-floating mb-3" style="margin-bottom: 20px;">
-                <input type="text" class="form-control rounded-3" id="title" name="title" placeholder="Stream Title" th:classappend="${nameClass}">
+                <input type="text" class="form-control rounded-3" id="title" name="title" placeholder="Stream Title" th:classappend="${streamTitleClass}" th:value="${title}">
                 <label for="title">Stream Title</label>
-                <div class="invalid-feedback" th:text="${nameError}"></div>
+                <div class="invalid-feedback" th:text="${streamTitleError}"></div>
             </div>
             <div class="form-floating mb-3" style="margin-bottom: 20px;">
-                <textarea class="form-control rounded-3" id="streamDescription" name="streamDescription" placeholder="Stream Description" th:classappend="${descriptionClass}" style="height: 100px;"></textarea>
+                <textarea class="form-control rounded-3" id="streamDescription" name="streamDescription" th:text="${description}" placeholder="Stream Description" th:classappend="${streamDescriptionClass}" style="height: 100px;"></textarea>
                 <label for="streamDescription">Stream Description</label>
-                <div class="invalid-feedback" th:text="${descriptionError}"></div>
+                <div class="invalid-feedback" th:text="${streamDescriptionError}"></div>
                 <p class="character-count label-alternate2">
                     <span id="char">0</span>/512
                 </p>
             </div>
             <div class="form-floating mb-3">
-                <select id="genre" name="genre" class="form-control w-100">
-                    <option value="" disabled selected class="text-muted">Genre</option>
-                    <option th:each="genre : ${genres}" th:value="${genre}" th:text="${genre}"></option>
+                <select id="genre" name="genre" class="form-control w-100" th:classappend="${streamGenreClass}">
+                    <option value="" selected class="text-muted">Select a Genre</option>
+                    <option th:each="genre : ${genres}" th:value="${genre}" th:text="${genre}" th:selected = "${genre == selectedGenre}"></option>
                 </select>
+                <div class="invalid-feedback" th:text="${streamGenreError}"></div>
             </div>
 
             <div class="form-floating mb-3">
@@ -68,6 +69,25 @@
 </html>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
+<script> //Logic for the active character count - help from chatGPT to debug
+let area = document.getElementById('streamDescription')
+let char = document.getElementById('char');
+
+function countAdjustedLength(text) {
+    // Replace each newline with two characters (e.g., two spaces or just 'xx')
+    // to simulate counting each newline as two characters.
+    let adjustedText = text.replace(/\r\n/g, 'xx').replace(/\n/g, 'xx');
+    return adjustedText.length;
+}
+
+// Initial count
+char.textContent = countAdjustedLength(area.value);
+
+area.addEventListener('input', function () {
+    char.textContent = countAdjustedLength(this.value);
+});
+</script>
 
 <script th:inline="javascript">
     document.addEventListener('DOMContentLoaded', function () {

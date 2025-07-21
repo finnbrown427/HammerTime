@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 
+import nz.ac.canterbury.seng302.homehelper.validation.StreamValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +29,22 @@ public class StreamController {
     private final StreamService streamService;
     private final RenovationRecordService renovationRecordService;
     private final AccountService accountService;
+    private final StreamValidator streamValidator = new StreamValidator();
     boolean errored = false;
+    private final List<String> genres = List.of(
+            "DIY Tutorial",
+            "Tool & Product Demo",
+            "Before-and-After Reveal",
+            "Progress Check-In",
+            "Budget Breakdown",
+            "Style Showcase",
+            "Material Spotlight",
+            "Quick Fixes & Hacks",
+            "Troubleshooting Clinic",
+            "Just Chatting",
+            "Other"
+    );
+
 
     @Autowired
     public StreamController(StreamService streamService, RenovationRecordService renovationRecordService, AccountService accountService) {
@@ -56,19 +72,6 @@ public class StreamController {
 
         model.addAttribute("publicRecords", renovationRecordService.getPublicRecordsByAccountId(accountId));
 
-        List<String> genres = List.of(
-                "DIY Tutorial",
-                "Tool & Product Demo",
-                "Before-and-After Reveal",
-                "Progress Check-In",
-                "Budget Breakdown",
-                "Style Showcase",
-                "Material Spotlight",
-                "Quick Fixes & Hacks",
-                "Troubleshooting Clinic",
-                "Just Chatting",
-                "Other"
-        );
         model.addAttribute("genres", genres);
 
         return "startLivestreamPage";
@@ -89,7 +92,7 @@ public class StreamController {
     @PostMapping("/startLiveStream")
     public String submitStartStream(@RequestParam(name = "title") String streamTitle,
                                     @RequestParam(name = "streamDescription") String streamDescription,
-                                    @RequestParam(name = "genre") String genre,
+                                    @RequestParam(name = "genre") String selectedGenre,
                                     @RequestParam(name = "RenovationRecord", required = false) RenovationRecord renovationRecord,
                                     @RequestParam(name = "RenovationRecordTasks", required = false) List<Task> renovationRecordTasks,
                                     RedirectAttributes redirectAttributes,
@@ -98,12 +101,20 @@ public class StreamController {
         Account account = accountService.getAccountByEmail(accountEmail);
         errored = false;
 
-        //todo validation here
+        boolean isValidTitle = streamValidator.isValidStreamTitle(streamTitle, model);
+        boolean isValidDescription = streamValidator.isValidStreamDescription(streamDescription, model);
+        boolean isValidGenre = streamValidator.isValidStreamGenre(selectedGenre, model);
 
+        errored = isValidTitle || isValidDescription || isValidGenre;
         if (errored) {
-            //todo error handling
+            model.addAttribute("selectedGenre", selectedGenre);
+            model.addAttribute("title", streamTitle);
+            model.addAttribute("description", streamDescription);
+            model.addAttribute("genres", genres);
+            model.addAttribute("renovationRecord", renovationRecord);
+            model.addAttribute("renovationRecordTasks", renovationRecordTasks);
         } else {
-            Livestream stream = new Livestream(streamTitle, streamDescription, genre, renovationRecord, account, renovationRecordTasks);
+            Livestream stream = new Livestream(streamTitle, streamDescription, selectedGenre, renovationRecord, account, renovationRecordTasks);
             long id = streamService.initialiseStream(stream);
             redirectAttributes.addAttribute("streamId", id);
             return "redirect:/stream/check";
