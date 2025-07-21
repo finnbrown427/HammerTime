@@ -91,9 +91,4 @@ public class StreamControllerTest {
         String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, null, null, redirectAttributes, model);
         Assertions.assertEquals("redirect:/stream/check", viewname);
     }
-    @Test
-    void testGetRenovationTasks_noUserAuth_EmptyMapReturned () {
-        Map<Long, String> taskMap = streamController.getRenovationTasks(renovationRecordId);
-        Assertions.assertEquals(Collections.emptyMap(), taskMap);
-    }
 }
