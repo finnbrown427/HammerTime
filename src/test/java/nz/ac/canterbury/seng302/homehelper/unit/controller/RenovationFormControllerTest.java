@@ -416,32 +416,60 @@ public class RenovationFormControllerTest {
 
     @Test
     void testSubmitForm_InvalidStreetAddress_InputsNotCleared() {
-        // Use an invalid street address to trigger validation error
-        String invalidStreet = "12 ilam road!!😭";
-        String validSuburb = "Redwood";
-        String validCity = "Christchurch";
-        String validCountry = "New Zealand";
-        String validPostcode = "1234";
-
         String viewName = renovationFormController.submitRecord(
                 "ValidName", "Valid Description", Arrays.asList("Living Room"), null, false,
-                invalidStreet, validSuburb, validCity, validCountry, validPostcode, model);
+                INVALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
 
-        // Should stay on the same page
+        // Should stay on the same create page
         assertEquals("createRenovationRecordPage", viewName);
         // Address fields should be set back in the model
-        Mockito.verify(model).addAttribute("streetAddress", invalidStreet);
-        Mockito.verify(model).addAttribute("suburb", validSuburb);
-        Mockito.verify(model).addAttribute("city", validCity);
-        Mockito.verify(model).addAttribute("country", validCountry);
-        Mockito.verify(model).addAttribute("postcode", validPostcode);
+        Mockito.verify(model).addAttribute("streetAddress", INVALID_STREET_ADDRESS);
+        Mockito.verify(model).addAttribute("suburb", VALID_SUBURB);
+        Mockito.verify(model).addAttribute("city", VALID_CITY);
+        Mockito.verify(model).addAttribute("country", VALID_COUNTRY);
+        Mockito.verify(model).addAttribute("postcode", VALID_POSTCODE);
         Mockito.verify(model).addAttribute(Mockito.eq("address"), Mockito.argThat(addr ->
                 addr instanceof nz.ac.canterbury.seng302.homehelper.entity.Address &&
-                ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getStreetAddress().equals(invalidStreet) &&
-                ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getSuburb().equals(validSuburb) &&
-                ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getCity().equals(validCity) &&
-                ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getCountry().equals(validCountry) &&
-                ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getPostcode().equals(validPostcode)
+                ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getStreetAddress().equals(INVALID_STREET_ADDRESS) &&
+                ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getSuburb().equals(VALID_SUBURB) &&
+                ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getCity().equals(VALID_CITY) &&
+                ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getCountry().equals(VALID_COUNTRY) &&
+                ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getPostcode().equals(VALID_POSTCODE)
         ));
+    }
+
+    @Test
+    void testUpdateForm_InvalidStreetAddress_InputsNotCleared() {
+
+        Account mockAccount = Mockito.mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(mockAccount.getRenovationRecords()).thenReturn(new ArrayList<>());
+
+        RenovationRecord recordToEdit = new RenovationRecord(ORIGINAL_NAME, NEW_DESCRIPTION, new ArrayList<>(), mockAccount, null);
+        recordToEdit.setId(ID);
+        when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
+
+        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, INVALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
+        verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE);
+        verify(model).addAttribute("displayRenovationDescription", NEW_DESCRIPTION);
+        verify(model).addAttribute("displayRooms", EMPTY_ROOM_LIST);
+        verify(model).addAttribute("streetAddressError", "Street address contains invalid characters.");
+        verify(model).addAttribute("streetAddressClass", "is-invalid");
+        verify(model).addAttribute("streetAddress", INVALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
+        verify(model).addAttribute("country", VALID_COUNTRY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
+        // Address should be set back in the model
+        Mockito.verify(model).addAttribute(Mockito.eq("address"), Mockito.argThat(addr ->
+                addr instanceof nz.ac.canterbury.seng302.homehelper.entity.Address &&
+                        ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getStreetAddress().equals(INVALID_STREET_ADDRESS) &&
+                        ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getSuburb().equals(VALID_SUBURB) &&
+                        ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getCity().equals(VALID_CITY) &&
+                        ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getCountry().equals(VALID_COUNTRY) &&
+                        ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getPostcode().equals(VALID_POSTCODE)
+        ));
+        // Should stay on the same edit page
+        assertEquals("editRenovationRecordPage", path);
     }
 }
