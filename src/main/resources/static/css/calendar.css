@@ -134,8 +134,8 @@
     background-color: #ff8000;
 }
 .task-dropdown-item:focus {
-    outline: auto;           /* “auto” = use the UA’s native focus indicator */
-    outline-offset: 2px;     /* push it out from your padding */
+    outline: auto;
+    outline-offset: 2px;
 }
 
 .month-browse-button {
