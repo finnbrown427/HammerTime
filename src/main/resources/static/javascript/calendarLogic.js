@@ -39,6 +39,8 @@ function renderCalendar(month, year) {
     for (let i = 1; i <= daysInMonth; i++) {
         const day = document.createElement('div');
         day.classList.add('calendar-date');
+        day.setAttribute('tabindex', '0');
+
 
         day.addEventListener('click', function () {
             const monthStr = String(month + 1).padStart(2, '0');
@@ -121,40 +123,32 @@ function showTaskDropdown(liElement, key) {
     if (existingDropdown) {
         existingDropdown.remove();
     }
+    const allTasksForDay = calendarTaskList.filter(task => task.key === key && task.date != null);
 
-    // filter the first 2 days out if dropdown is needed
-    const tasksForDay = calendarTaskList.filter(task => task.key === key && task.date != null).slice(2);
+    const overflowTasks = allTasksForDay.slice(2);
 
     const dropdown = document.createElement('div');
     dropdown.className = 'task-dropdown';
     dropdown.setAttribute('tabindex', '-1');
 
     const taskItems = [];
-    tasksForDay.forEach(task => {
+    overflowTasks.forEach(task => {
         const taskDiv = document.createElement('div');
         taskDiv.classList.add('task-dropdown-item', 'hover-color');
         taskDiv.textContent = truncateText(task.name, 15);
-        taskDiv.setAttribute('tabindex', '0'); // make each item focusable
-
-        // Link click of task to the task details page
+        taskDiv.setAttribute('tabindex', '0');
         taskDiv.style.cursor = 'pointer';
+
         taskDiv.addEventListener('click', function(e) {
             e.stopPropagation();
             window.location.href = contextPath + "taskDetails/" + task.id;
         });
 
-        taskDiv.addEventListener('mouseenter', () => {
-            taskDiv.classList.add('highlight');
-        });
-        taskDiv.addEventListener('mouseleave', () => {
-            taskDiv.classList.remove('highlight');
-        });
-        taskDiv.addEventListener('focus', () => {
-            taskDiv.classList.add('highlight');
-        });
-        taskDiv.addEventListener('blur', () => {
-            taskDiv.classList.remove('highlight');
-        });
+        taskDiv.addEventListener('mouseenter', () => taskDiv.classList.add('highlight'));
+        taskDiv.addEventListener('mouseleave', () => taskDiv.classList.remove('highlight'));
+        taskDiv.addEventListener('focus', () => taskDiv.classList.add('highlight'));
+        taskDiv.addEventListener('blur', () => taskDiv.classList.remove('highlight'));
+
         dropdown.appendChild(taskDiv);
         taskItems.push(taskDiv);
     });
@@ -166,24 +160,27 @@ function showTaskDropdown(liElement, key) {
 
     document.body.appendChild(dropdown);
 
-    // Focus the first item when dropdown opens
-    if (taskItems.length > 0) {
-        taskItems[0].focus();
+    // Combine all tasks from the calendar day to create a tabbable cycle
+    const calendarCell = liElement.closest('.calendar-date');
+    const visibleTaskElements = Array.from(calendarCell.querySelectorAll('li.hover-color[tabindex="0"]'));
+    const allFocusableTasks = [...visibleTaskElements, ...taskItems];
+
+    if (allFocusableTasks.length > 0) {
+        allFocusableTasks[0].focus();
     }
 
-    // Handle keyboard navigation within dropdown
     dropdown.addEventListener('keydown', (e) => {
-        const focusedIndex = taskItems.indexOf(document.activeElement);
+        const focusedIndex = allFocusableTasks.indexOf(document.activeElement);
         if (focusedIndex === -1) return;
 
-        if (e.key === 'ArrowUp' || e.key === 'Tab' && e.key === 'Shift') {
+        if (e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey)) {
             e.preventDefault();
-            const prevIndex = (focusedIndex - 1 + taskItems.length) % taskItems.length;
-            taskItems[prevIndex].focus();
+            const prevIndex = (focusedIndex - 1 + allFocusableTasks.length) % allFocusableTasks.length;
+            allFocusableTasks[prevIndex].focus();
         } else if (e.key === 'ArrowDown' || e.key === 'Tab') {
             e.preventDefault();
-            const nextIndex = (focusedIndex + 1) % taskItems.length;
-            taskItems[nextIndex].focus();
+            const nextIndex = (focusedIndex + 1) % allFocusableTasks.length;
+            allFocusableTasks[nextIndex].focus();
         } else if (e.key === 'Enter' || e.key === ' ') {
             document.activeElement.click();
         } else if (e.key === 'Escape') {
@@ -192,18 +189,15 @@ function showTaskDropdown(liElement, key) {
         }
     });
 
-
     function onClickOutside(event) {
-        // Check if the click target is outside the dropdown and the liElement
         if (!dropdown.contains(event.target) && !liElement.contains(event.target)) {
             dropdown.remove();
             document.removeEventListener('click', onClickOutside);
         }
     }
-
-    // Attach the listener to the whole document
     document.addEventListener('click', onClickOutside);
 }
+
 
 function setCalendarDate(date) {
     currentDate = date.split('-');
