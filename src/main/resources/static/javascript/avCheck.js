@@ -3,6 +3,7 @@ let audioContext = null;
 let mediaRecorder = null;
 let audioChunks = [];
 
+// ChatGPT helped develop the JavaScript code for audio/video check and recording functionality
 async function initializeMediaDevices() {
     try {
         localStream = await navigator.mediaDevices.getUserMedia({
