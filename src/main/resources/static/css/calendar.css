@@ -115,9 +115,10 @@
     max-height: 200px;
     overflow-y: auto;
     border-radius: 4px;
+    padding: 2px;
 
     min-width: 150px;
-    position: relative; /* ensure layout stays inline */
+    position: relative;
 }
 .task-dropdown-item {
     all: unset;
@@ -127,10 +128,14 @@
     border-radius: 3px;
     font-size: 14px;
     transition: background-color 0.3s;
+
 }
 .task-dropdown-item:hover {
     background-color: #ff8000;
 }
+.task-dropdown-item:focus {
+    outline: auto;
+    outline-offset: 2px;
 .task-modal {
     position: fixed;
     top: 0;
