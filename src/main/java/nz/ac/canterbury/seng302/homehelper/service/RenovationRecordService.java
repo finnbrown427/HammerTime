@@ -271,7 +271,16 @@ public class RenovationRecordService {
         return renovationRecordRepository.findByIsPublicTrueOrderByCreatedTimestampDesc(pageable);
     }
 
-
+    /**
+     * Get all public renovation records by a specific account
+     * @param accountId the account ID to search under
+     * @return all public renovation records for the account (uses pageable type list for pagination)
+     */
+    public List<RenovationRecord> getPublicRecordsByAccountId(Long accountId) {
+        return renovationRecordRepository.findByAccount(accountId).stream()
+                .filter(RenovationRecord::getIsPublic)
+                .toList();
+    }
 
     /**
      * Get all user owned records and public renovation records (with no overlap)
