@@ -108,7 +108,7 @@ class BackToRenovationRecordButtonIntegrationTest {
         Long taskId = task.getId();
 
         //navigate to task details page
-        MvcResult  result = mockMvc.perform(get("/taskDetails/" + taskId)
+        MvcResult result = mockMvc.perform(get("/taskDetails/" + taskId)
                         .with(csrf())
                         .param("page", String.valueOf(page))
                         .param("pageSize", String.valueOf(pageSize)))
@@ -124,7 +124,7 @@ class BackToRenovationRecordButtonIntegrationTest {
         assertTrue(content.contains("Back to Renovation"), "Expected HTML to contain 'Back to Renovation'");
 
         //navigate to edit task page
-         result = mockMvc.perform(get("/editRenovationTask/" + taskId + "?page=" + page + "&pageSize=" + pageSize + "&returnTo=taskDetails"))
+        result = mockMvc.perform(get("/editRenovationTask/" + taskId + "?page=" + page + "&pageSize=" + pageSize + "&returnTo=taskDetails"))
 
                 .andExpect(status().is2xxSuccessful())
                 .andExpect(model().attribute("page", page))
@@ -183,6 +183,89 @@ class BackToRenovationRecordButtonIntegrationTest {
                 .andExpect(model().attribute("page", defaultPage))
                 .andExpect(model().attribute("pageSize", defaultPageSize))
                 .andReturn();
+    }
+
+    @Test
+    @WithMockUser(username = ACCOUNT_EMAIL, roles = "CONFIRMED")
+    void testGoToTaskDetailsPage_PageAndPageSizeParametersAreProvided_ParametersCorrectlyAddedToModel() throws Exception {
+        int page = 1;
+        int pageSize = 10;
+
+        Task task = account.getRenovationRecords().get(0).getTasks().get((page * pageSize) - 1);
+        Long taskId = task.getId();
+
+        mockMvc.perform(get("/taskDetails/" + taskId)
+                        .with(csrf())
+                        .param("page", String.valueOf(page))
+                        .param("pageSize", String.valueOf(pageSize)))
+                .andExpect(status().is2xxSuccessful())
+                .andExpect(model().attributeExists("renovationRecord"))
+                .andExpect(model().attribute("page", page))
+                .andExpect(model().attribute("pageSize", pageSize))
+                .andReturn();
+    }
+
+    @Test
+    @WithMockUser(username = ACCOUNT_EMAIL, roles = "CONFIRMED")
+    void testGoToTaskDetailsPage_PageAndPageSizeParametersAreNotProvided_DefaultValuesUsed() throws Exception {
+        int page = 1;
+        int pageSize = 10;
+
+        Task task = account.getRenovationRecords().get(0).getTasks().get((page * pageSize) - 1);
+        Long taskId = task.getId();
+
+        int defaultPage = 0;
+        int defaultPageSize = 0;
+
+        mockMvc.perform(get("/taskDetails/" + taskId)
+                        .with(csrf()))
+                .andExpect(status().is2xxSuccessful())
+                .andExpect(model().attributeExists("renovationRecord"))
+                .andExpect(model().attribute("page", defaultPage))
+                .andExpect(model().attribute("pageSize", defaultPageSize))
+                .andReturn();
+    }
+
+    @Transactional
+    @ParameterizedTest
+    @WithMockUser(username = ACCOUNT_EMAIL, roles = "CONFIRMED")
+    @CsvSource({
+            "1, 2",
+            "3, 4",
+            "3, 6",
+            "1, 10",
+    })
+    void testGoToTaskDetailsPageThenEditTaskPageAndThenBackToRenovationRecord_PageAndPageSizeParametersAreProvided_ParametersArePersistedThroughoutAndBackToRenovationRecordLinkIsCorrect(int page, int pageSize) throws Exception {
+        Task task = account.getRenovationRecords().get(0).getTasks().get((page * pageSize) - 1);
+        Long taskId = task.getId();
+
+        //navigate to task details page
+        mockMvc.perform(get("/taskDetails/" + taskId)
+                        .with(csrf())
+                        .param("page", String.valueOf(page))
+                        .param("pageSize", String.valueOf(pageSize)))
+                .andExpect(status().is2xxSuccessful())
+                .andExpect(model().attributeExists("renovationRecord"))
+                .andExpect(model().attribute("page", page))
+                .andExpect(model().attribute("pageSize", pageSize))
+                .andReturn();
+
+        //navigate to edit task page
+        mockMvc.perform(get("/editRenovationTask/" + taskId + "?page=" + page + "&pageSize=" + pageSize + "&returnTo=taskDetails"))
+                .andExpect(status().is2xxSuccessful())
+                .andExpect(model().attribute("page", page))
+                .andExpect(model().attribute("pageSize", pageSize))
+                .andReturn();
+
+        //navigate back to task details page
+        MvcResult result = mockMvc.perform(get("/taskDetails/" + taskId + "?page=" + page + "&pageSize=" + pageSize))
+                .andExpect(status().is2xxSuccessful())
+                .andExpect(model().attribute("page", page))
+                .andExpect(model().attribute("pageSize", pageSize))
+                .andReturn();
+
+        String content = result.getResponse().getContentAsString();
+        assertTrue(content.contains("href=\"../" + task.getRenovationRecord().getId() + "/renovationDetails?page=" + page + "&amp;pageSize=" + pageSize + "\""));
     }
 }
 
