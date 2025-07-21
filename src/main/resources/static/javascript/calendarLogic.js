@@ -190,7 +190,7 @@ function showTaskDropdown(liElement, key) {
 function setCalendarDate(date) {
     currentDate = date.split('-');
     currentMonth = parseInt(currentDate[1], 10) - 1; // JS months are 0 indexed
-    currentYear = currentDate[0];
+    currentYear = parseInt(currentDate[0], 10);
     renderCalendar(currentMonth, currentYear);
 }
 
