@@ -202,6 +202,22 @@
     });
 
     document.addEventListener('DOMContentLoaded', function () {
+        function updateTabParam(tabName) {
+            const url = new URL(window.location);
+            url.searchParams.set('tab', tabName);
+            history.replaceState(null, '', url);
+        }
+
+        document.getElementById('calendar-tab').addEventListener('click', function () {
+            updateTabParam('calendar');
+        });
+
+        document.getElementById('details-tab').addEventListener('click', function () {
+            updateTabParam('details');
+        });
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('tab') === 'calendar') {
             const calendarTab = document.getElementById('calendar-tab');
