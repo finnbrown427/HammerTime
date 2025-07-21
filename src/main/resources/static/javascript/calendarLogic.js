@@ -100,7 +100,9 @@ function renderCalendar(month, year) {
 
                 li.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
-                        document.activeElement.click();
+                        e.preventDefault();
+                        e.stopPropagation();
+                        showTaskDropdown(li, key);
                     }
                 });
 
@@ -130,87 +132,104 @@ function renderCalendar(month, year) {
     }
 }
 
-// AI helped here to set up the task dropdown
+
+let onKeydown, onClickOutside, onEscape;
+// Chatgpt helped here to set up the task dropdown
 function showTaskDropdown(liElement, key) {
-    const existingDropdown = document.querySelector('.task-dropdown');
-    if (existingDropdown) {
-        if (liElement.nextElementSibling === existingDropdown) {
-            existingDropdown.remove();
-            document.removeEventListener('click', onClickOutside);
+    // If a dropdown already exists, remove its listeners and DOM
+    const existing = document.querySelector('.task-dropdown');
+    if (existing) {
+        const oldCell = existing.previousElementSibling.closest('.calendar-date');
+        oldCell.removeEventListener('keydown', onKeydown);
+        document.removeEventListener('click', onClickOutside);
+        document.removeEventListener('keydown', onEscape);
+
+        if (liElement.nextElementSibling === existing) {
+            existing.remove();
             return;
         }
-        existingDropdown.remove();
-        document.removeEventListener('click', onClickOutside);
+        existing.remove();
     }
-    const allTasksForDay = calendarTaskList.filter(task => task.key === key && task.date != null);
 
-    const overflowTasks = allTasksForDay.slice(2);
-
+    // Build new dropdown
+    const overflow = calendarTaskList.filter(t => t.key === key && t.date).slice(2);
     const dropdown = document.createElement('div');
     dropdown.className = 'task-dropdown';
-    dropdown.setAttribute('tabindex', '-1');
+    dropdown.setAttribute('tabindex','-1');
 
-    const taskItems = [];
-    overflowTasks.forEach(task => {
-        const taskDiv = document.createElement('div');
-        taskDiv.classList.add('task-dropdown-item', 'hover-color');
-        taskDiv.textContent = truncateText(task.name, 15);
-        taskDiv.setAttribute('tabindex', '0');
-        taskDiv.style.cursor = 'pointer';
-
-        taskDiv.addEventListener('click', function(e) {
+    overflow.forEach(task => {
+        const item = document.createElement('div');
+        item.classList.add('task-dropdown-item','hover-color');
+        item.textContent = truncateText(task.name, 15);
+        item.setAttribute('tabindex','0');
+        item.style.cursor = 'pointer';
+        item.addEventListener('click', e => {
             e.stopPropagation();
-            window.location.href = contextPath + "taskDetails/" + task.id;
+            window.location.href = `${contextPath}taskDetails/${task.id}`;
         });
-
-        taskDiv.addEventListener('mouseenter', () => taskDiv.classList.add('highlight'));
-        taskDiv.addEventListener('mouseleave', () => taskDiv.classList.remove('highlight'));
-        taskDiv.addEventListener('focus', () => taskDiv.classList.add('highlight'));
-        taskDiv.addEventListener('blur', () => taskDiv.classList.remove('highlight'));
-
-        dropdown.appendChild(taskDiv);
-        taskItems.push(taskDiv);
+        dropdown.appendChild(item);
     });
 
     liElement.insertAdjacentElement('afterend', dropdown);
+    dropdown.querySelector('.task-dropdown-item')?.focus();
 
-    // Combine all tasks from the calendar day to create a tabbable cycle
-    const calendarCell = liElement.closest('.calendar-date');
-    const visibleTaskElements = Array.from(calendarCell.querySelectorAll('li.hover-color[tabindex="0"]'));
-    const allFocusableTasks = [...visibleTaskElements, ...taskItems];
+    const cell = liElement.closest('.calendar-date');
 
-    if (allFocusableTasks.length > 0) {
-        allFocusableTasks[0].focus();
-    }
+    // Handle keys
+    onKeydown = function(e) {
+        const focusables = Array.from(
+            cell.querySelectorAll('li[tabindex="0"], .task-dropdown-item[tabindex="0"]')
+        );
+        const idx = focusables.indexOf(document.activeElement);
+        if (idx === -1) return;
 
-    dropdown.addEventListener('keydown', (e) => {
-        const focusedIndex = allFocusableTasks.indexOf(document.activeElement);
-        if (focusedIndex === -1) return;
-
-        if (e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey)) {
+        if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            const prevIndex = (focusedIndex - 1 + allFocusableTasks.length) % allFocusableTasks.length;
-            allFocusableTasks[prevIndex].focus();
-        } else if (e.key === 'ArrowDown' || e.key === 'Tab') {
+            if (document.activeElement === liElement) {
+                showTaskDropdown(liElement, key);
+            } else {
+                document.activeElement.click();
+            }
+            return;
+        }
+        if (e.key === 'Escape') {
+            teardown();
+            return;
+        }
+        if ((e.key === 'Tab' && e.shiftKey) || e.key === 'ArrowUp') {
             e.preventDefault();
-            const nextIndex = (focusedIndex + 1) % allFocusableTasks.length;
-            allFocusableTasks[nextIndex].focus();
-        } else if (e.key === 'Enter' || e.key === ' ') {
-            document.activeElement.click();
-        } else if (e.key === 'Escape') {
-            dropdown.remove();
-            document.removeEventListener('click', onClickOutside);
+            focusables[(idx - 1 + focusables.length) % focusables.length].focus();
+            return;
         }
-    });
+        if (e.key === 'Tab' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            focusables[(idx + 1) % focusables.length].focus();
+        }
+    };
 
-    function onClickOutside(event) {
-        if (!dropdown.contains(event.target) && !liElement.contains(event.target)) {
-            dropdown.remove();
-            document.removeEventListener('click', onClickOutside);
-        }
-    }
+    onClickOutside = function(e) {
+        if (!dropdown.contains(e.target) && !liElement.contains(e.target)) teardown();
+    };
+
+    onEscape = function(e) {
+        if (e.key === 'Escape') teardown();
+    };
+
+    cell.addEventListener('keydown', onKeydown);
     document.addEventListener('click', onClickOutside);
+    document.addEventListener('keydown', onEscape);
 }
+
+function teardown() {
+    const existing = document.querySelector('.task-dropdown');
+    if (!existing) return;
+    const cell = existing.previousElementSibling.closest('.calendar-date');
+    existing.remove();
+    cell.removeEventListener('keydown', onKeydown);
+    document.removeEventListener('click', onClickOutside);
+    document.removeEventListener('keydown', onEscape);
+}
+
 
 
 function setCalendarDate(date) {
