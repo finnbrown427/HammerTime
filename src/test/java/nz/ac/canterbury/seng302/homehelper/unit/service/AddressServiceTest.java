@@ -1,8 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.repository.AddressRepository;
+import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AddressService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,6 +18,8 @@ import static org.mockito.Mockito.*;
 public class AddressServiceTest {
     private static AddressService addressService;
     private static AddressRepository addressRepositorySpy;
+    private static RenovationRecordService renovationRecordService;
+    private static AccountService accountService;
 
     private final String STREET_1 = "1 test st";
     private final String SUBURB_1 = "Test suburb";
@@ -31,7 +36,9 @@ public class AddressServiceTest {
     @BeforeAll
     static void initMocks() {
         addressRepositorySpy = Mockito.mock(AddressRepository.class);
-        addressService = new AddressService(addressRepositorySpy);
+        renovationRecordService = Mockito.mock(RenovationRecordService.class);
+        accountService = Mockito.mock(AccountService.class);
+        addressService = new AddressService(addressRepositorySpy, renovationRecordService, accountService);
     }
 
     @BeforeEach
