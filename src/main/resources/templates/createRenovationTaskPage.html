@@ -23,7 +23,7 @@
     <!-- Hidden field for form ID -->
     <input type="hidden" th:field="*{id}" th:value="${renovationRecord.id}" />
     <h4 class="card-title mb-4" style="font-weight: bold;">Add New Renovation Task</h4>
-    <form th:action="@{/createRenovationTask/{id}(id=${renovationRecord.id})}" method="post">
+    <form th:id="taskCreateForm" th:action="@{/createRenovationTask/{id}(id=${renovationRecord.id})}" method="post" novalidate>
       <div class="mb-3">
         <div>
           <label for="name" class="form-label label-alternate">Name</label>
@@ -49,7 +49,7 @@
           <div>
             <label for="taskDueDate" class="form-label">Due Date</label>
             <input id="taskDueDate" name="taskDueDate" class="form-control" th:value="*{displayDate}" th:name="taskDueDate" th:classappend="${dateClass}" type="date" />
-            <div class="invalid-feedback" th:text="${dateError}"></div>
+            <div id="dateError" class="invalid-feedback" th:text="${dateError}"></div>
           </div>
         </div>
         <div class="col-md-6">
@@ -99,6 +99,53 @@ area.addEventListener('input', function () {
   char.textContent = countAdjustedLength(this.value);
 });
 
+</script>
+
+<script>
+  function isInvalidDate(input) {
+    if (!input) {
+      return true;
+    }
+
+    const regex = /^([0-2][0-9]|3[01])\/(0[1-9]|1[0-2])\/(\d{4})$/;
+    const match = regex.exec(input);
+
+    if (!match) {
+      return false;
+    }
+
+    const day = parseInt(match[1], 10);
+    const month = parseInt(match[2], 10) - 1;
+    const year = parseInt(match[3], 10);
+    const date = new Date(year, month, day);
+
+    return date.getDate() === day && date.getMonth() === month && date.getFullYear() === year;
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('taskCreateForm');
+    const dateInput = document.getElementById('taskDueDate');
+
+    form.addEventListener('submit', function (e) {
+      const dateValue = dateInput.value;
+      console.log('Date input value: [' + dateValue + ']');
+
+      let dateErrorMessage = '';
+        if (isInvalidDate(dateValue)) {
+          dateErrorMessage = 'Date is not in valid format, DD/MM/YYYY';
+        }
+
+
+      if (dateErrorMessage) {
+        e.preventDefault();
+        dateInput.classList.add('is-invalid');
+        document.getElementById('dateError').textContent = dateErrorMessage;
+      } else {
+        dateInput.classList.remove('is-invalid');
+        document.getElementById('dateError').textContent = '';
+      }
+    });
+  });
 </script>
 
 </body>

@@ -385,16 +385,36 @@ area.addEventListener('input', function () {
 </script>
 
 <script>
+  function isInvalidDate(input) {
+    console.log("input ", input)
+
+    if (!input) {
+      return true;
+    }
+
+    const regex = /^([0-2][0-9]|3[01])\/(0[1-9]|1[0-2])\/(\d{4})$/;
+    const match = regex.exec(input);
+
+    if (!match) {
+      return false;
+    }
+
+    const day = parseInt(match[1], 10);
+    const month = parseInt(match[2], 10) - 1;
+    const year = parseInt(match[3], 10);
+    const date = new Date(year, month, day);
+
+    return date.getDate() === day && date.getMonth() === month && date.getFullYear() === year;
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     const form = document.getElementById('taskEditForm');
     const dateInput = document.getElementById('taskDueDate');
 
     form.addEventListener('submit', function (e) {
       const dateValue = dateInput.value;
-      const regex = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/;
-
       let dateErrorMessage = '';
-      if (!regex.test(dateValue)) {
+      if (isInvalidDate(dateValue)) {
         dateErrorMessage = 'Date is not in valid format, DD/MM/YYYY';
       }
 
