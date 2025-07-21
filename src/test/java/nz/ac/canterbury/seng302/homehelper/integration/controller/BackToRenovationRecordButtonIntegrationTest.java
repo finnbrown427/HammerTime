@@ -11,6 +11,8 @@ import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -92,13 +94,17 @@ class BackToRenovationRecordButtonIntegrationTest {
     }
 
     @Transactional
-    @Test
-   @WithMockUser(username = ACCOUNT_EMAIL, roles = "CONFIRMED")
-    void testGoToTaskDetailsPageAndThenEditTaskPageAndThenBackToRenovationRecord_StartingFromPage2WithPageSize4_NavigatesToPageTwoOfRenovationRecordDetailsPageSuccessfully() throws Exception {
+    @ParameterizedTest
+    @WithMockUser(username = ACCOUNT_EMAIL, roles = "CONFIRMED")
+    @CsvSource({
+            "2, 4",
+            "1, 6",
+            "4, 5",
+            "1, 10",
+    })
+    void testGoToTaskDetailsPageAndThenEditTaskPageAndThenBackToRenovationRecord_UsingSeveralPageAndPageSizeInputs_NavigatesToPageDisplayingTheChosenTaskOfRenovationRecordDetailsPageSuccessfully(int page, int pageSize) throws Exception {
 
-        int page = 2;
-        int pageSize = 4;
-        Task task = account.getRenovationRecords().get(0).getTasks().get(pageSize);
+        Task task = account.getRenovationRecords().get(0).getTasks().get((page * pageSize) - 1);
         Long taskId = task.getId();
 
         //navigate to task details page
@@ -151,6 +157,32 @@ class BackToRenovationRecordButtonIntegrationTest {
         content = result.getResponse().getContentAsString();
         assertTrue(content.contains(task.getName()), "Expected HTML to contain " + task.getName());
         assertTrue(content.contains(task.getDescription()), "Expected HTML to contain " + task.getDescription());
+    }
+
+    @Transactional
+    @ParameterizedTest
+    @WithMockUser(username = ACCOUNT_EMAIL, roles = "CONFIRMED")
+    @CsvSource({
+            "-1, -4",
+            "-10, -5",
+            "1, 0",
+            "-1, -5",
+    })
+    void testGoBackToRenovationRecord_UsingInvalidPageAndPageSizeValues_NavigatesToDefaultPage(int page, int pageSize) throws Exception {
+        int defaultPage = page;
+        int defaultPageSize = pageSize;
+        if (page <= 0) {
+            defaultPage = 1;
+        }
+        if (pageSize <= 0) {
+            defaultPageSize = 9;
+        }
+        //navigate to renovation record
+        mockMvc.perform(get("/" + testRenovationRecordId + "/renovationDetails?page=" + page + "&pageSize=" + pageSize))
+                .andExpect(status().is2xxSuccessful())
+                .andExpect(model().attribute("page", defaultPage))
+                .andExpect(model().attribute("pageSize", defaultPageSize))
+                .andReturn();
     }
 }
 
