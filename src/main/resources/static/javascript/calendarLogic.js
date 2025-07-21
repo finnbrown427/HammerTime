@@ -74,6 +74,12 @@ function renderCalendar(month, year) {
                     window.location.href = contextPath + "taskDetails/" + task.id;
                 });
 
+                li.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        document.activeElement.click();
+                    }
+                });
+
                 taskList.appendChild(li);
                 taskCounter++;
             } else if (task.date != null && task.key === key && taskCounter === 3) {
@@ -91,6 +97,13 @@ function renderCalendar(month, year) {
                     e.stopPropagation();
                     showTaskDropdown(li, key);
                 };
+
+                li.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        document.activeElement.click();
+                    }
+                });
+
                 taskList.appendChild(li);
                 taskCounter++;
             }
@@ -122,8 +135,8 @@ function showTaskDropdown(liElement, key) {
     const existingDropdown = document.querySelector('.task-dropdown');
     if (existingDropdown) {
         existingDropdown.remove();
-    }
-    const allTasksForDay = calendarTaskList.filter(task => task.key === key && task.date != null);
+                }
+                const allTasksForDay = calendarTaskList.filter(task => task.key === key && task.date != null);
 
     const overflowTasks = allTasksForDay.slice(2);
 
