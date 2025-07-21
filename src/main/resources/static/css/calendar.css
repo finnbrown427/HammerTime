@@ -87,6 +87,9 @@
     border-radius: 100%;
     width: 50px;
     color: white;
+    margin-bottom: 0.2em;
+    margin-top: 0;
+    margin-left: 0;
 }
 
 .task-dropdown {
@@ -180,17 +183,18 @@
     }
 
     .calendar-date, .calendar-blank {
-        min-height: 12vw;
-        height: 12vw;
+        min-height: 18vw;
+        height: 18vw;
         min-width: 12vw;
         width: 12vw;
-        padding: 0.5vw 0.5vw;
+        padding: 2px 2px;
         font-size: 2.5vw;
         border: 1px solid #dddddd;
         box-sizing: border-box;
     }
     .calendar-date-number {
         font-size: 1em;
+        margin: 0;
     }
     .calendar-task-list {
         max-height: 40px;
@@ -203,6 +207,13 @@
         font-size: 13px;
         padding: 2px 6px;
     }
+
+    .current-date-number {
+        background-color: #0d6efd;
+        border-radius: 100%;
+        width: 30px;
+        color: white;
+    }
 }
 
 @media (max-width: 450px) {
@@ -213,14 +224,18 @@
     }
 
     .calendar-date, .calendar-blank {
-        min-height: 11vw;
-        height: 11vw;
+        min-height: 17vw;
+        height: 17vw;
         min-width: 11vw;
         width: 11vw;
-        padding: 0.5vw 0.5vw;
+        padding: 1px 1px;
         font-size: 2.5vw;
         border: 1px solid #dddddd;
         box-sizing: border-box;
+    }
+
+    .calendar-date-number {
+        margin: 0;
     }
 
     .calendar-weekdays div {
@@ -246,11 +261,11 @@
     }
 
     .calendar-date, .calendar-blank {
-        min-height: 11vw;
-        height: 11vw;
+        min-height: 17vw;
+        height: 17vw;
         min-width: 11vw;
         width: 11vw;
-        padding: 0.5vw 0.5vw;
+        padding: 1px 1px;
         font-size: 2.5vw;
         border: 1px solid #dddddd;
         box-sizing: border-box;
@@ -268,5 +283,13 @@
         font-size: 0.4em;
         min-width: 24px;
         padding: 2px 4px;
+    }
+
+    .current-date-number {
+        background-color: #0d6efd;
+        border-radius: 100%;
+        width: 20px;
+        color: white;
+        margin: 0;
     }
 }
