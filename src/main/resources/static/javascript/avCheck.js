@@ -34,8 +34,9 @@ async function initializeMediaDevices() {
 function startRecording() {
     if (!localStream) return;
 
-    mediaRecorder = new MediaRecorder(localStream);
+    const audioStream = new MediaStream(localStream.getAudioTracks());
     audioChunks = [];
+    mediaRecorder = new MediaRecorder(audioStream, { mimeType: 'audio/webm' });
 
     mediaRecorder.ondataavailable = (event) => {
         audioChunks.push(event.data);
