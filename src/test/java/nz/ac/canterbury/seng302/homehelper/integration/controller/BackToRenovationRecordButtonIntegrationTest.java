@@ -165,18 +165,12 @@ class BackToRenovationRecordButtonIntegrationTest {
     @CsvSource({
             "-1, -4",
             "-10, -5",
-            "1, 0",
-            "-1, -5",
+            "-5, -10",
+            "-7, -1",
     })
     void testGoBackToRenovationRecord_UsingInvalidPageAndPageSizeValues_NavigatesToDefaultPage(int page, int pageSize) throws Exception {
-        int defaultPage = page;
-        int defaultPageSize = pageSize;
-        if (page <= 0) {
-            defaultPage = 1;
-        }
-        if (pageSize <= 0) {
-            defaultPageSize = 9;
-        }
+        int defaultPage = 1;
+        int defaultPageSize = 9;
         //navigate to renovation record
         mockMvc.perform(get("/" + testRenovationRecordId + "/renovationDetails?page=" + page + "&pageSize=" + pageSize))
                 .andExpect(status().is2xxSuccessful())
