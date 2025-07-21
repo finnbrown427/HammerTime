@@ -203,16 +203,6 @@
             });
         });
 
-        // restores current tab on resize (there's probably a better way to stop calendar closing when resizing)
-        window.addEventListener('resize', function () {
-            const savedTabId = localStorage.getItem('activeRenovationTab');
-            if (savedTabId) {
-                const savedTab = document.getElementById(savedTabId);
-                if (savedTab) {
-                    savedTab.click();
-                }
-            }
-        });
 
         function makeTabsTabbable() {
             tabs.forEach(tab => tab.setAttribute('tabindex', '0'));
@@ -223,10 +213,5 @@
 
         document.getElementById('renovationTabs')
             .addEventListener('shown.bs.tab', makeTabsTabbable);
-
-        // // remove stored tab from local storage when the page is closed
-        // window.addEventListener('beforeunload', function () {
-        //     localStorage.removeItem('activeRenovationTab');
-        // });
     });
 </script>
