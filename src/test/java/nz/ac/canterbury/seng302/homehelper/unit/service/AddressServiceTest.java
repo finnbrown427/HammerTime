@@ -33,6 +33,12 @@ public class AddressServiceTest {
     private final String COUNTRY_2 = "UnitLand";
     private final String POSTAL_CODE_2 = "5010";
 
+    private final String EMPTY_STREET = "";
+    private final String EMPTY_SUBURB = "";
+    private final String EMPTY_CITY = "";
+    private final String EMPTY_COUNTRY = "";
+    private final String EMPTY_POSTAL_CODE = "";
+
     @BeforeAll
     static void initMocks() {
         addressRepositorySpy = Mockito.mock(AddressRepository.class);
@@ -75,5 +81,38 @@ public class AddressServiceTest {
         Assertions.assertEquals(address.getCountry(), expectedAddress.getCountry());
         Assertions.assertEquals(address.getPostcode(), expectedAddress.getPostcode());
         verify(addressRepositorySpy, times(1)).save(any(Address.class));
+    }
+
+    @Test
+    public void saveEmptyAddress_NoAddressToUpdate_ReturnsNullAndNoUpdate() {
+        Address returnedAddress = addressService.save(null, EMPTY_STREET, EMPTY_SUBURB, EMPTY_CITY , EMPTY_COUNTRY , EMPTY_POSTAL_CODE);
+        verify(addressRepositorySpy, never()).save(any(Address.class));
+        Assertions.assertNull(returnedAddress);
+    }
+
+    @Test
+    public void saveEmptyAddress_ExistingAddressToUpdate_DeletesExistingAddress() {
+        Address initialAddress = new Address(STREET_1, SUBURB_1, CITY_1, COUNTRY_1, POSTAL_CODE_1);
+        Address returnedAddress = addressService.save(initialAddress, EMPTY_STREET, EMPTY_SUBURB, EMPTY_CITY , EMPTY_COUNTRY , EMPTY_POSTAL_CODE);
+        verify(addressRepositorySpy, times(1)).delete(any(Address.class));
+        Assertions.assertNull(returnedAddress);
+    }
+
+    @Test
+    public void testCheckEmpty_AllEmptyFields_ReturnsTrue () {
+        boolean emptyCheck = addressService.checkEmptyAddress(EMPTY_STREET, EMPTY_SUBURB, EMPTY_CITY , EMPTY_COUNTRY , EMPTY_POSTAL_CODE);
+        Assertions.assertTrue(emptyCheck);
+    }
+
+    @Test
+    public void testCheckEmpty_SomeEmptyFields_ReturnsFalse () {
+        boolean emptyCheck = addressService.checkEmptyAddress(STREET_1, SUBURB_1, EMPTY_CITY , EMPTY_COUNTRY , EMPTY_POSTAL_CODE);
+        Assertions.assertFalse(emptyCheck);
+    }
+
+    @Test
+    public void testCheckEmpty_AllValidFields_ReturnsFalse () {
+        boolean emptyCheck = addressService.checkEmptyAddress(STREET_1, SUBURB_1, CITY_1 , CITY_2 , POSTAL_CODE_1);
+        Assertions.assertFalse(emptyCheck);
     }
 }
