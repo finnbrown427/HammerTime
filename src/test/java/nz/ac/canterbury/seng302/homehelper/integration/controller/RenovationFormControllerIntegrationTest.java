@@ -76,6 +76,8 @@ class RenovationFormControllerIntegrationTest {
     private static final String CITY2 = "Wellington";
     private static final String COUNTRY2 = "New zealand ";
     private static final String POSTCODE2 = "4812";
+    private static final String DETAILS_TAB = "details";
+
     @Autowired
     private AddressRepository addressRepository;
 
@@ -444,9 +446,10 @@ class RenovationFormControllerIntegrationTest {
                         .param("name", "Bathroom tiles")
                         .param("taskDescription", "New tiles in bathroom")
                         .param("roomSelection", (String) null)
-                        .param("taskDueDate", ""))
+                        .param("taskDueDate", "")
+                        .param("returnTo", DETAILS_TAB))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + DETAILS_TAB));
 
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
         Long newTaskId = updatedRenovationRecord.getTasks().getLast().getId();
@@ -502,9 +505,10 @@ class RenovationFormControllerIntegrationTest {
                         .param("name", "Bathroom tiles")
                         .param("taskDescription", "New tiles in bathroom")
                         .param("roomSelection", roomList.get(0).toString(), roomList.get(1).toString())
-                        .param("taskDueDate", "2025-11-10"))
+                        .param("taskDueDate", "2025-11-10")
+                        .param("returnTo", DETAILS_TAB))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + DETAILS_TAB));
 
 
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
