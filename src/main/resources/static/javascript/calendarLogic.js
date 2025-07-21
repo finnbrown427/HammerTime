@@ -176,7 +176,6 @@ function showTaskDropdown(liElement, key) {
     });
 
     liElement.insertAdjacentElement('afterend', dropdown);
-    dropdown.querySelector('.task-dropdown-item')?.focus();
 
     const cell = liElement.closest('.calendar-date');
 

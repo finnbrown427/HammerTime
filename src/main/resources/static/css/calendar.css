@@ -10,7 +10,7 @@
     padding: 10px;
 }
 .hover-color {
-    transition: background-color 0.3s; /* smooth transition */
+    transition: background-color 0.3s;
 }
 
 .hover-color:hover {
@@ -21,7 +21,6 @@
     font-size: 1.2em;
     font-weight: bold;
 }
-
 .calendar-date, .calendar-blank {
     min-height: 90px;
     height: 160px;
@@ -89,7 +88,6 @@
     flex-direction: column;
     gap: 8px;
 }
-
 .current-date-number {
     background-color: #0d6efd;
     border-radius: 100%;
@@ -136,20 +134,7 @@
 .task-dropdown-item:focus {
     outline: auto;
     outline-offset: 2px;
-.task-modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-    display: none;
 }
-
 .month-browse-button {
     min-width: 40px;
     font-size: 15px;
@@ -164,7 +149,6 @@
     background: #616161;
     color : #ffffff;
 }
-
 .month-browse-button:focus {
     outline: none;
     background-color: #c1c1c1;
