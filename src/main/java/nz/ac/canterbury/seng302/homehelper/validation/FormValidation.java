@@ -10,7 +10,7 @@ public class FormValidation {
     private static final String EMAIL_REQUIREMENTS = "^[\\p{Ll}0-9_+&*-]+(?:\\.[\\p{Ll}0-9_+&*-]+)*@" +
                     "(?:[\\p{Ll}0-9-]+\\.)+[a-zA-Z]{2,7}$";
     private static final String PASSWORD_REQUIREMENTS = "^(?=.*\\p{Ll})(?=.*\\p{Lu})(?=.*\\d)(?=.*[~`!@#$%^&*()_\\-+=\\[\\]{}|\\\\:;\"'<,>.?/]).{8,}$";
-    private static final String TAG_REQUIREMENTS = "^(?=.*\\p{L}.*\\p{L}).+$";
+    private static final String TAG_REQUIREMENTS = "^(?=(?:.*[\\p{L}\\p{So}]){2,}).+$";
 
     /**
      * Checks if the input is empty.

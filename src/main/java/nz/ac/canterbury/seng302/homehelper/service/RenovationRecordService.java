@@ -150,6 +150,14 @@ public class RenovationRecordService {
             }
         }
     }
+    /**
+     * Delete address from a renovation record
+     * @param renovationRecord renovation record to delete the address from
+     */
+    public void deleteAddressFromRenovationRecord(RenovationRecord renovationRecord) {
+        renovationRecord.setAddress(null);
+        renovationRecordRepository.save(renovationRecord);
+    }
 
     /**
      * Save the edits made to a renovation record

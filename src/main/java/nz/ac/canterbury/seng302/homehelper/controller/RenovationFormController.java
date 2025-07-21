@@ -128,9 +128,6 @@ public class RenovationFormController {
         List<Room> roomEntities = roomService.convertToRooms(roomList);
 
         RenovationRecord renovationRecord = new RenovationRecord(renovationName, renovationDescription, roomEntities, account, List.of());
-        Address address = addressService.save(null, streetAddress, suburb, city, country, postcode);
-        renovationRecord.setAddress(address);
-        roomService.setRenovationRecords(roomEntities, renovationRecord);
 
         errored = false;
 
@@ -146,6 +143,12 @@ public class RenovationFormController {
             resetModel(model, renovationName, renovationDescription, roomEntities, streetAddress, suburb, city, country, postcode);
         } else {
             try {
+
+                Address address = addressService.save(null, streetAddress, suburb, city, country, postcode);
+                renovationRecord.setAddress(address);
+
+                roomService.setRenovationRecords(roomEntities, renovationRecord);
+
                 long newId = renovationRecordService.addRenovationRecord(renovationRecord);
                 roomService.saveRoomList(roomEntities);
                 return "redirect:/" + newId + "/renovationDetails";
