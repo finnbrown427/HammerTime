@@ -134,9 +134,15 @@ function renderCalendar(month, year) {
 function showTaskDropdown(liElement, key) {
     const existingDropdown = document.querySelector('.task-dropdown');
     if (existingDropdown) {
+        if (liElement.nextElementSibling === existingDropdown) {
+            existingDropdown.remove();
+            document.removeEventListener('click', onClickOutside);
+            return;
+        }
         existingDropdown.remove();
-                }
-                const allTasksForDay = calendarTaskList.filter(task => task.key === key && task.date != null);
+        document.removeEventListener('click', onClickOutside);
+    }
+    const allTasksForDay = calendarTaskList.filter(task => task.key === key && task.date != null);
 
     const overflowTasks = allTasksForDay.slice(2);
 
@@ -166,12 +172,7 @@ function showTaskDropdown(liElement, key) {
         taskItems.push(taskDiv);
     });
 
-    const rect = liElement.getBoundingClientRect();
-    dropdown.style.position = 'absolute';
-    dropdown.style.top = `${rect.bottom + window.scrollY}px`;
-    dropdown.style.left = `${rect.left + window.scrollX}px`;
-
-    document.body.appendChild(dropdown);
+    liElement.insertAdjacentElement('afterend', dropdown);
 
     // Combine all tasks from the calendar day to create a tabbable cycle
     const calendarCell = liElement.closest('.calendar-date');
