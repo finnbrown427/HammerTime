@@ -39,6 +39,7 @@ function renderCalendar(month, year) {
     for (let i = 1; i <= daysInMonth; i++) {
         const day = document.createElement('div');
         day.classList.add('calendar-date');
+        day.setAttribute('tabindex', '0');
 
         day.addEventListener('click', function () {
             const monthStr = String(month + 1).padStart(2, '0');
@@ -46,6 +47,12 @@ function renderCalendar(month, year) {
             const dateStr = `${year}-${monthStr}-${dayStr}`;
             window.location.href = contextPath + `createCalendarTask/${renovationRecordId}?date=${dateStr}`;
         });
+
+        day.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                document.activeElement.click();
+            }
+        })
 
         const dayNumber = document.createElement('div');
         dayNumber.classList.add('calendar-date-number');
@@ -141,12 +148,7 @@ function showTaskDropdown(liElement, key) {
         taskItems.push(taskDiv);
     });
 
-    const rect = liElement.getBoundingClientRect();
-    dropdown.style.position = 'absolute';
-    dropdown.style.top = `${rect.bottom + window.scrollY}px`;
-    dropdown.style.left = `${rect.left + window.scrollX}px`;
-
-    document.body.appendChild(dropdown);
+    liElement.insertAdjacentElement('afterend', dropdown);
 
     // Focus the first item when dropdown opens
     if (taskItems.length > 0) {
