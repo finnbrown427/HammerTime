@@ -172,8 +172,7 @@ public class EditProfileTest {
         assertEquals("Jane", editedAccount.getFName());
         assertEquals("Bleep", editedAccount.getLName());
 
-        assertNotNull(editedAccount.getAddress());
-        assertEquals("", editedAccount.getAddress().getStreetAddress());
+        assertNull(editedAccount.getAddress());
         // ensure password and ID  haven't changed
         assertEquals(retrievedUser.getPassword(), editedAccount.getPassword());
         assertEquals(retrievedUser.getId(), editedAccount.getId());

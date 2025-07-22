@@ -62,7 +62,7 @@ function renderCalendar(month, year) {
                 taskList.removeChild(taskList.lastChild);
 
                 const li = document.createElement('li');
-                li.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-three-dots" viewBox="0 0 16 16">
+                li.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="task-overflow-icon bi bi-three-dots" viewBox="0 0 16 16">
                     <path d="M3 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3"/>
                 </svg>`;
 
@@ -171,5 +171,29 @@ function showTaskDropdown(liElement, key) {
     // Attach the listener to the whole document
     document.addEventListener('click', onClickOutside);
 }
+
+
+// Month navigation button logic from: https://dev.to/wizdomtek/creating-a-dynamic-calendar-using-html-css-and-javascript-29m
+const previousMonthButton = document.getElementById('prev-month')
+
+previousMonthButton.addEventListener('click', () => {
+    currentMonth--;
+    if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+    }
+    renderCalendar(currentMonth, currentYear);
+});
+
+const nextMonthButton = document.getElementById('next-month')
+
+nextMonthButton.addEventListener('click', () => {
+    currentMonth++;
+    if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+    }
+    renderCalendar(currentMonth, currentYear);
+});
 
 renderCalendar(currentMonth, currentYear);

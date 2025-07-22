@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Start New Livestream</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+</head>
+
+<nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
+
+<body>
+<div class="container mt-5 mb-5" >
+    <div class="myRenovationsTitle">
+        <a class="headerLink" style="color: #000000; font-size: x-large; font-weight: bold">
+            <h2>Livestream</h2>
+        </a>
+    </div>
+    <div class="card p-4 shadow-sm">
+        <h4 class="card-title mb-4" style="font-weight: bold;">Start New Livestream</h4>
+        <form th:action="@{/stream/check}" method="post">
+            <div class="form-floating mb-3" style="margin-bottom: 20px;">
+                <input type="text" class="form-control rounded-3" id="title" name="title" placeholder="Stream Title" th:classappend="${nameClass}">
+                <label for="title">Stream Title</label>
+                <div class="invalid-feedback" th:text="${nameError}"></div>
+            </div>
+            <div class="form-floating mb-3" style="margin-bottom: 20px;">
+                <textarea class="form-control rounded-3" id="streamDescription" name="streamDescription" placeholder="Stream Description" th:classappend="${descriptionClass}" style="height: 100px;"></textarea>
+                <label for="streamDescription">Stream Description</label>
+                <div class="invalid-feedback" th:text="${descriptionError}"></div>
+                <p class="character-count label-alternate2">
+                    <span id="char">0</span>/512
+                </p>
+            </div>
+            <div class="form-floating mb-3">
+                <select id="genre" name="genre" class="form-control w-100">
+                    <option value="" selected></option>
+                    <option th:each="genre : ${genres}" th:value="${genre}" th:text="${genre}"></option>
+                </select>
+                <label for="genre">Genre</label>
+            </div>
+
+            <div class="form-floating mb-3">
+                <select id="renovationRecord" name="RenovationRecord" class="form-control w-100">
+                    <option value="" selected></option>
+                    <option th:each="record : ${publicRecords}" th:value="${record.id}" th:text="${record.name}"></option>
+                </select>
+                <label for="renovationRecord">Renovation Record</label>
+            </div>
+
+            <div class="col-md-6 form-control mb-3" id="taskDropdownContainer" style="display: none;">
+                <div class="dropdown" id="taskSelectionDropdown">
+                    <button class="btn btn-secondary dropdown-toggle w-100" type="button"
+                            data-bs-toggle="dropdown" data-bs-display="static" data-bs-auto-close="outside"
+                            aria-expanded="false">
+                        Select Task(s)
+                    </button>
+                    <div class="dropdown-menu w-100" id="taskCheckboxList"
+                         style="overflow-y: auto; max-height: 200px;">
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn submission-button" style="margin-right: 5px;">Start Stream Setup</button>
+            <a th:href="@{/myRenovations}" class="btn secondary-button">Cancel</a>
+        </form>
+    </div>
+</div>
+</body>
+</html>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function () {
+        const recordSelect = document.getElementById('renovationRecord');
+        const taskDropdownContainer = document.getElementById('taskDropdownContainer');
+
+        const baseUrl = /*[[ @{/getRenovationTasks} ]]*/ '/getRenovationTasks';
+
+        const taskCheckboxList = document.getElementById('taskCheckboxList');
+
+        const populateTasks = (renovationId) => {
+            if (!renovationId) {
+                taskDropdownContainer.style.display = 'none';
+                return;
+            }
+
+            fetch(`${baseUrl}?renovationId=${renovationId}`, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json'
+                }
+            })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Network response error");
+                    }
+                    return response.json();
+                })
+                .then(taskNames => {
+                    taskCheckboxList.innerHTML = ''; // Clear existing checkboxes
+
+                    if (taskNames.length > 0) {
+                        taskDropdownContainer.style.display = 'block';
+
+                        taskNames.forEach((name, index) => {
+                            const checkboxId = `taskSelection${index}`;
+
+                            const wrapper = document.createElement('div');
+                            wrapper.className = 'dropdown-item';
+                            wrapper.style.height = '30px';
+
+                            wrapper.innerHTML = `
+                        <div class="form-check w-100">
+                            <input class="form-check-input" type="checkbox"
+                                   name="taskNames" value="${name}" id="${checkboxId}"
+                                   style="margin-right: 10px;">
+                            <label class="form-check-label w-100 user-select-none"
+                                   for="${checkboxId}" style="padding-left: 10px; color: black;">
+                                ${name}
+                            </label>
+                        </div>
+                    `;
+                            taskCheckboxList.appendChild(wrapper);
+                        });
+                    } else {
+                        taskDropdownContainer.style.display = 'none';
+                    }
+                })
+                .catch(error => {
+                    console.error("Error fetching tasks:", error);
+                });
+        };
+
+        if (recordSelect.value) {
+            populateTasks(recordSelect.value);
+        }
+
+        recordSelect.addEventListener('change', function () {
+            populateTasks(recordSelect.value);
+        });
+    });
+</script>
