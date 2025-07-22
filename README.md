@@ -46,6 +46,8 @@ Our Production environment is at [https://csse-seng302-team700.canterbury.ac.nz/
 #### Link to Home Page
 To access the Home Helper home page, visit either [http://localhost:8080/home](http://localhost:8080/home) or [http://localhost:8080/](http://localhost:8080/). From there you can log in or register to start making use of the app!
 
+If you'd rather not run the application locally, you can access the production environment at [https://csse-seng302-team700.canterbury.ac.nz/prod/home](https://csse-seng302-team700.canterbury.ac.nz/prod/home).
+
 ## How to run tests
 When the application is built using */.gradlew build*, all tests are automatically run. To manually run the unit tests for the project, you can open a command line interface in the project directory and run:
 ```shell
