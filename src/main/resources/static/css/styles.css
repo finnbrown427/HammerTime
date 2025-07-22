@@ -707,11 +707,6 @@ input:disabled {
 }
 
 @media (max-width: 576px) {
-    .task-header {
-        grid-template-columns: 1fr;
-        gap: 0.5rem;
-    }
-
     .task-actions {
         text-align: right;
     }

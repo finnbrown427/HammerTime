@@ -1,4 +1,4 @@
-const {calendarTaskList, contextPath, renovationRecordId} = window.CalendarConfig;
+const {calendarTaskList, contextPath, renovationRecordId, userOwnsRecord} = window.CalendarConfig;
 
 const calendarDates = document.querySelector('.calendar-dates');
 const monthYear = document.getElementById('month-year');
@@ -41,12 +41,16 @@ function renderCalendar(month, year) {
         day.classList.add('calendar-date');
         day.setAttribute('tabindex', '0');
 
-        day.addEventListener('click', function () {
-            const monthStr = String(month + 1).padStart(2, '0');
-            const dayStr = String(i).padStart(2, '0');
-            const dateStr = `${year}-${monthStr}-${dayStr}`;
-            window.location.href = contextPath + `createCalendarTask/${renovationRecordId}?date=${dateStr}`;
-        });
+        if (userOwnsRecord) {
+            day.style.cursor = 'pointer';
+
+            day.addEventListener('click', function () {
+                const monthStr = String(month + 1).padStart(2, '0');
+                const dayStr = String(i).padStart(2, '0');
+                const dateStr = `${year}-${monthStr}-${dayStr}`;
+                window.location.href = contextPath + `createCalendarTask/${renovationRecordId}?date=${dateStr}`;
+            });
+        }
 
         day.addEventListener('keydown', function (e) {
             if (e.key === 'Enter' || e.key === ' ') {
