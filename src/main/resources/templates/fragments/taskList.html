@@ -7,9 +7,10 @@
                          alt="Task Icon"
                          class="img-fluid"
                          style="width: 60px; height: 60px;"/>
-                    <h5 class="task-name mb-0">
-                        [[${task.name}]]
-                    </h5>
+                        <h5 class="task-name mb-0"
+                            th:text="${task.name}">
+                        </h5>
+
                 </div>
 
                 <div class="task-actions">

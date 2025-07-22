@@ -700,10 +700,11 @@ input:disabled {
 }
 
 .task-name {
-    white-space: nowrap;
+    white-space: pre;
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 0;
+    max-width: 300px
 }
 
 @media (max-width: 576px) {
