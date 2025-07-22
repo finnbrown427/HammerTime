@@ -16,8 +16,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 
 public class RenovationFormControllerTest {
@@ -46,6 +45,13 @@ public class RenovationFormControllerTest {
     private static final String NAME_WITH_WHITE_SPACE = "     House     ";
     private static final String NEW_DESCRIPTION = "Updated description";
     private static final List<String> EMPTY_ROOM_LIST = new ArrayList<>();
+    private static final String VALID_TASK = "Test Task";
+    private static final String VALID_TASK_DESCRIPTION = "This is a test task description";
+    private static final String CALENDAR_TAB = "calendar";
+    private static final String DETAILS_TAB = "details";
+    private static final String VALID_TASK_DUE_DATE = "2026-10-01";
+    private static final String INVALID_TASK_DUE_DATE = "2023-10-01";
+
 
 
     @BeforeAll
@@ -471,5 +477,63 @@ public class RenovationFormControllerTest {
         ));
         // Should stay on the same edit page
         assertEquals("editRenovationRecordPage", path);
+    }
+
+    @Test
+    void testSubmitCreateTaskForm_whenLastPageWasOnDetailsTab_ensureThatReturnToDetailsPageIsSet() {
+        Account mockAccount = Mockito.mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(mockAccount.getRenovationRecords()).thenReturn(new ArrayList<>());
+
+        RenovationRecord recordToEdit = new RenovationRecord(ORIGINAL_NAME, NEW_DESCRIPTION, new ArrayList<>(), mockAccount, new ArrayList<>());
+        recordToEdit.setId(ID);
+        when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
+
+        when(roomService.getRoomsByIds(anyList())).thenReturn(new ArrayList<>());
+        doNothing().when(taskService).saveTask(any(Task.class));
+        doNothing().when(roomService).saveRoom(any(Room.class));
+
+        String viewName = renovationFormController.submitRenovationTask(ID, VALID_TASK, EMPTY_ROOM_LIST, VALID_TASK_DESCRIPTION, "", DETAILS_TAB, model);
+
+        assertEquals("redirect:/{id}/renovationDetails?tab=details", viewName);
+    }
+
+    @Test
+    void testSubmitCreateTaskForm_whenLastPageWasOnCalendarTab_ensureThatReturnToCalendarTabIsSet() {
+        Account mockAccount = Mockito.mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(mockAccount.getRenovationRecords()).thenReturn(new ArrayList<>());
+
+        RenovationRecord recordToEdit = new RenovationRecord(ORIGINAL_NAME, NEW_DESCRIPTION, new ArrayList<>(), mockAccount, new ArrayList<>());
+        recordToEdit.setId(ID);
+        when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
+
+        when(roomService.getRoomsByIds(anyList())).thenReturn(new ArrayList<>());
+        doNothing().when(taskService).saveTask(any(Task.class));
+        doNothing().when(roomService).saveRoom(any(Room.class));
+
+        String viewName = renovationFormController.submitRenovationTask(ID, VALID_TASK, EMPTY_ROOM_LIST, VALID_TASK_DESCRIPTION, VALID_TASK_DUE_DATE, CALENDAR_TAB, model);
+
+        assertEquals("redirect:/{id}/renovationDetails?tab=calendar&date=" + VALID_TASK_DUE_DATE, viewName);
+    }
+
+    @Test
+    void testSubmitCreateTaskForm_onValidationError_ensureThatReturnToPageVariablePersists() {
+        Account mockAccount = Mockito.mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(mockAccount.getRenovationRecords()).thenReturn(new ArrayList<>());
+
+        RenovationRecord recordToEdit = new RenovationRecord(ORIGINAL_NAME, NEW_DESCRIPTION, new ArrayList<>(), mockAccount, new ArrayList<>());
+        recordToEdit.setId(ID);
+        when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
+
+        when(roomService.getRoomsByIds(anyList())).thenReturn(new ArrayList<>());
+        doNothing().when(taskService).saveTask(any(Task.class));
+        doNothing().when(roomService).saveRoom(any(Room.class));
+
+        String viewName = renovationFormController.submitRenovationTask(ID, VALID_TASK, EMPTY_ROOM_LIST, VALID_TASK_DESCRIPTION, INVALID_TASK_DUE_DATE, CALENDAR_TAB, model);
+
+        assertEquals("createRenovationTaskPage", viewName);
+        Mockito.verify(model).addAttribute("returnTo", CALENDAR_TAB);
     }
 }
