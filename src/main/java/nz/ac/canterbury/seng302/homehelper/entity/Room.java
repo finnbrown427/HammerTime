@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits;
 
 import java.util.List;
 
@@ -11,7 +12,7 @@ public class Room {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = ValidationLimits.MAX_ROOM_LENGTH)
     private String name;
 
     @ManyToOne

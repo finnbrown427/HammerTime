@@ -10,7 +10,7 @@
     padding: 10px;
 }
 .hover-color {
-    transition: background-color 0.3s; /* smooth transition */
+    transition: background-color 0.3s;
 }
 
 .hover-color:hover {
@@ -21,7 +21,6 @@
     font-size: 1.2em;
     font-weight: bold;
 }
-
 .calendar-date, .calendar-blank {
     min-height: 90px;
     height: 160px;
@@ -33,6 +32,10 @@
     justify-content: flex-start;
     background: #fff;
     position: relative;
+}
+.calendar-blank {
+    background: #efefef;
+    cursor: not-allowed !important;
 }
 .calendar-date-number {
     font-weight: bold;
@@ -51,76 +54,80 @@
     margin: 1px 0;
     padding: 1px 1px;
     border-radius: 3px;
-    font-size: 0.92em;
+    font-size: 0.95vw;
 }
 .calendar-weekdays, .calendar-dates {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     text-align: center;
 }
-.calendar-weekdays div, .calendar-dates div {
+.calendar-weekdays > div, .calendar-dates > .calendar-date {
     text-align: center;
     padding: 10px;
 }
 .calendar-weekdays {
     background-color: #eaeef3;
 }
-.calendar-weekdays div {
+.calendar-weekdays > div {
     font-weight: bold;
 }
-.calendar-dates div {
+.calendar-dates > div {
     border-bottom: 1px solid #eaeef3;
-    cursor: pointer;
 }
-.calendar-dates div:hover {
+.calendar-dates > .calendar-date:hover {
     background-color: #f1f1f1;
     color: black;
+}
+.calendar-dates div.current-date-number:hover {
+    background-color: #0d6efd;
+    color: white;
 }
 .calendar-body {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
-
 .current-date-number {
     background-color: #0d6efd;
     border-radius: 100%;
     width: 50px;
     color: white;
+    padding: 10px;
     margin-bottom: 0.2em;
 }
 
 .task-dropdown {
+    all: unset;
+    display: flex;
+    flex-direction: column;
+
     background: #f39c5b;
     border: 1px solid #ccc;
     box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-    z-index: 1000;
+    z-index: 10;
     max-height: 200px;
     overflow-y: auto;
-    min-width: 150px;
-}
+    border-radius: 4px;
+    padding: 2px;
 
+    position: relative;
+}
 .task-dropdown-item {
-    cursor: pointer;
-    margin: 2px 2px;
-    padding: 2px 4px;
-    font-size: 0.92em;
+    all: unset;
+    background: #f39c5b;
+    margin: 1px 0;
+    padding: 1px 1px;
+    border-radius: 3px;
+    font-size: 0.95vw;
+    transition: background-color 0.3s;
 }
-
-.task-modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-    display: none;
+.task-dropdown-item:hover {
+    background-color: #ff8000;
 }
-
+.task-dropdown-item:focus {
+    outline: auto;
+    outline-offset: 2px;
+}
 .month-browse-button {
     min-width: 40px;
     font-size: 15px;
@@ -135,7 +142,6 @@
     background: #616161;
     color : #ffffff;
 }
-
 .month-browse-button:focus {
     outline: none;
     background-color: #c1c1c1;
@@ -165,6 +171,7 @@
         border-radius: 100%;
         width: 30px;
         color: white;
+        padding: 5px;
     }
     .calendar-task-list {
         min-width: 100%;
@@ -179,25 +186,47 @@
         overflow: hidden;
         font-size: 8px;
     }
+    .task-dropdown {
+        all: unset;
+        display: flex;
+        flex-direction: column;
+        background: #f39c5b;
+        border: 1px solid #ccc;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        z-index: 10;
+        max-height: 200px;
+        overflow-y: auto;
+        border-radius: 4px;
+        padding: 2px;
+        min-width: 50px;
+        width: calc(100% + 10px);
+        position: relative;
+        left: -5px;
+    }
+    .task-dropdown-item {
+        all: unset;
+        background: #f39c5b;
+        margin: 1px 0;
+        padding: 1px 1px;
+        border-radius: 3px;
+        min-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        font-size: 8px;
+        transition: background-color 0.3s;
+    }
     .month-browse-button {
         min-width: 30px;
         font-size: 13px;
         padding: 2px 6px;
     }
-
-    .calendar-weekdays div, .calendar-dates div {
+    .calendar-weekdays > div, .calendar-dates > div {
         text-align: center;
-        padding: 5px;
+        padding: 5px !important;
     }
-
     .task-overflow-icon {
         width: 10px;
         height: 10px;
-    }
-
-    .task-dropdown {
-        font-size: 10px;
-        max-width: 50px;
     }
 }
 
@@ -236,7 +265,34 @@
         white-space: nowrap;
         overflow: hidden;
     }
-
+    .task-dropdown {
+        all: unset;
+        display: flex;
+        flex-direction: column;
+        background: #f39c5b;
+        border: 1px solid #ccc;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        z-index: 10;
+        max-height: 200px;
+        overflow-y: auto;
+        border-radius: 4px;
+        padding: 2px;
+        min-width: 50px;
+        width: calc(100% + 6px);
+        position: relative;
+        left: -6px;
+    }
+    .task-dropdown-item {
+        all: unset;
+        background: #f39c5b;
+        margin: 1px 0;
+        padding: 1px 1px;
+        border-radius: 3px;
+        min-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        font-size: 8px;
+    }
     .month-browse-button {
         min-width: 30px;
         font-size: 13px;
@@ -254,16 +310,9 @@
         width: 30px;
         color: white;
     }
-
-    .calendar-weekdays div, .calendar-dates div {
+    .calendar-weekdays > div, .calendar-dates > div {
         text-align: center;
-        padding: 5px;
-    }
-
-    .task-dropdown {
-        font-size: 10px;
-        max-width: 50px;
-
+        padding: 5px !important;
     }
 }
 
@@ -304,7 +353,33 @@
         white-space: nowrap;
         overflow: hidden;
     }
-
+    .task-dropdown {
+        all: unset;
+        display: flex;
+        flex-direction: column;
+        background: #f39c5b;
+        border: 1px solid #ccc;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        z-index: 10;
+        max-height: 200px;
+        overflow-y: auto;
+        border-radius: 4px;
+        padding: 2px;
+        min-width: 50px;
+        width: calc(100% + 6px);
+        position: relative;
+        left: -6px;
+    }
+    .task-dropdown-item {
+        all: unset;
+        background: #f39c5b;
+        margin: 1px 0;
+        padding: 1px 1px;
+        border-radius: 3px;
+        white-space: nowrap;
+        overflow: hidden;
+        font-size: 8px;
+    }
     .task-overflow-icon {
         width: 7px;
         height: 7px;
@@ -319,9 +394,9 @@
         padding: 2px 4px;
     }
 
-    .calendar-weekdays div, .calendar-dates div {
+    .calendar-weekdays > div, .calendar-dates > div {
         text-align: center;
-        padding: 3px;
+        padding: 3px !important;
     }
 
     .current-date-number {
@@ -330,6 +405,7 @@
         width: 20px;
         color: white;
         margin: 0;
+        padding: 3px !important;
     }
 
     .task-dropdown {
@@ -382,7 +458,33 @@
         white-space: nowrap;
         overflow: hidden;
     }
-
+    .task-dropdown {
+        all: unset;
+        display: flex;
+        flex-direction: column;
+        background: #f39c5b;
+        border: 1px solid #ccc;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        z-index: 10;
+        max-height: 200px;
+        overflow-y: auto;
+        border-radius: 4px;
+        padding: 2px;
+        min-width: 50px;
+        width: calc(100% + 6px);
+        position: relative;
+        left: -6px;
+    }
+    .task-dropdown-item {
+        all: unset;
+        background: #f39c5b;
+        margin: 1px 0;
+        padding: 1px 1px;
+        border-radius: 3px;
+        white-space: nowrap;
+        overflow: hidden;
+        font-size: 8px;
+    }
     .task-overflow-icon {
         width: 6px;
         height: 6px;
@@ -394,18 +496,11 @@
         width: 20px;
         color: white;
         margin: 0;
+        padding: 3px !important;
     }
 
-    .calendar-weekdays div, .calendar-dates div {
+    .calendar-weekdays > div, .calendar-dates > div {
         text-align: center;
-        padding: 3px;
-    }
-
-    .task-dropdown {
-        font-size: 6px;
-    }
-
-    .task-dropdown div {
-        max-width: 50px;
+        padding: 3px !important;
     }
 }
