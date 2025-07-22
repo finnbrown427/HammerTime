@@ -44,7 +44,7 @@ Our Production environment is at [https://csse-seng302-team700.canterbury.ac.nz/
 
 
 #### Link to Home Page
-To access the Home Helper home page, visit either [http://localhost:8080/home](http://localhost:8080/home) or [http://localhost:8080/](http://localhost:8080/). From there you can log in or register to start making use of the app!
+To access the Home Helper home page, visit either [http://localhost:8080/test/home](http://localhost:8080/test/home) or [http://localhost:8080/test/](http://localhost:8080//test). From there you can log in or register to start making use of the app!
 
 If you'd rather not run the application locally, you can access the production environment at [https://csse-seng302-team700.canterbury.ac.nz/prod/home](https://csse-seng302-team700.canterbury.ac.nz/prod/home).
 
