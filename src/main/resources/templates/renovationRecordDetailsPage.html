@@ -188,6 +188,22 @@
         // This JS makes the calendar tabs tabbable for NFR2. Note that arrow keys can still be used
         const tabs = document.querySelectorAll('.nav-tabs .nav-link');
 
+        // save current tab
+        const currentTabId = localStorage.getItem('activeRenovationTab');
+        if (currentTabId) {
+            const currentTab = document.getElementById(currentTabId);
+            if (currentTab) {
+                currentTab.click();
+            }
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('shown.bs.tab', function (e) {
+                localStorage.setItem('activeRenovationTab', e.target.id);
+            });
+        });
+
+
         function makeTabsTabbable() {
             tabs.forEach(tab => tab.setAttribute('tabindex', '0'));
         }
@@ -199,6 +215,3 @@
             .addEventListener('shown.bs.tab', makeTabsTabbable);
     });
 </script>
-
-
-

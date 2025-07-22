@@ -140,6 +140,15 @@ public class AccountService {
         ACCOUNT_REPOSITORY.save(account);
     }
 
+    /**
+     * Deletes address from an account
+     * @param account account to delete address from
+     */
+    public void deleteAddressFromAccount (Account account) {
+        account.setAddress(null);
+        ACCOUNT_REPOSITORY.save(account);
+    }
+
 
     /**
      * Adds an account to persistence
