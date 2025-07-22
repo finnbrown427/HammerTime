@@ -17,6 +17,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -99,6 +100,7 @@ public class StreamController {
                                     Model model) {
         String accountEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(accountEmail);
+        Long accountId = account.getId();
         errored = false;
 
         boolean isInvalidTitle = streamValidator.isInvalidStreamTitle(streamTitle, model);
@@ -112,7 +114,14 @@ public class StreamController {
             model.addAttribute("description", streamDescription);
             model.addAttribute("genres", genres);
             model.addAttribute("renovationRecord", renovationRecord);
+            model.addAttribute("publicRecords", renovationRecordService.getPublicRecordsByAccountId(accountId));
             model.addAttribute("renovationRecordTasks", renovationRecordTasks);
+            if (renovationRecordTasks != null) {
+                List<Long> selectedTaskIds = renovationRecordTasks.stream().map(Task::getId).collect(Collectors.toList());
+                model.addAttribute("selectedTaskIds", selectedTaskIds);
+            } else {
+                model.addAttribute("selectedTaskIds", Collections.emptyList());
+            }
         } else {
             Livestream stream = new Livestream(streamTitle, streamDescription, selectedGenre, renovationRecord, account, renovationRecordTasks);
             long id = streamService.initialiseStream(stream);
