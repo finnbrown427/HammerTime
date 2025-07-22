@@ -24,23 +24,6 @@ import java.util.stream.Collectors;
 
 @Controller
 public class StreamController {
-    // Global constants for model attribute names and view names
-    public static final String ATTR_TITLE = "title";
-    public static final String ATTR_DESCRIPTION = "description";
-    public static final String ATTR_SELECTED_GENRE = "selectedGenre";
-    public static final String ATTR_GENRES = "genres";
-    public static final String ATTR_RENOVATION_RECORD = "renovationRecord";
-    public static final String ATTR_RENOVATION_RECORD_TASKS = "renovationRecordTasks";
-    public static final String ATTR_PUBLIC_RECORDS = "publicRecords";
-    public static final String ATTR_STREAM_ID = "streamId";
-    public static final String VIEW_START_LIVESTREAM_PAGE = "startLivestreamPage";
-    public static final String VIEW_AV_CHECK = "av-check";
-    public static final String VIEW_MAIN_PAGE = "mainPage";
-    public static final String VIEW_VIEWER = "viewer";
-    public static final String REDIRECT_LOGIN = "redirect:/login";
-    public static final String REDIRECT_STREAM_CHECK = "redirect:/stream/check";
-    public static final String REDIRECT_STREAM = "redirect:/stream";
-
     private final AuthenticationService authenticationService = new AuthenticationService();
     Logger logger = LoggerFactory.getLogger(HomePageController.class);
     private final StreamService streamService;
@@ -80,17 +63,18 @@ public class StreamController {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            return REDIRECT_LOGIN;
+            return "redirect:/login";
         }
 
         String accountEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(accountEmail);
         Long accountId = account.getId();
 
-        model.addAttribute(ATTR_PUBLIC_RECORDS, renovationRecordService.getPublicRecordsByAccountId(accountId));
-        model.addAttribute(ATTR_GENRES, genres);
+        model.addAttribute("publicRecords", renovationRecordService.getPublicRecordsByAccountId(accountId));
 
-        return VIEW_START_LIVESTREAM_PAGE;
+        model.addAttribute("genres", genres);
+
+        return "startLivestreamPage";
     }
 
     /**
@@ -123,19 +107,19 @@ public class StreamController {
 
         errored = isInvalidTitle || isInvalidDescription || isInvalidGenre;
         if (errored) {
-            model.addAttribute(ATTR_SELECTED_GENRE, selectedGenre);
-            model.addAttribute(ATTR_TITLE, streamTitle);
-            model.addAttribute(ATTR_DESCRIPTION, streamDescription);
-            model.addAttribute(ATTR_GENRES, genres);
-            model.addAttribute(ATTR_RENOVATION_RECORD, renovationRecord);
-            model.addAttribute(ATTR_RENOVATION_RECORD_TASKS, renovationRecordTasks);
+            model.addAttribute("selectedGenre", selectedGenre);
+            model.addAttribute("title", streamTitle);
+            model.addAttribute("description", streamDescription);
+            model.addAttribute("genres", genres);
+            model.addAttribute("renovationRecord", renovationRecord);
+            model.addAttribute("renovationRecordTasks", renovationRecordTasks);
         } else {
             Livestream stream = new Livestream(streamTitle, streamDescription, selectedGenre, renovationRecord, account, renovationRecordTasks);
             long id = streamService.initialiseStream(stream);
-            redirectAttributes.addAttribute(ATTR_STREAM_ID, id);
-            return REDIRECT_STREAM_CHECK;
+            redirectAttributes.addAttribute("streamId", id);
+            return "redirect:/stream/check";
         }
-        return VIEW_START_LIVESTREAM_PAGE;
+        return "startLivestreamPage";
     }
 
 
@@ -167,12 +151,12 @@ public class StreamController {
     @GetMapping("/stream/check")
     public String getAVCheck(@RequestParam(name = "streamId") long streamId, Model model) {
         logger.info("GET /stream/check");
-        model.addAttribute(ATTR_STREAM_ID, streamId);
+        model.addAttribute("streamId", streamId);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
-            return REDIRECT_LOGIN;
+            return "redirect:/login";
         }
-        return VIEW_AV_CHECK;
+        return "av-check";
     }
 
     /**
@@ -186,7 +170,7 @@ public class StreamController {
                         Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
-            return REDIRECT_LOGIN;
+            return "redirect:/login";
         }
         errored = false;
 
@@ -196,10 +180,10 @@ public class StreamController {
             //sort error handling
         } else {
             streamService.startStream(streamId);
-            return REDIRECT_STREAM;
+            return "redirect:/stream";
         }
 
-        return VIEW_AV_CHECK;
+        return "av-check";
     }
 
     /**
@@ -210,9 +194,9 @@ public class StreamController {
     public String stream() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
-            return REDIRECT_LOGIN;
+            return "redirect:/login";
         }
-        return VIEW_MAIN_PAGE; //TODO REMOVE THIS ONCE STREAM PAGE EXISTS
+        return "mainPage"; //TODO REMOVE THIS ONCE STREAM PAGE EXISTS
 //        return "stream";
     }
 
@@ -225,8 +209,8 @@ public class StreamController {
     public String watch(@PathVariable String streamId) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
-            return REDIRECT_LOGIN;
+            return "redirect:/login";
         }
-        return VIEW_VIEWER;
+        return "viewer";
     }
 }

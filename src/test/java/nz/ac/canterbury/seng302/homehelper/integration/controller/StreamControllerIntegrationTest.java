@@ -1,9 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import nz.ac.canterbury.seng302.homehelper.configs.GlobalModelAttributes;
 import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
 import nz.ac.canterbury.seng302.homehelper.service.StreamService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,7 +49,6 @@ public class StreamControllerIntegrationTest {
             .andExpect(status().is3xxRedirection())
             .andExpect(redirectedUrlPattern("/stream/check?streamId=*"));
     }
-    //todo change magic number to constant
     @Test
     @WithMockUser(roles = "CONFIRMED")
     void testStartLivestream_invalidTitle_returnsToStartStreamPageWithErrors() throws Exception {
