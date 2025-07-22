@@ -549,6 +549,9 @@ public class RenovationFormController {
      */
     @PostMapping("/add-room-create")
     public ResponseEntity<String> roomErrorCreate(@RequestParam String roomName) {
+        if(roomName.length() > ValidationLimits.MAX_ROOM_LENGTH) {
+            return ResponseEntity.badRequest().body("Renovation record room names cannot exceed 256 characters.");
+        }
         if (!roomName.matches(nameValidityRegex)) {
             return ResponseEntity.badRequest().body("Renovation record room names must only include letters, numbers, spaces, dots, hyphens, or apostrophes.");
         }
