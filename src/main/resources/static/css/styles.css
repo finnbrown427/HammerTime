@@ -25,7 +25,7 @@ label {
 .navbar-browse-button {
     background: white;
     color: black;
-    width: 180px;
+    width: 190px;
     box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
 }
 .navbar-browse-button:hover {
