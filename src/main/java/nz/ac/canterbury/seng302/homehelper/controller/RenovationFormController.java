@@ -128,9 +128,6 @@ public class RenovationFormController {
         List<Room> roomEntities = roomService.convertToRooms(roomList);
 
         RenovationRecord renovationRecord = new RenovationRecord(renovationName, renovationDescription, roomEntities, account, List.of());
-        Address address = addressService.save(null, streetAddress, suburb, city, country, postcode);
-        renovationRecord.setAddress(address);
-        roomService.setRenovationRecords(roomEntities, renovationRecord);
 
         errored = false;
 
@@ -146,6 +143,12 @@ public class RenovationFormController {
             resetModel(model, renovationName, renovationDescription, roomEntities, streetAddress, suburb, city, country, postcode);
         } else {
             try {
+
+                Address address = addressService.save(null, streetAddress, suburb, city, country, postcode);
+                renovationRecord.setAddress(address);
+
+                roomService.setRenovationRecords(roomEntities, renovationRecord);
+
                 long newId = renovationRecordService.addRenovationRecord(renovationRecord);
                 roomService.saveRoomList(roomEntities);
                 return "redirect:/" + newId + "/renovationDetails";
@@ -167,6 +170,8 @@ public class RenovationFormController {
 
     /**
      * Returns the create task template
+     * @param renovationId id of parent renovation record
+     * @param model model to add attributes to
      * @return thymeleaf createRenovationTaskPage
      */
     @GetMapping("/createRenovationTask/{id}")
@@ -190,6 +195,41 @@ public class RenovationFormController {
         model.addAttribute("rooms", rooms);
         model.addAttribute("renovationRecord", renovationRecord);
         model.addAttribute("selectedRooms", new ArrayList<>());
+        model.addAttribute("returnTo", "details");
+        return "createRenovationTaskPage";
+    }
+
+    /**
+     * Creates a renovation task from the calendar view
+     * @param renovationId id of parent renovation record
+     * @param date date to create the task for, in YYYY-MM-DD format
+     * @param model model to add attributes to
+     * @return createRenovationTaskPage with pre-filled date and rooms
+     */
+    @GetMapping("/createCalendarTask/{id}")
+    public String createRenovationTaskFromCalendar(@PathVariable("id") Long renovationId,
+                                                   @RequestParam String date,
+                                                   Model model) {
+        logger.info("GET /createCalendarTask/{}", renovationId);
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            return "redirect:/login";
+        }
+
+        String currentUser = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountByEmail(currentUser);
+        if (!accountService.checkRenovationRecordBelongsToUser(account, renovationId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation record does not belong to logged in user, please try another record");
+        }
+
+        RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
+        List<Room> rooms = renovationRecord.getRooms();
+        model.addAttribute("rooms", rooms);
+        model.addAttribute("renovationRecord", renovationRecord);
+        model.addAttribute("selectedRooms", new ArrayList<>());
+        model.addAttribute("displayDate", LocalDate.parse(date));
+        model.addAttribute("returnTo", "calendar");
         return "createRenovationTaskPage";
     }
 
@@ -201,6 +241,7 @@ public class RenovationFormController {
      * @param roomList list of rooms to add
      * @param taskDescription description of task to submit
      * @param dueDate due date to submit in LocalDate format
+     * @param returnTo page to redirect to once form submitted
      * @param model model
      * @return page to redirect to once form submitted
      */
@@ -211,6 +252,7 @@ public class RenovationFormController {
                                        @RequestParam(name="roomSelection", required = false) List<String> roomList,
                                        @RequestParam(name = "taskDescription") String taskDescription,//
                                        @RequestParam(name = "taskDueDate") String dueDate, // date comes to the controller as a string initially
+                                       @RequestParam(name = "returnTo") String returnTo,
                                        Model model){
         logger.info("POST /createRenovationTask/{id}");
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
@@ -244,6 +286,7 @@ public class RenovationFormController {
             model.addAttribute("renovationRecord", renovationRecord);
             model.addAttribute("rooms", rooms);
             model.addAttribute("selectedRooms", chosenRooms == null ? new ArrayList<>() : chosenRooms);
+            model.addAttribute("returnTo", returnTo);
             return "createRenovationTaskPage";
         }
 
@@ -269,7 +312,11 @@ public class RenovationFormController {
             }
         }
         taskService.saveTask(newTask);
-        return "redirect:/{id}/renovationDetails";
+
+        if ("calendar".equals(returnTo) && dueDate != null && !dueDate.isEmpty()) {
+            return "redirect:/{id}/renovationDetails?tab=calendar&date=" + dueDate;
+        }
+        return "redirect:/{id}/renovationDetails?tab=" + returnTo;
     }
 
     /**
@@ -497,7 +544,9 @@ public class RenovationFormController {
 
         taskService.saveEdits(originalTask, newName.trim(), newDescription.trim(), parsedDueDate, updatedRooms);
         if ("taskDetails".equals(returnTo)) {
-            return "redirect:/taskDetails/" + id;
+            model.addAttribute("page", page);
+            model.addAttribute("pageSize", pageSize);
+            return "redirect:/taskDetails/" + id + "?page=" + page + "&pageSize=" + pageSize;
         } else {
             return "redirect:/" + renovationRecordID + "/renovationDetails?page=" + page + "&pageSize=" + pageSize;
         }
@@ -549,6 +598,9 @@ public class RenovationFormController {
      */
     @PostMapping("/add-room-create")
     public ResponseEntity<String> roomErrorCreate(@RequestParam String roomName) {
+        if(roomName.length() > ValidationLimits.MAX_ROOM_LENGTH) {
+            return ResponseEntity.badRequest().body("Renovation record room names cannot exceed 256 characters.");
+        }
         if (!roomName.matches(nameValidityRegex)) {
             return ResponseEntity.badRequest().body("Renovation record room names must only include letters, numbers, spaces, dots, hyphens, or apostrophes.");
         }
@@ -603,7 +655,10 @@ public class RenovationFormController {
      * @return thymeleaf taskDetailsPage
      */
     @GetMapping("/taskDetails/{taskId}")
-    public String taskDetails(@PathVariable("taskId") Long taskId, Model model) {
+    public String taskDetails(@PathVariable("taskId") Long taskId,
+                              @RequestParam(name = "page", required = false, defaultValue = "0") int page,
+                              @RequestParam(name = "pageSize", required = false, defaultValue = "0") int pageSize,
+                              Model model) {
         logger.info("GET /taskDetails/{}", taskId);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
@@ -633,6 +688,8 @@ public class RenovationFormController {
         RenovationRecord renovationRecord = task.getRenovationRecord();
         List<Room> rooms = renovationRecord.getRooms();
 
+        model.addAttribute("page", page);
+        model.addAttribute("pageSize", pageSize);
         model.addAttribute("task", task);
         model.addAttribute("renovationRecord", renovationRecord);
         model.addAttribute("rooms", rooms);

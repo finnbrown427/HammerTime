@@ -7,6 +7,9 @@ public class ValidationLimits {
 
     public static final int MAX_TASK_NAME_LENGTH = 256;
     public static final int MAX_DESCRIPTION_LENGTH = 512;
+    public static final int MAX_ROOM_LENGTH = 256;
+
+    public static final int MAX_TAG_LENGTH = 128;
 
     public static final int MAX_STREET_ADDRESS_LENGTH = 256;
     public static final int MAX_SUBURB_LENGTH = 128;
