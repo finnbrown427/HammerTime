@@ -24,6 +24,23 @@ import java.util.stream.Collectors;
 
 @Controller
 public class StreamController {
+    // Global constants for model attribute names and view names
+    public static final String ATTR_TITLE = "title";
+    public static final String ATTR_DESCRIPTION = "description";
+    public static final String ATTR_SELECTED_GENRE = "selectedGenre";
+    public static final String ATTR_GENRES = "genres";
+    public static final String ATTR_RENOVATION_RECORD = "renovationRecord";
+    public static final String ATTR_RENOVATION_RECORD_TASKS = "renovationRecordTasks";
+    public static final String ATTR_PUBLIC_RECORDS = "publicRecords";
+    public static final String ATTR_STREAM_ID = "streamId";
+    public static final String VIEW_START_LIVESTREAM_PAGE = "startLivestreamPage";
+    public static final String VIEW_AV_CHECK = "av-check";
+    public static final String VIEW_MAIN_PAGE = "mainPage";
+    public static final String VIEW_VIEWER = "viewer";
+    public static final String REDIRECT_LOGIN = "redirect:/login";
+    public static final String REDIRECT_STREAM_CHECK = "redirect:/stream/check";
+    public static final String REDIRECT_STREAM = "redirect:/stream";
+
     private final AuthenticationService authenticationService = new AuthenticationService();
     Logger logger = LoggerFactory.getLogger(HomePageController.class);
     private final StreamService streamService;
@@ -63,18 +80,17 @@ public class StreamController {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            return "redirect:/login";
+            return REDIRECT_LOGIN;
         }
 
         String accountEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(accountEmail);
         Long accountId = account.getId();
 
-        model.addAttribute("publicRecords", renovationRecordService.getPublicRecordsByAccountId(accountId));
+        model.addAttribute(ATTR_PUBLIC_RECORDS, renovationRecordService.getPublicRecordsByAccountId(accountId));
+        model.addAttribute(ATTR_GENRES, genres);
 
-        model.addAttribute("genres", genres);
-
-        return "startLivestreamPage";
+        return VIEW_START_LIVESTREAM_PAGE;
     }
 
     /**
@@ -82,7 +98,7 @@ public class StreamController {
      * Validates and creates a stream and redirects to AV checks
      * @param streamTitle title of stream
      * @param streamDescription description of stream
-     * @param genre genre of stream
+     * @param selectedGenre genre of stream
      * @param renovationRecord linked renovation record
      * @param renovationRecordTasks linked tasks
      * @param redirectAttributes redirect attributes for form
@@ -101,25 +117,25 @@ public class StreamController {
         Account account = accountService.getAccountByEmail(accountEmail);
         errored = false;
 
-        boolean isValidTitle = streamValidator.isValidStreamTitle(streamTitle, model);
-        boolean isValidDescription = streamValidator.isValidStreamDescription(streamDescription, model);
-        boolean isValidGenre = streamValidator.isValidStreamGenre(selectedGenre, model);
+        boolean isInvalidTitle = streamValidator.isInvalidStreamTitle(streamTitle, model);
+        boolean isInvalidDescription = streamValidator.isInvalidStreamDescription(streamDescription, model);
+        boolean isInvalidGenre = streamValidator.isInvalidStreamGenre(selectedGenre, model);
 
-        errored = isValidTitle || isValidDescription || isValidGenre;
+        errored = isInvalidTitle || isInvalidDescription || isInvalidGenre;
         if (errored) {
-            model.addAttribute("selectedGenre", selectedGenre);
-            model.addAttribute("title", streamTitle);
-            model.addAttribute("description", streamDescription);
-            model.addAttribute("genres", genres);
-            model.addAttribute("renovationRecord", renovationRecord);
-            model.addAttribute("renovationRecordTasks", renovationRecordTasks);
+            model.addAttribute(ATTR_SELECTED_GENRE, selectedGenre);
+            model.addAttribute(ATTR_TITLE, streamTitle);
+            model.addAttribute(ATTR_DESCRIPTION, streamDescription);
+            model.addAttribute(ATTR_GENRES, genres);
+            model.addAttribute(ATTR_RENOVATION_RECORD, renovationRecord);
+            model.addAttribute(ATTR_RENOVATION_RECORD_TASKS, renovationRecordTasks);
         } else {
             Livestream stream = new Livestream(streamTitle, streamDescription, selectedGenre, renovationRecord, account, renovationRecordTasks);
             long id = streamService.initialiseStream(stream);
-            redirectAttributes.addAttribute("streamId", id);
-            return "redirect:/stream/check";
+            redirectAttributes.addAttribute(ATTR_STREAM_ID, id);
+            return REDIRECT_STREAM_CHECK;
         }
-        return "startLivestreamPage";
+        return VIEW_START_LIVESTREAM_PAGE;
     }
 
 
@@ -151,12 +167,12 @@ public class StreamController {
     @GetMapping("/stream/check")
     public String getAVCheck(@RequestParam(name = "streamId") long streamId, Model model) {
         logger.info("GET /stream/check");
-        model.addAttribute("streamId", streamId);
+        model.addAttribute(ATTR_STREAM_ID, streamId);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
-            return "redirect:/login";
+            return REDIRECT_LOGIN;
         }
-        return "av-check";
+        return VIEW_AV_CHECK;
     }
 
     /**
@@ -170,7 +186,7 @@ public class StreamController {
                         Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
-            return "redirect:/login";
+            return REDIRECT_LOGIN;
         }
         errored = false;
 
@@ -180,10 +196,10 @@ public class StreamController {
             //sort error handling
         } else {
             streamService.startStream(streamId);
-            return "redirect:/stream";
+            return REDIRECT_STREAM;
         }
 
-        return "av-check";
+        return VIEW_AV_CHECK;
     }
 
     /**
@@ -194,9 +210,9 @@ public class StreamController {
     public String stream() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
-            return "redirect:/login";
+            return REDIRECT_LOGIN;
         }
-        return "mainPage"; //TODO REMOVE THIS ONCE STREAM PAGE EXISTS
+        return VIEW_MAIN_PAGE; //TODO REMOVE THIS ONCE STREAM PAGE EXISTS
 //        return "stream";
     }
 
@@ -209,8 +225,8 @@ public class StreamController {
     public String watch(@PathVariable String streamId) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
-            return "redirect:/login";
+            return REDIRECT_LOGIN;
         }
-        return "viewer";
+        return VIEW_VIEWER;
     }
 }

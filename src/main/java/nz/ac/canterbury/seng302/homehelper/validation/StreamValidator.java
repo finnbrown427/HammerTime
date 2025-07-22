@@ -10,7 +10,7 @@ public class StreamValidator {
      * @param model the model to pass error messages to
      * @return whether the title meets validation
      */
-    public boolean isValidStreamTitle(String streamTitle, Model model) {
+    public boolean isInvalidStreamTitle(String streamTitle, Model model) {
         if (streamTitle == null || streamTitle.trim().isEmpty()) {
             model.addAttribute("streamTitleError", "Stream title cannot be empty");
             model.addAttribute("streamTitleClass", "is-invalid");
@@ -30,7 +30,7 @@ public class StreamValidator {
      * @param model the model to pass error messages to
      * @return whether the description meets validation
      */
-    public boolean isValidStreamDescription(String streamDescription, Model model) {
+    public boolean isInvalidStreamDescription(String streamDescription, Model model) {
         if (streamDescription == null || streamDescription.trim().isEmpty()) {
             model.addAttribute("streamDescriptionError", "Stream description cannot be empty");
             model.addAttribute("streamDescriptionClass", "is-invalid");
@@ -44,7 +44,13 @@ public class StreamValidator {
         return false;
     }
 
-    public boolean isValidStreamGenre(String streamGenre, Model model) {
+    /**
+     * Validates a stream genre is not empty
+     * @param streamGenre genre of the stream to validate
+     * @param model the model to pass error messages to
+     * @return whether the genre meets validation
+     */
+    public boolean isInvalidStreamGenre(String streamGenre, Model model) {
         if (streamGenre == null || streamGenre.trim().isEmpty()) {
             model.addAttribute("streamGenreError", "You must select a genre");
             model.addAttribute("streamGenreClass", "is-invalid");

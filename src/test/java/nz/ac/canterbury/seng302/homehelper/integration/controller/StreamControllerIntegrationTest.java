@@ -1,0 +1,127 @@
+package nz.ac.canterbury.seng302.homehelper.integration.controller;
+
+import nz.ac.canterbury.seng302.homehelper.configs.GlobalModelAttributes;
+import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
+import nz.ac.canterbury.seng302.homehelper.service.StreamService;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.web.servlet.MockMvc;
+
+import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(StreamController.class)
+public class StreamControllerIntegrationTest {
+
+    private static final String VALID_TITLE = "Valid Title";
+    private static final String VALID_DESCRIPTION = "Valid Description";
+    private static final String VALID_GENRE = "Valid Genre";
+    private static final String EMPTY_INPUT = "";
+
+    private static final String TEST_EMAIL = "test@example.com";
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockBean
+    private StreamService streamService;
+
+    @MockBean
+    private AccountService accountService;
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testStartLivestream_validInputs_redirectsToLivestreamPage() throws Exception {
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(nz.ac.canterbury.seng302.homehelper.entity.Account.class));
+        when(streamService.initialiseStream(any())).thenReturn(1L);
+
+        mockMvc.perform(post("/startLiveStream")
+                .param("title", VALID_TITLE)
+                .param("streamDescription", VALID_DESCRIPTION)
+                .param("genre", VALID_GENRE)
+                        .with(csrf()))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(redirectedUrlPattern("/stream/check?streamId=*"));
+    }
+    //todo change magic number to constant
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testStartLivestream_invalidTitle_returnsToStartStreamPageWithErrors() throws Exception {
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(nz.ac.canterbury.seng302.homehelper.entity.Account.class));
+
+        mockMvc.perform(post("/startLiveStream")
+                .param("title", EMPTY_INPUT)
+                .param("streamDescription", VALID_DESCRIPTION)
+                .param("genre", VALID_GENRE)
+                        .with(csrf()))
+            .andExpect(status().isOk())
+            .andExpect(view().name("startLivestreamPage"))
+            .andExpect(model().attribute("title", EMPTY_INPUT))
+            .andExpect(model().attribute("description", VALID_DESCRIPTION))
+            .andExpect(model().attribute("selectedGenre", VALID_GENRE));
+
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testStartLivestream_invalidDescription_returnsToStartStreamPageWithErrors() throws Exception {
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(nz.ac.canterbury.seng302.homehelper.entity.Account.class));
+
+        mockMvc.perform(post("/startLiveStream")
+                .param("title", VALID_TITLE)
+                .param("streamDescription", EMPTY_INPUT)
+                .param("genre", VALID_GENRE)
+                        .with(csrf()))
+            .andExpect(status().isOk())
+            .andExpect(view().name("startLivestreamPage"))
+            .andExpect(model().attribute("title", VALID_TITLE))
+            .andExpect(model().attribute("description", EMPTY_INPUT))
+            .andExpect(model().attribute("selectedGenre", VALID_GENRE));
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testStartLivestream_invalidGenre_returnsToStartStreamPageWithErrors() throws Exception {
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(nz.ac.canterbury.seng302.homehelper.entity.Account.class));
+
+        mockMvc.perform(post("/startLiveStream")
+                .param("title", VALID_TITLE)
+                .param("streamDescription", VALID_DESCRIPTION)
+                .param("genre", EMPTY_INPUT)
+                        .with(csrf())) // Invalid genre
+            .andExpect(status().isOk())
+            .andExpect(view().name("startLivestreamPage"))
+            .andExpect(model().attribute("title", VALID_TITLE))
+            .andExpect(model().attribute("description", VALID_DESCRIPTION))
+            .andExpect(model().attribute("selectedGenre", EMPTY_INPUT));
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testStartLivestream_invalidTitleAndDescription_returnsToStartStreamPageWithErrors() throws Exception {
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(nz.ac.canterbury.seng302.homehelper.entity.Account.class));
+
+        mockMvc.perform(post("/startLiveStream")
+                .param("title", EMPTY_INPUT)
+                .param("streamDescription", EMPTY_INPUT)
+                .param("genre", VALID_GENRE)
+                        .with(csrf()))
+            .andExpect(status().isOk())
+            .andExpect(view().name("startLivestreamPage"))
+            .andExpect(model().attribute("title", EMPTY_INPUT))
+            .andExpect(model().attribute("description", EMPTY_INPUT))
+            .andExpect(model().attribute("selectedGenre", VALID_GENRE));
+    }
+}
