@@ -520,8 +520,8 @@ public class RenovationFormController {
         List<Room> updatedRooms = roomService.getRoomsByIds(roomsSelectedIds);
 
         // Validation here
-        boolean nameError = renovationNameValidator.isValidRenovationName(newName.trim(), model, false, false, "", true);
-        boolean descriptionError = renovationDescriptionValidator.isInvalidTaskDescription(newDescription.trim(), model);
+        boolean nameError = renovationNameValidator.isValidRenovationName(newName, model, false, false, "", true);
+        boolean descriptionError = renovationDescriptionValidator.isInvalidTaskDescription(newDescription, model);
         boolean dateErrorFormat = false;
         boolean dateErrorTimeframe = false;
 
