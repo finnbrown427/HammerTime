@@ -7,8 +7,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.AddressRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
-import nz.ac.canterbury.seng302.homehelper.service.AddressService;
-import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,8 +14,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
@@ -112,7 +108,7 @@ public class EditProfileTest {
         assertNull(account.getAddress());
         assertEquals(JACK_EMAIL,account.getEmail());
 
-        result = mockMvc.perform(post("/editProfile")
+        mockMvc.perform(post("/editProfile")
                         .with(user(JACK_EMAIL).roles("CONFIRMED"))
                         .with(csrf())
                         .param("firstName", "Jane")
@@ -373,7 +369,7 @@ public class EditProfileTest {
 
     @Test
     @WithMockUser(username = "jackdough@gmail.com", password = TEST_PASSWORD, roles = "CONFIRMED")
-    void submitForm_WhitespaceValidInputs_EditsProfile() throws Exception {
+    void submitForm_WhitespaceValidInputs_EditsProfileAndRespectsWhitespacesInNames() throws Exception {
         Account retrievedUser = new Account("jackdough@gmail.com", JOHN_FNAME, DOE_LNAME, TEST_PASSWORD);
         accountService.addAccount(retrievedUser);
 
@@ -391,8 +387,8 @@ public class EditProfileTest {
                 .andExpect(redirectedUrl("/profile"));
         // Check the account has been updated
         Account editedAccount = accountService.getAccountByEmail("jimmy@gmail.com");
-        assertEquals("Jane", editedAccount.getFName());
-        assertEquals("Bleep", editedAccount.getLName());
+        assertEquals("    Jane    ", editedAccount.getFName());
+        assertEquals("    Bleep    ", editedAccount.getLName());
         // ensure password and ID  haven't changed
         assertEquals(retrievedUser.getPassword(), editedAccount.getPassword());
         assertEquals(retrievedUser.getId(), editedAccount.getId());
@@ -443,5 +439,29 @@ public class EditProfileTest {
         assertEquals(JIM_EMAIL, editedAccount.getEmail());
     }
 
-}
+    @Test
+    @WithMockUser (username = JACK_EMAIL, password = TEST_PASSWORD, roles = "CONFIRMED")
+    void submitForm_InvalidEmail_AddressFieldsNotCleared() throws Exception {
+        Account retrievedUser = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD);
+        accountService.addAccount(retrievedUser);
+        mockMvc.perform(post("/editProfile")
+                .param("firstName", JOHN_FNAME)
+                .param("lastName", DOE_LNAME)
+                .param("emailAddress", "invalid-email")
+                .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
+                .param("streetAddress", STREET_ADDRESS)
+                .param("suburb", SUBURB)
+                .param("city", CITY)
+                .param("country", COUNTRY)
+                .param("postcode", POSTCODE))
 
+            //Check that the address fields are not cleared
+            .andExpect(status().isOk())
+            .andExpect(model().attribute("streetAddress", STREET_ADDRESS))
+            .andExpect(model().attribute("suburb", SUBURB))
+            .andExpect(model().attribute("city", CITY))
+            .andExpect(model().attribute("country", COUNTRY))
+            .andExpect(model().attribute("postcode", POSTCODE));
+    }
+
+}

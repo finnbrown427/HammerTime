@@ -713,12 +713,34 @@ input:disabled {
     gap: 1rem;
     min-width: 0;
 }
-
-.task-name {
-    white-space: nowrap;
+.task-name-task-details  span{
+    white-space: pre-wrap;
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 0;
+    max-width: 600px
+}
+
+.task-description-details span{
+    white-space: break-spaces;
+    word-wrap: break-word;
+    max-width: 700px;
+    overflow: hidden;
+}
+
+.task-name {
+    white-space: pre;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    max-width: 300px
+}
+.task-description {
+    white-space: pre;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    max-width: 300px
 }
 
 @media (max-width: 576px) {
