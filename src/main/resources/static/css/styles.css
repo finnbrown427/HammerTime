@@ -58,6 +58,13 @@ label {
     opacity: 0.8;
 }
 
+#searchButton:focus {
+    outline: none;
+    background-color: #c1c1c1;
+    border: 0.5px solid #0b5dd8;
+    box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.4);
+}
+
 .submission-button {
     min-width: 80px;
     background: #7D1D25;
