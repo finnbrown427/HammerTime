@@ -53,18 +53,24 @@ public class AddressValidator {
      * @return true if the street address matches the pattern
      */
     public boolean isInvalidStreetAddress(String streetAddress, boolean errored, Model model) {
-
         streetAddress = streetAddress.trim();
-        if (!VALID_ADDRESS_PATTERN.matcher(streetAddress).matches()) {
-            model.addAttribute("streetAddressError", "Street address contains invalid characters.");
-            model.addAttribute("streetAddressClass", "is-invalid");
-            errored = true;
-        }
+
         if (streetAddress.length() > ValidationLimits.MAX_STREET_ADDRESS_LENGTH) {
             model.addAttribute("streetAddressError", "Street address exceeds maximum length of " + ValidationLimits.MAX_STREET_ADDRESS_LENGTH + " characters.");
             model.addAttribute("streetAddressClass", "is-invalid");
             errored = true;
         }
+
+        // If the address contains a number, apply strict validation to match U18 AC6
+        boolean containsNumber = streetAddress.matches(".*\\d.*");
+        String strictRegex = "^[\\p{L}\\p{N}\\s\\-'.’]+$";
+
+        if (containsNumber && !streetAddress.matches(strictRegex)) {
+            model.addAttribute("streetAddressError", "Street address contains invalid characters.");
+            model.addAttribute("streetAddressClass", "is-invalid");
+            errored = true;
+        }
+
         return errored;
     }
 

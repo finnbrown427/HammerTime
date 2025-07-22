@@ -333,6 +333,7 @@ public class RenovationFormController {
 
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(id);
 
+        model.addAttribute("address", renovationRecord.getAddress());
         model.addAttribute("displayName", renovationRecord.getName());
         model.addAttribute("renovationDescription", renovationRecord.getRenovationDescription());
         model.addAttribute("displayRenovationDescription", renovationRecord.getRenovationDescription());
