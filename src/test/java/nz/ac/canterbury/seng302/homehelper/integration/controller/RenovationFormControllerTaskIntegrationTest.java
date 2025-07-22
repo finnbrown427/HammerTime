@@ -23,6 +23,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -56,7 +57,8 @@ public class RenovationFormControllerTaskIntegrationTest {
     private static final String RENO_DESCRIPTION = "Living room renovation";
     private static final String ROOM_NAME1 = "Living Room";
     private static final String ROOM_NAME2 = "Bedroom";
-
+    private static final String DETAILS_TAB = "details";
+    private static final String CALENDAR_TAB = "calendar";
 
     @Autowired
     private RenovationRecordRepository renovationRecordRepository;
@@ -141,9 +143,10 @@ public class RenovationFormControllerTaskIntegrationTest {
                         .param("name", VALID_TASK_NAME)
                         .param("taskDescription", VALID_TASK_DESCRIPTION)
                         .param("roomSelection", (String) null)
-                        .param("taskDueDate", ""))
+                        .param("taskDueDate", "")
+                        .param("returnTo", DETAILS_TAB))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + DETAILS_TAB));
 
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
         Long newTaskId = updatedRenovationRecord.getTasks().getLast().getId();
@@ -171,10 +174,10 @@ public class RenovationFormControllerTaskIntegrationTest {
                         .param("name", VALID_TASK_NAME)
                         .param("taskDescription", VALID_TASK_DESCRIPTION)
                         .param("roomSelection", roomList.get(0).toString(), roomList.get(1).toString())
-                        .param("taskDueDate", VALID_TASK_DUE_DATE))
+                        .param("taskDueDate", VALID_TASK_DUE_DATE)
+                        .param("returnTo", DETAILS_TAB))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
-
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + DETAILS_TAB));
 
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
         Long newTaskId = updatedRenovationRecord.getTasks().getLast().getId();
@@ -259,10 +262,10 @@ public class RenovationFormControllerTaskIntegrationTest {
                         .param("name", VALID_TASK_NAME)
                         .param("taskDescription", VALID_EMOJI_TASK_DESCRIPTION)
                         .param("roomSelection", roomList.get(0).toString(), roomList.get(1).toString())
-                        .param("taskDueDate", VALID_TASK_DUE_DATE))
+                        .param("taskDueDate", VALID_TASK_DUE_DATE)
+                        .param("returnTo", DETAILS_TAB))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
-
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + DETAILS_TAB));
 
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
         Long newTaskId = updatedRenovationRecord.getTasks().getLast().getId();
@@ -316,5 +319,64 @@ public class RenovationFormControllerTaskIntegrationTest {
         Assertions.assertEquals(VALID_TASK_NAME, updatedTask.getName());
         Assertions.assertEquals(VALID_TASK_DESCRIPTION, updatedTask.getDescription());
         Assertions.assertEquals(2, updatedTask.getRooms().size());
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testGetCreateRenovationRecordTaskPage_UserComesFromRenovationDetailsPageOnDetailsTab_ReturnToDetailsParameterSetInModelCorrectly() throws Exception {
+        Mockito.when(accountService.checkRenovationRecordBelongsToUser(account, existingRenovationRecordId))
+                .thenReturn(true);
+
+        mockMvc.perform(get("/createRenovationTask/{id}", existingRenovationRecordId))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("returnTo", DETAILS_TAB));
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testGetCreateRenovationRecordTaskPage_UserComesFromRenovationDetailsPageOnCalendarTab_ReturnToDetailsParameterSetInModelCorrectly() throws Exception {
+        Mockito.when(accountService.checkRenovationRecordBelongsToUser(account, existingRenovationRecordId))
+                .thenReturn(true);
+
+        mockMvc.perform(get("/createCalendarTask/{id}?date=" + VALID_TASK_DUE_DATE, existingRenovationRecordId))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("returnTo", CALENDAR_TAB));
+    }
+
+    @Test
+    void testCreateRenovationRecordTask_UserCameFromRenovationDetailsPageOnDetailsTab_ReturnToDetailsTab() throws Exception {
+        mockMvc.perform(post("/createRenovationTask/{id}", existingRenovationRecordId)
+                        .param("name", VALID_TASK_NAME)
+                        .param("taskDescription", VALID_TASK_DESCRIPTION)
+                        .param("roomSelection", roomList.get(0).toString(), roomList.get(1).toString())
+                        .param("taskDueDate", VALID_TASK_DUE_DATE)
+                        .param("returnTo", DETAILS_TAB))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + DETAILS_TAB));
+    }
+
+    @Test
+    void testCreateRenovationRecordTask_UserCameFromRenovationDetailsPageOnCalendarTab_ReturnToCalendarTab() throws Exception {
+        mockMvc.perform(post("/createRenovationTask/{id}", existingRenovationRecordId)
+                        .param("name", VALID_TASK_NAME)
+                        .param("taskDescription", VALID_TASK_DESCRIPTION)
+                        .param("roomSelection", roomList.get(0).toString(), roomList.get(1).toString())
+                        .param("taskDueDate", VALID_TASK_DUE_DATE)
+                        .param("returnTo", CALENDAR_TAB))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + CALENDAR_TAB + "&date=" + VALID_TASK_DUE_DATE));
+    }
+
+    @Test
+    void testCreateRenovationRecordTask_ValidationFormError_UserNotRedirectedAndReturnToTabPersisted() throws Exception {
+        mockMvc.perform(post("/createRenovationTask/{id}", existingRenovationRecordId)
+                        .param("name", INVALID_TASK_NAME)
+                        .param("taskDescription", VALID_TASK_DESCRIPTION)
+                        .param("roomSelection", roomList.get(0).toString(), roomList.get(1).toString())
+                        .param("taskDueDate", VALID_TASK_DUE_DATE)
+                        .param("returnTo", DETAILS_TAB))
+                .andExpect(status().is2xxSuccessful())
+                .andExpect(model().attributeExists("returnTo"))
+                .andExpect(model().attribute("returnTo", DETAILS_TAB));
     }
 }

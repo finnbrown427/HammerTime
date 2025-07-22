@@ -89,57 +89,57 @@
 
             <div class="tab-content mt-3" id="renovationTabsContent" >
                 <div class="tab-pane fade show active" id="detailsContent" role="tabpanel" aria-labelledby="details-tab">
-                <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-stretch">
-                    <div class=" col-11 col-xl-4 m-4">
-                        <div class="mb-3">
-                            <span style="font-size: 1.1rem; color: #555; font-style: italic; white-space: pre-wrap; display: block;"
-                                  th:utext="${#strings.escapeXml(renovationRecord.getRenovationDescription()).replaceAll('\n','<br/>')}">None</span>
-                        </div>
-                        <div class="mb-2">
-                            <span style="font-weight: 500;">Rooms:</span>
-                            <div class="ms-3">
-                                <ul>
-                                    <li th:each="room : ${renovationRecord.rooms}" th:text="${room.name}"></li>
-                                </ul>
+                    <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-stretch">
+                        <div class=" col-11 col-xl-4 m-4">
+                            <div class="mb-3">
+                                <span style="font-size: 1.1rem; color: #555; font-style: italic; white-space: pre-wrap; display: block;"
+                                      th:utext="${#strings.escapeXml(renovationRecord.getRenovationDescription()).replaceAll('\n','<br/>')}">None</span>
                             </div>
-                        </div>
-                        <br>
-                        <div th:if="${renovationRecord.address != null && renovationRecord.address.streetAddress !=''}">
-                            <span style="font-weight: 500;">Address:</span>
-                            <p class="ms-3 mb-0 truncate" th:text="${renovationRecord.address.streetAddress}">None</p>
-                            <p class="ms-3 mb-0 truncate" th:text="${renovationRecord.address.suburb}">None</p>
-                            <p class="ms-3 mb-0 truncate" th:text="${renovationRecord.address.city} + ' ' + ${renovationRecord.address.postcode}">None</p>
-                            <p class="ms-3 mb-0 truncate" th:text="${renovationRecord.address.country}">None</p>
-                        </div>
+                            <div class="mb-2">
+                                <span style="font-weight: 500;">Rooms:</span>
+                                <div class="ms-3">
+                                    <ul>
+                                        <li th:each="room : ${renovationRecord.rooms}" th:text="${room.name}"></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <br>
+                            <div th:if="${renovationRecord.address != null && renovationRecord.address.streetAddress !=''}">
+                                <span style="font-weight: 500;">Address:</span>
+                                <p class="ms-3 mb-0 truncate" th:text="${renovationRecord.address.streetAddress}">None</p>
+                                <p class="ms-3 mb-0 truncate" th:text="${renovationRecord.address.suburb}">None</p>
+                                <p class="ms-3 mb-0 truncate" th:text="${renovationRecord.address.city} + ' ' + ${renovationRecord.address.postcode}">None</p>
+                                <p class="ms-3 mb-0 truncate" th:text="${renovationRecord.address.country}">None</p>
+                            </div>
 
-                    </div>
-                    <!--Next few lines adapted from ChatGPT using the following prompt:
-                     How do I change between a vertical line and a horizontal line when switching between mobile view and laptop view on a web application using bootstrap
-                    The first line makes a vertical line (rule) that is none for small screens and displays for medium screens or above
-                    The second line makes a horizontal line (rule) that shows for small and doesn't for medium screens or above,-->
-                    <div class="col-xl-1 d-none d-xl-flex justify-content-center">
-                        <div style="height: 100%; width: 1px; background-color: rgba(0, 0, 0, 0.25);"></div>
-                    </div>
-                    <hr class="d-block d-xl-none mx-3"/>
-
-                    <div class="col-11 col-xl-6 m-4">
-                        <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-2">
-                            <h4>Tasks:</h4>
-                            <a th:if="${userOwnsRecord}" th:href="@{/createRenovationTask/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary ">Add New Task</a>
                         </div>
-                        <div id="taskListContainer"
-                             th:insert="~{fragments/taskList :: taskList(${pagedTasks}, ${currentPage}, ${totalPages}, ${baseUrl})}">
+                        <!--Next few lines adapted from ChatGPT using the following prompt:
+                         How do I change between a vertical line and a horizontal line when switching between mobile view and laptop view on a web application using bootstrap
+                        The first line makes a vertical line (rule) that is none for small screens and displays for medium screens or above
+                        The second line makes a horizontal line (rule) that shows for small and doesn't for medium screens or above,-->
+                        <div class="col-xl-1 d-none d-xl-flex justify-content-center">
+                            <div style="height: 100%; width: 1px; background-color: rgba(0, 0, 0, 0.25);"></div>
+                        </div>
+                        <hr class="d-block d-xl-none mx-3"/>
+
+                        <div class="col-11 col-xl-6 m-4">
+                            <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-2">
+                                <h4>Tasks:</h4>
+                                <a th:if="${userOwnsRecord}" th:href="@{/createRenovationTask/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary ">Add New Task</a>
+                            </div>
+                            <div id="taskListContainer"
+                                 th:insert="~{fragments/taskList :: taskList(${pagedTasks}, ${currentPage}, ${totalPages}, ${baseUrl})}">
+                            </div>
                         </div>
                     </div>
                 </div>
+
+                <div class="tab-pane fade" id="calendarContent" role="tabpanel" aria-labelledby="calendar-tab">
+                    <div th:insert="~{fragments/calendar :: calendar}"></div>
+                </div>
             </div>
         </div>
-            <div class="tab-pane fade" id="calendarContent" role="tabpanel" aria-labelledby="calendar-tab">
-                <div th:insert="~{fragments/calendar :: calendar}"></div>
-            </div>
-
     </div>
-</div>
 
     <div id="pageInfo"
          th:data-current-page="${currentPage}"
@@ -175,8 +175,11 @@
 <script th:src="@{/javascript/paginationPageCalculation.js}"></script>
 
 <script th:inline="javascript">
-        window.CalendarConfig = {
-        calendarTaskList: /*[[${renovationRecordTasks}]]*/ []
+    window.CalendarConfig = {
+        calendarTaskList: /*[[${renovationRecordTasks}]]*/ [],
+        contextPath: /*[[@{/}]]*/ '',
+        renovationRecordId: /*[[${renovationRecord.id}]]*/ '',
+        userOwnsRecord: /*[[${userOwnsRecord}]]*/ false,
     };
     /*]]>*/
 </script>
@@ -188,22 +191,6 @@
         // This JS makes the calendar tabs tabbable for NFR2. Note that arrow keys can still be used
         const tabs = document.querySelectorAll('.nav-tabs .nav-link');
 
-        // save current tab
-        const currentTabId = localStorage.getItem('activeRenovationTab');
-        if (currentTabId) {
-            const currentTab = document.getElementById(currentTabId);
-            if (currentTab) {
-                currentTab.click();
-            }
-        }
-
-        tabs.forEach(tab => {
-            tab.addEventListener('shown.bs.tab', function (e) {
-                localStorage.setItem('activeRenovationTab', e.target.id);
-            });
-        });
-
-
         function makeTabsTabbable() {
             tabs.forEach(tab => tab.setAttribute('tabindex', '0'));
         }
@@ -214,4 +201,36 @@
         document.getElementById('renovationTabs')
             .addEventListener('shown.bs.tab', makeTabsTabbable);
     });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        function updateTabParam(tabName) {
+            const url = new URL(window.location);
+            url.searchParams.set('tab', tabName);
+            history.replaceState(null, '', url);
+        }
+
+        document.getElementById('calendar-tab').addEventListener('click', function () {
+            updateTabParam('calendar');
+        });
+
+        document.getElementById('details-tab').addEventListener('click', function () {
+            updateTabParam('details');
+        });
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('tab') === 'calendar') {
+            const calendarTab = document.getElementById('calendar-tab');
+            if (calendarTab) {
+                calendarTab.click();
+            }
+            const date = urlParams.get('date');
+            if (date) {
+                window.setCalendarDate(date);
+            }
+        }
+    });
 </script>
+
+
