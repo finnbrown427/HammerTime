@@ -153,7 +153,11 @@ public class AccountController {
             Account account =  new Account(email, firstName, lastName, "");
             account.setAddress(address);
             model.addAttribute("account", account);
-
+            model.addAttribute("streetAddress", streetAddress);
+            model.addAttribute("suburb", suburb);
+            model.addAttribute("city", city);
+            model.addAttribute("country", country);
+            model.addAttribute("postcode", postcode);
             return "editProfilePage";
         } else {
             Address oldAddress = accountService.getAccountByEmail(currentUserEmail).getAddress();
@@ -252,6 +256,7 @@ public class AccountController {
             model.addAttribute("city",city);
             model.addAttribute("country", country);
             model.addAttribute("postcode", postcode);
+            model.addAttribute("address", new nz.ac.canterbury.seng302.homehelper.entity.Address(streetAddress, suburb, city, country, postcode));
             return "registrationPage";
         } else {
             Account account = new Account(email, firstName, lastName, password);

@@ -2,11 +2,9 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
 
-import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
-import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AddressService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits;
@@ -18,7 +16,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.servlet.ModelAndView;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
@@ -43,6 +43,7 @@ public class AccountRegisterIntegrationTest {
     private static final String CITY = "Christchurch";
     private static final String COUNTRY = "USA";
     private static final String POSTCODE = "1234";
+    private static final String INVALID_FIRST_NAME = "😂Brooooo ts name is not valid??";
 
     @Autowired
     private AccountRepository accountRepository; //Autowire a real service
@@ -73,7 +74,7 @@ public class AccountRegisterIntegrationTest {
                 .param("username", "johnnydepp@gmail.com")
                 .param("password", VALID_PASSWORD)
                 .param("confirmPassword", VALID_PASSWORD)
-                .param("streetAddress",STREET_ADDRESS)
+                .param("streetAddress", STREET_ADDRESS)
                 .param("suburb", SUBURB)
                 .param("city", CITY)
                 .param("country", COUNTRY)
@@ -127,7 +128,7 @@ public class AccountRegisterIntegrationTest {
                 .param("username", "janedoe@gmail.com")
                 .param("password", "P@ssword1")
                 .param("confirmPassword", "P@ssword1")
-                .param("streetAddress",STREET_ADDRESS)
+                .param("streetAddress", STREET_ADDRESS)
                 .param("suburb", SUBURB)
                 .param("city", CITY)
                 .param("postcode", POSTCODE));
@@ -147,7 +148,7 @@ public class AccountRegisterIntegrationTest {
                 .param("username", "janeoe@gmail.com")
                 .param("password", "P@ssword2")
                 .param("confirmPassword", "P@ssword2")
-                .param("streetAddress","12 Ilam Road")
+                .param("streetAddress", "12 Ilam Road")
                 .param("suburb", "Redwood")
                 .param("city", CITY)
                 .param("postcode", POSTCODE));
@@ -157,6 +158,7 @@ public class AccountRegisterIntegrationTest {
 
         Mockito.verify(emailService, Mockito.times(0)).sendConfirmationEmail(Mockito.eq("janeoe@gmail.com"), Mockito.anyString());
     }
+
     @Test
     void submitFormCreatesAccount_validAddressData_AddressCreatedAndAccountCreatedAndEmailSent() throws Exception {
         // Perform the registration request
@@ -166,7 +168,7 @@ public class AccountRegisterIntegrationTest {
                 .param("username", "johnnydepp@gmail.com")
                 .param("password", VALID_PASSWORD)
                 .param("confirmPassword", VALID_PASSWORD)
-                .param("streetAddress",STREET_ADDRESS)
+                .param("streetAddress", STREET_ADDRESS)
                 .param("suburb", SUBURB)
                 .param("city", CITY)
                 .param("country", COUNTRY)
@@ -194,7 +196,7 @@ public class AccountRegisterIntegrationTest {
                 .param("username", "johnnydepp2@gmail.com")
                 .param("password", VALID_PASSWORD)
                 .param("confirmPassword", VALID_PASSWORD)
-                .param("streetAddress","x".repeat(ValidationLimits.MAX_STREET_ADDRESS_LENGTH + 1))
+                .param("streetAddress", "x".repeat(ValidationLimits.MAX_STREET_ADDRESS_LENGTH + 1))
                 .param("suburb", SUBURB)
                 .param("city", CITY)
                 .param("country", COUNTRY)
@@ -206,6 +208,46 @@ public class AccountRegisterIntegrationTest {
 
         Mockito.verify(emailService, Mockito.times(0)).sendConfirmationEmail(Mockito.eq("johnnydepp2@gmail.com"), Mockito.anyString());
 
+    }
+
+    @Test
+    void submitRegistrationForm_InvalidFirstName_AddressFieldsNotCleared() throws Exception {
+        String streetAddress = STREET_ADDRESS;
+        String suburb = SUBURB;
+        String city = CITY;
+        String country = COUNTRY;
+        String postcode = POSTCODE;
+
+        MvcResult mvcResult = mockMvc.perform(post("/register")
+                        .param("firstName", INVALID_FIRST_NAME)
+                        .param("lastName", LAST_NAME)
+                        .param("username", "addressnotcleared@gmail.com")
+                        .param("password", VALID_PASSWORD)
+                        .param("confirmPassword", VALID_PASSWORD)
+                        .param("streetAddress", streetAddress)
+                        .param("suburb", suburb)
+                        .param("city", city)
+                        .param("country", country)
+                        .param("postcode", postcode))
+                .andExpect(result -> {
+                    String view = result.getResponse().getForwardedUrl();
+                    Assertions.assertTrue(view != null && view.contains("registrationPage"));
+                })
+                .andReturn();
+
+        // Ensure account not created
+        Account retrievedUser = accountRepository.findByEmail("addressnotcleared@gmail.com");
+        Assertions.assertNull(retrievedUser);
+        Mockito.verify(emailService, Mockito.times(0)).sendConfirmationEmail(Mockito.eq("addressnotcleared@gmail.com"), Mockito.anyString());
+
+        // Check address fields are not cleared
+        ModelAndView mav = mvcResult.getModelAndView();
+        Assertions.assertNotNull(mav);
+        Assertions.assertEquals(streetAddress, mav.getModel().get("streetAddress"));
+        Assertions.assertEquals(suburb, mav.getModel().get("suburb"));
+        Assertions.assertEquals(city, mav.getModel().get("city"));
+        Assertions.assertEquals(country, mav.getModel().get("country"));
+        Assertions.assertEquals(postcode, mav.getModel().get("postcode"));
     }
 
 }
