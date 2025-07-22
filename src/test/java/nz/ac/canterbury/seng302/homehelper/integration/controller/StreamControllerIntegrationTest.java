@@ -1,8 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
+import nz.ac.canterbury.seng302.homehelper.configs.GlobalModelAttributes;
+import nz.ac.canterbury.seng302.homehelper.controller.RenovationFormController;
 import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
+import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.StreamService;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -33,6 +37,15 @@ public class StreamControllerIntegrationTest {
 
     @MockBean
     private AccountService accountService;
+
+    @MockBean
+    private TagService tagService;
+
+    @Autowired
+    private StreamController streamController;
+
+    @MockBean
+    private RenovationRecordService renovationRecordService;
 
     @Test
     @WithMockUser(roles = "CONFIRMED")
