@@ -16,9 +16,7 @@ public class NameValidator {
      */
     public boolean validateNames(String firstName, String lastName, Model model) {
         boolean errored = false;
-        firstName = firstName.trim();
-        lastName = lastName.trim();
-        if (formValidation.inputEmpty(firstName)) {
+        if (formValidation.inputEmpty(firstName.trim())) {
             model.addAttribute("firstNameError", "First name cannot be empty"); // This is how we pass through an error message to the input field
             model.addAttribute("firstNameClass", "is-invalid"); // NOTE: is-invalid is a built-in class that sets the border of a form input to red and adds a little icon too
             errored = true;

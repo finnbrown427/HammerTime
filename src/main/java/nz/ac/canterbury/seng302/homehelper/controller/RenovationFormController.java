@@ -269,8 +269,8 @@ public class RenovationFormController {
         }
 
         // Validation here
-        boolean nameError = renovationNameValidator.isValidRenovationName(taskName.trim(), model, false, false, "", true);
-        boolean descriptionError = renovationDescriptionValidator.isInvalidTaskDescription(taskDescription.trim(), model);
+        boolean nameError = renovationNameValidator.isValidRenovationName(taskName, model, false, false, "", true);
+        boolean descriptionError = renovationDescriptionValidator.isInvalidTaskDescription(taskDescription, model);
         boolean dateErrorFormat = false;
         boolean dateErrorTimeframe = false;
 
@@ -290,7 +290,7 @@ public class RenovationFormController {
             return "createRenovationTaskPage";
         }
 
-        Task newTask = new Task(renovationRecord, taskName.trim(), taskDescription.trim(), chosenRooms, parsedDueDate);
+        Task newTask = new Task(renovationRecord, taskName, taskDescription, chosenRooms, parsedDueDate);
 
         // add task to reno record
         List<Task> newTaskList = renovationRecord.getTasks();
@@ -520,8 +520,8 @@ public class RenovationFormController {
         List<Room> updatedRooms = roomService.getRoomsByIds(roomsSelectedIds);
 
         // Validation here
-        boolean nameError = renovationNameValidator.isValidRenovationName(newName.trim(), model, false, false, "", true);
-        boolean descriptionError = renovationDescriptionValidator.isInvalidTaskDescription(newDescription.trim(), model);
+        boolean nameError = renovationNameValidator.isValidRenovationName(newName, model, false, false, "", true);
+        boolean descriptionError = renovationDescriptionValidator.isInvalidTaskDescription(newDescription, model);
         boolean dateErrorFormat = false;
         boolean dateErrorTimeframe = false;
 
@@ -542,7 +542,7 @@ public class RenovationFormController {
             return "editRenovationTaskPage";
         }
 
-        taskService.saveEdits(originalTask, newName.trim(), newDescription.trim(), parsedDueDate, updatedRooms);
+        taskService.saveEdits(originalTask, newName, newDescription, parsedDueDate, updatedRooms);
         if ("taskDetails".equals(returnTo)) {
             model.addAttribute("page", page);
             model.addAttribute("pageSize", pageSize);
@@ -585,8 +585,8 @@ public class RenovationFormController {
      * @param selectedRooms renovation task room list
      */
     private void resetTaskModel(Model model, String taskName, String taskDescription, String dueDate, List<Room> selectedRooms) {
-        model.addAttribute("displayName", taskName.trim());
-        model.addAttribute("displayTaskDescription", taskDescription.trim());
+        model.addAttribute("displayName", taskName);
+        model.addAttribute("displayTaskDescription", taskDescription);
         model.addAttribute("displayDate", dueDate);
         model.addAttribute("selectedRooms", selectedRooms);
     }
