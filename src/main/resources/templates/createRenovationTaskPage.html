@@ -50,7 +50,7 @@
           <div>
             <label for="taskDueDate" class="form-label">Due Date</label>
             <input id="taskDueDate" name="taskDueDate" class="form-control" th:value="*{displayDate}" th:name="taskDueDate" th:classappend="${dateClass}" type="date" />
-            <div class="invalid-feedback" th:text="${dateError}"></div>
+            <div id="dateError" class="invalid-feedback" th:text="${dateError}"></div>
           </div>
         </div>
         <div class="col-md-6">
