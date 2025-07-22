@@ -25,9 +25,11 @@ async function initializeMediaDevices() {
         // Enable recording button once everything is set up
         document.getElementById('startRecording').disabled = false;
 
+        mediaPermissionDenied = false;
     } catch (error) {
         console.error('Error accessing media devices:', error);
         alert('Error accessing camera or microphone. Please ensure you have granted the necessary permissions.');
+        mediaPermissionDenied = true;
     }
 }
 
@@ -78,5 +80,18 @@ document.addEventListener('DOMContentLoaded', () => {
     // Add event listeners to buttons
     document.getElementById('startRecording').addEventListener('click', startRecording);
     document.getElementById('stopRecording').addEventListener('click', stopRecording);
-    document.getElementById('proceedToStream').addEventListener('click', proceedToStream);
+
+    const startStreamBtn = document.getElementById('proceedToStream');
+    if (startStreamBtn) {
+        startStreamBtn.addEventListener('click', function(event) {
+            if (mediaPermissionDenied) {
+                alert('Error accessing camera or microphone. Please ensure you have granted the necessary permissions.');
+                startStreamBtn.removeEventListener('click', proceedToStream);
+                event.preventDefault();
+            } else {
+                proceedToStream();
+                event.preventDefault();
+            }
+        });
+    }
 });

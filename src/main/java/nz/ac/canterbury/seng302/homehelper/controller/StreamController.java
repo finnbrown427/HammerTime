@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Task;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 
+import nz.ac.canterbury.seng302.homehelper.validation.StreamValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +17,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -28,7 +30,22 @@ public class StreamController {
     private final StreamService streamService;
     private final RenovationRecordService renovationRecordService;
     private final AccountService accountService;
+    private final StreamValidator streamValidator = new StreamValidator();
     boolean errored = false;
+    private final List<String> genres = List.of(
+            "DIY Tutorial",
+            "Tool & Product Demo",
+            "Before-and-After Reveal",
+            "Progress Check-In",
+            "Budget Breakdown",
+            "Style Showcase",
+            "Material Spotlight",
+            "Quick Fixes & Hacks",
+            "Troubleshooting Clinic",
+            "Just Chatting",
+            "Other"
+    );
+
 
     @Autowired
     public StreamController(StreamService streamService, RenovationRecordService renovationRecordService, AccountService accountService) {
@@ -56,19 +73,6 @@ public class StreamController {
 
         model.addAttribute("publicRecords", renovationRecordService.getPublicRecordsByAccountId(accountId));
 
-        List<String> genres = List.of(
-                "DIY Tutorial",
-                "Tool & Product Demo",
-                "Before-and-After Reveal",
-                "Progress Check-In",
-                "Budget Breakdown",
-                "Style Showcase",
-                "Material Spotlight",
-                "Quick Fixes & Hacks",
-                "Troubleshooting Clinic",
-                "Just Chatting",
-                "Other"
-        );
         model.addAttribute("genres", genres);
 
         return "startLivestreamPage";
@@ -79,7 +83,7 @@ public class StreamController {
      * Validates and creates a stream and redirects to AV checks
      * @param streamTitle title of stream
      * @param streamDescription description of stream
-     * @param genre genre of stream
+     * @param selectedGenre genre of stream
      * @param renovationRecord linked renovation record
      * @param renovationRecordTasks linked tasks
      * @param redirectAttributes redirect attributes for form
@@ -89,21 +93,37 @@ public class StreamController {
     @PostMapping("/startLiveStream")
     public String submitStartStream(@RequestParam(name = "title") String streamTitle,
                                     @RequestParam(name = "streamDescription") String streamDescription,
-                                    @RequestParam(name = "genre") String genre,
+                                    @RequestParam(name = "genre") String selectedGenre,
                                     @RequestParam(name = "RenovationRecord", required = false) RenovationRecord renovationRecord,
                                     @RequestParam(name = "RenovationRecordTasks", required = false) List<Task> renovationRecordTasks,
                                     RedirectAttributes redirectAttributes,
                                     Model model) {
         String accountEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(accountEmail);
+        Long accountId = account.getId();
         errored = false;
 
-        //todo validation here
+        boolean isInvalidTitle = streamValidator.isInvalidStreamTitle(streamTitle, model);
+        boolean isInvalidDescription = streamValidator.isInvalidStreamDescription(streamDescription, model);
+        boolean isInvalidGenre = streamValidator.isInvalidStreamGenre(selectedGenre, model);
 
+        errored = isInvalidTitle || isInvalidDescription || isInvalidGenre;
         if (errored) {
-            //todo error handling
+            model.addAttribute("selectedGenre", selectedGenre);
+            model.addAttribute("title", streamTitle);
+            model.addAttribute("description", streamDescription);
+            model.addAttribute("genres", genres);
+            model.addAttribute("renovationRecord", renovationRecord);
+            model.addAttribute("publicRecords", renovationRecordService.getPublicRecordsByAccountId(accountId));
+            model.addAttribute("renovationRecordTasks", renovationRecordTasks);
+            if (renovationRecordTasks != null) {
+                List<Long> selectedTaskIds = renovationRecordTasks.stream().map(Task::getId).collect(Collectors.toList());
+                model.addAttribute("selectedTaskIds", selectedTaskIds);
+            } else {
+                model.addAttribute("selectedTaskIds", Collections.emptyList());
+            }
         } else {
-            Livestream stream = new Livestream(streamTitle, streamDescription, genre, renovationRecord, account, renovationRecordTasks);
+            Livestream stream = new Livestream(streamTitle, streamDescription, selectedGenre, renovationRecord, account, renovationRecordTasks);
             long id = streamService.initialiseStream(stream);
             redirectAttributes.addAttribute("streamId", id);
             return "redirect:/stream/check";
