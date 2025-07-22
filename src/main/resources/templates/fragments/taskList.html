@@ -11,6 +11,14 @@
                         [[${task.name}]]
                     </h5>
                 </div>
+
+                <div class="task-actions">
+                    <a th:if="${userOwnsRecord}"
+                       th:href="@{/editRenovationTask/{id}(id=${task.id}, page=${currentPage}, pageSize=${pagedTasks.size()}, returnTo='renovationDetails')}"
+                       class="btn btn-primary">
+                        Edit Task
+                    </a>
+                </div>
             </div>
             <div class="ps-2">
                 <p class="mb-1"
@@ -27,13 +35,6 @@
                 </div>
             </div>
         </a>
-        <div class="task-actions">
-            <a th:if="${userOwnsRecord}"
-               th:href="@{/editRenovationTask/{id}(id=${task.id}, page=${currentPage}, pageSize=${pagedTasks.size()}, returnTo='renovationDetails')}"
-               class="btn btn-primary">
-                Edit Task
-            </a>
-        </div>
     </div>
 
     <div th:insert="~{fragments/pagination :: pagination(${currentPage}, ${totalPages}, ${baseUrl})}"></div>

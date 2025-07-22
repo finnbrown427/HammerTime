@@ -24,6 +24,7 @@
     <input type="hidden" th:field="*{id}" th:value="${renovationRecord.id}" />
     <h4 class="card-title mb-4" style="font-weight: bold;">Add New Renovation Task</h4>
     <form th:action="@{/createRenovationTask/{id}(id=${renovationRecord.id})}" method="post">
+      <input type="hidden" name="returnTo" th:value="${returnTo}" />
       <div class="mb-3">
         <div>
           <label for="name" class="form-label label-alternate">Name</label>
@@ -71,7 +72,8 @@
         </div>
       </div>
       <button type="submit" class="btn submission-button" style="margin-right: 5px;">Create</button>
-      <a th:href="@{/{id}/renovationDetails(id=${renovationRecord.id})}" class="btn secondary-button">Cancel</a>
+      <a th:if="${returnTo == 'calendar'}" th:href="@{/{id}/renovationDetails(id=${renovationRecord.id}, tab='calendar', date=${displayDate})}"  class="btn secondary-button">Cancel</a>
+      <a th:if="${returnTo != 'calendar'}" th:href="@{/{id}/renovationDetails(id=${renovationRecord.id})}"  class="btn secondary-button">Cancel</a>
     </form>
   </div>
 </div>
