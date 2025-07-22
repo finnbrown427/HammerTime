@@ -1,6 +1,9 @@
 # SENG302 Home Helper Project - Team 700
 Welcome to Home Helper! This is a basic project using ```gradle```, ```Spring Boot```, ```Thymeleaf```, and ```GitLab CI```.
 
+The Home Helper team is committed to creating the ideal interface for renovators, designers, builders and anyone else intrested in home improvements.
+We are a passionate team of developers that are dedicated to making home improvement projects more efficient and stress-free.
+
 ## Contributors
 
 - SENG302 teaching team
