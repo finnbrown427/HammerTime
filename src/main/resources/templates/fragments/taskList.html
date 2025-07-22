@@ -22,10 +22,8 @@
                 </div>
             </div>
             <div class="ps-2">
-                <p class="mb-1"
-                   th:text="${#strings.length(task.description) > 100
-               ? #strings.substring(task.description,0,100) + '…'
-               : task.description}">
+                <p class="mb-1 task-description"
+                   th:text="${task.description}">
                 </p>
                 <div class="text-end">
                     <small class="text-muted"
