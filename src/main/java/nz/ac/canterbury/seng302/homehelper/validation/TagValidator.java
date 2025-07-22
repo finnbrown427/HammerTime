@@ -41,6 +41,16 @@ public class TagValidator {
             return tagNameErrors;
         }
 
+        if (tagName.length() > ValidationLimits.MAX_TAG_LENGTH){
+            errored = true;
+            message = "Tag name cannot not exceed " + ValidationLimits.MAX_TAG_LENGTH + " characters";
+
+            Map<String, String> tagNameErrors = new HashMap<>();
+            tagNameErrors.put("message", message);
+            tagNameErrors.put("errored", String.valueOf(errored));
+            return tagNameErrors;
+        }
+
         tagName = tagName.trim();
         if (!formValidation.correctTagRequirements(tagName)) {
             errored = true;

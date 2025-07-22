@@ -33,14 +33,15 @@
             </div>
             <div class="form-floating mb-3">
                 <select id="genre" name="genre" class="form-control w-100">
-                    <option value="" disabled selected class="text-muted">Genre</option>
+                    <option value="" selected></option>
                     <option th:each="genre : ${genres}" th:value="${genre}" th:text="${genre}"></option>
                 </select>
+                <label for="genre">Genre</label>
             </div>
 
             <div class="form-floating mb-3">
                 <select id="renovationRecord" name="RenovationRecord" class="form-control w-100">
-                    <option value="" selected class="text-muted">Link My Renovation Record</option>
+                    <option value="" selected></option>
                     <option th:each="record : ${publicRecords}" th:value="${record.id}" th:text="${record.name}"></option>
                 </select>
                 <label for="renovationRecord">Renovation Record</label>
@@ -59,7 +60,7 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn submission-button" style="margin-right: 5px;">Start Stream</button>
+            <button type="submit" class="btn submission-button" style="margin-right: 5px;">Start Stream Setup</button>
             <a th:href="@{/myRenovations}" class="btn secondary-button">Cancel</a>
         </form>
     </div>

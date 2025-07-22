@@ -25,7 +25,7 @@ label {
 .navbar-browse-button {
     background: white;
     color: black;
-    width: 180px;
+    width: 190px;
     box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
 }
 .navbar-browse-button:hover {
@@ -42,12 +42,27 @@ label {
     background: #b3b3b3;
 }
 
+.navbar-button:focus,
+.navbar-browse-button:focus {
+    outline: none;
+    background-color: #c1c1c1;
+    border: 0.5px solid #0b5dd8;
+    box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.4);
+}
+
 .search-button:hover {
     opacity: 0.8;
 }
 
 .close-search-button:hover {
     opacity: 0.8;
+}
+
+#searchButton:focus {
+    outline: none;
+    background-color: #c1c1c1;
+    border: 0.5px solid #0b5dd8;
+    box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.4);
 }
 
 .submission-button {
@@ -707,11 +722,6 @@ input:disabled {
 }
 
 @media (max-width: 576px) {
-    .task-header {
-        grid-template-columns: 1fr;
-        gap: 0.5rem;
-    }
-
     .task-actions {
         text-align: right;
     }

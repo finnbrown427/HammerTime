@@ -9,7 +9,7 @@
 <div class="container mt-5">
 
     <div th:fragment="navbar_general(content, link)">
-        <nav class="navbar navbar-expand-lg navbar-light"
+        <nav class="navbar navbar-expand-xxl navbar-light"
              style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%); height: 60px;">
             <div class="container-fluid d-flex align-items-center" style="margin-right: 0;">
                 <div class="d-flex align-items-center" style="gap: 0.5rem;">
@@ -22,7 +22,7 @@
     </div>
 
     <div th:fragment="navbar_general_with_search(content, link)">
-        <nav class="navbar navbar-expand-lg navbar-light"
+        <nav class="navbar navbar-expand-xxl navbar-light"
              style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%); height: 60px;">
             <div class="container-fluid d-flex align-items-center justify-content-between">
                 <a class="navbar-brand mb-0" id="homeHelperLogo" style="color: #FFFFFF; font-size: x-large; font-weight: bold"
@@ -30,7 +30,7 @@
 
                 <div class="d-flex align-items-center flex-grow-1 justify-content-start position-relative pe-2" style="gap: 0.5rem;">
                     <a th:href="@{/browseRenovationsPage}"
-                       class="btn me-2 navbar-browse-button d-none d-lg-inline"
+                       class="btn me-2 navbar-browse-button d-none d-xxl-inline"
                        type="button">Browse Renovations</a>
                     <button class="btn" type="button" id="searchButton" aria-label="Search" style="outline: none;">
                         <img class="search-button" th:src="@{/images/magnifying-glass-solid.svg}" alt="Search" style="width: 20px; height: 20px;" />
@@ -47,7 +47,7 @@
                     </form>
                 </div>
 
-                <div class="d-none d-lg-flex align-items-center ms-3" th:if="${content != null}" th:replace="${content}"></div>
+                <div class="d-none d-xxl-flex align-items-center ms-3" th:if="${content != null}" th:replace="${content}"></div>
             </div>
         </nav>
     </div>
@@ -60,7 +60,7 @@
             <span class="navbar-toggler-icon"></span>
         </button>
 
-        <div class="d-none d-lg-flex">
+        <div class="d-none d-xxl-flex">
             <a th:href="@{/register}" class="btn me-5 navbar-button">Register</a>
             <a th:href="@{/login}" class="btn me-5 navbar-button">Sign in</a>
         </div>
@@ -76,7 +76,7 @@
         <button class="navbar-toggler" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: #D9D9D9;">
             <span class="navbar-toggler-icon"></span>
         </button>
-        <div class="d-none d-lg-flex">
+        <div class="d-none d-xxl-flex">
 
             <a th:href="@{/startLivestream}" class="btn me-5 navbar-button" style="min-width: 150px">Livestream</a>
             <a th:href="@{/myRenovations}" class="btn me-5 navbar-button" style="min-width: 150px">My Renovations</a>

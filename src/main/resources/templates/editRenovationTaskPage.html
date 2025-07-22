@@ -23,7 +23,7 @@
     <!-- Hidden field for form ID -->
     <input type="hidden" th:field="*{id}" th:value="${renovationTask.id}" />
     <h4 class="card-title mb-4" style="font-weight: bold;">Edit Renovation Task</h4>
-    <form th:id="taskEditForm" th:action="@{/editRenovationTask/{id}/update(id=${renovationTask.id})}" method="post" novalidate>
+    <form th:id="taskEditForm" th:action="@{/editRenovationTask/{id}/update(id=${renovationTask.id})}" method="post">
 
       <div class="d-flex flex-column flex-md-row" style="gap: 30px;">
 
@@ -184,7 +184,7 @@
           <input type="hidden" name="pageSize" th:value="${pageSize}" />
           <input type="hidden" name="returnTo" th:value="${param.returnTo}" />
           <button type="submit" class="btn submission-button" style="margin-right: 5px;">Submit</button>
-          <a th:if="${returnTo == 'taskDetails'}" th:href="@{/taskDetails/{id}(id=${renovationTask.id})}" class="btn secondary-button">Cancel</a>
+          <a th:if="${returnTo == 'taskDetails'}" th:href="@{/taskDetails/{id}(id=${renovationTask.id}, page=${page}, pageSize=${pageSize})}" class="btn secondary-button">Cancel</a>
           <a th:if="${returnTo != 'taskDetails'}" th:href="@{/{id}/renovationDetails(id=${renovationTask.getRenovationRecordID()}, page=${page}, pageSize=${pageSize})}"  class="btn secondary-button">Cancel</a>
         </div>
       </div>
@@ -382,32 +382,6 @@ area.addEventListener('input', function () {
     }
   });
 
-</script>
-
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const form = document.getElementById('taskEditForm');
-    const dateInput = document.getElementById('taskDueDate');
-
-    form.addEventListener('submit', function (e) {
-      const dateValue = dateInput.value;
-      const regex = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/;
-
-      let dateErrorMessage = '';
-      if (!regex.test(dateValue)) {
-        dateErrorMessage = 'Date is not in valid format, DD/MM/YYYY';
-      }
-
-      if (dateErrorMessage) {
-        e.preventDefault();
-        dateInput.classList.add('is-invalid');
-        document.getElementById('dateError').textContent = dateErrorMessage;
-      } else {
-        dateInput.classList.remove('is-invalid');
-        document.getElementById('dateError').textContent = '';
-      }
-    });
-  });
 </script>
 
 </body>

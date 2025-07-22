@@ -1,4 +1,4 @@
-const {calendarTaskList} = window.CalendarConfig;
+const {calendarTaskList, contextPath, renovationRecordId, userOwnsRecord} = window.CalendarConfig;
 
 const calendarDates = document.querySelector('.calendar-dates');
 const monthYear = document.getElementById('month-year');
@@ -39,6 +39,24 @@ function renderCalendar(month, year) {
     for (let i = 1; i <= daysInMonth; i++) {
         const day = document.createElement('div');
         day.classList.add('calendar-date');
+        day.setAttribute('tabindex', '0');
+
+        if (userOwnsRecord) {
+            day.style.cursor = 'pointer';
+
+            day.addEventListener('click', function () {
+                const monthStr = String(month + 1).padStart(2, '0');
+                const dayStr = String(i).padStart(2, '0');
+                const dateStr = `${year}-${monthStr}-${dayStr}`;
+                window.location.href = contextPath + `createCalendarTask/${renovationRecordId}?date=${dateStr}`;
+            });
+        }
+
+        day.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                document.activeElement.click();
+            }
+        })
 
         const dayNumber = document.createElement('div');
         dayNumber.classList.add('calendar-date-number');
@@ -56,22 +74,47 @@ function renderCalendar(month, year) {
                 const li = document.createElement('li');
                 li.textContent = truncateText(task.name, 15);
                 li.classList.add('hover-color');
+                li.setAttribute('tabindex', '0');
+
+                // Link click of task to the task details page
+                li.style.cursor = 'pointer';
+                li.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    window.location.href = contextPath + "taskDetails/" + task.id;
+                });
+
+                li.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        document.activeElement.click();
+                    }
+                });
+
                 taskList.appendChild(li);
                 taskCounter++;
             } else if (task.date != null && task.key === key && taskCounter === 3) {
                 taskList.removeChild(taskList.lastChild);
 
                 const li = document.createElement('li');
-                li.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-three-dots" viewBox="0 0 16 16">
+                li.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="task-overflow-icon bi bi-three-dots" viewBox="0 0 16 16">
                     <path d="M3 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3m5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3"/>
                 </svg>`;
 
                 // li.textContent = "...";
                 li.classList.add('task-overflow');
+                li.setAttribute('tabindex', '0');
                 li.onclick = function (e) {
                     e.stopPropagation();
                     showTaskDropdown(li, key);
                 };
+
+                li.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        showTaskDropdown(li, key);
+                    }
+                });
+
                 taskList.appendChild(li);
                 taskCounter++;
             }
@@ -88,90 +131,121 @@ function renderCalendar(month, year) {
         }
         calendarDates.appendChild(day);
     }
+
+    const totalCells = firstDay + daysInMonth;
+    const endBlanks = (7 - (totalCells % 7)) % 7;
+    for (let i = 0; i < endBlanks; i++) {
+        const blank = document.createElement('div');
+        blank.classList.add('calendar-blank');
+        calendarDates.appendChild(blank);
+    }
 }
 
-// AI helped here to set up the task dropdown
+
+let onKeydown, onClickOutside, onEscape;
+// Chatgpt helped here to set up the task dropdown
 function showTaskDropdown(liElement, key) {
-    const existingDropdown = document.querySelector('.task-dropdown');
-    if (existingDropdown) {
-        existingDropdown.remove();
+    // If a dropdown already exists, remove its listeners and DOM
+    const existing = document.querySelector('.task-dropdown');
+    if (existing) {
+        const oldCell = existing.previousElementSibling.closest('.calendar-date');
+        oldCell.removeEventListener('keydown', onKeydown);
+        document.removeEventListener('click', onClickOutside);
+        document.removeEventListener('keydown', onEscape);
+
+        if (liElement.nextElementSibling === existing) {
+            existing.remove();
+            return;
+        }
+        existing.remove();
     }
 
-    // filter the first 2 days out if dropdown is needed
-    const tasksForDay = calendarTaskList.filter(task => task.key === key && task.date != null).slice(2);
-
+    // Build new dropdown
+    const overflow = calendarTaskList.filter(t => t.key === key && t.date).slice(2);
     const dropdown = document.createElement('div');
     dropdown.className = 'task-dropdown';
-    dropdown.setAttribute('tabindex', '-1');
+    dropdown.setAttribute('tabindex','-1');
 
-    const taskItems = [];
-    tasksForDay.forEach(task => {
-        const taskDiv = document.createElement('div');
-        taskDiv.classList.add('task-dropdown-item', 'hover-color');
-        taskDiv.textContent = truncateText(task.name, 15);
-        taskDiv.setAttribute('tabindex', '0'); // make each item focusable
-        taskDiv.addEventListener('mouseenter', () => {
-            taskDiv.classList.add('highlight');
+    overflow.forEach(task => {
+        const item = document.createElement('div');
+        item.classList.add('task-dropdown-item','hover-color');
+        item.textContent = truncateText(task.name, 15);
+        item.setAttribute('tabindex','0');
+        item.style.cursor = 'pointer';
+        item.addEventListener('click', e => {
+            e.stopPropagation();
+            window.location.href = `${contextPath}taskDetails/${task.id}`;
         });
-        taskDiv.addEventListener('mouseleave', () => {
-            taskDiv.classList.remove('highlight');
-        });
-        taskDiv.addEventListener('focus', () => {
-            taskDiv.classList.add('highlight');
-        });
-        taskDiv.addEventListener('blur', () => {
-            taskDiv.classList.remove('highlight');
-        });
-        dropdown.appendChild(taskDiv);
-        taskItems.push(taskDiv);
+        dropdown.appendChild(item);
     });
 
-    const rect = liElement.getBoundingClientRect();
-    dropdown.style.position = 'absolute';
-    dropdown.style.top = `${rect.bottom + window.scrollY}px`;
-    dropdown.style.left = `${rect.left + window.scrollX}px`;
+    liElement.insertAdjacentElement('afterend', dropdown);
 
-    document.body.appendChild(dropdown);
+    const cell = liElement.closest('.calendar-date');
 
-    // Focus the first item when dropdown opens
-    if (taskItems.length > 0) {
-        taskItems[0].focus();
-    }
+    // Handle keys
+    onKeydown = function(e) {
+        const focusables = Array.from(
+            cell.querySelectorAll('li[tabindex="0"], .task-dropdown-item[tabindex="0"]')
+        );
+        const idx = focusables.indexOf(document.activeElement);
+        if (idx === -1) return;
 
-    // Handle keyboard navigation within dropdown
-    dropdown.addEventListener('keydown', (e) => {
-        const focusedIndex = taskItems.indexOf(document.activeElement);
-        if (focusedIndex === -1) return;
-
-        if (e.key === 'ArrowUp' || e.key === 'Tab' && e.key === 'Shift') {
+        if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            const prevIndex = (focusedIndex - 1 + taskItems.length) % taskItems.length;
-            taskItems[prevIndex].focus();
-        } else if (e.key === 'ArrowDown' || e.key === 'Tab') {
+            if (document.activeElement === liElement) {
+                showTaskDropdown(liElement, key);
+            } else {
+                document.activeElement.click();
+            }
+            return;
+        }
+        if (e.key === 'Escape') {
+            teardown();
+            return;
+        }
+        if ((e.key === 'Tab' && e.shiftKey) || e.key === 'ArrowUp') {
             e.preventDefault();
-            const nextIndex = (focusedIndex + 1) % taskItems.length;
-            taskItems[nextIndex].focus();
-        } else if (e.key === 'Enter' || e.key === ' ') {
-            document.activeElement.click();
-        } else if (e.key === 'Escape') {
-            dropdown.remove();
-            document.removeEventListener('click', onClickOutside);
+            focusables[(idx - 1 + focusables.length) % focusables.length].focus();
+            return;
         }
-    });
-
-
-    function onClickOutside(event) {
-        // Check if the click target is outside the dropdown and the liElement
-        if (!dropdown.contains(event.target) && !liElement.contains(event.target)) {
-            dropdown.remove();
-            document.removeEventListener('click', onClickOutside);
+        if (e.key === 'Tab' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            focusables[(idx + 1) % focusables.length].focus();
         }
-    }
+    };
 
-    // Attach the listener to the whole document
+    onClickOutside = function(e) {
+        if (!dropdown.contains(e.target) && !liElement.contains(e.target)) teardown();
+    };
+
+    onEscape = function(e) {
+        if (e.key === 'Escape') teardown();
+    };
+
+    cell.addEventListener('keydown', onKeydown);
     document.addEventListener('click', onClickOutside);
+    document.addEventListener('keydown', onEscape);
 }
 
+function teardown() {
+    const existing = document.querySelector('.task-dropdown');
+    if (!existing) return;
+    const cell = existing.previousElementSibling.closest('.calendar-date');
+    existing.remove();
+    cell.removeEventListener('keydown', onKeydown);
+    document.removeEventListener('click', onClickOutside);
+    document.removeEventListener('keydown', onEscape);
+}
+
+
+
+function setCalendarDate(date) {
+    currentDate = date.split('-');
+    currentMonth = parseInt(currentDate[1], 10) - 1; // JS months are 0 indexed
+    currentYear = parseInt(currentDate[0], 10);
+    renderCalendar(currentMonth, currentYear);
+}
 
 // Month navigation button logic from: https://dev.to/wizdomtek/creating-a-dynamic-calendar-using-html-css-and-javascript-29m
 const previousMonthButton = document.getElementById('prev-month')
