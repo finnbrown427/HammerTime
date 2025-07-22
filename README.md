@@ -1,6 +1,9 @@
 # SENG302 Home Helper Project - Team 700
 Welcome to Home Helper! This is a basic project using ```gradle```, ```Spring Boot```, ```Thymeleaf```, and ```GitLab CI```.
 
+The Home Helper team is committed to creating the ideal interface for renovators, designers, builders and anyone else intrested in home improvements.
+We are a passionate team of developers that are dedicated to making home improvement projects more efficient and stress-free.
+
 ## Contributors
 
 - SENG302 teaching team
@@ -24,13 +27,14 @@ On Linux:
 ```
 ./gradlew bootRun
 ```
-
+[application-production.properties](src/main/resources/application-production.properties)
 On Windows:
 ```
 gradlew bootRun
 ```
 
-By default, the application will run on local port 8080 [http://localhost:8080](http://localhost:8080)
+By default, the application will run on local port 8080 [http://localhost:8080/test](http://localhost:8080/test)
+Our Production environment is at [https://csse-seng302-team700.canterbury.ac.nz/prod/home](https://csse-seng302-team700.canterbury.ac.nz/prod/home)
 
 ### 2 - Using the application
  
@@ -43,7 +47,9 @@ By default, the application will run on local port 8080 [http://localhost:8080](
 
 
 #### Link to Home Page
-To access the Home Helper home page, visit either [http://localhost:8080/home](http://localhost:8080/home) or [http://localhost:8080/](http://localhost:8080/). From there you can log in or register to start making use of the app!
+To access the Home Helper home page, visit either [http://localhost:8080/test/home](http://localhost:8080/test/home) or [http://localhost:8080/test/](http://localhost:8080//test). From there you can log in or register to start making use of the app!
+
+If you'd rather not run the application locally, you can access the production environment at [https://csse-seng302-team700.canterbury.ac.nz/prod/home](https://csse-seng302-team700.canterbury.ac.nz/prod/home).
 
 ## How to run tests
 When the application is built using */.gradlew build*, all tests are automatically run. To manually run the unit tests for the project, you can open a command line interface in the project directory and run:

@@ -108,7 +108,7 @@
         addressInput.addEventListener("focus", () => {
             currentFocus = -1;
             showSuggestions([]);
-            dropdown.innerHTML = `<div class="suggestion-warning p-2">No location suggestions are available. Please start typing.</div>
+            dropdown.innerHTML = `<div class="suggestion-warning p-2">No location suggestions are available.</div>
                                     <a class = "p-2 suggestion-item" style= "font-size: small;" tabindex="0" href = "https://www.geoapify.com/">Powered by Geoapify</a>`;
             allowSuggestions = true;
             suggestionsDiv.style.display = "block";

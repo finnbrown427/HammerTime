@@ -30,7 +30,7 @@
             display: block;
             word-break: break-word;
             word-wrap: break-word;
-            white-space: normal;
+            white-space: break-spaces;
         }
 
     </style>
@@ -56,16 +56,16 @@
         <div th:if="${account.address != null && account.address.streetAddress != ''}">
             <hr class="my-4">
             <div class="info-item">
-                <p th:text="${account.address.streetAddress} ?: 'N/A'"></p>
+                <p id="street-display" th:text="${account.address.streetAddress} ?: 'N/A'"></p>
             </div>
             <div class="info-item">
-                <p th:text="${account.address.suburb} ?: 'N/A'"></p>
+                <p  id="suburb-display" th:text="${account.address.suburb} ?: 'N/A'"></p>
             </div>
             <div class="info-item">
-                <p th:text="${account.address.city} + ' ' + ${account.address.postcode}"></p>
+                <p id="city-postcode-display" th:text="${account.address.city} + ' ' + ${account.address.postcode}"></p>
             </div>
             <div class="info-item">
-                <p th:text="${account.address.country}"></p>
+                <p id="country-display" th:text="${account.address.country}"></p>
             </div>
             <hr class="my-4">
         </div>
@@ -126,28 +126,58 @@
         });
     });
 </script>
-
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const address = /*[[${account.address}]]*/ null;
+    /*]]>*/
+</script>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         const nameElement = document.getElementById("name-display");
         const emailElement = document.getElementById("email-display");
 
-        const nameLength = nameElement.textContent.trim().length;
+        function resizeText(element) {
+            if (!element) return;
 
-        // Adjust these to control scaling aggressiveness
-        const maxFontSize = 2.0;   // rem (for short names)
-        const minFontSize = 0.65;  // rem (for very long names)
-        const maxLength = 128;     // beyond this, font size stays at min
+            const textLength = element.textContent.length;
+            const maxFontSize = 2.0;   // rem (large font for short text)
+            const minFontSize = 0.85;  // rem (small font for long text)
+            const maxLength = 25;     // beyond this, font stays at min
 
-        // Linear interpolation
-        const clampedLength = Math.min(nameLength, maxLength);
-        const scale = maxFontSize - (clampedLength / maxLength) * (maxFontSize - minFontSize);
-        const fontSize = `${scale.toFixed(2)}rem`;
+            // Clamp length
+            const clampedLength = Math.min(textLength, maxLength);
+            // Calculate scale
+            const scale = maxFontSize - (clampedLength / maxLength) * (maxFontSize - minFontSize);
+            // Set font size
+            element.style.fontSize = `${scale.toFixed(2)}rem`;
+        }
+        resizeText(nameElement);
+        resizeText(emailElement);
 
-        nameElement.style.fontSize = fontSize;
-        emailElement.style.fontSize = `${Math.max(scale * 0.9, 0.6).toFixed(2)}rem`;
+        const maxStringLength = 30;
 
-        console.log(`Name length: ${nameLength}, font size: ${fontSize}`);
+        if (address !== null) {
+            const streetElement = document.getElementById("street-display");
+            const suburbElement = document.getElementById("suburb-display");
+            const cityPostcodeElement = document.getElementById("city-postcode-display");
+            const countryElement = document.getElementById("country-display");
+            const streetElementLength = streetElement.textContent.trim().length;
+            const cityPostcodeElementLength = cityPostcodeElement.textContent.trim().length;
+            const countryElementLength = countryElement.textContent.trim().length;
+
+            if (streetElementLength > maxStringLength) {
+                streetElement.textContent = streetElement.textContent.substring(0, maxStringLength) + '...';
+            }
+            if (suburbElement !== null && suburbElement.textContent.length > maxStringLength) {
+                suburbElement.textContent = suburbElement.textContent.substring(0, maxStringLength) + '...';
+            }
+            if (cityPostcodeElementLength > maxStringLength) {
+                cityPostcodeElement.textContent = cityPostcodeElement.textContent.substring(0, maxStringLength) + '...';
+            }
+            if (countryElementLength > maxStringLength) {
+                countryElement.textContent = countryElement.textContent.substring(0,maxStringLength) + '...';
+            }
+        }
     });
 
 

@@ -5,18 +5,16 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
-import nz.ac.canterbury.seng302.homehelper.entity.Address;
-import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AddressService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.validation.EmailValidator;
 import nz.ac.canterbury.seng302.homehelper.validation.PasswordValidator;
+import nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InOrder;
 import org.mockito.Mockito;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockMultipartFile;
@@ -46,7 +44,6 @@ public class AccountControllerTest {
     private AccountController accountController;
     private AuthenticationManager authenticationManager;
     private AccountService accountService;
-    private AddressService addressService;
     private Model model;
     private Authentication authentication;
     private RedirectAttributes redirectAttributes;
@@ -80,7 +77,7 @@ public class AccountControllerTest {
     void setUp() {
         accountService = Mockito.mock(AccountService.class);
         accountService.addAccount(new Account("jane@email.com", "Jane", "Doe", "P@ssword123"));
-        addressService = Mockito.mock(AddressService.class);
+        AddressService addressService = Mockito.mock(AddressService.class);
         authenticationManager = Mockito.mock(AuthenticationManager.class);
         emailService = Mockito.mock(EmailService.class);
         model = Mockito.mock(Model.class);
@@ -405,6 +402,24 @@ public class AccountControllerTest {
     }
 
     @Test
+    void testSubmitForm_passwordTooLong_returnRegistrationPageLoginUnsuccessful() {
+        String longPassword = new String(new char[ValidationLimits.MAX_PASSWORD_LENGTH]).replace('\0', 'x');
+        longPassword += "2A!";
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, longPassword, longPassword,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
+        verify(model).addAttribute("passwordError", "Your password cannot be longer than 65 characters.");
+        verify(model).addAttribute("passwordClass", "is-invalid");
+        verify(model).addAttribute("firstName", VALID_FIRST_NAME);
+        verify(model).addAttribute("lastName", LAST_NAME);
+        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("country", VALID_COUNTRY);
+        verify(model).addAttribute("city", VALID_CITY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
+        assertEquals("registrationPage", userDetails);
+    }
+
+    @Test
     void testSubmitForm_passwordWrongFormat_returnRegistrationPageLoginUnsuccessful() {
         String INVALID_PASSWORD = "password";
         String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, INVALID_PASSWORD, INVALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
@@ -511,6 +526,51 @@ public class AccountControllerTest {
         verify(model).addAttribute("city", VALID_CITY);
         verify(model).addAttribute("postcode", VALID_POSTCODE);
         assertEquals("registrationPage", userDetails);
+    }
+
+    @Test
+    void testSubmitForm_emailTooLong65Characters_returnRegistrationPageLoginUnsuccessful() {
+        String longString  = "a".repeat(ValidationLimits.MAX_EMAIL_LENGTH - 19);
+        String INVALID_EMAIL = longString + "john@univerity.ac.nz";
+        assertEquals(ValidationLimits.MAX_EMAIL_LENGTH + 1, INVALID_EMAIL.length());
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, INVALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
+        verify(model, times(1)).addAttribute(eq("emailError"), eq("Email cannot exceed " + ValidationLimits.MAX_EMAIL_LENGTH + " characters"));
+        verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
+        verify(model).addAttribute("firstName", VALID_FIRST_NAME);
+        verify(model).addAttribute("lastName", LAST_NAME);
+        verify(model).addAttribute("emailAddress", INVALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
+        assertEquals("registrationPage", userDetails);
+    }
+
+    @Test
+    void testSubmitRegistrationForm_countryTooLong129Characters_returnRegistrationPageLoginUnsuccessful() {
+        String longCountry = "x".repeat(ValidationLimits.MAX_COUNTRY_LENGTH + 1);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, longCountry, VALID_POSTCODE, model);
+        verify(model).addAttribute("firstName", VALID_FIRST_NAME);
+        verify(model).addAttribute("lastName", LAST_NAME);
+        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("countryError", "Country exceeds maximum length of " + ValidationLimits.MAX_COUNTRY_LENGTH + " characters.");
+        verify(model).addAttribute("countryClass", "is-invalid");
+        verify(model).addAttribute("country", longCountry);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
+        assertEquals("registrationPage", userDetails);
+    }
+
+    @Test
+    void testSubmitForm_email64Characters_LoginSuccessful() {
+        when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
+        when(accountService.addAccount(any(Account.class))).thenReturn(1L);
+        String longString  = "a".repeat(ValidationLimits.MAX_EMAIL_LENGTH - 20);
+        String validEmail = longString + "john@univerity.ac.nz";
+        assertEquals(ValidationLimits.MAX_EMAIL_LENGTH, validEmail.length());
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, validEmail, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
+        assertEquals("redirect:/confirmation", userDetails);
     }
 
     @Test
@@ -810,7 +870,7 @@ public class AccountControllerTest {
     }
 
     @Test
-    void testUploadProfilePicture_jpgImage_updateSuccessful() throws Exception {
+    void testUploadProfilePicture_jpgImage_updateSuccessful()  {
         MockMultipartFile jpgFile = new MockMultipartFile("image", "profile.jpg", "image/jpeg", "test image content".getBytes());
         Account account = new Account("jane@email.com", "Jane", "Doe", "P@ssword123");
         account.setId(123L);
@@ -834,7 +894,7 @@ public class AccountControllerTest {
     }
 
     @Test
-    void testUploadProfilePicture_svgImage_updateSuccessful() throws Exception {
+    void testUploadProfilePicture_svgImage_updateSuccessful() {
         MockMultipartFile svgFile = new MockMultipartFile("image", "profile.svg", "image/svg+xml", "test image content".getBytes());
         Account account = new Account("jane@email.com", "Jane", "Doe", "P@ssword123");
         account.setId(456L);
@@ -858,7 +918,7 @@ public class AccountControllerTest {
     }
 
     @Test
-    void testUploadProfilePicture_pngImage_updateSuccessful() throws Exception {
+    void testUploadProfilePicture_pngImage_updateSuccessful(){
         MockMultipartFile pngFile = new MockMultipartFile("image", "profile.png", "image/png", "test image content".getBytes());
         Account account = new Account("jane@email.com", "Jane", "Doe", "P@ssword123");
         account.setId(789L);

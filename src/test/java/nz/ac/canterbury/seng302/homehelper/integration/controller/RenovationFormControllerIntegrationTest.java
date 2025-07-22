@@ -14,6 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -74,6 +75,8 @@ class RenovationFormControllerIntegrationTest {
     private static final String CITY2 = "Wellington";
     private static final String COUNTRY2 = "New zealand ";
     private static final String POSTCODE2 = "4812";
+    private static final String DETAILS_TAB = "details";
+
     @Autowired
     private AddressRepository addressRepository;
 
@@ -111,7 +114,7 @@ class RenovationFormControllerIntegrationTest {
         Room room2 = new Room();
         room2.setName("Bedroom");
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "John")
                         .param("renovationDescription", "Living room renovation")
                         .param("rooms", room1.getName(), room2.getName())
@@ -121,7 +124,7 @@ class RenovationFormControllerIntegrationTest {
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"));
+                .andReturn();
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
@@ -130,6 +133,8 @@ class RenovationFormControllerIntegrationTest {
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
+
+        Assertions.assertEquals("/" + capturedFormResult.getId() + "/renovationDetails", result.getResponse().getRedirectedUrl());
 
         //Assert Address entity created
         Assertions.assertNotNull(capturedFormResult.getAddress());
@@ -149,7 +154,7 @@ class RenovationFormControllerIntegrationTest {
 
         String longDescription = "";
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "John")
                         .param("renovationDescription", "Living room renovation")
                         .param("rooms", room1.getName(), room2.getName())
@@ -159,7 +164,7 @@ class RenovationFormControllerIntegrationTest {
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"));
+                .andReturn();
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
@@ -168,6 +173,9 @@ class RenovationFormControllerIntegrationTest {
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
+
+        Assertions.assertEquals("/" + capturedFormResult.getId() + "/renovationDetails", result.getResponse().getRedirectedUrl());
+
     }
 
     @Test
@@ -177,9 +185,9 @@ class RenovationFormControllerIntegrationTest {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "John")
-                        .param("renovationDescription", "")
+                        .param("renovationDescription", "test reno description")
                         .param("rooms", (String) null)
                         .param("streetAddress",STREET_ADDRESS)
                         .param("suburb", SUBURB)
@@ -187,13 +195,16 @@ class RenovationFormControllerIntegrationTest {
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"));
+                .andReturn();
+
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
-        Assertions.assertEquals("", capturedFormResult.getRenovationDescription());
+        Assertions.assertEquals("test reno description", capturedFormResult.getRenovationDescription());
         Assertions.assertEquals(0, capturedFormResult.getRooms().size());
+
+        Assertions.assertEquals("/" + capturedFormResult.getId() + "/renovationDetails", result.getResponse().getRedirectedUrl());
     }
 
     @Test
@@ -396,77 +407,6 @@ class RenovationFormControllerIntegrationTest {
     }
 
     @Test
-    void testEditRenovationRecord_NameNotUniqueDueToWhitespace_UserStaysOnEditPage() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
-        accountRepository.save(account);
-        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
-
-        RenovationRecord existingRecord = new RenovationRecord("House", "Original house record", List.of(), account, List.of());
-        renovationRecordRepository.save(existingRecord);
-
-        RenovationRecord recordToEdit = new RenovationRecord("House 2", "Some renovation", List.of(), account, List.of());
-        renovationRecordRepository.save(recordToEdit);
-
-        Long idToEdit = recordToEdit.getId();
-
-        // Perform POST to try updating to a conflicting name with whitespace
-        mockMvc.perform(post("/editRenovationRecord/{id}/update", idToEdit)
-                        .param("id", idToEdit.toString())
-                        .param("name", "     House  ") // name with whitespace
-                        .param("renovationDescription", "Some renovation")
-                        .param("rooms", (String) null)
-                        .param("originalName", "House 2")
-                        .param("streetAddress",STREET_ADDRESS)
-                        .param("suburb", SUBURB)
-                        .param("city", CITY)
-                        .param("country", COUNTRY)
-                        .param("postcode", POSTCODE))
-                .andExpect(status().isOk()) // stays on same page, not redirected
-                .andExpect(view().name("editRenovationRecordPage"))
-                .andExpect(model().attributeExists("nameError"))
-                .andExpect(model().attribute("nameError", "Renovation names must be unique"));
-
-        // Ensure the record was not updated
-        RenovationRecord result = renovationRecordService.getRenovationRecordById(idToEdit);
-        Assertions.assertEquals("House 2", result.getName()); // should not have changed
-        Assertions.assertEquals("Some renovation", result.getRenovationDescription());
-    }
-
-    @Test
-    void testCreateRenovationRecord_NameNotUniqueDueToWhitespace_UserStaysOnCreatePage() throws Exception {
-        Account account = new Account("alice@email.com", "Alice", "Smith", "password");
-        accountRepository.save(account);
-        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("alice@email.com");
-        Mockito.when(accountService.getAccountByEmail("alice@email.com")).thenReturn(account);
-
-        RenovationRecord existingRecord = new RenovationRecord("Kitchen Remodel", "Original kitchen project", List.of(), account, List.of());
-        renovationRecordRepository.save(existingRecord);
-
-        // Perform POST to try creating a new record with a conflicting name with whitespace
-        mockMvc.perform(post("/createRenovationRecord")
-                        .param("name", "   Kitchen Remodel   ") // name with whitespace
-                        .param("renovationDescription", "New kitchen design")
-                        .param("rooms", (String) null)
-                        .param("streetAddress",STREET_ADDRESS)
-                        .param("suburb", SUBURB)
-                        .param("city", CITY)
-                        .param("country", COUNTRY)
-                        .param("postcode", POSTCODE))
-                .andExpect(status().isOk()) // stays on the same page
-                .andExpect(view().name("createRenovationRecordPage"))
-                .andExpect(model().attributeExists("nameError"))
-                .andExpect(model().attribute("nameError", "Renovation names must be unique"));
-
-        // Ensure the duplicate record was not created
-        List<RenovationRecord> allRecords = renovationRecordRepository.findAll();
-        long matchingCount = allRecords.stream()
-                .filter(r -> r.getName().strip().equalsIgnoreCase("Kitchen Remodel"))
-                .count();
-        Assertions.assertEquals(1, matchingCount); // Only the original should exist
-    }
-
-    @Test
     @WithMockUser(roles = "CONFIRMED")
     void testGetCreateRenovationRecordTask_RenovationExists_CorrectDataDisplayed() throws Exception {
         Account account = new Account("bob@email.com", "bob", "bobson", "password");
@@ -505,9 +445,10 @@ class RenovationFormControllerIntegrationTest {
                         .param("name", "Bathroom tiles")
                         .param("taskDescription", "New tiles in bathroom")
                         .param("roomSelection", (String) null)
-                        .param("taskDueDate", ""))
+                        .param("taskDueDate", "")
+                        .param("returnTo", DETAILS_TAB))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + DETAILS_TAB));
 
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
         Long newTaskId = updatedRenovationRecord.getTasks().getLast().getId();
@@ -563,9 +504,10 @@ class RenovationFormControllerIntegrationTest {
                         .param("name", "Bathroom tiles")
                         .param("taskDescription", "New tiles in bathroom")
                         .param("roomSelection", roomList.get(0).toString(), roomList.get(1).toString())
-                        .param("taskDueDate", "2025-11-10"))
+                        .param("taskDueDate", "2025-11-10")
+                        .param("returnTo", DETAILS_TAB))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + DETAILS_TAB));
 
 
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
@@ -606,7 +548,7 @@ class RenovationFormControllerIntegrationTest {
                         .param("roomSelection", roomList.get(0).toString(), roomList.get(1).toString())
                         .param("taskDueDate", "2025-11-10"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + renovationRecord.getId() + "/renovationDetails"));
+                .andExpect(redirectedUrl("/" + renovationRecord.getId() + "/renovationDetails?page=0&pageSize=0"));
 
         Task updatedTask = taskService.getTaskWithRooms(existingTaskId);
         Assertions.assertEquals("Bathroom floor", updatedTask.getName());
@@ -645,7 +587,7 @@ class RenovationFormControllerIntegrationTest {
                         .param("roomSelection", (String) null)
                         .param("taskDueDate", ""))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + renovationId + "/renovationDetails"));
+                .andExpect(redirectedUrl("/" + renovationId + "/renovationDetails?page=0&pageSize=0"));
 
         Task updatedTask = taskService.getTaskWithRooms(existingTaskId);
         Assertions.assertEquals("Bathroom floor", updatedTask.getName());
@@ -749,4 +691,37 @@ class RenovationFormControllerIntegrationTest {
         Task updatedTask = taskService.getTaskById(existingTaskId);
         Assertions.assertEquals("icon.png", updatedTask.getIcon());
     }
+
+    @Test
+    void testCreateRenovationRecord_RenovationRecordContainsEmojisInName_RecordNotCreatedAndUserNotRedirected() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        Room room1 = new Room();
+        room1.setName("Living Room");
+        Room room2 = new Room();
+        room2.setName("Bedroom");
+
+        String validEmojiDescription = "Boi ts renovation is tufff 😂🫱";
+        String invalidEmojiName = "🥸";
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+                        .param("name", invalidEmojiName)
+                        .param("renovationDescription", validEmojiDescription)
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress", STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
+                .andExpect(status().is2xxSuccessful()) // means that the user ends up on the same page, does not redirect to a new page
+                .andExpect(forwardedUrl("createRenovationRecordPage"));
+
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
+        // most recent record
+        Assertions.assertEquals(0, renovationRecords.size());
+    }
+
 }

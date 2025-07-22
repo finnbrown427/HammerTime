@@ -53,13 +53,24 @@ public class AddressValidator {
      * @return true if the street address matches the pattern
      */
     public boolean isInvalidStreetAddress(String streetAddress, boolean errored, Model model) {
-
         streetAddress = streetAddress.trim();
-        if (!VALID_ADDRESS_PATTERN.matcher(streetAddress).matches()) {
+
+        if (streetAddress.length() > ValidationLimits.MAX_STREET_ADDRESS_LENGTH) {
+            model.addAttribute("streetAddressError", "Street address exceeds maximum length of " + ValidationLimits.MAX_STREET_ADDRESS_LENGTH + " characters.");
+            model.addAttribute("streetAddressClass", "is-invalid");
+            errored = true;
+        }
+
+        // If the address contains a number, apply strict validation to match U18 AC6
+        boolean containsNumber = streetAddress.matches(".*\\d.*");
+        String strictRegex = "^[\\p{L}\\p{N}\\s\\-'.’]+$";
+
+        if (containsNumber && !streetAddress.matches(strictRegex)) {
             model.addAttribute("streetAddressError", "Street address contains invalid characters.");
             model.addAttribute("streetAddressClass", "is-invalid");
             errored = true;
         }
+
         return errored;
     }
 
@@ -82,6 +93,11 @@ public class AddressValidator {
             model.addAttribute("suburbClass", "is-invalid");
             errored = true;
         }
+        if (suburb.length() > ValidationLimits.MAX_SUBURB_LENGTH) {
+            model.addAttribute("suburbError", "Suburb exceeds maximum length of " + ValidationLimits.MAX_SUBURB_LENGTH + " characters.");
+            model.addAttribute("suburbClass", "is-invalid");
+            errored = true;
+        }
         return errored;
     }
 
@@ -99,6 +115,11 @@ public class AddressValidator {
 
         if (!VALID_COUNTRY_PATTERN.matcher(country).matches()) {
             model.addAttribute("countryError", "Country contains invalid characters.");
+            model.addAttribute("countryClass", "is-invalid");
+            errored = true;
+        }
+        if (country.length() > ValidationLimits.MAX_COUNTRY_LENGTH) {
+            model.addAttribute("countryError", "Country exceeds maximum length of " + ValidationLimits.MAX_COUNTRY_LENGTH + " characters.");
             model.addAttribute("countryClass", "is-invalid");
             errored = true;
         }
@@ -129,6 +150,11 @@ public class AddressValidator {
             model.addAttribute("cityClass", "is-invalid");
             errored = true;
         }
+        if (city.length() > ValidationLimits.MAX_CITY_LENGTH) {
+            model.addAttribute("cityError", "City exceeds maximum length of " + ValidationLimits.MAX_CITY_LENGTH + " characters.");
+            model.addAttribute("cityClass", "is-invalid");
+            errored = true;
+        }
         return errored;
     }
 
@@ -150,6 +176,11 @@ public class AddressValidator {
         }
         if (!VALID_POSTCODE_PATTERN.matcher(postcode).matches()) {
             model.addAttribute("postcodeError", "Postcode contains invalid characters.");
+            model.addAttribute("postcodeClass", "is-invalid");
+            errored = true;
+        }
+        if (postcode.length() > ValidationLimits.MAX_POST_CODE_LENGTH) {
+            model.addAttribute("postcodeError", "Postcode exceeds maximum length of " + ValidationLimits.MAX_POST_CODE_LENGTH + " characters.");
             model.addAttribute("postcodeClass", "is-invalid");
             errored = true;
         }

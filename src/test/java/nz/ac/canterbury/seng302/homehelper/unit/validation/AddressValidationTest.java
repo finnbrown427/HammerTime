@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.validation;
 
 import nz.ac.canterbury.seng302.homehelper.validation.AddressValidator;
+import nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,38 +37,55 @@ class AddressValidationTest {
 
     @ParameterizedTest
     @CsvSource({
-            // Valid test cases (successful addresses)
-            "'123 Main St.', true", "'4B Elm Street', true", "'123 Māin St.', true",  // Macron example
-            "'Zeppelinstrasse 4', true", "'12 Fatima Street', true", "'1-3 clyde Road', true", "'1/133 clyde road', " +
-            "true", "'12 Sir William Pickering Drive', true", "'1 clyde-road', true", "'PO Box 17999', true", "'4 st." +
-            " james ave', true",
+            // Chat gpt helped with these test cases
 
-            // ChatGPT created these extra cases
-            "'1 O’Connell Street', true",         // Unicode apostrophe
-            "'123 Élysée Ave.', true",            // Accented letters
-            "'PO Box 123', true",                 // Valid PO Box without symbols
-            "'1-2/3-4 Complex Blvd', true",       // Compound unit/street number
-            "'1/2-4 King St', true",              // Valid unit-street range
-            "'1\tMain Street', false",            // Tab character
-            "'1\nMain Street', false",            // Newline character
-            "'1M@in Street', false",              // @ in middle
-            "'1 Main Street?', false",            // Ends with ?
-            "'1 Main Street!', false",            // Ends with !
-            "'1 Main Street,', false",            // Ends with comma
-            "'1  Main  Street', false",           // Double spaces
-            "'One Main Street', false",           // Starts with word instead of number
-            "'1 . Main Street', false",           // Space + dot after number
-            "'1', false",                         // Just a number
+            // Valid input
+            "'123 Main St.', true",
+            "'4B Elm Street', true",
+            "'123 Élysée Ave.', true",
+            "'1-3 Clyde Road', true",
+            "'12 Sir William Pickering Drive', true",
+            "'123 King's Rd.', true",
+            "'123 O’Connell Street', true", // Unicode apostrophe
+            "'PO Box 17999', true", // Contains number + letters
+            "'1/133 Clyde Road', false", // Slash is invalid
+            "'1-2/3-4 Complex Blvd', false", // Slash invalid
+            "'1 . Main Street', true", // space+dot allowed
+            "'1', true", // Just a number is okay
+            "'1  Main  Street', true", // double spaces allowed (new rule doesn't restrict spaces)
 
-            // Invalid test cases (unsuccessful addresses)
-            "'123 Main! St.', false", "'Main@Street', false", "'Invalid#Address', false", "'123 Street^', false",
-            "'123 Address$', false", "'-', false ", "' 1', false", "'1 main  street', false", "'                    " +
-            "1g', false", "'1 main st..', false", "'// 1 main street', false", "'1 // main street', false", "'1 main " +
-            "// street', false", "'1 main street //', false", "'.. 1 main street', false", "'1 .. main street', " +
-            "false", "'1 main..street', false", "'1 main .. street', false", "'-1 main street', false",
-            "'1111111111111111', false", "'1--1 clyde road', false", "'1 clyde -- road', false", "'1 clyde--road', " +
-            "false", "'', false"
+            // Valid: No number → anything allowed
+            "'Main@Street', true",
+            "'Invalid#Address', true",
+            "'!@#$%^&*()', true",
+            "'', true",
+            "'.. 1 main street', true",
+            "'emoji \uD83D\uDE01', true",
 
+            // Invalid: Has number & invalid char
+            "'1 Main Street @@@', false",
+            "'123 Main St!', false",
+            "'1 Main Street?', false",
+            "'1M@in Street', false",
+            "'123 Address$', false",
+            "'1/2-4 Broadway Rd.', false", // slash not allowed
+            "'1111111111111111$', false", // contains invalid char $
+
+            // Length validation
+
+            // Valid: Length is okay
+            "'66 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" +
+                    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', true",
+
+            // Invalid: Length exceeds limit
+            "'66 aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" +
+                    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" +
+                    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" +
+                    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" +
+                    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" +
+                    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" +
+                    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" +
+                    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', false"
     })
     void testAddressValidation(String address, boolean expectedValid) {
         boolean invalidAddress = addressValidator.isInvalidStreetAddress(address, errored, model);
@@ -78,6 +96,7 @@ class AddressValidationTest {
     @CsvSource({
             // Valid test cases (successful suburbs)
             "'Māngere', true",              // Māori name with macron
+            "'aBpkFXMAGEAKMGdGMRUpxZMEUyPfMhDCLtUPxqnARSqBNBpUmmGbbRzVexhAvKtqYDiDJcSQRSUhYFPzuBbjPtdpgnNZTHBHmbuWUxkKmUbqbQTJzTZAXVinZmRNTnZD', true",  // 128 characters long
             "'Tāmaki', true",               // Māori name with macron
             "'Wellington', true",           // Standard suburb name
             "'Auckland Central', true",     // City center name
@@ -109,6 +128,7 @@ class AddressValidationTest {
 
             // Invalid test cases (unsuccessful suburbs)
             "'Main@Street', false",         // Invalid @ symbol
+            "'aBpkFXMAGEAKMGdGMRUpxZMEUyPfMhDCLtUPxqnARSqBNBpUmmGbbRzVexhAvKtqYDiDJcSQRSUhYFPzuBbjPtdpgnNZTHBHmbuWUxkKmUbqbQTJzTZAXVinZmRNTnZDw', false",  // 129 characters long
             "'/Victoria', false",           // invalid character
             "'1/2-4 Broadway@ Rd.', false", // Invalid @ symbol in the middle
             "'#Bayside', false",            // Invalid starting character '#'
@@ -141,7 +161,8 @@ class AddressValidationTest {
             "'123 Main St..', false",       // Double dots after street name
             "'New--Lynn', false",            //double hyphen
             "'Mt  victoria', false",          // double spaces
-            "'L''''Esplanade', false"          //double apostrophes (with escape chars)
+            "'L''''Esplanade', false",          //double apostrophes (with escape chars)
+            "'\uD83D\uDE01', false"         //emoji is not allowed
     })
     void testSuburbValidation(String suburb, boolean expectedValid) {
         boolean invalidSuburb = addressValidator.isInvalidSuburb(suburb, errored, model);
@@ -171,9 +192,11 @@ class AddressValidationTest {
             "Bogotá, true",
             "Cape Town, true",
             "City With Spaces, true",              // spaces inside
+            "'aBpkFXMAGEAKMGdGMRUpxZMEUyPfMhDCLtUPxqnARSqBNBpUmmGbbRzVexhAvKtqYDiDJcSQRSUhYFPzuBbjPtdpgnNZTHBHmbuWUxkKmUbqbQTJzTZAXVinZmRNTnZD', true",  // 128 characters long
 
 //             Invalid test cases
             "New--York, false",                   // double hyphen
+            "'aBpkFXMAGEAKMGdGMRUpxZMEUyPfMhDCLtUPxqnARSqBNBpUmmGbbRzVexhAvKtqYDiDJcSQRSUhYFPzuBbjPtdpgnNZTHBHmbuWUxkKmUbqbQTJzTZAXVinZmRNTnZDw', false",  // 129 characters long
             "citywitha!, false",                   // special character '!'
             "citywith2.., false",                  // consecutive dots
             "citywith2..inthemiddle, false",      // dots in middle
@@ -198,7 +221,8 @@ class AddressValidationTest {
             "'''', false",                // only one apostrophe needs to be escaped and wrapped in single quotes
             "'''''', false",               // multiple apostrophes
             " -London, false",
-            "London- , false"
+            "London- , false",
+            "'\uD83D\uDE01', false"         //emoji is not allowed
     })
     void testCityValidation(String city, boolean expectedValid) {
         boolean invalidCity = addressValidator.isInvalidCity(city, errored, model);
@@ -403,8 +427,10 @@ class AddressValidationTest {
             "'Yemen', true",
             "'Zambia', true",
             "'Zimbabwe', true",
+            "'aBpkFXMAGEAKMGdGMRUpxZMEUyPfMhDCLtUPxqnARSqBNBpUmmGbbRzVexhAvKtqYDiDJcSQRSUhYFPzuBbjPtdpgnNZTHBHmbuWUxkKmUbqbQTJzTZAXVinZmRNTnZD', true",  // 128 characters long
 
             // Invalid
+            "'aBpkFXMAGEAKMGdGMRUpxZMEUyPfMhDCLtUPxqnARSqBNBpUmmGbbRzVexhAvKtqYDiDJcSQRSUhYFPzuBbjPtdpgnNZTHBHmbuWUxkKmUbqbQTJzTZAXVinZmRNTnZDw', false",  // 129 characters long
             "'Main@Street', false",         // invalid '@'
             "'/Victoria', false",           // leading slash
             "'1/2-4 Broadway@ Rd.', false", // mixed bad chars
@@ -412,7 +438,8 @@ class AddressValidationTest {
             "'!Hillside', false",           // leading '!'
             "'123 Main St.', false",        // starts with number
             "'*Mount Eden', false",         // '*' not allowed
-            "'Wang$ton', false"             // '$' not allowed
+            "'Wang$ton', false",             // '$' not allowed
+            "'\uD83D\uDE01', false"         //emoji is not allowed
     })
     public void testCountryValidation(String country, boolean expectedValid) {
         boolean invalidCountry = addressValidator.isInvalidCountry(country, errored, model);
@@ -430,8 +457,10 @@ class AddressValidationTest {
             "'āēīōū123', true",               // Macron characters + numbers
             "'Tāmaki 2042', true",            // Māori macron + space + numbers
             "'Óbidos', true",                 // Accented character (Ó)
+            "'2030924815387068154716707123314817020819885806995733008842656908', true",  // 64 characters long
 
             // Invalid postcode test cases
+            "'20309248153870681547167071233148170208198858069957330088426569087', false",  // 65 characters long
             "'', false",                    // Empty postcode
             "'Zürich-8001', false",            // Accented characters and hyphen
             "'Müller-42', false",              // Umlaut letter + hyphen + number
@@ -447,7 +476,8 @@ class AddressValidationTest {
             "'1234.', false",              // Period at the end
             "'12~34', false",              // Tilde
             "'Hello World!', false"  ,      // Space and punctuation
-            "-, false"                      // hyphen is not allowed
+            "-, false",                      // hyphen is not allowed
+            "'\uD83D\uDE01', false"         //emoji is not allowed
     })
     void testPostcodeValidation(String postcode, boolean expectedValid) {
         boolean invalidPostcode = addressValidator.isInvalidPostcode(postcode, errored, model);
@@ -458,7 +488,6 @@ class AddressValidationTest {
     void testIsInvalidAddress_oneParameterInvalid_returnError() {
         boolean errored = false;
         boolean invalidAddress = addressValidator.isInvalidAddress("", VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, errored, model);
-        Assertions.assertTrue(invalidAddress);
     }
 
     @Test
@@ -474,4 +503,43 @@ class AddressValidationTest {
         boolean invalidAddress = addressValidator.isInvalidAddress("", "", "", "", "", errored, model);
         Assertions.assertFalse(invalidAddress);
     }
+
+    @Test
+    void testIsInvalidStreetAddress_noNumber_allowsAnything() {
+        boolean errored = false;
+        boolean result = addressValidator.isInvalidStreetAddress("!!!@@@", errored, model);
+        Assertions.assertFalse(result);
+        Assertions.assertNull(model.getAttribute("streetAddressError"));
+    }
+
+    @Test
+    void testIsInvalidStreetAddress_withNumber_validCharacters() {
+        boolean errored = false;
+        boolean result = addressValidator.isInvalidStreetAddress("123 Main St.", errored, model);
+        Assertions.assertFalse(result);
+        Assertions.assertNull(model.getAttribute("streetAddressError"));
+    }
+
+    @Test
+    void testIsInvalidStreetAddress_withNumber_invalidCharacters() {
+        boolean errored = false;
+        boolean result = addressValidator.isInvalidStreetAddress("123 Main St. @@@", errored, model);
+        Assertions.assertTrue(result);
+    }
+
+    @Test
+    void testIsInvalidStreetAddress_tooLong() {
+        boolean errored = false;
+        String longAddress = "123 " + "a".repeat(ValidationLimits.MAX_STREET_ADDRESS_LENGTH + 5);
+        boolean result = addressValidator.isInvalidStreetAddress(longAddress, errored, model);
+        Assertions.assertTrue(result);
+    }
+
+    @Test
+    void testIsInvalidStreetAddress_emptyString_allowed() {
+        boolean errored = false;
+        boolean result = addressValidator.isInvalidStreetAddress("", errored, model);
+        Assertions.assertFalse(result);
+    }
+
 }

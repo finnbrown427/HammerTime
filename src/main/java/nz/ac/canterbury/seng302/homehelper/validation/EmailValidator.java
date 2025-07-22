@@ -15,12 +15,17 @@ public class EmailValidator {
      * @param isUpdatingProfile   True if the user is updating their profile
      * @param isResettingPassword True if the user is resetting their password
      * @param isRegistering       True if the user is registering
-     * @param isLoggingIn
+     * @param isLoggingIn         True if the user is logging in
      * @return errored to main method
      */
     public boolean validateEmail(String email, boolean errored, Model model, String currentUserEmail, boolean accountExists, boolean isUpdatingProfile, boolean isResettingPassword, boolean isRegistering, boolean isLoggingIn) {
         if (formValidation.inputEmpty(email) || !formValidation.correctEmailAddressFormat(email)) {
             model.addAttribute("emailError", "Email address must be in the form 'jane@doe.nz'");
+            model.addAttribute("emailClass", "is-invalid");
+            errored = true;
+        }
+        if (email.trim().length() > ValidationLimits.MAX_EMAIL_LENGTH) {
+            model.addAttribute("emailError", "Email cannot exceed 64 characters");
             model.addAttribute("emailClass", "is-invalid");
             errored = true;
         }

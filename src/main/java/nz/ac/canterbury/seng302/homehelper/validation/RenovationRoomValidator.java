@@ -20,6 +20,11 @@ public class RenovationRoomValidator {
             return false;
         }
         for (Room room : rooms) {
+            if(room.getName().length() > ValidationLimits.MAX_ROOM_LENGTH) {
+                model.addAttribute("roomError", "Renovation record room names cannot exceed 256 characters");
+                model.addAttribute("roomClass", "is-invalid");
+                return true;
+            }
             if (!room.getName().matches(roomValidityRegex)) {
                 model.addAttribute("roomError", "Renovation record room names must only include letters, " +
                         "numbers, spaces, dots, hyphens or apostrophes");

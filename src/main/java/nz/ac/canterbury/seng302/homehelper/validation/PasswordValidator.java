@@ -7,6 +7,7 @@ public class PasswordValidator {
 
     FormValidation formValidation = new FormValidation();
 
+
     /**
      * Password validation. password needs 8+ characters, 1 uppercase, 1 lowercase, 1 number, 1 special character
      *
@@ -61,6 +62,11 @@ public class PasswordValidator {
                 model.addAttribute("confirmPasswordClass", "is-invalid");
                 errored = true;
             }
+        }
+        if (password.length() > ValidationLimits.MAX_PASSWORD_LENGTH || confirmPassword.length() > ValidationLimits.MAX_PASSWORD_LENGTH) {
+            model.addAttribute("passwordError", "Your password cannot be longer than 65 characters.");
+            model.addAttribute("passwordClass", "is-invalid");
+            errored = true;
         }
         return errored;
     }

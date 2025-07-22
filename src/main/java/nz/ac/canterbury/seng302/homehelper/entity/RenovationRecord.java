@@ -1,8 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits;
 
-import java.awt.print.Pageable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,17 +13,17 @@ import java.util.List;
  */
 @Entity
 public class RenovationRecord {
-    public static final int MAX_DESCRIPTION_LENGTH = 512;
+
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "renovation_record_id")
     private Long id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = ValidationLimits.MAX_TASK_NAME_LENGTH)
     private String name;
 
-    @Column(nullable = false, length = MAX_DESCRIPTION_LENGTH)
+    @Column(nullable = false, length = ValidationLimits.MAX_DESCRIPTION_LENGTH)
     private String renovationDescription;
 
     @Column(name = "room")
@@ -56,6 +56,10 @@ public class RenovationRecord {
     @OneToOne
     @JoinColumn(name="address_id", referencedColumnName = "id")
     private Address address;
+
+    @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JoinColumn(name = "renovation_record_id")
+    private List<Livestream> streams;
 
     /**
      * JPA required no-args constructor

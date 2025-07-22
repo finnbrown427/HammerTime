@@ -12,6 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
+import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -103,7 +104,7 @@ public class SharingRenovationsFeature {
 
         MockHttpSession tempSession = (MockHttpSession) tempResult.getRequest().getSession(false);
 
-        mockMvc.perform(post("/createRenovationRecord")
+        MvcResult result = mockMvc.perform(post("/createRenovationRecord")
                         .session(tempSession)
                         .param("name", renovationName)
                         .param("renovationDescription", "Living room renovation")
@@ -115,7 +116,7 @@ public class SharingRenovationsFeature {
                         .param("postcode", POSTCODE)
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"));
+                .andReturn();
 
         List<RenovationRecord> renovationRecords = renovationRecordRepository.findAll();
         assertFalse(renovationRecords.isEmpty());
@@ -123,6 +124,9 @@ public class SharingRenovationsFeature {
         RenovationRecord renovationRecord = renovationRecords.get(0);
 
         renovationRecordId = renovationRecord.getId();
+
+        Assertions.assertEquals("/" + renovationRecordId + "/renovationDetails", result.getResponse().getRedirectedUrl());
+
         renovationRecord.setIsPublic(true);
         renovationRecordRepository.save(renovationRecord);
         assertTrue(renovationRecord.getIsPublic());
@@ -171,13 +175,13 @@ public class SharingRenovationsFeature {
                         .param("postcode", POSTCODE)
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"))
                 .andReturn();
         session = (MockHttpSession) result.getRequest().getSession(false);
 
         List<RenovationRecord> records = renovationRecordRepository.findAll();
         for (RenovationRecord record : records) {
             renovationRecordId = record.getId();
+            Assertions.assertEquals("/" + renovationRecordId + "/renovationDetails", result.getResponse().getRedirectedUrl());
             System.out.println(record.getName());
             System.out.println(record.getAccount().getEmail());// Will print the toString representation of each record
         }

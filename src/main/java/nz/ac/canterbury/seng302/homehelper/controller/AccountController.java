@@ -43,7 +43,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
-import static org.apache.commons.lang3.StringUtils.substring;
 
 
 /**
@@ -133,8 +132,6 @@ public class AccountController {
                                         Model model) {
         logger.info("POST /editProfile");
         boolean errored;
-        firstName = firstName.trim();
-        lastName = lastName.trim();
         // THIS EMAIL.TRIM MAKES SURE EMAIL HAS NO LEADING OR TRAILING SPACES
         email = email.trim();
         email = email.toLowerCase();
@@ -156,7 +153,11 @@ public class AccountController {
             Account account =  new Account(email, firstName, lastName, "");
             account.setAddress(address);
             model.addAttribute("account", account);
-
+            model.addAttribute("streetAddress", streetAddress);
+            model.addAttribute("suburb", suburb);
+            model.addAttribute("city", city);
+            model.addAttribute("country", country);
+            model.addAttribute("postcode", postcode);
             return "editProfilePage";
         } else {
             Address oldAddress = accountService.getAccountByEmail(currentUserEmail).getAddress();
@@ -169,7 +170,6 @@ public class AccountController {
             if (authentication.isAuthenticated()) {
                 SecurityContextHolder.getContext().setAuthentication(authentication);
                 request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
-                model.addAttribute("account", account); // We need to pass the account through to the html to display info
             }
             return "redirect:/profile"; // Redirect so that url is updated
         }
@@ -256,6 +256,7 @@ public class AccountController {
             model.addAttribute("city",city);
             model.addAttribute("country", country);
             model.addAttribute("postcode", postcode);
+            model.addAttribute("address", new nz.ac.canterbury.seng302.homehelper.entity.Address(streetAddress, suburb, city, country, postcode));
             return "registrationPage";
         } else {
             Account account = new Account(email, firstName, lastName, password);
