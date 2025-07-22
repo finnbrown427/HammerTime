@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 
 
 import jakarta.persistence.*;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -43,6 +42,9 @@ public class Task {
     @ManyToOne
     @JoinColumn(name = "renovation_record_id")
     private RenovationRecord renovationRecord;
+
+    @ManyToMany(mappedBy = "tasks")
+    private List<Livestream> livestreams;
 
     /**
      * JPA required no-args constructor
