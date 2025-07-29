@@ -69,7 +69,7 @@ jest-tests:
   stage: test
   script:
     - npm ci
-    - npm test --ci --coverage
+    - npm test -- --ci --coverage
   artifacts:
     reports:
       junit: test-results/junit.xml
