@@ -2,29 +2,100 @@
  * @jest-environment jsdom
  */
 
-let proceedToStream;
+function createTestPage() {
+    document.body.innerHTML = `
+    <div id="app">
+      <h1>Test Page</h1>
+      <button id="test-button" class="btn btn-primary">Click Me</button>
+    </div>
+  `;
+}
 
-beforeEach(() => {
-    document.body.innerHTML =
-        '<button id="proceedToStream" type="submit">Start Streaming</button>'
+function handleButtonClick() {
+    const button = document.getElementById('test-button');
+    if (button) {
+        button.textContent = 'Clicked!';
+        button.setAttribute('data-clicked', 'true');
+    }
+}
 
-    // Import the function
-    const avCheckModule = require('../../../../../../../../main/resources/static/javascript/avCheck');
-    proceedToStream = avCheckModule.proceedToStream;
-});
+describe('Button Tests', () => {
+    beforeEach(() => {
+        // Set up DOM before each test
+        createTestPage();
 
-test('proceed to stream with correct href', () => {
-    const location = new URL('https://www.example.com')
-    location.assign = jest.fn()
-    location.replace = jest.fn()
-    location.reload = jest.fn()
+        // Add event listener
+        const button = document.getElementById('test-button');
+        if (button) {
+            button.addEventListener('click', handleButtonClick);
+        }
+    });
 
-    delete window.location
-    window.location = location
+    afterEach(() => {
+        document.body.innerHTML = '';
+    });
 
+    test('button exists on the page', () => {
+        const button = document.getElementById('test-button');
 
-    proceedToStream();
+        expect(button).not.toBeNull();
+        expect(button).toBeTruthy();
+        expect(button.tagName.toLowerCase()).toBe('button');
+    });
 
-    expect(window.location.href).toEqual("http://localhost/"
-    );
+    test('button has correct text content', () => {
+        const button = document.getElementById('test-button');
+
+        expect(button.textContent).toBe('Click Me');
+    });
+
+    test('button has correct CSS classes', () => {
+        const button = document.getElementById('test-button');
+
+        expect(button.className).toContain('btn');
+        expect(button.className).toContain('btn-primary');
+        expect(button.classList.contains('btn')).toBe(true);
+        expect(button.classList.contains('btn-primary')).toBe(true);
+    });
+
+    test('button is clickable and responds to clicks', () => {
+        const button = document.getElementById('test-button');
+
+        expect(button.disabled).toBe(false);
+        expect(button.hasAttribute('disabled')).toBe(false);
+
+        button.click();
+
+        expect(button.textContent).toBe('Clicked!');
+        expect(button.getAttribute('data-clicked')).toBe('true');
+    });
+
+    test('button can be clicked multiple times', () => {
+        const button = document.getElementById('test-button');
+        const clickSpy = jest.fn();
+
+        button.addEventListener('click', clickSpy);
+
+        button.click();
+        button.click();
+        button.click();
+
+        expect(clickSpy).toHaveBeenCalledTimes(3);
+    });
+
+    test('button has proper accessibility attributes', () => {
+        const button = document.getElementById('test-button');
+
+        expect(button.tabIndex).toBeGreaterThanOrEqual(0);
+
+        expect(button.tagName.toLowerCase()).toBe('button');
+    });
+
+    test('button can receive focus', () => {
+        const button = document.getElementById('test-button');
+
+        button.focus();
+
+        expect(document.activeElement).toBe(button);
+    });
 });

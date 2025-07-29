@@ -47,6 +47,8 @@ sonarqube-report: # Got ChatGPT to make it so that the coverage reports are all 
       artifacts: true
     - job: cucumber-acceptance-tests
       artifacts: true
+    - job: jest-tests
+      artifacts: true
   script:
     ./gradlew sonarqube
 
