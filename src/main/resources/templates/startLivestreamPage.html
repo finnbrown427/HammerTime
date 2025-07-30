@@ -43,7 +43,7 @@
 
             <div class="form-floating mb-3">
                 <select id="renovationRecord" name="RenovationRecord" class="form-control w-100">
-                    <option value="" disabled th:if="${renovationRecord == null}" selected></option>
+                    <option value="" th:if="${renovationRecord == null}" selected></option>
                     <option th:each="record : ${publicRecords}"
                             th:value="${record.id}"
                             th:text="${record.name}"
