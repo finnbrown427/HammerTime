@@ -12,6 +12,14 @@
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <div th:class="container">
+        <h1>Live stream title</h1>
+        <p>This is a genre</p>
+        <button th:class="bg-secondary">Stop Recording<span style="width: 20px; height: 20px; fill: red"></span></button>
+
+    </div>
+
+
 
 </body>
 </html>
