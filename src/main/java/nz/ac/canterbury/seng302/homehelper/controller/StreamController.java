@@ -72,7 +72,7 @@ public class StreamController {
         Long accountId = account.getId();
 
         model.addAttribute("publicRecords", renovationRecordService.getPublicRecordsByAccountId(accountId));
-        model.addAttribute("selectedTaskIds", Collections.emptyList());
+
         model.addAttribute("genres", genres);
 
         return "startLivestreamPage";
