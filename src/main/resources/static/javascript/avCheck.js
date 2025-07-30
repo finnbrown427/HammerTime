@@ -70,7 +70,8 @@ function proceedToStream() {
     if (localStream) {
         localStream.getTracks().forEach(track => track.stop());
     }
-    window.location.href = '/test/stream';
+    const contextPath = /*[[${#httpServletRequest.contextPath}]]*/
+    window.location.href = contextPath + '/stream';
 }
 
 // Initialize when page loads
