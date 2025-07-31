@@ -56,14 +56,6 @@ public class StreamController {
     }
 
     /**
-     * Sets the Content Security Policy header for the response
-     * @param response the HttpServletResponse
-     */
-    @ModelAttribute
-    public void setCspHeader(HttpServletResponse response) {
-        response.setHeader("Content-Security-Policy", "default-src 'self'; media-src 'self' blob:;");
-    }
-    /**
      * Redirects GET default url '/' to '/home'
      * @return redirect to /home
      */
