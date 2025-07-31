@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import jakarta.servlet.http.HttpServletResponse;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
@@ -54,6 +55,14 @@ public class StreamController {
         this.accountService = accountService;
     }
 
+    /**
+     * Sets the Content Security Policy header for the response
+     * @param response the HttpServletResponse
+     */
+    @ModelAttribute
+    public void setCspHeader(HttpServletResponse response) {
+        response.setHeader("Content-Security-Policy", "default-src 'self'; media-src 'self' blob:;");
+    }
     /**
      * Redirects GET default url '/' to '/home'
      * @return redirect to /home
