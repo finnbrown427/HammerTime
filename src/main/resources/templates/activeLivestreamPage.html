@@ -65,9 +65,34 @@
                 </div>
             </div>
         </div>
-        <div th:if="${livestream.tasks}" class="card bg-light shadow m-1">
-            <div id="taskListContainer"
-            th:insert="~{fragments/taskList :: taskList(${pagedTasks}, ${currentPage}, ${totalPages}, ${baseUrl})}">
+        <div th:if="${livestream.tasks}" class="card bg-light shadow m-1" style="height: 100px; overflow: scroll">
+            <div class="card shadow-sm mt-3 p-3 task-card" th:each="task : ${livestream.tasks}">
+                <a th:href="@{/taskDetails/{id}(id=${task.id})}" style="text-decoration: none; color: inherit; display: block;" class="task-link">
+                    <div class="task-header mb-3">
+                        <div class="task-content">
+                            <img th:src="@{/images/task_icons/{iconFileName}(iconFileName=${task.icon})}"
+                                 alt="Task Icon"
+                                 class="img-fluid"
+                                 style="width: 60px; height: 60px;"/>
+                            <h5 class="task-name mb-0"
+                                th:text="${task.name}">
+                            </h5>
+
+                        </div>
+                    </div>
+                    <div class="ps-2">
+                        <p class="mb-1 task-description"
+                           th:text="${task.description}">
+                        </p>
+                        <div class="text-end">
+                            <small class="text-muted"
+                                   th:if="${task.date}"
+                                   th:text="|Due: ${#temporals.format(task.date, 'dd/MM/yyyy')}|">
+                                Due: N/A
+                            </small>
+                        </div>
+                    </div>
+                </a>
             </div>
         </div>
 
