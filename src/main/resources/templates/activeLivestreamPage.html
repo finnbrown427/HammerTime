@@ -54,6 +54,11 @@
                 </div>
             </div>
         </div>
+        <div th:if="${livestream.tasks}" class="card bg-light shadow m-1">
+            <div id="taskListContainer"
+            th:insert="~{fragments/taskList :: taskList(${pagedTasks}, ${currentPage}, ${totalPages}, ${baseUrl})}">
+            </div>
+        </div>
 
     </div>
 </div>
