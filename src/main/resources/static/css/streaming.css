@@ -116,3 +116,11 @@
     margin: 10px 0;
     display: none;
 }
+
+.livestream_space {
+    position: relative;
+    min-width: 80%;
+    aspect-ratio: 5/2;
+    border: 2px solid black;
+
+}

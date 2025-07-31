@@ -7,18 +7,56 @@
     <title>Home Helper | Main</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+    <link th:href="@{/css/streaming.css}" rel="stylesheet"/>
 </head>
 <body>
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
-    <div th:class="container">
-        <h1>Live stream title</h1>
-        <p>This is a genre</p>
-        <button th:class="bg-secondary">Stop Recording<span style="width: 20px; height: 20px; fill: red"></span></button>
+
+
+<div class="container mt-5 mb-5">
+    <h1 th:text="${livestream.getStreamTitle()}">Live stream title goes here</h1>
+    <div class="card p-4 shadow-sm mb-2">
+        <div class="d-flex flex-row justify-content-between align-items-center gap-2">
+            <p>This is a genre</p>
+            <button id="stopRecordingButton" th:class="bg-secondary">Stop Recording</button>
+        </div>
+        <div id="livestreamBox" class="livestream_space">
+            <p class="viewer-count p-1">Viewer count: 0</p>
+
+        </div>
+        <div>
+            <h2>Description</h2>
+            <p th:text="${livestream.getStreamDescription()}"></p>
+        </div>
+        <div th:if="${livestream.renovationRecord}" class="card bg-light shadow m-1">
+            <div class="col-11 col-xl-4 m-4">
+                <div class="mb-3">
+                <span style="font-size: 1.1rem; color: #555; font-style: italic; white-space: pre-wrap; display: block;"
+                      th:utext="${#strings.escapeXml(livestream.renovationRecord.renovationDescription).replaceAll('\n','<br/>')}">None</span>
+                </div>
+                <div class="mb-2">
+                    <span style="font-weight: 500;">Rooms:</span>
+                    <div class="ms-3">
+                        <ul>
+                            <li th:each="room : ${livestream.renovationRecord.rooms}" th:text="${room.name}"></li>
+                        </ul>
+                    </div>
+                </div>
+                <br>
+                <div th:if="${livestream.renovationRecord.address != null and livestream.renovationRecord.address.streetAddress != ''}">
+                    <span style="font-weight: 500;">Address:</span>
+                    <p class="ms-3 mb-0 truncate" th:text="${livestream.renovationRecord.address.streetAddress}">None</p>
+                    <p class="ms-3 mb-0 truncate" th:text="${livestream.renovationRecord.address.suburb}">None</p>
+                    <p class="ms-3 mb-0 truncate" th:text="${livestream.renovationRecord.address.city + ' ' + livestream.renovationRecord.address.postcode}">None</p>
+                    <p class="ms-3 mb-0 truncate" th:text="${livestream.renovationRecord.address.country}">None</p>
+                </div>
+            </div>
+        </div>
 
     </div>
-
+</div>
 
 
 </body>

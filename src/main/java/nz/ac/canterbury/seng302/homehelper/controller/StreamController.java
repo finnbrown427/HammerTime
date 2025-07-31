@@ -17,6 +17,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -199,11 +200,45 @@ public class StreamController {
      * @return stream template
      */
     @GetMapping("/stream")
-    public String stream() {
+    public String stream(Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
+
+        Livestream MOCKLIVESTREAM  = new Livestream(
+                "Kitchen Remodel: Phase 1",
+                "Live walkthrough of the demolition and design planning for the kitchen.",
+                "Home Improvement",
+                new RenovationRecord(
+                        "Kitchen Reno",
+                        "Full kitchen makeover with modern fittings",
+                        null,
+                        null,
+                        Arrays.asList(
+                                new Task(
+                                        null,
+                                        "Install Cabinets",
+                                        "Mount and align upper and lower cabinets",
+                                        null,
+                                        null
+                                )
+                        )
+                ),
+                null,
+                Arrays.asList(
+                        new Task(
+                                null,
+                                "Install Cabinets",
+                                "Mount and align upper and lower cabinets",
+                                null,
+                                null
+                        )
+                )
+        );
+
+
+        model.addAttribute("livestream", MOCKLIVESTREAM);
         return "activeLivestreamPage";
     }
 
