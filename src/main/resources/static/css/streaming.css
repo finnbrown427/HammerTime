@@ -33,7 +33,7 @@
     min-width: 120px;
     background: #7D1D25;
     border: none;
-    box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
+    box-shadow: 2px 3px 3px 0 rgba(0,0,0,0.5);
     color: white;
     padding: 10px 20px;
     border-radius: 4px;
@@ -124,3 +124,26 @@
     border: 2px solid black;
 
 }
+
+.sound-bar {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    border: 1px solid black;
+    height:80px; /* to be removed once element takes up size*/
+    width: 40px; /* to be removed once element takes up size*/
+}
+
+.pause-stream-button {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    height:20px; /* to be removed once element takes up size*/
+    width: 20px; /* to be removed once element takes up size*/
+}
+
+.mute-stream {
+     position: absolute;
+     bottom: 0;
+     right: 40px;
+ }
