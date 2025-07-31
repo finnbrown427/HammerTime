@@ -136,10 +136,8 @@
 
 .pause-stream-button {
     position: absolute;
-    bottom: 10px;
-    left: 10px;
-    height:20px; /* to be removed once element takes up size*/
-    width: 20px; /* to be removed once element takes up size*/
+    bottom: 0;
+    left: 0;
 }
 
 .mute-stream {
