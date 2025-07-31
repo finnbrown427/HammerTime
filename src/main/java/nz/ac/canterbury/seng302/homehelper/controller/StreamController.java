@@ -1,9 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Account;
-import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 
 import nz.ac.canterbury.seng302.homehelper.validation.StreamValidator;
@@ -17,7 +14,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -206,39 +202,12 @@ public class StreamController {
             return "redirect:/login";
         }
 
-        Livestream MOCKLIVESTREAM  = new Livestream(
-                "Kitchen Remodel: Phase 1",
-                "Live walkthrough of the demolition and design planning for the kitchen.",
-                "Home Improvement",
-                new RenovationRecord(
-                        "Kitchen Reno",
-                        "Full kitchen makeover with modern fittings",
-                        null,
-                        null,
-                        Arrays.asList(
-                                new Task(
-                                        null,
-                                        "Install Cabinets",
-                                        "Mount and align upper and lower cabinets",
-                                        null,
-                                        null
-                                )
-                        )
-                ),
-                null,
-                Arrays.asList(
-                        new Task(
-                                null,
-                                "Install Cabinets",
-                                "Mount and align upper and lower cabinets",
-                                null,
-                                null
-                        )
-                )
-        );
 
 
-        model.addAttribute("livestream", MOCKLIVESTREAM);
+
+        Livestream MOCK_LIVESTREAM = setupMocks(); //TODO delete this and corresponding function
+
+        model.addAttribute("livestream", MOCK_LIVESTREAM);
         return "activeLivestreamPage";
     }
 
@@ -254,5 +223,48 @@ public class StreamController {
             return "redirect:/login";
         }
         return "viewer";
+    }
+
+
+
+    public Livestream setupMocks () {
+        Task MOCK_TASK = new Task(
+                null,
+                "Install Cabinets",
+                "Mount and align upper and lower cabinets",
+                null,
+                null
+        );
+
+        RenovationRecord MOCK_RENOVATION_RECORD = new RenovationRecord(
+                "Kitchen Reno",
+                "Full kitchen makeover with modern fittings",
+                null,
+                null,
+                List.of(MOCK_TASK)
+        );
+
+        // Create mock Address
+        Address MOCK_ADDRESS = new Address(
+                "123 Renovation Lane",
+                "Kitchen Heights",
+                "Christchurch",
+                "New Zealand",
+                "8011"
+        );
+
+        MOCK_RENOVATION_RECORD.setAddress(MOCK_ADDRESS);
+
+
+
+        Livestream MOCK_LIVESTREAM = new Livestream(
+                "Kitchen Remodel: Phase 1",
+                "Live walkthrough of the demolition and design planning for the kitchen.",
+                "Home Improvement",
+                MOCK_RENOVATION_RECORD,
+                null,
+                List.of(MOCK_TASK)
+        );
+        return MOCK_LIVESTREAM;
     }
 }

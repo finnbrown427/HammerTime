@@ -20,24 +20,33 @@
     <div class="card p-4 shadow-sm mb-2">
         <div class="d-flex flex-row justify-content-between align-items-center gap-2">
             <p>This is a genre</p>
-            <button id="stopRecordingButton" th:class="bg-secondary">Stop Recording</button>
+            <button id="stopRecordingButton" th:class="bg-secondary">
+                <span style="display:inline-block; width:15px; height:15px; background-color:red; margin-right:8px;"></span>
+                Stop Recording
+            </button>
         </div>
         <div id="livestreamBox" class="livestream_space">
             <p class="viewer-count p-1">Viewer count: 0</p>
             <div class="sound-bar"></div>  <!--icon to replace here-->
-            <div class="pause-stream-button">||</div> <!--icon to replace here-->
-            <div class="mute-stream">Mute</div>
+            <button class="pause-stream-button">
+                <img th:src="@{/images/pause-icon.svg}" style="width: inherit; height: 40px;" alt="Pause">
+            </button>
+            <button class="mute-stream">
+                <img th:src="@{images/microphone-icon.svg}" style="width: inherit; height: 40px;" alt="Mute">
+            </button>
 
         </div>
         <div>
-            <h2>Description</h2>
+            <h2>Stream Description</h2>
             <p th:text="${livestream.getStreamDescription()}"></p>
         </div>
         <div th:if="${livestream.renovationRecord}" class="card bg-light shadow m-1">
-            <div class="col-11 col-xl-4 m-4">
+            <div class="d-flex flex-row justify-content-between align-items-start m-4">
                 <div class="mb-3">
-                <span style="font-size: 1.1rem; color: #555; font-style: italic; white-space: pre-wrap; display: block;"
-                      th:utext="${#strings.escapeXml(livestream.renovationRecord.renovationDescription).replaceAll('\n','<br/>')}">None</span>
+                    <span th:text="${livestream.renovationRecord.name}">None</span>
+                </div>
+                <div class="mb-3">
+                    <span th:text="${livestream.renovationRecord.renovationDescription}">None</span>
                 </div>
                 <div class="mb-2">
                     <span style="font-weight: 500;">Rooms:</span>
@@ -47,7 +56,6 @@
                         </ul>
                     </div>
                 </div>
-                <br>
                 <div th:if="${livestream.renovationRecord.address != null and livestream.renovationRecord.address.streetAddress != ''}">
                     <span style="font-weight: 500;">Address:</span>
                     <p class="ms-3 mb-0 truncate" th:text="${livestream.renovationRecord.address.streetAddress}">None</p>
