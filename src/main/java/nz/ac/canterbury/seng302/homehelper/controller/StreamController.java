@@ -186,7 +186,7 @@ public class StreamController {
             //sort error handling
         } else {
             streamService.startStream(streamId);
-            return "redirect:/stream";
+            return "redirect:/stream/" + streamId;
         }
 
         return "av-check";
@@ -196,19 +196,16 @@ public class StreamController {
      * Get stream page
      * @return stream template
      */
-    @GetMapping("/stream")
-    public String stream(Model model) {
+    @GetMapping("/stream/{id}")
+    public String stream(@PathVariable Long id, Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
 
+        Livestream currentLivestream = streamService.getStreamById(id);
 
-
-
-        Livestream MOCK_LIVESTREAM = setupMocks(); //TODO delete this and corresponding function
-
-        model.addAttribute("livestream", MOCK_LIVESTREAM);
+        model.addAttribute("livestream", currentLivestream);
         return "activeLivestreamPage";
     }
 

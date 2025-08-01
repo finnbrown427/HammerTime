@@ -81,4 +81,8 @@ public class StreamService {
         stream.setIsActive(LivestreamState.COMPLETED);
         streamRepository.save(stream);
     }
+
+    public Livestream getStreamById (long streamId) {
+        return streamRepository.findById(streamId);
+    }
 }
