@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import nz.ac.canterbury.seng302.homehelper.configs.GlobalModelAttributes;
-import nz.ac.canterbury.seng302.homehelper.controller.RenovationFormController;
+
 import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.StreamService;
@@ -133,5 +132,18 @@ public class StreamControllerIntegrationTest {
             .andExpect(model().attribute("title", EMPTY_INPUT))
             .andExpect(model().attribute("description", EMPTY_INPUT))
             .andExpect(model().attribute("selectedGenre", VALID_GENRE));
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testAVCheck_NoError_RedirectsToStreamWithId() throws Exception {
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(nz.ac.canterbury.seng302.homehelper.entity.Account.class));
+        long livestreamId = 1L;
+
+        mockMvc.perform(post("/stream/check")
+                        .param("streamId", Long.toString(livestreamId))
+                        .with(csrf()))
+                .andExpect(redirectedUrl("/stream/" + livestreamId));
     }
 }
