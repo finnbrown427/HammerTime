@@ -14,7 +14,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -69,7 +68,7 @@ public class StreamController {
         Long accountId = account.getId();
 
         model.addAttribute("publicRecords", renovationRecordService.getPublicRecordsByAccountId(accountId));
-
+        model.addAttribute("selectedTaskIds", Collections.emptyList());
         model.addAttribute("genres", genres);
 
         return "startLivestreamPage";
@@ -221,56 +220,5 @@ public class StreamController {
             return "redirect:/login";
         }
         return "viewer";
-    }
-
-
-
-    public Livestream setupMocks () {
-        Task MOCK_TASK = new Task(
-                null,
-                "Install Cabinets",
-                "Mount and align upper and lower cabinets",
-                null,
-                LocalDate.now()
-        );
-
-        Task MOCK_TASK_2 = new Task(
-                null,
-                "Install ROOF",
-                "Mount and align upper and lower roof",
-                null,
-                null
-        );
-
-        RenovationRecord MOCK_RENOVATION_RECORD = new RenovationRecord(
-                "Kitchen Reno",
-                "Full kitchen makeover with modern fittings",
-                null,
-                null,
-                List.of(MOCK_TASK)
-        );
-
-        // Create mock Address
-        Address MOCK_ADDRESS = new Address(
-                "123 Renovation Lane",
-                "Kitchen Heights",
-                "Christchurch",
-                "New Zealand",
-                "8011"
-        );
-
-        MOCK_RENOVATION_RECORD.setAddress(MOCK_ADDRESS);
-
-
-
-        Livestream MOCK_LIVESTREAM = new Livestream(
-                "Kitchen Remodel: Phase 1",
-                "Live walkthrough of the demolition and design planning for the kitchen.",
-                "Home Improvement",
-                MOCK_RENOVATION_RECORD,
-                null,
-                List.of(MOCK_TASK, MOCK_TASK_2)
-        );
-        return MOCK_LIVESTREAM;
     }
 }
