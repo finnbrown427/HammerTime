@@ -14,6 +14,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -233,6 +234,14 @@ public class StreamController {
                 "Install Cabinets",
                 "Mount and align upper and lower cabinets",
                 null,
+                LocalDate.now()
+        );
+
+        Task MOCK_TASK_2 = new Task(
+                null,
+                "Install ROOF",
+                "Mount and align upper and lower roof",
+                null,
                 null
         );
 
@@ -263,7 +272,7 @@ public class StreamController {
                 "Home Improvement",
                 MOCK_RENOVATION_RECORD,
                 null,
-                List.of(MOCK_TASK)
+                List.of(MOCK_TASK, MOCK_TASK_2)
         );
         return MOCK_LIVESTREAM;
     }
