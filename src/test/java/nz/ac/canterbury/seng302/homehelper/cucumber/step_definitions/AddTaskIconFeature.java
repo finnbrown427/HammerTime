@@ -73,6 +73,10 @@ public class AddTaskIconFeature {
     private static final String COUNTRY = "New Zealand";
     private static final String POSTCODE = "1234";
 
+    private static final String USERNAME = "spikyhair";
+
+
+
 
 
     @After
@@ -81,8 +85,8 @@ public class AddTaskIconFeature {
     }
 
     @Given("I create a user with first name {string}, last name {string}, email {string} and password {string} and confirm the account")
-    public void i_create_a_new_user(String firstName, String lastName, String email, String password) throws Exception {
-        Account account = new Account(email, firstName, lastName, password);
+    public void i_create_a_new_user(String firstName, String lastName, String email, String password, String username) throws Exception {
+        Account account = new Account(email, firstName, lastName, password, USERNAME);
         accountService.addAccount(account);
         account.grantAuthority("ROLE_CONFIRMED");
         String confirmationCode = account.getConfirmationCode();

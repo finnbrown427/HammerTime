@@ -129,6 +129,7 @@ public class AccountController {
                                         @RequestParam(name = "city") String city,
                                         @RequestParam(name = "country") String country,
                                         @RequestParam(name = "postcode") String postcode,
+                                        @RequestParam(name = "username", defaultValue = "temp1user1name") String username,
                                         Model model) {
         logger.info("POST /editProfile");
         boolean errored;
@@ -150,7 +151,7 @@ public class AccountController {
 
         if (errored) {
             Address address = new Address(streetAddress, suburb, city,country,postcode);
-            Account account =  new Account(email, firstName, lastName, "");
+            Account account =  new Account(email, firstName, lastName, "", username);
             account.setAddress(address);
             model.addAttribute("account", account);
             model.addAttribute("streetAddress", streetAddress);
@@ -230,6 +231,7 @@ public class AccountController {
             @RequestParam(name = "city") String city,
             @RequestParam(name = "country") String country,
             @RequestParam(name = "postcode") String postcode,
+            @RequestParam(name = "username", defaultValue = "temp1user1name") String username,
             Model model) {
         logger.info("POST /register");
 
@@ -259,7 +261,7 @@ public class AccountController {
             model.addAttribute("address", new nz.ac.canterbury.seng302.homehelper.entity.Address(streetAddress, suburb, city, country, postcode));
             return "registrationPage";
         } else {
-            Account account = new Account(email, firstName, lastName, password);
+            Account account = new Account(email, firstName, lastName, password, username);
             Address address = addressService.save(null, streetAddress, suburb, city, country, postcode);
             account.setAddress(address);
             account.grantAuthority("ROLE_UNCONFIRMED");

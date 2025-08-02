@@ -37,6 +37,8 @@ public class LogoutFeature {
     private MockHttpSession session;
     private Long renovationRecordId;
 
+    private static final String USERNAME = "spikyhair";
+
     @After
     public void tearDown() {
         accountRepository.deleteAll();
@@ -44,7 +46,7 @@ public class LogoutFeature {
 
     @Given("I create a new user with first name {string}, last name {string}, email {string} and password {string} and confirm the account")
     public void i_create_a_new_user(String firstName, String lastName, String email, String password) {
-        Account account = new Account(email, firstName, lastName, password);
+        Account account = new Account(email, firstName, lastName, password, USERNAME);
         accountService.addAccount(account);
         account.grantAuthority("ROLE_CONFIRMED");
         String confirmationCode = account.getConfirmationCode();
@@ -140,7 +142,7 @@ public class LogoutFeature {
 
     @And("there is an existing user with email {string} and password {string}")
     public void there_is_an_existing_user(String email, String password) {
-        Account account = new Account(email, "Alice", "Tester", password);
+        Account account = new Account(email, "Alice", "Tester", password, USERNAME);
         accountService.addAccount(account);
         account.grantAuthority("ROLE_CONFIRMED");
         accountService.confirmAccount(account, account.getConfirmationCode(), null);

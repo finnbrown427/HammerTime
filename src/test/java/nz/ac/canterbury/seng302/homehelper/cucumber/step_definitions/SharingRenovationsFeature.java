@@ -66,6 +66,7 @@ public class SharingRenovationsFeature {
     private static final String CITY = "Christchurch";
     private static final String COUNTRY = "New Zealand";
     private static final String POSTCODE = "1234";
+    private static final String USERNAME = "spikyhair";
 
     @After
     public void tearDownSecurityContext() {
@@ -82,7 +83,7 @@ public class SharingRenovationsFeature {
         String lastName = "Smith";
         String password = "P4$$word";
 
-        Account account = new Account(email, firstName, lastName, password);
+        Account account = new Account(email, firstName, lastName, password, USERNAME);
         accountService.addAccount(account);
         account.grantAuthority("ROLE_CONFIRMED");
         String confirmationCode = account.getConfirmationCode();
