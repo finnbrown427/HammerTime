@@ -542,4 +542,17 @@ class AddressValidationTest {
         Assertions.assertFalse(result);
     }
 
+    @Test
+    void testIsInvalidPostcode_singleSpace_allowedAndNotTrimmed() {
+        boolean errored = false;
+        boolean result = addressValidator.isInvalidPostcode(" ", errored, model);
+        Assertions.assertFalse(result);
+    }
+
+    @Test
+    void testIsInvalidCountry_singleSpace_allowedAndNotTrimmed() {
+        boolean errored = false;
+        boolean result = addressValidator.isInvalidCountry(" ", errored, model);
+        Assertions.assertFalse(result);
+    }
 }
