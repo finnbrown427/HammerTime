@@ -400,7 +400,7 @@ async function moderateTagName(text, resultId) {
             scores.SEVERE_TOXICITY?.summaryScore.value || 0
         );
 
-        if (score >= 0.65) {
+        if (score >= 0.1) {
             output.innerText = `Tag is not following the system language standards`;
             output.style.color = "red";
             input.classList.add("is-invalid");

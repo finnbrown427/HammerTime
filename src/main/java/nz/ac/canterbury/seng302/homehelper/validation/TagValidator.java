@@ -58,7 +58,7 @@ public class TagValidator {
         } else if (isProfaneTag(tagName)) {
             errored = true;
             message = "Tag is not following the system language standards";
-        } else if (tagList.size() >= 5) {
+        } else if (tagList.size() >= ValidationLimits.MAX_TAG_LIST_LENGTH) {
             errored = true;
             message = "You can only have 5 tags per renovation record";
         }
