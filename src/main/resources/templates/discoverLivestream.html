@@ -26,16 +26,34 @@
     <div class="card p-4 shadow-sm mb-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="card-title mb-0">Subscribed Streams</h4>
-        <button class="btn btn-outline-secondary btn-sm d-none" id="viewMoreSubscribed">
+        <button class="btn btn-outline-secondary btn-sm"
+                th:class="${streamsByGenre['Subscribed'] != null and #lists.size(streamsByGenre['Subscribed']) > 1} ? 'btn btn-outline-secondary btn-sm' : 'btn btn-outline-secondary btn-sm d-none'"
+                id="viewMoreSubscribed">
           View More
         </button>
       </div>
 
       <div class="container">
-        <div class="row g-3" id="subscribedStreamsRow">
-          <div class="col-12 text-center text-muted py-4">
-            <p>There are no active subscribed streams</p>
+        <!-- Show streams if they exist -->
+        <div th:if="${streamsByGenre['Subscribed'] != null and !#lists.isEmpty(streamsByGenre['Subscribed'])}"
+             class="stream-row">
+          <div th:each="stream : ${streamsByGenre['Subscribed']}" class="stream-card">
+            <div class="card h-100 shadow-sm">
+              <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail" style="height: 150px; object-fit: cover;">
+              <div class="card-body p-2">
+                <h6 class="card-title mb-1" th:text="${stream.title}" style="font-size: 0.9rem; line-height: 1.2;">Stream Title</h6>
+                <div class="d-flex align-items-center mt-2">
+                  <img th:src="${stream.avatar}" class="rounded-circle me-2" alt="Avatar" style="width: 24px; height: 24px;">
+                  <small class="text-muted" th:text="${stream.username}">Username</small>
+                </div>
+              </div>
+            </div>
           </div>
+        </div>
+        <!-- Show no streams message if empty -->
+        <div th:if="${streamsByGenre['Subscribed'] == null or #lists.isEmpty(streamsByGenre['Subscribed'])}"
+             class="text-center text-muted py-4">
+          <p>There are no active subscribed streams</p>
         </div>
       </div>
     </div>
@@ -44,16 +62,32 @@
     <div class="card p-4 shadow-sm mb-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="card-title mb-0">DIY Tutorial</h4>
-        <button class="btn btn-outline-secondary btn-sm d-none" id="viewMoreDIY">
+        <button class="btn btn-outline-secondary btn-sm"
+                th:class="${streamsByGenre['DIY Tutorial'] != null and #lists.size(streamsByGenre['DIY Tutorial']) > 1} ? 'btn btn-outline-secondary btn-sm' : 'btn btn-outline-secondary btn-sm d-none'"
+                id="viewMoreDIY">
           View More
         </button>
       </div>
 
       <div class="container">
-        <div class="row g-3" id="diyTutorialRow">
-          <div class="col-12 text-center text-muted py-4">
-            <p>There are no active DIY Tutorial streams</p>
+        <div th:if="${streamsByGenre['DIY Tutorial'] != null and !#lists.isEmpty(streamsByGenre['DIY Tutorial'])}"
+             class="stream-row">
+          <div th:each="stream : ${streamsByGenre['DIY Tutorial']}" class="stream-card">
+            <div class="card h-100 shadow-sm">
+              <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail" style="height: 150px; object-fit: cover;">
+              <div class="card-body p-2">
+                <h6 class="card-title mb-1" th:text="${stream.title}" style="font-size: 0.9rem; line-height: 1.2;">Stream Title</h6>
+                <div class="d-flex align-items-center mt-2">
+                  <img th:src="${stream.avatar}" class="rounded-circle me-2" alt="Avatar" style="width: 24px; height: 24px;">
+                  <small class="text-muted" th:text="${stream.username}">Username</small>
+                </div>
+              </div>
+            </div>
           </div>
+        </div>
+        <div th:if="${streamsByGenre['DIY Tutorial'] == null or #lists.isEmpty(streamsByGenre['DIY Tutorial'])}"
+             class="text-center text-muted py-4">
+          <p>There are no active DIY Tutorial streams</p>
         </div>
       </div>
     </div>
@@ -62,16 +96,32 @@
     <div class="card p-4 shadow-sm mb-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="card-title mb-0">Tool & Product Demo</h4>
-        <button class="btn btn-outline-secondary btn-sm d-none" id="viewMoreToolDemo">
+        <button class="btn btn-outline-secondary btn-sm"
+                th:class="${streamsByGenre['Tool & Product Demo'] != null and #lists.size(streamsByGenre['Tool & Product Demo']) > 1} ? 'btn btn-outline-secondary btn-sm' : 'btn btn-outline-secondary btn-sm d-none'"
+                id="viewMoreToolDemo">
           View More
         </button>
       </div>
 
       <div class="container">
-        <div class="row g-3" id="toolDemoRow">
-          <div class="col-12 text-center text-muted py-4">
-            <p>There are no active Tool & Product Demo streams</p>
+        <div th:if="${streamsByGenre['Tool & Product Demo'] != null and !#lists.isEmpty(streamsByGenre['Tool & Product Demo'])}"
+             class="stream-row">
+          <div th:each="stream : ${streamsByGenre['Tool & Product Demo']}" class="stream-card">
+            <div class="card h-100 shadow-sm">
+              <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail" style="height: 150px; object-fit: cover;">
+              <div class="card-body p-2">
+                <h6 class="card-title mb-1" th:text="${stream.title}" style="font-size: 0.9rem; line-height: 1.2;">Stream Title</h6>
+                <div class="d-flex align-items-center mt-2">
+                  <img th:src="${stream.avatar}" class="rounded-circle me-2" alt="Avatar" style="width: 24px; height: 24px;">
+                  <small class="text-muted" th:text="${stream.username}">Username</small>
+                </div>
+              </div>
+            </div>
           </div>
+        </div>
+        <div th:if="${streamsByGenre['Tool & Product Demo'] == null or #lists.isEmpty(streamsByGenre['Tool & Product Demo'])}"
+             class="text-center text-muted py-4">
+          <p>There are no active Tool & Product Demo streams</p>
         </div>
       </div>
     </div>
@@ -80,14 +130,32 @@
     <div class="card p-4 shadow-sm mb-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="card-title mb-0">Before-and-After Reveal</h4>
-        <button class="btn btn-outline-secondary btn-sm d-none" id="viewMoreBeforeAfter">
+        <button class="btn btn-outline-secondary btn-sm"
+                th:class="${streamsByGenre['Before-and-After Reveal'] != null and #lists.size(streamsByGenre['Before-and-After Reveal']) > 5} ? 'btn btn-outline-secondary btn-sm' : 'btn btn-outline-secondary btn-sm d-none'"
+                id="viewMoreBeforeAfter">
           View More
         </button>
       </div>
 
       <div class="container">
         <div class="row g-3" id="beforeAfterRow">
-          <div class="col-12 text-center text-muted py-4">
+          <div th:if="${streamsByGenre['Before-and-After Reveal'] != null and !#lists.isEmpty(streamsByGenre['Before-and-After Reveal'])}"
+               th:each="stream, iterStat : ${streamsByGenre['Before-and-After Reveal']}"
+               th:class="${iterStat.index < 5} ? 'col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2' : 'd-none'"
+               class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2">
+            <div class="card h-100 shadow-sm">
+              <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail" style="height: 150px; object-fit: cover;">
+              <div class="card-body p-2">
+                <h6 class="card-title mb-1" th:text="${stream.title}" style="font-size: 0.9rem; line-height: 1.2;">Stream Title</h6>
+                <div class="d-flex align-items-center mt-2">
+                  <img th:src="${stream.avatar}" class="rounded-circle me-2" alt="Avatar" style="width: 24px; height: 24px;">
+                  <small class="text-muted" th:text="${stream.username}">Username</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div th:if="${streamsByGenre['Before-and-After Reveal'] == null or #lists.isEmpty(streamsByGenre['Before-and-After Reveal'])}"
+               class="col-12 text-center text-muted py-4">
             <p>There are no active Before-and-After Reveal streams</p>
           </div>
         </div>
@@ -98,14 +166,32 @@
     <div class="card p-4 shadow-sm mb-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="card-title mb-0">Progress Check-in</h4>
-        <button class="btn btn-outline-secondary btn-sm d-none" id="viewMoreProgress">
+        <button class="btn btn-outline-secondary btn-sm"
+                th:class="${streamsByGenre['Progress Check-In'] != null and #lists.size(streamsByGenre['Progress Check-In']) > 5} ? 'btn btn-outline-secondary btn-sm' : 'btn btn-outline-secondary btn-sm d-none'"
+                id="viewMoreProgress">
           View More
         </button>
       </div>
 
       <div class="container">
         <div class="row g-3" id="progressRow">
-          <div class="col-12 text-center text-muted py-4">
+          <div th:if="${streamsByGenre['Progress Check-In'] != null and !#lists.isEmpty(streamsByGenre['Progress Check-In'])}"
+               th:each="stream, iterStat : ${streamsByGenre['Progress Check-In']}"
+               th:class="${iterStat.index < 5} ? 'col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2' : 'd-none'"
+               class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2">
+            <div class="card h-100 shadow-sm">
+              <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail" style="height: 150px; object-fit: cover;">
+              <div class="card-body p-2">
+                <h6 class="card-title mb-1" th:text="${stream.title}" style="font-size: 0.9rem; line-height: 1.2;">Stream Title</h6>
+                <div class="d-flex align-items-center mt-2">
+                  <img th:src="${stream.avatar}" class="rounded-circle me-2" alt="Avatar" style="width: 24px; height: 24px;">
+                  <small class="text-muted" th:text="${stream.username}">Username</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div th:if="${streamsByGenre['Progress Check-In'] == null or #lists.isEmpty(streamsByGenre['Progress Check-In'])}"
+               class="col-12 text-center text-muted py-4">
             <p>There are no active Progress Check-in streams</p>
           </div>
         </div>
@@ -116,14 +202,32 @@
     <div class="card p-4 shadow-sm mb-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="card-title mb-0">Budget Breakdown</h4>
-        <button class="btn btn-outline-secondary btn-sm d-none" id="viewMoreBudget">
+        <button class="btn btn-outline-secondary btn-sm"
+                th:class="${streamsByGenre['Budget Breakdown'] != null and #lists.size(streamsByGenre['Budget Breakdown']) > 5} ? 'btn btn-outline-secondary btn-sm' : 'btn btn-outline-secondary btn-sm d-none'"
+                id="viewMoreBudget">
           View More
         </button>
       </div>
 
       <div class="container">
         <div class="row g-3" id="budgetRow">
-          <div class="col-12 text-center text-muted py-4">
+          <div th:if="${streamsByGenre['Budget Breakdown'] != null and !#lists.isEmpty(streamsByGenre['Budget Breakdown'])}"
+               th:each="stream, iterStat : ${streamsByGenre['Budget Breakdown']}"
+               th:class="${iterStat.index < 5} ? 'col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2' : 'd-none'"
+               class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2">
+            <div class="card h-100 shadow-sm">
+              <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail" style="height: 150px; object-fit: cover;">
+              <div class="card-body p-2">
+                <h6 class="card-title mb-1" th:text="${stream.title}" style="font-size: 0.9rem; line-height: 1.2;">Stream Title</h6>
+                <div class="d-flex align-items-center mt-2">
+                  <img th:src="${stream.avatar}" class="rounded-circle me-2" alt="Avatar" style="width: 24px; height: 24px;">
+                  <small class="text-muted" th:text="${stream.username}">Username</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div th:if="${streamsByGenre['Budget Breakdown'] == null or #lists.isEmpty(streamsByGenre['Budget Breakdown'])}"
+               class="col-12 text-center text-muted py-4">
             <p>There are no active Budget Breakdown streams</p>
           </div>
         </div>
@@ -134,14 +238,32 @@
     <div class="card p-4 shadow-sm mb-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="card-title mb-0">Style Showcase</h4>
-        <button class="btn btn-outline-secondary btn-sm d-none" id="viewMoreStyle">
+        <button class="btn btn-outline-secondary btn-sm"
+                th:class="${streamsByGenre['Style Showcase'] != null and #lists.size(streamsByGenre['Style Showcase']) > 5} ? 'btn btn-outline-secondary btn-sm' : 'btn btn-outline-secondary btn-sm d-none'"
+                id="viewMoreStyle">
           View More
         </button>
       </div>
 
       <div class="container">
         <div class="row g-3" id="styleRow">
-          <div class="col-12 text-center text-muted py-4">
+          <div th:if="${streamsByGenre['Style Showcase'] != null and !#lists.isEmpty(streamsByGenre['Style Showcase'])}"
+               th:each="stream, iterStat : ${streamsByGenre['Style Showcase']}"
+               th:class="${iterStat.index < 5} ? 'col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2' : 'd-none'"
+               class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2">
+            <div class="card h-100 shadow-sm">
+              <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail" style="height: 150px; object-fit: cover;">
+              <div class="card-body p-2">
+                <h6 class="card-title mb-1" th:text="${stream.title}" style="font-size: 0.9rem; line-height: 1.2;">Stream Title</h6>
+                <div class="d-flex align-items-center mt-2">
+                  <img th:src="${stream.avatar}" class="rounded-circle me-2" alt="Avatar" style="width: 24px; height: 24px;">
+                  <small class="text-muted" th:text="${stream.username}">Username</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div th:if="${streamsByGenre['Style Showcase'] == null or #lists.isEmpty(streamsByGenre['Style Showcase'])}"
+               class="col-12 text-center text-muted py-4">
             <p>There are no active Style Showcase streams</p>
           </div>
         </div>
@@ -152,14 +274,32 @@
     <div class="card p-4 shadow-sm mb-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="card-title mb-0">Material Spotlight</h4>
-        <button class="btn btn-outline-secondary btn-sm d-none" id="viewMoreMaterial">
+        <button class="btn btn-outline-secondary btn-sm"
+                th:class="${streamsByGenre['Material Spotlight'] != null and #lists.size(streamsByGenre['Material Spotlight']) > 5} ? 'btn btn-outline-secondary btn-sm' : 'btn btn-outline-secondary btn-sm d-none'"
+                id="viewMoreMaterial">
           View More
         </button>
       </div>
 
       <div class="container">
         <div class="row g-3" id="materialRow">
-          <div class="col-12 text-center text-muted py-4">
+          <div th:if="${streamsByGenre['Material Spotlight'] != null and !#lists.isEmpty(streamsByGenre['Material Spotlight'])}"
+               th:each="stream, iterStat : ${streamsByGenre['Material Spotlight']}"
+               th:class="${iterStat.index < 5} ? 'col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2' : 'd-none'"
+               class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2">
+            <div class="card h-100 shadow-sm">
+              <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail" style="height: 150px; object-fit: cover;">
+              <div class="card-body p-2">
+                <h6 class="card-title mb-1" th:text="${stream.title}" style="font-size: 0.9rem; line-height: 1.2;">Stream Title</h6>
+                <div class="d-flex align-items-center mt-2">
+                  <img th:src="${stream.avatar}" class="rounded-circle me-2" alt="Avatar" style="width: 24px; height: 24px;">
+                  <small class="text-muted" th:text="${stream.username}">Username</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div th:if="${streamsByGenre['Material Spotlight'] == null or #lists.isEmpty(streamsByGenre['Material Spotlight'])}"
+               class="col-12 text-center text-muted py-4">
             <p>There are no active Material Spotlight streams</p>
           </div>
         </div>
@@ -170,14 +310,32 @@
     <div class="card p-4 shadow-sm mb-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="card-title mb-0">Quick Fixes & Hacks</h4>
-        <button class="btn btn-outline-secondary btn-sm d-none" id="viewMoreQuickFixes">
+        <button class="btn btn-outline-secondary btn-sm"
+                th:class="${streamsByGenre['Quick Fixes & Hacks'] != null and #lists.size(streamsByGenre['Quick Fixes & Hacks']) > 5} ? 'btn btn-outline-secondary btn-sm' : 'btn btn-outline-secondary btn-sm d-none'"
+                id="viewMoreQuickFixes">
           View More
         </button>
       </div>
 
       <div class="container">
         <div class="row g-3" id="quickFixesRow">
-          <div class="col-12 text-center text-muted py-4">
+          <div th:if="${streamsByGenre['Quick Fixes & Hacks'] != null and !#lists.isEmpty(streamsByGenre['Quick Fixes & Hacks'])}"
+               th:each="stream, iterStat : ${streamsByGenre['Quick Fixes & Hacks']}"
+               th:class="${iterStat.index < 5} ? 'col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2' : 'd-none'"
+               class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2">
+            <div class="card h-100 shadow-sm">
+              <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail" style="height: 150px; object-fit: cover;">
+              <div class="card-body p-2">
+                <h6 class="card-title mb-1" th:text="${stream.title}" style="font-size: 0.9rem; line-height: 1.2;">Stream Title</h6>
+                <div class="d-flex align-items-center mt-2">
+                  <img th:src="${stream.avatar}" class="rounded-circle me-2" alt="Avatar" style="width: 24px; height: 24px;">
+                  <small class="text-muted" th:text="${stream.username}">Username</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div th:if="${streamsByGenre['Quick Fixes & Hacks'] == null or #lists.isEmpty(streamsByGenre['Quick Fixes & Hacks'])}"
+               class="col-12 text-center text-muted py-4">
             <p>There are no active Quick Fixes & Hacks streams</p>
           </div>
         </div>
@@ -188,14 +346,32 @@
     <div class="card p-4 shadow-sm mb-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="card-title mb-0">Troubleshooting Clinic</h4>
-        <button class="btn btn-outline-secondary btn-sm d-none" id="viewMoreTroubleshooting">
+        <button class="btn btn-outline-secondary btn-sm"
+                th:class="${streamsByGenre['Troubleshooting Clinic'] != null and #lists.size(streamsByGenre['Troubleshooting Clinic']) > 5} ? 'btn btn-outline-secondary btn-sm' : 'btn btn-outline-secondary btn-sm d-none'"
+                id="viewMoreTroubleshooting">
           View More
         </button>
       </div>
 
       <div class="container">
         <div class="row g-3" id="troubleshootingRow">
-          <div class="col-12 text-center text-muted py-4">
+          <div th:if="${streamsByGenre['Troubleshooting Clinic'] != null and !#lists.isEmpty(streamsByGenre['Troubleshooting Clinic'])}"
+               th:each="stream, iterStat : ${streamsByGenre['Troubleshooting Clinic']}"
+               th:class="${iterStat.index < 5} ? 'col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2' : 'd-none'"
+               class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2">
+            <div class="card h-100 shadow-sm">
+              <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail" style="height: 150px; object-fit: cover;">
+              <div class="card-body p-2">
+                <h6 class="card-title mb-1" th:text="${stream.title}" style="font-size: 0.9rem; line-height: 1.2;">Stream Title</h6>
+                <div class="d-flex align-items-center mt-2">
+                  <img th:src="${stream.avatar}" class="rounded-circle me-2" alt="Avatar" style="width: 24px; height: 24px;">
+                  <small class="text-muted" th:text="${stream.username}">Username</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div th:if="${streamsByGenre['Troubleshooting Clinic'] == null or #lists.isEmpty(streamsByGenre['Troubleshooting Clinic'])}"
+               class="col-12 text-center text-muted py-4">
             <p>There are no active Troubleshooting Clinic streams</p>
           </div>
         </div>
@@ -206,14 +382,32 @@
     <div class="card p-4 shadow-sm mb-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="card-title mb-0">Just Chatting</h4>
-        <button class="btn btn-outline-secondary btn-sm d-none" id="viewMoreChatting">
+        <button class="btn btn-outline-secondary btn-sm"
+                th:class="${streamsByGenre['Just Chatting'] != null and #lists.size(streamsByGenre['Just Chatting']) > 5} ? 'btn btn-outline-secondary btn-sm' : 'btn btn-outline-secondary btn-sm d-none'"
+                id="viewMoreChatting">
           View More
         </button>
       </div>
 
       <div class="container">
         <div class="row g-3" id="chattingRow">
-          <div class="col-12 text-center text-muted py-4">
+          <div th:if="${streamsByGenre['Just Chatting'] != null and !#lists.isEmpty(streamsByGenre['Just Chatting'])}"
+               th:each="stream, iterStat : ${streamsByGenre['Just Chatting']}"
+               th:class="${iterStat.index < 5} ? 'col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2' : 'd-none'"
+               class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2">
+            <div class="card h-100 shadow-sm">
+              <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail" style="height: 150px; object-fit: cover;">
+              <div class="card-body p-2">
+                <h6 class="card-title mb-1" th:text="${stream.title}" style="font-size: 0.9rem; line-height: 1.2;">Stream Title</h6>
+                <div class="d-flex align-items-center mt-2">
+                  <img th:src="${stream.avatar}" class="rounded-circle me-2" alt="Avatar" style="width: 24px; height: 24px;">
+                  <small class="text-muted" th:text="${stream.username}">Username</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div th:if="${streamsByGenre['Just Chatting'] == null or #lists.isEmpty(streamsByGenre['Just Chatting'])}"
+               class="col-12 text-center text-muted py-4">
             <p>There are no active Just Chatting streams</p>
           </div>
         </div>
@@ -224,14 +418,32 @@
     <div class="card p-4 shadow-sm mb-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="card-title mb-0">Other</h4>
-        <button class="btn btn-outline-secondary btn-sm d-none" id="viewMoreOther">
+        <button class="btn btn-outline-secondary btn-sm"
+                th:class="${streamsByGenre['Other'] != null and #lists.size(streamsByGenre['Other']) > 5} ? 'btn btn-outline-secondary btn-sm' : 'btn btn-outline-secondary btn-sm d-none'"
+                id="viewMoreOther">
           View More
         </button>
       </div>
 
       <div class="container">
         <div class="row g-3" id="otherRow">
-          <div class="col-12 text-center text-muted py-4">
+          <div th:if="${streamsByGenre['Other'] != null and !#lists.isEmpty(streamsByGenre['Other'])}"
+               th:each="stream, iterStat : ${streamsByGenre['Other']}"
+               th:class="${iterStat.index < 5} ? 'col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2' : 'd-none'"
+               class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-2">
+            <div class="card h-100 shadow-sm">
+              <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail" style="height: 150px; object-fit: cover;">
+              <div class="card-body p-2">
+                <h6 class="card-title mb-1" th:text="${stream.title}" style="font-size: 0.9rem; line-height: 1.2;">Stream Title</h6>
+                <div class="d-flex align-items-center mt-2">
+                  <img th:src="${stream.avatar}" class="rounded-circle me-2" alt="Avatar" style="width: 24px; height: 24px;">
+                  <small class="text-muted" th:text="${stream.username}">Username</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div th:if="${streamsByGenre['Other'] == null or #lists.isEmpty(streamsByGenre['Other'])}"
+               class="col-12 text-center text-muted py-4">
             <p>There are no active Other streams</p>
           </div>
         </div>
@@ -243,6 +455,27 @@
 
 </body>
 </html>
+<script>
+  //TODO 'View More' buttons functionality
+  document.addEventListener('DOMContentLoaded', function() {
+    const viewMoreButtons = [
+      'viewMoreSubscribed', 'viewMoreDIY', 'viewMoreToolDemo', 'viewMoreBeforeAfter',
+      'viewMoreProgress', 'viewMoreBudget', 'viewMoreStyle', 'viewMoreMaterial',
+      'viewMoreQuickFixes', 'viewMoreTroubleshooting', 'viewMoreChatting', 'viewMoreOther'
+    ];
+
+    viewMoreButtons.forEach(buttonId => {
+      const button = document.getElementById(buttonId);
+      if (button) {
+        button.addEventListener('click', function() {
+          //TODO implement the 'view more' logic for button
+          console.log('View More ', buttonId);
+          // This will eventually navigate to a page showing all streams for that genre
+        });
+      }
+    });
+  });
+</script>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script th:src="@{/javascript/searchBar.js}"></script>

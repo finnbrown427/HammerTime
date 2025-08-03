@@ -111,6 +111,75 @@ label {
     text-decoration: none;
 }
 
+/* Stream card responsive layout */
+.stream-card {
+    margin-bottom: 1rem;
+}
+
+/* Stream cards responsive grid - one row only */
+.stream-row {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 1rem;
+    padding-bottom: 0.5rem;
+}
+
+.stream-row .stream-card {
+    flex: 0 0 auto;
+    margin-bottom: 0;
+}
+
+/* Mobile: 1 stream visible */
+@media (max-width: 575px) {
+    .stream-row .stream-card {
+        width: calc(100% - 1rem);
+    }
+    .stream-row .stream-card:nth-child(n+2) {
+        display: none;
+    }
+}
+
+/*  Small: 2 streams visible */
+@media (min-width: 576px) and (max-width: 767px) {
+    .stream-row .stream-card {
+        width: calc(50% - 0.5rem);
+    }
+    .stream-row .stream-card:nth-child(n+3) {
+        display: none;
+    }
+}
+
+/* Medium: 3 streams visible */
+@media (min-width: 768px) and (max-width: 991px) {
+    .stream-row .stream-card {
+        width: calc(33.333% - 0.67rem);
+    }
+    .stream-row .stream-card:nth-child(n+4) {
+        display: none;
+    }
+}
+
+/* Large: 4 streams visible */
+@media (min-width: 992px) and (max-width: 1199px) {
+    .stream-row .stream-card {
+        width: calc(25% - 0.75rem);
+    }
+    .stream-row .stream-card:nth-child(n+5) {
+        display: none;
+    }
+}
+
+/* Extra large: 5 streams visible */
+@media (min-width: 1200px) {
+    .stream-row .stream-card {
+        width: calc(20% - 0.8rem);
+    }
+    .stream-row .stream-card:nth-child(n+6) {
+        display: none;
+    }
+}
+
 /* This little dropdown did NOT go offscreen */
 .dropdown-menu {
     right: 0 !important;
