@@ -50,6 +50,117 @@ label {
     box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.4);
 }
 
+/* Hides the dropdown arrows from navbar buttons */
+.navbar-button.dropdown-toggle::after {
+    display: none;
+}
+
+.navbar-button.dropdown-toggle::before {
+    display: none;
+}
+
+/* navbar dropdown buttons */
+.navbar-dropdown-button {
+    min-width: 45px;
+    width: 45px;
+    height: 35px;
+    padding: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.navbar-dropdown-button img {
+    width: 14px;
+    height: 14px;
+}
+
+/* Make dropdown buttons bigger on larger screens */
+@media (min-width: 768px) {
+    .navbar-dropdown-button {
+        min-width: 60px;
+        width: 60px;
+        height: 45px;
+        padding: 5px;
+    }
+
+    .navbar-dropdown-button img {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+@media (min-width: 1200px) {
+    .navbar-dropdown-button {
+        min-width: 80px;
+        width: 80px;
+        height: 50px;
+        padding: 8px;
+    }
+
+    .navbar-dropdown-button img {
+        width: 22px;
+        height: 22px;
+    }
+}
+
+/* Responsive navbar homehelper text */
+.navbar-brand-responsive {
+    color: #FFFFFF !important;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+/* This little dropdown did NOT go offscreen */
+.dropdown-menu {
+    right: 0 !important;
+    left: auto !important;
+}
+
+/* Hover for dropdown menu items */
+.dropdown-item:hover {
+    background-color: #dcdcdc;
+    color: #7D1D25;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.dropdown-item:focus {
+    background-color: #dcdcdc;
+    color: #7D1D25;
+    outline: none;
+}
+
+.dropdown-item:active {
+    background-color: #7D1D25;
+    color: white;
+}
+
+
+/* responsive sizing for the homehelper text */
+@media (min-width: 768px) {
+    .navbar-brand-responsive {
+        font-size: x-large;
+    }
+}
+
+@media (max-width: 767px) {
+    .navbar-brand-responsive {
+        font-size: large;
+    }
+}
+
+@media (max-width: 480px) {
+    .navbar-brand-responsive {
+        font-size: medium;
+    }
+}
+
+@media (max-width: 360px) {
+    .navbar-brand-responsive {
+        font-size: small;
+    }
+}
+
 .search-button:hover {
     opacity: 0.8;
 }

@@ -80,6 +80,25 @@ public class StreamController {
     }
 
     /**
+     * Redirects to discoverLivestream
+     * Shows the discover livestreams page with all available streams organized by subbed and genre
+     */
+    @GetMapping("/discoverLivestream")
+    public String discoverLivestream(Model model) {
+        logger.info("GET /discoverLivestream");
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            return "redirect:/login";
+        }
+
+        // TODO: Add mock data for discover livestreams
+        model.addAttribute("genres", genres);
+
+        return "discoverLivestream";
+    }
+
+    /**
      * Form submission of the start stream form
      * Validates and creates a stream and redirects to AV checks
      * @param streamTitle title of stream

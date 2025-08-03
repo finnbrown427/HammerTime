@@ -13,7 +13,7 @@
              style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%); height: 60px;">
             <div class="container-fluid d-flex align-items-center" style="margin-right: 0;">
                 <div class="d-flex align-items-center" style="gap: 0.5rem;">
-                    <a class="navbar-brand mb-0" style="color: #FFFFFF; font-size: x-large; font-weight: bold"
+                    <a class="navbar-brand mb-0 navbar-brand-responsive"
                        th:href="@{${link}}">Home Helper</a>
                 </div>
                 <div class="ms-auto d-flex align-items-center" th:if="${content != null}" th:replace="${content}"></div>
@@ -25,13 +25,10 @@
         <nav class="navbar navbar-expand-xxl navbar-light"
              style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%); height: 60px;">
             <div class="container-fluid d-flex align-items-center justify-content-between">
-                <a class="navbar-brand mb-0" id="homeHelperLogo" style="color: #FFFFFF; font-size: x-large; font-weight: bold"
+                <a class="navbar-brand mb-0 navbar-brand-responsive" id="homeHelperLogo"
                    th:href="@{${link}}">Home Helper</a>
 
                 <div class="d-flex align-items-center flex-grow-1 justify-content-start position-relative pe-2" style="gap: 0.5rem;">
-                    <a th:href="@{/browseRenovationsPage}"
-                       class="btn me-2 navbar-browse-button d-none d-xxl-inline"
-                       type="button">Browse Renovations</a>
                     <button class="btn" type="button" id="searchButton" aria-label="Search" style="outline: none;">
                         <img class="search-button" th:src="@{/images/magnifying-glass-solid.svg}" alt="Search" style="width: 20px; height: 20px;" />
                     </button>
@@ -66,37 +63,50 @@
         </div>
 
         <ul class="dropdown-menu dropdown-menu-end">
-            <li><a class="dropdown-item" th:href="@{/browseRenovationsPage}">Browse Renovations</a></li>
             <li><a class="dropdown-item" th:href="@{/register}">Register</a></li>
             <li><a class="dropdown-item" th:href="@{/login}">Sign in</a></li>
         </ul>
     </div>
 
     <div th:fragment="navbar-buttons-loggedin" style="margin-left: 0">
-        <button class="navbar-toggler" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: #D9D9D9;">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="d-none d-xxl-flex">
+        <div class="d-flex flex-nowrap">
+            <!-- Livestream Dropdown -->
+            <div class="dropdown me-1">
+                <button class="btn navbar-button dropdown-toggle navbar-dropdown-button" type="button" id="livestreamDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img th:src="@{/images/NavBarIcons/livestream.svg}" alt="Livestream">
+                </button>
+                <ul class="dropdown-menu" aria-labelledby="livestreamDropdown">
+                    <li><a class="dropdown-item" th:href="@{/startLivestream}">Start Livestream</a></li>
+                    <li><a class="dropdown-item" th:href="@{/discoverLivestream}">Discover Livestreams</a></li>
+                </ul>
+            </div>
 
-            <a th:href="@{/startLivestream}" class="btn me-5 navbar-button" style="min-width: 150px">Livestream</a>
-            <a th:href="@{/myRenovations}" class="btn me-5 navbar-button" style="min-width: 150px">My Renovations</a>
-            <a th:href="@{/profile}" class="btn me-5 navbar-button" style="min-width: 150px">My Profile</a>
-            <form th:action="@{/logout}" method="post"> <!-- Spring security requires a post request to realise that it needs to log out -->
-                <button type="submit" class="btn me-5 navbar-button" style="min-width: 150px" >Log Out</button>
-            </form>
+            <!-- Renovation Dropdown -->
+            <div class="dropdown me-1">
+                <button class="btn navbar-button dropdown-toggle navbar-dropdown-button" type="button" id="renovationsDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img th:src="@{/images/NavBarIcons/renovation.svg}" alt="Renovations">
+                </button>
+                <ul class="dropdown-menu" aria-labelledby="renovationsDropdown">
+                    <li><a class="dropdown-item" th:href="@{/myRenovations}">My Renovations</a></li>
+                    <li><a class="dropdown-item" th:href="@{/browseRenovationsPage}">Browse Renovations</a></li>
+                </ul>
+            </div>
+
+            <!-- Profile Dropdown -->
+            <div class="dropdown">
+                <button class="btn navbar-button dropdown-toggle navbar-dropdown-button" type="button" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img th:src="@{/images/NavBarIcons/profile.svg}" alt="Profile">
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+                    <li><a class="dropdown-item" th:href="@{/profile}">My Profile</a></li>
+                    <li>
+                        <form th:action="@{/logout}" method="post" class="d-inline">
+                            <button class="dropdown-item" type="submit">Log Out</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
         </div>
-
-        <ul class="dropdown-menu dropdown-menu-end">
-            <li><a class="dropdown-item" th:href="@{/startLivestream}">Livestream</a></li>
-            <li><a class="dropdown-item" th:href="@{/browseRenovationsPage}">Browse Renovations</a></li>
-            <li><a class="dropdown-item" th:href="@{/myRenovations}">My Renovations</a></li>
-            <li><a class="dropdown-item" th:href="@{/profile}">My Profile</a></li>
-            <li>
-                <form th:action="@{/logout}" method="post"> <!-- Spring security requires a post request to realise that it needs to log out -->
-                    <button class="dropdown-item" type="submit">Log Out</button>
-                </form>
-            </li>
-        </ul>
     </div>
 </div>
 </body>
