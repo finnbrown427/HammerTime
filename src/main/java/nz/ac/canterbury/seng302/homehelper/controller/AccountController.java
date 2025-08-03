@@ -138,8 +138,6 @@ public class AccountController {
         streetAddress = streetAddress.trim();
         suburb = suburb.trim();
         city = city.trim();
-        country = country.trim();
-        postcode = postcode.trim();
         String currentUserEmail = accountService.getCurrentUserEmail();
 
         errored = nameValidator.validateNames(firstName, lastName, model);
@@ -239,8 +237,7 @@ public class AccountController {
         streetAddress = streetAddress.trim();
         suburb = suburb.trim();
         city = city.trim();
-        country = country.trim();
-        postcode = postcode.trim();
+
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, null, accountExists, false, false, true, false);
