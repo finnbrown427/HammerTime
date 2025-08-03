@@ -2,10 +2,15 @@ let localStream = null;
 let audioContext = null;
 let mediaRecorder = null;
 let audioChunks = [];
+let mediaPermissionDenied = true;
 
 // ChatGPT helped develop the JavaScript code for audio/video check and recording functionality
 async function initializeMediaDevices() {
     try {
+        // Disable button start stream button until permissions are granted
+        const startStreamBtn = document.getElementById('proceedToStream');
+        startStreamBtn.disabled = true;
+
         localStream = await navigator.mediaDevices.getUserMedia({
             video: true,
             audio: true
@@ -25,10 +30,17 @@ async function initializeMediaDevices() {
         // Enable recording button once everything is set up
         document.getElementById('startRecording').disabled = false;
 
+        startStreamBtn.disabled = false;
+
         mediaPermissionDenied = false;
     } catch (error) {
         console.error('Error accessing media devices:', error);
-        alert('Error accessing camera or microphone. Please ensure you have granted the necessary permissions.');
+        document.getElementById('proceedToStream').disabled = true;
+
+        const errorElement = document.getElementById('errorMessage');
+        errorElement.textContent = 'Camera or microphone access was denied. Please refresh, enable permissions and try again.';
+        errorElement.style.display = 'block';
+
         mediaPermissionDenied = true;
     }
 }
@@ -85,7 +97,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (startStreamBtn) {
         startStreamBtn.addEventListener('click', function(event) {
             if (mediaPermissionDenied) {
-                alert('Error accessing camera or microphone. Please ensure you have granted the necessary permissions.');
                 startStreamBtn.removeEventListener('click', proceedToStream);
                 event.preventDefault();
             } else {
