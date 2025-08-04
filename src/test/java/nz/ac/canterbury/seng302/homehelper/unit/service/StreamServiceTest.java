@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.unit.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.LivestreamState;
 import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
@@ -11,10 +12,13 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.springframework.context.annotation.Import;
 
+import java.util.Optional;
+
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.when;
 
 @Import(StreamService.class)
-public class SteamServiceTest {
+public class StreamServiceTest {
 
     private StreamRepository streamRepositorySpy;
 
@@ -45,7 +49,7 @@ public class SteamServiceTest {
         Livestream stream = new Livestream();
         stream.setIsActive(LivestreamState.PENDING);
         stream.setId(1L);
-        Mockito.when(streamRepositorySpy.findById(1L)).thenReturn(stream);
+        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
         streamService.checkStreamPending(1L);
         Mockito.verify(streamRepositorySpy, Mockito.times(1)).delete(stream);
     }
@@ -55,7 +59,7 @@ public class SteamServiceTest {
         Livestream stream = new Livestream();
         stream.setIsActive(LivestreamState.ACTIVE);
         stream.setId(1L);
-        Mockito.when(streamRepositorySpy.findById(1L)).thenReturn(stream);
+        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
         streamService.checkStreamPending(1L);
         Mockito.verify(streamRepositorySpy, Mockito.times(0)).delete(stream);
     }
@@ -65,8 +69,45 @@ public class SteamServiceTest {
         Livestream stream = new Livestream();
         stream.setIsActive(LivestreamState.PENDING);
         stream.setId(1L);
-        Mockito.when(streamRepositorySpy.findById(1L)).thenReturn(stream);
+        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
         streamService.startStream(1L);
         Assertions.assertEquals(LivestreamState.ACTIVE, stream.getIsActive());
     }
+
+    @Test
+    public void testUserOwnsStream_validStreamIdAndAccountMatches_ReturnTrue(){
+        Livestream stream = new Livestream();
+        stream.setId(1L);
+        Account account = new Account("email", "fname", "lname", "password");
+        account.setId(2L);
+        stream.setAccount(account);
+        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
+        boolean isOwner = streamService.userOwnsStream(account.getId(), 1L);
+        Assertions.assertTrue(isOwner);
+    }
+
+    @Test
+    public void testUserOwnsStream_invalidStreamId_ReturnFalse(){
+        Livestream stream = new Livestream();
+        stream.setId(1L);
+        Account account = new Account("email", "fname", "lname", "password");
+        account.setId(2L);
+        stream.setAccount(account);
+
+        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
+        Assertions.assertFalse(streamService.userOwnsStream(account.getId(), 9L));
+    }
+
+    @Test
+    public void testUserOwnsStream_validStreamIdAndAccountNoMatch_ReturnFalse(){
+        Livestream stream = new Livestream();
+        stream.setId(1L);
+        Account account = new Account("email", "fname", "lname", "password");
+        account.setId(2L);
+        stream.setAccount(account);
+        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
+        Assertions.assertFalse(streamService.userOwnsStream(3L, stream.getId()));
+    }
+
+
 }

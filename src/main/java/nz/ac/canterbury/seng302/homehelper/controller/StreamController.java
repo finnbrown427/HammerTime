@@ -161,6 +161,10 @@ public class StreamController {
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
+        Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
+        if (!streamService.userOwnsStream(accountId, streamId)) {
+            return "redirect:/startLivestream";
+        }
         return "av-check";
     }
 
@@ -202,6 +206,10 @@ public class StreamController {
             return "redirect:/login";
         }
 
+        Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
+        if (!streamService.userOwnsStream(accountId, id)) {
+            return "redirect:/startLivestream";
+        }
         Livestream currentLivestream = streamService.getStreamById(id);
 
         model.addAttribute("livestream", currentLivestream);
