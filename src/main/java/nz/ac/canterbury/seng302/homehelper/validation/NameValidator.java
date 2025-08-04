@@ -63,14 +63,13 @@ public class NameValidator {
                 model.addAttribute("usernameError", "Username must only include letters, numbers, hyphens or underscores.");
                 model.addAttribute("usernameClass", "is-invalid");
                 errored = true;
-            }
-            if (isNotUniqueUsername) {
-                model.addAttribute("usernameError", "Usernames must be unique”");
+            } else if (formValidation.usernameIsTooLong(username) || formValidation.usernameIsTooShort(username)) {
+                model.addAttribute("usernameError", "Please enter a username between 3 and 32 characters");
                 model.addAttribute("usernameClass", "is-invalid");
                 errored = true;
             }
-            if (username.length() < ValidationLimits.MIN_USERNAME_LENGTH || username.length() > ValidationLimits.MAX_USERNAME_LENGTH) {
-                model.addAttribute("usernameError", "Please enter a username between 3 and 32 characters");
+            if (isNotUniqueUsername) {
+                model.addAttribute("usernameError", "Usernames must be unique”");
                 model.addAttribute("usernameClass", "is-invalid");
                 errored = true;
             }

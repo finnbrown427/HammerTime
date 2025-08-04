@@ -41,6 +41,24 @@ public class FormValidation {
     }
 
     /**
+     * Checks if the name is too long.
+     * @param name the name to check
+     * @return true if the name is too long, false otherwise
+     */
+    public boolean usernameIsTooLong(String name) {
+        return name.length() > ValidationLimits.MAX_USERNAME_LENGTH;
+    }
+
+    /**
+     * Checks if the name is too long.
+     * @param name the name to check
+     * @return true if the name is too long, false otherwise
+     */
+    public boolean usernameIsTooShort(String name) {
+        return name.length() < ValidationLimits.MIN_USERNAME_LENGTH;
+    }
+
+    /**
      * Checks if the email address meets the specified requirements from the PO.
      * @param email the email address to check
      * @return true if the email address meets the requirements, false otherwise

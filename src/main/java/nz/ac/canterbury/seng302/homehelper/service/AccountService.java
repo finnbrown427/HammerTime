@@ -349,14 +349,10 @@ public class AccountService {
     public boolean isNotUniqueUsername(String newUsername, String email) {
         Account account = getAccountByEmail(email);
         boolean accountExists;
-        if (account == null) {
-            accountExists = false;
-        } else {
-            accountExists = true;
-        }
+        accountExists = account != null;
         // if the user is choosing their current username
         if (accountExists && Objects.equals(newUsername, account.getUsername())) {
-            return true;
+            return false;
         }
         Iterable<Account> accounts = ACCOUNT_REPOSITORY.findAll();
         boolean usernameExists = StreamSupport.stream(accounts.spliterator(), false)
@@ -368,6 +364,4 @@ public class AccountService {
         }
         return false;
     }
-
-
 }

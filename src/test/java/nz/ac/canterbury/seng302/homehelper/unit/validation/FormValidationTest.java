@@ -195,9 +195,35 @@ public class FormValidationTest {
             "bad!char, false",
             "spaces here, false"
     })
-    public void inputUsername_manyInputsTried_returnsRequiredBoolean(String input, boolean expected) {
+    public void inputUsernameToCheckRegex_manyInputsTried_returnsRequiredBoolean(String input, boolean expected) {
         FormValidation formValidation = new FormValidation();
         boolean result = formValidation.correctUsernameRequirements(input);
+        assertEquals(expected, result);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "12, true",
+            "f, true",
+            "ffff, false",
+            "ccc, false"
+    })
+    public void shortUsername_manyInputsTried_returnsRequiredBoolean(String input, boolean expected) {
+        FormValidation formValidation = new FormValidation();
+        boolean result = formValidation.usernameIsTooShort(input);
+        assertEquals(expected, result);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "HTYeXYvXbKE8MxZ7VJwyeX5D5EU3NZpY, false", //32 chars long
+            "HTYeXYvXbKE8MxZ7VJwyeX5D5EU3NZpYt, true", // 33 chars long
+            "ffff, false",
+            "ccc, false"
+    })
+    public void longUsername_manyInputsTried_returnsRequiredBoolean(String input, boolean expected) {
+        FormValidation formValidation = new FormValidation();
+        boolean result = formValidation.usernameIsTooLong(input);
         assertEquals(expected, result);
     }
 
