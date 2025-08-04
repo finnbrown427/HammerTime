@@ -58,7 +58,7 @@
                 <!-- Rooms List -->
                 <div th:if="${livestream.renovationRecord.rooms}" class="mb-3 w-100">
                     <span style="font-weight: 500;">Rooms:</span>
-                    <ul class="list-unstyled ms-3 me-5 mb-0">
+                    <ul class=" ms-3 me-5 mb-0">
                         <li th:each="room : ${livestream.renovationRecord.rooms}" class="mb-1">
           <span class="d-inline-block text-truncate w-100 me-5"
                 th:text="${room.name}"
