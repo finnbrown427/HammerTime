@@ -86,13 +86,14 @@ public class EditProfileTest {
     private static final String TEST_PASSWORD = "P@ssword1";
     private static final String JOHN_FNAME = "john";
     private static final String DOE_LNAME = "Doe";
+    private static final String USERNAME = "spikyhair";
 
 
 
     @Test
     @WithMockUser(username = JACK_EMAIL, password = TEST_PASSWORD, roles = "CONFIRMED")
     void submitForm_ValidInputs_EditsProfile() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD, USERNAME);
         retrievedUser.grantAuthority("ROLE_CONFIRMED");
         accountService.addAccount(retrievedUser);
         assertNull(retrievedUser.getAddress());
@@ -152,7 +153,7 @@ public class EditProfileTest {
     @Test
     @WithMockUser(username = JACK_EMAIL, password = TEST_PASSWORD, roles = "CONFIRMED")
     void submitForm_ValidInputsEmptyAddress_EditsProfile() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD, USERNAME);
         accountService.addAccount(retrievedUser);
         assertNull(retrievedUser.getAddress());
         mockMvc.perform(post("/editProfile")
@@ -181,7 +182,7 @@ public class EditProfileTest {
     @Test
     @WithMockUser(username = JACK_EMAIL, password = TEST_PASSWORD, roles = "CONFIRMED")
     void submitForm_ExistingPreviousAddressWithValidInputs_EditsProfileAddress() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD, USERNAME);
         Address address = new Address(STREET_ADDRESS, SUBURB, CITY, COUNTRY, POSTCODE);
         retrievedUser.setAddress(address);
         accountService.addAccount(retrievedUser);
@@ -370,7 +371,7 @@ public class EditProfileTest {
     @Test
     @WithMockUser(username = "jackdough@gmail.com", password = TEST_PASSWORD, roles = "CONFIRMED")
     void submitForm_WhitespaceValidInputs_EditsProfileAndRespectsWhitespacesInNames() throws Exception {
-        Account retrievedUser = new Account("jackdough@gmail.com", JOHN_FNAME, DOE_LNAME, TEST_PASSWORD);
+        Account retrievedUser = new Account("jackdough@gmail.com", JOHN_FNAME, DOE_LNAME, TEST_PASSWORD, USERNAME);
         accountService.addAccount(retrievedUser);
 
         mockMvc.perform(post("/editProfile")
@@ -397,7 +398,7 @@ public class EditProfileTest {
     @Test
     @WithMockUser(username = JACK_EMAIL, password = TEST_PASSWORD, roles = "CONFIRMED")
     void submitForm_EmptyEmailAddress_ReturnsError() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD, USERNAME);
         accountService.addAccount(retrievedUser);
 
         mockMvc.perform(post("/editProfile")
@@ -417,7 +418,7 @@ public class EditProfileTest {
     @Test
     @WithMockUser(username = JACK_EMAIL, password = TEST_PASSWORD, roles = "CONFIRMED")
     void submitForm_EmailAddressChanged_AccountEmailIsChangedSuccessfully() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD, USERNAME);
         accountService.addAccount(retrievedUser);
 
         mockMvc.perform(post("/editProfile")
@@ -442,7 +443,7 @@ public class EditProfileTest {
     @Test
     @WithMockUser (username = JACK_EMAIL, password = TEST_PASSWORD, roles = "CONFIRMED")
     void submitForm_InvalidEmail_AddressFieldsNotCleared() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD, USERNAME);
         accountService.addAccount(retrievedUser);
         mockMvc.perform(post("/editProfile")
                 .param("firstName", JOHN_FNAME)

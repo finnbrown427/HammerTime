@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import jakarta.servlet.http.HttpServletResponse;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
@@ -72,7 +73,7 @@ public class StreamController {
         Long accountId = account.getId();
 
         model.addAttribute("publicRecords", renovationRecordService.getPublicRecordsByAccountId(accountId));
-
+        model.addAttribute("selectedTaskIds", Collections.emptyList());
         model.addAttribute("genres", genres);
 
         return "startLivestreamPage";
