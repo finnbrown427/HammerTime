@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import com.jayway.jsonpath.internal.function.sequence.Last;
 import jakarta.annotation.PostConstruct;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationFormController;
@@ -8,7 +7,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
-import nz.ac.canterbury.seng302.homehelper.repository.AddressRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RenovationRecordRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.RoomRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
@@ -39,10 +37,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 public class AddressIntegrationTest {
     @Autowired
-    private AccountController accountController; //Autowire a real controller
+    private AccountController accountController;
 
     @Autowired
-    private RenovationFormController renovationFormController; //Autowire a real controller
+    private RenovationFormController renovationFormController;
 
     private MockMvc mockMvc;
 
@@ -53,10 +51,10 @@ public class AddressIntegrationTest {
     private AccountService accountService;
 
     @Autowired
-    private RenovationRecordService renovationRecordService; // Autowire a real service
+    private RenovationRecordService renovationRecordService;
 
     @Autowired
-    private RenovationRecordRepository renovationRecordRepository; // Mock the repository so we don't actually deal with data storage
+    private RenovationRecordRepository renovationRecordRepository;
 
     @Autowired
     private RoomService roomService;
