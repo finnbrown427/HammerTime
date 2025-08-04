@@ -99,6 +99,12 @@ public class StreamController {
         Long accountId = account.getId();
         errored = false;
 
+        //Prevent only tasks without a record being selected
+        if (renovationRecord == null) {
+            renovationRecordTasks = Collections.emptyList();
+        }
+
+
         boolean isInvalidTitle = streamValidator.isInvalidStreamTitle(streamTitle, model);
         boolean isInvalidDescription = streamValidator.isInvalidStreamDescription(streamDescription, model);
         boolean isInvalidGenre = streamValidator.isInvalidStreamGenre(selectedGenre, model);
