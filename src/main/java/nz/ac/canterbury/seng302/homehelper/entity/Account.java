@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import static nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits.MAX_USERNAME_LENGTH;
 
 
 /**
@@ -46,7 +47,7 @@ public class Account {
     @Column(nullable = false)
     private boolean confirmed = false;
 
-    @Column(unique = true, nullable = false, length = 32)
+    @Column(unique = true, nullable = false, length = MAX_USERNAME_LENGTH)
     private String username;
 
     @Column()

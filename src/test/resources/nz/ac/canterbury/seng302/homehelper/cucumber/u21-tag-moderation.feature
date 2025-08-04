@@ -1,6 +1,6 @@
 Feature: U21 - As Inaya, I want to be able to know when I input an inappropriate tag so that the system remains free from inappropriate language.
   Background:
-    Given there is an existing user with email "ilovetags@tags.tags" and password "tagstagstags999!!!"
+    Given there is an existing user with email "ilovetags@tags.tags" and password "tagstagstags999!!!" with username "taglover55"
     And there is an existing renovation record with name "test renovation record", description "this is a test renovation record description", and list of tags with names "tag1,tag2,tag3,tag4". The renovation record has no rooms or tasks, for user with email "ilovetags@tags.tags"
     And the user is logged successfully into user "ilovetags@tags.tags" with password "tagstagstags999!!!"
 

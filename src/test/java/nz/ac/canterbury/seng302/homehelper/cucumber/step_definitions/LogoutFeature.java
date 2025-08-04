@@ -1,18 +1,16 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
-import io.cucumber.java.After;
+import io.cucumber.java.Before;
 import io.cucumber.java.en.*;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import org.junit.jupiter.api.AfterEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -42,7 +40,7 @@ public class LogoutFeature {
     private static final String USERNAME_2 = "testusername22";
 
 
-    @After
+    @Before
     public void tearDown() {
         accountRepository.deleteAll();
     }
@@ -143,9 +141,9 @@ public class LogoutFeature {
         assertEquals(404, status);
     }
 
-    @And("there is an existing user with email {string} and password {string}")
-    public void there_is_an_existing_user(String email, String password) {
-        Account account = new Account(email, "Alice", "Tester", password, USERNAME_2);
+    @And("there is an existing user with email {string} and password {string} with username {string}")
+    public void there_is_an_existing_user(String email, String password, String username) {
+        Account account = new Account(email, "Alice", "Tester", password, username);
         accountService.addAccount(account);
         account.grantAuthority("ROLE_CONFIRMED");
         accountService.confirmAccount(account, account.getConfirmationCode(), null);
