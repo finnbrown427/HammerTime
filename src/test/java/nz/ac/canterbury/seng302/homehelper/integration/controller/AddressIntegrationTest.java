@@ -69,6 +69,7 @@ public class AddressIntegrationTest {
     private static final String LAST_NAME = "Doe";
     private static final String VALID_PASSWORD = "P@ssword1";
     private static final String JACK_EMAIL = "jack@email.com";
+    private static final String USERNAME = "MyNameJohn";
     private static final String STREET_ADDRESS = "12 Ilam road";
     private static final String SUBURB = "Redwood";
     private static final String CITY = "Christchurch";
@@ -314,7 +315,7 @@ public class AddressIntegrationTest {
     @Test
     @WithMockUser(username = JACK_EMAIL, password = VALID_PASSWORD, roles = "CONFIRMED")
     void attemptToEditAccount_NoAddressProvided_FormCanBeSubmittedAndAccountEdited() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         retrievedUser.grantAuthority("ROLE_CONFIRMED");
         accountService.addAccount(retrievedUser);
 
@@ -345,7 +346,7 @@ public class AddressIntegrationTest {
     @Test
     @WithMockUser(username = JACK_EMAIL, password = VALID_PASSWORD, roles = "CONFIRMED")
     void attemptToEditAccount_AllLocationFieldsProvidedExceptStreetAddress_ValidationErrorsAndAccountNotEdited() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         retrievedUser.grantAuthority("ROLE_CONFIRMED");
         accountService.addAccount(retrievedUser);
 
@@ -368,7 +369,7 @@ public class AddressIntegrationTest {
     @Test
     @WithMockUser(username = JACK_EMAIL, password = VALID_PASSWORD, roles = "CONFIRMED")
     void attemptToEditAccount_AllLocationFieldsProvidedExceptCountry_ValidationErrorsAndAccountNotEdited() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountService.addAccount(retrievedUser);
 
         mockMvc.perform(post("/editProfile")
@@ -390,7 +391,7 @@ public class AddressIntegrationTest {
     @Test
     @WithMockUser(username = JACK_EMAIL, password = VALID_PASSWORD, roles = "CONFIRMED")
     void attemptToEditAccount_AllLocationFieldsProvidedExceptPostcode_ValidationErrorsAndAccountNotEdited() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountService.addAccount(retrievedUser);
 
         mockMvc.perform(post("/editProfile")
@@ -412,7 +413,7 @@ public class AddressIntegrationTest {
     @Test
     @WithMockUser(username = JACK_EMAIL, password = VALID_PASSWORD, roles = "CONFIRMED")
     void attemptToEditAccount_AllLocationFieldsProvidedExceptCity_ValidationErrorsAndAccountNotEdited() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountService.addAccount(retrievedUser);
 
         mockMvc.perform(post("/editProfile")
@@ -434,7 +435,7 @@ public class AddressIntegrationTest {
     @Test
     @WithMockUser(username = JACK_EMAIL, password = VALID_PASSWORD, roles = "CONFIRMED")
     void attemptToEditAccount_AllLocationFieldsProvidedExceptSuburb_FormCanBeSubmittedAndAccountEdited() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         retrievedUser.grantAuthority("ROLE_CONFIRMED");
         accountService.addAccount(retrievedUser);
 
@@ -488,7 +489,7 @@ public class AddressIntegrationTest {
     })
     @WithMockUser(username = JACK_EMAIL, password = VALID_PASSWORD, roles = "CONFIRMED")
     void attemptToEditAccount_AllLocationFieldsProvided_FormCanBeSubmittedAndAccountEdited(String streetAddress, String suburb, String postcode, String city, String country) throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         retrievedUser.grantAuthority("ROLE_CONFIRMED");
         accountService.addAccount(retrievedUser);
 
@@ -517,7 +518,7 @@ public class AddressIntegrationTest {
     @Test
     @WithMockUser(username = JACK_EMAIL, password = VALID_PASSWORD, roles = "CONFIRMED")
     void attemptToCreateRenovationRecord_NoLocationFieldsProvided_FormCanBeSubmittedAndRecordExists() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountRepository.save(retrievedUser);
 
         Room room1 = new Room();
@@ -553,7 +554,7 @@ public class AddressIntegrationTest {
     @Test
     @WithMockUser(username = JACK_EMAIL, password = VALID_PASSWORD, roles = "CONFIRMED")
     void attemptToCreateRenovationRecord_AllLocationFieldsProvidedExceptStreetAddress_ValidationErrorsAndRecordNotCreated() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountRepository.save(retrievedUser);
 
         Room room1 = new Room();
@@ -576,7 +577,7 @@ public class AddressIntegrationTest {
     @Test
     @WithMockUser(username = JACK_EMAIL, password = VALID_PASSWORD, roles = "CONFIRMED")
     void attemptToCreateRenovationRecord_AllLocationFieldsProvidedExceptCountry_ValidationErrorsAndRecordNotCreated() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountRepository.save(retrievedUser);
 
         Room room1 = new Room();
@@ -599,7 +600,7 @@ public class AddressIntegrationTest {
     @Test
     @WithMockUser(username = JACK_EMAIL, password = VALID_PASSWORD, roles = "CONFIRMED")
     void attemptToCreateRenovationRecord_AllLocationFieldsProvidedExceptPostcode_ValidationErrorsAndRecordNotCreated() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountRepository.save(retrievedUser);
 
         Room room1 = new Room();
@@ -622,7 +623,7 @@ public class AddressIntegrationTest {
     @Test
     @WithMockUser(username = JACK_EMAIL, password = VALID_PASSWORD, roles = "CONFIRMED")
     void attemptToCreateRenovationRecord_AllLocationFieldsProvidedExceptCity_ValidationErrorsAndRecordNotCreated() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountRepository.save(retrievedUser);
 
         Room room1 = new Room();
@@ -645,7 +646,7 @@ public class AddressIntegrationTest {
     @Test
     @WithMockUser(username = JACK_EMAIL, password = VALID_PASSWORD, roles = "CONFIRMED")
     void attemptToCreateRenovationRecord_AllLocationFieldsProvidedExceptSuburb_FormCanBeSubmittedAndRecordExists() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountRepository.save(retrievedUser);
 
         Room room1 = new Room();
@@ -710,7 +711,7 @@ public class AddressIntegrationTest {
     })
     @WithMockUser(username = JACK_EMAIL, password = VALID_PASSWORD, roles = "CONFIRMED")
     void attemptToCreateRenovationRecord_AllLocationFieldsProvided_FormCanBeSubmittedAndRecordExists(String streetAddress, String suburb, String postcode, String city, String country) throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountRepository.save(retrievedUser);
 
         Room room1 = new Room();
@@ -746,7 +747,7 @@ public class AddressIntegrationTest {
     @Test
     @WithMockUser(username = JACK_EMAIL, password = VALID_PASSWORD, roles = "CONFIRMED")
     void attemptToEditRenovationRecord_NoLocationFieldsProvided_FormCanBeSubmittedAndRecordEdited() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountRepository.save(retrievedUser);
 
         RenovationRecord renovationRecord = new RenovationRecord("Reno Name", "Living room renovation", List.of(), retrievedUser, List.of());
@@ -798,7 +799,7 @@ public class AddressIntegrationTest {
     @Test
     @WithMockUser(username = JACK_EMAIL, password = VALID_PASSWORD, roles = "CONFIRMED")
     void attemptToEditRenovationRecord_AllLocationFieldsProvidedExceptStreetAddress_ValidationErrorsAndRecordNotEdited() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountRepository.save(retrievedUser);
 
         RenovationRecord renovationRecord = new RenovationRecord("Reno Name", "Living room renovation", List.of(), retrievedUser, List.of());
@@ -837,7 +838,7 @@ public class AddressIntegrationTest {
     @Test
     @WithMockUser(username = JACK_EMAIL, password = VALID_PASSWORD, roles = "CONFIRMED")
     void attemptToEditRenovationRecord_AllLocationFieldsProvidedExceptCountry_ValidationErrorsAndRecordNotEdited() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountRepository.save(retrievedUser);
 
         RenovationRecord renovationRecord = new RenovationRecord("Reno Name", "Living room renovation", List.of(), retrievedUser, List.of());
@@ -876,7 +877,7 @@ public class AddressIntegrationTest {
     @Test
     @WithMockUser(username = JACK_EMAIL, password = VALID_PASSWORD, roles = "CONFIRMED")
     void attemptToEditRenovationRecord_AllLocationFieldsProvidedExceptPostcode_ValidationErrorsAndRecordNotEdited() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountRepository.save(retrievedUser);
 
         RenovationRecord renovationRecord = new RenovationRecord("Reno Name", "Living room renovation", List.of(), retrievedUser, List.of());
@@ -915,7 +916,7 @@ public class AddressIntegrationTest {
     @Test
     @WithMockUser(username = JACK_EMAIL, password = VALID_PASSWORD, roles = "CONFIRMED")
     void attemptToEditRenovationRecord_AllLocationFieldsProvidedExceptCity_ValidationErrorsAndRecordNotEdited() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountRepository.save(retrievedUser);
 
         RenovationRecord renovationRecord = new RenovationRecord("Reno Name", "Living room renovation", List.of(), retrievedUser, List.of());
@@ -954,7 +955,7 @@ public class AddressIntegrationTest {
     @Test
     @WithMockUser(username = JACK_EMAIL, password = VALID_PASSWORD, roles = "CONFIRMED")
     void attemptToEditRenovationRecord_AllLocationFieldsProvidedExceptSuburb_FormCanBeSubmittedAndRecordEdited() throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountRepository.save(retrievedUser);
 
         RenovationRecord renovationRecord = new RenovationRecord("Reno Name", "Living room renovation", List.of(), retrievedUser, List.of());
@@ -1031,7 +1032,7 @@ public class AddressIntegrationTest {
     })
     @WithMockUser(username = JACK_EMAIL, password = VALID_PASSWORD, roles = "CONFIRMED")
     void attemptToEditRenovationRecord_AllLocationFieldsProvided_FormCanBeSubmittedAndRecordEdited(String streetAddress, String suburb, String postcode, String city, String country) throws Exception {
-        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD);
+        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountRepository.save(retrievedUser);
 
         RenovationRecord renovationRecord = new RenovationRecord("Reno Name", "Living room renovation", List.of(), retrievedUser, List.of());
