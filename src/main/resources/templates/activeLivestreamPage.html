@@ -19,7 +19,7 @@
     <h1 th:text="${livestream.getStreamTitle()}" class="text-truncate">Live stream title goes here</h1>
     <div class="card p-4 shadow-sm mb-2">
         <div class="d-flex flex-row justify-content-between align-items-center gap-2">
-            <p th:text="${livestream.getStreamGenre()}">Genre</p>
+            <p class="stream-genre" th:text="${livestream.getStreamGenre()}">Genre</p>
             <button id="stopRecordingButton" th:class="bg-secondary">
                 <span style="display:inline-block; width:15px; height:15px; background-color:red; margin-right:8px;"></span>
                 Stop Recording
