@@ -122,14 +122,14 @@ public class AccountController {
     public String submitEditProfileForm(HttpServletRequest request,
                                         @RequestParam(name = "firstName") String firstName,
                                         @RequestParam(name = "lastName") String lastName,
-                                        @RequestParam(name = "emailAddress") String email,
+                                        @RequestParam(name = "username") String email,
                                         @RequestParam(name = "currentProfilePicturePath") String profilePicturePath,
                                         @RequestParam(name = "streetAddress") String streetAddress,
                                         @RequestParam(name = "suburb") String suburb,
                                         @RequestParam(name = "city") String city,
                                         @RequestParam(name = "country") String country,
                                         @RequestParam(name = "postcode") String postcode,
-                                        @RequestParam(name = "username", defaultValue = "temp1user1name") String username,
+                                        @RequestParam(name = "accountUsername", defaultValue = "temp1user1name") String username,
                                         Model model) {
         logger.info("POST /editProfile");
         boolean errored;
@@ -231,7 +231,7 @@ public class AccountController {
             @RequestParam(name = "city") String city,
             @RequestParam(name = "country") String country,
             @RequestParam(name = "postcode") String postcode,
-            @RequestParam(name = "username", defaultValue = "temp1user1name") String username,
+            @RequestParam(name = "accountUsername", defaultValue = "temp1user1name") String username,
             Model model) {
         logger.info("POST /register");
 
@@ -244,6 +244,7 @@ public class AccountController {
         country = country.trim();
         postcode = postcode.trim();
         errored = nameValidator.validateNames(firstName, lastName, model);
+        errored = nameValidator.isInvalidUsername(username, model, errored, email);
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, null, accountExists, false, false, true, false);
         errored = passwordValidator.validatePassword(password, confirmPassword, model, null, errored, false, false, accountExists, false, true, false);
@@ -252,6 +253,7 @@ public class AccountController {
         if (errored) {
             model.addAttribute("firstName", firstName); // This is how we pass through the users inputs to the refreshed page
             model.addAttribute("lastName", lastName);
+            model.addAttribute("username", username);
             model.addAttribute("emailAddress", email);
             model.addAttribute("streetAddress", streetAddress);
             model.addAttribute("suburb", suburb);
@@ -261,7 +263,7 @@ public class AccountController {
             model.addAttribute("address", new nz.ac.canterbury.seng302.homehelper.entity.Address(streetAddress, suburb, city, country, postcode));
             return "registrationPage";
         } else {
-            Account account = new Account(email, firstName, lastName, password, username);
+            Account account = new Account(email, firstName, lastName, password, username.toLowerCase());
             Address address = addressService.save(null, streetAddress, suburb, city, country, postcode);
             account.setAddress(address);
             account.grantAuthority("ROLE_UNCONFIRMED");
@@ -274,7 +276,7 @@ public class AccountController {
                 request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
             }
             model.addAttribute("account", account); // We need to pass the account through to the html to display info
-            logger.debug("Account registered: First Name={}, Last Name={} Email={}", firstName, lastName, email);
+            logger.debug("Account registered: First Name={}, Last Name={} Email={} Username={}", firstName, lastName, email, username.toLowerCase());
             try {
                 logger.info("Sending email verification confirmation");
                 String confirmationCode = account.getConfirmationCode();

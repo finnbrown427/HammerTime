@@ -35,6 +35,11 @@
           </div>
         </div>
         <div class="form-floating mb-3" style="margin-bottom: 20px;">
+          <input type="text" class="form-control rounded-3" id="accountUsername" name="accountUsername" placeholder="@username" th:classappend="${usernameClass}" th:value="${accountUsername}">
+          <label for="accountUsername">Username</label>
+          <div class="invalid-feedback" th:text="${usernameError}"></div>
+        </div>
+        <div class="form-floating mb-3" style="margin-bottom: 20px;">
           <input type="text" class="form-control rounded-3" id="emailAddress" name="username" placeholder="name@example.com" th:classappend="${emailClass}" th:value="${emailAddress}">
           <label for="emailAddress">Email address</label>
           <div class="invalid-feedback" th:text="${emailError}"></div>
