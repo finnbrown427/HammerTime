@@ -42,13 +42,14 @@ public class LoginAuthenticationTest {
     private final String PASSWORD_1 = "P4$$word";
     private Account account;
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+    private static final String USERNAME = "spikyhair";
 
 
     @Test
     void submitFormAuthenticatesUser_ValidInputs_LoginSuccessful() throws Exception {
         AccountService accountService = new AccountService(accountRepository);
         if ( !accountService.accountExists(DEFAULT_EMAIl_1)) {
-            account = new Account(DEFAULT_EMAIl_1, USER_FNAME_1, USER_LNAME_1, PASSWORD_1);
+            account = new Account(DEFAULT_EMAIl_1, USER_FNAME_1, USER_LNAME_1, PASSWORD_1, USERNAME);
             accountService.addAccount(account);
         }
         SecurityContextHolder.getContext().setAuthentication(null);
@@ -66,7 +67,7 @@ public class LoginAuthenticationTest {
 
         AccountService accountService = new AccountService(accountRepository);
         if ( !accountService.accountExists(DEFAULT_EMAIl_1)) {
-            account = new Account(DEFAULT_EMAIl_1, USER_FNAME_1, USER_LNAME_1, PASSWORD_1);
+            account = new Account(DEFAULT_EMAIl_1, USER_FNAME_1, USER_LNAME_1, PASSWORD_1, USERNAME);
             accountService.addAccount(account);
         }
         SecurityContextHolder.getContext().setAuthentication(null);

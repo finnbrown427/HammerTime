@@ -65,6 +65,9 @@ public class DisplayRenovationsControllerIntegrationTest {
     private static final String ACCOUNT_LNAME = "bobson";
     private static final String ACCOUNT_PASSWORD = "P4$$word";
     private static final String EMPTY_QUERY = "";
+    private static final String USERNAME = "spikyhair";
+    private static final String USERNAME_2 = "testerName";
+
     private Account account;
 
     @AfterEach
@@ -76,7 +79,7 @@ public class DisplayRenovationsControllerIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        account = new Account(ACCOUNT_EMAIL, ACCOUNT_FNAME, ACCOUNT_LNAME, ACCOUNT_PASSWORD);
+        account = new Account(ACCOUNT_EMAIL, ACCOUNT_FNAME, ACCOUNT_LNAME, ACCOUNT_PASSWORD, USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn(ACCOUNT_EMAIL);
         Mockito.when(accountService.getAccountByEmail(ACCOUNT_EMAIL)).thenReturn(account);
@@ -273,7 +276,7 @@ public class DisplayRenovationsControllerIntegrationTest {
     @Test
     @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
     void testSearchRenovationRecords_SearchStringPresent_SearchPageShown() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME_2);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -290,7 +293,7 @@ public class DisplayRenovationsControllerIntegrationTest {
     @Test
     @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
     void testSearchRenovationRecords_SearchStringEmpty_SearchPageShown() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME_2);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -307,7 +310,7 @@ public class DisplayRenovationsControllerIntegrationTest {
     @Test
     @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
     public void testSearchRenovationRecordsByQuery_RenovationsMatchQuery_ReturnsMatchingResults() {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME_2);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
