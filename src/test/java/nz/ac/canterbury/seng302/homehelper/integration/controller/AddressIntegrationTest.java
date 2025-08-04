@@ -69,13 +69,15 @@ public class AddressIntegrationTest {
     private static final String LAST_NAME = "Doe";
     private static final String VALID_PASSWORD = "P@ssword1";
     private static final String JACK_EMAIL = "jack@email.com";
+    private static final String JOHNNY_EMAIL = "johnny@gmail.com";
     private static final String USERNAME = "MyNameJohn";
     private static final String STREET_ADDRESS = "12 Ilam road";
     private static final String SUBURB = "Redwood";
     private static final String CITY = "Christchurch";
     private static final String COUNTRY = "USA";
     private static final String POSTCODE = "1234";
-    private static final String INVALID_FIRST_NAME = "😂Brooooo ts name is not valid??";
+    private static final String RENOVATION_NAME = "Kitchen Renovation";
+    private static final String RENOVATION_DESCRIPTION = "Renovation of the kitchen area";
 
     @Autowired
     private AccountRepository accountRepository; //Autowire a real service
@@ -107,7 +109,7 @@ public class AddressIntegrationTest {
         mockMvc.perform(post("/register")
                 .param("firstName", VALID_FIRST_NAME)
                 .param("lastName", LAST_NAME)
-                .param("username", "johnnydepp@gmail.com")
+                .param("username", JOHNNY_EMAIL)
                 .param("password", VALID_PASSWORD)
                 .param("confirmPassword", VALID_PASSWORD)
                 .param("streetAddress", "")
@@ -118,7 +120,7 @@ public class AddressIntegrationTest {
                 .andExpect(status().is3xxRedirection());
 
         //Check the account has been added to persistence and has correct values
-        Account retrievedUser = accountRepository.findByEmail("johnnydepp@gmail.com");
+        Account retrievedUser = accountRepository.findByEmail(JOHNNY_EMAIL);
         Assertions.assertNotNull(retrievedUser);
         Assertions.assertEquals("John", retrievedUser.getFName());
         Assertions.assertEquals("Doe", retrievedUser.getLName());
@@ -126,7 +128,7 @@ public class AddressIntegrationTest {
         Assertions.assertNotEquals("P@ssword1", retrievedUser.getPassword()); //get password shouldn't match as hashed
 
         // Verify that the email service was called with the correct parameters
-        Mockito.verify(emailService, Mockito.times(1)).sendConfirmationEmail(Mockito.eq("johnnydepp@gmail.com"), Mockito.eq(retrievedUser.getConfirmationCode()));
+        Mockito.verify(emailService, Mockito.times(1)).sendConfirmationEmail(Mockito.eq(JOHNNY_EMAIL), Mockito.eq(retrievedUser.getConfirmationCode()));
     }
 
     @Test
@@ -136,7 +138,7 @@ public class AddressIntegrationTest {
         mockMvc.perform(post("/register")
                 .param("firstName", VALID_FIRST_NAME)
                 .param("lastName", LAST_NAME)
-                .param("username", "johnnydepp@gmail.com")
+                .param("username", JOHNNY_EMAIL)
                 .param("password", VALID_PASSWORD)
                 .param("confirmPassword", VALID_PASSWORD)
                 .param("streetAddress", "")
@@ -147,7 +149,7 @@ public class AddressIntegrationTest {
                 .andExpect(status().is2xxSuccessful());
 
         //Check the account has not been added to persistence
-        Account retrievedUser = accountRepository.findByEmail("johnnydepp@gmail.com");
+        Account retrievedUser = accountRepository.findByEmail(JOHNNY_EMAIL);
         Assertions.assertNull(retrievedUser);
     }
 
@@ -158,7 +160,7 @@ public class AddressIntegrationTest {
         mockMvc.perform(post("/register")
                 .param("firstName", VALID_FIRST_NAME)
                 .param("lastName", LAST_NAME)
-                .param("username", "johnnydepp@gmail.com")
+                .param("username", JOHNNY_EMAIL)
                 .param("password", VALID_PASSWORD)
                 .param("confirmPassword", VALID_PASSWORD)
                 .param("streetAddress", STREET_ADDRESS)
@@ -169,7 +171,7 @@ public class AddressIntegrationTest {
                 .andExpect(status().is3xxRedirection());
 
         //Check the account has been added to persistence and has correct values
-        Account retrievedUser = accountRepository.findByEmail("johnnydepp@gmail.com");
+        Account retrievedUser = accountRepository.findByEmail(JOHNNY_EMAIL);
         Assertions.assertNotNull(retrievedUser);
     }
 
@@ -180,7 +182,7 @@ public class AddressIntegrationTest {
         mockMvc.perform(post("/register")
                 .param("firstName", VALID_FIRST_NAME)
                 .param("lastName", LAST_NAME)
-                .param("username", "johnnydepp@gmail.com")
+                .param("username", JOHNNY_EMAIL)
                 .param("password", VALID_PASSWORD)
                 .param("confirmPassword", VALID_PASSWORD)
                 .param("streetAddress", "")
@@ -191,7 +193,7 @@ public class AddressIntegrationTest {
                 .andExpect(status().is2xxSuccessful());
 
         //Check the account has not been added to persistence
-        Account retrievedUser = accountRepository.findByEmail("johnnydepp@gmail.com");
+        Account retrievedUser = accountRepository.findByEmail(JOHNNY_EMAIL);
         Assertions.assertNull(retrievedUser);
     }
 
@@ -202,7 +204,7 @@ public class AddressIntegrationTest {
         mockMvc.perform(post("/register")
                         .param("firstName", VALID_FIRST_NAME)
                         .param("lastName", LAST_NAME)
-                        .param("username", "johnnydepp@gmail.com")
+                        .param("username", JOHNNY_EMAIL)
                         .param("password", VALID_PASSWORD)
                         .param("confirmPassword", VALID_PASSWORD)
                         .param("streetAddress", "")
@@ -213,7 +215,7 @@ public class AddressIntegrationTest {
                 .andExpect(status().is2xxSuccessful());
 
         //Check the account has not been added to persistence
-        Account retrievedUser = accountRepository.findByEmail("johnnydepp@gmail.com");
+        Account retrievedUser = accountRepository.findByEmail(JOHNNY_EMAIL);
         Assertions.assertNull(retrievedUser);
     }
 
@@ -224,7 +226,7 @@ public class AddressIntegrationTest {
         mockMvc.perform(post("/register")
                         .param("firstName", VALID_FIRST_NAME)
                         .param("lastName", LAST_NAME)
-                        .param("username", "johnnydepp@gmail.com")
+                        .param("username", JOHNNY_EMAIL)
                         .param("password", VALID_PASSWORD)
                         .param("confirmPassword", VALID_PASSWORD)
                         .param("streetAddress", STREET_ADDRESS)
@@ -235,7 +237,7 @@ public class AddressIntegrationTest {
                 .andExpect(status().is2xxSuccessful());
 
         //Check the account has not been added to persistence
-        Account retrievedUser = accountRepository.findByEmail("johnnydepp@gmail.com");
+        Account retrievedUser = accountRepository.findByEmail(JOHNNY_EMAIL);
         Assertions.assertNull(retrievedUser);
     }
 
@@ -246,7 +248,7 @@ public class AddressIntegrationTest {
         mockMvc.perform(post("/register")
                         .param("firstName", VALID_FIRST_NAME)
                         .param("lastName", LAST_NAME)
-                        .param("username", "johnnydepp@gmail.com")
+                        .param("username", JOHNNY_EMAIL)
                         .param("password", VALID_PASSWORD)
                         .param("confirmPassword", VALID_PASSWORD)
                         .param("streetAddress", STREET_ADDRESS)
@@ -257,7 +259,7 @@ public class AddressIntegrationTest {
                 .andExpect(status().is3xxRedirection());
 
         //Check the account has not been added to persistence
-        Account retrievedUser = accountRepository.findByEmail("johnnydepp@gmail.com");
+        Account retrievedUser = accountRepository.findByEmail(JOHNNY_EMAIL);
         Assertions.assertNotNull(retrievedUser);
     }
 
@@ -297,7 +299,7 @@ public class AddressIntegrationTest {
         mockMvc.perform(post("/register")
                         .param("firstName", VALID_FIRST_NAME)
                         .param("lastName", LAST_NAME)
-                        .param("username", "johnnydepp@gmail.com")
+                        .param("username", JOHNNY_EMAIL)
                         .param("password", VALID_PASSWORD)
                         .param("confirmPassword", VALID_PASSWORD)
                         .param("streetAddress", streetAddress)
@@ -308,7 +310,7 @@ public class AddressIntegrationTest {
                 .andExpect(status().is3xxRedirection());
 
         //Check the account has not been added to persistence
-        Account retrievedUser = accountRepository.findByEmail("johnnydepp@gmail.com");
+        Account retrievedUser = accountRepository.findByEmail(JOHNNY_EMAIL);
         Assertions.assertNotNull(retrievedUser);
     }
 
@@ -527,8 +529,8 @@ public class AddressIntegrationTest {
         room2.setName("Bedroom");
 
         MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                        .param("name", "Reno name")
-                        .param("renovationDescription", "Living room renovation")
+                        .param("name", RENOVATION_NAME)
+                        .param("renovationDescription", RENOVATION_DESCRIPTION)
                         .param("rooms", room1.getName(), room2.getName())
                         .param("streetAddress", "")
                         .param("suburb", "")
@@ -540,8 +542,8 @@ public class AddressIntegrationTest {
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
-        Assertions.assertEquals("Reno name", capturedFormResult.getName());
-        Assertions.assertEquals("Living room renovation", capturedFormResult.getRenovationDescription());
+        Assertions.assertEquals(RENOVATION_NAME, capturedFormResult.getName());
+        Assertions.assertEquals(RENOVATION_DESCRIPTION, capturedFormResult.getRenovationDescription());
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
@@ -563,8 +565,8 @@ public class AddressIntegrationTest {
         room2.setName("Bedroom");
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                        .param("name", "Reno name")
-                        .param("renovationDescription", "Living room renovation")
+                        .param("name", RENOVATION_NAME)
+                        .param("renovationDescription", RENOVATION_DESCRIPTION)
                         .param("rooms", room1.getName(), room2.getName())
                         .param("streetAddress", "")
                         .param("suburb", SUBURB)
@@ -586,8 +588,8 @@ public class AddressIntegrationTest {
         room2.setName("Bedroom");
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                        .param("name", "Reno name")
-                        .param("renovationDescription", "Living room renovation")
+                        .param("name", RENOVATION_NAME)
+                        .param("renovationDescription", RENOVATION_DESCRIPTION)
                         .param("rooms", room1.getName(), room2.getName())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
@@ -609,8 +611,8 @@ public class AddressIntegrationTest {
         room2.setName("Bedroom");
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                        .param("name", "Reno name")
-                        .param("renovationDescription", "Living room renovation")
+                        .param("name", RENOVATION_NAME)
+                        .param("renovationDescription", RENOVATION_DESCRIPTION)
                         .param("rooms", room1.getName(), room2.getName())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
@@ -632,8 +634,8 @@ public class AddressIntegrationTest {
         room2.setName("Bedroom");
 
         mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                        .param("name", "Reno name")
-                        .param("renovationDescription", "Living room renovation")
+                        .param("name", RENOVATION_NAME)
+                        .param("renovationDescription", RENOVATION_DESCRIPTION)
                         .param("rooms", room1.getName(), room2.getName())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
@@ -655,8 +657,8 @@ public class AddressIntegrationTest {
         room2.setName("Bedroom");
 
         MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                        .param("name", "Reno name")
-                        .param("renovationDescription", "Living room renovation")
+                        .param("name", RENOVATION_NAME)
+                        .param("renovationDescription", RENOVATION_DESCRIPTION)
                         .param("rooms", room1.getName(), room2.getName())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", "")
@@ -668,8 +670,8 @@ public class AddressIntegrationTest {
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
-        Assertions.assertEquals("Reno name", capturedFormResult.getName());
-        Assertions.assertEquals("Living room renovation", capturedFormResult.getRenovationDescription());
+        Assertions.assertEquals(RENOVATION_NAME, capturedFormResult.getName());
+        Assertions.assertEquals(RENOVATION_DESCRIPTION, capturedFormResult.getRenovationDescription());
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
@@ -720,8 +722,8 @@ public class AddressIntegrationTest {
         room2.setName("Bedroom");
 
         MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
-                        .param("name", "Reno name")
-                        .param("renovationDescription", "Living room renovation")
+                        .param("name", RENOVATION_NAME)
+                        .param("renovationDescription", RENOVATION_DESCRIPTION)
                         .param("rooms", room1.getName(), room2.getName())
                         .param("streetAddress", streetAddress)
                         .param("suburb", suburb)
@@ -733,8 +735,8 @@ public class AddressIntegrationTest {
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
-        Assertions.assertEquals("Reno name", capturedFormResult.getName());
-        Assertions.assertEquals("Living room renovation", capturedFormResult.getRenovationDescription());
+        Assertions.assertEquals(RENOVATION_NAME, capturedFormResult.getName());
+        Assertions.assertEquals(RENOVATION_DESCRIPTION, capturedFormResult.getRenovationDescription());
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
@@ -750,7 +752,7 @@ public class AddressIntegrationTest {
         Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountRepository.save(retrievedUser);
 
-        RenovationRecord renovationRecord = new RenovationRecord("Reno Name", "Living room renovation", List.of(), retrievedUser, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, List.of(), retrievedUser, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -771,8 +773,8 @@ public class AddressIntegrationTest {
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
                         .param("id", renovationRecord.getId().toString())
-                        .param("name", "Reno Name")
-                        .param("renovationDescription", "Living room renovation")
+                        .param("name", RENOVATION_NAME)
+                        .param("renovationDescription", RENOVATION_DESCRIPTION)
                         .param("rooms", roomParams.get(0), roomParams.get(1))
                         .param("originalName", "John")
                         .param("streetAddress","")
@@ -783,8 +785,8 @@ public class AddressIntegrationTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
-        Assertions.assertEquals("Reno Name", updatedRenovationRecord.getName());
-        Assertions.assertEquals("Living room renovation", updatedRenovationRecord.getRenovationDescription());
+        Assertions.assertEquals(RENOVATION_NAME, updatedRenovationRecord.getName());
+        Assertions.assertEquals(RENOVATION_DESCRIPTION, updatedRenovationRecord.getRenovationDescription());
         Assertions.assertEquals(2, updatedRenovationRecord.getRooms().size());
 
         List<String> roomNames = updatedRenovationRecord.getRooms().stream()
@@ -802,7 +804,7 @@ public class AddressIntegrationTest {
         Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountRepository.save(retrievedUser);
 
-        RenovationRecord renovationRecord = new RenovationRecord("Reno Name", "Living room renovation", List.of(), retrievedUser, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, List.of(), retrievedUser, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -823,8 +825,8 @@ public class AddressIntegrationTest {
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
                         .param("id", renovationRecord.getId().toString())
-                        .param("name", "Reno Name")
-                        .param("renovationDescription", "Living room renovation")
+                        .param("name", RENOVATION_NAME)
+                        .param("renovationDescription", RENOVATION_DESCRIPTION)
                         .param("rooms", roomParams.get(0), roomParams.get(1))
                         .param("originalName", "John")
                         .param("streetAddress","")
@@ -841,7 +843,7 @@ public class AddressIntegrationTest {
         Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountRepository.save(retrievedUser);
 
-        RenovationRecord renovationRecord = new RenovationRecord("Reno Name", "Living room renovation", List.of(), retrievedUser, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, List.of(), retrievedUser, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -862,8 +864,8 @@ public class AddressIntegrationTest {
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
                         .param("id", renovationRecord.getId().toString())
-                        .param("name", "Reno Name")
-                        .param("renovationDescription", "Living room renovation")
+                        .param("name", RENOVATION_NAME)
+                        .param("renovationDescription", RENOVATION_DESCRIPTION)
                         .param("rooms", roomParams.get(0), roomParams.get(1))
                         .param("originalName", "John")
                         .param("streetAddress",STREET_ADDRESS)
@@ -880,7 +882,7 @@ public class AddressIntegrationTest {
         Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountRepository.save(retrievedUser);
 
-        RenovationRecord renovationRecord = new RenovationRecord("Reno Name", "Living room renovation", List.of(), retrievedUser, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, List.of(), retrievedUser, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -901,8 +903,8 @@ public class AddressIntegrationTest {
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
                         .param("id", renovationRecord.getId().toString())
-                        .param("name", "Reno Name")
-                        .param("renovationDescription", "Living room renovation")
+                        .param("name", RENOVATION_NAME)
+                        .param("renovationDescription", RENOVATION_DESCRIPTION)
                         .param("rooms", roomParams.get(0), roomParams.get(1))
                         .param("originalName", "John")
                         .param("streetAddress",STREET_ADDRESS)
@@ -919,7 +921,7 @@ public class AddressIntegrationTest {
         Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountRepository.save(retrievedUser);
 
-        RenovationRecord renovationRecord = new RenovationRecord("Reno Name", "Living room renovation", List.of(), retrievedUser, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, List.of(), retrievedUser, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -940,8 +942,8 @@ public class AddressIntegrationTest {
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
                         .param("id", renovationRecord.getId().toString())
-                        .param("name", "Reno Name")
-                        .param("renovationDescription", "Living room renovation")
+                        .param("name", RENOVATION_NAME)
+                        .param("renovationDescription", RENOVATION_DESCRIPTION)
                         .param("rooms", roomParams.get(0), roomParams.get(1))
                         .param("originalName", "John")
                         .param("streetAddress",STREET_ADDRESS)
@@ -958,7 +960,7 @@ public class AddressIntegrationTest {
         Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountRepository.save(retrievedUser);
 
-        RenovationRecord renovationRecord = new RenovationRecord("Reno Name", "Living room renovation", List.of(), retrievedUser, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, List.of(), retrievedUser, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -979,8 +981,8 @@ public class AddressIntegrationTest {
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
                         .param("id", renovationRecord.getId().toString())
-                        .param("name", "Reno Name")
-                        .param("renovationDescription", "Living room renovation")
+                        .param("name", RENOVATION_NAME)
+                        .param("renovationDescription", RENOVATION_DESCRIPTION)
                         .param("rooms", roomParams.get(0), roomParams.get(1))
                         .param("originalName", "John")
                         .param("streetAddress",STREET_ADDRESS)
@@ -1035,7 +1037,7 @@ public class AddressIntegrationTest {
         Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
         accountRepository.save(retrievedUser);
 
-        RenovationRecord renovationRecord = new RenovationRecord("Reno Name", "Living room renovation", List.of(), retrievedUser, List.of());
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, List.of(), retrievedUser, List.of());
         renovationRecordRepository.save(renovationRecord);
 
         Room room1 = new Room();
@@ -1056,8 +1058,8 @@ public class AddressIntegrationTest {
 
         mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
                         .param("id", renovationRecord.getId().toString())
-                        .param("name", "Reno Name")
-                        .param("renovationDescription", "Living room renovation")
+                        .param("name", RENOVATION_NAME)
+                        .param("renovationDescription", RENOVATION_DESCRIPTION)
                         .param("rooms", roomParams.get(0), roomParams.get(1))
                         .param("originalName", "John")
                         .param("streetAddress",streetAddress)
