@@ -59,6 +59,7 @@ class BackToRenovationRecordButtonIntegrationTest {
     private static final String ACCOUNT_FNAME = "bob";
     private static final String ACCOUNT_LNAME = "bobson";
     private static final String ACCOUNT_PASSWORD = "P4$$word";
+    private static final String USERNAME = "spikyhair";
     private Account account;
     long testRenovationRecordId;
 
@@ -73,7 +74,7 @@ class BackToRenovationRecordButtonIntegrationTest {
         renovationRecordRepository.deleteAll();
         accountRepository.deleteAll();
         taskRepository.deleteAll();
-        account = new Account(ACCOUNT_EMAIL, ACCOUNT_FNAME, ACCOUNT_LNAME, ACCOUNT_PASSWORD);
+        account = new Account(ACCOUNT_EMAIL, ACCOUNT_FNAME, ACCOUNT_LNAME, ACCOUNT_PASSWORD, USERNAME);
         accountRepository.save(account);
         RenovationRecord renovationRecord = new RenovationRecord("Public Renovation", "Renovation Record Description Goes Here", new ArrayList<>(), account, List.of());
         testRenovationRecordId = renovationRecordService.addRenovationRecord(renovationRecord);

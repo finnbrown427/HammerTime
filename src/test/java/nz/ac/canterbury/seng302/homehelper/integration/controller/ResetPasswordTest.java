@@ -48,6 +48,7 @@ public class ResetPasswordTest {
     private Account account;
     private Model model;
     private String oldPasswordHash;
+    private static final String USERNAME = "spikyhair";
 
     @PostConstruct
     public void setupMockMvc() {
@@ -56,7 +57,7 @@ public class ResetPasswordTest {
 
     @BeforeEach
     void setUp() {
-        account = new Account("john.doe@example.com", "John", "Doe", "OldPassword1!");
+        account = new Account("john.doe@example.com", "John", "Doe", "OldPassword1!", USERNAME);
         account.setResetPasswordToken(UUID.randomUUID().toString());
         accountService.addAccount(account);
         accountRepository.save(account);
