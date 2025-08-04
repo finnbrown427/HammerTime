@@ -53,19 +53,18 @@ public class NameValidator {
      * @param model    used to pass information between the controller and the view
      * @return true if the username is invalid
      */
-    public boolean isInvalidUsername(String username, Model model, Boolean errored, String email) {
-        String regex = "^[\\p{L}0-9_-]+$ ";
+    public boolean isInvalidUsername(String username, Model model, Boolean errored, Boolean isNotUniqueUsername) {
         if (username == null || username.trim().isEmpty()) {
             model.addAttribute("usernameError", "Username cannot be empty");
             model.addAttribute("usernameClass", "is-invalid");
             errored = true;
         } else {
-            if (!username.matches(regex)) {
+            if (!formValidation.correctUsernameRequirements(username)) {
                 model.addAttribute("usernameError", "Username must only include letters, numbers, hyphens or underscores.");
                 model.addAttribute("usernameClass", "is-invalid");
                 errored = true;
             }
-            if (accountService.isNotUniqueUsername(username, email.toLowerCase())) {
+            if (isNotUniqueUsername) {
                 model.addAttribute("usernameError", "Usernames must be unique”");
                 model.addAttribute("usernameClass", "is-invalid");
                 errored = true;

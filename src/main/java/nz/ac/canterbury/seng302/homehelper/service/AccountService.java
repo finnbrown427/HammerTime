@@ -344,7 +344,7 @@ public class AccountService {
      * Return true if the username is unique or if the current accountholder
      * @param newUsername the new username to check for uniqueness
      * @param email user's email address to verify whether their account already exists and if the chosen new username matches their old username
-     * @return false if the username is not unique.
+     * @return true if the username is not unique.
      */
     public boolean isNotUniqueUsername(String newUsername, String email) {
         Account account = getAccountByEmail(email);
@@ -364,9 +364,9 @@ public class AccountService {
 
         //if the username isn't unique
         if(!accountExists && usernameExists) {
-            return false;
+            return true;
         }
-        return true;
+        return false;
     }
 
 

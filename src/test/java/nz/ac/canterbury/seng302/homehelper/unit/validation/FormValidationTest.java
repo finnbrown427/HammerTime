@@ -2,11 +2,11 @@ package nz.ac.canterbury.seng302.homehelper.unit.validation;
 import nz.ac.canterbury.seng302.homehelper.validation.FormValidation;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.context.annotation.Import;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 @Import(FormValidation.class)
 public class FormValidationTest {
@@ -163,6 +163,42 @@ public class FormValidationTest {
         String password = "Password1!";
         boolean result = formValidation.correctPasswordRequirements(password);
         assertTrue(result);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "username-valid, true",
+            "another_one, true",
+            "5346756348, true",
+            "^*&$^%((*&, false",
+            "üñîçødë, true",
+            "über-mensch, true",
+            "élève123, true",
+            "macronü, true",
+            "naïve_user, true",
+            "façade-42, true",
+            "^*&$^%((*&, false",
+            "günter, true",
+            "françois_2, true",
+            "lùcid, true",
+            "müller, true",
+            "bàrt, true",
+            "joël, true",
+            "piñata, true",
+            "smörgås, true",
+            "crème-brûlée, true",
+            "12345, true",
+            "valid_user-1, true",
+            "invalid$user, false",
+            "hello world, false",
+            "@username, false",
+            "bad!char, false",
+            "spaces here, false"
+    })
+    public void inputUsername_manyInputsTried_returnsRequiredBoolean(String input, boolean expected) {
+        FormValidation formValidation = new FormValidation();
+        boolean result = formValidation.correctUsernameRequirements(input);
+        assertEquals(expected, result);
     }
 
 
