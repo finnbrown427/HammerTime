@@ -349,7 +349,6 @@ async function moderateTagName(text, resultId) {
             .replaceAll("Ë", "E")
             .replaceAll("Ï", "I")
             .replaceAll("Ö", "O")
-            .replaceAll("Ü", "U")
             .replaceAll("Ā", "A")
             .replaceAll("Ē", "E")
             .replaceAll("Ī", "I")
@@ -357,7 +356,10 @@ async function moderateTagName(text, resultId) {
             .replaceAll("Ū", "U");
     }
 
-    const normalizedText = normalizeText(text);
+    let normalizedText = normalizeText(text);
+
+    // Call the normalization function to account for special characters
+    normalizedText = normalizedText.normalize("NFKC");
     const url = `${checkValidTagUrl}?tagName=${encodeURIComponent(text)}&renovationId=${encodeURIComponent(renovationId)}`;
 
     try {
