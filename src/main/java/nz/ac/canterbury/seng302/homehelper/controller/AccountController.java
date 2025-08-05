@@ -129,7 +129,7 @@ public class AccountController {
                                         @RequestParam(name = "city") String city,
                                         @RequestParam(name = "country") String country,
                                         @RequestParam(name = "postcode") String postcode,
-                                        @RequestParam(name = "accountUsername", defaultValue = "temp1user1name") String username,
+                                        @RequestParam(name = "accountUsername", defaultValue = "defaultUsername") String username,
                                         Model model) {
         logger.info("POST /editProfile");
         boolean errored;
@@ -231,7 +231,7 @@ public class AccountController {
             @RequestParam(name = "city") String city,
             @RequestParam(name = "country") String country,
             @RequestParam(name = "postcode") String postcode,
-            @RequestParam(name = "accountUsername", defaultValue = "temp1user1name") String username,
+            @RequestParam(name = "accountUsername") String username,
             Model model) {
         logger.info("POST /register");
 
