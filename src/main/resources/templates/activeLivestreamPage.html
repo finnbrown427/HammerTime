@@ -13,7 +13,7 @@
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
-
+<script type="module" th:src="@{/javascript/streaming.js}"></script>
 
 <div class="container mt-5 mb-5">
     <h1 th:text="${livestream.getStreamTitle()}" class="text-truncate">Live stream title goes here</h1>
@@ -26,15 +26,17 @@
             </button>
         </div>
         <div id="livestreamBox" class="livestream_space">
+            <video style="width: 100%; height: 100%;" id="videoPreview" autoplay muted playsinline></video>
             <p class="viewer-count p-1">Viewer count: 0</p>
-            <div class="sound-bar"></div>  <!--icon to replace here-->
-            <button class="pause-stream-button">
-                <img th:src="@{/images/pause-icon.svg}" style="width: inherit; height: 40px;" alt="Pause">
-            </button>
-            <button class="mute-stream">
-                <img th:src="@{/images/microphone-icon.svg}" style="width: inherit; height: 40px;" alt="Mute">
-            </button>
-
+            <div class="sound-bar"></div> <!--TODO microphone audio level integration-->
+            <div class="stream-controls">
+                <button class="pause-stream-button">
+                    <img th:src="@{/images/pause-icon.svg}" alt="Pause">
+                </button>
+                <button class="mute-stream">
+                    <img th:src="@{/images/microphone-icon.svg}" alt="Mute">
+                </button>
+            </div>
         </div>
         <div>
             <h2>Stream Description</h2>
