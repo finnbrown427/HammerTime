@@ -42,14 +42,21 @@ public class AccountConfirmationIntegrationTest {
     @Autowired
     private AccountRepository accountRepository;
 
+    private static final String USERNAME = "spikyhair";
+
     @PostConstruct
     public void setupMockMvc() {
         mockMvc = MockMvcBuilders.standaloneSetup(accountController).build();
     }
 
+    @AfterEach
+    public void clearDatabase() {
+        accountRepository.deleteAll();
+    }
+
     @Test
     void accountExistsButNotConfirmed_CorrectCodeIsInputted_AccountIsCorrectlyConfirmedAndRoleAssigned() throws Exception {
-        Account account = new Account("johndoe@gmail.com", "John", "Doe", "P@ssword1");
+        Account account = new Account("johndoe@gmail.com", "John", "Doe", "P@ssword1", USERNAME);
         accountService.addAccount(account);
 
         SecurityContext securityContext = Mockito.mock(SecurityContext.class);
@@ -72,7 +79,7 @@ public class AccountConfirmationIntegrationTest {
 
     @Test
     void accountExistsButNotConfirmed_IncorrectCodeIsInputted_AccountIsNotCorrectlyConfirmedAndRoleNotAssigned() throws Exception {
-        Account account = new Account("scientology@gmail.com", "Tom", "Cruise", "P@ssword1");
+        Account account = new Account("scientology@gmail.com", "Tom", "Cruise", "P@ssword1", USERNAME);
         accountService.addAccount(account);
 
         SecurityContext securityContext = Mockito.mock(SecurityContext.class);
@@ -87,7 +94,7 @@ public class AccountConfirmationIntegrationTest {
         mockMvc.perform(post("/confirmation")
                 .param("code", "!!!!!"));
 
-        Account unconfirmedAccount = accountRepository.findByEmail("jahnnnndoe@gmail.com");
+        Account unconfirmedAccount = accountRepository.findByEmail("scientology@gmail.com");
         Assertions.assertNotNull(unconfirmedAccount);
         Assertions.assertFalse(unconfirmedAccount.isConfirmed());
         Assertions.assertFalse(unconfirmedAccount.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
@@ -95,8 +102,8 @@ public class AccountConfirmationIntegrationTest {
 
     @Test
     void accountExistsButNotConfirmed_CodeForDifferentAccountIsInputted_AccountIsNotCorrectlyConfirmedAndRoleNotAssigned() throws Exception {
-        Account account = new Account("jahnnnndoe@gmail.com", "John", "Doe", "P@ssword1");
-        Account otherUnconfirmedAccount = new Account("bob@bob.com", "Bob", "Doe", "P@ssword1");
+        Account account = new Account("jahnnnndoe@gmail.com", "John", "Doe", "P@ssword1", USERNAME);
+        Account otherUnconfirmedAccount = new Account("bob@bob.com", "Bob", "Doe", "P@ssword1", USERNAME);
         accountService.addAccount(account);
 
         SecurityContext securityContext = Mockito.mock(SecurityContext.class);
@@ -119,7 +126,7 @@ public class AccountConfirmationIntegrationTest {
 
     @Test
     void accountExistsButNotConfirmed_NoCodeInputtedAndTimeoutTimePassed_AccountIsDeleted() throws InterruptedException {
-        Account account = new Account("timeoutDeleted@example.com", "Timeout", "User", "P@ssword1");
+        Account account = new Account("timeoutDeleted@example.com", "Timeout", "User", "P@ssword1", USERNAME);
         account.grantAuthority("ROLE_UNCONFIRMED");
         accountService.addAccount(account);
 
@@ -135,7 +142,7 @@ public class AccountConfirmationIntegrationTest {
 
     @Test
     void accountExistsAndIsConfirmed_CorrectCodeInputtedAndTimeoutTimePassed_AccountIsNotDeleted() throws Exception {
-        Account account = new Account("timeout@example.com", "Timeout", "User", "P@ssword1");
+        Account account = new Account("timeout@example.com", "Timeout", "User", "P@ssword1", USERNAME);
         accountService.addAccount(account);
         SecurityContext securityContext = Mockito.mock(SecurityContext.class);
         Authentication authentication = Mockito.mock(Authentication.class);
