@@ -1,10 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import jakarta.servlet.http.HttpServletResponse;
-import nz.ac.canterbury.seng302.homehelper.entity.Account;
-import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 
 import nz.ac.canterbury.seng302.homehelper.validation.StreamValidator;
@@ -204,6 +200,12 @@ public class StreamController {
         Long accountId = account.getId();
         errored = false;
 
+        //Prevent only tasks without a record being selected
+        if (renovationRecord == null) {
+            renovationRecordTasks = Collections.emptyList();
+        }
+
+
         boolean isInvalidTitle = streamValidator.isInvalidStreamTitle(streamTitle, model);
         boolean isInvalidDescription = streamValidator.isInvalidStreamDescription(streamDescription, model);
         boolean isInvalidGenre = streamValidator.isInvalidStreamGenre(selectedGenre, model);
@@ -266,6 +268,10 @@ public class StreamController {
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
+        Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
+        if (!streamService.userOwnsStream(accountId, streamId)) {
+            return "redirect:/startLivestream";
+        }
         return "av-check";
     }
 
@@ -290,7 +296,7 @@ public class StreamController {
             //sort error handling
         } else {
             streamService.startStream(streamId);
-            return "redirect:/stream";
+            return "redirect:/stream/" + streamId;
         }
 
         return "av-check";
@@ -300,14 +306,21 @@ public class StreamController {
      * Get stream page
      * @return stream template
      */
-    @GetMapping("/stream")
-    public String stream() {
+    @GetMapping("/stream/{id}")
+    public String stream(@PathVariable Long id, Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
-        return "mainPage"; //TODO REMOVE THIS ONCE STREAM PAGE EXISTS
-//        return "stream";
+
+        Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
+        if (!streamService.userOwnsStream(accountId, id)) {
+            return "redirect:/startLivestream";
+        }
+        Livestream currentLivestream = streamService.getStreamById(id);
+
+        model.addAttribute("livestream", currentLivestream);
+        return "activeLivestreamPage";
     }
 
     /**
