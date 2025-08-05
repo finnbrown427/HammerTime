@@ -25,14 +25,14 @@ public class StreamServiceTest {
     private StreamService streamService;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         MockitoAnnotations.openMocks(this);
         streamRepositorySpy = Mockito.mock(StreamRepository.class);
         streamService = spy(new StreamService(streamRepositorySpy));
     }
 
     @Test
-    public void initStreamTest() {
+    void initStreamTest() {
         Mockito.doNothing().when(streamService).streamPendingTimeout(1L, 600);
         Livestream stream = new Livestream();
         Livestream savedStream = new Livestream();
@@ -45,7 +45,7 @@ public class StreamServiceTest {
     }
 
     @Test
-    public void checkStreamPendingTest_StreamPending_StreamDeleted() {
+    void checkStreamPendingTest_StreamPending_StreamDeleted() {
         Livestream stream = new Livestream();
         stream.setIsActive(LivestreamState.PENDING);
         stream.setId(1L);
@@ -55,7 +55,7 @@ public class StreamServiceTest {
     }
 
     @Test
-    public void checkStreamPendingTest_StreamActive_StreamNotDeleted() {
+    void checkStreamPendingTest_StreamActive_StreamNotDeleted() {
         Livestream stream = new Livestream();
         stream.setIsActive(LivestreamState.ACTIVE);
         stream.setId(1L);
@@ -65,7 +65,7 @@ public class StreamServiceTest {
     }
 
     @Test
-    public void testStartStream_validId_StreamSetActive(){
+    void testStartStream_validId_StreamSetActive(){
         Livestream stream = new Livestream();
         stream.setIsActive(LivestreamState.PENDING);
         stream.setId(1L);
@@ -75,7 +75,7 @@ public class StreamServiceTest {
     }
 
     @Test
-    public void testUserOwnsStream_validStreamIdAndAccountMatches_ReturnTrue(){
+    void testUserOwnsStream_validStreamIdAndAccountMatches_ReturnTrue(){
         Livestream stream = new Livestream();
         stream.setId(1L);
         Account account = new Account("email", "fname", "lname", "password", "username");
@@ -87,7 +87,7 @@ public class StreamServiceTest {
     }
 
     @Test
-    public void testUserOwnsStream_invalidStreamId_ReturnFalse(){
+    void testUserOwnsStream_invalidStreamId_ReturnFalse(){
         Livestream stream = new Livestream();
         stream.setId(1L);
         Account account = new Account("email", "fname", "lname", "password", "username");
@@ -99,7 +99,7 @@ public class StreamServiceTest {
     }
 
     @Test
-    public void testUserOwnsStream_validStreamIdAndAccountNoMatch_ReturnFalse(){
+    void testUserOwnsStream_validStreamIdAndAccountNoMatch_ReturnFalse(){
         Livestream stream = new Livestream();
         stream.setId(1L);
         Account account = new Account("email", "fname", "lname", "password", "username");
@@ -107,6 +107,22 @@ public class StreamServiceTest {
         stream.setAccount(account);
         when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
         Assertions.assertFalse(streamService.userOwnsStream(3L, stream.getId()));
+    }
+    
+    @Test
+    void testEndStream_validStreamId_StreamDeleted() {
+        Livestream stream = new Livestream();
+        stream.setId(1L);
+        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
+        streamService.endStream(1L);
+        Mockito.verify(streamRepositorySpy, Mockito.times(1)).delete(stream);
+    }
+
+    @Test
+    void testEndStream_invalidStreamId_StreamNotDeleted() {
+        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.empty());
+        streamService.endStream(1L);
+        Mockito.verify(streamRepositorySpy, Mockito.times(0)).delete(Mockito.any(Livestream.class));
     }
 
 

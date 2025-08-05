@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
 import io.cucumber.java.BeforeAll;
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
@@ -21,6 +22,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.*;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -30,6 +32,7 @@ public class StreamControllerTest {
     private static RenovationRecordService renovationRecordServiceSpy;
     private static AccountService accountServiceSpy;
     private static RedirectAttributes redirectAttributes;
+    private static HttpServletRequest httpServletRequest;
 
     private MockMvc mockMvc;
     private Model model;
@@ -90,5 +93,33 @@ public class StreamControllerTest {
     void testStartLiveStream_validWithNoRenovation_RedirectedAVCheckPage () {
         String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, null, null, redirectAttributes, model);
         Assertions.assertEquals("redirect:/stream/check", viewname);
+    }
+
+    @Test
+    void testEndStream_invalidStreamIdThatDoesNotExist_RedirectedToStartLivestreamPage() {
+        long streamId = 1L;
+
+        String viewName = streamController.stopStream(streamId, httpServletRequest);
+        Assertions.assertEquals("redirect:/startLivestream", viewName);
+    }
+
+    @Test
+    void testEndStream_validStreamIdThatExists_RedirectedToStartLivestreamPage() {
+        long streamId = 1L;
+
+        doNothing().when(streamServiceSpy).endStream(streamId);
+
+        String viewName = streamController.stopStream(streamId, httpServletRequest);
+        Assertions.assertEquals("redirect:/startLivestream", viewName);
+    }
+
+    @Test
+    void testEndStream_userDoesNotOwnStream_RedirectedToStartLivestreamPage() {
+        long streamId = 1L;
+
+        when(streamServiceSpy.userOwnsStream(accountId, streamId)).thenReturn(false);
+
+        String viewName = streamController.stopStream(streamId, httpServletRequest);
+        Assertions.assertEquals("redirect:/startLivestream", viewName);
     }
 }
