@@ -131,9 +131,9 @@ public class AppStartupConfig implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        Account account1 = addDefaultAccount("john@example.com", "john", "j", "P4$$word", "ROLE_CONFIRMED");
-        Account account2 = addDefaultAccount("jane@example.com", "jane", "j", "P4$$word", "ROLE_CONFIRMED");
-        addDefaultAccount("bob@example.com", "bob", "b", "P4$$word", "ROLE_UNCONFIRMED");
+        Account account1 = addDefaultAccount("john@example.com", "john", "j", "P4$$word", "ROLE_CONFIRMED", "johnnyboy88");
+        Account account2 = addDefaultAccount("jane@example.com", "jane", "j", "P4$$word", "ROLE_CONFIRMED", "janesmith99");
+        addDefaultAccount("bob@example.com", "bob", "b", "P4$$word", "ROLE_UNCONFIRMED", "bobslayer44");
 
         addTestData(account1, false);
         addTestData(account2, false);
@@ -141,9 +141,9 @@ public class AppStartupConfig implements ApplicationRunner {
         addTestData(account2, true);
     }
 
-    private Account addDefaultAccount(String email, String firstName, String lastName, String password, String role) {
+    private Account addDefaultAccount(String email, String firstName, String lastName, String password, String role, String username) {
         if (!accountService.accountExists(email)) {
-            Account account = new Account(email, firstName, lastName, password);
+            Account account = new Account(email, firstName, lastName, password, username);
             account.grantAuthority(role);
             accountService.addAccount(account);
             if ("ROLE_CONFIRMED".equals(role)) {

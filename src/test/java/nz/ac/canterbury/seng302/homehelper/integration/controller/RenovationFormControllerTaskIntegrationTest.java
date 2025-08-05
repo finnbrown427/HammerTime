@@ -83,6 +83,8 @@ public class RenovationFormControllerTaskIntegrationTest {
     @Autowired
     private RenovationFormController renovationFormController;
 
+    private static final String USERNAME = "spikyhair";
+
 
     // Set up MockMvc manually
     @PostConstruct
@@ -99,7 +101,7 @@ public class RenovationFormControllerTaskIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        account = new Account(ACCOUNT_EMAIL, ACCOUNT_FNAME, ACCOUNT_LNAME, ACCOUNT_PASSWORD);
+        account = new Account(ACCOUNT_EMAIL, ACCOUNT_FNAME, ACCOUNT_LNAME, ACCOUNT_PASSWORD, USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn(ACCOUNT_EMAIL);
         Mockito.when(accountService.getAccountByEmail(ACCOUNT_EMAIL)).thenReturn(account);

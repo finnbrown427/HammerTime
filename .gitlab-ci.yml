@@ -47,6 +47,8 @@ sonarqube-report: # Got ChatGPT to make it so that the coverage reports are all 
       artifacts: true
     - job: cucumber-acceptance-tests
       artifacts: true
+    - job: jest-tests
+      artifacts: true
   script:
     ./gradlew sonarqube
 
@@ -62,6 +64,15 @@ integration-tests:
       coverage_report:
         coverage_format: jacoco
         path: build/reports/coverage/integration.xml
+
+jest-tests:
+  stage: test
+  script:
+    - npm ci
+    - npm test -- --ci --coverage
+  artifacts:
+    reports:
+      junit: test-results/junit.xml
 
 cucumber-acceptance-tests:
   stage: test

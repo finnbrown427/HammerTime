@@ -48,6 +48,7 @@ class RenovationTaskPaginationTest {
     private RenovationRecordService renovationRecordService;
     @MockBean
     private TaskService taskService;
+    private static final String USERNAME = "spikyhair";
 
 
     long testRenovationRecordId;
@@ -58,7 +59,7 @@ class RenovationTaskPaginationTest {
         accountRepository.deleteAll();
         taskRepository.deleteAll();
 
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
 
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");

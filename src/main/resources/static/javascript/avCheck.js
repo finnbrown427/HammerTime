@@ -96,3 +96,8 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+
+// Only export the function if being used by Jest.
+if (typeof module !== 'undefined') {
+    module.exports = { initializeMediaDevices, startRecording, stopRecording, proceedToStream };
+}
