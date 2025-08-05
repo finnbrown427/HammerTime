@@ -3,6 +3,8 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+
+import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.StreamService;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
@@ -137,51 +139,56 @@ public class StreamControllerIntegrationTest {
 
     @Test
     @WithMockUser(roles = "CONFIRMED")
-    void testAVCheck_NoError_RedirectsToStreamWithId() throws Exception {
+    void testAVCheck_UserDoesNotOwnRecord_RedirectsToStartStream() throws Exception {
         when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
         long livestreamId = 1L;
+        when(streamService.userOwnsStream(any(Long.class), eq(livestreamId))).thenReturn(false);
 
-        mockMvc.perform(post("/stream/check")
+        mockMvc.perform(get("/stream/check")
                         .param("streamId", Long.toString(livestreamId))
                         .with(csrf()))
-                .andExpect(redirectedUrl("/stream/" + livestreamId));
+                .andExpect(redirectedUrl("/startLivestream"));
     }
 
-//    @Test
-//    @WithMockUser(roles = "CONFIRMED")
-//    void testAVCheck_userDoesOwnRecord_Redirects() throws Exception {
-//        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
-//        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
-//        when(streamService.userOwnsStream(1L, 2L)).thenReturn(true);
-//
-//        mockMvc.perform(get("stream/check?streamId=2")).andExpect(status().isNot3xxRedirection());
-//    }
-//    @Test
-//    @WithMockUser(roles = "CONFIRMED")
-//    void testAVCheck_userDoesNotOwnRecord_Redirects() throws Exception {
-//        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
-//        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
-//        when(streamService.userOwnsStream(1L, 2L)).thenReturn(false);
-//
-//        mockMvc.perform(get("stream/check?streamId=2")).andExpect(status().is3xxRedirection());
-//    }
-//    @Test
-//    @WithMockUser(roles = "CONFIRMED")
-//    void testAVCheck_userDoesNotOwnRecord_Redirects() throws Exception {
-//        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
-//        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
-//        when(streamService.userOwnsStream(1L, 2L)).thenReturn(false);
-//
-//        mockMvc.perform(get("stream/check?streamId=2")).andExpect(status().is3xxRedirection());
-//    }
-//    @Test
-//    @WithMockUser(roles = "CONFIRMED")
-//    void testAVCheck_userDoesNotOwnRecord_Redirects() throws Exception {
-//        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
-//        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
-//        when(streamService.userOwnsStream(1L, 2L)).thenReturn(false);
-//
-//        mockMvc.perform(get("stream/check?streamId=2")).andExpect(status().is3xxRedirection());
-//    }
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testAVCheck_userDoesOwnRecord_TemplateReturned() throws Exception {
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+        long streamId = 2L;
+        when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(true);
+
+        mockMvc.perform(get("/stream/check")
+                        .with(csrf())
+                        .param("streamId", Long.toString(streamId)))
+                .andExpect(status().isOk()).andExpect(view().name("av-check"));
+    }
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testStream_userDoesNotOwnRecord_RedirectToStartStream() throws Exception {
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+        long streamId = 2L;
+        when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(false);
+
+        mockMvc.perform(get("/stream/{streamId}", streamId)
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/startLivestream"));
+    }
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testStream_userDoesOwnRecord_NoChange() throws Exception {
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+        long streamId = 2L;
+        Livestream livestream = new Livestream();
+
+        when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(true);
+        when(streamService.getStreamById(streamId)).thenReturn(livestream);
+        mockMvc.perform(get("/stream/{streamId}", streamId)
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("activeLivestreamPage"));
+    }
 }

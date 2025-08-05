@@ -117,8 +117,7 @@ public class RenovationFormController {
         streetAddress = streetAddress.trim();
         suburb = suburb.trim();
         city = city.trim();
-        country = country.trim();
-        postcode = postcode.trim();
+
         model.addAttribute("originalName", renovationName);
         model.addAttribute("displayFloatingRoomName", floatingRoomName);
 
@@ -425,8 +424,6 @@ public class RenovationFormController {
         streetAddress = streetAddress.trim();
         suburb = suburb.trim();
         city = city.trim();
-        country = country.trim();
-        postcode = postcode.trim();
 
         RenovationRecord originalRenovationRecord = renovationRecordService.getRenovationRecordById(id);
         List<Room> existingRooms = originalRenovationRecord.getRooms();

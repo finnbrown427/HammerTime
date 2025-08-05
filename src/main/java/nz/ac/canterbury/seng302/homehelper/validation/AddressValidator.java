@@ -8,13 +8,11 @@ import java.util.regex.Pattern;
  * ChatGPT was used to refine the regex pattern to make sure that it worked correctly for all our test edge cases.
  */
 public class AddressValidator {
-    private static final String StreetFieldRegex = "^(PO Box \\d{1,6}" + "|(?!.*(?:\\.{2,}|\\s{2,}|-{2,}|/{2,}|\\t|\\n|(?<!\\p{L})\\.(?!\\p{L})))" + "(?=.{4,})" + "((\\d+[\\p{L}\\d/'’\\-]*\\s+(?:[\\p{L}\\d.'’\\-/]+\\s*)+)" + "|" + "((?:[\\p{L}\\d.'’\\-/]+\\s+)+\\d+[\\p{L}\\d.'’\\-/]*)))$";
     private static final String suburbRegex1 = "^[\\p{L}0-9]+(?:[ '\\-][\\p{L}0-9]+)*$";
     private static final String cityRegex = "^(?!.*[ '-]{2,})\\p{L}+(?:[ '-]\\p{L}+)*$";
-    private static final String countryRegex = "^[\\p{L}]+(?:[ '\\-’][\\p{L}]+)*$";
+    private static final String countryRegex = "^( |\\p{L}+(?:[ '\\-’]\\p{L}+)*)$";
     private static final String postcodeRegex = "^(?=[^ ]* ?[^ ]*$)[\\p{L}0-9 ]+$";
 
-    private static final Pattern VALID_ADDRESS_PATTERN = Pattern.compile(StreetFieldRegex);
     private static final Pattern VALID_SUBURB_PATTERN = Pattern.compile(suburbRegex1);
     private static final Pattern VALID_CITY_PATTERN = Pattern.compile(cityRegex);
     private static final Pattern VALID_COUNTRY_PATTERN = Pattern.compile(countryRegex);
@@ -33,7 +31,7 @@ public class AddressValidator {
      * @return true if any of the address fields are invalid or if errored was previously true
      */
     public boolean isInvalidAddress(String streetAddress, String suburb, String city, String country, String postcode, boolean errored, Model model) {
-        if (streetAddress.trim().isEmpty() && suburb.trim().isEmpty() && city.trim().isEmpty() && country.trim().isEmpty() && postcode.trim().isEmpty()) {
+        if (streetAddress.trim().isEmpty() && suburb.trim().isEmpty() && city.trim().isEmpty() && country.isEmpty() && postcode.isEmpty()) {
             return errored;
         } else {
             errored = isInvalidStreetAddress(streetAddress, errored, model);
@@ -65,7 +63,7 @@ public class AddressValidator {
         boolean containsNumber = streetAddress.matches(".*\\d.*");
         String strictRegex = "^[\\p{L}\\p{N}\\s\\-'.’]+$";
 
-        if (containsNumber && !streetAddress.matches(strictRegex)) {
+        if (streetAddress.isEmpty() || (containsNumber && !streetAddress.matches(strictRegex))) {
             model.addAttribute("streetAddressError", "Street address contains invalid characters.");
             model.addAttribute("streetAddressClass", "is-invalid");
             errored = true;
@@ -111,7 +109,11 @@ public class AddressValidator {
      * @return the updated boolean flag indicating whether the input is invalid (true if invalid).
      */
     public boolean isInvalidCountry(String country, boolean errored, Model model) {
-        country = country.trim();
+        if (country.isEmpty()) {
+            model.addAttribute("countryError", "Country contains invalid characters.");
+            model.addAttribute("countryClass", "is-invalid");
+            return true;
+        }
 
         if (!VALID_COUNTRY_PATTERN.matcher(country).matches()) {
             model.addAttribute("countryError", "Country contains invalid characters.");
@@ -124,7 +126,6 @@ public class AddressValidator {
             errored = true;
         }
         return errored;
-
     }
 
     /**
@@ -168,12 +169,12 @@ public class AddressValidator {
      * @return the updated boolean flag indicating whether the input is invalid (true if invalid).
      */
     public boolean isInvalidPostcode(String postcode, boolean errored, Model model) {
-        postcode = postcode.trim();
         if (postcode.isEmpty()) {
-            errored = true;
             model.addAttribute("postcodeError", "Postcode contains invalid characters.");
             model.addAttribute("postcodeClass", "is-invalid");
+            return true;
         }
+
         if (!VALID_POSTCODE_PATTERN.matcher(postcode).matches()) {
             model.addAttribute("postcodeError", "Postcode contains invalid characters.");
             model.addAttribute("postcodeClass", "is-invalid");

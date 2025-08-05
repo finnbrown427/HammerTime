@@ -50,6 +50,186 @@ label {
     box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.4);
 }
 
+/* Hides the dropdown arrows from navbar buttons */
+.navbar-button.dropdown-toggle::after {
+    display: none;
+}
+
+.navbar-button.dropdown-toggle::before {
+    display: none;
+}
+
+/* navbar dropdown buttons */
+.navbar-dropdown-button {
+    min-width: 45px;
+    width: 45px;
+    height: 35px;
+    padding: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.navbar-dropdown-button img {
+    width: 14px;
+    height: 14px;
+}
+
+/* Make dropdown buttons bigger on larger screens */
+@media (min-width: 768px) {
+    .navbar-dropdown-button {
+        min-width: 60px;
+        width: 60px;
+        height: 45px;
+        padding: 5px;
+    }
+
+    .navbar-dropdown-button img {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+@media (min-width: 1200px) {
+    .navbar-dropdown-button {
+        min-width: 80px;
+        width: 80px;
+        height: 50px;
+        padding: 8px;
+    }
+
+    .navbar-dropdown-button img {
+        width: 22px;
+        height: 22px;
+    }
+}
+
+/* Responsive navbar homehelper text */
+.navbar-brand-responsive {
+    color: #FFFFFF !important;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+/* Stream card responsive layout */
+.stream-card {
+    margin-bottom: 1rem;
+}
+
+/* Stream cards responsive grid - one row only */
+.stream-row {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 1rem;
+    padding-bottom: 0.5rem;
+}
+
+.stream-row .stream-card {
+    flex: 0 0 auto;
+    margin-bottom: 0;
+}
+
+/* Mobile: 1 stream visible */
+@media (max-width: 575px) {
+    .stream-row .stream-card {
+        width: calc(100% - 1rem);
+    }
+    .stream-row .stream-card:nth-child(n+2) {
+        display: none;
+    }
+}
+
+/*  Small: 2 streams visible */
+@media (min-width: 576px) and (max-width: 767px) {
+    .stream-row .stream-card {
+        width: calc(50% - 0.5rem);
+    }
+    .stream-row .stream-card:nth-child(n+3) {
+        display: none;
+    }
+}
+
+/* Medium: 3 streams visible */
+@media (min-width: 768px) and (max-width: 991px) {
+    .stream-row .stream-card {
+        width: calc(33.333% - 0.67rem);
+    }
+    .stream-row .stream-card:nth-child(n+4) {
+        display: none;
+    }
+}
+
+/* Large: 4 streams visible */
+@media (min-width: 992px) and (max-width: 1199px) {
+    .stream-row .stream-card {
+        width: calc(25% - 0.75rem);
+    }
+    .stream-row .stream-card:nth-child(n+5) {
+        display: none;
+    }
+}
+
+/* Extra large: 5 streams visible */
+@media (min-width: 1200px) {
+    .stream-row .stream-card {
+        width: calc(20% - 0.8rem);
+    }
+    .stream-row .stream-card:nth-child(n+6) {
+        display: none;
+    }
+}
+
+/* This little dropdown did NOT go offscreen */
+.dropdown-menu {
+    right: 0 !important;
+    left: auto !important;
+}
+
+/* Hover for dropdown menu items */
+.dropdown-item:hover {
+    background-color: #dcdcdc;
+    color: #7D1D25;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.dropdown-item:focus {
+    background-color: #dcdcdc;
+    color: #7D1D25;
+    outline: none;
+}
+
+.dropdown-item:active {
+    background-color: #7D1D25;
+    color: white;
+}
+
+
+/* responsive sizing for the homehelper text */
+@media (min-width: 768px) {
+    .navbar-brand-responsive {
+        font-size: x-large;
+    }
+}
+
+@media (max-width: 767px) {
+    .navbar-brand-responsive {
+        font-size: large;
+    }
+}
+
+@media (max-width: 480px) {
+    .navbar-brand-responsive {
+        font-size: medium;
+    }
+}
+
+@media (max-width: 360px) {
+    .navbar-brand-responsive {
+        font-size: small;
+    }
+}
+
 .search-button:hover {
     opacity: 0.8;
 }
@@ -740,7 +920,6 @@ input:disabled {
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 0;
-    max-width: 300px
 }
 
 @media (max-width: 576px) {
