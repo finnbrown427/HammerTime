@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 
@@ -203,6 +204,8 @@ public class StreamController {
 
     /**
      * Get stream page
+     * @param id id of stream to view
+     * @param model model to add attributes to
      * @return stream template
      */
     @GetMapping("/stream/{id}")
@@ -219,6 +222,7 @@ public class StreamController {
         Livestream currentLivestream = streamService.getStreamById(id);
 
         model.addAttribute("livestream", currentLivestream);
+        model.addAttribute("streamId", id);
         return "activeLivestreamPage";
     }
 
@@ -234,5 +238,29 @@ public class StreamController {
             return "redirect:/login";
         }
         return "viewer";
+    }
+
+    /**
+     * Stops the livestream and redirects to main page
+     * @param streamId ID of the stream to stop
+     * @param request HTTP request to get session attributes
+     * @return redirect to main page with success message
+     */
+    @PostMapping("/stream/stop")
+    public String stopStream(@RequestParam(name = "streamId") long streamId, HttpServletRequest request) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
+            return "redirect:/login";
+        }
+        Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
+        if (!streamService.userOwnsStream(accountId, streamId)) {
+            return "redirect:/startLivestream";
+        }
+
+        streamService.endStream(streamId);
+
+        request.getSession().setAttribute("mainBannerMessage", "Recording stopped successfully.");
+
+        return "redirect:/main";
     }
 }
