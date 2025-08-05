@@ -44,7 +44,7 @@
         <!-- Show streams if they exist -->
         <div th:if="${streamsByGenre['Subscribed'] != null and !#lists.isEmpty(streamsByGenre['Subscribed'])}"
              class="stream-row">
-          <div th:each="stream : ${streamsByGenre['Subscribed']}" class="stream-card">
+          <div th:each="stream : ${streamsByGenre['Subscribed']}" class="stream-card" tabindex="0">
             <div class="card h-100 shadow-sm">
               <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail" style="height: 150px; object-fit: cover;">
               <div class="card-body p-2">
@@ -90,7 +90,7 @@
       <div class="container">
         <div th:if="${entry.value != null and !#lists.isEmpty(entry.value)}"
              class="stream-row">
-          <div th:each="stream : ${entry.value}" class="stream-card">
+          <div th:each="stream : ${entry.value}" class="stream-card" tabindex="0">
             <div class="card h-100 shadow-sm">
               <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail" style="height: 150px; object-fit: cover;">
               <div class="card-body p-2">
@@ -117,50 +117,50 @@
 </html>
 <script>
   //TODO 'View More' buttons functionality
-  // document.addEventListener('DOMContentLoaded', function() {
-  //   // Handle subscribed streams view more button (desktop)
-  //   const viewMoreSubscribed = document.getElementById('viewMoreSubscribed');
-  //   if (viewMoreSubscribed) {
-  //     viewMoreSubscribed.addEventListener('click', function() {
-  //       console.log('View More Subscribed Streams');
-  //       // This will eventually navigate to a page showing all subscribed streams
-  //     });
-  //   }
-  //
-  //   // Handle subscribed streams view more button (mobile)
-  //   const viewMoreSubscribedMobile = document.getElementById('viewMoreSubscribedMobile');
-  //   if (viewMoreSubscribedMobile) {
-  //     viewMoreSubscribedMobile.addEventListener('click', function() {
-  //       console.log('View More Subscribed Streams (Mobile)');
-  //       // This will eventually navigate to a page showing all subscribed streams
-  //     });
-  //   }
-  //
-  //   // Handle dynamic genre view more buttons
-  //   const streamsByGenre = /*[[${streamsByGenre}]]*/ {};
-  //   Object.keys(streamsByGenre).forEach(genre => {
-  //     if (genre !== 'Subscribed') {
-  //       // Desktop button
-  //       const buttonId = 'viewMore' + genre.replace(/\s/g, '').replace('&', 'And');
-  //       const button = document.getElementById(buttonId);
-  //       if (button) {
-  //         button.addEventListener('click', function() {
-  //           console.log('View More ' + genre + ' Streams');
-  //           // This will eventually navigate to a page showing all streams for that genre
-  //         });
-  //       }
-  //
-  //       // Mobile button
-  //       const buttonMobileId = 'viewMore' + genre.replace(/\s/g, '').replace('&', 'And') + 'Mobile';
-  //       const buttonMobile = document.getElementById(buttonMobileId);
-  //       if (buttonMobile) {
-  //         buttonMobile.addEventListener('click', function() {
-  //           console.log('View More ' + genre + ' Streams (Mobile)');
-  //           // This will eventually navigate to a page showing all streams for that genre
-  //         });
-  //     }
-  //   }});
-  // });
+  document.addEventListener('DOMContentLoaded', function() {
+    // Handle subscribed streams view more button (desktop)
+    const viewMoreSubscribed = document.getElementById('viewMoreSubscribed');
+    if (viewMoreSubscribed) {
+      viewMoreSubscribed.addEventListener('click', function() {
+        console.log('View More Subscribed Streams');
+        // This will eventually navigate to a page showing all subscribed streams
+      });
+    }
+
+    // Handle subscribed streams view more button (mobile)
+    const viewMoreSubscribedMobile = document.getElementById('viewMoreSubscribedMobile');
+    if (viewMoreSubscribedMobile) {
+      viewMoreSubscribedMobile.addEventListener('click', function() {
+        console.log('View More Subscribed Streams (Mobile)');
+        // This will eventually navigate to a page showing all subscribed streams
+      });
+    }
+
+    // Handle dynamic genre view more buttons
+    const streamsByGenre = /*[[${streamsByGenre}]]*/ {};
+    Object.keys(streamsByGenre).forEach(genre => {
+      if (genre !== 'Subscribed') {
+        // Desktop button
+        const buttonId = 'viewMore' + genre.replace(/\s/g, '').replace('&', 'And');
+        const button = document.getElementById(buttonId);
+        if (button) {
+          button.addEventListener('click', function() {
+            console.log('View More ' + genre + ' Streams');
+            // This will eventually navigate to a page showing all streams for that genre
+          });
+        }
+
+        // Mobile button
+        const buttonMobileId = 'viewMore' + genre.replace(/\s/g, '').replace('&', 'And') + 'Mobile';
+        const buttonMobile = document.getElementById(buttonMobileId);
+        if (buttonMobile) {
+          buttonMobile.addEventListener('click', function() {
+            console.log('View More ' + genre + ' Streams (Mobile)');
+            // This will eventually navigate to a page showing all streams for that genre
+          });
+      }
+    }});
+  });
 </script>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>

@@ -102,6 +102,10 @@ public class StreamController {
         return "discoverLivestream";
     }
 
+    /**
+     * Redirects to discoverLivestreamGenreSpecific
+     * Shows the discover livestreams page with only the chosen genre of streams displayed
+     */
     @GetMapping("/discoverLivestreamGenreSpecific")
     public String discoverLivestreamGenreSpecific(
             Model model,
@@ -112,10 +116,12 @@ public class StreamController {
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
-
+        // Mock data for testing - will be replaced with real data later
+        Map<String, List<Map<String, String>>> streamsByGenre = createMockStreamData();
+        model.addAttribute("streamsByGenre", streamsByGenre.get(genre));
+        model.addAttribute("genre", genre);
 
         return "discoverLivestreamGenreSpecific";
-
     }
 
     /**
@@ -143,6 +149,16 @@ public class StreamController {
         diyStreams.add(createMockStream("Flooring Installation Guide", "images/NavBarIcons/renovation.svg", "TODO: Username7"));
         diyStreams.add(createMockStream("Window Frame Repair", "images/NavBarIcons/renovation.svg", "TODO: Username8"));
         diyStreams.add(createMockStream("Cabinet Door Replacement", "images/NavBarIcons/renovation.svg", "TODO: Username9"));
+        diyStreams.add(createMockStream("Drywall Finishing Tips", "images/NavBarIcons/renovation.svg", "TODO: Username10"));
+        diyStreams.add(createMockStream("Kitchen Backsplash Installation", "images/NavBarIcons/renovation.svg", "TODO: Username11"));
+        diyStreams.add(createMockStream("Bathroom Tile Grouting", "images/NavBarIcons/renovation.svg", "TODO: Username12"));
+        diyStreams.add(createMockStream("Lighting Fixture Replacement", "images/NavBarIcons/renovation.svg", "TODO: Username13"));
+        diyStreams.add(createMockStream("Plumbing Leak Repairs", "images/NavBarIcons/renovation.svg", "TODO: Username14"));
+        diyStreams.add(createMockStream("Wallpaper Hanging Techniques", "images/NavBarIcons/renovation.svg", "TODO: Username15"));
+        diyStreams.add(createMockStream("Roof Leak Detection", "images/NavBarIcons/renovation.svg", "TODO: Username16"));
+        diyStreams.add(createMockStream("Garage Door Maintenance", "images/NavBarIcons/renovation.svg", "TODO: Username17"));
+        diyStreams.add(createMockStream("Insulation Installation Tips", "images/NavBarIcons/renovation.svg", "TODO: Username18"));
+        diyStreams.add(createMockStream("Exterior Painting Techniques", "images/NavBarIcons/renovation.svg", "TODO: Username19"));
         streamsByGenre.put("DIY Tutorial", diyStreams);
 
         // Mock Tool & Product Demo streams
