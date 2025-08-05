@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
-import io.cucumber.java.BeforeAll;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
@@ -13,18 +12,14 @@ import nz.ac.canterbury.seng302.homehelper.service.StreamService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 
 import java.util.*;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 public class StreamControllerTest {
     private static StreamController streamController;
