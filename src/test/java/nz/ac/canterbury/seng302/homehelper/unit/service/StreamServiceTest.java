@@ -78,7 +78,7 @@ public class StreamServiceTest {
     public void testUserOwnsStream_validStreamIdAndAccountMatches_ReturnTrue(){
         Livestream stream = new Livestream();
         stream.setId(1L);
-        Account account = new Account("email", "fname", "lname", "password");
+        Account account = new Account("email", "fname", "lname", "password", "username");
         account.setId(2L);
         stream.setAccount(account);
         when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
@@ -90,7 +90,7 @@ public class StreamServiceTest {
     public void testUserOwnsStream_invalidStreamId_ReturnFalse(){
         Livestream stream = new Livestream();
         stream.setId(1L);
-        Account account = new Account("email", "fname", "lname", "password");
+        Account account = new Account("email", "fname", "lname", "password", "username");
         account.setId(2L);
         stream.setAccount(account);
 
@@ -102,7 +102,7 @@ public class StreamServiceTest {
     public void testUserOwnsStream_validStreamIdAndAccountNoMatch_ReturnFalse(){
         Livestream stream = new Livestream();
         stream.setId(1L);
-        Account account = new Account("email", "fname", "lname", "password");
+        Account account = new Account("email", "fname", "lname", "password", "username");
         account.setId(2L);
         stream.setAccount(account);
         when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
