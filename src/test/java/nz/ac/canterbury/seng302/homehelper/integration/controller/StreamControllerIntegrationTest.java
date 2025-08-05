@@ -3,12 +3,13 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+
+import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.StreamService;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -175,16 +176,19 @@ public class StreamControllerIntegrationTest {
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/startLivestream"));
     }
-//    @Test
-//    @WithMockUser(roles = "CONFIRMED")
-//    void testStream_userDoesOwnRecord_NoChange() throws Exception {
-//        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
-//        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
-//        long streamId = 2L;
-//        when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(true);
-//
-//        mockMvc.perform(get("/stream/{streamId}", streamId)
-//                        .with(csrf()))
-//                .andExpect(status().isOk());
-//    }
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testStream_userDoesOwnRecord_NoChange() throws Exception {
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+        long streamId = 2L;
+        Livestream livestream = new Livestream();
+
+        when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(true);
+        when(streamService.getStreamById(streamId)).thenReturn(livestream);
+        mockMvc.perform(get("/stream/{streamId}", streamId)
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("activeLivestreamPage"));
+    }
 }
