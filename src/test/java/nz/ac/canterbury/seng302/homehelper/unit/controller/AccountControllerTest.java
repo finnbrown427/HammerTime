@@ -269,7 +269,7 @@ public class AccountControllerTest {
         verify(model).addAttribute("firstNameClass", "is-invalid");
         verify(model).addAttribute("firstName", "");
         verify(model).addAttribute("lastName", LAST_NAME);
-        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("username", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
         verify(model).addAttribute("city", VALID_CITY);
@@ -285,7 +285,7 @@ public class AccountControllerTest {
         verify(model).addAttribute("firstNameClass", "is-invalid");
         verify(model).addAttribute("firstName", INVALID_CHARACTER_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
-        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("username", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
         verify(model).addAttribute("city", VALID_CITY);
@@ -301,7 +301,7 @@ public class AccountControllerTest {
         verify(model).addAttribute("firstNameClass", "is-invalid");
         verify(model).addAttribute("firstName", LONG_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
-        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("username", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
         verify(model).addAttribute("city", VALID_CITY);
@@ -317,7 +317,7 @@ public class AccountControllerTest {
         verify(model).addAttribute("lastNameClass", "is-invalid");
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", INVALID_CHARACTER_NAME);
-        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("username", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
         verify(model).addAttribute("city", VALID_CITY);
@@ -333,7 +333,7 @@ public class AccountControllerTest {
         verify(model).addAttribute("lastNameClass", "is-invalid");
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LONG_NAME);
-        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("username", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
         verify(model).addAttribute("city", VALID_CITY);
@@ -357,7 +357,7 @@ public class AccountControllerTest {
         verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
-        verify(model).addAttribute("emailAddress", "");
+        verify(model).addAttribute("username", "");
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
         verify(model).addAttribute("city", VALID_CITY);
@@ -376,7 +376,7 @@ public class AccountControllerTest {
         verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
-        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("username", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
         verify(model).addAttribute("city", VALID_CITY);
@@ -393,7 +393,7 @@ public class AccountControllerTest {
         verify(model).addAttribute("confirmPasswordClass", "is-invalid");
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
-        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("username", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
         verify(model).addAttribute("country", VALID_COUNTRY);
@@ -411,7 +411,7 @@ public class AccountControllerTest {
         verify(model).addAttribute("passwordClass", "is-invalid");
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
-        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("username", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
         verify(model).addAttribute("country", VALID_COUNTRY);
@@ -429,7 +429,7 @@ public class AccountControllerTest {
         verify(model).addAttribute("confirmPasswordClass", "is-invalid");
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
-        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("username", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
         verify(model).addAttribute("country", VALID_COUNTRY);
@@ -443,7 +443,7 @@ public class AccountControllerTest {
         String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,INVALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, USERNAME, model);
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
-        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("username", VALID_EMAIL);
         verify(model).addAttribute("streetAddressError", "Street address contains invalid characters.");
         verify(model).addAttribute("streetAddressClass", "is-invalid");
         verify(model).addAttribute("suburb", VALID_SUBURB);
@@ -458,7 +458,7 @@ public class AccountControllerTest {
         String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, INVALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, USERNAME, model);
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
-        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("username", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburbError", "Suburb contains invalid characters.");
         verify(model).addAttribute("suburbClass", "is-invalid");
@@ -472,7 +472,7 @@ public class AccountControllerTest {
         String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD, VALID_STREET_ADDRESS, VALID_SUBURB, INVALID_CITY, VALID_COUNTRY, VALID_POSTCODE, USERNAME, model);
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
-        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("username", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
         verify(model).addAttribute("cityError", "City contains invalid characters.");
@@ -488,7 +488,7 @@ public class AccountControllerTest {
         String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, INVALID_COUNTRY, VALID_POSTCODE, USERNAME, model);
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
-        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("username", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
         verify(model).addAttribute("countryError", "Country contains invalid characters.");
@@ -503,7 +503,7 @@ public class AccountControllerTest {
         String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, INVALID_POSTCODE, USERNAME, model);
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
-        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("username", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
         verify(model).addAttribute("postcodeError", "Postcode contains invalid characters.");
@@ -521,7 +521,7 @@ public class AccountControllerTest {
         verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
-        verify(model).addAttribute("emailAddress", INVALID_EMAIL);
+        verify(model).addAttribute("username", INVALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
         verify(model).addAttribute("city", VALID_CITY);
@@ -539,7 +539,7 @@ public class AccountControllerTest {
         verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
-        verify(model).addAttribute("emailAddress", INVALID_EMAIL);
+        verify(model).addAttribute("username", INVALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
         verify(model).addAttribute("city", VALID_CITY);
@@ -553,7 +553,7 @@ public class AccountControllerTest {
         String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, longCountry, VALID_POSTCODE, USERNAME, model);
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
-        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("username", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
         verify(model).addAttribute("countryError", "Country exceeds maximum length of " + ValidationLimits.MAX_COUNTRY_LENGTH + " characters.");
@@ -571,8 +571,8 @@ public class AccountControllerTest {
         verify(model, times(1)).addAttribute(eq("usernameClass"), eq("is-invalid"));
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", LAST_NAME);
-        verify(model).addAttribute("username", USERNAME);
-        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("accountUsername", USERNAME);
+        verify(model).addAttribute("username", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
         verify(model).addAttribute("country", VALID_COUNTRY);
