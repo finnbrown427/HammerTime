@@ -21,5 +21,7 @@ public class ValidationLimits {
     public static final int MAX_STREAM_DESCRIPTION_LENGTH = 512;
 
     public static final int MIN_USERNAME_LENGTH = 3;
+    public static final int MAX_TAG_LIST_LENGTH = 5;
+
     public static final int MAX_USERNAME_LENGTH = 32;
 }

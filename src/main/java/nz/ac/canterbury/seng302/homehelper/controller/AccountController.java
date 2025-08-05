@@ -198,7 +198,6 @@ public class AccountController {
     }
 
 
-
     /**
      * Handles the POST request to process user registration.
      * Validates user input, creates a new user account if validation passes,

@@ -58,7 +58,7 @@ public class TagValidator {
         } else if (isProfaneTag(tagName)) {
             errored = true;
             message = "Tag is not following the system language standards";
-        } else if (tagList.size() >= 5) {
+        } else if (tagList.size() >= ValidationLimits.MAX_TAG_LIST_LENGTH) {
             errored = true;
             message = "You can only have 5 tags per renovation record";
         }
@@ -103,7 +103,7 @@ public class TagValidator {
      */
     private static String substituteLeetspeak(String input) {
         return input.replaceAll("1", "i")
-                .replaceAll("!", "i")
+                .replaceAll("!", "")
                 .replaceAll("\\(", "c")
                 .replaceAll("3", "e")
                 .replaceAll("4", "a")
@@ -112,7 +112,27 @@ public class TagValidator {
                 .replaceAll("7", "t")
                 .replaceAll("0", "o")
                 .replaceAll("9", "g")
-                .replaceAll("\\$", "s");
+                .replaceAll("\\$", "s")
+                .replaceAll("ā", "a")
+                .replaceAll("ē", "e")
+                .replaceAll("ī", "i")
+                .replaceAll("ō", "o")
+                .replaceAll("ū", "u")
+                .replaceAll("ä", "a")
+                .replaceAll("ë", "e")
+                .replaceAll("ï", "i")
+                .replaceAll("ö", "o")
+                .replaceAll("ü", "u")
+                .replaceAll("Ä", "A")
+                .replaceAll("Ë", "E")
+                .replaceAll("Ï", "I")
+                .replaceAll("Ö", "O")
+                .replaceAll("Ü", "U")
+                .replaceAll("Ā", "A")
+                .replaceAll("Ē", "E")
+                .replaceAll("Ī", "I")
+                .replaceAll("Ō", "O")
+                .replaceAll("Ū", "U");
     }
 
     /**
@@ -126,7 +146,7 @@ public class TagValidator {
     public boolean isProfaneTag(String tag) {
         List<String> tagArray = new ArrayList<>();
 
-        tagArray.add(substituteLeetspeak(tag.replaceAll("!", "")));
+        tagArray.add(substituteLeetspeak(tag));
 
         tag = substituteLeetspeak(tag);
         tagArray.add(tag.replaceAll("[^a-zA-Z]", "").toLowerCase());
