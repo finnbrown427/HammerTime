@@ -133,15 +133,28 @@
                         .then(response => response.json())
                         .then(data => {
                             if (Array.isArray(data[0]) && data[0].length > 0) {
-                                const suggestions = data[0].map(item => {
-                                    const props = item.properties || {};
-                                    return {
-                                        label: props.formatted || `${props.address_line1 || ''}, ${props.city || ''}, ${props.country || ''}`,
-                                        address: props
-                                    };
-                                });
+                                const suggestions = data[0]
+                                    .filter(item => {
+                                        const props = item.properties || {};
+                                        return props.suburb && props.city && props.country && props.postcode;
+                                    })
+                                    .map(item => {
+                                        const props = item.properties || {};
+                                        return {
+                                            label: props.formatted || `${props.address_line1 || ''}, ${props.city || ''}, ${props.country || ''}`,
+                                            address: props
+                                        };
+                                    });
+
                                 const retrievedCity = data[1];
-                                showSuggestions(suggestions, retrievedCity);
+
+                                if (suggestions.length === 0) {
+                                    showSuggestions([]);
+                                    dropdown.innerHTML = `<div class="suggestion-warning p-2">No location suggestions are available.</div>
+                                                          <a class= "p-2 suggestion-item" style= "font-size: small;" tabindex="0" href = "https://www.geoapify.com/">Powered by Geoapify</a>`;
+                                } else {
+                                    showSuggestions(suggestions, retrievedCity);
+                                }
                             }
                             else {
                                 showSuggestions([]);
