@@ -44,6 +44,7 @@ public class AccountRegisterIntegrationTest {
     private static final String COUNTRY = "USA";
     private static final String POSTCODE = "1234";
     private static final String INVALID_FIRST_NAME = "😂Brooooo ts name is not valid??";
+    private static final String USERNAME = "SpikyDude";
 
     @Autowired
     private AccountRepository accountRepository; //Autowire a real service
@@ -78,14 +79,17 @@ public class AccountRegisterIntegrationTest {
                 .param("suburb", SUBURB)
                 .param("city", CITY)
                 .param("country", COUNTRY)
-                .param("postcode", POSTCODE));
+                .param("postcode", POSTCODE)
+                .param("accountUsername", USERNAME));
 
         //Check the account has been added to persistence and has correct values
         Account retrievedUser = accountRepository.findByEmail("johnnydepp@gmail.com");
         Assertions.assertNotNull(retrievedUser);
         Assertions.assertEquals("John", retrievedUser.getFName());
         Assertions.assertEquals("Doe", retrievedUser.getLName());
-        //Email doesn't need checking as retrieval was succesful (or test failed)
+        //ensure the username is saved in lowercase
+        Assertions.assertEquals(USERNAME.toLowerCase(), retrievedUser.getUsername());
+        //Email doesn't need checking as retrieval was successful (or test failed)
         Assertions.assertNotEquals("P@ssword1", retrievedUser.getPassword()); //get password shouldn't match as hashed
 
         // Verify that the email service was called with the correct parameters
@@ -105,7 +109,8 @@ public class AccountRegisterIntegrationTest {
                 .param("suburb", "")
                 .param("city", "")
                 .param("country", "")
-                .param("postcode", ""));
+                .param("postcode", "")
+                .param("accountUsername", USERNAME));
 
         //Check the account has been added to persistence and has correct values
         Account retrievedUser = accountRepository.findByEmail("johnnydepp@gmail.com");
@@ -131,7 +136,8 @@ public class AccountRegisterIntegrationTest {
                 .param("streetAddress", STREET_ADDRESS)
                 .param("suburb", SUBURB)
                 .param("city", CITY)
-                .param("postcode", POSTCODE));
+                .param("postcode", POSTCODE)
+                .param("accountUsername", USERNAME));
         //Check the account has not been added to persistence as invalid first name
         Account retrievedUser = accountRepository.findByEmail("janedoe@gmail.com");
         Assertions.assertNull(retrievedUser);
@@ -151,7 +157,8 @@ public class AccountRegisterIntegrationTest {
                 .param("streetAddress", "12 Ilam Road")
                 .param("suburb", "Redwood")
                 .param("city", CITY)
-                .param("postcode", POSTCODE));
+                .param("postcode", POSTCODE)
+                .param("accountUsername", USERNAME));
         //Check the account has not been added to persistence as invalid first name
         Account retrievedUser = accountRepository.findByEmail("janeoe@gmail.com");
         Assertions.assertNull(retrievedUser);
@@ -172,7 +179,8 @@ public class AccountRegisterIntegrationTest {
                 .param("suburb", SUBURB)
                 .param("city", CITY)
                 .param("country", COUNTRY)
-                .param("postcode", POSTCODE));
+                .param("postcode", POSTCODE)
+                .param("accountUsername", USERNAME));
 
         //Check the account has been added to persistence and has correct values
         Account retrievedUser = accountRepository.findByEmail("johnnydepp@gmail.com");
@@ -200,7 +208,34 @@ public class AccountRegisterIntegrationTest {
                 .param("suburb", SUBURB)
                 .param("city", CITY)
                 .param("country", COUNTRY)
-                .param("postcode", POSTCODE));
+                .param("postcode", POSTCODE)
+                .param("accountUsername", USERNAME));
+
+        //Check the account has been added to persistence and has correct values
+        Account retrievedUser = accountRepository.findByEmail("johnnydepp2@gmail.com");
+        Assertions.assertNull(retrievedUser);
+
+        Mockito.verify(emailService, Mockito.times(0)).sendConfirmationEmail(Mockito.eq("johnnydepp2@gmail.com"), Mockito.anyString());
+
+    }
+
+    @Test
+    void submitRegistrationForm_invalidUsernameFormat_AccountNotCreated() throws Exception {
+
+        String invalidUsername = "%invalid%";
+        // Perform the registration request
+        mockMvc.perform(post("/register")
+                .param("firstName", VALID_FIRST_NAME)
+                .param("lastName", LAST_NAME)
+                .param("username", "johnnydepp2@gmail.com")
+                .param("password", VALID_PASSWORD)
+                .param("confirmPassword", VALID_PASSWORD)
+                .param("streetAddress", "x".repeat(ValidationLimits.MAX_STREET_ADDRESS_LENGTH + 1))
+                .param("suburb", SUBURB)
+                .param("city", CITY)
+                .param("country", COUNTRY)
+                .param("postcode", POSTCODE)
+                .param("accountUsername", invalidUsername));
 
         //Check the account has been added to persistence and has correct values
         Account retrievedUser = accountRepository.findByEmail("johnnydepp2@gmail.com");
@@ -228,7 +263,8 @@ public class AccountRegisterIntegrationTest {
                         .param("suburb", suburb)
                         .param("city", city)
                         .param("country", country)
-                        .param("postcode", postcode))
+                        .param("postcode", postcode)
+                        .param("accountUsername", USERNAME))
                 .andExpect(result -> {
                     String view = result.getResponse().getForwardedUrl();
                     Assertions.assertTrue(view != null && view.contains("registrationPage"));
