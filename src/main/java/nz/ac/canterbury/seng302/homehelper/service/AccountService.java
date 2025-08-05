@@ -359,9 +359,6 @@ public class AccountService {
                 .anyMatch(a -> a.getUsername().equals(newUsername));
 
         //if the username isn't unique
-        if(!accountExists && usernameExists) {
-            return true;
-        }
-        return false;
+        return !accountExists && usernameExists;
     }
 }

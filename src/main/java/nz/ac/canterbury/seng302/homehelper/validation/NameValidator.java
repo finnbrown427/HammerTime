@@ -1,12 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.validation;
 
-import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import org.springframework.ui.Model;
 
 public class NameValidator {
 
     FormValidation formValidation = new FormValidation();
-    AccountService accountService;
+
 
     /**
      * Name validation
@@ -69,7 +68,7 @@ public class NameValidator {
                 errored = true;
             }
             if (isNotUniqueUsername) {
-                model.addAttribute("usernameError", "Usernames must be unique”");
+                model.addAttribute("usernameError", "Usernames must be unique");
                 model.addAttribute("usernameClass", "is-invalid");
                 errored = true;
             }

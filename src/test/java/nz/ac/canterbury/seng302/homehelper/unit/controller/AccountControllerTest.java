@@ -564,6 +564,24 @@ public class AccountControllerTest {
     }
 
     @Test
+    void testSubmitRegistrationForm_usernameExistsAndDoesntBelongToCurrentUser_returnRegistrationForm() {
+        when(accountService.isNotUniqueUsername(USERNAME, VALID_EMAIL)).thenReturn(true);
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, USERNAME, model);
+        verify(model, times(1)).addAttribute(eq("usernameError"), eq("Usernames must be unique"));
+        verify(model, times(1)).addAttribute(eq("usernameClass"), eq("is-invalid"));
+        verify(model).addAttribute("firstName", VALID_FIRST_NAME);
+        verify(model).addAttribute("lastName", LAST_NAME);
+        verify(model).addAttribute("username", USERNAME);
+        verify(model).addAttribute("emailAddress", VALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("country", VALID_COUNTRY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
+        assertEquals("registrationPage", userDetails);
+    }
+
+
+    @Test
     void testSubmitForm_email64Characters_LoginSuccessful() {
         when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authentication);
         when(accountService.addAccount(any(Account.class))).thenReturn(1L);

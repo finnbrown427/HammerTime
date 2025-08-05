@@ -244,7 +244,7 @@ public class AccountController {
         country = country.trim();
         postcode = postcode.trim();
         errored = nameValidator.validateNames(firstName, lastName, model);
-        boolean isNotUniqueUsername = accountService.isNotUniqueUsername(username, email.toLowerCase());
+        boolean isNotUniqueUsername = accountService.isNotUniqueUsername(username.toLowerCase(), email.toLowerCase());
         errored = nameValidator.isInvalidUsername(username, model, errored,isNotUniqueUsername);
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, null, accountExists, false, false, true, false);
