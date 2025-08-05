@@ -57,6 +57,7 @@ public class StreamController {
 
     /**
      * Redirects GET default url '/' to '/home'
+     *
      * @return redirect to /home
      */
     @GetMapping("/startLivestream")
@@ -64,7 +65,7 @@ public class StreamController {
         logger.info("GET /startLivestream");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
 
@@ -88,7 +89,7 @@ public class StreamController {
         logger.info("GET /discoverLivestream");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
 
@@ -101,10 +102,27 @@ public class StreamController {
         return "discoverLivestream";
     }
 
+    @GetMapping("/discoverLivestreamGenreSpecific")
+    public String discoverLivestreamGenreSpecific(
+            Model model,
+            @RequestParam String genre) {
+        logger.info("GET /discoverLivestreamGenreSpecific");
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
+            return "redirect:/login";
+        }
+
+
+        return "discoverLivestreamGenreSpecific";
+
+    }
+
     /**
      * //TODO remove this once real livestream data is implemented
      * Creates mock stream data for testing purposes
      * Claude LLM assisted in creating mock data
+     *
      * @return Map of genre names to lists of stream data
      */
     private Map<String, List<Map<String, String>>> createMockStreamData() {
@@ -163,9 +181,10 @@ public class StreamController {
 
     /**
      * Creates a mock stream object
-     * @param title Stream title
+     *
+     * @param title     Stream title
      * @param thumbnail Thumbnail URL
-     * @param username Username (placeholder for now)
+     * @param username  Username (placeholder for now)
      * @return Map representing a stream
      */
     private Map<String, String> createMockStream(String title, String thumbnail, String username) {
@@ -182,13 +201,14 @@ public class StreamController {
     /**
      * Form submission of the start stream form
      * Validates and creates a stream and redirects to AV checks
-     * @param streamTitle title of stream
-     * @param streamDescription description of stream
-     * @param selectedGenre genre of stream
-     * @param renovationRecord linked renovation record
+     *
+     * @param streamTitle           title of stream
+     * @param streamDescription     description of stream
+     * @param selectedGenre         genre of stream
+     * @param renovationRecord      linked renovation record
      * @param renovationRecordTasks linked tasks
-     * @param redirectAttributes redirect attributes for form
-     * @param model model
+     * @param redirectAttributes    redirect attributes for form
+     * @param model                 model
      * @return next template or redirect
      */
     @PostMapping("/startLiveStream")
@@ -236,6 +256,7 @@ public class StreamController {
     /**
      * returns tasks as a map of their Ids to their names for use in
      * the livestream form
+     *
      * @param renovationId id of renovation to get tasks from
      * @return map of ids to task names
      */
@@ -254,8 +275,9 @@ public class StreamController {
 
     /**
      * Get the audio and visuals check template and add the hidden streamId
+     *
      * @param streamId id of current stream
-     * @param model model
+     * @param model    model
      * @return av-check template or redirect to login
      */
     @GetMapping("/stream/check")
@@ -271,13 +293,14 @@ public class StreamController {
 
     /**
      * Form submission of av checks
+     *
      * @param streamId id of stream to start
-     * @param model model
+     * @param model    model
      * @return stream page
      */
     @PostMapping("/stream/check")
     public String avCheck(@RequestParam(name = "streamId") long streamId,
-                        Model model) {
+                          Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
@@ -298,6 +321,7 @@ public class StreamController {
 
     /**
      * Get stream page
+     *
      * @return stream template
      */
     @GetMapping("/stream")
@@ -312,6 +336,7 @@ public class StreamController {
 
     /**
      * Return the stream viewer template
+     *
      * @param streamId stream to watch
      * @return viewer template
      */
