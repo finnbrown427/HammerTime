@@ -92,12 +92,3 @@ and no account is created.
 
 
 
-
-
-
-
-
-
-#  Given I create a new user with first name "Jack", last name "Cenat", email "jackc@gmail.com", password "P4$$word" and
-#username "new user" then confirm the account
-
