@@ -253,8 +253,8 @@ public class AccountController {
         if (errored) {
             model.addAttribute("firstName", firstName); // This is how we pass through the users inputs to the refreshed page
             model.addAttribute("lastName", lastName);
-            model.addAttribute("username", username);
-            model.addAttribute("emailAddress", email);
+            model.addAttribute("accountUsername", username);
+            model.addAttribute("username", email);
             model.addAttribute("streetAddress", streetAddress);
             model.addAttribute("suburb", suburb);
             model.addAttribute("city",city);
