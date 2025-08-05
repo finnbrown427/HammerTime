@@ -57,6 +57,7 @@ class BackToSearchPageButtonIntegrationTest {
     private static final String ACCOUNT_FNAME = "bob";
     private static final String ACCOUNT_LNAME = "bobson";
     private static final String ACCOUNT_PASSWORD = "P4$$word";
+    private static final String USERNAME = "spikyhair";
     private Account account;
 
     @AfterEach
@@ -67,7 +68,7 @@ class BackToSearchPageButtonIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        account = new Account(ACCOUNT_EMAIL, ACCOUNT_FNAME, ACCOUNT_LNAME, ACCOUNT_PASSWORD);
+        account = new Account(ACCOUNT_EMAIL, ACCOUNT_FNAME, ACCOUNT_LNAME, ACCOUNT_PASSWORD, USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn(ACCOUNT_EMAIL);
         Mockito.when(accountService.getAccountByEmail(ACCOUNT_EMAIL)).thenReturn(account);
