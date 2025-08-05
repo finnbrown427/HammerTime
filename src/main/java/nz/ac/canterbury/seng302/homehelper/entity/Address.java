@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 @Entity
@@ -25,6 +26,7 @@ public class Address {
     private String postcode;
 
     @OneToOne(mappedBy = "address")
+    @JsonIgnore
     private Account account;
 
     @OneToOne(mappedBy = "address")
