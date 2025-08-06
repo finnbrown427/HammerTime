@@ -136,7 +136,7 @@
                                 const suggestions = data[0]
                                     .filter(item => {
                                         const props = item.properties || {};
-                                        return props.suburb && props.city && props.country && props.postcode;
+                                        return props.city && props.country && props.postcode;
                                     })
                                     .map(item => {
                                         const props = item.properties || {};
@@ -173,7 +173,23 @@
                 dropdown.innerHTML = '';
                 suggestions.forEach(suggestion => {
                     const item = document.createElement('div');
-                    item.textContent = suggestion.label;
+                    const addr = suggestion.address || {};
+
+                    let formattedAddress = addr.address_line1 || '';
+                    if (addr.suburb) {
+                        formattedAddress += formattedAddress ? `, ${addr.suburb}` : addr.suburb;
+                    }
+                    if (addr.postcode) {
+                        formattedAddress += formattedAddress ? `, ${addr.postcode}` : addr.postcode;
+                    }
+                    if (addr.city) {
+                        formattedAddress += formattedAddress ? `, ${addr.city}` : addr.city;
+                    }
+                    if (addr.country) {
+                        formattedAddress += formattedAddress ? `, ${addr.country}` : addr.country;
+                    }
+
+                    item.textContent = formattedAddress;
                     item.classList.add('suggestion-item');
                     item.addEventListener('click', () => selectSuggestion(suggestion, retrievedCity));
                     item.tabIndex = 0;
