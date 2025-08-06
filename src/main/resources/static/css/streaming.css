@@ -33,7 +33,7 @@
     min-width: 120px;
     background: #7D1D25;
     border: none;
-    box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
+    box-shadow: 2px 3px 3px 0 rgba(0,0,0,0.5);
     color: white;
     padding: 10px 20px;
     border-radius: 4px;
@@ -115,4 +115,45 @@
     text-align: center;
     margin: 10px 0;
     display: none;
+}
+
+.livestream_space {
+    position: relative;
+    min-width: 80%;
+    aspect-ratio: 5/2;
+    border: 2px solid black;
+
+}
+
+.sound-bar {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    border: 1px solid black;
+    height:80px; /* to be removed once element takes up size*/
+    width: 40px; /* to be removed once element takes up size*/
+}
+
+.pause-stream-button {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+}
+
+.mute-stream {
+     position: absolute;
+     bottom: 0;
+     right: 40px;
+ }
+
+.livestream-tasks {
+    height: 200px;
+    overflow: scroll;
+}
+
+.stream-genre{
+    border: #7d1d25 1px solid;
+    color: #7d1d25;
+    padding-left: 2px;
+    padding-right: 2px;
 }

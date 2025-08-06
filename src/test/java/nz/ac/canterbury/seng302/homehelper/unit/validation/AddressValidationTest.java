@@ -58,7 +58,7 @@ class AddressValidationTest {
             "'Main@Street', true",
             "'Invalid#Address', true",
             "'!@#$%^&*()', true",
-            "'', true",
+            "'', false",
             "'.. 1 main street', true",
             "'emoji \uD83D\uDE01', true",
 
@@ -536,10 +536,23 @@ class AddressValidationTest {
     }
 
     @Test
-    void testIsInvalidStreetAddress_emptyString_allowed() {
+    void testIsInvalidStreetAddress_emptyString_notAllowed() {
         boolean errored = false;
         boolean result = addressValidator.isInvalidStreetAddress("", errored, model);
+        Assertions.assertTrue(result);
+    }
+
+    @Test
+    void testIsInvalidPostcode_singleSpace_allowedAndNotTrimmed() {
+        boolean errored = false;
+        boolean result = addressValidator.isInvalidPostcode(" ", errored, model);
         Assertions.assertFalse(result);
     }
 
+    @Test
+    void testIsInvalidCountry_singleSpace_allowedAndNotTrimmed() {
+        boolean errored = false;
+        boolean result = addressValidator.isInvalidCountry(" ", errored, model);
+        Assertions.assertFalse(result);
+    }
 }
