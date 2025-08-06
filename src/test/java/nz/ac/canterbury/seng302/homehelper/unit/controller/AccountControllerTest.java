@@ -1183,4 +1183,47 @@ public class AccountControllerTest {
         assertEquals("redirect:/login", viewName);
         Mockito.verify(redirectAttributes).addFlashAttribute("tokenError", "Reset password link has expired");
     }
+
+    @Test
+    void testTogglePrivacy_UserExistsAndIsCurrentlyPrivate_ReturnsSuccessAndUpdatesAccount() {
+        Account account = new Account("john.doe@example.com", "John", "Doe", "password", USERNAME);
+        account.setId(1L);
+
+        when(accountService.togglePrivacy(account)).thenReturn(false);
+        when(accountService.getAccountById(account.getId())).thenReturn(account);
+
+        ResponseEntity<Map<String, Object>> response = accountController.togglePrivacy(account.getId());
+
+        assertNotNull(response.getBody());
+        assertEquals(true, response.getBody().get("success"));
+        assertEquals(false, response.getBody().get("isPrivate"));
+    }
+
+    @Test
+    void testTogglePrivacy_UserExistsAndIsCurrentlyPublic_ReturnsSuccessAndUpdatesAccount() {
+        Account account = new Account("john.doe@example.com", "John", "Doe", "password", USERNAME);
+        account.setId(1L);
+
+        when(accountService.togglePrivacy(account)).thenReturn(true);
+        when(accountService.getAccountById(account.getId())).thenReturn(account);
+
+        ResponseEntity<Map<String, Object>> response = accountController.togglePrivacy(account.getId());
+
+        assertNotNull(response.getBody());
+        assertEquals(true, response.getBody().get("success"));
+        assertEquals(true, response.getBody().get("isPrivate"));
+    }
+
+    @Test
+    void testTogglePrivacy_UserDoesNotExist_ReturnsFailed() {
+        Long nonExistentAccountId = 999L;
+
+        when(accountService.getAccountById(nonExistentAccountId)).thenReturn(null);
+
+        ResponseEntity<Map<String, Object>> response = accountController.togglePrivacy(nonExistentAccountId);
+
+        assertNotNull(response.getBody());
+        assertEquals(false, response.getBody().get("success"));
+        assertEquals(false, response.getBody().get("isPrivate"));
+    }
 }

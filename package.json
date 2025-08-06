@@ -24,6 +24,9 @@
           "outputName": "junit.xml"
         }
       ]
+    ],
+    "testMatch": [
+      "<rootDir>/src/test/java/nz/ac/canterbury/seng302/homehelper/javascript/**/*.js"
     ]
   }
 }

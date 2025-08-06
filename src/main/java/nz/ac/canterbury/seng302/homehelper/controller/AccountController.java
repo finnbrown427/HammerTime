@@ -705,10 +705,8 @@ public class AccountController {
     @PostMapping("/togglePrivacy")
     public ResponseEntity<Map<String, Object>> togglePrivacy(@RequestParam(name = "accountId") Long accountId) {
         logger.info("POST /togglePrivacy");
-        logger.info("accountId: {}", accountId);
 
         Account account = accountService.getAccountById(accountId);
-
         boolean updatedPrivacy = false;
 
         if (account != null) {
