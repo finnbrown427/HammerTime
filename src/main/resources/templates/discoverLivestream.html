@@ -42,6 +42,7 @@
         <!-- Show streams if they exist -->
         <div th:if="${streamsByGenre['Subscribed'] != null and !#lists.isEmpty(streamsByGenre['Subscribed'])}"
              class="stream-row">
+          <a th:href="@{/stream/watch/{streamId}(streamId=${stream.id})}" class="text-decoration-none">
           <div th:each="stream : ${streamsByGenre['Subscribed']}" class="stream-card">
             <div class="card h-100 shadow-sm">
               <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail" style="height: 150px; object-fit: cover;">

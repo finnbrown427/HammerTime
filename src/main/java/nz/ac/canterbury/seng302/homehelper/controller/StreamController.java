@@ -109,42 +109,42 @@ public class StreamController {
 
         // Mock subscribed streams
         List<Map<String, String>> subscribedStreams = new ArrayList<>();
-        subscribedStreams.add(createMockStream("Kitchen Renovation Progress", "images/NavBarIcons/renovation.svg", "TODO: Username1"));
-        subscribedStreams.add(createMockStream("Bathroom Tile Installation", "images/NavBarIcons/renovation.svg", "TODO: Username2"));
-        subscribedStreams.add(createMockStream("Living Room Makeover", "images/NavBarIcons/renovation.svg", "TODO: Username3"));
+        subscribedStreams.add(createMockStream("1","Kitchen Renovation Progress", "images/NavBarIcons/renovation.svg", "TODO: Username1"));
+        subscribedStreams.add(createMockStream("2","Bathroom Tile Installation", "images/NavBarIcons/renovation.svg", "TODO: Username2"));
+        subscribedStreams.add(createMockStream("3","Living Room Makeover", "images/NavBarIcons/renovation.svg", "TODO: Username3"));
         streamsByGenre.put("Subscribed", subscribedStreams);
 
         // Mock DIY Tutorial streams
         List<Map<String, String>> diyStreams = new ArrayList<>();
-        diyStreams.add(createMockStream("How to Install Crown Molding", "images/NavBarIcons/renovation.svg", "TODO: Username4"));
-        diyStreams.add(createMockStream("Building Custom Shelves", "images/NavBarIcons/renovation.svg", "TODO: Username5"));
-        diyStreams.add(createMockStream("Painting Techniques 101", "images/NavBarIcons/renovation.svg", "TODO: Username6"));
-        diyStreams.add(createMockStream("Flooring Installation Guide", "images/NavBarIcons/renovation.svg", "TODO: Username7"));
-        diyStreams.add(createMockStream("Window Frame Repair", "images/NavBarIcons/renovation.svg", "TODO: Username8"));
-        diyStreams.add(createMockStream("Cabinet Door Replacement", "images/NavBarIcons/renovation.svg", "TODO: Username9"));
+        diyStreams.add(createMockStream("4","How to Install Crown Molding", "images/NavBarIcons/renovation.svg", "TODO: Username4"));
+        diyStreams.add(createMockStream("5","Building Custom Shelves", "images/NavBarIcons/renovation.svg", "TODO: Username5"));
+        diyStreams.add(createMockStream("6","Painting Techniques 101", "images/NavBarIcons/renovation.svg", "TODO: Username6"));
+        diyStreams.add(createMockStream("7","Flooring Installation Guide", "images/NavBarIcons/renovation.svg", "TODO: Username7"));
+        diyStreams.add(createMockStream("8","Window Frame Repair", "images/NavBarIcons/renovation.svg", "TODO: Username8"));
+        diyStreams.add(createMockStream("9","Cabinet Door Replacement", "images/NavBarIcons/renovation.svg", "TODO: Username9"));
         streamsByGenre.put("DIY Tutorial", diyStreams);
 
         // Mock Tool & Product Demo streams
         List<Map<String, String>> toolDemoStreams = new ArrayList<>();
-        toolDemoStreams.add(createMockStream("New Drill Comparison", "images/NavBarIcons/renovation.svg", "TODO: Username10"));
-        toolDemoStreams.add(createMockStream("Paint Sprayer Review", "images/NavBarIcons/renovation.svg", "TODO: Username11"));
+        toolDemoStreams.add(createMockStream("10","New Drill Comparison", "images/NavBarIcons/renovation.svg", "TODO: Username10"));
+        toolDemoStreams.add(createMockStream("11","Paint Sprayer Review", "images/NavBarIcons/renovation.svg", "TODO: Username11"));
         streamsByGenre.put("Tool & Product Demo", toolDemoStreams);
 
         // Mock Before-and-After Reveal streams
         List<Map<String, String>> beforeAfterStreams = new ArrayList<>();
-        beforeAfterStreams.add(createMockStream("Basement Transformation Reveal", "images/NavBarIcons/renovation.svg", "TODO: Username12"));
+        beforeAfterStreams.add(createMockStream("12","Basement Transformation Reveal", "images/NavBarIcons/renovation.svg", "TODO: Username12"));
         streamsByGenre.put("Before-and-After Reveal", beforeAfterStreams);
 
         // Mock Budget Breakdown streams
         List<Map<String, String>> budgetStreams = new ArrayList<>();
-        budgetStreams.add(createMockStream("$5000 Kitchen Renovation", "images/NavBarIcons/renovation.svg", "TODO: Username13"));
-        budgetStreams.add(createMockStream("Affordable Bathroom Updates", "images/NavBarIcons/renovation.svg", "TODO: Username14"));
-        budgetStreams.add(createMockStream("DIY vs Professional Costs", "images/NavBarIcons/renovation.svg", "TODO: Username15"));
+        budgetStreams.add(createMockStream("13","$5000 Kitchen Renovation", "images/NavBarIcons/renovation.svg", "TODO: Username13"));
+        budgetStreams.add(createMockStream("14","Affordable Bathroom Updates", "images/NavBarIcons/renovation.svg", "TODO: Username14"));
+        budgetStreams.add(createMockStream("15","DIY vs Professional Costs", "images/NavBarIcons/renovation.svg", "TODO: Username15"));
         streamsByGenre.put("Budget Breakdown", budgetStreams);
 
         // Mock Just Chatting streams
         List<Map<String, String>> chattingStreams = new ArrayList<>();
-        chattingStreams.add(createMockStream("Home Renovation Q&A", "images/NavBarIcons/livestream.svg", "TODO: Username16"));
+        chattingStreams.add(createMockStream("16","Home Renovation Q&A", "images/NavBarIcons/livestream.svg", "TODO: Username16"));
         streamsByGenre.put("Just Chatting", chattingStreams);
 
         // Empty lists for other genres to show "no streams" message
@@ -165,8 +165,9 @@ public class StreamController {
      * @param username Username (placeholder for now)
      * @return Map representing a stream
      */
-    private Map<String, String> createMockStream(String title, String thumbnail, String username) {
+    private Map<String, String> createMockStream(String id, String title, String thumbnail, String username) {
         Map<String, String> stream = new java.util.HashMap<>();
+        stream.put("id", id);
         stream.put("title", title);
         stream.put("thumbnail", thumbnail);
         stream.put("username", username);
@@ -333,12 +334,29 @@ public class StreamController {
      * @return viewer template
      */
     @GetMapping("/stream/watch/{streamId}")
-    public String watch(@PathVariable String streamId) {
+    public String watch(@PathVariable Long streamId, Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
-        return "viewer";
+        Livestream currentLivestream = streamService.getStreamById(streamId);
+        //mock data for testing
+        Account mockAccount =  new Account("jane@example.com", "jane","j","ghg^%^FGDVH","jane_babe");
+        mockAccount.setProfilePicture("/images/NavBarIcons/profile.svg");
+        RenovationRecord mockRecord = new RenovationRecord("mockRecord",
+                "do some stuff to some things",
+                List.of(),
+               mockAccount,
+                List.of());
+        Livestream mockLivestream = new Livestream();
+        mockLivestream.setStreamTitle("Great Mock Stream");
+        mockLivestream.setStreamDescription("even better description. it's so descriptive");
+        mockLivestream.setRenovationRecord(mockRecord);
+        mockLivestream.setId(1L);
+        mockLivestream.setIsActive(LivestreamState.ACTIVE);
+
+        model.addAttribute("livestream", mockLivestream);
+        return "streamViewPage";
     }
 
     /**
