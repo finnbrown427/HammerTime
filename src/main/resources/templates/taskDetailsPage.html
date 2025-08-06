@@ -23,7 +23,8 @@
 <body>
 <div>
     <div class="container mt-5 mb-5">
-        <a  th:href="@{../{renoId}/renovationDetails(renoId=${renovationRecord.id}, page=${page},pageSize=${pageSize})}" class="btn back-button">Back to Renovation</a>
+        <a th:if="${userOwnsRecord}" th:href="@{../{renoId}/renovationDetails(renoId=${renovationRecord.id}, page=${page},pageSize=${pageSize})}" class="btn back-button">Back to Renovation</a>
+        <a th:if="!${userOwnsRecord}" th:href="@{../{renoId}/browseRenovationDetails(renoId=${renovationRecord.id}, page=${page},pageSize=${pageSize})}" class="btn back-button">Back to Renovation</a>
 
         <!-- Title Section -->
         <div class="myRenovationsTitle">
