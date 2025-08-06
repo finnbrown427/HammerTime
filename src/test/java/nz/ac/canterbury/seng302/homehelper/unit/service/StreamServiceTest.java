@@ -1,0 +1,129 @@
+package nz.ac.canterbury.seng302.homehelper.unit.service;
+
+import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
+import nz.ac.canterbury.seng302.homehelper.entity.LivestreamState;
+import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
+import nz.ac.canterbury.seng302.homehelper.service.StreamService;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
+import org.springframework.context.annotation.Import;
+
+import java.util.Optional;
+
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.when;
+
+@Import(StreamService.class)
+public class StreamServiceTest {
+
+    private StreamRepository streamRepositorySpy;
+
+    private StreamService streamService;
+
+    @BeforeEach
+    void setUp() {
+        MockitoAnnotations.openMocks(this);
+        streamRepositorySpy = Mockito.mock(StreamRepository.class);
+        streamService = spy(new StreamService(streamRepositorySpy));
+    }
+
+    @Test
+    void initStreamTest() {
+        Mockito.doNothing().when(streamService).streamPendingTimeout(1L, 600);
+        Livestream stream = new Livestream();
+        Livestream savedStream = new Livestream();
+        savedStream.setId(1L);
+        Mockito.when(streamRepositorySpy.save(stream)).thenReturn(savedStream);
+        Long id = streamService.initialiseStream(stream);
+        Assertions.assertEquals(1L, id);
+        Mockito.verify(streamRepositorySpy, Mockito.times(1)).save(stream);
+        Mockito.verify(streamService).streamPendingTimeout(1L, 600);
+    }
+
+    @Test
+    void checkStreamPendingTest_StreamPending_StreamDeleted() {
+        Livestream stream = new Livestream();
+        stream.setIsActive(LivestreamState.PENDING);
+        stream.setId(1L);
+        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
+        streamService.checkStreamPending(1L);
+        Mockito.verify(streamRepositorySpy, Mockito.times(1)).delete(stream);
+    }
+
+    @Test
+    void checkStreamPendingTest_StreamActive_StreamNotDeleted() {
+        Livestream stream = new Livestream();
+        stream.setIsActive(LivestreamState.ACTIVE);
+        stream.setId(1L);
+        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
+        streamService.checkStreamPending(1L);
+        Mockito.verify(streamRepositorySpy, Mockito.times(0)).delete(stream);
+    }
+
+    @Test
+    void testStartStream_validId_StreamSetActive(){
+        Livestream stream = new Livestream();
+        stream.setIsActive(LivestreamState.PENDING);
+        stream.setId(1L);
+        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
+        streamService.startStream(1L);
+        Assertions.assertEquals(LivestreamState.ACTIVE, stream.getIsActive());
+    }
+
+    @Test
+    void testUserOwnsStream_validStreamIdAndAccountMatches_ReturnTrue(){
+        Livestream stream = new Livestream();
+        stream.setId(1L);
+        Account account = new Account("email", "fname", "lname", "password", "username");
+        account.setId(2L);
+        stream.setAccount(account);
+        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
+        boolean isOwner = streamService.userOwnsStream(account.getId(), 1L);
+        Assertions.assertTrue(isOwner);
+    }
+
+    @Test
+    void testUserOwnsStream_invalidStreamId_ReturnFalse(){
+        Livestream stream = new Livestream();
+        stream.setId(1L);
+        Account account = new Account("email", "fname", "lname", "password", "username");
+        account.setId(2L);
+        stream.setAccount(account);
+
+        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
+        Assertions.assertFalse(streamService.userOwnsStream(account.getId(), 9L));
+    }
+
+    @Test
+    void testUserOwnsStream_validStreamIdAndAccountNoMatch_ReturnFalse(){
+        Livestream stream = new Livestream();
+        stream.setId(1L);
+        Account account = new Account("email", "fname", "lname", "password", "username");
+        account.setId(2L);
+        stream.setAccount(account);
+        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
+        Assertions.assertFalse(streamService.userOwnsStream(3L, stream.getId()));
+    }
+    
+    @Test
+    void testEndStream_validStreamId_StreamDeleted() {
+        Livestream stream = new Livestream();
+        stream.setId(1L);
+        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
+        streamService.endStream(1L);
+        Mockito.verify(streamRepositorySpy, Mockito.times(1)).delete(stream);
+    }
+
+    @Test
+    void testEndStream_invalidStreamId_StreamNotDeleted() {
+        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.empty());
+        streamService.endStream(1L);
+        Mockito.verify(streamRepositorySpy, Mockito.times(0)).delete(Mockito.any(Livestream.class));
+    }
+
+
+}

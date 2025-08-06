@@ -920,7 +920,6 @@ input:disabled {
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 0;
-    max-width: 300px
 }
 
 @media (max-width: 576px) {

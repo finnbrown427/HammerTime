@@ -3,8 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 public enum LivestreamState {
     PENDING(0),
     ACTIVE(1),
-    COMPLETED(2),
-    TIMED_OUT(3);
+    TIMED_OUT(2);
 
     private final int value;
 

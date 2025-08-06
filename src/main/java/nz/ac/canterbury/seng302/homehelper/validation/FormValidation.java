@@ -11,6 +11,7 @@ public class FormValidation {
                     "(?:[\\p{Ll}0-9-]+\\.)+[a-zA-Z]{2,7}$";
     private static final String PASSWORD_REQUIREMENTS = "^(?=.*\\p{Ll})(?=.*\\p{Lu})(?=.*\\d)(?=.*[~`!@#$%^&*()_\\-+=\\[\\]{}|\\\\:;\"'<,>.?/]).{8,}$";
     private static final String TAG_REQUIREMENTS = "^(?=(?:.*[\\p{L}\\p{So}]){2,}).+$";
+    private static final String USERNAME_REQUIREMENTS = "^[\\p{L}\\p{N}_-]+$";
 
     /**
      * Checks if the input is empty.
@@ -28,6 +29,33 @@ public class FormValidation {
      */
     public boolean correctNameRequirements(String name) {
         return name.matches(NAME_REQUIREMENTS);
+    }
+
+    /**
+     * Checks if the username meets the specified requirements from the PO.
+     * @param username the name to check
+     * @return true if the name meets the requirements, false otherwise
+     */
+    public boolean correctUsernameRequirements(String username) {
+        return username.matches(USERNAME_REQUIREMENTS);
+    }
+
+    /**
+     * Checks if the name is too long.
+     * @param name the name to check
+     * @return true if the name is too long, false otherwise
+     */
+    public boolean usernameIsTooLong(String name) {
+        return name.length() > ValidationLimits.MAX_USERNAME_LENGTH;
+    }
+
+    /**
+     * Checks if the name is too long.
+     * @param name the name to check
+     * @return true if the name is too long, false otherwise
+     */
+    public boolean usernameIsTooShort(String name) {
+        return name.length() < ValidationLimits.MIN_USERNAME_LENGTH;
     }
 
     /**
