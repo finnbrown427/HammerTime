@@ -5,10 +5,7 @@ import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Address;
-import nz.ac.canterbury.seng302.homehelper.service.AccountService;
-import nz.ac.canterbury.seng302.homehelper.service.AddressService;
-import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
-import nz.ac.canterbury.seng302.homehelper.service.EmailService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,6 +47,7 @@ import java.util.UUID;
  */
 @Controller
 public class AccountController {
+    private final StreamService streamService;
     Logger logger = LoggerFactory.getLogger(AccountController.class);
     AuthenticationService authenticationService = new AuthenticationService();
     private final AccountService accountService;
@@ -70,7 +68,7 @@ public class AccountController {
     private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpg", "image/jpeg", "image/png", "image/svg", "image/svg+xml");
 
     @Autowired
-    public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService, AddressService addressService) {
+    public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService, AddressService addressService, StreamService streamService) {
 
         this.accountService = accountService;
         this.addressService = addressService;
@@ -80,6 +78,7 @@ public class AccountController {
         this.emailValidator = new EmailValidator();
         this.nameValidator = new NameValidator();
         this.addressValidator = new AddressValidator();
+        this.streamService = streamService;
     }
 
     /**
@@ -491,7 +490,9 @@ public class AccountController {
 
         String username = authentication.getName();
         Account account = accountService.getAccountByEmail(username);
+
         model.addAttribute("account", account);
+        model.addAttribute("isUserStreaming", streamService.isUserStreaming(account.getId()));
 
         return "profilePage";
     }
@@ -694,6 +695,31 @@ public class AccountController {
         }
 
         return "redirect:/login";
+    }
+
+    /**
+     * Post mapping used by profile to allow user to easily update their privacy setting
+     * @param accountId the account of the user toggling their account privacy
+     * @return if toggling was a success and the new privacy boolean value
+     */
+    @PostMapping("/togglePrivacy")
+    public ResponseEntity<Map<String, Object>> togglePrivacy(@RequestParam(name = "accountId") Long accountId) {
+        logger.info("POST /togglePrivacy");
+        logger.info("accountId: {}", accountId);
+
+        Account account = accountService.getAccountById(accountId);
+
+        boolean updatedPrivacy = false;
+
+        if (account != null) {
+            updatedPrivacy = accountService.togglePrivacy(account);
+        }
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", account != null);
+        response.put("isPrivate", updatedPrivacy);
+
+        return ResponseEntity.ok(response);
     }
 }
 

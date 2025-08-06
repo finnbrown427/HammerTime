@@ -81,4 +81,13 @@ public class StreamService {
         stream.setIsActive(LivestreamState.COMPLETED);
         streamRepository.save(stream);
     }
+
+    /**
+     * Returns whether or not a user currently has an active stream
+     * @param userId id of user to check
+     * @return true if the user is streaming, false otherwise
+     */
+    public boolean isUserStreaming(long userId) {
+        return streamRepository.existsByAccountIdAndIsActive(userId, LivestreamState.ACTIVE);
+    }
 }
