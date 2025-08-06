@@ -50,6 +50,14 @@ and no account is created.
       | "\"user\" "             |
       | "'user'"                |
 
+
+  Scenario: AC6 - Given I am logged in, when I go to the profile page, then I see my username displayed with an “@” in front of it.
+    Given there is an existing user with email "jackc@gmail.com" and password "P4$$word" with username "flappy_bird69"
+    And I log in with email "jackc@gmail.com" and password "P4$$word"
+    When I navigate to my profile page
+    Then I see my username "flappy_bird69" displayed with an @ symbol in front of it
+
+
   Scenario: AC8 - Given I am on the registration form, when I enter a username that matches an existing username
   (ignoring case) and click the "Sign Up" button, then I am shown an error message “Usernames must be unique” and the
   account is not created.

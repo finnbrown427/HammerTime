@@ -191,7 +191,6 @@ public class AddAndRemoveTagsFeature {
         assertEquals(400, result.getResponse().getStatus());
 
         String responseBody = result.getResponse().getContentAsString();
-        System.out.println(responseBody);
         assertTrue(responseBody.contains(errorMessage));
     }
 
