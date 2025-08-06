@@ -54,12 +54,14 @@
 
         <div class="profile-header mb-4">
             <img th:src="@{${account.getProfilePicture()}}"
-                 alt="ProfileImage" class="profile-picture mb-3">
+                 alt="ProfileImage" class="profile-picture mb-1">
+            <h2 id="username-display" class="mt-1" style="color: #7d3339; font-weight: bold;"
+                th:text="${'@' + account.getUsername()}">
+            </h2>
             <h2 id="name-display" class="mt-2"
                 th:text="${account.getFName() + ' ' + account.getLName()}">
             </h2>
             <h4 id="email-display" th:text="${account.getEmail()}"></h4>
-
         </div>
 
         <div th:if="${account.address != null && account.address.streetAddress != ''}">
@@ -88,9 +90,6 @@
         </div>
     </div>
 </div>
-
-
-
 
 <script th:src="@{/javascript/searchBar.js}"></script>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
@@ -151,6 +150,32 @@
     });
 
 
+</script>
+
+<script>
+    function resizeUsernameText() {
+        // Function to dynamically scale username text as it is resized
+        const el = document.getElementById("username-display");
+        if (!el) return;
+
+        const username = el.textContent.trim();
+        const containerWidth = window.innerWidth;
+
+        // Base font size for responsive resizing
+        const baseSize = 24;
+        const newSize = Math.max(14, Math.min(baseSize, containerWidth / 30));
+
+        // If username is short (less than 10 char), force base size
+        if (username.length < 10) {
+            el.style.fontSize = baseSize + "px";
+        } else {
+            el.style.fontSize = newSize + "px";
+        }
+    }
+
+    // Initial resize
+    window.addEventListener("DOMContentLoaded", resizeUsernameText);
+    window.addEventListener("resize", resizeUsernameText);
 </script>
 
 <script>

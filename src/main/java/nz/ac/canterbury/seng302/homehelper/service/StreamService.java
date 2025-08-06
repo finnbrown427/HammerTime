@@ -76,15 +76,14 @@ public class StreamService {
     }
 
     /**
-     * Changes state of livestream entity from active to completed.
+     * Removes a stream from the database when the streamer ends the stream.
      * @param streamId ID of stream to update
      */
     public void endStream(long streamId) {
         Livestream stream = streamRepository.findById(streamId).orElse(null);
         if (stream != null) {
             logger.info("Ending stream {}", stream.getStreamTitle());
-            stream.setIsActive(LivestreamState.COMPLETED);
-            streamRepository.save(stream);
+            streamRepository.delete(stream);
         }
     }
 
