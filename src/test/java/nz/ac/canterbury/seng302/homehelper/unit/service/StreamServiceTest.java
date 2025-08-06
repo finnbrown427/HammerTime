@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Import;
 
 import java.util.Optional;
 
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
@@ -28,7 +29,7 @@ public class StreamServiceTest {
     void setUp() {
         MockitoAnnotations.openMocks(this);
         streamRepositorySpy = Mockito.mock(StreamRepository.class);
-        streamService = spy(new StreamService(streamRepositorySpy));
+        streamService = new StreamService(streamRepositorySpy);
     }
 
     @Test
@@ -81,7 +82,7 @@ public class StreamServiceTest {
         Account account = new Account("email", "fname", "lname", "password", "username");
         account.setId(2L);
         stream.setAccount(account);
-        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
+        when(streamRepositorySpy.findById(anyLong())).thenReturn(Optional.of(stream));
         boolean isOwner = streamService.userOwnsStream(account.getId(), 1L);
         Assertions.assertTrue(isOwner);
     }
