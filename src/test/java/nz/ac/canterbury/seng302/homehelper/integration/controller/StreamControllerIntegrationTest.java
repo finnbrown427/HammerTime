@@ -2,6 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 
 import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
@@ -14,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -190,5 +193,57 @@ public class StreamControllerIntegrationTest {
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("activeLivestreamPage"));
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testStopStream_UserDoesNotOwnStream_RedirectedToStartStream() throws Exception {
+        long streamId = 2L;
+
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+        when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(false);
+
+        mockMvc.perform(post("/stream/stop")
+                        .param("streamId", String.valueOf(streamId))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/startLivestream"));
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testStopStream_StreamDoesNotExist_NoErrorThrownAndUserIsRedirectedToMainPage() throws Exception {
+        long streamId = 2L;
+
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+        when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(true);
+
+        mockMvc.perform(post("/stream/stop")
+                        .param("streamId", String.valueOf(streamId))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/main"));
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testStopStream_UserOwnsStream_StreamIsDeletedAndUserIsRedirectedToMainPageWithBannerAppearing() throws Exception {
+        long streamId = 2L;
+        MockHttpSession session = new MockHttpSession();
+
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+        when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(true);
+
+        mockMvc.perform(post("/stream/stop")
+                        .param("streamId", String.valueOf(streamId))
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/main"));
+
+        assertEquals("Recording stopped successfully.", session.getAttribute("mainBannerMessage"));
     }
 }
