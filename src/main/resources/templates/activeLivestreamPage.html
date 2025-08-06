@@ -10,18 +10,15 @@
     <link th:href="@{/css/streaming.css}" rel="stylesheet"/>
 </head>
 <body>
-<nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
-<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
-<script type="module" th:src="@{/javascript/streaming.js}"></script>
+<nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <div class="container mt-5 mb-5">
     <h1 th:text="${livestream.getStreamTitle()}" class="text-truncate">Live stream title goes here</h1>
     <div class="card p-4 shadow-sm mb-2">
-        <div class="d-flex flex-row justify-content-between align-items-center gap-2">
+        <div class="d-flex flex-row justify-content-between align-items-center gap-2 mb-2">
             <p class="stream-genre" th:text="${livestream.getStreamGenre()}">Genre</p>
-            <button id="stopRecordingButton" th:class="bg-secondary">
-                <span style="display:inline-block; width:15px; height:15px; background-color:red; margin-right:8px;"></span>
+            <button id="stopRecordingButton" class="btn btn-danger" href="#" data-bs-toggle="modal" data-bs-target="#stopStreamingModal">
                 Stop Recording
             </button>
         </div>
@@ -62,7 +59,7 @@
                     <span style="font-weight: 500;">Rooms:</span>
                     <ul class=" ms-3 me-5 mb-0">
                         <li th:each="room : ${livestream.renovationRecord.rooms}" class="mb-1">
-          <span class="d-inline-block text-truncate w-100 me-5"
+          <span class="text-truncate w-100 me-5"
                 th:text="${room.name}"
                 th:title="${room.name}">
             Room Name
@@ -103,23 +100,23 @@
              class="card livestream-tasks p-2 bg-light shadow m-1">
             <div class="card shadow-sm p-3 mt-3" th:each="task : ${livestream.tasks}">
                 <a th:href="@{/taskDetails/{id}(id=${task.id})}" style="text-decoration: none; color: inherit;" class="task-link d-flex flex-column flex-md-row gap-2">
-                    <div class="task-header mb-3 col text-truncate">
+                    <div class="task-header mb-3 col">
                         <div class="task-content">
                             <img th:src="@{/images/task_icons/{iconFileName}(iconFileName=${task.icon})}"
                                  alt="Task Icon"
                                  class="img-fluid"
                                  style="width: 60px; height: 60px;"/>
-                            <h5 class="task-name mb-0"
+                            <h5 class="task-name mb-0 text-truncate"
                                 th:text="${task.name}">
                             </h5>
 
                         </div>
                     </div>
-                    <div class="ps-2 col text-truncate">
-                        <p class="mb-1 "
+                    <div class="ps-2 col">
+                        <p class="w-100 mb-1 task-description" style="justify-self: end"
                            th:text="${task.description}">
                         </p>
-                        <div class="text-end col">
+                        <div class="text-end col h-75" style="align-content: flex-end">
                             <small class="text-muted"
                                    th:if="${task.date}"
                                    th:text="|Due: ${#temporals.format(task.date, 'dd/MM/yyyy')}|">
@@ -134,9 +131,30 @@
     </div>
 </div>
 
+<div class="modal fade" id="stopStreamingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to stop recording?
+            </div>
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form th:action="@{/stream/stop}" method="post" style="display: inline;">
+                    <input type="hidden" name="streamId" th:value="${streamId}" />
+                    <button type="submit" class="btn btn-danger">Stop Recording</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
+    <!-- JavaScript to toggle the search form visibility -->
+    <script th:src="@{/javascript/searchBar.js}"> </script>
+    <script type="module" th:src="@{/javascript/streaming.js}"></script>
 </body>
 </html>
-
-<!-- JavaScript to toggle the search form visibility -->
-<script th:src="@{/javascript/searchBar.js}"> </script>

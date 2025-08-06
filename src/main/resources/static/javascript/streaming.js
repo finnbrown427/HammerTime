@@ -1,3 +1,5 @@
+let localStream = null;
+
 async function initializeMediaDevices() {
     try {
         localStream = await navigator.mediaDevices.getUserMedia({
