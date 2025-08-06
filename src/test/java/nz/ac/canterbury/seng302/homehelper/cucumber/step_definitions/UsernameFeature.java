@@ -136,8 +136,6 @@ public class UsernameFeature {
         String actualStoredUsername = accountService.getAccountByEmail(currentEmail).getUsername();
         String expectedLowercaseUsername = currentUsername.toLowerCase();
 
-        System.out.println("Actual Lowercase Username: " + actualStoredUsername);
-
         Assertions.assertEquals(expectedLowercaseUsername, actualStoredUsername,
                 "Username was not properly converted to lowercase");
     }
