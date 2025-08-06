@@ -10,28 +10,33 @@
     <link th:href="@{/css/streaming.css}" rel="stylesheet"/>
 </head>
 <body>
-
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script type="module" th:src="@{/javascript/streaming.js}"></script>
 
 <div class="container mt-5 mb-5">
     <h1 th:text="${livestream.getStreamTitle()}" class="text-truncate">Live stream title goes here</h1>
     <div class="card p-4 shadow-sm mb-2">
-        <div class="d-flex flex-row justify-content-between align-items-center gap-2 mb-2">
+        <div class="d-flex flex-row justify-content-between align-items-center gap-2">
             <p class="stream-genre" th:text="${livestream.getStreamGenre()}">Genre</p>
-            <button id="stopRecordingButton" class="btn btn-danger" href="#" data-bs-toggle="modal" data-bs-target="#stopStreamingModal">
+            <button id="stopRecordingButton" th:class="bg-secondary">
+                <span style="display:inline-block; width:15px; height:15px; background-color:red; margin-right:8px;"></span>
                 Stop Recording
             </button>
         </div>
         <div id="livestreamBox" class="livestream_space">
+            <video style="width: 100%; height: 100%;" id="videoPreview" autoplay muted playsinline></video>
             <p class="viewer-count p-1">Viewer count: 0</p>
-            <div class="sound-bar"></div>  <!--icon to replace here-->
-            <button class="pause-stream-button">
-                <img th:src="@{/images/pause-icon.svg}" style="width: inherit; height: 40px;" alt="Pause">
-            </button>
-            <button class="mute-stream">
-                <img th:src="@{/images/microphone-icon.svg}" style="width: inherit; height: 40px;" alt="Mute">
-            </button>
-
+            <div class="sound-bar"></div> <!--TODO microphone audio level integration-->
+            <div class="stream-controls">
+                <button class="pause-stream-button">
+                    <img th:src="@{/images/pause-icon.svg}" alt="Pause">
+                </button>
+                <button class="mute-stream">
+                    <img th:src="@{/images/microphone-icon.svg}" alt="Mute">
+                </button>
+            </div>
         </div>
         <div>
             <h2>Stream Description</h2>
@@ -57,7 +62,7 @@
                     <span style="font-weight: 500;">Rooms:</span>
                     <ul class=" ms-3 me-5 mb-0">
                         <li th:each="room : ${livestream.renovationRecord.rooms}" class="mb-1">
-          <span class="text-truncate w-100 me-5"
+          <span class="d-inline-block text-truncate w-100 me-5"
                 th:text="${room.name}"
                 th:title="${room.name}">
             Room Name
@@ -98,23 +103,23 @@
              class="card livestream-tasks p-2 bg-light shadow m-1">
             <div class="card shadow-sm p-3 mt-3" th:each="task : ${livestream.tasks}">
                 <a th:href="@{/taskDetails/{id}(id=${task.id})}" style="text-decoration: none; color: inherit;" class="task-link d-flex flex-column flex-md-row gap-2">
-                    <div class="task-header mb-3 col">
+                    <div class="task-header mb-3 col text-truncate">
                         <div class="task-content">
                             <img th:src="@{/images/task_icons/{iconFileName}(iconFileName=${task.icon})}"
                                  alt="Task Icon"
                                  class="img-fluid"
                                  style="width: 60px; height: 60px;"/>
-                            <h5 class="task-name mb-0 text-truncate"
+                            <h5 class="task-name mb-0"
                                 th:text="${task.name}">
                             </h5>
 
                         </div>
                     </div>
-                    <div class="ps-2 col">
-                        <p class="w-100 mb-1 task-description" style="justify-self: end"
+                    <div class="ps-2 col text-truncate">
+                        <p class="mb-1 "
                            th:text="${task.description}">
                         </p>
-                        <div class="text-end col h-75" style="align-content: flex-end">
+                        <div class="text-end col">
                             <small class="text-muted"
                                    th:if="${task.date}"
                                    th:text="|Due: ${#temporals.format(task.date, 'dd/MM/yyyy')}|">
@@ -129,30 +134,9 @@
     </div>
 </div>
 
-<div class="modal fade" id="stopStreamingModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                Are you sure you want to stop recording?
-            </div>
-            <div class="modal-footer justify-content-between">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <form th:action="@{/stream/stop}" method="post" style="display: inline;">
-                    <input type="hidden" name="streamId" th:value="${streamId}" />
-                    <button type="submit" class="btn btn-danger">Stop Recording</button>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
 
 </body>
 </html>
-
-<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 
 <!-- JavaScript to toggle the search form visibility -->
 <script th:src="@{/javascript/searchBar.js}"> </script>
