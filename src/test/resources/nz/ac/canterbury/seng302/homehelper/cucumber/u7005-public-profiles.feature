@@ -2,7 +2,7 @@ Feature: As Inaya, I want to control the visibility of my profile, so that I can
 
   Background:
     Given there is an existing user with email "billy@example.com" and password "P@ssword1" with username "Publicity"
-    And the user is logged successfully into user "billy@example.com" with password "P@ssword1"
+    And I successfully log into user "billy@example.com" with password "P@ssword1"
 
   Scenario: AC1 Set profile visibility to public
     Given the user is viewing the profile page
