@@ -24,6 +24,7 @@
         function startVisualizer() {
             navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
                 // Get the microphone input
+                // ChatGPT helped to create this for the audio visualizer
                 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
                 const source = audioCtx.createMediaStreamSource(stream);
                 const analyser = audioCtx.createAnalyser();
