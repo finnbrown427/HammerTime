@@ -44,14 +44,12 @@
     <div class="main-tile-container p-4">
 
         <div class="d-flex align-items-center justify-content-end gap-2" style="padding: initial">
-            <button class="btn navbar-button" type="button" id="public-private-button"
-                    data-bs-toggle="tooltip" data-bs-placement="bottom"
-                    th:attr="title=${account.getIsPrivate()} ? 'Mark my profile as public' : 'Mark my profile as private'"
-                    th:attrappend="disabled=(${isUserStreaming} ? 'disabled' : null)"
-                    style="width: auto; border: 1px solid #841F27;">
-                <img th:id="public-private" th:if="${account.getIsPrivate()}" th:src="@{/images/profile_public_private_icons/private.svg}" class="d-block img-fluid">
-                <img th:id="public-private" th:if="${!account.getIsPrivate()}" th:src="@{/images/profile_public_private_icons/public.svg}" class="d-block img-fluid">
-            </button>
+            <div data-bs-toggle="tooltip" data-bs-placement="bottom" id="profileVisibilityDiv" th:attr="title=${isUserStreaming} ? 'Please stop streaming to change profile visibility.' : (${account.getIsPrivate()} ? 'Mark my profile as public' : 'Mark my profile as private')">
+                <button class="btn navbar-button" type="button" th:attrappend="disabled=(${isUserStreaming} ? 'disabled' : null)" id="public-private-button" style="width: auto; border: 1px solid #841F27;">
+                    <img th:id="public-private" th:if="${account.getIsPrivate()}" th:src="@{/images/profile_public_private_icons/private.svg}" class="d-block img-fluid">
+                    <img th:id="public-private" th:if="${!account.getIsPrivate()}" th:src="@{/images/profile_public_private_icons/public.svg}" class="d-block img-fluid">
+                </button>
+            </div>
         </div>
 
         <div class="profile-header mb-4">
@@ -164,45 +162,45 @@
     });
 </script>
 
+<script th:src="@{/javascript/profile.js}"></script>
+
 <script th:inline="javascript">
     document.addEventListener("DOMContentLoaded", function () {
         const privatePublicButton = document.getElementById("public-private-button");
         const accountId = /*[[${account.getId()}]]*/ null;
 
-        privatePublicButton.addEventListener("click", function () {
+        if (privatePublicButton.getAttribute("title") !== "Please stop streaming to change profile visibility.") {
+            privatePublicButton.addEventListener("click", function () {
 
-            const updateProfileVisibilityURL = /*[[@{/togglePrivacy}]]*/ '';
-            fetch(updateProfileVisibilityURL, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRF-TOKEN':csrf_token
-                },
-                body: new URLSearchParams({ accountId })
-            })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        const image = privatePublicButton.querySelector('img');
-                        if (data.isPrivate) {
-                            image.setAttribute('src', /*[[@{/images/profile_public_private_icons/private.svg}]]*/ '');
-                            privatePublicButton.setAttribute('title', 'Mark my profile as public');
-                        } else {
-                            image.setAttribute('src', /*[[@{/images/profile_public_private_icons/public.svg}]]*/ '');
-                            privatePublicButton.setAttribute('title', 'Mark my profile as private');
-                        }
-                        bootstrap.Tooltip.getInstance(privatePublicButton).setContent({ '.tooltip-inner': privatePublicButton.getAttribute('title') });
-                    } else {
-                        console.error("Failed to toggle privacy.");
-                    }
+                const updateProfileVisibilityURL = /*[[@{/togglePrivacy}]]*/ '';
+                fetch(updateProfileVisibilityURL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRF-TOKEN':csrf_token
+                    },
+                    body: new URLSearchParams({ accountId })
                 })
-                .catch(error => console.error("Error toggling privacy:", error));
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            const image = privatePublicButton.querySelector('img');
+                            const privateImgPath = /*[[@{/images/profile_public_private_icons/private.svg}]]*/ '';
+                            const publicImgPath = /*[[@{/images/profile_public_private_icons/public.svg}]]*/ '';
+                            const profileVisibilityDiv = document.getElementById('profileVisibilityDiv')
 
+                            togglePrivatePublicButtonIcon(profileVisibilityDiv, privateImgPath, publicImgPath, image, data.isPrivate);
 
-        })
+                            bootstrap.Tooltip.getInstance(profileVisibilityDiv).setContent({ '.tooltip-inner': profileVisibilityDiv.getAttribute('title') });
+                        } else {
+                            console.error("Failed to toggle privacy.");
+                        }
+                    })
+                    .catch(error => console.error("Error toggling privacy:", error));
+            })
+        }
     })
 </script>
-
 
 
 </body>
