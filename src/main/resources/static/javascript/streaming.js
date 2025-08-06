@@ -1,5 +1,3 @@
-let localStream = null;
-
 async function initializeMediaDevices() {
     try {
         localStream = await navigator.mediaDevices.getUserMedia({
@@ -21,3 +19,8 @@ async function initializeMediaDevices() {
 document.addEventListener('DOMContentLoaded', () => {
     initializeMediaDevices();
 });
+
+// Only export the function if being used by Jest
+if (typeof module !== 'undefined') {
+    module.exports = { initializeMediaDevices };
+}
