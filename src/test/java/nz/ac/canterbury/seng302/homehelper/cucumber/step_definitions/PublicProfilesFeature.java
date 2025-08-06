@@ -1,17 +1,20 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
+import io.cucumber.java.After;
 import io.cucumber.java.Before;
+
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+
+import nz.ac.canterbury.seng302.homehelper.cucumber.TestContext;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
-import nz.ac.canterbury.seng302.homehelper.entity.Account;
+
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
+
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -28,9 +31,10 @@ public class PublicProfilesFeature {
     @Autowired
     private AccountRepository accountRepository;
 
-    private MvcResult result;
-    private MockHttpSession session;
+    @Autowired
+    private TestContext context;
 
+    @After
     @Before
     public void tearDown() {
         accountRepository.deleteAll();
@@ -38,11 +42,11 @@ public class PublicProfilesFeature {
 
     @Given("the user is viewing the profile page")
     public void the_user_is_viewing_the_profile_page() throws Exception {
-        result = mockMvc.perform(get("/profile")
-                .session(session)
+        context.setMvcResult(mockMvc.perform(get("/profile")
+                .session(context.getSession())
                 .with(csrf()))
                 .andExpect(status().isOk())
-                .andReturn();
+                .andReturn());
     }
 
     @When("the user sets the profile visibility to {string}")
