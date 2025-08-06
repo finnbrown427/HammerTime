@@ -29,7 +29,7 @@ public class StreamServiceTest {
     void setUp() {
         MockitoAnnotations.openMocks(this);
         streamRepositorySpy = Mockito.mock(StreamRepository.class);
-        streamService = new StreamService(streamRepositorySpy);
+        streamService = spy(new StreamService(streamRepositorySpy));
     }
 
     @Test
