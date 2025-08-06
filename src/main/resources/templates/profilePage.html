@@ -81,7 +81,7 @@
 
         <div class="d-flex justify-content-between pt-3">
             <div style="align-self: end">
-                <p th:text="|Member since: ${#temporals.format(account.createdTimestamp, 'dd/MM/yyyy')}|" style="padding-left: 1rem"></p>
+                <p th:text="|Member since: ${#temporals.format(account.createdTimestamp, 'dd/MM/yyyy')}|"></p>
             </div>
             <a th:href="@{editProfile}"
                class="btn mb-2 w-25 secondary-button">Edit</a>
