@@ -330,6 +330,7 @@ public class RenovationFormController {
                                      @RequestParam int page,
                                      @RequestParam int pageSize, // dynamic size
                                      @RequestParam(name = "returnTo", required = false) String returnTo,
+                                     @RequestParam(value = "date", required = false) String displayDate,
                                      Model model){
         logger.info("GET /editRenovationTask/{}", taskId);
 
@@ -500,8 +501,12 @@ public class RenovationFormController {
                              @RequestParam(name = "page", required = false, defaultValue = "0") int page,
                              @RequestParam(name = "pageSize", required = false, defaultValue = "0") int pageSize,
                              @RequestParam(name = "returnTo", required = false) String returnTo,
+                             @RequestParam(value = "date", required = false) String displayDate,
                              Model model) {
         logger.info("POST /editRenovationTask/{id}/update");
+
+        model.addAttribute("date", displayDate);
+        model.addAttribute("returnTo", returnTo);
 
         Task originalTask = taskService.getTaskById(id);
         long renovationRecordID = originalTask.getRenovationRecordID();
@@ -536,17 +541,18 @@ public class RenovationFormController {
             model.addAttribute("rooms", renovationRecord.getRooms());
             model.addAttribute("page", page);
             model.addAttribute("pageSize", pageSize);
-            model.addAttribute("returnTo", returnTo);
             return "editRenovationTaskPage";
         }
 
         taskService.saveEdits(originalTask, newName, newDescription, parsedDueDate, updatedRooms);
         if ("taskDetails".equals(returnTo)) {
+            return "redirect:/taskDetails/" + id;
+        } if ("calendar".equals(returnTo)) {
+            return "redirect:/taskDetails/" + id + "?returnTo=calendar&date=" + "&page=" + page + "&pageSize=" + pageSize;
+        } else {
             model.addAttribute("page", page);
             model.addAttribute("pageSize", pageSize);
             return "redirect:/taskDetails/" + id + "?page=" + page + "&pageSize=" + pageSize;
-        } else {
-            return "redirect:/" + renovationRecordID + "/renovationDetails?page=" + page + "&pageSize=" + pageSize;
         }
     }
 
@@ -657,6 +663,8 @@ public class RenovationFormController {
     public String taskDetails(@PathVariable("taskId") Long taskId,
                               @RequestParam(name = "page", required = false, defaultValue = "0") int page,
                               @RequestParam(name = "pageSize", required = false, defaultValue = "0") int pageSize,
+                              @RequestParam(value = "returnTo", required = false) String returnTo,
+                              @RequestParam(value = "date", required = false) String displayDate,
                               Model model) {
         logger.info("GET /taskDetails/{}", taskId);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -664,7 +672,9 @@ public class RenovationFormController {
             return "redirect:/login";
         }
 
+        model.addAttribute("displayDate", displayDate);
         model.addAttribute("isLoggedIn", true);
+        model.addAttribute("returnTo", returnTo);
         String currentUser = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(currentUser);
         Task task = taskService.getTaskById(taskId);

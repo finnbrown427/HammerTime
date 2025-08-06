@@ -1,6 +1,6 @@
 <div th:fragment="taskList(pagedTasks, currentPage, totalPages, baseUrl)">
     <div class="card shadow-sm mt-3 p-3" th:each="task : ${pagedTasks}">
-        <a th:href="@{/taskDetails/{id}(id=${task.id}, page=${currentPage}, pageSize=${pagedTasks.size()})}" style="text-decoration: none; color: inherit; display: block;" class="task-link">
+        <a th:href="@{/taskDetails/{id}(id=${task.id}, page=${currentPage}, pageSize=${pagedTasks.size()}, returnTo='renovationDetails')}" style="text-decoration: none; color: inherit; display: block;" class="task-link">
             <div class="task-header mb-3">
                 <div class="task-content">
                     <img th:src="@{/images/task_icons/{iconFileName}(iconFileName=${task.icon})}"
