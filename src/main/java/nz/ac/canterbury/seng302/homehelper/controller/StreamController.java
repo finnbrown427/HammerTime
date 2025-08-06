@@ -1,10 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import jakarta.servlet.http.HttpServletResponse;
-import nz.ac.canterbury.seng302.homehelper.entity.Account;
-import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 
 import nz.ac.canterbury.seng302.homehelper.validation.StreamValidator;
@@ -57,7 +54,6 @@ public class StreamController {
 
     /**
      * Redirects GET default url '/' to '/home'
-     *
      * @return redirect to /home
      */
     @GetMapping("/startLivestream")
@@ -65,7 +61,7 @@ public class StreamController {
         logger.info("GET /startLivestream");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/login";
         }
 
@@ -128,7 +124,6 @@ public class StreamController {
      * //TODO remove this once real livestream data is implemented
      * Creates mock stream data for testing purposes
      * Claude LLM assisted in creating mock data
-     *
      * @return Map of genre names to lists of stream data
      */
     private Map<String, List<Map<String, String>>> createMockStreamData() {
@@ -197,10 +192,9 @@ public class StreamController {
 
     /**
      * Creates a mock stream object
-     *
-     * @param title     Stream title
+     * @param title Stream title
      * @param thumbnail Thumbnail URL
-     * @param username  Username (placeholder for now)
+     * @param username Username (placeholder for now)
      * @return Map representing a stream
      */
     private Map<String, String> createMockStream(String title, String thumbnail, String username) {
@@ -217,14 +211,13 @@ public class StreamController {
     /**
      * Form submission of the start stream form
      * Validates and creates a stream and redirects to AV checks
-     *
-     * @param streamTitle           title of stream
-     * @param streamDescription     description of stream
-     * @param selectedGenre         genre of stream
-     * @param renovationRecord      linked renovation record
+     * @param streamTitle title of stream
+     * @param streamDescription description of stream
+     * @param selectedGenre genre of stream
+     * @param renovationRecord linked renovation record
      * @param renovationRecordTasks linked tasks
-     * @param redirectAttributes    redirect attributes for form
-     * @param model                 model
+     * @param redirectAttributes redirect attributes for form
+     * @param model model
      * @return next template or redirect
      */
     @PostMapping("/startLiveStream")
@@ -239,6 +232,12 @@ public class StreamController {
         Account account = accountService.getAccountByEmail(accountEmail);
         Long accountId = account.getId();
         errored = false;
+
+        //Prevent only tasks without a record being selected
+        if (renovationRecord == null) {
+            renovationRecordTasks = Collections.emptyList();
+        }
+
 
         boolean isInvalidTitle = streamValidator.isInvalidStreamTitle(streamTitle, model);
         boolean isInvalidDescription = streamValidator.isInvalidStreamDescription(streamDescription, model);
@@ -272,7 +271,6 @@ public class StreamController {
     /**
      * returns tasks as a map of their Ids to their names for use in
      * the livestream form
-     *
      * @param renovationId id of renovation to get tasks from
      * @return map of ids to task names
      */
@@ -291,9 +289,8 @@ public class StreamController {
 
     /**
      * Get the audio and visuals check template and add the hidden streamId
-     *
      * @param streamId id of current stream
-     * @param model    model
+     * @param model model
      * @return av-check template or redirect to login
      */
     @GetMapping("/stream/check")
@@ -304,19 +301,22 @@ public class StreamController {
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
+        Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
+        if (!streamService.userOwnsStream(accountId, streamId)) {
+            return "redirect:/startLivestream";
+        }
         return "av-check";
     }
 
     /**
      * Form submission of av checks
-     *
      * @param streamId id of stream to start
-     * @param model    model
+     * @param model model
      * @return stream page
      */
     @PostMapping("/stream/check")
     public String avCheck(@RequestParam(name = "streamId") long streamId,
-                          Model model) {
+                        Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
@@ -329,7 +329,7 @@ public class StreamController {
             //sort error handling
         } else {
             streamService.startStream(streamId);
-            return "redirect:/stream";
+            return "redirect:/stream/" + streamId;
         }
 
         return "av-check";
@@ -337,22 +337,30 @@ public class StreamController {
 
     /**
      * Get stream page
-     *
+     * @param id id of stream to view
+     * @param model model to add attributes to
      * @return stream template
      */
-    @GetMapping("/stream")
-    public String stream() {
+    @GetMapping("/stream/{id}")
+    public String stream(@PathVariable Long id, Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
-        return "mainPage"; //TODO REMOVE THIS ONCE STREAM PAGE EXISTS
-//        return "stream";
+
+        Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
+        if (!streamService.userOwnsStream(accountId, id)) {
+            return "redirect:/startLivestream";
+        }
+        Livestream currentLivestream = streamService.getStreamById(id);
+
+        model.addAttribute("livestream", currentLivestream);
+        model.addAttribute("streamId", id);
+        return "activeLivestreamPage";
     }
 
     /**
      * Return the stream viewer template
-     *
      * @param streamId stream to watch
      * @return viewer template
      */
@@ -363,5 +371,26 @@ public class StreamController {
             return "redirect:/login";
         }
         return "viewer";
+    }
+
+    /**
+     * Stops the livestream and redirects to main page
+     * @param streamId ID of the stream to stop
+     * @param request HTTP request to get session attributes
+     * @return redirect to main page with success message
+     */
+    @PostMapping("/stream/stop")
+    public String stopStream(@RequestParam(name = "streamId") long streamId, HttpServletRequest request) {
+
+        Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
+        if (!streamService.userOwnsStream(accountId, streamId)) {
+            return "redirect:/startLivestream";
+        }
+
+        streamService.endStream(streamId);
+
+        request.getSession().setAttribute("mainBannerMessage", "Recording stopped successfully.");
+
+        return "redirect:/main";
     }
 }

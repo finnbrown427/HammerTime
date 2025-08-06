@@ -176,8 +176,6 @@ public class SharingRenovationsFeature {
         for (RenovationRecord record : records) {
             renovationRecordId = record.getId();
             Assertions.assertEquals("/" + renovationRecordId + "/renovationDetails", result.getResponse().getRedirectedUrl());
-            System.out.println(record.getName());
-            System.out.println(record.getAccount().getEmail());// Will print the toString representation of each record
         }
     }
 
