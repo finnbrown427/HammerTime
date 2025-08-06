@@ -21,3 +21,8 @@ async function initializeMediaDevices() {
 document.addEventListener('DOMContentLoaded', () => {
     initializeMediaDevices();
 });
+
+// Only export the function if being used by Jest
+if (typeof module !== 'undefined') {
+    module.exports = { initializeMediaDevices };
+}

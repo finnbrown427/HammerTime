@@ -13,9 +13,6 @@
 
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
-<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
-<script type="module" th:src="@{/javascript/streaming.js}"></script>
-
 <div class="container mt-5 mb-5">
     <h1 th:text="${livestream.getStreamTitle()}" class="text-truncate">Live stream title goes here</h1>
     <div class="card p-4 shadow-sm mb-2">
@@ -154,10 +151,10 @@
     </div>
 </div>
 
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
+    <!-- JavaScript to toggle the search form visibility -->
+    <script th:src="@{/javascript/searchBar.js}"> </script>
+    <script type="module" th:src="@{/javascript/streaming.js}"></script>
 </body>
 </html>
-
-<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
-
-<!-- JavaScript to toggle the search form visibility -->
-<script th:src="@{/javascript/searchBar.js}"> </script>
