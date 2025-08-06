@@ -280,12 +280,10 @@ public class StreamController {
     /**
      * Form submission of av checks
      * @param streamId id of stream to start
-     * @param model model
      * @return stream page
      */
     @PostMapping("/stream/check")
-    public String avCheck(@RequestParam(name = "streamId") long streamId,
-                        Model model) {
+    public String avCheck(@RequestParam(name = "streamId") long streamId) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
@@ -296,6 +294,7 @@ public class StreamController {
 
         if (errored) {
             //sort error handling
+
         } else {
             streamService.startStream(streamId);
             return "redirect:/stream/" + streamId;
@@ -339,24 +338,52 @@ public class StreamController {
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
-        Livestream currentLivestream = streamService.getStreamById(streamId);
+//        Livestream currentLivestream = streamService.getStreamById(streamId);
         //mock data for testing
         Account mockAccount =  new Account("jane@example.com", "jane","j","ghg^%^FGDVH","jane_babe");
         mockAccount.setProfilePicture("/images/NavBarIcons/profile.svg");
+        Livestream mockLivestream = getLivestream(mockAccount);
+
+        model.addAttribute("livestream", mockLivestream);
+        return "streamViewPage";
+    }
+
+    /**
+     * Temp mock data method
+     * @param mockAccount takes a mock account
+     * @return mock livestream
+     */
+    private Livestream getLivestream(Account mockAccount) {
         RenovationRecord mockRecord = new RenovationRecord("mockRecord",
                 "do some stuff to some things",
                 List.of(),
-               mockAccount,
+                mockAccount,
                 List.of());
+        mockRecord.setAddress(new Address("12 Ilam Road", "Ilam", "Christchurch", "NZ", "12345"));
+        Room room1 = new Room(mockRecord);
+        room1.setName("bathroom");
+        Room room2 = new Room(mockRecord);
+        room2.setName("bedroom");
+        mockRecord.setRooms(List.of(room1, room2));
+        Task task1 = new Task(mockRecord);
+        task1.setName("Task 1 name");
+        task1.setDescription("Task 1 description");
+        task1.setRooms(List.of(room1));
+        Task task2 = new Task(mockRecord);
+        task2.setName("Task 2 name");
+        task2.setDescription("Task 2 description");
+        task2.setRooms(List.of(room2));
+        mockRecord.setTasks(List.of(task1, task2));
         Livestream mockLivestream = new Livestream();
+        mockLivestream.setTasks(List.of(task1, task2));
         mockLivestream.setStreamTitle("Great Mock Stream");
         mockLivestream.setStreamDescription("even better description. it's so descriptive");
         mockLivestream.setRenovationRecord(mockRecord);
         mockLivestream.setId(1L);
+        mockLivestream.setStreamGenre(genres.get(0));
         mockLivestream.setIsActive(LivestreamState.ACTIVE);
-
-        model.addAttribute("livestream", mockLivestream);
-        return "streamViewPage";
+        mockLivestream.setAccount(mockAccount);
+        return mockLivestream;
     }
 
     /**

@@ -8,29 +8,55 @@
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
     <link th:href="@{/css/streaming.css}" rel="stylesheet"/>
+    <style>
+        .profile-picture {
+            border-radius: 50%;
+            max-width: 50px;
+            max-height: 50px;
+        }
+        .streamer-info {
+            display: flex;
+            align-items: end;
+            gap: 20px;
+            margin: 10px;
+            font-weight: bold;
+        }
+    </style>
 </head>
 <body>
 
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <div class="container mt-5 mb-5">
-    <h1 th:text="${livestream.getStreamTitle()}" class="text-truncate">Live stream title goes here</h1>
+    <div class="d-flex flex-row justify-content-between align-items-center gap-2 mb-2">
+        <h1 th:text="${livestream.getStreamTitle()}" class="text-truncate">Live stream title goes here</h1>
+        <a th:href="@{/discoverLivestream}" class="btn back-button">Back to Streams</a>
+    </div>
+
+
     <div class="card p-4 shadow-sm mb-2">
-        <div class="d-flex flex-row justify-content-between align-items-center gap-2 mb-2">
-            <p class="stream-genre" th:text="${livestream.getStreamGenre()}">Genre</p>
-        </div>
         <div id="livestreamBox" class="livestream_space">
-            <img th:src="@{/images/stream_view_icons/eye-fill.svg}" alt="viewcount">
-            <p class="viewer-count p-1">Viewer count: 0</p>
+            <p class="viewer-count p-1 m-1"><img class="m-1 align-content-center" th:src="@{/images/eye-fill.svg}" alt="viewcount">   0</p>
+            <!-- Overlay appears only if livestream is paused -->
+            <div th:if="${livestream.isActive.getValue() == 3}" class="paused-overlay">
+                Livestream Paused
+            </div>
         </div>
         <div>
-<!--            <img th:src="@{${livestream.getAccount.getProfilePicture()}}"-->
-<!--                 alt="ProfileImage" class="profile-picture mb-1">-->
-            <h2>Stream Description</h2>
+            <div class="row-cols-2 streamer-info">
+                <img th:src="@{${livestream.getAccount.getProfilePicture()}}"
+                     alt="ProfileImage" class="profile-picture mb-1">
+                <p th:text="${livestream.getAccount().getUsername()}"></p>
+
+            </div>
+            <div class="d-flex flex-row justify-content-between align-items-center gap-2 mb-2">
+                <h2>Stream Description</h2>
+                <p class="stream-genre" th:text="${livestream.getStreamGenre()}">Genre</p>
+            </div>
             <p th:text="${livestream.getStreamDescription()}"></p>
         </div>
         <div th:if="${livestream.renovationRecord}" class="card bg-light shadow m-1 pe-5 ">
-            <div class="d-flex flex-column justify-content-between align-items-start m-4 gap-3 w-100">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start m-4 gap-3 w-100">
 
                 <!-- Name (bold, single line truncate) -->
                 <div class="mb-3 w-100 text-truncate fw-bold"
