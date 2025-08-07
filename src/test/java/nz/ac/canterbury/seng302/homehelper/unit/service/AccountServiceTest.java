@@ -43,10 +43,11 @@ public class AccountServiceTest {
     public static final String DIFFERENT_PASSWORD = "aA1!1111";
 
     private static final String USERNAME = "spikyhair";
+    private static final String USERNAME1 = "spikyhair1";
 
 
     public static final Account testAccount1 = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
-    public static final Account testAccount2 = new Account(EMAIL_2, FIRST_NAME_2, LAST_NAME_2, PASSWORD_2, USERNAME);
+    public static final Account testAccount2 = new Account(EMAIL_2, FIRST_NAME_2, LAST_NAME_2, PASSWORD_2, USERNAME1);
 
     private AccountRepository accountRepositorySpy;
 
@@ -311,5 +312,28 @@ public class AccountServiceTest {
         when(accountRepositorySpy.findByEmail("jimmy@gmail.com")).thenReturn(mockAccount); // Mock the repository method
         boolean isTaken = accountService.accountExists("    jimmy@gmail.com    "); // Test with trimmed email
         assertTrue(isTaken); // Assert that the email is detected as duplicate
+    }
+
+    @Test
+    void usernameUniqueness_withUniqueUsernameAndNoAccount_returnsFalse() {
+        boolean result = accountService.isNotUniqueUsername(USERNAME, EMAIL_1);
+        assertFalse(result);
+    }
+
+    @Test
+    void usernameUniqueness_userHasAccountWithSameUsername_returnsFalse() {
+        Account mockAccount = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
+        when(accountRepositorySpy.findByEmail(EMAIL_1)).thenReturn(mockAccount);
+        boolean result = accountService.isNotUniqueUsername(USERNAME, EMAIL_1);
+        assertFalse(result);
+    }
+
+    @Test
+    void usernameUniqueness_UsernameNotUnique_returnsTrue() {
+        String aDifferentEmail = "jeffy@gmail.com";
+        when(accountRepositorySpy.findByEmail(EMAIL_1)).thenReturn(null);
+        when(accountRepositorySpy.findAll()).thenReturn(List.of(testAccount1, testAccount2));
+        boolean result = accountService.isNotUniqueUsername(USERNAME, aDifferentEmail);
+        assertTrue(result);
     }
 }

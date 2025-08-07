@@ -114,13 +114,14 @@ public class EditProfileTest {
                         .with(csrf())
                         .param("firstName", "Jane")
                         .param("lastName", "Bleep")
-                        .param("emailAddress", JIM_EMAIL)
+                        .param("username", JIM_EMAIL)
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
                         .param("country", COUNTRY)
-                        .param("postcode", POSTCODE))
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is3xxRedirection()) // Check for a redirection
                 .andExpect(redirectedUrl("/profile"))
                 .andReturn();
@@ -159,13 +160,15 @@ public class EditProfileTest {
         mockMvc.perform(post("/editProfile")
                         .param("firstName", "Jane")
                         .param("lastName", "Bleep")
-                        .param("emailAddress", JIM_EMAIL)
+                        .param("username", JIM_EMAIL)
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", "")
                         .param("suburb", "")
                         .param("city", "")
                         .param("country", "")
-                        .param("postcode", ""))
+                        .param("postcode", "")
+                        .param("accountUsername", JIM_EMAIL)
+                )
                 .andExpect(status().is3xxRedirection()) // Check for a redirection
                 .andExpect(redirectedUrl("/profile"));
         // Check the account has been updated
@@ -190,13 +193,14 @@ public class EditProfileTest {
         mockMvc.perform(post("/editProfile")
                         .param("firstName", JOHN_FNAME)
                         .param("lastName", DOE_LNAME)
-                        .param("emailAddress", JACK_EMAIL)
+                        .param("username", JACK_EMAIL)
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", STREET_ADDRESS2)
                         .param("suburb", SUBURB2)
                         .param("city", CITY2)
                         .param("country", COUNTRY2)
-                        .param("postcode", POSTCODE))
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is3xxRedirection()) // Check for a redirection
                 .andExpect(redirectedUrl("/profile"));
         // Check the account has been updated
@@ -227,19 +231,21 @@ public class EditProfileTest {
                 .param("suburb", SUBURB)
                 .param("city", CITY)
                 .param("country", COUNTRY)
-                .param("postcode", POSTCODE));
+                .param("postcode", POSTCODE)
+                .param("accountUsername", USERNAME));
         // Check the account has been added to persistence and has correct values
         Account retrievedUser = accountService.getAccountByEmail(JOHN_EMAIL);
         mockMvc.perform(post("/editProfile")
                         .param("firstName", "")
                         .param("lastName", "Bleep")
-                        .param("emailAddress", JANE_EMAIL)
+                        .param("username", JANE_EMAIL)
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
                         .param("country", COUNTRY)
-                        .param("postcode", POSTCODE))
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is2xxSuccessful())
                 .andExpect(view().name("editProfilePage"));
 
@@ -266,19 +272,21 @@ public class EditProfileTest {
                 .param("suburb", SUBURB)
                 .param("city", CITY)
                 .param("country", COUNTRY)
-                .param("postcode", POSTCODE));
+                .param("postcode", POSTCODE)
+                .param("accountUsername", USERNAME));
         // Check the account has been added to persistence and has correct values
         Account retrievedUser = accountService.getAccountByEmail(JOHN_EMAIL);
         mockMvc.perform(post("/editProfile")
                         .param("firstName", JOHN_FNAME)
                         .param("lastName", DOE_LNAME)
-                        .param("emailAddress", JANE_EMAIL)
+                        .param("username", JANE_EMAIL)
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", "x".repeat(ValidationLimits.MAX_SUBURB_LENGTH + 1))
                         .param("city", CITY)
                         .param("country", COUNTRY)
-                        .param("postcode", POSTCODE))
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is2xxSuccessful())
                 .andExpect(view().name("editProfilePage"));
 
@@ -303,7 +311,9 @@ public class EditProfileTest {
                 .param("suburb", SUBURB)
                 .param("city", CITY)
                 .param("country", COUNTRY)
-                .param("postcode", POSTCODE));
+                .param("postcode", POSTCODE)
+                .param("accountUsername", USERNAME)
+        );
         Account retrievedUser = accountService.getAccountByEmail(JOHN_EMAIL);
         assertNotNull(retrievedUser);
 
@@ -377,13 +387,15 @@ public class EditProfileTest {
         mockMvc.perform(post("/editProfile")
                         .param("firstName", "    Jane    ")
                         .param("lastName", "    Bleep    ")
-                        .param("emailAddress", "    jimmy@gmail.com    ")
+                        .param("username", "    jimmy@gmail.com    ")
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
                         .param("country", COUNTRY)
-                        .param("postcode", POSTCODE))
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME)
+                )
                 .andExpect(status().is3xxRedirection()) // Check for a redirection
                 .andExpect(redirectedUrl("/profile"));
         // Check the account has been updated
@@ -410,7 +422,9 @@ public class EditProfileTest {
                         .param("suburb", SUBURB)
                         .param("city", CITY)
                         .param("country", COUNTRY)
-                        .param("postcode", POSTCODE))
+                        .param("username", USERNAME)
+                        .param("postcode", POSTCODE)
+                        .with(csrf()))
                 .andExpect(status().is2xxSuccessful())
                 .andExpect(view().name("editProfilePage"));
     }
@@ -424,13 +438,14 @@ public class EditProfileTest {
         mockMvc.perform(post("/editProfile")
                         .param("firstName", "Jane")
                         .param("lastName", "Bleep")
-                        .param("emailAddress", JIM_EMAIL)
+                        .param("username", JIM_EMAIL)
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
                         .param("country", COUNTRY)
-                        .param("postcode", POSTCODE))
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/profile"));
 
@@ -454,7 +469,8 @@ public class EditProfileTest {
                 .param("suburb", SUBURB)
                 .param("city", CITY)
                 .param("country", COUNTRY)
-                .param("postcode", POSTCODE))
+                .param("postcode", POSTCODE)
+                        .param("username", USERNAME))
 
             //Check that the address fields are not cleared
             .andExpect(status().isOk())

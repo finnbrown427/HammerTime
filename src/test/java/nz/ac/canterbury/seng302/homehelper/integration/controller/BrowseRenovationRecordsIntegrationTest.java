@@ -393,7 +393,6 @@ public class BrowseRenovationRecordsIntegrationTest {
     void publicRecordPage_showsEditAndAddButtons_toOwner() throws Exception {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
 
-        System.out.println(((renovationRecordService.getRenovationRecordById(renovationID)).getAccount()).getEmail());
         mockMvc.perform(get("/" + renovationID + "/browseRenovationDetails?page=1&pageSize=3"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("userOwnsRecord", is(true)))

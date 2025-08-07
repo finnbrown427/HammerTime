@@ -2,6 +2,8 @@
  * @jest-environment jsdom
  */
 
+const { initializeMediaDevices } = require('../../../../../../../../main/resources/static/javascript/avCheck.js');
+
 function createTestPage() {
     document.body.innerHTML = `
     <div id="app">
@@ -97,5 +99,38 @@ describe('Button Tests', () => {
         button.focus();
 
         expect(document.activeElement).toBe(button);
+    });
+});
+
+
+describe('U7001-AC11: Test Input Page Permissions', () => {
+    beforeEach(() => {
+        document.body.innerHTML = `
+            <div class="stream-container">
+                <video id="videoPreview" autoplay muted playsinline></video>
+                <div id="errorMessage" class="error-message"></div>
+                <button id="proceedToStream" class="stream-button" disabled>Start Streaming</button>
+            </div>
+        `;
+    });
+
+    afterEach(() => {
+        document.body.innerHTML = '';
+        jest.resetAllMocks();
+    });
+
+    test('should not allow proceeding when permissions are denied', async () => {
+        // Mock getUserMedia to simulate permission denial
+        navigator.mediaDevices = {
+            getUserMedia: jest.fn().mockRejectedValue(new Error('Permission denied')),
+        };
+
+        await initializeMediaDevices();
+
+        // Check that the proceed button is disabled and error message is displayed
+        const proceedButton = document.getElementById('proceedToStream');
+        expect(proceedButton.disabled).toBe(true);
+        const errorMessage = document.getElementById('errorMessage');
+        expect(errorMessage.textContent).toBe('Camera or microphone access was denied. Please refresh, enable permissions and try again.');
     });
 });

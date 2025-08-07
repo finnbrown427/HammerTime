@@ -67,6 +67,14 @@ public class Account {
     @JoinColumn(name = "account_id")
     private List<RenovationRecord> renovationRecords;
 
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
     @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn(name = "account_id")
     private List<Livestream> streams;

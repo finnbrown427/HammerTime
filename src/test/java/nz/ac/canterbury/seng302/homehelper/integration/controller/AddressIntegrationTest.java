@@ -116,7 +116,8 @@ public class AddressIntegrationTest {
                 .param("suburb", "")
                 .param("city", "")
                 .param("country", "")
-                .param("postcode", ""))
+                .param("postcode", "")
+                .param("accountUsername", USERNAME))
                 .andExpect(status().is3xxRedirection());
 
         //Check the account has been added to persistence and has correct values
@@ -145,7 +146,9 @@ public class AddressIntegrationTest {
                 .param("suburb", SUBURB)
                 .param("city", CITY)
                 .param("country", COUNTRY)
-                .param("postcode", POSTCODE))
+                .param("postcode", POSTCODE)
+                .param("accountUsername", USERNAME)
+                )
                 .andExpect(status().is2xxSuccessful());
 
         //Check the account has not been added to persistence
@@ -167,7 +170,8 @@ public class AddressIntegrationTest {
                 .param("suburb", "")
                 .param("city", CITY)
                 .param("country", COUNTRY)
-                .param("postcode", POSTCODE))
+                .param("postcode", POSTCODE)
+                .param("accountUsername", USERNAME))
                 .andExpect(status().is3xxRedirection());
 
         //Check the account has been added to persistence and has correct values
@@ -189,7 +193,8 @@ public class AddressIntegrationTest {
                 .param("suburb", SUBURB)
                 .param("city", CITY)
                 .param("country", COUNTRY)
-                .param("postcode", ""))
+                .param("postcode", "")
+                .param("accountUsername", USERNAME))
                 .andExpect(status().is2xxSuccessful());
 
         //Check the account has not been added to persistence
@@ -211,7 +216,8 @@ public class AddressIntegrationTest {
                         .param("suburb", SUBURB)
                         .param("city", CITY)
                         .param("country", "")
-                        .param("postcode", POSTCODE))
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is2xxSuccessful());
 
         //Check the account has not been added to persistence
@@ -233,7 +239,8 @@ public class AddressIntegrationTest {
                         .param("suburb", SUBURB)
                         .param("city", "")
                         .param("country", COUNTRY)
-                        .param("postcode", POSTCODE))
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is2xxSuccessful());
 
         //Check the account has not been added to persistence
@@ -255,7 +262,8 @@ public class AddressIntegrationTest {
                         .param("suburb", SUBURB)
                         .param("city", CITY)
                         .param("country", COUNTRY)
-                        .param("postcode", POSTCODE))
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is3xxRedirection());
 
         //Check the account has not been added to persistence
@@ -306,7 +314,8 @@ public class AddressIntegrationTest {
                         .param("suburb", suburb)
                         .param("city", city)
                         .param("country", country)
-                        .param("postcode", postcode))
+                        .param("postcode", postcode)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is3xxRedirection());
 
         //Check the account has not been added to persistence
@@ -329,13 +338,14 @@ public class AddressIntegrationTest {
         mockMvc.perform(post("/editProfile")
                         .param("firstName", VALID_FIRST_NAME)
                         .param("lastName", LAST_NAME)
-                        .param("emailAddress", newEmail)
+                        .param("username", newEmail)
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", "")
                         .param("suburb", "")
                         .param("city", "")
                         .param("country", "")
-                        .param("postcode", ""))
+                        .param("postcode", "")
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/profile"));
 
@@ -355,13 +365,15 @@ public class AddressIntegrationTest {
         mockMvc.perform(post("/editProfile")
                         .param("firstName", VALID_FIRST_NAME)
                         .param("lastName", LAST_NAME)
-                        .param("emailAddress", JACK_EMAIL)
+                        .param("username", JACK_EMAIL)
+                        .param("accountUsername", USERNAME)
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", "")
                         .param("suburb", SUBURB)
                         .param("city", CITY)
                         .param("country", COUNTRY)
-                        .param("postcode", POSTCODE))
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is2xxSuccessful());
 
         Account editedAccount = accountService.getAccountByEmail(JACK_EMAIL);
@@ -377,13 +389,14 @@ public class AddressIntegrationTest {
         mockMvc.perform(post("/editProfile")
                         .param("firstName", VALID_FIRST_NAME)
                         .param("lastName", LAST_NAME)
-                        .param("emailAddress", JACK_EMAIL)
+                        .param("username", JACK_EMAIL)
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
                         .param("country", "")
-                        .param("postcode", POSTCODE))
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is2xxSuccessful());
 
         Account editedAccount = accountService.getAccountByEmail(JACK_EMAIL);
@@ -399,13 +412,14 @@ public class AddressIntegrationTest {
         mockMvc.perform(post("/editProfile")
                         .param("firstName", VALID_FIRST_NAME)
                         .param("lastName", LAST_NAME)
-                        .param("emailAddress", JACK_EMAIL)
+                        .param("username", JACK_EMAIL)
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
                         .param("country", COUNTRY)
-                        .param("postcode", ""))
+                        .param("postcode", "")
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is2xxSuccessful());
 
         Account editedAccount = accountService.getAccountByEmail(JACK_EMAIL);
@@ -421,13 +435,14 @@ public class AddressIntegrationTest {
         mockMvc.perform(post("/editProfile")
                         .param("firstName", VALID_FIRST_NAME)
                         .param("lastName", LAST_NAME)
-                        .param("emailAddress", JACK_EMAIL)
+                        .param("username", JACK_EMAIL)
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", "")
                         .param("country", COUNTRY)
-                        .param("postcode", POSTCODE))
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is2xxSuccessful());
 
         Account editedAccount = accountService.getAccountByEmail(JACK_EMAIL);
@@ -444,13 +459,14 @@ public class AddressIntegrationTest {
         mockMvc.perform(post("/editProfile")
                         .param("firstName", VALID_FIRST_NAME)
                         .param("lastName", LAST_NAME)
-                        .param("emailAddress", JACK_EMAIL)
+                        .param("username", JACK_EMAIL)
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", "")
                         .param("city", CITY)
                         .param("country", COUNTRY)
-                        .param("postcode", POSTCODE))
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/profile"));
 
@@ -498,13 +514,14 @@ public class AddressIntegrationTest {
         mockMvc.perform(post("/editProfile")
                         .param("firstName", VALID_FIRST_NAME)
                         .param("lastName", LAST_NAME)
-                        .param("emailAddress", JACK_EMAIL)
+                        .param("username", JACK_EMAIL)
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", streetAddress)
                         .param("suburb", suburb)
                         .param("city", city)
                         .param("country", country)
-                        .param("postcode", postcode))
+                        .param("postcode", postcode)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/profile"));
 
@@ -536,7 +553,8 @@ public class AddressIntegrationTest {
                         .param("suburb", "")
                         .param("city", "")
                         .param("country", "")
-                        .param("postcode", ""))
+                        .param("postcode", "")
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is3xxRedirection())
                 .andReturn();
 
@@ -572,7 +590,8 @@ public class AddressIntegrationTest {
                         .param("suburb", SUBURB)
                         .param("city", CITY)
                         .param("country", COUNTRY)
-                        .param("postcode", POSTCODE))
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is2xxSuccessful());
     }
 
@@ -595,7 +614,8 @@ public class AddressIntegrationTest {
                         .param("suburb", SUBURB)
                         .param("city", CITY)
                         .param("country", "")
-                        .param("postcode", POSTCODE))
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is2xxSuccessful());
     }
 
@@ -618,7 +638,8 @@ public class AddressIntegrationTest {
                         .param("suburb", SUBURB)
                         .param("city", CITY)
                         .param("country", COUNTRY)
-                        .param("postcode", ""))
+                        .param("postcode", "")
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is2xxSuccessful());
     }
 
@@ -641,7 +662,8 @@ public class AddressIntegrationTest {
                         .param("suburb", SUBURB)
                         .param("city", "")
                         .param("country", COUNTRY)
-                        .param("postcode", POSTCODE))
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is2xxSuccessful());
     }
 
@@ -664,7 +686,8 @@ public class AddressIntegrationTest {
                         .param("suburb", "")
                         .param("city", CITY)
                         .param("country", COUNTRY)
-                        .param("postcode", POSTCODE))
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is3xxRedirection())
                 .andReturn();
 
@@ -729,7 +752,8 @@ public class AddressIntegrationTest {
                         .param("suburb", suburb)
                         .param("city", city)
                         .param("country", country)
-                        .param("postcode", postcode))
+                        .param("postcode", postcode)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is3xxRedirection())
                 .andReturn();
 
@@ -781,7 +805,8 @@ public class AddressIntegrationTest {
                         .param("suburb", "")
                         .param("city", "")
                         .param("country", "")
-                        .param("postcode", ""))
+                        .param("postcode", "")
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
@@ -833,7 +858,8 @@ public class AddressIntegrationTest {
                         .param("suburb", SUBURB)
                         .param("city", CITY)
                         .param("country", COUNTRY)
-                        .param("postcode", POSTCODE))
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is2xxSuccessful());
     }
 
@@ -872,7 +898,8 @@ public class AddressIntegrationTest {
                         .param("suburb", SUBURB)
                         .param("city", CITY)
                         .param("country", "")
-                        .param("postcode", POSTCODE))
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is2xxSuccessful());
     }
 
@@ -911,7 +938,8 @@ public class AddressIntegrationTest {
                         .param("suburb", SUBURB)
                         .param("city", CITY)
                         .param("country", COUNTRY)
-                        .param("postcode", ""))
+                        .param("postcode", "")
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is2xxSuccessful());
     }
 
@@ -950,7 +978,8 @@ public class AddressIntegrationTest {
                         .param("suburb", SUBURB)
                         .param("city", "")
                         .param("country", COUNTRY)
-                        .param("postcode", POSTCODE))
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is2xxSuccessful());
     }
 
@@ -989,7 +1018,8 @@ public class AddressIntegrationTest {
                         .param("suburb", "")
                         .param("city", CITY)
                         .param("country", COUNTRY)
-                        .param("postcode", POSTCODE))
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
 
@@ -1066,7 +1096,8 @@ public class AddressIntegrationTest {
                         .param("suburb", suburb)
                         .param("city", city)
                         .param("country", country)
-                        .param("postcode", postcode))
+                        .param("postcode", postcode)
+                        .param("accountUsername", USERNAME))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
 

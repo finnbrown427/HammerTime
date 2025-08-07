@@ -25,4 +25,5 @@ public interface AccountRepository extends CrudRepository<Account, Long> {
 
     @Query("SELECT a FROM Account a where a.resetPasswordToken = :resetPasswordToken")
     Account findByResetPasswordToken(String resetPasswordToken);
+
 }
