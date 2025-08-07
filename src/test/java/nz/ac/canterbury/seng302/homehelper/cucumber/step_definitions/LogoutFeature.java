@@ -154,9 +154,10 @@ public class LogoutFeature {
     @And("there is an existing user with email {string} and password {string} with username {string}")
     public void there_is_an_existing_user(String email, String password, String username) {
         Account account = new Account(email, "Alice", "Tester", password, username);
-        accountService.addAccount(account);
+        Long accountId = accountService.addAccount(account);
         account.grantAuthority("ROLE_CONFIRMED");
         accountService.confirmAccount(account, account.getConfirmationCode(), null);
+        context.setAccountId(accountId);
     }
 
     @Then("I receive a success message")

@@ -10,9 +10,10 @@ Feature: As Inaya, I want to control the visibility of my profile, so that I can
     Then the user should see an open lock icon
     And the profile should be set to "public"
 
-  Scenario: AC2 Set profile visibility to private
+  Scenario: AC2 Set profile visibility to private from public
     Given the user is viewing the profile page
-    When the user sets the profile visibility to "private"
+    When the user sets the profile visibility to "public"
+    And the user sets the profile visibility to "private"
     Then the user should see an closed lock icon
     And the profile should be set to "private"
 
