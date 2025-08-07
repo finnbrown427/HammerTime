@@ -57,7 +57,6 @@ public class PublicProfilesFeature {
     @When("the user sets the profile visibility to {string}")
     public void the_user_sets_the_profile_visibility_to(String string) throws Exception {
         boolean isPrivate = stringToBooleanHelper(string);
-        // Write code here that turns the phrase above into concrete actions
         Account account = accountService.getAccountById(context.getAccountId());
 
         context.setMvcResult(mockMvc.perform(post("/togglePrivacy")
@@ -72,7 +71,6 @@ public class PublicProfilesFeature {
 
     @Then("the user should see an open lock icon")
     public void the_user_should_see_an_open_lock_icon () throws Exception {
-        // Write code here that turns the phrase above into concrete actions
         context.setMvcResult(mockMvc.perform(get("/profile")
                         .session(context.getSession())
                         .with(csrf()))
@@ -85,7 +83,6 @@ public class PublicProfilesFeature {
     @Then("the profile should be set to {string}")
     public void the_profile_should_be_set_to(String string) {
         boolean expectedIsPrivate = stringToBooleanHelper(string);
-        // Write code here that turns the phrase above into concrete actions
         Account account = accountService.getAccountById(context.getAccountId());
         Assertions.assertEquals(expectedIsPrivate, account.getIsPrivate());
     }
