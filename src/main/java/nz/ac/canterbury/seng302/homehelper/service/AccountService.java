@@ -361,4 +361,15 @@ public class AccountService {
         //if the username isn't unique
         return !accountExists && usernameExists;
     }
+    /**
+     * Toggles a users stored privacy value
+     * @param account the account to toggle
+     * @return updated privacy boolean value
+     */
+    public boolean togglePrivacy(Account account) {
+        boolean newPrivacy = !account.getIsPrivate();
+        account.setIsPrivate(newPrivacy);
+        ACCOUNT_REPOSITORY.save(account);
+        return newPrivacy;
+    }
 }
