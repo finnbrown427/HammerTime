@@ -8,7 +8,7 @@ import java.util.List;
 
 @Repository
 public interface StreamRepository extends CrudRepository<Livestream, Long> {
-    List<Livestream> getAllByStreamTitle(String streamTitle);
-
     List<Livestream> findByStreamGenre(String streamGenre);
+
+    int countByIsMockData(boolean isMockData);
 }

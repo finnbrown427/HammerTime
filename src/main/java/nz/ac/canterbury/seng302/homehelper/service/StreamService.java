@@ -111,10 +111,18 @@ public class StreamService {
         return streamRepository.findById(streamId).orElse(null);
     }
 
-    public int getCurrentStreamCount() {
-        return (int) streamRepository.count();
+    /**
+     * Get the current count of active mock streams.
+     * @return number of active streams
+     */
+    public int getCountOfMockStreams() {
+        return streamRepository.countByIsMockData(true);
     }
 
+    /**
+     * Get a list of all active streams.
+     * @return List of active Livestreams
+     */
     public List<Livestream> getStreamsByGenre(String genre) {
         return streamRepository.findByStreamGenre(genre);
     }

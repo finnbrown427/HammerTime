@@ -146,8 +146,11 @@ public class AppStartupConfig implements ApplicationRunner {
         addSensicalStreamData();
     }
 
+    /**
+     * Adds mock livestream data for testing purposes.
+     */
     private void addSensicalStreamData() {
-        if (streamService.getCurrentStreamCount() > 0) {
+        if (streamService.getCountOfMockStreams() > 0) {
             logger.info("Streams already exist, skipping stream data generation");
             return;
         }
@@ -177,6 +180,17 @@ public class AppStartupConfig implements ApplicationRunner {
     }
 
 
+    /**
+     * Adds a default account if it does not already exist.
+     * @param email email to use
+     * @param firstName first name to use
+     * @param lastName last name to use
+     * @param password password to use
+     * @param role role to assign to the account
+     * @param username username to use
+     * @param profilePictureUrl profile picture URL to use, can be null
+     * @return the created Account object, or null if the account already exists
+     */
     private Account addDefaultAccount(String email, String firstName, String lastName, String password, String role, String username, String profilePictureUrl) {
         if (!accountService.accountExists(email)) {
             Account account = new Account(email, firstName, lastName, password, username);
