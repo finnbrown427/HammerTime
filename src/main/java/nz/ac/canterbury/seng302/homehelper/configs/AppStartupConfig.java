@@ -154,19 +154,22 @@ public class AppStartupConfig implements ApplicationRunner {
 
         logger.info("Adding test livestream data");
 
-        Account account = addDefaultAccount("big@foot.com", "Big", "Foot", "P4$$word", "ROLE_CONFIRMED", "bigfoot123", "/images/bigfoot.jpeg");
+        Account account = addDefaultAccount("big@foot.com", "Big", "Foot", "P4$$word", "ROLE_CONFIRMED", "bigfoot123", "/images/bigfoot.png");
 
         Livestream stream1 = new Livestream("Example Budget Breakdown Stream", "This is a test livestream for renovation records.", "Budget Breakdown", null, account, List.of());
         stream1.setMockFilePath("/videos/Bigfoot_Budget_Breakdown.mp4");
-        stream1.setThumbnailPath("/images/bigfoot.jpeg");
+        stream1.setThumbnailPath("/images/example_stream_thumbnails/Bigfoot_Budget.png");
+        stream1.setIsMockData(true);
 
         Livestream stream2 = new Livestream("Example DIY Stream", "This is a test livestream for renovation records.", "DIY Tutorial", null, account, List.of());
-        stream2.setMockFilePath("/videos/Bigfoot_DIY_Tutorial.mp4.mp4");
-        stream2.setThumbnailPath("/images/bigfoot.jpeg");
+        stream2.setMockFilePath("/videos/Bigfoot_DIY_Tutorial.mp4");
+        stream2.setThumbnailPath("/images/example_stream_thumbnails/Bigfoot_DIY.png");
+        stream2.setIsMockData(true);
 
         Livestream stream3 = new Livestream("Example Just Chatting Stream", "This is a test livestream for renovation records.", "Just Chatting", null, account, List.of());
-        stream3.setMockFilePath("/videos/Bigfoot_Just_Chatting.mp4.mp4");
-        stream3.setThumbnailPath("/images/bigfoot.jpeg");
+        stream3.setMockFilePath("/videos/Bigfoot_Just_Chatting.mp4");
+        stream3.setThumbnailPath("/images/example_stream_thumbnails/Bigfoot_Chatting.png");
+        stream3.setIsMockData(true);
 
         streamService.initialiseStream(stream1);
         streamService.initialiseStream(stream2);
