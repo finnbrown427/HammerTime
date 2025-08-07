@@ -74,7 +74,6 @@ document.getElementById('streetAddress').addEventListener('input', function () {
     clearTimeout(debounceTimeout);
 
     const fullUrl = `${locationSearchUrl}${encodeURIComponent(query)}`;
-    console.log("Fetching from:", fullUrl);
 
     debounceTimeout = setTimeout(function () {
         if (query.length > 1) {
