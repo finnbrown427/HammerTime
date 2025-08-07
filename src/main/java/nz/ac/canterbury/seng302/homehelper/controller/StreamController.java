@@ -354,48 +354,71 @@ public class StreamController {
      * @return mock livestream
      */
     private Livestream getLivestream(Account mockAccount) {
-//        RenovationRecord mockRecord = new RenovationRecord("mockRecord",
-//                "do some stuff to some things",
-//                List.of(),
-//                mockAccount,
-//                List.of());
-//        mockRecord.setAddress(new Address("12 Ilam Road", "Ilam", "Christchurch", "NZ", "12345"));
-
-        String str256 = "x".repeat(256);
-        String str512 = "y".repeat(512);
-        String suburbCityCountry128 = "s".repeat(128);
-        String postcode64 = "z".repeat(64);
-
-        RenovationRecord mockRecord = new RenovationRecord(
-                str256, // title or name
-                str512, // description
+        RenovationRecord mockRecord = new RenovationRecord("mockRecord",
+                "do some stuff to some things",
                 List.of(),
                 mockAccount,
                 List.of());
+        mockRecord.setAddress(new Address("12 Ilam Road", "Ilam", "Christchurch", "NZ", "12345"));
+//          uncomment this to test with long data strings
+//        String str256 = "x".repeat(256);
+//        String str512 = "y".repeat(512);
+//        String suburbCityCountry128 = "s".repeat(128);
+//        String postcode64 = "z".repeat(64);
+//
+//        RenovationRecord mockRecord = new RenovationRecord(
+//                str256, // title or name
+//                str512, // description
+//                List.of(),
+//                mockAccount,
+//                List.of());
 
-        mockRecord.setAddress(new Address(str256, suburbCityCountry128, suburbCityCountry128, suburbCityCountry128, postcode64));
+//        mockRecord.setAddress(new Address(str256, suburbCityCountry128, suburbCityCountry128, suburbCityCountry128, postcode64));
+//        Room room1 = new Room(mockRecord);
+//        room1.setName(str256);
+//        Room room2 = new Room(mockRecord);
+//        room2.setName(str256);
+//        mockRecord.setRooms(List.of(room1, room2));
+//        Task task1 = new Task(mockRecord);
+//        task1.setName(str256);
+//        task1.setDescription(str512);
+//        task1.setRooms(List.of(room1));
+//        Task task2 = new Task(mockRecord);
+//        task2.setName(str256);
+//        task2.setDescription(str512);
+//        task2.setRooms(List.of(room2));
+//        mockRecord.setTasks(List.of(task1, task2));
+//        Livestream mockLivestream = new Livestream();
+//        mockLivestream.setTasks(List.of(task1, task2));
+//        mockLivestream.setStreamTitle(str256);
+//        mockLivestream.setStreamDescription(str512);
+
         Room room1 = new Room(mockRecord);
-        room1.setName(str256);
+        room1.setName("Conference Room A - Main Hall with seating for 200 attendees and modern AV equipment");
         Room room2 = new Room(mockRecord);
-        room2.setName(str256);
+        room2.setName("Workshop Room B - Equipped for hands-on sessions and group activities");
         mockRecord.setRooms(List.of(room1, room2));
+
         Task task1 = new Task(mockRecord);
-        task1.setName(str256);
-        task1.setDescription(str512);
+        task1.setName("Keynote Speech by CEO");
+        task1.setDescription("An inspiring keynote speech by our CEO highlighting the company's vision, recent achievements, and future plans to motivate and inform all attendees.");
         task1.setRooms(List.of(room1));
+
         Task task2 = new Task(mockRecord);
-        task2.setName(str256);
-        task2.setDescription(str512);
+        task2.setName("Technical Workshop");
+        task2.setDescription("An interactive technical workshop focusing on the latest developments in our product line, including live demonstrations and Q&A sessions.");
         task2.setRooms(List.of(room2));
+
         mockRecord.setTasks(List.of(task1, task2));
+
         Livestream mockLivestream = new Livestream();
         mockLivestream.setTasks(List.of(task1, task2));
-        mockLivestream.setStreamTitle(str256);
-        mockLivestream.setStreamDescription(str512);
+        mockLivestream.setStreamTitle("Annual Conference 2024 Livestream");
+        mockLivestream.setStreamDescription("Join us live for the annual conference featuring keynote addresses, workshops, and panel discussions with industry leaders.");
         mockLivestream.setRenovationRecord(mockRecord);
         mockLivestream.setId(1L);
         mockLivestream.setStreamGenre(genres.get(0));
-        mockLivestream.setIsActive(LivestreamState.ACTIVE);
+        mockLivestream.setIsActive(LivestreamState.PAUSED);
         mockLivestream.setAccount(mockAccount);
         return mockLivestream;
     }

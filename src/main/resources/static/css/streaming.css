@@ -98,8 +98,8 @@
     left: 10px;
     padding: 5px 10px;
     border-radius: 4px;
-    background: rgba(0, 0, 0, 0.5);
-    color: white;
+    background: white;
+    color: black;
     font-size: 14px;
     display: flex;
     align-items: center;
@@ -181,6 +181,7 @@
 .pause-stream-button:hover img,
 .mute-stream:hover img {
     opacity: 1;
+}
 
 .paused-overlay {
     position: absolute;
@@ -188,7 +189,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: rgba(0, 0, 0, 0.7);
+    background-color: black;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -350,4 +351,4 @@
         align-self: flex-end;
         margin-top: 0.5rem;
     }
-}}
+}

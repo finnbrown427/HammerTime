@@ -44,8 +44,8 @@
 
             <div class="d-flex flex-row justify-content-between align-items-center gap-2 mb-2">
                 <h2>Stream Description</h2>
-                <p class="stream-genre" th:text="${livestream.getStreamGenre()}">Genre</p>
             </div>
+            <p class="text-truncate" th:text="${livestream.getStreamDescription()}"></p>
             <div th:if="${livestream.renovationRecord}" class="card bg-light shadow m-1 pe-5 ">
                 <div class="d-flex flex-column justify-content-between align-items-start m-4 gap-3 w-100">
 
