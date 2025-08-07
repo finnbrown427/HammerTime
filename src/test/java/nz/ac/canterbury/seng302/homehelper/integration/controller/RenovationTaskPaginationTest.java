@@ -81,16 +81,17 @@ class RenovationTaskPaginationTest {
             "5, 10"
     })
     void testUpdateTask_ValidPaginationPageNumberAndSize_RedirectsToCorrectPage(int page, int pageSize) throws Exception {
+        Long testTaskID = 52L;
         Task task = new Task();
         task.setName("Old Name");
         task.setDescription("Old Description");
-        task.setId(52L);
+        task.setId(testTaskID);
         task.setRenovationRecord(renovationRecordService.getRenovationRecordById(testRenovationRecordId));
         taskRepository.save(task);
 
-        given(taskService.getTaskById(52L)).willReturn(task);
+        given(taskService.getTaskById(testTaskID)).willReturn(task);
 
-        mockMvc.perform(post("/editRenovationTask/52/update")
+        mockMvc.perform(post("/editRenovationTask/" + testTaskID + "/update")
                         .with(csrf())
                         .param("name", "Bathroom tiles")
                         .param("taskDescription", "New tiles in bathroom")
@@ -99,8 +100,7 @@ class RenovationTaskPaginationTest {
                         .param("page", String.valueOf(page))
                         .param("pageSize", String.valueOf(pageSize)))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + testRenovationRecordId +  "/renovationDetails?page=" + page + "&pageSize=" + pageSize));
-    }
+                .andExpect(redirectedUrl("/taskDetails/" + testTaskID + "?page=" + page + "&pageSize=" + pageSize));    }
 
     @ParameterizedTest
     @CsvSource({
@@ -112,16 +112,17 @@ class RenovationTaskPaginationTest {
 
     })
     void testUpdateTask_InvalidNegativePaginationValues_SuccessfulRedirection(int page, int pageSize) throws Exception {
+        Long taskID = 30L;
         Task task = new Task();
         task.setName("Old Name");
         task.setDescription("Old Description");
-        task.setId(30L);
+        task.setId(taskID);
         task.setRenovationRecord(renovationRecordService.getRenovationRecordById(testRenovationRecordId));
         taskRepository.save(task);
 
-        given(taskService.getTaskById(30L)).willReturn(task);
+        given(taskService.getTaskById(taskID)).willReturn(task);
 
-        mockMvc.perform(post("/editRenovationTask/30/update")
+        mockMvc.perform(post("/editRenovationTask/" + taskID + "/update")
                         .with(csrf())
                         .param("name", "Bathroom tiles")
                         .param("taskDescription", "New tiles in bathroom")
@@ -130,8 +131,7 @@ class RenovationTaskPaginationTest {
                         .param("page", String.valueOf(page))
                         .param("pageSize", String.valueOf(pageSize)))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + testRenovationRecordId +  "/renovationDetails?page=" + page + "&pageSize=" + pageSize));
-    }
+                .andExpect(redirectedUrl("/taskDetails/" + taskID + "?page=" + page + "&pageSize=" + pageSize));    }
 
     @Test
     void testTaskUpdateValidationError_EmptyNameAndValidPaginationValues_PreservesPageNumberAndSize() throws Exception {
@@ -161,16 +161,17 @@ class RenovationTaskPaginationTest {
 
     @Test
     void testUpdateTask_InvalidNegativePaginationValues_12122() throws Exception {
+        Long taskId = 30L;
         Task task = new Task();
         task.setName("Old Name");
         task.setDescription("Old Description");
-        task.setId(30L);
+        task.setId(taskId);
         task.setRenovationRecord(renovationRecordService.getRenovationRecordById(testRenovationRecordId));
         taskRepository.save(task);
 
-        given(taskService.getTaskById(30L)).willReturn(task);
+        given(taskService.getTaskById(taskId)).willReturn(task);
 
-        mockMvc.perform(post("/editRenovationTask/30/update")
+        mockMvc.perform(post("/editRenovationTask/" + taskId + "/update")
                         .with(csrf())
                         .param("name", "Bathroom tiles")
                         .param("taskDescription", "New tiles in bathroom")
@@ -178,8 +179,7 @@ class RenovationTaskPaginationTest {
                         .param("taskDueDate", "")
                    )
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + testRenovationRecordId +  "/renovationDetails?page=" + 0 + "&pageSize=" + 0));
-    }
+                .andExpect(redirectedUrl("/taskDetails/" + taskId + "?page=" + 0 + "&pageSize=" + 0));    }
 
 
 

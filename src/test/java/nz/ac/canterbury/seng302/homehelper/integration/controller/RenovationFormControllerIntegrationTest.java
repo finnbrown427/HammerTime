@@ -549,7 +549,7 @@ class RenovationFormControllerIntegrationTest {
                         .param("roomSelection", roomList.get(0).toString(), roomList.get(1).toString())
                         .param("taskDueDate", "2025-11-10"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + renovationRecord.getId() + "/renovationDetails?page=0&pageSize=0"));
+                .andExpect(redirectedUrl("/taskDetails/" + existingTaskId + "?page=" + 0 + "&pageSize=" + 0));
 
         Task updatedTask = taskService.getTaskWithRooms(existingTaskId);
         Assertions.assertEquals("Bathroom floor", updatedTask.getName());
@@ -576,11 +576,9 @@ class RenovationFormControllerIntegrationTest {
         room2.setRenovationRecord(renovationRecord);
         roomService.saveRoom(room1);
         roomService.saveRoom(room2);
-        List<Long> roomList = List.of(room1.getId(), room2.getId());
 
         Task task = new Task(renovationRecord, "Bathroom tiles", "New tiles in bathroom", List.of(room1,room2), LocalDate.of(25,11,10));
         taskService.saveTask(task);
-        Long renovationId = renovationRecord.getId();
         Long existingTaskId = task.getId();
         mockMvc.perform(post("/editRenovationTask/{id}/update", existingTaskId)
                         .param("name", "Bathroom floor")
@@ -588,7 +586,7 @@ class RenovationFormControllerIntegrationTest {
                         .param("roomSelection", (String) null)
                         .param("taskDueDate", ""))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + renovationId + "/renovationDetails?page=0&pageSize=0"));
+                .andExpect(redirectedUrl("/taskDetails/" + existingTaskId + "?page=" + 0 + "&pageSize=" + 0));
 
         Task updatedTask = taskService.getTaskWithRooms(existingTaskId);
         Assertions.assertEquals("Bathroom floor", updatedTask.getName());

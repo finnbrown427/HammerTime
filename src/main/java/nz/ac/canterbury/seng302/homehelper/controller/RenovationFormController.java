@@ -330,7 +330,7 @@ public class RenovationFormController {
                                      @RequestParam int page,
                                      @RequestParam int pageSize, // dynamic size
                                      @RequestParam(name = "returnTo", required = false) String returnTo,
-                                     @RequestParam(value = "date", required = false) String displayDate,
+                                     @RequestParam(value = "date", required = false) String date,
                                      Model model){
         logger.info("GET /editRenovationTask/{}", taskId);
 
@@ -348,6 +348,7 @@ public class RenovationFormController {
         model.addAttribute("selectedRooms", renovationTask.getRooms());
         model.addAttribute("displayName", renovationTask.getName());
         model.addAttribute("displayTaskDescription", renovationTask.getDescription());
+        model.addAttribute("date", date);
         model.addAttribute("displayDate", renovationTask.getDate());
         model.addAttribute("page", page);
         model.addAttribute("pageSize", pageSize);
@@ -501,11 +502,11 @@ public class RenovationFormController {
                              @RequestParam(name = "page", required = false, defaultValue = "0") int page,
                              @RequestParam(name = "pageSize", required = false, defaultValue = "0") int pageSize,
                              @RequestParam(name = "returnTo", required = false) String returnTo,
-                             @RequestParam(value = "date", required = false) String displayDate,
+                             @RequestParam(value = "date", required = false) String date,
                              Model model) {
         logger.info("POST /editRenovationTask/{id}/update");
 
-        model.addAttribute("date", displayDate);
+        model.addAttribute("date", date);
         model.addAttribute("returnTo", returnTo);
 
         Task originalTask = taskService.getTaskById(id);
@@ -541,6 +542,8 @@ public class RenovationFormController {
             model.addAttribute("rooms", renovationRecord.getRooms());
             model.addAttribute("page", page);
             model.addAttribute("pageSize", pageSize);
+            model.addAttribute("returnTo", returnTo);
+            model.addAttribute("date", date);
             return "editRenovationTaskPage";
         }
 
@@ -548,7 +551,7 @@ public class RenovationFormController {
         if ("taskDetails".equals(returnTo)) {
             return "redirect:/taskDetails/" + id;
         } if ("calendar".equals(returnTo)) {
-            return "redirect:/taskDetails/" + id + "?returnTo=calendar&date=" + "&page=" + page + "&pageSize=" + pageSize;
+            return "redirect:/taskDetails/" + id + "?returnTo=calendar&date=" + date + "&page=" + page + "&pageSize=" + pageSize;
         } else {
             model.addAttribute("page", page);
             model.addAttribute("pageSize", pageSize);
@@ -664,7 +667,7 @@ public class RenovationFormController {
                               @RequestParam(name = "page", required = false, defaultValue = "0") int page,
                               @RequestParam(name = "pageSize", required = false, defaultValue = "0") int pageSize,
                               @RequestParam(value = "returnTo", required = false) String returnTo,
-                              @RequestParam(value = "date", required = false) String displayDate,
+                              @RequestParam(value = "date", required = false) String date,
                               Model model) {
         logger.info("GET /taskDetails/{}", taskId);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -672,7 +675,7 @@ public class RenovationFormController {
             return "redirect:/login";
         }
 
-        model.addAttribute("displayDate", displayDate);
+        model.addAttribute("date", date);
         model.addAttribute("isLoggedIn", true);
         model.addAttribute("returnTo", returnTo);
         String currentUser = accountService.getCurrentUserEmail();
@@ -697,6 +700,7 @@ public class RenovationFormController {
         RenovationRecord renovationRecord = task.getRenovationRecord();
         List<Room> rooms = renovationRecord.getRooms();
 
+        model.addAttribute("displayDate", task.getDate());
         model.addAttribute("page", page);
         model.addAttribute("pageSize", pageSize);
         model.addAttribute("task", task);
