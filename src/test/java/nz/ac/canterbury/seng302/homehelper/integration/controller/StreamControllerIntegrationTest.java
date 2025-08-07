@@ -61,12 +61,12 @@ public class StreamControllerIntegrationTest {
         when(streamService.initialiseStream(any())).thenReturn(1L);
 
         mockMvc.perform(post("/startLiveStream")
-                .param("title", VALID_TITLE)
-                .param("streamDescription", VALID_DESCRIPTION)
-                .param("genre", VALID_GENRE)
+                        .param("title", VALID_TITLE)
+                        .param("streamDescription", VALID_DESCRIPTION)
+                        .param("genre", VALID_GENRE)
                         .with(csrf()))
-            .andExpect(status().is3xxRedirection())
-            .andExpect(redirectedUrlPattern("/stream/check?streamId=*"));
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("/stream/check?streamId=*"));
     }
     @Test
     @WithMockUser(roles = "CONFIRMED")
@@ -75,15 +75,15 @@ public class StreamControllerIntegrationTest {
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
 
         mockMvc.perform(post("/startLiveStream")
-                .param("title", EMPTY_INPUT)
-                .param("streamDescription", VALID_DESCRIPTION)
-                .param("genre", VALID_GENRE)
+                        .param("title", EMPTY_INPUT)
+                        .param("streamDescription", VALID_DESCRIPTION)
+                        .param("genre", VALID_GENRE)
                         .with(csrf()))
-            .andExpect(status().isOk())
-            .andExpect(view().name("startLivestreamPage"))
-            .andExpect(model().attribute("title", EMPTY_INPUT))
-            .andExpect(model().attribute("description", VALID_DESCRIPTION))
-            .andExpect(model().attribute("selectedGenre", VALID_GENRE));
+                .andExpect(status().isOk())
+                .andExpect(view().name("startLivestreamPage"))
+                .andExpect(model().attribute("title", EMPTY_INPUT))
+                .andExpect(model().attribute("description", VALID_DESCRIPTION))
+                .andExpect(model().attribute("selectedGenre", VALID_GENRE));
 
     }
 
@@ -93,15 +93,15 @@ public class StreamControllerIntegrationTest {
         when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
         mockMvc.perform(post("/startLiveStream")
-                .param("title", VALID_TITLE)
-                .param("streamDescription", EMPTY_INPUT)
-                .param("genre", VALID_GENRE)
+                        .param("title", VALID_TITLE)
+                        .param("streamDescription", EMPTY_INPUT)
+                        .param("genre", VALID_GENRE)
                         .with(csrf()))
-            .andExpect(status().isOk())
-            .andExpect(view().name("startLivestreamPage"))
-            .andExpect(model().attribute("title", VALID_TITLE))
-            .andExpect(model().attribute("description", EMPTY_INPUT))
-            .andExpect(model().attribute("selectedGenre", VALID_GENRE));
+                .andExpect(status().isOk())
+                .andExpect(view().name("startLivestreamPage"))
+                .andExpect(model().attribute("title", VALID_TITLE))
+                .andExpect(model().attribute("description", EMPTY_INPUT))
+                .andExpect(model().attribute("selectedGenre", VALID_GENRE));
     }
 
     @Test
@@ -111,15 +111,15 @@ public class StreamControllerIntegrationTest {
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
 
         mockMvc.perform(post("/startLiveStream")
-                .param("title", VALID_TITLE)
-                .param("streamDescription", VALID_DESCRIPTION)
-                .param("genre", EMPTY_INPUT)
+                        .param("title", VALID_TITLE)
+                        .param("streamDescription", VALID_DESCRIPTION)
+                        .param("genre", EMPTY_INPUT)
                         .with(csrf())) // Invalid genre
-            .andExpect(status().isOk())
-            .andExpect(view().name("startLivestreamPage"))
-            .andExpect(model().attribute("title", VALID_TITLE))
-            .andExpect(model().attribute("description", VALID_DESCRIPTION))
-            .andExpect(model().attribute("selectedGenre", EMPTY_INPUT));
+                .andExpect(status().isOk())
+                .andExpect(view().name("startLivestreamPage"))
+                .andExpect(model().attribute("title", VALID_TITLE))
+                .andExpect(model().attribute("description", VALID_DESCRIPTION))
+                .andExpect(model().attribute("selectedGenre", EMPTY_INPUT));
     }
 
     @Test
@@ -129,15 +129,15 @@ public class StreamControllerIntegrationTest {
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
 
         mockMvc.perform(post("/startLiveStream")
-                .param("title", EMPTY_INPUT)
-                .param("streamDescription", EMPTY_INPUT)
-                .param("genre", VALID_GENRE)
+                        .param("title", EMPTY_INPUT)
+                        .param("streamDescription", EMPTY_INPUT)
+                        .param("genre", VALID_GENRE)
                         .with(csrf()))
-            .andExpect(status().isOk())
-            .andExpect(view().name("startLivestreamPage"))
-            .andExpect(model().attribute("title", EMPTY_INPUT))
-            .andExpect(model().attribute("description", EMPTY_INPUT))
-            .andExpect(model().attribute("selectedGenre", VALID_GENRE));
+                .andExpect(status().isOk())
+                .andExpect(view().name("startLivestreamPage"))
+                .andExpect(model().attribute("title", EMPTY_INPUT))
+                .andExpect(model().attribute("description", EMPTY_INPUT))
+                .andExpect(model().attribute("selectedGenre", VALID_GENRE));
     }
 
     @Test
@@ -245,6 +245,19 @@ public class StreamControllerIntegrationTest {
                 .andExpect(redirectedUrl("/main"));
 
         assertEquals("Recording stopped successfully.", session.getAttribute("mainBannerMessage"));
+
+        verify(streamService, times(1)).endStream(streamId);
+    }
+
+    @Test
+    void testStopStream_NotAuthenticated_UnauthorisedErrorDisplayed() throws Exception {
+        long streamId = 2L;
+
+        mockMvc.perform(post("/stream/stop")
+                        .param("streamId", String.valueOf(streamId))
+                        .with(csrf()))
+                .andExpect(status().is4xxClientError()); // Expecting 401 Unauthorized
+
     }
 
     @Test

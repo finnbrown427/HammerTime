@@ -481,4 +481,57 @@ public class EditProfileTest {
             .andExpect(model().attribute("postcode", POSTCODE));
     }
 
-}
+    @Test
+    void updateAccountPrivacy_AccountNotFound_ReturnsPrivacyNotToggled() throws Exception {
+        Account account = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD, USERNAME);
+        account.setId(1L);
+        accountService.addAccount(account);
+
+        mockMvc.perform(post("/togglePrivacy")
+                        .param("accountId", "9999") // Non-existent account ID
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.isPrivate").value(false));
+    }
+
+    @Test
+    void updateAccountPrivacy_AccountExistsAndIsPrivate_ReturnsPrivacyToggled() throws Exception {
+        Account account = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD, USERNAME);
+        account.setId(1L);
+        account.setIsPrivate(true);
+        accountService.addAccount(account);
+
+        mockMvc.perform(post("/togglePrivacy")
+                        .param("accountId", account.getId().toString())
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.isPrivate").value(false)); // Privacy should be toggled to false
+
+        Account editedAccount = accountService.getAccountByEmail(JACK_EMAIL);
+        assertNotNull(editedAccount);
+        assertFalse(editedAccount.getIsPrivate());
+    }
+
+    @Test
+    void updateAccountPrivacy_AccountExistsAndIsPublic_ReturnsPrivacyToggled() throws Exception {
+        Account account = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD, USERNAME);
+        account.setId(1L);
+        account.setIsPrivate(false);
+        accountService.addAccount(account);
+
+        mockMvc.perform(post("/togglePrivacy")
+                        .param("accountId", account.getId().toString())
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.isPrivate").value(true)); // Privacy should be toggled to true
+
+        Account editedAccount = accountService.getAccountByEmail(JACK_EMAIL);
+        assertNotNull(editedAccount);
+        assertTrue(editedAccount.getIsPrivate());
+    }
+
+
+    }

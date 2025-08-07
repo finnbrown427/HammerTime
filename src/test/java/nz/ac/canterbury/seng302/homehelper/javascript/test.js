@@ -134,3 +134,20 @@ describe('U7001-AC11: Test Input Page Permissions', () => {
         expect(errorMessage.textContent).toBe('Camera or microphone access was denied. Please refresh, enable permissions and try again.');
     });
 });
+
+
+const { togglePrivatePublicButtonIcon } = require('../../../../../../../../main/resources/static/javascript/profile');
+
+function createTestProfilePage() {
+    document.body.innerHTML = `
+        <div id="profile-container">
+            <div id="profile-visibility-div" class="profile-visibility-toggle" title="Mark my profile as private">
+                <img id="visibility-icon" src="../../../../../../../../main/resources/static/images/profile_public_private_icons/public.svg" alt="Profile Visibility" />
+            </div>
+            <div class="profile-content">
+                <h2>User Profile</h2>
+                <p>Profile content goes here</p>
+            </div>
+        </div>
+    `;
+}
