@@ -61,7 +61,7 @@
             </div>
 
             <div th:if="${livestream.renovationRecord}" class="card bg-light shadow m-1 pe-5 ">
-                <div class="d-flex flex-column flex-md-row justify-content-between align-items-start m-4 gap-3 w-100">
+                <div class="d-flex flex-column justify-content-between align-items-start m-4 gap-3 w-100">
 
                     <!-- Name (bold, single line truncate) -->
                     <div class="mb-3 w-100 text-truncate fw-bold"
@@ -80,11 +80,11 @@
                         <span style="font-weight: 500;">Rooms:</span>
                         <ul class=" ms-3 me-5 mb-0">
                             <li th:each="room : ${livestream.renovationRecord.rooms}" class="mb-1">
-              <span class="text-truncate w-100 me-5"
-                    th:text="${room.name}"
-                    th:title="${room.name}">
-                Room Name
-              </span>
+          <span class="text-truncate w-100 me-5"
+                th:text="${room.name}"
+                th:title="${room.name}">
+            Room Name
+          </span>
                             </li>
                         </ul>
                     </div>
@@ -120,7 +120,7 @@
             <div th:if="${livestream.tasks != null and !#lists.isEmpty(livestream.tasks)}"
                  class="card livestream-tasks p-2 bg-light shadow m-1">
                 <div class="card shadow-sm p-3 mt-3" th:each="task : ${livestream.tasks}">
-                    <a th:href="@{/taskDetails/{id}(id=${task.id})}" style="text-decoration: none; color: inherit;" class="task-link d-flex flex-column flex-md-row gap-2">
+                    <a th:href="@{/taskDetails/{id}(id=${task.id})}" style="text-decoration: none; color: inherit;" class="task-link d-flex flex-column gap-2">
                         <div class="task-header mb-3 col">
                             <div class="task-content">
                                 <img th:src="@{/images/task_icons/{iconFileName}(iconFileName=${task.icon})}"

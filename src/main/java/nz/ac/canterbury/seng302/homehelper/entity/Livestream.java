@@ -68,6 +68,7 @@ public class Livestream {
         this.tasks = tasks;
         this.isActive = LivestreamState.PENDING;
         this.isMockData = false;
+        this.thumbnailPath = "/images/default-thumbnail.jpeg";
     }
 
     public void setId(Long id) {

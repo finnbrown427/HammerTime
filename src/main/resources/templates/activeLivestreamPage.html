@@ -103,7 +103,7 @@
         <div th:if="${livestream.tasks != null and !#lists.isEmpty(livestream.tasks)}"
              class="card livestream-tasks p-2 bg-light shadow m-1">
             <div class="card shadow-sm p-3 mt-3" th:each="task : ${livestream.tasks}">
-                <a th:href="@{/taskDetails/{id}(id=${task.id})}" style="text-decoration: none; color: inherit;" class="task-link d-flex flex-column flex-md-row gap-2">
+                <a th:href="@{/taskDetails/{id}(id=${task.id})}" style="text-decoration: none; color: inherit;" class="task-link d-flex flex-column gap-2">
                     <div class="task-header mb-3 col">
                         <div class="task-content">
                             <img th:src="@{/images/task_icons/{iconFileName}(iconFileName=${task.icon})}"
@@ -132,6 +132,7 @@
             </div>
         </div>
     </div>
+</div>
 </div>
 
 <div class="modal fade" id="stopStreamingModal" tabindex="-1" aria-hidden="true">
