@@ -28,6 +28,8 @@
             -webkit-line-clamp: 3;
             -webkit-box-orient: vertical;
             overflow: hidden;
+            word-break: break-word;
+            hyphens: auto;
         }
 
         .text-truncate {
@@ -37,9 +39,48 @@
             display: block;
         }
 
+        .min-width-0 {
+            min-width: 0;
+        }
+
+        .task-name-truncated {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            word-break: break-all;
+        }
+
+        .task-description-truncated {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-word;
+            hyphens: auto;
+            line-height: 1.4;
+        }
+
+        .task-header-container {
+            flex-shrink: 0;
+        }
+
+        .task-details-container {
+            overflow: hidden;
+        }
+
+        .task-link {
+            width: 100%;
+            overflow: hidden;
+        }
+
         @media (min-width: 768px) {
             .info-block {
                 width: 23%;
+            }
+
+            .task-header-container {
+                min-width: 250px;
+                max-width: 350px;
             }
         }
 
@@ -49,45 +90,21 @@
                 margin-right: 0;
                 margin-block: 3px;
             }
-        }
 
-        @media (1300px < width) {
-            .task-info-block {
-                white-space: pre;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                max-width: 15%;
+            .task-link {
+                flex-direction: column !important;
+            }
+
+            .task-header-container {
+                min-width: auto;
+                max-width: 100%;
+                width: 100%;
+            }
+
+            .task-details-container {
+                width: 100%;
             }
         }
-        @media (767px < width <= 1300px) {
-            .task-info-block {
-                white-space: pre;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                max-width: 5%;
-            }
-        }
-
-        @media (767px >= width) {
-            .task-info-block {
-                white-space: pre;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                max-width: 5%;
-            }
-        }
-
-        .task-alignment {
-            vertical-align: middle;
-        }
-
-        .task-link {
-            display: flex; /* already set by Bootstrap's d-flex */
-            flex-direction: column; /* default for small screens, row for larger screens */
-            align-items: center; /* vertically center items */
-        }
-
-
     </style>
 </head>
 <body>
@@ -172,26 +189,30 @@
 
             <div th:if="${livestream.tasks != null and !#lists.isEmpty(livestream.tasks)}"
                  class="card livestream-tasks p-2 bg-light shadow m-1">
-                <div class="card shadow-sm p-3 mt-3 task-alignment" th:each="task : ${livestream.tasks}" >
+                <div class="card shadow-sm p-3 mt-3" th:each="task : ${livestream.tasks}">
                     <a th:href="@{/taskDetails/{id}(id=${task.id})}" style="text-decoration: none; color: inherit;"
-                       class="task-link d-flex flex-column flex-md-row gap-2 align-items-start">
+                       class="task-link d-flex flex-column flex-md-row gap-3 align-items-start">
                         <!-- Task Icon and Name -->
-                        <div class="task-header mb-3 col d-flex align-items-center">
+                        <div class="task-header-container d-flex align-items-center gap-2 flex-shrink-0"
+                             style="min-width: 200px; max-width: 300px;">
                             <img th:src="@{/images/task_icons/{iconFileName}(iconFileName=${task.icon})}"
                                  alt="Task Icon"
-                                 class="img-fluid"
-                                 style="width: 60px; height: 60px; object-fit: contain;"/>
-                            <h5 class="task-name mb-0 ms-2"
-                                th:text="${task.name}">
+                                 class="task-icon"
+                                 style="width: 50px; height: 50px; object-fit: contain; flex-shrink: 0;"/>
+                            <h5 class="task-name-truncated mb-0 text-truncate flex-grow-1"
+                                th:text="${task.name}"
+                                th:title="${task.name}">
                             </h5>
                         </div>
+
                         <!-- Task Details -->
-                        <div class="task-details flex-fill">
-                            <p class="task-info-block mb-2"
-                               th:text="${task.description}">
+                        <div class="task-details-container flex-grow-1 min-width-0">
+                            <p class="task-description-truncated"
+                               th:text="${task.description}"
+                               th:title="${task.description}">
                             </p>
-                            <div class="d-flex justify-content-end" style="width: 100%;">
-                                <small class="text-muted"
+                            <div class="task-due-date">
+                                <small class="text-muted text-nowrap"
                                        th:if="${task.date}"
                                        th:text="|Due: ${#temporals.format(task.date, 'dd/MM/yyyy')}|">
                                     Due: N/A
