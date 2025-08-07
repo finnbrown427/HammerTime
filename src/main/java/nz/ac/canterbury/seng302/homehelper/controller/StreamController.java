@@ -15,10 +15,8 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.lang.reflect.Array;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Controller
@@ -88,12 +86,19 @@ public class StreamController {
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
             return "redirect:/login";
         }
-
-        // Mock data for testing - will be replaced with real data later
-        Map<String, List<Map<String, String>>> streamsByGenre = createMockStreamData();
-
         model.addAttribute("genres", genres);
-        model.addAttribute("streamsByGenre", streamsByGenre);
+
+        HashMap<String, List<Livestream>> genreStreams = new HashMap<>();
+
+        for (String genre : genres) {
+            List<Livestream> genreSpecificStreams = streamService.getStreamsByGenre(genre);
+            logger.info(genreStreams.toString());
+
+            genreStreams.put(genre, genreSpecificStreams);
+        }
+
+        model.addAttribute("genreStreams", genreStreams);
+
 
         return "discoverLivestream";
     }

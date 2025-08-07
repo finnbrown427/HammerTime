@@ -42,10 +42,11 @@ public class Livestream {
     )
     private List<Task> tasks;
 
-
     @Column
     private LivestreamState isActive;
 
+    @Column(name = "mock_file_path")
+    private String mockFilePath;
 
     /**
      * JPA required no-args constructor
@@ -124,5 +125,13 @@ public class Livestream {
 
     public void setTasks(List<Task> tasks) {
         this.tasks = tasks;
+    }
+
+    public String getMockFilePath() {
+        return mockFilePath;
+    }
+
+    public void setMockFilePath(String mockFilePath) {
+        this.mockFilePath = mockFilePath;
     }
 }

@@ -129,6 +129,9 @@ public class AppStartupConfig implements ApplicationRunner {
     @Autowired
     private TagService tagService;
 
+    @Autowired
+    private StreamService streamService;
+
     @Override
     public void run(ApplicationArguments args) {
         Account account1 = addDefaultAccount("john@example.com", "john", "j", "P4$$word", "ROLE_CONFIRMED", "johnnyboy88");
@@ -139,7 +142,24 @@ public class AppStartupConfig implements ApplicationRunner {
         addTestData(account2, false);
         addTestData(account1, true);
         addTestData(account2, true);
+
+        addSensicalStreamData();
     }
+
+    private void addSensicalStreamData() {
+        if (streamService.getCurrentStreamCount() > 0) {
+            logger.info("Streams already exist, skipping stream data generation");
+            return;
+        }
+
+        logger.info("Adding test livestream data");
+
+        Account account = addDefaultAccount("big@foot.com", "Big", "Foot", "P4$$word", "ROLE_CONFIRMED", "bigfoot123");
+
+        Livestream stream1 = new Livestream("Test Stream 1", "This is a test livestream for renovation records.", "Other", null, account, List.of());
+        streamService.initialiseStream(stream1);
+    }
+
 
     private Account addDefaultAccount(String email, String firstName, String lastName, String password, String role, String username) {
         if (!accountService.accountExists(email)) {

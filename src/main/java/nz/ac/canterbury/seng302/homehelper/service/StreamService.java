@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -108,5 +109,13 @@ public class StreamService {
      */
     public Livestream getStreamById(long streamId) {
         return streamRepository.findById(streamId).orElse(null);
+    }
+
+    public int getCurrentStreamCount() {
+        return (int) streamRepository.count();
+    }
+
+    public List<Livestream> getStreamsByGenre(String genre) {
+        return streamRepository.findByStreamGenre(genre);
     }
 }
