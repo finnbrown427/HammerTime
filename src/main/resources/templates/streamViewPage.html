@@ -21,6 +21,18 @@
             margin: 10px;
             font-weight: bold;
         }
+        .multiline-truncate {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .text-truncate{
+            overflow: clip;
+            text-overflow: ellipsis;
+            white-space: normal;
+            display: block;
+        }
     </style>
 </head>
 <body>
@@ -55,60 +67,101 @@
             </div>
             <p th:text="${livestream.getStreamDescription()}"></p>
         </div>
-        <div th:if="${livestream.renovationRecord}" class="card bg-light shadow m-1 pe-5 ">
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start m-4 gap-3 w-100">
+<!--        <div th:if="${livestream.renovationRecord}" class="card bg-light shadow m-1 pe-5 ">-->
+<!--            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start m-4 gap-3 w-100">-->
 
-                <!-- Name (bold, single line truncate) -->
-                <div class="mb-3 w-100 text-truncate fw-bold"
-                     th:title="${livestream.renovationRecord.name}"
-                     th:text="${livestream.renovationRecord.name}">
-                    None
-                </div>
+<!--                &lt;!&ndash; Name (bold, single line truncate) &ndash;&gt;-->
+<!--                <div class="mb-3 text-truncate fw-bold"-->
+<!--                     th:title="${livestream.renovationRecord.name}"-->
+<!--                     th:text="${livestream.renovationRecord.name}">-->
+<!--                    None-->
+<!--                </div>-->
 
-                <div class="mb-3 w-100 me-5" style="font-size: 1.1rem; color: #555; font-style: italic; white-space: pre-wrap;"
+<!--&lt;!&ndash;                <div class="mb-3 w-100 me-5" style="font-size: 1.1rem; color: #555; font-style: italic; white-space: pre-wrap;"&ndash;&gt;-->
+<!--&lt;!&ndash;                     th:utext="${#strings.escapeXml(livestream.renovationRecord.getRenovationDescription()).replaceAll('\n','<br/>')}">&ndash;&gt;-->
+<!--&lt;!&ndash;                    None&ndash;&gt;-->
+<!--&lt;!&ndash;                </div>&ndash;&gt;-->
+<!--                <div class="mb-3" style="font-size: 1.1rem; color: #555; font-style: italic; white-space: pre-wrap;"-->
+<!--                     th:utext="${#strings.escapeXml(livestream.renovationRecord.getRenovationDescription()).replaceAll('\n','<br/>')}"-->
+<!--                     th:class="'multiline-truncate'">-->
+<!--                </div>-->
+
+<!--                &lt;!&ndash; Rooms List &ndash;&gt;-->
+<!--                <div th:if="${livestream.renovationRecord.rooms}" class="mb-3">-->
+<!--                    <span style="font-weight: 500;">Rooms:</span>-->
+<!--                    <ul class=" ms-3 me-5 mb-0">-->
+<!--                        <li th:each="room : ${livestream.renovationRecord.rooms}" class="mb-1">-->
+<!--          <span class="text-truncate me-5"-->
+<!--                th:text="${room.name}"-->
+<!--                th:title="${room.name}">-->
+<!--            Room Name-->
+<!--          </span>-->
+<!--                        </li>-->
+<!--                    </ul>-->
+<!--                </div>-->
+
+<!--                &lt;!&ndash; Address &ndash;&gt;-->
+<!--                <div class="me-5" th:if="${livestream.renovationRecord.address != null and livestream.renovationRecord.address.streetAddress != ''}">-->
+<!--                    <span style="font-weight: 500;">Address:</span>-->
+<!--                    <p class="ms-3 mb-0 text-truncate"-->
+<!--                       th:text="${livestream.renovationRecord.address.streetAddress}"-->
+<!--                       th:title="${livestream.renovationRecord.address.streetAddress}">-->
+<!--                        None-->
+<!--                    </p>-->
+<!--                    <p class="ms-3 mb-0 text-truncate "-->
+<!--                       th:text="${livestream.renovationRecord.address.suburb}"-->
+<!--                       th:title="${livestream.renovationRecord.address.suburb}">-->
+<!--                        None-->
+<!--                    </p>-->
+<!--                    <p class="ms-3 mb-0 text-truncate "-->
+<!--                       th:text="${livestream.renovationRecord.address.city + ' ' + livestream.renovationRecord.address.postcode}"-->
+<!--                       th:title="${livestream.renovationRecord.address.city + ' ' + livestream.renovationRecord.address.postcode}">-->
+<!--                        None-->
+<!--                    </p>-->
+<!--                    <p class="ms-3 mb-0 text-truncate "-->
+<!--                       th:text="${livestream.renovationRecord.address.country}"-->
+<!--                       th:title="${livestream.renovationRecord.address.country}">-->
+<!--                        None-->
+<!--                    </p>-->
+<!--                </div>-->
+
+<!--            </div>-->
+<!--        </div>-->
+        <div class="d-flex flex-column flex-md-row " style="width: 100%; box-sizing: border-box;">
+            <!-- Name -->
+            <div style="width: 23%; margin-right: 2%; box-sizing: border-box;">
+                <span style="font-weight: 500;">Name:</span>
+                <div class="multiline-truncate fw-bold" th:title="${livestream.renovationRecord.name}"
+                     th:text="${livestream.renovationRecord.name}"></div>
+            </div>
+
+            <!-- Description -->
+            <div style="width: 23%; margin-right: 2%; box-sizing: border-box;">
+                <span style="font-weight: 500;">Description:</span>
+                <div class="multiline-truncate" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
                      th:utext="${#strings.escapeXml(livestream.renovationRecord.getRenovationDescription()).replaceAll('\n','<br/>')}">
-                    None
                 </div>
+            </div>
 
-                <!-- Rooms List -->
-                <div th:if="${livestream.renovationRecord.rooms}" class="mb-3 w-100">
-                    <span style="font-weight: 500;">Rooms:</span>
-                    <ul class=" ms-3 me-5 mb-0">
-                        <li th:each="room : ${livestream.renovationRecord.rooms}" class="mb-1">
-          <span class="text-truncate w-100 me-5"
-                th:text="${room.name}"
-                th:title="${room.name}">
-            Room Name
-          </span>
-                        </li>
-                    </ul>
+            <!-- Rooms -->
+            <div style="width: 23%; margin-right: 2%; box-sizing: border-box;">
+                <span style="font-weight: 500;">Rooms:</span>
+                <ul class="list-unstyled mb-0">
+                    <li th:each="room : ${livestream.renovationRecord.rooms}">
+                        <span class="multiline-truncate" th:text="${room.name}" th:title="${room.name}"></span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Address -->
+            <div style="width: 23%; box-sizing: border-box;">
+                <span style="font-weight: 500;">Address:</span>
+                <div>
+                    <p class="mb-0 multiline-truncate" th:text="${livestream.renovationRecord.address.streetAddress}" th:title="${livestream.renovationRecord.address.streetAddress}"></p>
+                    <p class="mb-0 multiline-truncate" th:text="${livestream.renovationRecord.address.suburb}" th:title="${livestream.renovationRecord.address.suburb}"></p>
+                    <p class="mb-0 multiline-truncate" th:text="${livestream.renovationRecord.address.city + ' ' + livestream.renovationRecord.address.postcode}" th:title="${livestream.renovationRecord.address.city + ' ' + livestream.renovationRecord.address.postcode}"></p>
+                    <p class="mb-0 multiline-truncate" th:text="${livestream.renovationRecord.address.country}" th:title="${livestream.renovationRecord.address.country}"></p>
                 </div>
-
-                <!-- Address -->
-                <div class="w-100 me-5" th:if="${livestream.renovationRecord.address != null and livestream.renovationRecord.address.streetAddress != ''}">
-                    <span style="font-weight: 500;">Address:</span>
-                    <p class="ms-3 mb-0 text-truncate w-100"
-                       th:text="${livestream.renovationRecord.address.streetAddress}"
-                       th:title="${livestream.renovationRecord.address.streetAddress}">
-                        None
-                    </p>
-                    <p class="ms-3 mb-0 text-truncate w-100"
-                       th:text="${livestream.renovationRecord.address.suburb}"
-                       th:title="${livestream.renovationRecord.address.suburb}">
-                        None
-                    </p>
-                    <p class="ms-3 mb-0 text-truncate w-100"
-                       th:text="${livestream.renovationRecord.address.city + ' ' + livestream.renovationRecord.address.postcode}"
-                       th:title="${livestream.renovationRecord.address.city + ' ' + livestream.renovationRecord.address.postcode}">
-                        None
-                    </p>
-                    <p class="ms-3 mb-0 text-truncate w-100"
-                       th:text="${livestream.renovationRecord.address.country}"
-                       th:title="${livestream.renovationRecord.address.country}">
-                        None
-                    </p>
-                </div>
-
             </div>
         </div>
 
@@ -122,14 +175,14 @@
                                  alt="Task Icon"
                                  class="img-fluid"
                                  style="width: 60px; height: 60px;"/>
-                            <h5 class="task-name mb-0 text-truncate"
+                            <h5 class="task-name mb-0 multiline-truncate"
                                 th:text="${task.name}">
                             </h5>
 
                         </div>
                     </div>
                     <div class="ps-2 col">
-                        <p class="w-100 mb-1 task-description" style="justify-self: end"
+                        <p class="w-100 mb-1 task-description multiline-truncatefeat" style="justify-self: end"
                            th:text="${task.description}">
                         </p>
                         <div class="text-end col h-75" style="align-content: flex-end">

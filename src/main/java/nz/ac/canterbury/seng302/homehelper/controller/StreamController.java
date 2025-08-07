@@ -354,30 +354,44 @@ public class StreamController {
      * @return mock livestream
      */
     private Livestream getLivestream(Account mockAccount) {
-        RenovationRecord mockRecord = new RenovationRecord("mockRecord",
-                "do some stuff to some things",
+//        RenovationRecord mockRecord = new RenovationRecord("mockRecord",
+//                "do some stuff to some things",
+//                List.of(),
+//                mockAccount,
+//                List.of());
+//        mockRecord.setAddress(new Address("12 Ilam Road", "Ilam", "Christchurch", "NZ", "12345"));
+
+        String str256 = "x".repeat(256);
+        String str512 = "y".repeat(512);
+        String suburbCityCountry128 = "s".repeat(128);
+        String postcode64 = "z".repeat(64);
+
+        RenovationRecord mockRecord = new RenovationRecord(
+                str256, // title or name
+                str512, // description
                 List.of(),
                 mockAccount,
                 List.of());
-        mockRecord.setAddress(new Address("12 Ilam Road", "Ilam", "Christchurch", "NZ", "12345"));
+
+        mockRecord.setAddress(new Address(str256, suburbCityCountry128, suburbCityCountry128, suburbCityCountry128, postcode64));
         Room room1 = new Room(mockRecord);
-        room1.setName("bathroom");
+        room1.setName(str256);
         Room room2 = new Room(mockRecord);
-        room2.setName("bedroom");
+        room2.setName(str256);
         mockRecord.setRooms(List.of(room1, room2));
         Task task1 = new Task(mockRecord);
-        task1.setName("Task 1 name");
-        task1.setDescription("Task 1 description");
+        task1.setName(str256);
+        task1.setDescription(str512);
         task1.setRooms(List.of(room1));
         Task task2 = new Task(mockRecord);
-        task2.setName("Task 2 name");
-        task2.setDescription("Task 2 description");
+        task2.setName(str256);
+        task2.setDescription(str512);
         task2.setRooms(List.of(room2));
         mockRecord.setTasks(List.of(task1, task2));
         Livestream mockLivestream = new Livestream();
         mockLivestream.setTasks(List.of(task1, task2));
-        mockLivestream.setStreamTitle("Great Mock Stream");
-        mockLivestream.setStreamDescription("even better description. it's so descriptive");
+        mockLivestream.setStreamTitle(str256);
+        mockLivestream.setStreamDescription(str512);
         mockLivestream.setRenovationRecord(mockRecord);
         mockLivestream.setId(1L);
         mockLivestream.setStreamGenre(genres.get(0));
