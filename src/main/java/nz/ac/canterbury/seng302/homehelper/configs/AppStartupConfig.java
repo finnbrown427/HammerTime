@@ -134,9 +134,9 @@ public class AppStartupConfig implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        Account account1 = addDefaultAccount("john@example.com", "john", "j", "P4$$word", "ROLE_CONFIRMED", "johnnyboy88");
-        Account account2 = addDefaultAccount("jane@example.com", "jane", "j", "P4$$word", "ROLE_CONFIRMED", "janesmith99");
-        addDefaultAccount("bob@example.com", "bob", "b", "P4$$word", "ROLE_UNCONFIRMED", "bobslayer44");
+        Account account1 = addDefaultAccount("john@example.com", "john", "j", "P4$$word", "ROLE_CONFIRMED", "johnnyboy88", null);
+        Account account2 = addDefaultAccount("jane@example.com", "jane", "j", "P4$$word", "ROLE_CONFIRMED", "janesmith99", null);
+        addDefaultAccount("bob@example.com", "bob", "b", "P4$$word", "ROLE_UNCONFIRMED", "bobslayer44", null);
 
         addTestData(account1, false);
         addTestData(account2, false);
@@ -154,17 +154,33 @@ public class AppStartupConfig implements ApplicationRunner {
 
         logger.info("Adding test livestream data");
 
-        Account account = addDefaultAccount("big@foot.com", "Big", "Foot", "P4$$word", "ROLE_CONFIRMED", "bigfoot123");
+        Account account = addDefaultAccount("big@foot.com", "Big", "Foot", "P4$$word", "ROLE_CONFIRMED", "bigfoot123", "/images/bigfoot.jpeg");
 
-        Livestream stream1 = new Livestream("Test Stream 1", "This is a test livestream for renovation records.", "Other", null, account, List.of());
+        Livestream stream1 = new Livestream("Example Budget Breakdown Stream", "This is a test livestream for renovation records.", "Budget Breakdown", null, account, List.of());
+        stream1.setMockFilePath("/videos/Bigfoot_Budget_Breakdown.mp4");
+        stream1.setThumbnailPath("/images/bigfoot.jpeg");
+
+        Livestream stream2 = new Livestream("Example DIY Stream", "This is a test livestream for renovation records.", "DIY Tutorial", null, account, List.of());
+        stream2.setMockFilePath("/videos/Bigfoot_DIY_Tutorial.mp4.mp4");
+        stream2.setThumbnailPath("/images/bigfoot.jpeg");
+
+        Livestream stream3 = new Livestream("Example Just Chatting Stream", "This is a test livestream for renovation records.", "Just Chatting", null, account, List.of());
+        stream3.setMockFilePath("/videos/Bigfoot_Just_Chatting.mp4.mp4");
+        stream3.setThumbnailPath("/images/bigfoot.jpeg");
+
         streamService.initialiseStream(stream1);
+        streamService.initialiseStream(stream2);
+        streamService.initialiseStream(stream3);
     }
 
 
-    private Account addDefaultAccount(String email, String firstName, String lastName, String password, String role, String username) {
+    private Account addDefaultAccount(String email, String firstName, String lastName, String password, String role, String username, String profilePictureUrl) {
         if (!accountService.accountExists(email)) {
             Account account = new Account(email, firstName, lastName, password, username);
             account.grantAuthority(role);
+            if (profilePictureUrl != null) {
+                account.setProfilePicture(profilePictureUrl);
+            }
             accountService.addAccount(account);
             if ("ROLE_CONFIRMED".equals(role)) {
                 accountService.confirmAccount(account, account.getConfirmationCode(), null);

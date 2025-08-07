@@ -94,16 +94,15 @@
                     <div th:each="stream : ${entry.value}" class="stream-card">
                         <div class="card h-100 shadow-sm">
                             <a th:href="@{/stream/watch/{streamId}(streamId=${stream.id})}" class="text-decoration-none">
-
-                            <!--                            <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail"-->
-<!--                                 style="height: 150px; object-fit: cover;">-->
+                                <img th:src="@{${stream.thumbnailPath}}" class="card-img-top" alt="Stream thumbnail"
+                                     style="height: 150px; object-fit: cover;">
                                 <div class="card-body p-2">
                                     <h6 class="card-title mb-1" th:text="${stream.streamTitle}"
                                         style="font-size: 0.9rem; line-height: 1.2;">Stream Title</h6>
                                     <div class="d-flex align-items-center mt-2">
-    <!--                                    <img th:src="${stream.avatar}" class="rounded-circle me-2" alt="Avatar"-->
-    <!--                                         style="width: 24px; height: 24px;">-->
-    <!--                                    <small class="text-muted" th:text="${stream.username}">Username</small>-->
+                                        <img th:src="@{${stream.account.profilePicture}}" class="rounded-circle me-2" alt="Avatar"
+                                             style="width: 24px; height: 24px;">
+                                        <small class="text-muted" th:text="${stream.account.username}">Username</small>
                                     </div>
                                 </div>
                             </a>

@@ -48,6 +48,9 @@ public class Livestream {
     @Column(name = "mock_file_path")
     private String mockFilePath;
 
+    @Column(name = "thumbnail_path")
+    private String thumbnailPath;
+
     /**
      * JPA required no-args constructor
      */
@@ -133,5 +136,13 @@ public class Livestream {
 
     public void setMockFilePath(String mockFilePath) {
         this.mockFilePath = mockFilePath;
+    }
+
+    public String thumbnailPath() {
+        return thumbnailPath;
+    }
+
+    public void setThumbnailPath(String thumbnailPath) {
+        this.thumbnailPath = thumbnailPath;
     }
 }
