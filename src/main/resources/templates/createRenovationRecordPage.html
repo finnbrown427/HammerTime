@@ -198,7 +198,8 @@ area.addEventListener('input', function () {
             const addRoomUrl = /*[[@{/add-room-create}]]*/ '';
             fetch(addRoomUrl, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
                     'X-CSRF-TOKEN':csrf_token
                 },
                 body: new URLSearchParams({ roomName })
