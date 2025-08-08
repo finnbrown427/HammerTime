@@ -43,6 +43,8 @@ public class LogInFeature {
 
     @Then("It includes a button labelled {string}")
     public void itIncludesAButtonLabelled(String buttonName) {
+        Page page = PlaywrightCucumberTest.page;
+        page.locator("#navbar-toggle-button").click();
         String buttonTitle = PlaywrightCucumberTest.page.locator("#sign-in-button").innerText();
         Assertions.assertEquals(buttonName, buttonTitle);
     }
@@ -67,14 +69,15 @@ public class LogInFeature {
         Assertions.assertTrue(currentUrl.contains("/main"));
     }
 
-    @Given("I register a user with first name {string}, last name {string}, email {string} and password {string} and confirm the account")
-    public void iRegisterAUserWithFirstNameLastNameEmailAndPasswordAndConfirmTheAccount(String firstName, String lastName, String email, String password) {
+    @Given("I register a user with first name {string}, last name {string}, email {string}, password {string} and username {string} and confirm the account")
+    public void iRegisterAUserWithFirstNameLastNameEmailPasswordAndUsernameAndConfirmTheAccount(String firstName, String lastName, String email, String password, String username) {
         PlaywrightCucumberTest.page.navigate(PlaywrightCucumberTest.baseUrl + "/register");
 
         Page page = PlaywrightCucumberTest.page;
 
         page.locator("#firstName").fill(firstName);
         page.locator("#lastName").fill(lastName);
+        page.locator("#accountUsername").fill(username);
 
         page.locator("#emailAddress").fill(email);
 
@@ -101,8 +104,7 @@ public class LogInFeature {
         page.click("button[type='submit']");
 
         // sign out
+        page.locator("#profileDropdown").click();
         page.locator("#sign-out-button1").click();
     }
-
-
 }
