@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.validation.StreamValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -21,6 +22,10 @@ import java.util.stream.Collectors;
 
 @Controller
 public class StreamController {
+
+    @Autowired
+    private AgoraTokenController agoraTokenController;
+
     private final AuthenticationService authenticationService = new AuthenticationService();
     Logger logger = LoggerFactory.getLogger(HomePageController.class);
     private final StreamService streamService;
@@ -251,6 +256,23 @@ public class StreamController {
 
         model.addAttribute("livestream", currentLivestream);
         model.addAttribute("streamId", id);
+
+        String channelName = "stream-" + id;
+
+        try {
+            ResponseEntity<?> tokenResponse = agoraTokenController.generateTokenGet(
+                    channelName, 0, "host", 24);
+
+            Map<String, Object> tokenData = (Map<String, Object>) tokenResponse.getBody();
+
+            model.addAttribute("agoraToken", tokenData.get("token"));
+            model.addAttribute("agoraAppId", tokenData.get("appId"));
+            model.addAttribute("agoraChannel", channelName);
+
+        } catch (Exception e) {
+            model.addAttribute("agoraError", "Could not generate broadcasting token");
+        }
+
         return "activeLivestreamPage";
     }
 
@@ -266,8 +288,25 @@ public class StreamController {
             return "redirect:/login";
         }
         Livestream currentLivestream = streamService.getStreamById(streamId);
-
         model.addAttribute("livestream", currentLivestream);
+
+        String channelName = "stream-" + streamId;
+
+        try {
+            ResponseEntity<?> tokenResponse = agoraTokenController.generateTokenGet(
+                    channelName, 0, "audience", 24);
+
+            Map<String, Object> tokenData = (Map<String, Object>) tokenResponse.getBody();
+
+            model.addAttribute("agoraToken", tokenData.get("token"));
+            model.addAttribute("agoraAppId", tokenData.get("appId"));
+            model.addAttribute("agoraChannel", channelName);
+
+        } catch (Exception e) {
+            // Handle error - maybe use mock data or show error
+            model.addAttribute("agoraError", "Could not generate streaming token");
+        }
+
         return "streamViewPage";
     }
 

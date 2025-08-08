@@ -159,3 +159,52 @@
 
 <!-- JavaScript to toggle the search form visibility -->
 <script th:src="@{/javascript/searchBar.js}"> </script>
+
+<!-- Agora Web SDK -->
+<script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.20.0.js"></script>
+
+<script th:inline="javascript">
+    let agoraClient;
+
+    const agoraConfig = {
+        appId: /*[[${agoraAppId}]]*/ '',
+        channel: /*[[${agoraChannel}]]*/ '',
+        token: /*[[${agoraToken}]]*/ '',
+        uid: 0 // Will be auto-generated
+    };
+
+    async function initializeViewer() {
+        agoraClient = AgoraRTC.createClient({
+            mode: "live",
+            codec: "vp8"
+        });
+
+        await agoraClient.setClientRole("audience");
+
+        agoraClient.on("user-published", async (user, mediaType) => {
+            await agoraClient.subscribe(user, mediaType);
+
+            if (mediaType === 'video') {
+                user.videoTrack.play("videoPreview");
+            }
+
+            if (mediaType === 'audio') {
+                user.audioTrack.play();
+            }
+        });
+
+        console.log("Agora client initialized");
+        await agoraClient.join(
+            agoraConfig.appId,
+            agoraConfig.channel,
+            agoraConfig.token,
+            agoraConfig.uid
+        );
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof AgoraRTC !== 'undefined') {
+            initializeViewer().catch(console.error);
+        }
+    });
+</script>
