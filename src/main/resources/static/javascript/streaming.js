@@ -24,15 +24,17 @@ function toggleMute() {
     const audioTrack = localStream.getAudioTracks()[0];
     if (!audioTrack) return;
 
+    audioTrack.enabled = !audioTrack.enabled;
     isMuted = !audioTrack.enabled;
-    audioTrack.enabled = !isMuted;
 
     const muteIcon = document.getElementById("mute-icon");
+    const basePath = muteIcon.src.substring(0, muteIcon.src.lastIndexOf('/') + 1);
+
     if (isMuted) {
-        muteIcon.src = "/images/microphone-muted-icon.svg";
+        muteIcon.src = basePath + 'microphone-muted-icon.svg';
         muteIcon.alt = "Unmute";
     } else {
-        muteIcon.src = "/images/microphone-icon.svg";
+        muteIcon.src = basePath + 'microphone-icon.svg';
         muteIcon.alt = "Mute";
     }
 }
