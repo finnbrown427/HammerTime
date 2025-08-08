@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.unit.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import org.junit.jupiter.api.Assertions;
@@ -172,7 +171,7 @@ public class AccountServiceTest {
         when(accountRepositorySpy.findByEmail(EMAIL_1)).thenReturn(testAccount);
         when(accountRepositorySpy.save(Mockito.any(Account.class))).thenReturn(testAccount);
 
-        accountService.updateAccount(newFirstName, newLastName, newEmail, EMAIL_1, address);
+        accountService.updateAccount(newFirstName, newLastName, newEmail, EMAIL_1, USERNAME , address);
 
         Account returnedAccount = new Account(newEmail, newFirstName, newLastName, PASSWORD_1, USERNAME);
         returnedAccount.setAddress(address);
