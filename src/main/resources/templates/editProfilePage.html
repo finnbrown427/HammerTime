@@ -50,20 +50,11 @@
 
                     <div class="form-floating mb-3" style="margin-bottom: 20px;">
                         <input type="text" class="form-control rounded-3"
-                               id="username" name="username"
+                               id="emailAddress" name="emailAddress"
                                th:value="${account.getEmail()}"
                                th:classappend="${emailClass}">
-                        <label for="username">Email address</label>
+                        <label for="emailAddress">Email address</label>
                         <div class="invalid-feedback d-block" th:if="${emailError}" th:text="${emailError}"></div>
-                    </div>
-
-                    <div class="form-floating mb-3" style="margin-bottom: 20px;">
-                        <input type="text" class="form-control rounded-3"
-                               id="accountUsername" name="accountUsername"
-                               th:value="${account.getUsername()}"
-                               th:classappend="${usernameClass}">
-                        <label for="accountUsername">Username</label>
-                        <div class="invalid-feedback d-block" th:if="${usernameError}" th:text="${usernameError}"></div>
                     </div>
 
                     <div class="row justify-content-center align-items-center">
