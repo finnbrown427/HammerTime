@@ -1,0 +1,128 @@
+package nz.ac.canterbury.seng302.homehelper.entity;
+
+
+import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits;
+
+import java.util.List;
+
+/**
+ * Entity class reflecting an entry of stream title, description and genre
+ * along with its relevant links to records and users
+ */
+@Entity
+public class Livestream {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "stream_id")
+    private Long id;
+
+    @Column(nullable = false, length = ValidationLimits.MAX_STREAM_TITLE_LENGTH)
+    private String streamTitle;
+
+    @Column(nullable = false, length = ValidationLimits.MAX_STREAM_DESCRIPTION_LENGTH)
+    private String streamDescription;
+
+    @Column(nullable = false)
+    private String streamGenre;
+
+    @ManyToOne
+    @JoinColumn(name = "renovation_record_id")
+    private RenovationRecord renovationRecord;
+
+    @ManyToOne
+    @JoinColumn(name = "account_id")
+    private Account account;
+
+    @ManyToMany
+    @JoinTable(
+            name = "livestream_tasks",
+            joinColumns = @JoinColumn(name = "stream_id"),
+            inverseJoinColumns = @JoinColumn(name = "task_id")
+    )
+    private List<Task> tasks;
+
+
+    @Column
+    private LivestreamState isActive;
+
+
+    /**
+     * JPA required no-args constructor
+     */
+    public Livestream() {}
+
+    public Livestream(String title, String description, String genre, RenovationRecord record, Account account, List<Task> tasks) {
+        this.streamTitle = title;
+        this.streamDescription = description;
+        this.streamGenre = genre;
+        this.renovationRecord = record;
+        this.account = account;
+        this.tasks = tasks;
+        this.isActive = LivestreamState.PENDING;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getStreamTitle() {
+        return streamTitle;
+    }
+
+    public void setStreamTitle(String streamTitle) {
+        this.streamTitle = streamTitle;
+    }
+
+    public String getStreamDescription() {
+        return streamDescription;
+    }
+
+    public void setStreamDescription(String streamDescription) {
+        this.streamDescription = streamDescription;
+    }
+
+    public String getStreamGenre() {
+        return streamGenre;
+    }
+
+    public void setStreamGenre(String streamGenre) {
+        this.streamGenre = streamGenre;
+    }
+
+    public RenovationRecord getRenovationRecord() {
+        return renovationRecord;
+    }
+
+    public void setRenovationRecord(RenovationRecord renovationRecord) {
+        this.renovationRecord = renovationRecord;
+    }
+
+    public Account getAccount() {
+        return account;
+    }
+
+    public void setAccount(Account account) {
+        this.account = account;
+    }
+
+    public LivestreamState getIsActive() {
+        return isActive;
+    }
+
+    public void setIsActive(LivestreamState newState) {
+        this.isActive = newState;
+    }
+
+    public List<Task> getTasks() {
+        return tasks;
+    }
+
+    public void setTasks(List<Task> tasks) {
+        this.tasks = tasks;
+    }
+}

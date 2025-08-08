@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check Audio/Video - Team 700</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/streaming.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+</head>
+
+<nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
+
+<body>
+    <form th:action="@{/stream/check}" method="post">
+        <div class="stream-container">
+            <h1 class="stream-title">Check Your Audio and Video</h1>
+
+            <div class="video-container">
+                <video id="videoPreview" autoplay muted playsinline></video>
+            </div>
+
+            <div class="controls-container">
+                <button id="startRecording" class="stream-button" disabled>Record Audio Test</button>
+                <button id="stopRecording" class="stream-button" disabled>Stop Recording</button>
+            </div>
+
+            <div id="audioPlaybackContainer" class="audio-container">
+                <h3>Audio Test Playback</h3>
+                <audio id="audioPlayback" controls></audio>
+            </div>
+
+            <div class="controls-container" style="margin-top: 40px;">
+                <button id="proceedToStream" type="submit" class="stream-button">Start Streaming</button>
+            </div>
+            <div id="errorMessage" class="error-message"></div>
+        </div>
+        <input type="hidden" th:name = "streamId" th:value="${streamId}">
+    </form>
+
+
+<script th:src="@{/javascript/avCheck.js}"></script>
+
+</body>
+</html>
+
+<script th:src="@{/javascript/searchBar.js}"> </script>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>

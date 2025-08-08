@@ -16,8 +16,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 
 public class RenovationFormControllerTest {
@@ -46,6 +45,13 @@ public class RenovationFormControllerTest {
     private static final String NAME_WITH_WHITE_SPACE = "     House     ";
     private static final String NEW_DESCRIPTION = "Updated description";
     private static final List<String> EMPTY_ROOM_LIST = new ArrayList<>();
+    private static final String VALID_TASK = "Test Task";
+    private static final String VALID_TASK_DESCRIPTION = "This is a test task description";
+    private static final String CALENDAR_TAB = "calendar";
+    private static final String DETAILS_TAB = "details";
+    private static final String VALID_TASK_DUE_DATE = "2026-10-01";
+    private static final String INVALID_TASK_DUE_DATE = "2023-10-01";
+
 
 
     @BeforeAll
@@ -77,14 +83,14 @@ public class RenovationFormControllerTest {
     void testForm_DefaultValues() {
         String viewName = renovationFormController.submitRecord("Reno1", "Reno description", null, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
 
-        assertEquals("redirect:/myRenovations", viewName);
+        assertEquals("redirect:/0/renovationDetails", viewName);
     }
 
     @Test
     void testForm_WithParameters_ErrorMessage_DescriptionTrimmed() {
         String viewName = renovationFormController.submitRecord("Renovation", "Reno description", null, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
 
-        assertEquals("redirect:/myRenovations", viewName);
+        assertEquals("redirect:/0/renovationDetails", viewName);
 
     }
 
@@ -92,7 +98,7 @@ public class RenovationFormControllerTest {
     void testSubmitForm() {
         String viewName = renovationFormController.submitRecord("John", "Example Description", null, null, false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
 
-        assertEquals("redirect:/myRenovations", viewName);
+        assertEquals("redirect:/0/renovationDetails", viewName);
     }
 
 
@@ -100,7 +106,7 @@ public class RenovationFormControllerTest {
     void testSubmitForm_ValidForm_FormSubmitted() {
         String viewName = renovationFormController.submitRecord("UniqueName", "Valid Description", Arrays.asList("Living Room", "Bedroom"), null, false,  VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
 
-        assertEquals("redirect:/myRenovations", viewName);
+        assertEquals("redirect:/0/renovationDetails", viewName);
     }
 
     @Test
@@ -412,5 +418,122 @@ public class RenovationFormControllerTest {
         verify(model).addAttribute("postcodeError", "Postcode contains invalid characters.");
         verify(model).addAttribute("postcodeClass", "is-invalid");
         assertEquals("editRenovationRecordPage", path);
+    }
+
+    @Test
+    void testSubmitForm_InvalidStreetAddress_InputsNotCleared() {
+        String viewName = renovationFormController.submitRecord(
+                "ValidName", "Valid Description", Arrays.asList("Living Room"), null, false,
+                INVALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
+
+        // Should stay on the same create page
+        assertEquals("createRenovationRecordPage", viewName);
+        // Address fields should be set back in the model
+        Mockito.verify(model).addAttribute("streetAddress", INVALID_STREET_ADDRESS);
+        Mockito.verify(model).addAttribute("suburb", VALID_SUBURB);
+        Mockito.verify(model).addAttribute("city", VALID_CITY);
+        Mockito.verify(model).addAttribute("country", VALID_COUNTRY);
+        Mockito.verify(model).addAttribute("postcode", VALID_POSTCODE);
+        Mockito.verify(model).addAttribute(Mockito.eq("address"), Mockito.argThat(addr ->
+                addr instanceof nz.ac.canterbury.seng302.homehelper.entity.Address &&
+                ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getStreetAddress().equals(INVALID_STREET_ADDRESS) &&
+                ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getSuburb().equals(VALID_SUBURB) &&
+                ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getCity().equals(VALID_CITY) &&
+                ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getCountry().equals(VALID_COUNTRY) &&
+                ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getPostcode().equals(VALID_POSTCODE)
+        ));
+    }
+
+    @Test
+    void testUpdateForm_InvalidStreetAddress_InputsNotCleared() {
+
+        Account mockAccount = Mockito.mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(mockAccount.getRenovationRecords()).thenReturn(new ArrayList<>());
+
+        RenovationRecord recordToEdit = new RenovationRecord(ORIGINAL_NAME, NEW_DESCRIPTION, new ArrayList<>(), mockAccount, null);
+        recordToEdit.setId(ID);
+        when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
+
+        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, INVALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
+        verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE);
+        verify(model).addAttribute("displayRenovationDescription", NEW_DESCRIPTION);
+        verify(model).addAttribute("displayRooms", EMPTY_ROOM_LIST);
+        verify(model).addAttribute("streetAddressError", "Street address contains invalid characters.");
+        verify(model).addAttribute("streetAddressClass", "is-invalid");
+        verify(model).addAttribute("streetAddress", INVALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
+        verify(model).addAttribute("country", VALID_COUNTRY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
+        // Address should be set back in the model
+        Mockito.verify(model).addAttribute(Mockito.eq("address"), Mockito.argThat(addr ->
+                addr instanceof nz.ac.canterbury.seng302.homehelper.entity.Address &&
+                        ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getStreetAddress().equals(INVALID_STREET_ADDRESS) &&
+                        ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getSuburb().equals(VALID_SUBURB) &&
+                        ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getCity().equals(VALID_CITY) &&
+                        ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getCountry().equals(VALID_COUNTRY) &&
+                        ((nz.ac.canterbury.seng302.homehelper.entity.Address) addr).getPostcode().equals(VALID_POSTCODE)
+        ));
+        // Should stay on the same edit page
+        assertEquals("editRenovationRecordPage", path);
+    }
+
+    @Test
+    void testSubmitCreateTaskForm_whenLastPageWasOnDetailsTab_ensureThatReturnToDetailsPageIsSet() {
+        Account mockAccount = Mockito.mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(mockAccount.getRenovationRecords()).thenReturn(new ArrayList<>());
+
+        RenovationRecord recordToEdit = new RenovationRecord(ORIGINAL_NAME, NEW_DESCRIPTION, new ArrayList<>(), mockAccount, new ArrayList<>());
+        recordToEdit.setId(ID);
+        when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
+
+        when(roomService.getRoomsByIds(anyList())).thenReturn(new ArrayList<>());
+        doNothing().when(taskService).saveTask(any(Task.class));
+        doNothing().when(roomService).saveRoom(any(Room.class));
+
+        String viewName = renovationFormController.submitRenovationTask(ID, VALID_TASK, EMPTY_ROOM_LIST, VALID_TASK_DESCRIPTION, "", DETAILS_TAB, model);
+
+        assertEquals("redirect:/{id}/renovationDetails?tab=details", viewName);
+    }
+
+    @Test
+    void testSubmitCreateTaskForm_whenLastPageWasOnCalendarTab_ensureThatReturnToCalendarTabIsSet() {
+        Account mockAccount = Mockito.mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(mockAccount.getRenovationRecords()).thenReturn(new ArrayList<>());
+
+        RenovationRecord recordToEdit = new RenovationRecord(ORIGINAL_NAME, NEW_DESCRIPTION, new ArrayList<>(), mockAccount, new ArrayList<>());
+        recordToEdit.setId(ID);
+        when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
+
+        when(roomService.getRoomsByIds(anyList())).thenReturn(new ArrayList<>());
+        doNothing().when(taskService).saveTask(any(Task.class));
+        doNothing().when(roomService).saveRoom(any(Room.class));
+
+        String viewName = renovationFormController.submitRenovationTask(ID, VALID_TASK, EMPTY_ROOM_LIST, VALID_TASK_DESCRIPTION, VALID_TASK_DUE_DATE, CALENDAR_TAB, model);
+
+        assertEquals("redirect:/{id}/renovationDetails?tab=calendar&date=" + VALID_TASK_DUE_DATE, viewName);
+    }
+
+    @Test
+    void testSubmitCreateTaskForm_onValidationError_ensureThatReturnToPageVariablePersists() {
+        Account mockAccount = Mockito.mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(mockAccount.getRenovationRecords()).thenReturn(new ArrayList<>());
+
+        RenovationRecord recordToEdit = new RenovationRecord(ORIGINAL_NAME, NEW_DESCRIPTION, new ArrayList<>(), mockAccount, new ArrayList<>());
+        recordToEdit.setId(ID);
+        when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
+
+        when(roomService.getRoomsByIds(anyList())).thenReturn(new ArrayList<>());
+        doNothing().when(taskService).saveTask(any(Task.class));
+        doNothing().when(roomService).saveRoom(any(Room.class));
+
+        String viewName = renovationFormController.submitRenovationTask(ID, VALID_TASK, EMPTY_ROOM_LIST, VALID_TASK_DESCRIPTION, INVALID_TASK_DUE_DATE, CALENDAR_TAB, model);
+
+        assertEquals("createRenovationTaskPage", viewName);
+        Mockito.verify(model).addAttribute("returnTo", CALENDAR_TAB);
     }
 }

@@ -1,9 +1,9 @@
-const {addTagUrl, renovationId, editIsPublicURL, removeTagURL, isOwned} = window.PageData
+const {addTagUrl, renovationId, editIsPublicURL, removeTagURL, isOwned, checkValidTagUrl} = window.PageData
 let tags = window.PageData.tags;
 suggestionsId = window.AutocompleteData.suggestionsId;
 tagInputId = window.AutocompleteData.tagInputId;
 
-document.addEventListener("DOMContentLoaded", function() {
+document.addEventListener("DOMContentLoaded", function () {
     const tagNameInput = document.getElementById(tagInputId);
     const suggestions = document.getElementById(suggestionsId);
 
@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
     suggestions.style.display = 'none';
 
-    tagNameInput.addEventListener('input', function() {
+    tagNameInput.addEventListener('input', function () {
         const currentTagInput = this.value.trim().toLowerCase();
         suggestions.innerHTML = '';
         if (!currentTagInput) {
@@ -69,7 +69,7 @@ document.addEventListener("DOMContentLoaded", function() {
         currentFocus = -1;
     });
 
-    tagNameInput.addEventListener('keydown', function(action) {
+    tagNameInput.addEventListener('keydown', async function (action) {
         const items = suggestions.getElementsByClassName('suggestion-item');
         const lastIdx = items.length - 1;
 
@@ -78,9 +78,14 @@ document.addEventListener("DOMContentLoaded", function() {
             if (currentFocus > -1 && items[currentFocus]) {
                 items[currentFocus].click();
             } else {
-                selectSuggestion(this.value.trim());
+                const tag = this.value.trim();
+                const isClean = await moderateTagName(tag, "tagErrorDiv");
+                if (isClean) {
+                    selectSuggestion(tag);
+                }
             }
         }
+
         if (action.shiftKey && action.key === 'Tab') {
             if (suggestionsDiv.style.display === 'block') {
                 if (currentFocus > 0) {
@@ -136,7 +141,7 @@ document.addEventListener("DOMContentLoaded", function() {
         if (currentFocus >= 0 && currentFocus < items.length) {
             const currentItem = items[currentFocus];
             currentItem.classList.add('suggestion-active');
-            currentItem.scrollIntoView({ block: "center", behavior: "smooth" });
+            currentItem.scrollIntoView({block: "center", behavior: "smooth"});
         }
     }
 
@@ -150,7 +155,7 @@ document.addEventListener("DOMContentLoaded", function() {
         fetch(addTagUrl, {
             method: 'POST',
             headers: {
-                'Content-Type':'application/x-www-form-urlencoded',
+                'Content-Type': 'application/x-www-form-urlencoded',
                 'X-CSRF-TOKEN': csrf_token
             },
             body: new URLSearchParams({
@@ -198,7 +203,7 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     }
 
-    function removeTagFromRecord (tagId) {
+    function removeTagFromRecord(tagId) {
         fetch(removeTagURL, {
             method: 'POST',
             headers: {
@@ -243,8 +248,8 @@ document.addEventListener("DOMContentLoaded", function() {
                 closeBtn.classList.add("close");
                 closeBtn.textContent = "\u00D7";
 
-                closeBtn.setAttribute("tabindex","0");
-                closeBtn.setAttribute("role","button");
+                closeBtn.setAttribute("tabindex", "0");
+                closeBtn.setAttribute("role", "button");
 
                 closeBtn.addEventListener("click", function () {
                     tags = tags.filter(t => t !== tag);
@@ -279,8 +284,14 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     if (addTagsButton) {
-        addTagsButton.addEventListener("click", function() {
-            const tagName = tagNameInput.value;
+        addTagsButton.addEventListener("click", async function () {
+            const tagName = tagNameInput.value.trim();
+
+            // Run moderation first
+            const isClean = await moderateTagName(tagName, "tagErrorDiv");
+            if (!isClean) return; // Block submission if toxic
+
+            // If clean, proceed with adding tag
             fetch(addTagUrl, {
                 method: 'POST',
                 headers: {
@@ -303,5 +314,110 @@ document.addEventListener("DOMContentLoaded", function() {
                 });
         });
     }
+
     updateTagListUI();
 });
+
+
+async function moderateTagName(text, resultId) {
+    const moderationUrl = window.AppConfig.moderation_url;
+    const output = document.getElementById(resultId);
+    const input = document.getElementById(tagInputId);
+    function normalizeText(input) {
+        return input.replaceAll("1", "i")
+            .replaceAll("!", "")
+            .replaceAll("\\(", "c")
+            .replaceAll("3", "e")
+            .replaceAll("4", "a")
+            .replaceAll("@", "a")
+            .replaceAll("5", "s")
+            .replaceAll("7", "t")
+            .replaceAll("0", "o")
+            .replaceAll("9", "g")
+            .replaceAll("\\$", "s")
+            .replaceAll("ā", "a")
+            .replaceAll("ē", "e")
+            .replaceAll("ī", "i")
+            .replaceAll("ō", "o")
+            .replaceAll("ū", "u")
+            .replaceAll("ä", "a")
+            .replaceAll("ë", "e")
+            .replaceAll("ï", "i")
+            .replaceAll("ö", "o")
+            .replaceAll("ü", "u")
+            .replaceAll("Ä", "A")
+            .replaceAll("Ë", "E")
+            .replaceAll("Ï", "I")
+            .replaceAll("Ö", "O")
+            .replaceAll("Ā", "A")
+            .replaceAll("Ē", "E")
+            .replaceAll("Ī", "I")
+            .replaceAll("Ō", "O")
+            .replaceAll("Ū", "U");
+    }
+
+    let normalizedText = normalizeText(text);
+
+    // Call the normalization function to account for special characters
+    normalizedText = normalizedText.normalize("NFKC");
+    const url = `${checkValidTagUrl}?tagName=${encodeURIComponent(text)}&renovationId=${encodeURIComponent(renovationId)}`;
+
+    try {
+        const backendCheck = await fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': window.AppConfig.csrf_token
+            }
+        });
+
+        const validationResult = await backendCheck.json();
+
+        if (validationResult.errored === "true" || validationResult.errored === true) {
+            output.innerText = validationResult.message || "Invalid tag";
+            output.style.color = "red";
+            input.classList.add("is-invalid");
+            return false;
+        }
+
+        const response = await fetch(moderationUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': window.AppConfig.csrf_token
+            },
+            body: JSON.stringify({ text: normalizedText })
+        });
+
+        const result = await response.json();
+        if (!result.attributeScores) throw new Error("Invalid response");
+
+        // Find the max score for safety
+        const scores = result.attributeScores;
+        const score = Math.max(
+            scores.TOXICITY?.summaryScore.value || 0,
+            scores.INSULT?.summaryScore.value || 0,
+            scores.PROFANITY?.summaryScore.value || 0,
+            scores.IDENTITY_ATTACK?.summaryScore.value || 0,
+            scores.THREAT?.summaryScore.value || 0,
+            scores.SEVERE_TOXICITY?.summaryScore.value || 0
+        );
+
+        if (score >= 0.1) {
+            output.innerText = `Tag is not following the system language standards`;
+            output.style.color = "red";
+            input.classList.add("is-invalid");
+            return false;
+        }
+
+        output.innerText = "";
+        input.classList.remove("is-invalid");
+        return true;
+
+    } catch (e) {
+        console.error("Moderation error:", e);
+        output.innerText = "Moderation is not available at this time. Please try again later.";
+        output.style.color = "red";
+        input.classList.add("is-invalid");
+        return false;
+    }
+}

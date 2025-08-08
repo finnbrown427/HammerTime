@@ -20,8 +20,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.thymeleaf.spring6.expression.Mvc;
 
 import java.util.List;
 
@@ -61,6 +63,7 @@ class RenovationFormControllerIntegrationErrorTest {
     private static final String CITY = "Christchurch";
     private static final String COUNTRY = "UK";
     private static final String POSTCODE = "1234";
+    private static final String USERNAME = "spikyhair";
 
     // Set up MockMvc manually
     @PostConstruct
@@ -77,7 +80,7 @@ class RenovationFormControllerIntegrationErrorTest {
 
     @Test
     void testCreateRenovationRecord_InvalidInputLongDescriptionAndInvalidCharName_RecordNotSavedAndBothErrorsRaisedToModel() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -112,7 +115,7 @@ class RenovationFormControllerIntegrationErrorTest {
 
     @Test
     void testCreateRenovationRecord_InvalidInputLongDescriptionAndEmptyName_RecordNotSavedAndBothErrorsRaisedToModel() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -146,7 +149,7 @@ class RenovationFormControllerIntegrationErrorTest {
 
     @Test
     void testCreateRenovationRecord_InvalidInputInvalidCharNameAndInvalidRoomName_RecordNotSavedAndBothErrorsRaisedToModel() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -181,7 +184,7 @@ class RenovationFormControllerIntegrationErrorTest {
 
     @Test
     void testCreateRenovationRecord_InvalidInputEmptyNameAndInvalidRoomName_RecordNotSavedAndBothErrorsRaisedToModel() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -214,7 +217,7 @@ class RenovationFormControllerIntegrationErrorTest {
 
     @Test
     void testCreateRenovationRecord_InvalidInputLongDescriptionAndInvalidRoomName_RecordNotSavedAndBothErrorsRaisedToModel() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -248,7 +251,7 @@ class RenovationFormControllerIntegrationErrorTest {
 
     @Test
     void testCreateRenovationRecord_InvalidInputLongDescriptionAndEmptyNameAndInvalidRoomName_RecordNotSavedAndAllErrorsRaisedToModel() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -281,7 +284,7 @@ class RenovationFormControllerIntegrationErrorTest {
 
     @Test
     void testCreateRenovationRecord_InvalidFloatingRoomName_RecordSavedAndNoErrorRaisedToModel() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -293,7 +296,7 @@ class RenovationFormControllerIntegrationErrorTest {
 
         String validDescription = "a".repeat(MAX_DESCRIPTION_LENGTH - 10);
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "Apartment")
                         .param("renovationDescription", validDescription)
                         .param("rooms", room1.getName(), room2.getName())
@@ -304,10 +307,10 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"))
                 .andExpect(model().attributeDoesNotExist("nameError"))
                 .andExpect(model().attributeDoesNotExist("descriptionError"))
-                .andExpect(model().attributeDoesNotExist("roomError"));
+                .andExpect(model().attributeDoesNotExist("roomError"))
+                .andReturn();
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
@@ -316,11 +319,14 @@ class RenovationFormControllerIntegrationErrorTest {
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
+
+        Assertions.assertEquals("/" + capturedFormResult.getId() + "/renovationDetails", result.getResponse().getRedirectedUrl());
+
     }
 
     @Test
     void testCreateRenovationRecord_ValidInputLongDescriptionAndEmptyNameAndInvalidRoomName_RecordSavedAndNoErrorsRaisedToModel() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -333,7 +339,7 @@ class RenovationFormControllerIntegrationErrorTest {
 
         String validDescription = "a".repeat(MAX_DESCRIPTION_LENGTH);
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "House")
                         .param("renovationDescription", validDescription)
                         .param("rooms", room1.getName(), room2.getName())
@@ -343,10 +349,10 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"))
                 .andExpect(model().attributeDoesNotExist("nameError"))
                 .andExpect(model().attributeDoesNotExist("descriptionError"))
-                .andExpect(model().attributeDoesNotExist("roomError"));
+                .andExpect(model().attributeDoesNotExist("roomError"))
+                .andReturn();
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
@@ -356,11 +362,14 @@ class RenovationFormControllerIntegrationErrorTest {
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
 
+        Assertions.assertEquals("/" + capturedFormResult.getId() + "/renovationDetails", result.getResponse().getRedirectedUrl());
+
+
     }
 
     @Test
     void testUpdateRenovationRecord_InvalidInputLongDescriptionAndInvalidCharName_RecordNotUpdatedAndBothErrorsRaisedToModel() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -372,7 +381,7 @@ class RenovationFormControllerIntegrationErrorTest {
 
         String validDescription = "a".repeat(MAX_DESCRIPTION_LENGTH);
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "House")
                         .param("renovationDescription", validDescription)
                         .param("rooms", room1.getName(), room2.getName())
@@ -382,15 +391,18 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"))
                 .andExpect(model().attributeDoesNotExist("nameError"))
                 .andExpect(model().attributeDoesNotExist("descriptionError"))
-                .andExpect(model().attributeDoesNotExist("roomError"));
+                .andExpect(model().attributeDoesNotExist("roomError"))
+                .andReturn();
 
         String invalidLongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH + 100);
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
         RenovationRecord record = renovationRecords.get(renovationRecords.size() - 1);
+
+        Assertions.assertEquals("/" + record.getId() + "/renovationDetails", result.getResponse().getRedirectedUrl());
+
 
         mockMvc.perform(post("/editRenovationRecord/" + record.getId() + "/update")
                         .param("name", "Invalid@Name!!")
@@ -415,7 +427,7 @@ class RenovationFormControllerIntegrationErrorTest {
 
     @Test
     void testUpdateRenovationRecord_InvalidInputInvalidCharNameOnly_RecordNotUpdatedAndNameErrorRaised() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -425,7 +437,7 @@ class RenovationFormControllerIntegrationErrorTest {
 
         String validDescription = "This is a valid description.";
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "GoodName")
                         .param("renovationDescription", validDescription)
                         .param("rooms", room1.getName())
@@ -435,13 +447,16 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"))
                 .andExpect(model().attributeDoesNotExist("nameError"))
                 .andExpect(model().attributeDoesNotExist("descriptionError"))
-                .andExpect(model().attributeDoesNotExist("roomError"));
+                .andExpect(model().attributeDoesNotExist("roomError"))
+                .andReturn();
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords();
         RenovationRecord record = renovationRecords.get(renovationRecords.size() - 1);
+
+        Assertions.assertEquals("/" + record.getId() + "/renovationDetails", result.getResponse().getRedirectedUrl());
+
 
         mockMvc.perform(post("/editRenovationRecord/" + record.getId() + "/update")
                         .param("name", "Bad@Name!!")
@@ -466,7 +481,7 @@ class RenovationFormControllerIntegrationErrorTest {
 
     @Test
     void testUpdateRenovationRecord_InvalidFloatingRoomNameProvided_RecordUpdatedSuccessfullyButFloatingRoomNameErrorRaised() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -476,7 +491,7 @@ class RenovationFormControllerIntegrationErrorTest {
 
         String validDescription = "Renovating the dining area.";
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "DiningRenovation")
                         .param("renovationDescription", validDescription)
                         .param("rooms", room1.getName())
@@ -486,13 +501,16 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"))
                 .andExpect(model().attributeDoesNotExist("nameError"))
                 .andExpect(model().attributeDoesNotExist("descriptionError"))
-                .andExpect(model().attributeDoesNotExist("roomError"));
+                .andExpect(model().attributeDoesNotExist("roomError"))
+                .andReturn();
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords();
         RenovationRecord record = renovationRecords.get(renovationRecords.size() - 1);
+
+        Assertions.assertEquals("/" + record.getId() + "/renovationDetails", result.getResponse().getRedirectedUrl());
+
 
         // Attempt to update with an invalid floating room name, but submitting valid data
         mockMvc.perform(post("/editRenovationRecord/" + record.getId() + "/update")

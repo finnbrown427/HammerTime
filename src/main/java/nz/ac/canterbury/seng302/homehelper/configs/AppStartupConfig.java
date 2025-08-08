@@ -99,16 +99,12 @@ public class AppStartupConfig implements ApplicationRunner {
     );
 
     private final List<LocalDate> possibleDates = Arrays.asList(
-            LocalDate.parse("2025-12-01"),
-            LocalDate.parse("2026-03-15"),
-            LocalDate.parse("2026-07-20"),
-            LocalDate.parse("2026-11-05"),
-            LocalDate.parse("2027-02-10"),
-            LocalDate.parse("2027-06-30"),
-            LocalDate.parse("2027-12-15"),
-            LocalDate.parse("2028-05-10"),
-            LocalDate.parse("2028-09-01"),
-            LocalDate.parse("2029-03-22")
+            LocalDate.now().plusDays(1),
+            LocalDate.now().plusDays(2),
+            LocalDate.now().plusDays(5),
+            LocalDate.now().plusDays(10),
+            LocalDate.now().plusMonths(1),
+            LocalDate.now().plusMonths(3)
     );
 
     private final List<String> tagNames = Arrays.asList(
@@ -135,9 +131,9 @@ public class AppStartupConfig implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        Account account1 = addDefaultAccount("john@example.com", "john", "j", "P4$$word", "ROLE_CONFIRMED");
-        Account account2 = addDefaultAccount("jane@example.com", "jane", "j", "P4$$word", "ROLE_CONFIRMED");
-        addDefaultAccount("bob@example.com", "bob", "b", "P4$$word", "ROLE_UNCONFIRMED");
+        Account account1 = addDefaultAccount("john@example.com", "john", "j", "P4$$word", "ROLE_CONFIRMED", "johnnyboy88");
+        Account account2 = addDefaultAccount("jane@example.com", "jane", "j", "P4$$word", "ROLE_CONFIRMED", "janesmith99");
+        addDefaultAccount("bob@example.com", "bob", "b", "P4$$word", "ROLE_UNCONFIRMED", "bobslayer44");
 
         addTestData(account1, false);
         addTestData(account2, false);
@@ -145,9 +141,9 @@ public class AppStartupConfig implements ApplicationRunner {
         addTestData(account2, true);
     }
 
-    private Account addDefaultAccount(String email, String firstName, String lastName, String password, String role) {
+    private Account addDefaultAccount(String email, String firstName, String lastName, String password, String role, String username) {
         if (!accountService.accountExists(email)) {
-            Account account = new Account(email, firstName, lastName, password);
+            Account account = new Account(email, firstName, lastName, password, username);
             account.grantAuthority(role);
             accountService.addAccount(account);
             if ("ROLE_CONFIRMED".equals(role)) {

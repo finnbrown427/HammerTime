@@ -1,0 +1,121 @@
+package nz.ac.canterbury.seng302.homehelper.service;
+
+import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
+import nz.ac.canterbury.seng302.homehelper.entity.LivestreamState;
+import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.Objects;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Service class for Livestream entities.
+ */
+@Service
+public class StreamService {
+
+    private final StreamRepository streamRepository;
+    private final Logger logger = LoggerFactory.getLogger(StreamService.class);
+    private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
+    private final int TEN_MINUTE_TIMEOUT = 600;
+
+    @Autowired
+    public StreamService(StreamRepository streamRepository) {
+        this.streamRepository = streamRepository;
+    }
+
+    /**
+     * Initialise a stream entity with a pending state
+     * and start a timer to delete it if it isn't started.
+     * @param stream stream object to save
+     * @return newly created ID of stream
+     */
+    public Long initialiseStream(Livestream stream) {
+        Long id = streamRepository.save(stream).getId();
+        streamPendingTimeout(id, TEN_MINUTE_TIMEOUT);
+        return id;
+    }
+
+    /**
+     * Start timeout for a pending stream.
+     * @param id ID of stream
+     * @param timeoutSecs seconds to wait before checking stream status
+     */
+    public void streamPendingTimeout(long id, int timeoutSecs) {
+        scheduler.schedule(() -> checkStreamPending(id), timeoutSecs, TimeUnit.SECONDS);
+    }
+
+    /**
+     * Checks and deletes the stream if it is still pending.
+     * @param id ID of stream to check
+     */
+    public void checkStreamPending(long id) {
+        Livestream pendingStream = streamRepository.findById(id).orElse(null);
+        if (pendingStream != null && pendingStream.getIsActive() == LivestreamState.PENDING) {
+            streamRepository.delete(pendingStream);
+            logger.info("Deleted pending stream with ID {}", id);
+        }
+    }
+
+    /**
+     * Changes state of livestream entity from pending to active.
+     * @param streamId ID of stream to update
+     */
+    public void startStream(long streamId) {
+        Livestream stream = streamRepository.findById(streamId).orElse(null);
+        if (stream != null) {
+            logger.info("Starting stream {}", stream.getStreamTitle());
+            stream.setIsActive(LivestreamState.ACTIVE);
+            streamRepository.save(stream);
+        }
+    }
+
+    /**
+     * Removes a stream from the database when the streamer ends the stream.
+     * @param streamId ID of stream to update
+     */
+    public void endStream(long streamId) {
+        Livestream stream = streamRepository.findById(streamId).orElse(null);
+        if (stream != null) {
+            logger.info("Ending stream {}", stream.getStreamTitle());
+            streamRepository.delete(stream);
+        }
+    }
+
+    /**
+     * Returns true if the user owns the livestream (userId matches stream's accountId).
+     * @param userId ID of account to check
+     * @param streamId ID of stream to check
+     * @return true if user owns stream, false otherwise
+     */
+    public boolean userOwnsStream(Long userId, Long streamId) {
+        Livestream livestream = streamRepository.findById(streamId).orElse(null);
+        if (livestream == null || livestream.getAccount() == null) {
+            return false;
+        }
+        return Objects.equals(livestream.getAccount().getId(), userId);
+    }
+
+    /**
+     * Retrieve a stream by its ID.
+     * @param streamId ID of stream to retrieve
+     * @return Livestream if found, otherwise null
+     */
+    public Livestream getStreamById(long streamId) {
+        return streamRepository.findById(streamId).orElse(null);
+    }
+
+    /**
+     * Returns whether or not a user currently has an active stream
+     * @param userId id of user to check
+     * @return true if the user is streaming, false otherwise
+     */
+    public boolean isUserStreaming(long userId) {
+        return streamRepository.existsByAccountIdAndIsActive(userId, LivestreamState.ACTIVE);
+    }
+}

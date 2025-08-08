@@ -75,7 +75,7 @@ public class BrowseRenovationRecordsIntegrationTest {
     @BeforeEach
     public void setUp() {
         // Add test data using actual repositories
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", "spikyhair");
         accountRepository.save(account);
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
@@ -393,7 +393,6 @@ public class BrowseRenovationRecordsIntegrationTest {
     void publicRecordPage_showsEditAndAddButtons_toOwner() throws Exception {
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
 
-        System.out.println(((renovationRecordService.getRenovationRecordById(renovationID)).getAccount()).getEmail());
         mockMvc.perform(get("/" + renovationID + "/browseRenovationDetails?page=1&pageSize=3"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("userOwnsRecord", is(true)))

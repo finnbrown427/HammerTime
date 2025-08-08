@@ -14,6 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -74,6 +75,9 @@ class RenovationFormControllerIntegrationTest {
     private static final String CITY2 = "Wellington";
     private static final String COUNTRY2 = "New zealand ";
     private static final String POSTCODE2 = "4812";
+    private static final String DETAILS_TAB = "details";
+    private static final String USERNAME = "spikyhair";
+
     @Autowired
     private AddressRepository addressRepository;
 
@@ -101,7 +105,7 @@ class RenovationFormControllerIntegrationTest {
 
     @Test
     void testCreateRenovationRecord_ValidInputs_CorrectlyRedirectedAndRecordCreated() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -111,7 +115,7 @@ class RenovationFormControllerIntegrationTest {
         Room room2 = new Room();
         room2.setName("Bedroom");
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "John")
                         .param("renovationDescription", "Living room renovation")
                         .param("rooms", room1.getName(), room2.getName())
@@ -121,7 +125,7 @@ class RenovationFormControllerIntegrationTest {
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"));
+                .andReturn();
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
@@ -131,13 +135,15 @@ class RenovationFormControllerIntegrationTest {
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
 
+        Assertions.assertEquals("/" + capturedFormResult.getId() + "/renovationDetails", result.getResponse().getRedirectedUrl());
+
         //Assert Address entity created
         Assertions.assertNotNull(capturedFormResult.getAddress());
     }
 
     @Test
     void testCreateRenovationRecord_ValidInputsLongDescription_CorrectlyRedirectedAndRecordCreated() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -149,7 +155,7 @@ class RenovationFormControllerIntegrationTest {
 
         String longDescription = "";
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "John")
                         .param("renovationDescription", "Living room renovation")
                         .param("rooms", room1.getName(), room2.getName())
@@ -159,7 +165,7 @@ class RenovationFormControllerIntegrationTest {
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"));
+                .andReturn();
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
@@ -168,16 +174,19 @@ class RenovationFormControllerIntegrationTest {
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
+
+        Assertions.assertEquals("/" + capturedFormResult.getId() + "/renovationDetails", result.getResponse().getRedirectedUrl());
+
     }
 
     @Test
     void testCreateRenovationRecord_NoRoomsOrDescriptionGiven_CorrectlyRedirectedAndRecordCreated() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "John")
                         .param("renovationDescription", "test reno description")
                         .param("rooms", (String) null)
@@ -187,18 +196,21 @@ class RenovationFormControllerIntegrationTest {
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"));
+                .andReturn();
+
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the most recent record
         RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
         Assertions.assertEquals("John", capturedFormResult.getName());
         Assertions.assertEquals("test reno description", capturedFormResult.getRenovationDescription());
         Assertions.assertEquals(0, capturedFormResult.getRooms().size());
+
+        Assertions.assertEquals("/" + capturedFormResult.getId() + "/renovationDetails", result.getResponse().getRedirectedUrl());
     }
 
     @Test
     void testCreateRenovationRecord_InvalidInput_NotRedirected() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -218,7 +230,7 @@ class RenovationFormControllerIntegrationTest {
 
     @Test
     void testEditRenovationRecord_ValidInputs_UserRedirectedAndAttributesChanged() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -275,7 +287,7 @@ class RenovationFormControllerIntegrationTest {
 
     @Test
     void testEditRenovationRecord_NoChangesMade_UserRedirectedAndAttributesStayTheSame() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -326,7 +338,7 @@ class RenovationFormControllerIntegrationTest {
 
     @Test
     void testEditRenovationRecord_RoomsDeleted_UserRedirectedAndRenovationRecordUpdated() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -371,7 +383,7 @@ class RenovationFormControllerIntegrationTest {
 
     @Test
     void testEditRenovationRecord_InvalidInputs_UserNotRedirected() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -398,7 +410,7 @@ class RenovationFormControllerIntegrationTest {
     @Test
     @WithMockUser(roles = "CONFIRMED")
     void testGetCreateRenovationRecordTask_RenovationExists_CorrectDataDisplayed() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
 
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
@@ -421,7 +433,7 @@ class RenovationFormControllerIntegrationTest {
 
     @Test
     void testCreateRenovationRecordTask_NoDueDateOrRoomsSelected_UserRedirectedAndTaskCreated() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -434,9 +446,10 @@ class RenovationFormControllerIntegrationTest {
                         .param("name", "Bathroom tiles")
                         .param("taskDescription", "New tiles in bathroom")
                         .param("roomSelection", (String) null)
-                        .param("taskDueDate", ""))
+                        .param("taskDueDate", "")
+                        .param("returnTo", DETAILS_TAB))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + DETAILS_TAB));
 
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
         Long newTaskId = updatedRenovationRecord.getTasks().getLast().getId();
@@ -449,7 +462,7 @@ class RenovationFormControllerIntegrationTest {
 
     @Test
     void testCreateRenovationRecordTask_InvalidInputs_UserNotRedirected() throws Exception { // Or error messages?
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -469,7 +482,7 @@ class RenovationFormControllerIntegrationTest {
 
     @Test
     void testCreateRenovationRecordTask_AllInputsProvidedAndValid_UserRedirectedAndTaskCreated() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -492,9 +505,10 @@ class RenovationFormControllerIntegrationTest {
                         .param("name", "Bathroom tiles")
                         .param("taskDescription", "New tiles in bathroom")
                         .param("roomSelection", roomList.get(0).toString(), roomList.get(1).toString())
-                        .param("taskDueDate", "2025-11-10"))
+                        .param("taskDueDate", "2025-11-10")
+                        .param("returnTo", DETAILS_TAB))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + DETAILS_TAB));
 
 
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
@@ -508,7 +522,7 @@ class RenovationFormControllerIntegrationTest {
 
     @Test
     void testEditRenovationRecordTask_AllInputsProvidedAndValid_UserRedirectedAndTaskUpdated() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -546,7 +560,7 @@ class RenovationFormControllerIntegrationTest {
 
     @Test
     void testEditRenovationRecordTask_NoDueDateOrRoomsSelected_UserRedirectedAndTaskUpdated() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -585,7 +599,7 @@ class RenovationFormControllerIntegrationTest {
 
     @Test
     void testEditRenovationRecordTask_FieldsInvalid_UserNotRedirectedAndTaskNotUpdated() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -621,7 +635,7 @@ class RenovationFormControllerIntegrationTest {
 
     @Test
     void testEditRenovationRecordTask_FieldsEmpty_UserNotRedirectedAndTaskNotUpdated() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -657,7 +671,7 @@ class RenovationFormControllerIntegrationTest {
 
     @Test
     void testUpdateTaskIcon_ValidIconAndTask_UpdatedSuccessfully() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn(account.getEmail());
         Mockito.when(accountService.getAccountByEmail(account.getEmail())).thenReturn(account);
@@ -678,4 +692,37 @@ class RenovationFormControllerIntegrationTest {
         Task updatedTask = taskService.getTaskById(existingTaskId);
         Assertions.assertEquals("icon.png", updatedTask.getIcon());
     }
+
+    @Test
+    void testCreateRenovationRecord_RenovationRecordContainsEmojisInName_RecordNotCreatedAndUserNotRedirected() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        Room room1 = new Room();
+        room1.setName("Living Room");
+        Room room2 = new Room();
+        room2.setName("Bedroom");
+
+        String validEmojiDescription = "Boi ts renovation is tufff 😂🫱";
+        String invalidEmojiName = "🥸";
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+                        .param("name", invalidEmojiName)
+                        .param("renovationDescription", validEmojiDescription)
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress", STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
+                .andExpect(status().is2xxSuccessful()) // means that the user ends up on the same page, does not redirect to a new page
+                .andExpect(forwardedUrl("createRenovationRecordPage"));
+
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
+        // most recent record
+        Assertions.assertEquals(0, renovationRecords.size());
+    }
+
 }

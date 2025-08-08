@@ -21,6 +21,8 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.test.web.servlet.MvcResult;
+import org.thymeleaf.spring6.expression.Mvc;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -60,6 +62,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
     private static final String CITY = "Christchurch";
     private static final String COUNTRY = "NZ";
     private static final String POSTCODE = "1234";
+    private static final String USERNAME = "spikyhair";
 
     // Set up MockMvc manually
     @PostConstruct
@@ -77,7 +80,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
 
     @Test
     void testCreateRenovationRecord_InvalidInputLongDescription_RecordNotCreatedAndErrorRaisedToModel() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -109,7 +112,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
 
     @Test
     void testCreateRenovationRecord_ValidInputsDescriptionAtMaxLength_CorrectlyRedirectedAndRecordCreated() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -121,7 +124,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
 
         String validLongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH);
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
 
                         .param("name", "John")
                         .param("renovationDescription", validLongDescription)
@@ -131,7 +134,9 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"));
+                .andReturn();
+
+
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
         // most recent record
@@ -141,11 +146,13 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
+
+        Assertions.assertEquals("/" + capturedFormResult.getId() + "/renovationDetails", result.getResponse().getRedirectedUrl());
     }
 
     @Test
     void testCreateRenovationRecord_ValidInputsDescriptionSpacesAtMaxLength_CorrectlyRedirectedAndRecordCreatedWithDescription() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -157,7 +164,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
 
         String validLongDescription = "a".repeat(MAX_DESCRIPTION_LENGTH);
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "John")
                         .param("renovationDescription", validLongDescription)
                         .param("rooms", room1.getName(), room2.getName())
@@ -167,7 +174,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"));
+                .andReturn();
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
         // most recent record
@@ -177,11 +184,12 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
+        Assertions.assertEquals("/" + capturedFormResult.getId() + "/renovationDetails", result.getResponse().getRedirectedUrl());
     }
 
     @Test
     void testCreateRenovationRecord_ValidInputsDescriptionSpacesGreaterThanMaxLength_RecordNotCreatedUserNotRedirectedAndDescriptionNotTrimmed() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -212,7 +220,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
 
     @Test
     void testCreateRenovationRecord_ValidInputsDescriptionSpacesAtTheStart_RecordCreatedUserRedirectedAndDescription() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -226,7 +234,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         validSpacesAtStartDescription = validSpacesAtStartDescription + "Renovation description with spaces at the " +
                 "start";
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "John")
                         .param("renovationDescription", validSpacesAtStartDescription)
                         .param("rooms", room1.getName(), room2.getName())
@@ -236,7 +244,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"));
+                .andReturn();
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
         // most recent record
@@ -247,11 +255,14 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
+
+        Assertions.assertEquals("/" + capturedFormResult.getId() + "/renovationDetails", result.getResponse().getRedirectedUrl());
+
     }
 
     @Test
     void testCreateRenovationRecord_ValidInputsDescriptionSpacesAtTheEnd_RecordCreaterUserRedirectedAndDescription() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -264,7 +275,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         String validSpacesAtEndDescription = "Renovation description with spaces at the end" +
                 " ".repeat(MAX_DESCRIPTION_LENGTH / 2);
 
-        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
                         .param("name", "John")
                         .param("renovationDescription", validSpacesAtEndDescription)
                         .param("rooms", room1.getName(), room2.getName())
@@ -274,7 +285,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"));
+                .andReturn();
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
         // most recent record
@@ -284,11 +295,13 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
+
+        Assertions.assertEquals("/" + capturedFormResult.getId() + "/renovationDetails", result.getResponse().getRedirectedUrl());
     }
 
     @Test
     void testEditRenovationRecord_InvalidInputLongDescription_RecordNotUpdatedAndErrorRaisedToModel() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -346,7 +359,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
 
     @Test
     void testEditRenovationRecord_ValidInputsDescriptionAtMaxLength_CorrectlyRedirectedAndRecordUpdated() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -400,7 +413,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
 
     @Test
     void testEditRenovationRecord_ValidInputsDescriptionSpacesAtMaxLength_CorrectlyRedirectedAndRecordUpdatedWithDescriptionTrimmed() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -453,7 +466,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
 
     @Test
     void testEditRenovationRecord_ValidInputsDescriptionSpacesGreaterThanMaxLength_RecordUpdatedUserRedirectedAndDescriptionTrimmed() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -507,7 +520,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
 
     @Test
     void testEditRenovationRecord_ValidInputsDescriptionSpacesAtTheStart_RecordUpdatedUserRedirectedAndDescriptionTrimmed() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -561,7 +574,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
 
     @Test
     void testEditRenovationRecord_ValidInputsDescriptionSpacesAtTheEnd_RecordUpdatedUserRedirectedAndDescriptionTrimmed() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
         Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
@@ -611,6 +624,113 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         Assertions.assertEquals(2, capturedFormResult.getRooms().size());
         Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
         Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
+    }
+
+    @Test
+    void testCreateRenovationRecord_UsingEmojisInDescription_RecordCreatedAndDescriptionContainsEmojis() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        Room room1 = new Room();
+        room1.setName("Living Room");
+        Room room2 = new Room();
+        room2.setName("Bedroom");
+
+        String validLongDescription = "😂💯";
+
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+                        .param("name", "John")
+                        .param("renovationDescription", validLongDescription)
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress",STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
+        // most recent record
+        RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
+        Assertions.assertEquals("John", capturedFormResult.getName());
+        Assertions.assertEquals(validLongDescription, capturedFormResult.getRenovationDescription());
+        Assertions.assertEquals(2, capturedFormResult.getRooms().size());
+        Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
+        Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
+
+        Assertions.assertEquals("/" + capturedFormResult.getId() + "/renovationDetails", result.getResponse().getRedirectedUrl());
+    }
+
+    @Test
+    void testCreateRenovationRecord_Using256EmojisInDescription_RecordCreatedAndDescriptionContainsEmojis() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        Room room1 = new Room();
+        room1.setName("Living Room");
+        Room room2 = new Room();
+        room2.setName("Bedroom");
+
+        String validLongDescription = "💯".repeat(MAX_DESCRIPTION_LENGTH / 2); // Emojis are 2 bytes each, so 256 emojis fit within the 512 byte limit
+
+        MvcResult result = mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+                        .param("name", "John")
+                        .param("renovationDescription", validLongDescription)
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress", STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
+        // most recent record
+        RenovationRecord capturedFormResult = renovationRecords.get(renovationRecords.size() - 1);
+        Assertions.assertEquals("John", capturedFormResult.getName());
+        Assertions.assertEquals(validLongDescription, capturedFormResult.getRenovationDescription());
+        Assertions.assertEquals(2, capturedFormResult.getRooms().size());
+        Assertions.assertEquals("Living Room", capturedFormResult.getRooms().get(0).getName());
+        Assertions.assertEquals("Bedroom", capturedFormResult.getRooms().get(1).getName());
+
+        Assertions.assertEquals("/" + capturedFormResult.getId() + "/renovationDetails", result.getResponse().getRedirectedUrl());
+    }
+
+    @Test
+    void testCreateRenovationRecord_Using257EmojisInDescription_RecordNotCreatedAndUserNotRedirected() throws Exception {
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
+        accountRepository.save(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
+        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+
+        Room room1 = new Room();
+        room1.setName("Living Room");
+        Room room2 = new Room();
+        room2.setName("Bedroom");
+
+        String validLongDescription = "😂".repeat(MAX_DESCRIPTION_LENGTH / 2 + 1); // 257 emojis, which exceeds the 512 byte limit
+
+        mockMvc.perform(MockMvcRequestBuilders.post("/createRenovationRecord")
+                        .param("name", "John")
+                        .param("renovationDescription", validLongDescription)
+                        .param("rooms", room1.getName(), room2.getName())
+                        .param("streetAddress", STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE))
+                .andExpect(status().is2xxSuccessful()) // means that the user ends up on the same page, does not redirect to a new page
+                .andExpect(forwardedUrl("createRenovationRecordPage"));
+
+        List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
+        // most recent record
+        Assertions.assertEquals(0, renovationRecords.size());
     }
 
 

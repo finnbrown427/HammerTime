@@ -49,11 +49,13 @@ public class RenovationRecordService {
 
     /**
      * Adds a renovationRecord to persistence, adds a timestamp for creation time
+     *
      * @param renovationRecord object to persist
+     * @return the id of the newly saved record
      */
-    public void addRenovationRecord(RenovationRecord renovationRecord) {
+    public long addRenovationRecord(RenovationRecord renovationRecord) {
         renovationRecord.setCreatedTimestamp(LocalDateTime.now());
-        renovationRecordRepository.save(renovationRecord);
+        return renovationRecordRepository.save(renovationRecord).getId();
     }
 
     /**
@@ -147,6 +149,14 @@ public class RenovationRecordService {
                 roomRepository.delete(room);
             }
         }
+    }
+    /**
+     * Delete address from a renovation record
+     * @param renovationRecord renovation record to delete the address from
+     */
+    public void deleteAddressFromRenovationRecord(RenovationRecord renovationRecord) {
+        renovationRecord.setAddress(null);
+        renovationRecordRepository.save(renovationRecord);
     }
 
     /**
@@ -269,7 +279,16 @@ public class RenovationRecordService {
         return renovationRecordRepository.findByIsPublicTrueOrderByCreatedTimestampDesc(pageable);
     }
 
-
+    /**
+     * Get all public renovation records by a specific account
+     * @param accountId the account ID to search under
+     * @return all public renovation records for the account (uses pageable type list for pagination)
+     */
+    public List<RenovationRecord> getPublicRecordsByAccountId(Long accountId) {
+        return renovationRecordRepository.findByAccount(accountId).stream()
+                .filter(RenovationRecord::getIsPublic)
+                .toList();
+    }
 
     /**
      * Get all user owned records and public renovation records (with no overlap)

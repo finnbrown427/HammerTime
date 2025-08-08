@@ -1,6 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
-import io.cucumber.java.After;
+import io.cucumber.java.Before;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.When;
@@ -16,6 +16,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.TaskRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
+import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
@@ -28,7 +29,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
@@ -72,16 +72,17 @@ public class AddTaskIconFeature {
     private static final String COUNTRY = "New Zealand";
     private static final String POSTCODE = "1234";
 
+    private static final String USERNAME = "spikyhair";
 
 
-    @After
+    @Before
     public void tearDown() {
         accountRepository.deleteAll();
     }
 
     @Given("I create a user with first name {string}, last name {string}, email {string} and password {string} and confirm the account")
     public void i_create_a_new_user(String firstName, String lastName, String email, String password) throws Exception {
-        Account account = new Account(email, firstName, lastName, password);
+        Account account = new Account(email, firstName, lastName, password, USERNAME);
         accountService.addAccount(account);
         account.grantAuthority("ROLE_CONFIRMED");
         String confirmationCode = account.getConfirmationCode();
@@ -127,7 +128,6 @@ public class AddTaskIconFeature {
                         .param("postcode", POSTCODE)
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/myRenovations"))
                 .andReturn();
         session = (MockHttpSession) result.getRequest().getSession(false);
 
@@ -137,6 +137,8 @@ public class AddTaskIconFeature {
         }
 
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationRecordId);
+        Assertions.assertEquals("/" + renovationRecord.getId() + "/renovationDetails", result.getResponse().getRedirectedUrl());
+
         Task task1 = new Task(renovationRecord, "Task 1", "Task 1 description", List.of(room1), LocalDate.now());
         renovationRecord.setTasks(List.of(task1));
         taskService.saveTask(task1);

@@ -57,6 +57,10 @@ public class RenovationRecord {
     @JoinColumn(name="address_id", referencedColumnName = "id")
     private Address address;
 
+    @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JoinColumn(name = "renovation_record_id")
+    private List<Livestream> streams;
+
     /**
      * JPA required no-args constructor
      */

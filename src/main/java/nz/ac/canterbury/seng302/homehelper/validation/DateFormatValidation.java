@@ -8,7 +8,6 @@ import java.time.format.DateTimeParseException;
 
 public class DateFormatValidation {
 
-    public String errorMessage = "Date is not in valid format, DD/MM/YYYY";
     public String datePattern = "yyyy-MM-dd";
 
     /**

@@ -9,12 +9,24 @@ class Account{
 -lname
 -createdTimestamp
 -password
-confirmationCode
+-confirmationCode
 -resetPasswordToken
 -confirmed
 -accountRoles
 -profilePicture
 -renovationRecords
+-address
+}
+
+class Address {
+-id
+-streetAddress
+-suburb
+-city
+-postcode
+-country
+-account
+-renovationRecord
 }
 
 class Authority{
@@ -23,14 +35,21 @@ class Authority{
 -role
 }
 
+class Tag{
+-id
+-name
+-List: RenovationRecord
+}
+
 class RenovationRecord{
 -id
 -name
 -renovationDescription
--rooms
+-List: Room
 -createdTimestamp
 -account
--tasks
+-List: Task
+-address
 }
 
 class Room{
@@ -51,9 +70,12 @@ class Task{
 
 'Task -[hidden] Room
 
-Account "1"---"0..." Authority
-Account "1"---"0..."RenovationRecord
-RenovationRecord "1"---"0..." Room
+RenovationRecord "1...*" ---"0...5    " Tag
+Account "1   "---"0...1" Address
+Account "1"---"0...*" Authority
+Account "1"---"0...*"RenovationRecord
+RenovationRecord "1"---"0...*" Room
+RenovationRecord "1"---"0...1" Address
 RenovationRecord "1"---"0..." Task
 Task "1..."--right-- "0.." Room
 

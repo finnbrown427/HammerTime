@@ -24,6 +24,7 @@ import java.util.Objects;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.StreamSupport;
 
 /**
  * Service class for Users, defined by @link{Service} annotation/
@@ -137,6 +138,15 @@ public class AccountService {
      */
     public void saveAccountWithNewPassword(Account account, String newPassword) {
         account.setPassword(PASSWORD_ENCODER.encode(newPassword));
+        ACCOUNT_REPOSITORY.save(account);
+    }
+
+    /**
+     * Deletes address from an account
+     * @param account account to delete address from
+     */
+    public void deleteAddressFromAccount (Account account) {
+        account.setAddress(null);
         ACCOUNT_REPOSITORY.save(account);
     }
 
@@ -330,5 +340,36 @@ public class AccountService {
                 && !(authentication instanceof AnonymousAuthenticationToken);
     }
 
+    /**
+     * Return true if the username is unique or if the current accountholder
+     * @param newUsername the new username to check for uniqueness
+     * @param email user's email address to verify whether their account already exists and if the chosen new username matches their old username
+     * @return true if the username is not unique.
+     */
+    public boolean isNotUniqueUsername(String newUsername, String email) {
+        Account account = getAccountByEmail(email);
+        boolean accountExists;
+        accountExists = account != null;
+        // if the user is choosing their current username
+        if (accountExists && Objects.equals(newUsername, account.getUsername())) {
+            return false;
+        }
+        Iterable<Account> accounts = ACCOUNT_REPOSITORY.findAll();
+        boolean usernameExists = StreamSupport.stream(accounts.spliterator(), false)
+                .anyMatch(a -> a.getUsername().equals(newUsername));
 
+        //if the username isn't unique
+        return !accountExists && usernameExists;
+    }
+    /**
+     * Toggles a users stored privacy value
+     * @param account the account to toggle
+     * @return updated privacy boolean value
+     */
+    public boolean togglePrivacy(Account account) {
+        boolean newPrivacy = !account.getIsPrivate();
+        account.setIsPrivate(newPrivacy);
+        ACCOUNT_REPOSITORY.save(account);
+        return newPrivacy;
+    }
 }

@@ -1,18 +1,15 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
-import org.apache.tomcat.util.codec.binary.Base64;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
+
+import static nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits.MAX_USERNAME_LENGTH;
 
 
 /**
@@ -50,6 +47,9 @@ public class Account {
     @Column(nullable = false)
     private boolean confirmed = false;
 
+    @Column(unique = true, nullable = false, length = MAX_USERNAME_LENGTH)
+    private String username;
+
     @Column()
     @OneToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinColumn(name = "account_id")
@@ -67,16 +67,33 @@ public class Account {
     @JoinColumn(name = "account_id")
     private List<RenovationRecord> renovationRecords;
 
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JoinColumn(name = "account_id")
+    private List<Livestream> streams;
+
+    @Column(nullable = false)
+    private boolean isPrivate;
+
     protected Account() {
         // JPA empty constructor
     }
 
-    public Account(String email, String fname, String lname, String password) {
+    public Account(String email, String fname, String lname, String password, String username) {
         this.email = email;
         this.fname = fname;
         this.lname = lname;
         this.password = password;
+        this.username = username;
         this.profilePicture = "/images/add_profile_image.png";
+        this.isPrivate = true;
     }
 
     public Address getAddress() {
@@ -169,6 +186,14 @@ public class Account {
 
     public void setConfirmed(boolean confirmed) {
         this.confirmed = confirmed;
+    }
+
+    public boolean getIsPrivate() {
+        return isPrivate;
+    }
+
+    public void setIsPrivate(boolean isPrivate) {
+        this.isPrivate = isPrivate;
     }
 
     @Override

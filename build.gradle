@@ -29,6 +29,7 @@ dependencies {
 	implementation 'org.webjars:bootstrap:5.3.3'
 
 	implementation 'org.springframework.boot:spring-boot-starter-mail'
+	implementation 'org.jboss.logging:jboss-logging:3.4.2.Final'
 
 	//Cucumber dependencies
 	testImplementation 'io.cucumber:cucumber-java:7.15.0'
