@@ -84,19 +84,19 @@
 
 
             <!-- Modal for private account -->
-            <div class="modal fade" id="privateAccountModal" tabindex="-1" aria-labelledby="privateAccountModalLabel" aria-hidden="true">
+            <div class="modal fade" id="notPublicModal" tabindex="-1" aria-hidden="true">
                 <div class="modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header">
-                            <h5 class="modal-title" id="privateAccountModalLabel">Private Account</h5>
+                            <h5 class="modal-title">Update Profile Visibility</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
-                            You must make your account public before starting a livestream.
+                            This action is only available to <strong>public profiles</strong>. Please <strong>set your profile to public</strong>.
                         </div>
-                        <div class="modal-footer">
-                            <a class="btn btn-primary" th:href="@{/profile/settings}">Go to Settings</a>
+                        <div class="modal-footer justify-content-between">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <a id="confirmDeleteBtn" th:href="@{/profile}" class="btn btn-primary">Take me to Profile</a>
                         </div>
                     </div>
                 </div>
@@ -133,28 +133,31 @@
             /*<![CDATA[*/
             window.AccountState = {
                 isPrivateAccount: /*[[${isPrivateAccount}]]*/ false
-            }
+            };
             /*]]>*/
         </script>
 
-        <script>
+        <script th:inline="javascript">
             const { isPrivateAccount } = window.AccountState;
             console.log(isPrivateAccount)
 
             document.addEventListener("DOMContentLoaded", function () {
+                // Logic to handle warning modal if account is private
                 const startBtn = document.getElementById("startLivestreamBtn");
                 if (startBtn) {
                     startBtn.addEventListener("click", function (event) {
                         event.preventDefault();
                         if (typeof isPrivateAccount !== 'undefined' && isPrivateAccount) {
-                            const modal = new bootstrap.Modal(document.getElementById('privateAccountModal'));
+                            const modal = new bootstrap.Modal(document.getElementById('notPublicModal'));
                             modal.show();
-                        } else {
-                            window.location.href = '/startLivestream';
+                        }
+                        else {
+                            window.location.href = /*[[@{/startLivestream}]]*/ '/startLivestream';
                         }
                     });
                 }
             });
+
         </script>
     </div>
 </div>

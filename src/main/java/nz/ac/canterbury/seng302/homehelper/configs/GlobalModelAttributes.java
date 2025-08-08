@@ -14,13 +14,20 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 import java.util.List;
 
+/**
+ * This class is used to add global attributes to the model, which can be accessed in all views.
+ */
 @ControllerAdvice
 public class GlobalModelAttributes {
 
     private final TagService tagService;
+    private final AccountService accountService;
+    private final AuthenticationService authenticationService = new AuthenticationService();
 
-    public GlobalModelAttributes(TagService tagService, AccountService accountService) {
+
+    public GlobalModelAttributes(TagService tagService, AccountService accountService, AccountService accountService1) {
         this.tagService = tagService;
+        this.accountService = accountService1;
     }
 
     /**
@@ -34,15 +41,21 @@ public class GlobalModelAttributes {
     }
 
 
+    /**
+     * Any time a controller method is invoked, before it returns,
+     * the result of this method will be added to the Model under
+     * the name “isPrivateAccount”.
+     * This is so the nav bar warning modal can always check the status (public/private) of the account
+     */
     @ModelAttribute("isPrivateAccount")
     public boolean addAccountStatusToModel() {
-        return(true);
-        //Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-//        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-//            String email = accountService.getCurrentUserEmail();
-//            Account account = accountService.getAccountByEmail(email);
-//            return account.getIsPrivate();
-//        } else
-//            return true;
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+            String email = accountService.getCurrentUserEmail();
+            Account account = accountService.getAccountByEmail(email);
+            return account.getIsPrivate();
+        } else
+            // Return private if user is not logged in or does not have the correct role, so they can't start stream
+            return true;
     }
 }
