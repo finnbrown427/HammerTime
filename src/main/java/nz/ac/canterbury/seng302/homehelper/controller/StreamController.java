@@ -123,6 +123,8 @@ public class StreamController {
         return "discoverLivestreamGenreSpecific";
     }
 
+
+
     /**
      * //TODO remove this once real livestream data is implemented
      * Creates mock stream data for testing purposes
@@ -134,52 +136,42 @@ public class StreamController {
 
         // Mock subscribed streams
         List<Map<String, String>> subscribedStreams = new ArrayList<>();
-        subscribedStreams.add(createMockStream("Kitchen Renovation Progress", "images/NavBarIcons/renovation.svg", "TODO: Username1"));
-        subscribedStreams.add(createMockStream("Bathroom Tile Installation", "images/NavBarIcons/renovation.svg", "TODO: Username2"));
-        subscribedStreams.add(createMockStream("Living Room Makeover", "images/NavBarIcons/renovation.svg", "TODO: Username3"));
+        subscribedStreams.add(createMockStream("1","Kitchen Renovation Progress", "images/NavBarIcons/renovation.svg", "TODO: Username1"));
+        subscribedStreams.add(createMockStream("2","Bathroom Tile Installation", "images/NavBarIcons/renovation.svg", "TODO: Username2"));
+        subscribedStreams.add(createMockStream("3","Living Room Makeover", "images/NavBarIcons/renovation.svg", "TODO: Username3"));
         streamsByGenre.put("Subscribed", subscribedStreams);
 
         // Mock DIY Tutorial streams
         List<Map<String, String>> diyStreams = new ArrayList<>();
-        diyStreams.add(createMockStream("How to Install Crown Molding", "images/NavBarIcons/renovation.svg", "TODO: Username4"));
-        diyStreams.add(createMockStream("Building Custom Shelves", "images/NavBarIcons/renovation.svg", "TODO: Username5"));
-        diyStreams.add(createMockStream("Painting Techniques 101", "images/NavBarIcons/renovation.svg", "TODO: Username6"));
-        diyStreams.add(createMockStream("Flooring Installation Guide", "images/NavBarIcons/renovation.svg", "TODO: Username7"));
-        diyStreams.add(createMockStream("Window Frame Repair", "images/NavBarIcons/renovation.svg", "TODO: Username8"));
-        diyStreams.add(createMockStream("Cabinet Door Replacement", "images/NavBarIcons/renovation.svg", "TODO: Username9"));
-        diyStreams.add(createMockStream("Drywall Finishing Tips", "images/NavBarIcons/renovation.svg", "TODO: Username10"));
-        diyStreams.add(createMockStream("Kitchen Backsplash Installation", "images/NavBarIcons/renovation.svg", "TODO: Username11"));
-        diyStreams.add(createMockStream("Bathroom Tile Grouting", "images/NavBarIcons/renovation.svg", "TODO: Username12"));
-        diyStreams.add(createMockStream("Lighting Fixture Replacement", "images/NavBarIcons/renovation.svg", "TODO: Username13"));
-        diyStreams.add(createMockStream("Plumbing Leak Repairs", "images/NavBarIcons/renovation.svg", "TODO: Username14"));
-        diyStreams.add(createMockStream("Wallpaper Hanging Techniques", "images/NavBarIcons/renovation.svg", "TODO: Username15"));
-        diyStreams.add(createMockStream("Roof Leak Detection", "images/NavBarIcons/renovation.svg", "TODO: Username16"));
-        diyStreams.add(createMockStream("Garage Door Maintenance", "images/NavBarIcons/renovation.svg", "TODO: Username17"));
-        diyStreams.add(createMockStream("Insulation Installation Tips", "images/NavBarIcons/renovation.svg", "TODO: Username18"));
-        diyStreams.add(createMockStream("Exterior Painting Techniques", "images/NavBarIcons/renovation.svg", "TODO: Username19"));
+        diyStreams.add(createMockStream("4","How to Install Crown Molding", "images/NavBarIcons/renovation.svg", "TODO: Username4"));
+        diyStreams.add(createMockStream("5","Building Custom Shelves", "images/NavBarIcons/renovation.svg", "TODO: Username5"));
+        diyStreams.add(createMockStream("6","Painting Techniques 101", "images/NavBarIcons/renovation.svg", "TODO: Username6"));
+        diyStreams.add(createMockStream("7","Flooring Installation Guide", "images/NavBarIcons/renovation.svg", "TODO: Username7"));
+        diyStreams.add(createMockStream("8","Window Frame Repair", "images/NavBarIcons/renovation.svg", "TODO: Username8"));
+        diyStreams.add(createMockStream("9","Cabinet Door Replacement", "images/NavBarIcons/renovation.svg", "TODO: Username9"));
         streamsByGenre.put("DIY Tutorial", diyStreams);
 
         // Mock Tool & Product Demo streams
         List<Map<String, String>> toolDemoStreams = new ArrayList<>();
-        toolDemoStreams.add(createMockStream("New Drill Comparison", "images/NavBarIcons/renovation.svg", "TODO: Username10"));
-        toolDemoStreams.add(createMockStream("Paint Sprayer Review", "images/NavBarIcons/renovation.svg", "TODO: Username11"));
+        toolDemoStreams.add(createMockStream("10","New Drill Comparison", "images/NavBarIcons/renovation.svg", "TODO: Username10"));
+        toolDemoStreams.add(createMockStream("11","Paint Sprayer Review", "images/NavBarIcons/renovation.svg", "TODO: Username11"));
         streamsByGenre.put("Tool & Product Demo", toolDemoStreams);
 
         // Mock Before-and-After Reveal streams
         List<Map<String, String>> beforeAfterStreams = new ArrayList<>();
-        beforeAfterStreams.add(createMockStream("Basement Transformation Reveal", "images/NavBarIcons/renovation.svg", "TODO: Username12"));
+        beforeAfterStreams.add(createMockStream("12","Basement Transformation Reveal", "images/NavBarIcons/renovation.svg", "TODO: Username12"));
         streamsByGenre.put("Before-and-After Reveal", beforeAfterStreams);
 
         // Mock Budget Breakdown streams
         List<Map<String, String>> budgetStreams = new ArrayList<>();
-        budgetStreams.add(createMockStream("$5000 Kitchen Renovation", "images/NavBarIcons/renovation.svg", "TODO: Username13"));
-        budgetStreams.add(createMockStream("Affordable Bathroom Updates", "images/NavBarIcons/renovation.svg", "TODO: Username14"));
-        budgetStreams.add(createMockStream("DIY vs Professional Costs", "images/NavBarIcons/renovation.svg", "TODO: Username15"));
+        budgetStreams.add(createMockStream("13","$5000 Kitchen Renovation", "images/NavBarIcons/renovation.svg", "TODO: Username13"));
+        budgetStreams.add(createMockStream("14","Affordable Bathroom Updates", "images/NavBarIcons/renovation.svg", "TODO: Username14"));
+        budgetStreams.add(createMockStream("15","DIY vs Professional Costs", "images/NavBarIcons/renovation.svg", "TODO: Username15"));
         streamsByGenre.put("Budget Breakdown", budgetStreams);
 
         // Mock Just Chatting streams
         List<Map<String, String>> chattingStreams = new ArrayList<>();
-        chattingStreams.add(createMockStream("Home Renovation Q&A", "images/NavBarIcons/livestream.svg", "TODO: Username16"));
+        chattingStreams.add(createMockStream("16","Home Renovation Q&A", "images/NavBarIcons/livestream.svg", "TODO: Username16"));
         streamsByGenre.put("Just Chatting", chattingStreams);
 
         // Empty lists for other genres to show "no streams" message
@@ -200,8 +192,9 @@ public class StreamController {
      * @param username Username (placeholder for now)
      * @return Map representing a stream
      */
-    private Map<String, String> createMockStream(String title, String thumbnail, String username) {
+    private Map<String, String> createMockStream(String id, String title, String thumbnail, String username) {
         Map<String, String> stream = new java.util.HashMap<>();
+        stream.put("id", id);
         stream.put("title", title);
         stream.put("thumbnail", thumbnail);
         stream.put("username", username);
@@ -314,12 +307,10 @@ public class StreamController {
     /**
      * Form submission of av checks
      * @param streamId id of stream to start
-     * @param model model
      * @return stream page
      */
     @PostMapping("/stream/check")
-    public String avCheck(@RequestParam(name = "streamId") long streamId,
-                        Model model) {
+    public String avCheck(@RequestParam(name = "streamId") long streamId) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
@@ -330,6 +321,7 @@ public class StreamController {
 
         if (errored) {
             //sort error handling
+
         } else {
             streamService.startStream(streamId);
             return "redirect:/stream/" + streamId;
@@ -368,12 +360,94 @@ public class StreamController {
      * @return viewer template
      */
     @GetMapping("/stream/watch/{streamId}")
-    public String watch(@PathVariable String streamId) {
+    public String watch(@PathVariable Long streamId, Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
-        return "viewer";
+//        Livestream currentLivestream = streamService.getStreamById(streamId);
+        //mock data for testing
+        Account mockAccount =  new Account("jane@example.com", "jane","j","ghg^%^FGDVH","jane_babe");
+        mockAccount.setProfilePicture("/images/NavBarIcons/profile.svg");
+        Livestream mockLivestream = getLivestream(mockAccount);
+
+        model.addAttribute("livestream", mockLivestream);
+        return "streamViewPage";
+    }
+
+    /**
+     * Temp mock data method
+     * @param mockAccount takes a mock account
+     * @return mock livestream
+     */
+    private Livestream getLivestream(Account mockAccount) {
+//        RenovationRecord mockRecord = new RenovationRecord("mockRecord",
+//                "do some stuff to some things",
+//                List.of(),
+//                mockAccount,
+//                List.of());
+//        mockRecord.setAddress(new Address("12 Ilam Road", "Ilam", "Christchurch", "NZ", "12345"));
+//          uncomment this to test with long data strings
+        String str256 = "x".repeat(256);
+        String str512 = "y".repeat(512);
+        String suburbCityCountry128 = "s".repeat(128);
+        String postcode64 = "z".repeat(64);
+
+        RenovationRecord mockRecord = new RenovationRecord(
+                str256, // title or name
+                str512, // description
+                List.of(),
+                mockAccount,
+                List.of());
+
+        mockRecord.setAddress(new Address(str256, suburbCityCountry128, suburbCityCountry128, suburbCityCountry128, postcode64));
+        Room room1 = new Room(mockRecord);
+        room1.setName(str256);
+        Room room2 = new Room(mockRecord);
+        room2.setName(str256);
+        mockRecord.setRooms(List.of(room1, room2));
+        Task task1 = new Task(mockRecord);
+        task1.setName(str256);
+        task1.setDescription(str512);
+        task1.setRooms(List.of(room1));
+        Task task2 = new Task(mockRecord);
+        task2.setName(str256);
+        task2.setDescription(str512);
+        task2.setRooms(List.of(room2));
+        mockRecord.setTasks(List.of(task1, task2));
+        Livestream mockLivestream = new Livestream();
+        mockLivestream.setTasks(List.of(task1, task2));
+        mockLivestream.setStreamTitle(str256);
+        mockLivestream.setStreamDescription(str512);
+
+//        Room room1 = new Room(mockRecord);
+//        room1.setName("Conference Room A - Main Hall with seating for 200 attendees and modern AV equipment");
+//        Room room2 = new Room(mockRecord);
+//        room2.setName("Workshop Room B - Equipped for hands-on sessions and group activities");
+//        mockRecord.setRooms(List.of(room1, room2));
+//
+//        Task task1 = new Task(mockRecord);
+//        task1.setName("Keynote Speech by CEO");
+//        task1.setDescription("An inspiring keynote speech by our CEO highlighting the company's vision, recent achievements, and future plans to motivate and inform all attendees.");
+//        task1.setRooms(List.of(room1));
+//
+//        Task task2 = new Task(mockRecord);
+//        task2.setName("Technical Workshop");
+//        task2.setDescription("An interactive technical workshop focusing on the latest developments in our product line, including live demonstrations and Q&A sessions.");
+//        task2.setRooms(List.of(room2));
+//
+//        mockRecord.setTasks(List.of(task1, task2));
+//
+//        Livestream mockLivestream = new Livestream();
+//        mockLivestream.setTasks(List.of(task1, task2));
+//        mockLivestream.setStreamTitle("Annual Conference 2024 Livestream");
+//        mockLivestream.setStreamDescription("Join us live for the annual conference featuring keynote addresses, workshops, and panel discussions with industry leaders.");
+        mockLivestream.setRenovationRecord(mockRecord);
+        mockLivestream.setId(1L);
+        mockLivestream.setStreamGenre(genres.get(0));
+        mockLivestream.setIsActive(LivestreamState.PAUSED);
+        mockLivestream.setAccount(mockAccount);
+        return mockLivestream;
     }
 
     /**
