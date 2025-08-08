@@ -596,6 +596,7 @@ public class AccountControllerTest {
 
     @Test
     void testSubmitEditProfileForm_emptyFirstName_returnEditProfileForm() {
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(VALID_EMAIL);
         String path = accountController.submitEditProfileForm(request, "", LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, USERNAME, model);
         verify(model).addAttribute("firstNameError", "First name cannot be empty");
         verify(model).addAttribute("firstNameClass", "is-invalid");
@@ -614,6 +615,7 @@ public class AccountControllerTest {
 
     @Test
     void testSubmitEditProfileForm_invalidFirstName_returnEditProfileForm() {
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(VALID_EMAIL);
         String path = accountController.submitEditProfileForm(request, INVALID_CHARACTER_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, USERNAME, model);
         verify(model).addAttribute("firstNameError", "First name must only include letters, spaces, hyphens or apostrophes");
         verify(model).addAttribute("firstNameClass", "is-invalid");
@@ -633,6 +635,9 @@ public class AccountControllerTest {
     @Test
     void testSubmitEditProfileForm_emailExistsAndDoesntBelongToCurrentUser_returnEditProfileForm() {
         when(accountService.accountExists(VALID_EMAIL)).thenReturn(true);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(VALID_EMAIL);
+        Mockito.when(accountService.getAccountByEmail(VALID_EMAIL)).thenReturn(account);
+        Mockito.when(accountService.updateAccount()).thenReturn(account)
         String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, USERNAME, model);
         verify(model, times(1)).addAttribute(eq("emailError"), eq("This email address is already in use"));
         verify(model, times(1)).addAttribute(eq("emailClass"), eq("is-invalid"));
@@ -651,6 +656,7 @@ public class AccountControllerTest {
 
     @Test
     void testSubmitEditProfileForm_invalidStreetAddress_returnEditProfileForm() {
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(VALID_EMAIL);
         String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",INVALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, USERNAME, model);
         verify(model).addAttribute("streetAddressError", "Street address contains invalid characters.");
         verify(model).addAttribute("streetAddressClass", "is-invalid");
@@ -669,6 +675,7 @@ public class AccountControllerTest {
 
     @Test
     void testSubmitEditProfileForm_invalidCity_returnEditProfileForm() {
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(VALID_EMAIL);
         String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, VALID_SUBURB, INVALID_CITY, VALID_COUNTRY, VALID_POSTCODE, USERNAME, model);
         verify(model).addAttribute("cityError", "City contains invalid characters.");
         verify(model).addAttribute("cityClass", "is-invalid");
@@ -687,6 +694,7 @@ public class AccountControllerTest {
 
     @Test
     void testSubmitEditProfileForm_invalidSuburb_returnEditProfileForm() {
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(VALID_EMAIL);
         String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, INVALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, USERNAME, model);
         verify(model).addAttribute("suburbError", "Suburb contains invalid characters.");
         verify(model).addAttribute("suburbClass", "is-invalid");
@@ -706,6 +714,7 @@ public class AccountControllerTest {
 
     @Test
     void testSubmitEditProfileForm_invalidCountry_returnEditProfileForm() {
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(VALID_EMAIL);
         String path = accountController.submitEditProfileForm(request, VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, "/ImagePath",VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, INVALID_COUNTRY, VALID_POSTCODE, USERNAME, model);
         verify(model).addAttribute("countryError", "Country contains invalid characters.");
         verify(model).addAttribute("countryClass", "is-invalid");

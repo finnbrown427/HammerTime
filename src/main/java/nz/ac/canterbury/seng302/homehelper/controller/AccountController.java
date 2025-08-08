@@ -162,7 +162,7 @@ public class AccountController {
         } else {
             Address oldAddress = accountService.getAccountByEmail(currentUserEmail).getAddress();
             Address newAddress = addressService.save(oldAddress, streetAddress, suburb, city, country, postcode);
-            Account account = accountService.updateAccount(firstName, lastName, email, currentUserEmail, username , newAddress);
+            Account account = accountService.updateAccount(firstName, lastName, email, currentUserEmail, username.toLowerCase() , newAddress);
 
             // make a new token for the new user credentials
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
