@@ -69,6 +69,10 @@ public class StreamController {
         Account account = accountService.getAccountByEmail(accountEmail);
         Long accountId = account.getId();
 
+        if (accountService.getAccountById(accountId).getIsPrivate()) {
+            return("redirect:/profile");
+        }
+
         model.addAttribute("publicRecords", renovationRecordService.getPublicRecordsByAccountId(accountId));
         model.addAttribute("selectedTaskIds", Collections.emptyList());
         model.addAttribute("genres", genres);
@@ -305,6 +309,10 @@ public class StreamController {
             return "redirect:/login";
         }
         Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
+
+        if (accountService.getAccountById(accountId).getIsPrivate()) {
+            return("redirect:/profile");
+        }
         if (!streamService.userOwnsStream(accountId, streamId)) {
             return "redirect:/startLivestream";
         }
