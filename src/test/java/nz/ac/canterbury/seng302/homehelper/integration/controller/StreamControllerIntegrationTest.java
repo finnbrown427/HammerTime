@@ -145,6 +145,10 @@ public class StreamControllerIntegrationTest {
     void testAVCheck_UserDoesNotOwnRecord_RedirectsToStartStream() throws Exception {
         when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+        Account mockAccount = mock(Account.class);
+        when(accountService.getAccountById(anyLong())).thenReturn(mockAccount);
+        when(mockAccount.getIsPrivate()).thenReturn(false);
+
         long livestreamId = 1L;
         when(streamService.userOwnsStream(any(Long.class), eq(livestreamId))).thenReturn(false);
 
@@ -159,6 +163,10 @@ public class StreamControllerIntegrationTest {
     void testAVCheck_userDoesOwnRecord_TemplateReturned() throws Exception {
         when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+        Account mockAccount = mock(Account.class);
+        when(accountService.getAccountById(anyLong())).thenReturn(mockAccount);
+        when(mockAccount.getIsPrivate()).thenReturn(false);
+
         long streamId = 2L;
         when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(true);
 
