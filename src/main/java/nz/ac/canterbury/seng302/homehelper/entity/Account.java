@@ -79,6 +79,9 @@ public class Account {
     @JoinColumn(name = "account_id")
     private List<Livestream> streams;
 
+    @Column(nullable = false)
+    private boolean isPrivate;
+
     protected Account() {
         // JPA empty constructor
     }
@@ -90,6 +93,7 @@ public class Account {
         this.password = password;
         this.username = username;
         this.profilePicture = "/images/add_profile_image.png";
+        this.isPrivate = true;
     }
 
     public Address getAddress() {
@@ -182,6 +186,14 @@ public class Account {
 
     public void setConfirmed(boolean confirmed) {
         this.confirmed = confirmed;
+    }
+
+    public boolean getIsPrivate() {
+        return isPrivate;
+    }
+
+    public void setIsPrivate(boolean isPrivate) {
+        this.isPrivate = isPrivate;
     }
 
     @Override

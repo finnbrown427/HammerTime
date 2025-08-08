@@ -336,4 +336,27 @@ public class AccountServiceTest {
         boolean result = accountService.isNotUniqueUsername(USERNAME, aDifferentEmail);
         assertTrue(result);
     }
+
+    @Test
+    void testToggleAccountPrivacy_UserIsPrivate_ShouldSetAccountToPublic() {
+        Account mockAccount = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
+
+        when(accountRepositorySpy.save(mockAccount)).thenReturn(mockAccount);
+
+        boolean toggledPrivacy = accountService.togglePrivacy(mockAccount);
+        assertFalse(toggledPrivacy); // asserting that the privacy is NOT private after toggling
+        assertFalse(mockAccount.getIsPrivate());
+    }
+
+    @Test
+    void testToggleAccountPrivacy_UserIsPublic_ShouldSetAccountToPrivate() {
+        Account mockAccount = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
+        mockAccount.setIsPrivate(false);
+
+        when(accountRepositorySpy.save(mockAccount)).thenReturn(mockAccount);
+
+        boolean toggledPrivacy = accountService.togglePrivacy(mockAccount);
+        assertTrue(toggledPrivacy); // asserting that the privacy is private after toggling
+        assertTrue(mockAccount.getIsPrivate());
+    }
 }
