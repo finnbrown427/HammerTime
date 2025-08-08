@@ -69,6 +69,10 @@ public class StreamController {
         Account account = accountService.getAccountByEmail(accountEmail);
         Long accountId = account.getId();
 
+        if (accountService.getAccountById(accountId).getIsPrivate()) {
+            return("redirect:/profile");
+        }
+
         model.addAttribute("publicRecords", renovationRecordService.getPublicRecordsByAccountId(accountId));
         model.addAttribute("selectedTaskIds", Collections.emptyList());
         model.addAttribute("genres", genres);
@@ -229,11 +233,14 @@ public class StreamController {
         Long accountId = account.getId();
         errored = false;
 
+        if (accountService.getAccountById(accountId).getIsPrivate()) {
+            return("redirect:/profile");
+        }
+
         //Prevent only tasks without a record being selected
         if (renovationRecord == null) {
             renovationRecordTasks = Collections.emptyList();
         }
-
 
         boolean isInvalidTitle = streamValidator.isInvalidStreamTitle(streamTitle, model);
         boolean isInvalidDescription = streamValidator.isInvalidStreamDescription(streamDescription, model);
@@ -298,6 +305,10 @@ public class StreamController {
             return "redirect:/login";
         }
         Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
+
+        if (accountService.getAccountById(accountId).getIsPrivate()) {
+            return("redirect:/profile");
+        }
         if (!streamService.userOwnsStream(accountId, streamId)) {
             return "redirect:/startLivestream";
         }
@@ -314,6 +325,12 @@ public class StreamController {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
+        }
+
+        String email = accountService.getCurrentUserEmail();
+        Long accountId = accountService.getAccountByEmail(email).getId();
+        if (accountService.getAccountById(accountId).getIsPrivate()) {
+            return("redirect:/profile");
         }
         errored = false;
 
@@ -344,6 +361,7 @@ public class StreamController {
         }
 
         Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
+
         if (!streamService.userOwnsStream(accountId, id)) {
             return "redirect:/startLivestream";
         }

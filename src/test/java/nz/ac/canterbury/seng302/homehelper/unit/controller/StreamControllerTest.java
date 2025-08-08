@@ -53,6 +53,10 @@ public class StreamControllerTest {
 
         Account mockAccount = mock(Account.class);
         when(mockAccount.getId()).thenReturn(accountId);
+        when(mockAccount.getIsPrivate()).thenReturn(false);
+        httpServletRequest = mock(HttpServletRequest.class);
+        when(accountServiceSpy.getAccountById(anyLong())).thenReturn(mockAccount);
+
         when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
         when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
 
