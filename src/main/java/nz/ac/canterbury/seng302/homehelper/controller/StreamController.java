@@ -15,10 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Controller
@@ -90,11 +87,22 @@ public class StreamController {
             return "redirect:/login";
         }
 
-        // Mock data for testing - will be replaced with real data later
-        Map<String, List<Map<String, String>>> streamsByGenre = createMockStreamData();
+        HashMap<String, List<Livestream>> genreStreams = new HashMap<>();
+        for (String genre : genres) {
+            List<Livestream> genreSpecificStreams = streamService.getStreamsByGenre(genre);
+
+            // Filter out streams that are pending
+            genreSpecificStreams = genreSpecificStreams.stream()
+                    .filter(stream -> stream.getIsActive() != LivestreamState.PENDING)
+                    .sorted(Comparator.comparing(Livestream::getId).reversed())
+                    .collect(Collectors.toList());
+
+            genreStreams.put(genre, genreSpecificStreams);
+        }
+
 
         model.addAttribute("genres", genres);
-        model.addAttribute("streamsByGenre", streamsByGenre);
+        model.addAttribute("genreStreams", genreStreams);
 
         return "discoverLivestream";
     }
@@ -115,10 +123,17 @@ public class StreamController {
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
-        // Mock data for testing - will be replaced with real data later
-        Map<String, List<Map<String, String>>> streamsByGenre = createMockStreamData();
-        model.addAttribute("streamsByGenre", streamsByGenre.get(genre));
+        List<Livestream> genreSpecificStreams = streamService.getStreamsByGenre(genre);
+
+        // Filter out streams that are pending
+        genreSpecificStreams = genreSpecificStreams.stream()
+                .filter(stream -> stream.getIsActive() != LivestreamState.PENDING)
+                .sorted(Comparator.comparing(Livestream::getId).reversed())
+                .collect(Collectors.toList());
+
+
         model.addAttribute("genre", genre);
+        model.addAttribute("genreStreams", genreSpecificStreams);
 
         return "discoverLivestreamGenreSpecific";
     }

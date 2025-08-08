@@ -42,10 +42,17 @@ public class Livestream {
     )
     private List<Task> tasks;
 
-
     @Column
     private LivestreamState isActive;
 
+    @Column(name = "mock_file_path")
+    private String mockFilePath;
+
+    @Column(name = "thumbnail_path")
+    private String thumbnailPath;
+
+    @Column(name = "is_mock_data")
+    private boolean isMockData;
 
     /**
      * JPA required no-args constructor
@@ -60,6 +67,8 @@ public class Livestream {
         this.account = account;
         this.tasks = tasks;
         this.isActive = LivestreamState.PENDING;
+        this.isMockData = false;
+        this.thumbnailPath = "/images/default-thumbnail.jpeg";
     }
 
     public void setId(Long id) {
@@ -124,5 +133,29 @@ public class Livestream {
 
     public void setTasks(List<Task> tasks) {
         this.tasks = tasks;
+    }
+
+    public String getMockFilePath() {
+        return mockFilePath;
+    }
+
+    public void setMockFilePath(String mockFilePath) {
+        this.mockFilePath = mockFilePath;
+    }
+
+    public String getThumbnailPath() {
+        return thumbnailPath;
+    }
+
+    public void setThumbnailPath(String thumbnailPath) {
+        this.thumbnailPath = thumbnailPath;
+    }
+
+    public boolean getIsMockData() {
+        return isMockData;
+    }
+
+    public void setIsMockData(boolean mockData) {
+        isMockData = mockData;
     }
 }
