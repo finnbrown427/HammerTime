@@ -130,6 +130,14 @@ label {
     margin-bottom: 0;
 }
 
+/* Container for all streams - switch from flex to grid */
+.stream-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    padding-bottom: 0.5rem;
+}
+
 /* Mobile: 1 stream visible */
 @media (max-width: 575px) {
     .stream-row .stream-card {
