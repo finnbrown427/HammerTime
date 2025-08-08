@@ -19,14 +19,7 @@ public class GlobalModelAttributes {
 
     private final TagService tagService;
 
-    @Autowired
-    private AuthenticationService authenticationService;
-
-    @Autowired
-    private AccountService accountService;
-
-
-    public GlobalModelAttributes(TagService tagService) {
+    public GlobalModelAttributes(TagService tagService, AccountService accountService) {
         this.tagService = tagService;
     }
 
@@ -40,15 +33,16 @@ public class GlobalModelAttributes {
         return tagService.getAllTags().stream().map(Tag::getName).toList();
     }
 
+
     @ModelAttribute("isPrivateAccount")
     public boolean addAccountStatusToModel() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            String email = accountService.getCurrentUserEmail();
-            Account account = accountService.getAccountByEmail(email);
-            return account.getIsPrivate();
-        } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
-            return "redirect:/login";
-        }
+        return(true);
+        //Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+//        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+//            String email = accountService.getCurrentUserEmail();
+//            Account account = accountService.getAccountByEmail(email);
+//            return account.getIsPrivate();
+//        } else
+//            return true;
     }
 }

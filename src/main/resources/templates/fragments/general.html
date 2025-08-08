@@ -76,10 +76,32 @@
                     <img th:src="@{/images/NavBarIcons/livestream.svg}" alt="Livestream">
                 </button>
                 <ul class="dropdown-menu" aria-labelledby="livestreamDropdown">
-                    <li><a class="dropdown-item" th:href="@{/startLivestream}">Start Livestream</a></li>
+                    <li><a href="#" class="dropdown-item" id="startLivestreamBtn">Start Livestream</a></li>
                     <li><a class="dropdown-item" th:href="@{/discoverLivestream}">Discover Livestreams</a></li>
                 </ul>
             </div>
+
+
+
+            <!-- Modal for private account -->
+            <div class="modal fade" id="privateAccountModal" tabindex="-1" aria-labelledby="privateAccountModalLabel" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="privateAccountModalLabel">Private Account</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            You must make your account public before starting a livestream.
+                        </div>
+                        <div class="modal-footer">
+                            <a class="btn btn-primary" th:href="@{/profile/settings}">Go to Settings</a>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
 
             <!-- Renovation Dropdown -->
             <div class="dropdown me-1">
@@ -109,8 +131,35 @@
         </div>
     </div>
 </div>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    window.AccountState = {
+        isPrivateAccount: /*[[${isPrivateAccount}]]*/ []
+    }
+    /*]]>*/
+</script>
 </body>
 </html>
 
 <!-- JavaScript to toggle the search form visibility -->
 <script th:src="@{/javascript/searchBar.js}"> </script>
+
+<script>
+    const { isPrivateAccount } = window.AccountState;
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const startBtn = document.getElementById("startLivestreamBtn");
+        if (startBtn) {
+            startBtn.addEventListener("click", function (event) {
+                event.preventDefault();
+                if (typeof isPrivateAccount !== 'undefined' && isPrivateAccount) {
+                    const modal = new bootstrap.Modal(document.getElementById('privateAccountModal'));
+                    modal.show();
+                } else {
+                    window.location.href = '/startLivestream';
+                }
+            });
+        }
+    });
+</script>
