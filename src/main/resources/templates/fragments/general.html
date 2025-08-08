@@ -129,37 +129,39 @@
                 </ul>
             </div>
         </div>
+        <script th:inline="javascript">
+            /*<![CDATA[*/
+            window.AccountState = {
+                isPrivateAccount: /*[[${isPrivateAccount}]]*/ false
+            }
+            /*]]>*/
+        </script>
+
+        <script>
+            const { isPrivateAccount } = window.AccountState;
+            console.log(isPrivateAccount)
+
+            document.addEventListener("DOMContentLoaded", function () {
+                const startBtn = document.getElementById("startLivestreamBtn");
+                if (startBtn) {
+                    startBtn.addEventListener("click", function (event) {
+                        event.preventDefault();
+                        if (typeof isPrivateAccount !== 'undefined' && isPrivateAccount) {
+                            const modal = new bootstrap.Modal(document.getElementById('privateAccountModal'));
+                            modal.show();
+                        } else {
+                            window.location.href = '/startLivestream';
+                        }
+                    });
+                }
+            });
+        </script>
     </div>
 </div>
 
-<script th:inline="javascript">
-    /*<![CDATA[*/
-    window.AccountState = {
-        isPrivateAccount: /*[[${isPrivateAccount}]]*/ []
-    }
-    /*]]>*/
-</script>
 </body>
 </html>
 
 <!-- JavaScript to toggle the search form visibility -->
 <script th:src="@{/javascript/searchBar.js}"> </script>
 
-<script>
-    const { isPrivateAccount } = window.AccountState;
-
-    document.addEventListener("DOMContentLoaded", function () {
-        const startBtn = document.getElementById("startLivestreamBtn");
-        if (startBtn) {
-            startBtn.addEventListener("click", function (event) {
-                event.preventDefault();
-                if (typeof isPrivateAccount !== 'undefined' && isPrivateAccount) {
-                    const modal = new bootstrap.Modal(document.getElementById('privateAccountModal'));
-                    modal.show();
-                } else {
-                    window.location.href = '/startLivestream';
-                }
-            });
-        }
-    });
-</script>
