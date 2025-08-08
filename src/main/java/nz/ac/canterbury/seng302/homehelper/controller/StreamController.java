@@ -79,6 +79,7 @@ public class StreamController {
     /**
      * Redirects to discoverLivestream
      * Shows the discover livestreams page with all available streams organized by subbed and genre
+     * @param model To pass variables through to the view
      */
     @GetMapping("/discoverLivestream")
     public String discoverLivestream(Model model) {

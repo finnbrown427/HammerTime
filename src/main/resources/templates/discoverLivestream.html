@@ -44,7 +44,7 @@
                 <!-- Show streams if they exist -->
                 <div th:if="${streamsByGenre['Subscribed'] != null and !#lists.isEmpty(streamsByGenre['Subscribed'])}"
                      class="stream-row">
-                    <div th:each="stream : ${streamsByGenre['Subscribed']}" class="stream-card">
+                    <div th:each="stream : ${streamsByGenre['Subscribed']}" class="stream-card" tabindex="0">
                         <a th:href="@{/stream/watch/{streamId}(streamId=${stream.id})}" class="text-decoration-none">
                             <div class="card h-100 shadow-sm">
                                 <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail"
@@ -95,7 +95,7 @@
             <div class="container">
                 <div th:if="${entry.value != null and !#lists.isEmpty(entry.value)}"
                      class="stream-row">
-                    <div th:each="stream : ${entry.value}" class="stream-card">
+                    <div th:each="stream : ${entry.value}" class="stream-card" tabindex="0">
                         <div class="card h-100 shadow-sm">
                             <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail"
                                  style="height: 150px; object-fit: cover;">
@@ -158,19 +158,17 @@
                         });
                     }
 
-                    // Mobile button
-                    const buttonMobileId = 'viewMore' + genre.replace(/\s/g, '').replace('&', 'And') + 'Mobile';
-                    const buttonMobile = document.getElementById(buttonMobileId);
-                    if (buttonMobile) {
-                        buttonMobile.addEventListener('click', function () {
-                            console.log('View More ' + genre + ' Streams (Mobile)');
-                            // This will eventually navigate to a page showing all streams for that genre
-                        });
-                    }
-                }
-            }
-        )
-    });
+        // Mobile button
+        const buttonMobileId = 'viewMore' + genre.replace(/\s/g, '').replace('&', 'And') + 'Mobile';
+        const buttonMobile = document.getElementById(buttonMobileId);
+        if (buttonMobile) {
+          buttonMobile.addEventListener('click', function() {
+            console.log('View More ' + genre + ' Streams (Mobile)');
+            // This will eventually navigate to a page showing all streams for that genre
+          });
+      }
+    }});
+  });
 </script>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
