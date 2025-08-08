@@ -22,29 +22,29 @@
             </div>
         </div>
 
-    <!-- Subscribed Streams Section -->
-    <div class="card p-4 shadow-sm mb-4">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="card-title mb-0">Subscribed Streams</h4>
-        <a class="btn btn-outline-secondary btn-sm d-none d-lg-block"
-           th:href="@{/discoverLivestreamGenreSpecific(genre=${'Subscribed'})}"
-                th:class="${streamsByGenre['Subscribed'] != null and #lists.size(streamsByGenre['Subscribed']) > 5} ? 'btn btn-outline-secondary btn-sm d-none d-lg-block' : 'd-none'"
-                id="viewMoreSubscribed">
-          View More Subscribed Streams
-        </a>
-        <a class="btn btn-outline-secondary btn-sm d-block d-lg-none"
-              th:href="@{/discoverLivestreamGenreSpecific(genre=${'Subscribed'})}"
-                th:class="${streamsByGenre['Subscribed'] != null and #lists.size(streamsByGenre['Subscribed']) > 1} ? 'btn btn-outline-secondary btn-sm d-block d-lg-none' : 'd-none'"
-                id="viewMoreSubscribedMobile">
-          View More Subscribed Streams
-        </a>
-      </div>
+        <!-- Subscribed Streams Section -->
+        <div class="card p-4 shadow-sm mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="card-title mb-0">Subscribed Streams</h4>
+                <a class="btn btn-outline-secondary btn-sm d-none d-lg-block"
+                   th:href="@{/discoverLivestreamGenreSpecific(genre=${'Subscribed'})}"
+                   th:class="${streamsByGenre['Subscribed'] != null and #lists.size(streamsByGenre['Subscribed']) > 5} ? 'btn btn-outline-secondary btn-sm d-none d-lg-block' : 'd-none'"
+                   id="viewMoreSubscribed">
+                    View More Subscribed Streams
+                </a>
+                <a class="btn btn-outline-secondary btn-sm d-block d-lg-none"
+                   th:href="@{/discoverLivestreamGenreSpecific(genre=${'Subscribed'})}"
+                   th:class="${streamsByGenre['Subscribed'] != null and #lists.size(streamsByGenre['Subscribed']) > 1} ? 'btn btn-outline-secondary btn-sm d-block d-lg-none' : 'd-none'"
+                   id="viewMoreSubscribedMobile">
+                    View More Subscribed Streams
+                </a>
+            </div>
 
             <div class="container">
                 <!-- Show streams if they exist -->
                 <div th:if="${streamsByGenre['Subscribed'] != null and !#lists.isEmpty(streamsByGenre['Subscribed'])}"
                      class="stream-row">
-                    <div th:each="stream : ${streamsByGenre['Subscribed']}" class="stream-card">
+                    <div th:each="stream : ${streamsByGenre['Subscribed']}" class="stream-card" tabindex="0">
                         <a th:href="@{/stream/watch/{streamId}(streamId=${stream.id})}" class="text-decoration-none">
                             <div class="card h-100 shadow-sm">
                                 <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail"
@@ -70,32 +70,32 @@
             </div>
         </div>
 
-    <!-- Dynamic Genre Sections -->
-    <div th:each="entry : ${streamsByGenre}"
-         th:if="${entry.key != 'Subscribed'}"
-         class="card p-4 shadow-sm mb-4">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="card-title mb-0" th:text="${entry.key}">Genre Name</h4>
-        <a class="btn btn-outline-secondary btn-sm d-none d-lg-block"
-           th:href="@{/discoverLivestreamGenreSpecific(genre=${entry.key})}"
-                th:class="${entry.value != null and #lists.size(entry.value) > 5} ? 'btn btn-outline-secondary btn-sm d-none d-lg-block' : 'd-none'"
-                th:id="|viewMore${#strings.replace(entry.key, ' ', '').replace('&', 'And')}|"
-                th:text="|View More ${entry.key} Streams|">
-          View More
-        </a>
-        <a class="btn btn-outline-secondary btn-sm d-block d-lg-none"
-                th:href="@{/discoverLivestreamGenreSpecific(genre=${entry.key})}"
-                th:class="${entry.value != null and #lists.size(entry.value) > 1} ? 'btn btn-outline-secondary btn-sm d-block d-lg-none' : 'd-none'"
-                th:id="|viewMore${#strings.replace(entry.key, ' ', '').replace('&', 'And')}Mobile|"
-                th:text="|View More ${entry.key} Streams|">
-          View More
-        </a>
-      </div>
+        <!-- Dynamic Genre Sections -->
+        <div th:each="entry : ${streamsByGenre}"
+             th:if="${entry.key != 'Subscribed'}"
+             class="card p-4 shadow-sm mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="card-title mb-0" th:text="${entry.key}">Genre Name</h4>
+                <a class="btn btn-outline-secondary btn-sm d-none d-lg-block"
+                   th:href="@{/discoverLivestreamGenreSpecific(genre=${entry.key})}"
+                   th:class="${entry.value != null and #lists.size(entry.value) > 5} ? 'btn btn-outline-secondary btn-sm d-none d-lg-block' : 'd-none'"
+                   th:id="|viewMore${#strings.replace(entry.key, ' ', '').replace('&', 'And')}|"
+                   th:text="|View More ${entry.key} Streams|">
+                    View More
+                </a>
+                <a class="btn btn-outline-secondary btn-sm d-block d-lg-none"
+                   th:href="@{/discoverLivestreamGenreSpecific(genre=${entry.key})}"
+                   th:class="${entry.value != null and #lists.size(entry.value) > 1} ? 'btn btn-outline-secondary btn-sm d-block d-lg-none' : 'd-none'"
+                   th:id="|viewMore${#strings.replace(entry.key, ' ', '').replace('&', 'And')}Mobile|"
+                   th:text="|View More ${entry.key} Streams|">
+                    View More
+                </a>
+            </div>
 
             <div class="container">
                 <div th:if="${entry.value != null and !#lists.isEmpty(entry.value)}"
                      class="stream-row">
-                    <div th:each="stream : ${entry.value}" class="stream-card">
+                    <div th:each="stream : ${entry.value}" class="stream-card" tabindex="0">
                         <div class="card h-100 shadow-sm">
                             <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail"
                                  style="height: 150px; object-fit: cover;">
@@ -117,27 +117,7 @@
                 </div>
             </div>
         </div>
-      <div class="container">
-        <div th:if="${entry.value != null and !#lists.isEmpty(entry.value)}"
-             class="stream-row">
-          <div th:each="stream : ${entry.value}" class="stream-card" tabindex="0">
-            <div class="card h-100 shadow-sm">
-              <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail" style="height: 150px; object-fit: cover;">
-              <div class="card-body p-2">
-                <h6 class="card-title mb-1" th:text="${stream.title}" style="font-size: 0.9rem; line-height: 1.2;">Stream Title</h6>
-                <div class="d-flex align-items-center mt-2">
-                  <img th:src="${stream.avatar}" class="rounded-circle me-2" alt="Avatar" style="width: 24px; height: 24px;">
-                  <small class="text-muted" th:text="${stream.username}">Username</small>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div th:if="${entry.value == null or #lists.isEmpty(entry.value)}"
-             class="text-center text-muted py-4">
-          <p th:text="|There are no active ${entry.key} streams|">No streams available</p>
-        </div>
-      </div>
+
     </div>
 </div>
 
