@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -60,6 +61,10 @@ public class StreamControllerIntegrationTest {
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
         when(streamService.initialiseStream(any())).thenReturn(1L);
 
+        Account mockAccount = mock(Account.class);
+        when(accountService.getAccountById(anyLong())).thenReturn(mockAccount);
+        when(mockAccount.getIsPrivate()).thenReturn(false);
+
         mockMvc.perform(post("/startLiveStream")
                         .param("title", VALID_TITLE)
                         .param("streamDescription", VALID_DESCRIPTION)
@@ -73,6 +78,10 @@ public class StreamControllerIntegrationTest {
     void testStartLivestream_invalidTitle_returnsToStartStreamPageWithErrors() throws Exception {
         when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+
+        Account mockAccount = mock(Account.class);
+        when(accountService.getAccountById(anyLong())).thenReturn(mockAccount);
+        when(mockAccount.getIsPrivate()).thenReturn(false);
 
         mockMvc.perform(post("/startLiveStream")
                         .param("title", EMPTY_INPUT)
@@ -92,6 +101,11 @@ public class StreamControllerIntegrationTest {
     void testStartLivestream_invalidDescription_returnsToStartStreamPageWithErrors() throws Exception {
         when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+
+        Account mockAccount = mock(Account.class);
+        when(accountService.getAccountById(anyLong())).thenReturn(mockAccount);
+        when(mockAccount.getIsPrivate()).thenReturn(false);
+
         mockMvc.perform(post("/startLiveStream")
                         .param("title", VALID_TITLE)
                         .param("streamDescription", EMPTY_INPUT)
@@ -110,6 +124,10 @@ public class StreamControllerIntegrationTest {
         when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
 
+        Account mockAccount = mock(Account.class);
+        when(accountService.getAccountById(anyLong())).thenReturn(mockAccount);
+        when(mockAccount.getIsPrivate()).thenReturn(false);
+
         mockMvc.perform(post("/startLiveStream")
                         .param("title", VALID_TITLE)
                         .param("streamDescription", VALID_DESCRIPTION)
@@ -127,6 +145,10 @@ public class StreamControllerIntegrationTest {
     void testStartLivestream_invalidTitleAndDescription_returnsToStartStreamPageWithErrors() throws Exception {
         when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+
+        Account mockAccount = mock(Account.class);
+        when(accountService.getAccountById(anyLong())).thenReturn(mockAccount);
+        when(mockAccount.getIsPrivate()).thenReturn(false); // or whatever your test requires
 
         mockMvc.perform(post("/startLiveStream")
                         .param("title", EMPTY_INPUT)

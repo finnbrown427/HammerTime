@@ -49,13 +49,10 @@ public class GlobalModelAttributes {
      */
     @ModelAttribute("isPrivateAccount")
     public boolean addAccountStatusToModel() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
-            String email = accountService.getCurrentUserEmail();
-            Account account = accountService.getAccountByEmail(email);
-            if (account != null) {
-                return account.getIsPrivate();
-            }
+        String email = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountByEmail(email);
+        if (account != null) {
+            return account.getIsPrivate();
         }
         // Return private if user is not logged in, not confirmed, or account not found
         return true;

@@ -240,11 +240,14 @@ public class StreamController {
         Long accountId = account.getId();
         errored = false;
 
+        if (accountService.getAccountById(accountId).getIsPrivate()) {
+            return("redirect:/profile");
+        }
+
         //Prevent only tasks without a record being selected
         if (renovationRecord == null) {
             renovationRecordTasks = Collections.emptyList();
         }
-
 
         boolean isInvalidTitle = streamValidator.isInvalidStreamTitle(streamTitle, model);
         boolean isInvalidDescription = streamValidator.isInvalidStreamDescription(streamDescription, model);
@@ -332,6 +335,12 @@ public class StreamController {
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
+
+        String email = accountService.getCurrentUserEmail();
+        Long accountId = accountService.getAccountByEmail(email).getId();
+        if (accountService.getAccountById(accountId).getIsPrivate()) {
+            return("redirect:/profile");
+        }
         errored = false;
 
         //validation here
@@ -360,6 +369,7 @@ public class StreamController {
         }
 
         Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
+
         if (!streamService.userOwnsStream(accountId, id)) {
             return "redirect:/startLivestream";
         }
