@@ -352,3 +352,19 @@
         margin-top: 0.5rem;
     }
 }
+
+
+.stream-genre {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #841F27;
+    background-color: rgba(132, 31, 39, 0.1);
+    border: 1px solid #841F27;
+    border-radius: 100px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 0;
+}
