@@ -11,8 +11,11 @@ document.body.innerHTML = `
 global.window = window;
 global.document = document;
 
+window.AddressPageData = {
+    locationSearchUrl: 'https://api.example.com/search?query='
+}
+
 const {
-    showSuggestions,
     selectSuggestion,
 } = require('../../../../../../../../main/resources/static/javascript/addressLogic.js');
 

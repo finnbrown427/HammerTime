@@ -52,7 +52,9 @@
     </div>
 
     <script th:inline="javascript">
-        window.addressApiBaseUrl = /*[[${addressApiBaseUrl ?: '/test/api/address'}]]*/ '/api/address';
+        window.AddressPageData = {
+            addressApiBaseUrl: /*[[@{/api/address/search?query=}]]*/ ''
+        }
     </script>
     <script th:src="@{/javascript/addressLogic.js}"></script>
 </div>

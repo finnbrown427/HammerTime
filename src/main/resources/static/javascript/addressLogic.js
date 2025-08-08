@@ -2,8 +2,8 @@ let debounceTimeout;
 let allowSuggestions = false;
 let currentFocus = -1;
 
-const apiBaseUrl = window.addressApiBaseUrl;
-const locationSearchUrl = `${apiBaseUrl}/search?query=`;
+const {addressApiBaseUrl} = window.AddressPageData;
+const locationSearchUrl = addressApiBaseUrl
 
 const addressInput = document.getElementById("streetAddress");
 const suggestionsDiv = document.getElementById("suggestions");
@@ -259,7 +259,6 @@ function removeActive(items) {
 
 if (typeof module !== 'undefined') {
     module.exports = {
-        showSuggestions,
         selectSuggestion,
     };
 }
