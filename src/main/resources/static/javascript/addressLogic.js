@@ -67,8 +67,6 @@ addressInput.addEventListener("blur", () => {
     }, 200);
 });
 
-console.log("API Base URL:", window.addressApiBaseUrl);
-
 document.getElementById('streetAddress').addEventListener('input', function () {
     const query = this.value;
     clearTimeout(debounceTimeout);
@@ -155,7 +153,6 @@ function showSuggestions(suggestions, retrievedCity) {
 
         dropdown.appendChild(creditLink);
     }
-
 }
 
 function selectSuggestion(suggestion, retrievedCity) {
