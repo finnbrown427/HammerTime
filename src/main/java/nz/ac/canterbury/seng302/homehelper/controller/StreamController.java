@@ -79,13 +79,14 @@ public class StreamController {
     /**
      * Redirects to discoverLivestream
      * Shows the discover livestreams page with all available streams organized by subbed and genre
+     * @param model To pass variables through to the view
      */
     @GetMapping("/discoverLivestream")
     public String discoverLivestream(Model model) {
         logger.info("GET /discoverLivestream");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
 
@@ -96,6 +97,30 @@ public class StreamController {
         model.addAttribute("streamsByGenre", streamsByGenre);
 
         return "discoverLivestream";
+    }
+
+    /**
+     * Redirects to discoverLivestreamGenreSpecific
+     * Shows the discover livestreams page with only the chosen genre of streams displayed
+     * @param model To pass variables through to the view
+     * @param genre Specifies which genre the user is selecting to view more of
+     */
+    @GetMapping("/discoverLivestreamGenreSpecific")
+    public String discoverLivestreamGenreSpecific(
+            Model model,
+            @RequestParam String genre) {
+        logger.info("GET /discoverLivestreamGenreSpecific");
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
+            return "redirect:/login";
+        }
+        // Mock data for testing - will be replaced with real data later
+        Map<String, List<Map<String, String>>> streamsByGenre = createMockStreamData();
+        model.addAttribute("streamsByGenre", streamsByGenre.get(genre));
+        model.addAttribute("genre", genre);
+
+        return "discoverLivestreamGenreSpecific";
     }
 
     /**
