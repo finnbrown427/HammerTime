@@ -26,6 +26,8 @@ function toggleMute() {
 
     audioTrack.enabled = !audioTrack.enabled;
     isMuted = !audioTrack.enabled;
+    // Update global mute state
+    window.isMuted = isMuted;
 
     const muteIcon = document.getElementById("mute-icon");
     const basePath = muteIcon.src.substring(0, muteIcon.src.lastIndexOf('/') + 1);
