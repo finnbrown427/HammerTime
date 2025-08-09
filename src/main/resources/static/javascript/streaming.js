@@ -140,5 +140,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Only export the function if being used by Jest
 if (typeof module !== 'undefined') {
-    module.exports = { initializeMediaDevices };
+    module.exports = { initializeMediaDevices, toggleMute };
 }
