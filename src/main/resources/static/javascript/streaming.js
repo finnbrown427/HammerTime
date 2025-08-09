@@ -1,4 +1,5 @@
 let localStream = null;
+let isMuted = false;
 
 async function initializeMediaDevices() {
     try {
@@ -17,9 +18,32 @@ async function initializeMediaDevices() {
     }
 }
 
+function toggleMute() {
+    if (!localStream) return;
+
+    const audioTrack = localStream.getAudioTracks()[0];
+    if (!audioTrack) return;
+
+    audioTrack.enabled = !audioTrack.enabled;
+    isMuted = !audioTrack.enabled;
+    // Update global mute state
+    window.isMuted = isMuted;
+
+    const muteIcon = document.getElementById("mute-icon");
+    const basePath = muteIcon.src.substring(0, muteIcon.src.lastIndexOf('/') + 1);
+
+    if (isMuted) {
+        muteIcon.src = basePath + 'microphone-muted-icon.svg';
+        muteIcon.alt = "Unmute";
+    } else {
+        muteIcon.src = basePath + 'microphone-icon.svg';
+        muteIcon.alt = "Mute";
+    }
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     initializeMediaDevices();
+    document.getElementById("mute-button").addEventListener("click", toggleMute);
 
     // Ensure stream is displayed nicely
     const style = document.createElement('style');

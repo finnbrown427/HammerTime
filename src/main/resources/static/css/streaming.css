@@ -133,6 +133,7 @@
 /* Pause and mute buttons container */
 .stream-controls {
     position: absolute;
+    max-width: 150px;
     bottom: 15px;
     left: 15px;
     display: flex;

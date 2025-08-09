@@ -1,5 +1,7 @@
     function startVisualizer() {
     navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+        // Initialize the mute state
+        window.isMuted = false;
         // Get the microphone input
         // ChatGPT helped to create this for the audio visualizer
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -22,6 +24,11 @@
 
             const width = canvas.width;
             const height = canvas.height;
+            // Turns audio bars off if muted
+            if (window.isMuted){
+                canvasCtx.clearRect(0,0, width, height);
+                return;
+            }
 
             canvasCtx.clearRect(0, 0, width, height);
 
