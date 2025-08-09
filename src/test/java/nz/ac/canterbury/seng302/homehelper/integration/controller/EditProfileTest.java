@@ -87,6 +87,8 @@ public class EditProfileTest {
     private static final String JOHN_FNAME = "john";
     private static final String DOE_LNAME = "Doe";
     private static final String USERNAME = "spikyhair";
+    private static final String DIFFERENT_USERNAME = "theboss";
+
 
 
 
@@ -534,4 +536,63 @@ public class EditProfileTest {
     }
 
 
+    @Test
+    @Transactional
+    void submitForm_NonUniqueUsername_DoesntEditProfile() throws Exception {
+        //Form is submitted with valid data
+        mockMvc.perform(post("/register")
+                .param("firstName", JOHN_FNAME)
+                .param("lastName", DOE_LNAME)
+                .param("username", JOHN_EMAIL)
+                .param("password", TEST_PASSWORD)
+                .param("confirmPassword", TEST_PASSWORD)
+                .param("streetAddress", STREET_ADDRESS)
+                .param("suburb", SUBURB)
+                .param("city", CITY)
+                .param("country", COUNTRY)
+                .param("postcode", POSTCODE)
+                .param("accountUsername", USERNAME));
+
+        mockMvc.perform(post("/register")
+                .param("firstName", JANE_EMAIL)
+                .param("lastName", DOE_LNAME)
+                .param("username", JANE_EMAIL)
+                .param("password", TEST_PASSWORD)
+                .param("confirmPassword", TEST_PASSWORD)
+                .param("streetAddress", STREET_ADDRESS)
+                .param("suburb", SUBURB)
+                .param("city", CITY)
+                .param("country", COUNTRY)
+                .param("postcode", POSTCODE)
+                .param("accountUsername", DIFFERENT_USERNAME));
+
+
+        // Check the account has been added to persistence and has correct values
+        Account retrievedUser = accountService.getAccountByEmail(JOHN_EMAIL);
+        assertNotNull(retrievedUser);
+
+        mockMvc.perform(post("/editProfile")
+                        .param("firstName", "Good Name")
+                        .param("lastName", "Bleep")
+                        .param("username", JANE_EMAIL)
+                        .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
+                        .param("streetAddress", STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", DIFFERENT_USERNAME))
+                .andExpect(status().is2xxSuccessful())
+                .andExpect(view().name("editProfilePage"));
+
+        // Check the account hasn't been updated
+        Account editedAccount = accountService.getAccountByEmail(JANE_EMAIL);
+        assertNull(editedAccount);
+
+        assertEquals(JOHN_EMAIL, retrievedUser.getEmail());
+        assertEquals(DOE_LNAME, retrievedUser.getLName());
+        assertEquals(JOHN_FNAME, retrievedUser.getFName());
     }
+
+
+}
