@@ -1,5 +1,6 @@
 let localStream = null;
 let isMuted = false;
+let streamStartTime;
 
 async function initializeMediaDevices() {
     try {
@@ -41,9 +42,41 @@ function toggleMute() {
     }
 }
 
+function startStreamTimer() {
+    streamStartTime = Date.now();
+    updateStreamTimer();
+    setInterval(updateStreamTimer, 1000);
+}
+
+function updateStreamTimer() {
+    const currentTime = Date.now();
+    const elapsedStreamTime = currentTime - streamStartTime;
+
+    const seconds = Math.floor((elapsedStreamTime / 1000) % 60);
+    const minutes = Math.floor((elapsedStreamTime / (1000 * 60)) % 60);
+    const hours = Math.floor((elapsedStreamTime / (1000 * 60 * 60)) % 24);
+
+    let formattedTime;
+    if (hours > 99) {
+        // Handling for super long streams
+        const days = Math.floor(hours / 24);
+        const remainingHours = hours % 24;
+        formattedTime = `${days}d ${remainingHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    } else {
+        formattedTime = [
+            hours.toString().padStart(2, '0'),
+            minutes.toString().padStart(2, '0'),
+            seconds.toString().padStart(2, '0')
+        ].join(':');
+    }
+    document.querySelector('.stream-timer').textContent = formattedTime;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initializeMediaDevices();
     document.getElementById("mute-button").addEventListener("click", toggleMute);
+
+    startStreamTimer();
 
     // Ensure stream is displayed nicely
     const style = document.createElement('style');
