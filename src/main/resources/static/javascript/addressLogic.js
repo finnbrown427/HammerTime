@@ -71,8 +71,6 @@ document.getElementById('streetAddress').addEventListener('input', function () {
     const query = this.value;
     clearTimeout(debounceTimeout);
 
-    const fullUrl = `${locationSearchUrl}${encodeURIComponent(query)}`;
-
     debounceTimeout = setTimeout(function () {
         if (query.length > 1) {
             fetch(`${locationSearchUrl}${encodeURIComponent(query)}`)
@@ -141,7 +139,6 @@ function showSuggestions(suggestions, retrievedCity) {
             item.tabIndex = 0;
             dropdown.appendChild(item);
         });
-        // Add LocationIQ link at the bottom
         const creditLink = document.createElement('a');
         creditLink.href = "https://www.geoapify.com/";
         creditLink.textContent = 'Powered by Geoapify';
@@ -155,7 +152,7 @@ function showSuggestions(suggestions, retrievedCity) {
     }
 }
 
-function selectSuggestion(suggestion, retrievedCity) {
+function selectSuggestion(suggestion) {
     const addr = suggestion.address || {};
     document.getElementById('streetAddress').value = addr.address_line1 || '';
     document.getElementById('suburb').value = addr.suburb || '';

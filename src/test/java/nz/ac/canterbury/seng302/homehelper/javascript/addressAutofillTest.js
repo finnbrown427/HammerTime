@@ -58,13 +58,6 @@ describe('U18 - AC14: Address Autofill Test', () => {
     });
 
 
-    // test('showSuggestions renders only Geoapify link when no suggestions', () => {
-    //     global.allowSuggestions = true;
-    //     showSuggestions([]);
-    //     const dropdown = document.getElementById('suggestions');
-    //     expect(dropdown.innerHTML).not.toContain('No location suggestions are available.');
-    // });
-
     test('selecting a suggestion fills in correct address fields', () => {
         const suggestion = {
             address: {
