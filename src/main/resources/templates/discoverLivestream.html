@@ -27,12 +27,12 @@
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h4 class="card-title mb-0">Subscribed Streams</h4>
                 <button class="btn btn-outline-secondary btn-sm d-none d-lg-block"
-                        th:class="${genreStreams['Subscribed'] != null and #lists.size(genreStreams['Subscribed']) > 5} ? 'btn btn-outline-secondary btn-sm d-none d-lg-block' : 'd-none'"
+                        th:class="${genreStreams['Subscribed'] != null and #lists.size(genreStreams['Subscribed']) > 5} ? 'btn btn-outline-secondary btn-sm d-none d-xl-block' : 'd-none'"
                         id="viewMoreSubscribed">
                     View More Subscribed Streams
                 </button>
                 <button class="btn btn-outline-secondary btn-sm d-block d-lg-none"
-                        th:class="${genreStreams['Subscribed'] != null and #lists.size(genreStreams['Subscribed']) > 1} ? 'btn btn-outline-secondary btn-sm d-block d-lg-none' : 'd-none'"
+                        th:class="${genreStreams['Subscribed'] != null and #lists.size(genreStreams['Subscribed']) > 1} ? 'btn btn-outline-secondary btn-sm d-block d-xl-none' : 'd-none'"
                         id="viewMoreSubscribedMobile">
                     View More Subscribed Streams
                 </button>
@@ -75,13 +75,13 @@
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h4 class="card-title mb-0" th:text="${entry.key}">Genre Name</h4>
                 <button class="btn btn-outline-secondary btn-sm d-none d-lg-block"
-                        th:class="${entry.value != null and #lists.size(entry.value) > 5} ? 'btn btn-outline-secondary btn-sm d-none d-lg-block' : 'd-none'"
+                        th:class="${entry.value != null and #lists.size(entry.value) > 5} ? 'btn btn-outline-secondary btn-sm d-none d-xl-block' : 'd-none'"
                         th:id="|viewMore${#strings.replace(entry.key, ' ', '').replace('&', 'And')}|"
                         th:text="|View More ${entry.key} Streams|">
                     View More
                 </button>
                 <button class="btn btn-outline-secondary btn-sm d-block d-lg-none"
-                        th:class="${entry.value != null and #lists.size(entry.value) > 1} ? 'btn btn-outline-secondary btn-sm d-block d-lg-none' : 'd-none'"
+                        th:class="${entry.value != null and #lists.size(entry.value) > 1} ? 'btn btn-outline-secondary btn-sm d-block d-xl-none' : 'd-none'"
                         th:id="|viewMore${#strings.replace(entry.key, ' ', '').replace('&', 'And')}Mobile|"
                         th:text="|View More ${entry.key} Streams|">
                     View More
@@ -159,7 +159,7 @@
                 const buttonMobile = document.getElementById(buttonMobileId);
                 if (buttonMobile) {
                     buttonMobile.addEventListener('click', function () {
-                        window.location = baseUrl + encodeURIComponent(genre);
+                        window.location = baseUrl + "?genre=" + encodeURIComponent(genre);
                     });
                 }
             }
