@@ -191,8 +191,11 @@ public class AccountController {
         }
 
         String username = authentication.getName();
+        logger.error("{}{}", username, "#".repeat(200));
         Account account = accountService.getAccountByEmail(username);
+        logger.error("{}{}", account, "#".repeat(200));
         model.addAttribute("account", account);
+        logger.error("{}{}", "#".repeat(200), account.getProfilePicture());
         return "editProfilePage";
     }
 
@@ -453,10 +456,26 @@ public class AccountController {
         boolean errored = false;
         email = email.toLowerCase();
         boolean accountExists = accountService.accountExists(email);
+        Account account1 = accountService.getAccountByEmail(email);
+        logger.error("The account clearly exists here {}", account1.getEmail());
+
         errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, false, false, true);
         if (!errored && accountExists) {
             boolean isValidPasswordForAccount = accountService.isValidPassword(email,password);
             errored = passwordValidator.validatePassword(password, "", model, null, errored, false, true, accountExists, isValidPasswordForAccount, false, false);
+            logger.error("PasswordError: {}, ConfirmPasswordError: {}, OldPasswordError: {}, GeneralError: {}, PasswordClass: {}, ConfirmPasswordClass: {}, OldPasswordClass: {}, EmailClass: {} {}",
+                    model.getAttribute("passwordError"),
+                    model.getAttribute("confirmPasswordError"),
+                    model.getAttribute("oldPasswordError"),
+                    model.getAttribute("generalError"),
+                    model.getAttribute("passwordClass"),
+                    model.getAttribute("confirmPasswordClass"),
+                    model.getAttribute("oldPasswordClass"),
+                    model.getAttribute("emailClass"),
+                    "#".repeat(100)
+            );
+            logger.error("Yet it clearly has some form of error here with the email/password combination");
+
         }
         if (errored) {
             model.addAttribute("emailAddress", email); // This is how we pass through the users inputs to the refreshed page
@@ -466,7 +485,6 @@ public class AccountController {
 
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(email, password, account.getAuthorities());
         Authentication authentication = authenticationManager.authenticate(token);
-
         if (authentication.isAuthenticated()) {
             SecurityContextHolder.getContext().setAuthentication(authentication);
             request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());

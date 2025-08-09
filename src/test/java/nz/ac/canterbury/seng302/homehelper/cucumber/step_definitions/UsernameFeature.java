@@ -1,5 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
+import io.cucumber.java.After;
+import io.cucumber.java.Before;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -8,6 +10,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import org.junit.jupiter.api.Assertions;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
@@ -16,9 +19,8 @@ import org.springframework.test.web.servlet.MvcResult;
 import java.io.UnsupportedEncodingException;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.anonymous;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
@@ -38,15 +40,32 @@ public class UsernameFeature {
     private String currentUsername;
     MockHttpSession session;
 
-    @Given("I create a new user with first name {string}, last name {string}, email {string}, password {string} and " +
-            "username {string} then confirm the account")
-    public void i_create_a_new_user(String firstName, String lastName, String email, String password, String username) {
-        Account account = new Account(email, firstName, lastName, password, username);
-        accountService.addAccount(account);
-        account.grantAuthority("ROLE_CONFIRMED");
-        String confirmationCode = account.getConfirmationCode();
-        accountService.confirmAccount(account, confirmationCode, null);
-    }
+
+    //This method is used as a makeshift Background, but doesn't need to apply to all steps in the feature
+//    @Before("@requiresAccount")
+//    public void editProfileSetup () throws Exception {
+//
+//        currentEmail = "bondjames@gmail.com";
+//        String firstName = "James";
+//        String lastName = "Bond";
+//        String password = "P4$$word";
+//        currentUsername = "unique-username007";
+//
+//        iMakeNewUserWithFirstNameLastNameEmailPasswordAndValidUsernameUsernameAndClickTheButton(firstName,lastName,currentEmail,password,currentUsername);
+//        iLogInWithEmailAndPassword(currentEmail, password);
+//    }
+
+//
+//    @Given("I create a new user with first name {string}, last name {string}, email {string}, password {string} and " +
+//            "username {string} then confirm the account")
+//    public void i_create_a_new_user(String firstName, String lastName, String email, String password, String username) {
+//        Account account = new Account(email, firstName, lastName, password, username);
+//        accountService.addAccount(account);
+//        account.grantAuthority("ROLE_CONFIRMED");
+//        String confirmationCode = account.getConfirmationCode();
+//        accountService.confirmAccount(account, confirmationCode, null);
+//        assertNotNull(accountRepository.findByEmail(email));
+//    }
 
     @Given("I on the website and am currently logged out")
     public void iOnTheWebsiteAmCurrentlyLoggedOut() throws Exception {
@@ -142,6 +161,9 @@ public class UsernameFeature {
 
     @And("I log in with email {string} and password {string}")
     public void iLogInWithEmailAndPassword(String email, String password) throws Exception {
+
+        assertNotNull(accountRepository.findByEmail(email)); //This passes
+
         result = mockMvc.perform(post("/login")
                         .param("username", email)
                         .param("password", password)
@@ -214,6 +236,51 @@ public class UsernameFeature {
                 content.contains("name=\"username\"") || content.contains("id=\"username\""),
                 "Username input field not found in the response."
         );
+    }
+
+
+    @Given("I navigate to the edit profile page")
+    public void i_navigate_to_the_edit_profile_page() throws Exception {
+
+
+        result = mockMvc.perform(get("/editProfile")
+                        .with(csrf())
+                        .session(session))
+                .andExpect(status().isOk())
+                .andReturn();
+        String content = result.getResponse().getContentAsString();
+
+        assertTrue(
+                content.contains("name=\"accountUsername\"") || content.contains("id=\"accountUsername\""),
+                "Username input field not found in the response."
+        );
+    }
+
+    @When("I try to edit my details with first name {string}, last {string}, email {string}, and username {string}")
+    public void i_try_to_edit_my_details_with_first_name_last_email_and_username(String fname, String lname, String email, String newUsername)  throws Exception {
+        result = mockMvc.perform(post("/editProfile")
+                        .session(session)
+                        .with(csrf())
+                        .param("firstName", fname)
+                        .param("lastName", lname)
+                        .param("username", email)
+                        .param("accountUsername", newUsername))
+                .andExpect(status().is3xxRedirection())
+                .andReturn();
+    }
+
+    @Then("My details are not updated")
+    public void my_details_are_not_updated() {
+        Account account = accountService.getAccountByEmail(currentEmail);
+        assertNotNull(account);
+        assertEquals(currentUsername, account.getUsername());
+    }
+
+    @Then("My details are updated")
+    public void my_details_are_updated() {
+        Account account = accountService.getAccountByEmail(currentEmail);
+        assertNotNull(account);
+        assertNotEquals(currentUsername, account.getUsername());
     }
 
 }
