@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 
-const { initializeMediaDevices } = require('../../../../../../../../main/resources/static/javascript/streaming.js');
+const { initializeMediaDevices,  startStreamTimer, updateStreamTimer } = require('../../../../../../../../main/resources/static/javascript/streaming.js');
 
 describe('U7003 - AC3: Active Live Stream Video Preview Test', () => {
     beforeEach(() => {
@@ -11,6 +11,7 @@ describe('U7003 - AC3: Active Live Stream Video Preview Test', () => {
             <video style="width: 100%; height: auto; object-fit: contain;" id="videoPreview" autoplay muted
                    playsinline></video>
             <p class="viewer-count p-1 small">Viewer count: 0</p>
+            <p class="stream-timer p-1 small">00:00:00</p>
             <div style="position: absolute; bottom: 10px; right: 10px; z-index: 10;"></div>
             <div class="stream-controls">
                 <button class="pause-stream-button">
@@ -53,6 +54,12 @@ describe('U7003 - AC3: Active Live Stream Video Preview Test', () => {
         // Reset mocks and set up stream
         jest.clearAllMocks();
     });
+
+    function mockDateNow(value) {
+        const spy = jest.spyOn(global.Date, 'now');
+        spy.mockImplementation(() => value);
+        return spy;
+    }
 
     afterEach(() => {
         document.body.innerHTML = '';
@@ -111,4 +118,68 @@ describe('U7003 - AC3: Active Live Stream Video Preview Test', () => {
         expect(isMuted).toBe(false)
     })
 
+    test('timer element exists in the DOM', () => {
+        const timerElement = document.querySelector('.stream-timer');
+        expect(timerElement).not.toBeNull();
+        expect(timerElement.textContent).toBe('00:00:00');
+    });
+
+    test('timer starts with correct initial format', () => {
+        const timerElement = document.createElement('p');
+        timerElement.className = 'stream-timer';
+        document.body.appendChild(timerElement);
+
+        const mockDate = new Date(2067, 0, 1, 0, 0, 0);
+        jest.spyOn(global.Date, 'now').mockImplementation(() => mockDate.getTime());
+
+        startStreamTimer();
+
+        expect(document.querySelector('.stream-timer').textContent).toBe('00:00:00');
+    });
+
+    test('timer updates correctly after time passes', () => {
+        const startTime = new Date(2067, 0, 1, 0, 0, 0).getTime();
+        const currentTime = new Date(2067, 0, 1, 0, 0, 10).getTime();
+
+        mockDateNow(startTime);
+        startStreamTimer();
+        jest.clearAllTimers();
+        mockDateNow(currentTime);
+        updateStreamTimer();
+
+        expect(document.querySelector('.stream-timer').textContent).toBe('00:00:10');
+    });
+
+    test('timer format handles hours correctly', () => {
+        const startTime = new Date(2067, 0, 1, 0, 0, 0).getTime();
+        mockDateNow(startTime);
+
+        startStreamTimer();
+
+        jest.clearAllTimers();
+
+        const laterTime = new Date(2067, 0, 1, 3, 25, 45).getTime();
+        mockDateNow(laterTime);
+
+        updateStreamTimer();
+
+        expect(document.querySelector('.stream-timer').textContent).toBe('03:25:45');
+    });
+
+    test('timer handles very long streams', () => {
+        const startTime = new Date(2067, 0, 1, 0, 0, 0).getTime();
+        mockDateNow(startTime);
+
+        startStreamTimer();
+
+        jest.clearAllTimers();
+
+        const laterTime = new Date(2067, 0, 5, 4, 0, 0).getTime();
+        mockDateNow(laterTime);
+
+        updateStreamTimer();
+
+        const formattedTime = document.querySelector('.stream-timer').textContent;
+        expect(formattedTime).toContain('d');
+    });
 });

@@ -54,7 +54,7 @@ function updateStreamTimer() {
 
     const seconds = Math.floor((elapsedStreamTime / 1000) % 60);
     const minutes = Math.floor((elapsedStreamTime / (1000 * 60)) % 60);
-    const hours = Math.floor((elapsedStreamTime / (1000 * 60 * 60)) % 24);
+    const hours = Math.floor((elapsedStreamTime / (1000 * 60 * 60)));
 
     let formattedTime;
     if (hours > 99) {
@@ -140,5 +140,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Only export the function if being used by Jest
 if (typeof module !== 'undefined') {
-    module.exports = { initializeMediaDevices, toggleMute };
+    module.exports = { initializeMediaDevices, startStreamTimer, updateStreamTimer };
 }
