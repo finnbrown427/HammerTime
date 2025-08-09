@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -13,14 +14,18 @@ import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.StreamService;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.util.List;
@@ -75,6 +80,10 @@ public class StreamControllerIntegrationTest {
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
         when(streamService.initialiseStream(any())).thenReturn(1L);
 
+        Account mockAccount = mock(Account.class);
+        when(accountService.getAccountById(anyLong())).thenReturn(mockAccount);
+        when(mockAccount.getIsPrivate()).thenReturn(false);
+
         mockMvc.perform(post("/startLiveStream")
                         .param("title", VALID_TITLE)
                         .param("streamDescription", VALID_DESCRIPTION)
@@ -88,6 +97,10 @@ public class StreamControllerIntegrationTest {
     void testStartLivestream_invalidTitle_returnsToStartStreamPageWithErrors() throws Exception {
         when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+
+        Account mockAccount = mock(Account.class);
+        when(accountService.getAccountById(anyLong())).thenReturn(mockAccount);
+        when(mockAccount.getIsPrivate()).thenReturn(false);
 
         mockMvc.perform(post("/startLiveStream")
                         .param("title", EMPTY_INPUT)
@@ -107,6 +120,11 @@ public class StreamControllerIntegrationTest {
     void testStartLivestream_invalidDescription_returnsToStartStreamPageWithErrors() throws Exception {
         when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+
+        Account mockAccount = mock(Account.class);
+        when(accountService.getAccountById(anyLong())).thenReturn(mockAccount);
+        when(mockAccount.getIsPrivate()).thenReturn(false);
+
         mockMvc.perform(post("/startLiveStream")
                         .param("title", VALID_TITLE)
                         .param("streamDescription", EMPTY_INPUT)
@@ -124,6 +142,10 @@ public class StreamControllerIntegrationTest {
     void testStartLivestream_invalidGenre_returnsToStartStreamPageWithErrors() throws Exception {when(accountService.getAccountByEmail(anyString())).thenReturn(mock(nz.ac.canterbury.seng302.homehelper.entity.Account.class));
         when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+
+        Account mockAccount = mock(Account.class);
+        when(accountService.getAccountById(anyLong())).thenReturn(mockAccount);
+        when(mockAccount.getIsPrivate()).thenReturn(false);
 
         mockMvc.perform(post("/startLiveStream")
                         .param("title", VALID_TITLE)
@@ -143,6 +165,10 @@ public class StreamControllerIntegrationTest {
         when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
 
+        Account mockAccount = mock(Account.class);
+        when(accountService.getAccountById(anyLong())).thenReturn(mockAccount);
+        when(mockAccount.getIsPrivate()).thenReturn(false); // or whatever your test requires
+
         mockMvc.perform(post("/startLiveStream")
                         .param("title", EMPTY_INPUT)
                         .param("streamDescription", EMPTY_INPUT)
@@ -160,6 +186,10 @@ public class StreamControllerIntegrationTest {
     void testAVCheck_UserDoesNotOwnRecord_RedirectsToStartStream() throws Exception {
         when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+        Account mockAccount = mock(Account.class);
+        when(accountService.getAccountById(anyLong())).thenReturn(mockAccount);
+        when(mockAccount.getIsPrivate()).thenReturn(false);
+
         long livestreamId = 1L;
         when(streamService.userOwnsStream(any(Long.class), eq(livestreamId))).thenReturn(false);
 
@@ -174,6 +204,10 @@ public class StreamControllerIntegrationTest {
     void testAVCheck_userDoesOwnRecord_TemplateReturned() throws Exception {
         when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+        Account mockAccount = mock(Account.class);
+        when(accountService.getAccountById(anyLong())).thenReturn(mockAccount);
+        when(mockAccount.getIsPrivate()).thenReturn(false);
+
         long streamId = 2L;
         when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(true);
 
@@ -273,6 +307,36 @@ public class StreamControllerIntegrationTest {
                         .with(csrf()))
                 .andExpect(status().is4xxClientError()); // Expecting 401 Unauthorized
 
+    }
+
+    @Test
+    @WithMockUser()
+    void testNavigateToViewStreamPage_UserIsNotSignedIn_UserIsDirectedToLoginPage() throws Exception {
+        long streamId = 2L;
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+        when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(false);
+
+        mockMvc.perform(get("/stream/watch/{streamId}", streamId)
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testNavigateToViewStreamPage_UserIsSignedIn_UserIsDirectedToViewStreamPage() throws Exception {
+        long streamId = 2L;
+        MockHttpSession session = new MockHttpSession();
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+        when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(false);
+
+        mockMvc.perform(get("/stream/watch/{streamId}", streamId)
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("streamViewPage"));
     }
 
     @Test
