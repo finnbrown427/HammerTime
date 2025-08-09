@@ -51,6 +51,19 @@ and no account is created.
       | "'user'"                |
 
 
+#  Scenario: AC4 - Given I am on the edit profile form, when I input a blank or empty username and click the "Submit" button,
+#  then I see an error message saying "Username cannot be empty" and the account is not updated.
+#  Scenario: AC5 - Given I am on the edit profile form, when I input a username with characters that are not
+#  letters, numbers, hyphens, or underscores and click the "Submit" button, then I see an error message saying
+#  "Username must only include letters, numbers, hyphens or underscores" and the account is not updated.
+#  Scenario: AC9 - Given I am on the edit profile form, when I enter a username that matches an existing username
+#  (ignoring case) and click the "Submit" button, then I am shown an error message “Usernames must be unique” and the account is not updated.
+#  Scenario: AC11 - Given I am on the edit profile form, when I enter a username that is not between 3 and 32 characters
+#  and click the "Submit" button, then I see an error message saying "Please enter a username between 3 and 32 characters" and the account is not updated.
+#  Scenario: AC13 - Given I am on the edit profile form, when I enter a username with capital letters in it and click
+#  the "Submit" button, the account is updated and the username is converted to all lowercase.
+
+
   Scenario: AC6 - Given I am logged in, when I go to the profile page, then I see my username displayed with an “@” in front of it.
     Given there is an existing user with email "jackc@gmail.com" and password "P4$$word" with username "flappy_bird69"
     And I log in with email "jackc@gmail.com" and password "P4$$word"
