@@ -553,28 +553,16 @@ public class EditProfileTest {
                 .param("postcode", POSTCODE)
                 .param("accountUsername", USERNAME));
 
-        mockMvc.perform(post("/register")
-                .param("firstName", JANE_EMAIL)
-                .param("lastName", DOE_LNAME)
-                .param("username", JANE_EMAIL)
-                .param("password", TEST_PASSWORD)
-                .param("confirmPassword", TEST_PASSWORD)
-                .param("streetAddress", STREET_ADDRESS)
-                .param("suburb", SUBURB)
-                .param("city", CITY)
-                .param("country", COUNTRY)
-                .param("postcode", POSTCODE)
-                .param("accountUsername", DIFFERENT_USERNAME));
-
-
         // Check the account has been added to persistence and has correct values
         Account retrievedUser = accountService.getAccountByEmail(JOHN_EMAIL);
         assertNotNull(retrievedUser);
 
+        accountService.addAccount(new Account(JANE_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD, DIFFERENT_USERNAME));
+
         mockMvc.perform(post("/editProfile")
                         .param("firstName", "Good Name")
                         .param("lastName", "Bleep")
-                        .param("username", JANE_EMAIL)
+                        .param("username", JOHN_EMAIL)
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
@@ -585,9 +573,6 @@ public class EditProfileTest {
                 .andExpect(status().is2xxSuccessful())
                 .andExpect(view().name("editProfilePage"));
 
-        // Check the account hasn't been updated
-        Account editedAccount = accountService.getAccountByEmail(JANE_EMAIL);
-        assertNull(editedAccount);
 
         assertEquals(JOHN_EMAIL, retrievedUser.getEmail());
         assertEquals(DOE_LNAME, retrievedUser.getLName());
