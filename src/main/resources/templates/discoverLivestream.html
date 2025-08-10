@@ -27,35 +27,35 @@
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h4 class="card-title mb-0">Subscribed Streams</h4>
                 <a class="btn btn-outline-secondary btn-sm d-none d-lg-block"
-                   th:href="@{/discoverLivestreamGenreSpecific(genre=${'Subscribed'})}"
-                   th:class="${streamsByGenre['Subscribed'] != null and #lists.size(streamsByGenre['Subscribed']) > 5} ? 'btn btn-outline-secondary btn-sm d-none d-lg-block' : 'd-none'"
-                   id="viewMoreSubscribed">
+                       th:class="${genreStreams['Subscribed'] != null and #lists.size(genreStreams['Subscribed']) > 5} ? 'btn btn-outline-secondary btn-sm d-none d-xl-block' : 'd-none'"
+                       th:href="@{/discoverLivestreamGenreSpecific(genre=${'Subscribed'})}"
+                       id="viewMoreSubscribed">
                     View More Subscribed Streams
                 </a>
                 <a class="btn btn-outline-secondary btn-sm d-block d-lg-none"
-                   th:href="@{/discoverLivestreamGenreSpecific(genre=${'Subscribed'})}"
-                   th:class="${streamsByGenre['Subscribed'] != null and #lists.size(streamsByGenre['Subscribed']) > 1} ? 'btn btn-outline-secondary btn-sm d-block d-lg-none' : 'd-none'"
-                   id="viewMoreSubscribedMobile">
+                       th:class="${genreStreams['Subscribed'] != null and #lists.size(genreStreams['Subscribed']) > 1} ? 'btn btn-outline-secondary btn-sm d-block d-xl-none' : 'd-none'"
+                       th:href="@{/discoverLivestreamGenreSpecific(genre=${'Subscribed'})}"
+                       id="viewMoreSubscribedMobile">
                     View More Subscribed Streams
                 </a>
             </div>
 
             <div class="container">
                 <!-- Show streams if they exist -->
-                <div th:if="${streamsByGenre['Subscribed'] != null and !#lists.isEmpty(streamsByGenre['Subscribed'])}"
+                <div th:if="${genreStreams['Subscribed'] != null and !#lists.isEmpty(genreStreams['Subscribed'])}"
                      class="stream-row">
-                    <div th:each="stream : ${streamsByGenre['Subscribed']}" class="stream-card" tabindex="0">
+                    <div th:each="stream : ${genreStreams['Subscribed']}" class="stream-card">
                         <a th:href="@{/stream/watch/{streamId}(streamId=${stream.id})}" class="text-decoration-none">
                             <div class="card h-100 shadow-sm">
-                                <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail"
+                                <img th:src="@{${stream.thumbnailPath}}" class="card-img-top" alt="Stream thumbnail"
                                      style="height: 150px; object-fit: cover;">
                                 <div class="card-body p-2">
                                     <h6 class="card-title mb-1" th:text="${stream.title}"
-                                        style="font-size: 0.9rem; line-height: 1.2;">Stream Title</h6>
+                                        style="font-size: 0.9rem; line-height: 1.2; color: black;">Stream Title</h6>
                                     <div class="d-flex align-items-center mt-2">
-                                        <img th:src="${stream.avatar}" class="rounded-circle me-2" alt="Avatar"
+                                        <img th:src="@{${stream.account.profilePicture}}" class="rounded-circle me-2" alt="Avatar"
                                              style="width: 24px; height: 24px;">
-                                        <small class="text-muted" th:text="${stream.username}">Username</small>
+                                        <small class="text-muted" th:text="${stream.account.username}">Username</small>
                                     </div>
                                 </div>
                             </div>
@@ -63,31 +63,31 @@
                     </div>
                 </div>
                 <!-- Show no streams message if empty -->
-                <div th:if="${streamsByGenre['Subscribed'] == null or #lists.isEmpty(streamsByGenre['Subscribed'])}"
+                <div th:if="${genreStreams['Subscribed'] == null or #lists.isEmpty(genreStreams['Subscribed'])}"
                      class="text-center text-muted py-4">
-                    <p>There are no active subscribed streams</p>
+                    <p>There are no active Subscribed streams</p>
                 </div>
             </div>
         </div>
 
         <!-- Dynamic Genre Sections -->
-        <div th:each="entry : ${streamsByGenre}"
+        <div th:each="entry : ${genreStreams}"
              th:if="${entry.key != 'Subscribed'}"
              class="card p-4 shadow-sm mb-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h4 class="card-title mb-0" th:text="${entry.key}">Genre Name</h4>
                 <a class="btn btn-outline-secondary btn-sm d-none d-lg-block"
-                   th:href="@{/discoverLivestreamGenreSpecific(genre=${entry.key})}"
-                   th:class="${entry.value != null and #lists.size(entry.value) > 5} ? 'btn btn-outline-secondary btn-sm d-none d-lg-block' : 'd-none'"
-                   th:id="|viewMore${#strings.replace(entry.key, ' ', '').replace('&', 'And')}|"
-                   th:text="|View More ${entry.key} Streams|">
+                        th:class="${entry.value != null and #lists.size(entry.value) > 5} ? 'btn btn-outline-secondary btn-sm d-none d-xl-block' : 'd-none'"
+                        th:href="@{/discoverLivestreamGenreSpecific(genre=${entry.key})}"
+                        th:id="|viewMore${#strings.replace(entry.key, ' ', '').replace('&', 'And')}|"
+                        th:text="|View More ${entry.key} Streams|">
                     View More
                 </a>
                 <a class="btn btn-outline-secondary btn-sm d-block d-lg-none"
-                   th:href="@{/discoverLivestreamGenreSpecific(genre=${entry.key})}"
-                   th:class="${entry.value != null and #lists.size(entry.value) > 1} ? 'btn btn-outline-secondary btn-sm d-block d-lg-none' : 'd-none'"
-                   th:id="|viewMore${#strings.replace(entry.key, ' ', '').replace('&', 'And')}Mobile|"
-                   th:text="|View More ${entry.key} Streams|">
+                        th:class="${entry.value != null and #lists.size(entry.value) > 1} ? 'btn btn-outline-secondary btn-sm d-block d-xl-none' : 'd-none'"
+                        th:href="@{/discoverLivestreamGenreSpecific(genre=${entry.key})}"
+                        th:id="|viewMore${#strings.replace(entry.key, ' ', '').replace('&', 'And')}Mobile|"
+                        th:text="|View More ${entry.key} Streams|">
                     View More
                 </a>
             </div>
@@ -95,19 +95,21 @@
             <div class="container">
                 <div th:if="${entry.value != null and !#lists.isEmpty(entry.value)}"
                      class="stream-row">
-                    <div th:each="stream : ${entry.value}" class="stream-card" tabindex="0">
+                    <div th:each="stream : ${entry.value}" class="stream-card">
                         <div class="card h-100 shadow-sm">
-                            <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail"
-                                 style="height: 150px; object-fit: cover;">
-                            <div class="card-body p-2">
-                                <h6 class="card-title mb-1" th:text="${stream.title}"
-                                    style="font-size: 0.9rem; line-height: 1.2;">Stream Title</h6>
-                                <div class="d-flex align-items-center mt-2">
-                                    <img th:src="${stream.avatar}" class="rounded-circle me-2" alt="Avatar"
-                                         style="width: 24px; height: 24px;">
-                                    <small class="text-muted" th:text="${stream.username}">Username</small>
+                            <a th:href="@{/stream/watch/{streamId}(streamId=${stream.id})}" class="text-decoration-none">
+                                <img th:src="@{${stream.thumbnailPath}}" class="card-img-top" alt="Stream thumbnail"
+                                     style="height: 150px; object-fit: cover;">
+                                <div class="card-body p-2">
+                                    <h6 class="card-title mb-1" th:text="${stream.streamTitle}"
+                                        style="font-size: 0.9rem; line-height: 1.2; color: black;">Stream Title</h6>
+                                    <div class="d-flex align-items-center mt-2">
+                                        <img th:src="@{${stream.account.profilePicture}}" class="rounded-circle me-2" alt="Avatar"
+                                             style="width: 24px; height: 24px;">
+                                        <small class="text-muted" th:text="${stream.account.username}">Username</small>
+                                    </div>
                                 </div>
-                            </div>
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -123,53 +125,6 @@
 
 </body>
 </html>
-<script>
-    //TODO 'View More' buttons functionality
-    document.addEventListener('DOMContentLoaded', function () {
-        // Handle subscribed streams view more button (desktop)
-        const viewMoreSubscribed = document.getElementById('viewMoreSubscribed');
-        if (viewMoreSubscribed) {
-            viewMoreSubscribed.addEventListener('click', function () {
-                console.log('View More Subscribed Streams');
-                // This will eventually navigate to a page showing all subscribed streams
-            });
-        }
-
-        // Handle subscribed streams view more button (mobile)
-        const viewMoreSubscribedMobile = document.getElementById('viewMoreSubscribedMobile');
-        if (viewMoreSubscribedMobile) {
-            viewMoreSubscribedMobile.addEventListener('click', function () {
-                console.log('View More Subscribed Streams (Mobile)');
-                // This will eventually navigate to a page showing all subscribed streams
-            });
-        }
-
-        // Handle dynamic genre view more buttons
-        const streamsByGenre = /*[[${streamsByGenre}]]*/ {};
-        Object.keys(streamsByGenre).forEach(genre => {
-                if (genre !== 'Subscribed') {
-                    // Desktop button
-                    const buttonId = 'viewMore' + genre.replace(/\s/g, '').replace('&', 'And');
-                    const button = document.getElementById(buttonId);
-                    if (button) {
-                        button.addEventListener('click', function () {
-                            console.log('View More ' + genre + ' Streams');
-                            // This will eventually navigate to a page showing all streams for that genre
-                        });
-                    }
-
-        // Mobile button
-        const buttonMobileId = 'viewMore' + genre.replace(/\s/g, '').replace('&', 'And') + 'Mobile';
-        const buttonMobile = document.getElementById(buttonMobileId);
-        if (buttonMobile) {
-          buttonMobile.addEventListener('click', function() {
-            console.log('View More ' + genre + ' Streams (Mobile)');
-            // This will eventually navigate to a page showing all streams for that genre
-          });
-      }
-    }});
-  });
-</script>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script th:src="@{/javascript/searchBar.js}"></script>

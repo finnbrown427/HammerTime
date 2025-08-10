@@ -25,28 +25,30 @@
         </div>
         <div class="container">
             <!-- Show streams if they exist -->
-            <div th:if="${streamsByGenre != null and !#lists.isEmpty(streamsByGenre)}"
+            <div th:if="${genreStreams != null and !#lists.isEmpty(genreStreams)}"
                  class="stream-grid">
-                <div th:each="stream : ${streamsByGenre}" class="stream-card" tabindex="0">
+                <div th:each="stream : ${genreStreams}" class="stream-card">
                     <div class="card h-100 shadow-sm">
-                        <img th:src="${stream.thumbnail}" class="card-img-top" alt="Stream thumbnail"
-                             style="height: 150px; object-fit: cover;">
-                        <div class="card-body p-2">
-                            <h6 class="card-title mb-1" th:text="${stream.title}"
-                                style="font-size: 0.9rem; line-height: 1.2;">Stream Title</h6>
-                            <div class="d-flex align-items-center mt-2">
-                                <img th:src="${stream.avatar}" class="rounded-circle me-2" alt="Avatar"
-                                     style="width: 24px; height: 24px;">
-                                <small class="text-muted" th:text="${stream.username}">Username</small>
+                        <a th:href="@{/stream/watch/{streamId}(streamId=${stream.id})}" class="text-decoration-none">
+                            <img th:src="@{${stream.thumbnailPath}}" class="card-img-top" alt="Stream thumbnail"
+                                 style="height: 150px; object-fit: cover;">
+                            <div class="card-body p-2">
+                                <h6 class="card-title mb-1" th:text="${stream.streamTitle}"
+                                    style="font-size: 0.9rem; line-height: 1.2; color: black;">Stream Title</h6>
+                                <div class="d-flex align-items-center mt-2">
+                                    <img th:src="@{${stream.account.profilePicture}}" class="rounded-circle me-2" alt="Avatar"
+                                         style="width: 24px; height: 24px;">
+                                    <small class="text-muted" th:text="${stream.account.username}">Username</small>
+                                </div>
                             </div>
-                        </div>
+                        </a>
                     </div>
                 </div>
             </div>
             <!-- Show no streams message if empty -->
-            <div th:if="${streamsByGenre == null or #lists.isEmpty(streamsByGenre)}"
+            <div th:if="${genreStreams == null or #lists.isEmpty(genreStreams)}"
                  class="text-center text-muted py-4">
-                <p>There are no active subscribed streams</p>
+                <p th:text="|There are no active ${genre} streams|">No streams available</p>
             </div>
         </div>
     </div>

@@ -5,7 +5,13 @@ import nz.ac.canterbury.seng302.homehelper.entity.LivestreamState;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @Repository
 public interface StreamRepository extends CrudRepository<Livestream, Long> {
+    List<Livestream> findByStreamGenre(String streamGenre);
+
     boolean existsByAccountIdAndIsActive(long userId, LivestreamState isActive);
+
+    int countByIsMockData(boolean isMockData);
 }
