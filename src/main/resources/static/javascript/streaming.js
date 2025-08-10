@@ -19,9 +19,10 @@ async function initializeMediaDevices() {
 }
 
 function toggleMute() {
-    if (!localStream) return;
+    const stream = localStream || global.localStream;
+    if (!stream) return;
 
-    const audioTrack = localStream.getAudioTracks()[0];
+    const audioTrack = stream.getAudioTracks()[0];
     if (!audioTrack) return;
 
     audioTrack.enabled = !audioTrack.enabled;
@@ -39,6 +40,13 @@ function toggleMute() {
         muteIcon.src = basePath + 'microphone-icon.svg';
         muteIcon.alt = "Mute";
     }
+}
+
+// Reset function for testing
+function resetStreamingState() {
+    localStream = null;
+    isMuted = false;
+    window.isMuted = false;
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -107,5 +115,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Only export the function if being used by Jest
 if (typeof module !== 'undefined') {
-    module.exports = { initializeMediaDevices, toggleMute };
+    module.exports = { initializeMediaDevices, toggleMute, resetStreamingState };
 }

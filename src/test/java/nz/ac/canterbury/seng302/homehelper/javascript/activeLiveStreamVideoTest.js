@@ -2,10 +2,16 @@
  * @jest-environment jsdom
  */
 
-const { initializeMediaDevices } = require('../../../../../../../../main/resources/static/javascript/streaming.js');
+const { initializeMediaDevices, toggleMute, resetStreamingState } = require('../../../../../../../../main/resources/static/javascript/streaming.js');
 
 describe('U7003 - AC3: Active Live Stream Video Preview Test', () => {
+    let mockAudioTrack;
+    let mockStream;
+
     beforeEach(() => {
+        // Reset streaming state
+        resetStreamingState();
+
         document.body.innerHTML = `
     <div id="livestreamBox" class="livestream_space mb-3">
             <video style="width: 100%; height: auto; object-fit: contain;" id="videoPreview" autoplay muted
@@ -26,12 +32,15 @@ describe('U7003 - AC3: Active Live Stream Video Preview Test', () => {
         // Initialize global variables
         window.isMuted = false;
 
-        const mockAudioTrack = {
+        // Clear any existing global localStream
+        delete global.localStream;
+
+        mockAudioTrack = {
             enabled: true
         };
 
         // Create a mock stream with the audio track
-        const mockStream = {
+        mockStream = {
             getTracks: jest.fn(() => [mockAudioTrack]),
             getVideoTracks: jest.fn(() => []),
             getAudioTracks: jest.fn(() => [mockAudioTrack])
@@ -56,6 +65,11 @@ describe('U7003 - AC3: Active Live Stream Video Preview Test', () => {
 
     afterEach(() => {
         document.body.innerHTML = '';
+        // Reset global state
+        delete global.localStream;
+        delete window.isMuted;
+        resetStreamingState();
+
         jest.resetAllMocks();
     });
 
@@ -108,7 +122,45 @@ describe('U7003 - AC3: Active Live Stream Video Preview Test', () => {
         // Initial state should be unmuted
         expect(muteIcon.src).toContain('microphone-icon.svg');
         expect(muteIcon.alt).toBe('Mute');
-        expect(isMuted).toBe(false)
-    })
+        expect(window.isMuted).toBe(false);
+    });
+
+    test('mute button toggles audio track and audio bar', () => {
+        const muteIcon = document.getElementById('mute-icon');
+
+        // First toggle - should mute
+        toggleMute();
+
+        expect(mockAudioTrack.enabled).toBe(false);
+        expect(muteIcon.src).toContain('microphone-muted-icon.svg');
+        expect(muteIcon.alt).toBe('Unmute');
+        expect(window.isMuted).toBe(true);
+
+        // Second toggle - should unmute
+        toggleMute();
+
+        expect(mockAudioTrack.enabled).toBe(true);
+        expect(muteIcon.src).toContain('microphone-icon.svg');
+        expect(muteIcon.alt).toBe('Mute');
+        expect(window.isMuted).toBe(false);
+    });
+
+    test('mute button does nothing when null localStream ', () => {
+        // Ensure localStream is null
+        global.localStream = null;
+
+        const muteIcon = document.getElementById('mute-icon');
+        const originalSrc = muteIcon.src;
+        const originalAlt = muteIcon.alt;
+        const originalMuted = window.isMuted;
+
+        // Call toggleMute - should do nothing
+        toggleMute();
+
+        // Mute button should remain unchanged
+        expect(muteIcon.src).toBe(originalSrc);
+        expect(muteIcon.alt).toBe(originalAlt);
+        expect(window.isMuted).toBe(originalMuted);
+    });
 
 });
