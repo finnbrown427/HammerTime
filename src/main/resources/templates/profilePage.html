@@ -217,6 +217,8 @@
                             togglePrivatePublicButtonIcon(profileVisibilityDiv, privateImgPath, publicImgPath, image, data.isPrivate);
 
                             bootstrap.Tooltip.getInstance(profileVisibilityDiv).setContent({ '.tooltip-inner': profileVisibilityDiv.getAttribute('title') });
+
+                            window.location.reload();
                         } else {
                             console.error("Failed to toggle privacy.");
                         }
