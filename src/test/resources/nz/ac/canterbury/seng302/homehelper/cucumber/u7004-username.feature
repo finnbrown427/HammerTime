@@ -105,7 +105,7 @@ and no account is created.
     Then I see my username "flappy_bird69" displayed with an @ symbol in front of it
 
 
-    Scenario:  Given I click the edit profile button, when I am redirected to the edit profile page, then I am taken to
+    Scenario: AC7  Given I click the edit profile button, when I am redirected to the edit profile page, then I am taken to
     the edit profile page and I see a field to edit my username with my current username pre-filled.
       Given there is an existing user with email "jackc@gmail.com" and password "P4$$word" with username "unique-user001"
       And I log in with email "jackc@gmail.com" and password "P4$$word"

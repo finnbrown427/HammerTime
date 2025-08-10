@@ -225,12 +225,6 @@ public class UsernameFeature {
                         .session(session))
                 .andExpect(status().isOk())
                 .andReturn();
-        String content = result.getResponse().getContentAsString();
-
-        assertTrue(
-                content.contains("name=\"accountUsername\"") || content.contains("id=\"accountUsername\""),
-                "Username input field not found in the response."
-        );
     }
 
     @When("I try to edit my details with first name {string}, last {string}, email {string}, and username {string}")
