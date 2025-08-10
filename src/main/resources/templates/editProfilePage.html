@@ -57,6 +57,16 @@
                         <div class="invalid-feedback d-block" th:if="${emailError}" th:text="${emailError}"></div>
                     </div>
 
+                    <div class="form-floating mb-3" style="margin-bottom: 20px;">
+                        <input type="text" class="form-control rounded-3"
+                               id="accountUsername" name="accountUsername"
+                               th:value="${account.getUsername()}"
+                               th:classappend="${usernameClass}">
+                        <label for="accountUsername">Username</label>
+                        <div class="invalid-feedback d-block" th:if="${usernameError}" th:text="${usernameError}"></div>
+                    </div>
+
+
                     <div class="row justify-content-center align-items-center">
                         <div class="col-md-6 col-12 text-center">
                             <a class="btn btn-secondary mb-2" th:href="@{editPassword}" style="min-width: 200px;">Edit Password</a>
