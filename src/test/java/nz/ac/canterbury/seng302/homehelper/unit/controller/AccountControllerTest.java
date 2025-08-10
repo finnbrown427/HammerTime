@@ -751,9 +751,6 @@ public class AccountControllerTest {
         assertEquals("editProfilePage", path);
     }
 
-    @Test
-    void testSubmitEditProfileForm_noeturnEditProfileForm() {}
-
 
     @Test
     void testSubmitConfirmationCodeForm_CorrectCode_SendToLoginPage() {
