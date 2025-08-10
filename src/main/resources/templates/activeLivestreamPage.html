@@ -56,12 +56,10 @@
                         None
                     </div>
 
-                    <div class="mb-3 w-100 me-5"
-                         style="font-size: 1.1rem; color: #555; font-style: italic; white-space: pre-wrap;"
-                         th:utext="${#strings.escapeXml(livestream.renovationRecord.getRenovationDescription()).replaceAll('\n','<br/>')}">
-                        None
-                    </div>
-
+                <div class="mb-3 w-100 me-5" style="font-size: 1.1rem; color: #555; font-style: italic; white-space: pre-wrap;"
+                     th:utext="${#strings.escapeXml(livestream.renovationRecord.getRenovationDescription()).replaceAll('\n','<br/>')}">
+                    None
+                </div>
                     <!-- Rooms List -->
                     <div th:if="${livestream.renovationRecord.rooms}" class="mb-3 w-100">
                         <span style="font-weight: 500;">Rooms:</span>
@@ -72,9 +70,9 @@
                 th:title="${room.name}">
             Room Name
           </span>
-                            </li>
-                        </ul>
-                    </div>
+                        </li>
+                    </ul>
+                </div>
 
                     <!-- Address -->
                     <div class="w-100 me-5"
@@ -162,8 +160,100 @@
 </div>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 
-    <!-- JavaScript to toggle the search form visibility -->
-    <script th:src="@{/javascript/searchBar.js}"> </script>
-    <script type="module" th:src="@{/javascript/streaming.js}"></script>
+<!-- JavaScript to toggle the search form visibility -->
+<script th:src="@{/javascript/searchBar.js}"> </script>
+<!--    <script type="module" th:src="@{/javascript/streaming.js}"></script>-->
+
+<!-- Agora Web SDK -->
+<script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.22.2.js"></script>
+
+<script th:inline="javascript">
+    let agoraClient;
+    let localVideoTrack;
+    let localAudioTrack;
+
+    const agoraConfig = {
+        appId: /*[[${agoraAppId}]]*/ '',
+        channel: /*[[${agoraChannel}]]*/ '',
+        token: /*[[${agoraToken}]]*/ '',
+        uid: 0 // Will be auto-generated
+    };
+
+    async function initializeAgora() {
+        try {
+            agoraClient = AgoraRTC.createClient({
+                mode: "live",
+                codec: "vp8"
+            });
+
+            await agoraClient.setClientRole("host");
+
+            await startStreaming();
+
+        } catch (error) {
+            console.error("Error initializing Agora:", error);
+            alert("Failed to initialize streaming. Please check your configuration.");
+        }
+    }
+
+    async function startStreaming() {
+        try {
+            await agoraClient.join(
+                agoraConfig.appId,
+                agoraConfig.channel,
+                agoraConfig.token,
+                agoraConfig.uid
+            );
+
+            [localVideoTrack, localAudioTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
+
+            localStream = await navigator.mediaDevices.getUserMedia({
+                video: true,
+                audio: true
+            });
+
+            // Display video preview
+            const videoPreview = document.getElementById('videoPreview');
+            videoPreview.srcObject = localStream;
+
+            await agoraClient.publish([localVideoTrack, localAudioTrack]);
+
+            console.log("Started streaming successfully");
+        } catch (error) {
+            console.error("Error starting stream:", error);
+            alert("Failed to start streaming. Please check your camera and microphone permissions.");
+        }
+    }
+
+    async function stopStreaming() {
+        try {
+            if (localVideoTrack) {
+                localVideoTrack.stop();
+                localVideoTrack.close();
+            }
+
+            if (localAudioTrack) {
+                localAudioTrack.stop();
+                localAudioTrack.close();
+            }
+
+            if (agoraClient) {
+                await agoraClient.leave();
+            }
+
+            console.log("Stopped streaming successfully");
+        } catch (error) {
+            console.error("Error stopping stream:", error);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeAgora();
+    });
+
+    window.addEventListener('beforeunload', function() {
+        stopStreaming();
+    });
+</script>
 </body>
 </html>
