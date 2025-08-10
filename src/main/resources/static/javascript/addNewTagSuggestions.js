@@ -325,7 +325,7 @@ async function moderateTagName(text, resultId) {
     const input = document.getElementById(tagInputId);
     function normalizeText(input) {
         return input.replaceAll("1", "i")
-            .replaceAll("!", "")
+            .replaceAll("!", "i")
             .replaceAll("\\(", "c")
             .replaceAll("3", "e")
             .replaceAll("4", "a")
@@ -359,7 +359,7 @@ async function moderateTagName(text, resultId) {
     let normalizedText = normalizeText(text);
 
     // Call the normalization function to account for special characters
-    normalizedText = normalizedText.normalize("NFKC");
+    normalizedText = normalizedText.normalize("NFKD").replace(/\p{Diacritic}/gu, "");
     const url = `${checkValidTagUrl}?tagName=${encodeURIComponent(text)}&renovationId=${encodeURIComponent(renovationId)}`;
 
     try {

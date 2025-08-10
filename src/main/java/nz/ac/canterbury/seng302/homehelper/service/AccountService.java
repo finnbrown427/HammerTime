@@ -111,24 +111,21 @@ public class AccountService {
 
     /**
      * Updates the user's details in the repository
-     *
      * @param firstName user's first name
-     * @param lastName  user's last name
-     * @param newEmail  user's new email address
-     * @param oldEmail  user's old email address, used to find user in database.
-     * @param username user's new username
-     * @param address   updated address object to store
+     * @param lastName user's last name
+     * @param newEmail user's new email address
+     * @param oldEmail user's old email address, used to find user in database.
+     * @param address updated address object to store
      * @return returns the newly created account
      */
     @Transactional
-    public Account updateAccount(String firstName, String lastName, String newEmail, String oldEmail, String username, Address address) {
+    public Account updateAccount(String firstName, String lastName, String newEmail, String oldEmail, Address address) {
         Account account = getAccountByEmail(oldEmail); // Have to update account within the method rather than repository so changes are reflected in cached data
         if (account != null) {
             account.setFName(firstName);
             account.setLName(lastName);
             account.setEmail(newEmail);
             account.setAddress(address);
-            account.setUsername(username);
             ACCOUNT_REPOSITORY.save(account);
         }
         return account;

@@ -452,12 +452,10 @@ public class AccountController {
         boolean errored = false;
         email = email.toLowerCase();
         boolean accountExists = accountService.accountExists(email);
-
         errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, false, false, true);
         if (!errored && accountExists) {
             boolean isValidPasswordForAccount = accountService.isValidPassword(email,password);
             errored = passwordValidator.validatePassword(password, "", model, null, errored, false, true, accountExists, isValidPasswordForAccount, false, false);
-
         }
         if (errored) {
             model.addAttribute("emailAddress", email); // This is how we pass through the users inputs to the refreshed page
@@ -467,6 +465,7 @@ public class AccountController {
 
         UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(email, password, account.getAuthorities());
         Authentication authentication = authenticationManager.authenticate(token);
+
         if (authentication.isAuthenticated()) {
             SecurityContextHolder.getContext().setAuthentication(authentication);
             request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
