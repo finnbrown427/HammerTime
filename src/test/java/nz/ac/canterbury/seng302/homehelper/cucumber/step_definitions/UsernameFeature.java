@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
-import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
@@ -10,7 +9,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import org.junit.jupiter.api.Assertions;
-import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
@@ -41,31 +39,10 @@ public class UsernameFeature {
     MockHttpSession session;
 
 
-    //This method is used as a makeshift Background, but doesn't need to apply to all steps in the feature
-//    @Before("@requiresAccount")
-//    public void editProfileSetup () throws Exception {
-//
-//        currentEmail = "bondjames@gmail.com";
-//        String firstName = "James";
-//        String lastName = "Bond";
-//        String password = "P4$$word";
-//        currentUsername = "unique-username007";
-//
-//        iMakeNewUserWithFirstNameLastNameEmailPasswordAndValidUsernameUsernameAndClickTheButton(firstName,lastName,currentEmail,password,currentUsername);
-//        iLogInWithEmailAndPassword(currentEmail, password);
-//    }
-
-//
-//    @Given("I create a new user with first name {string}, last name {string}, email {string}, password {string} and " +
-//            "username {string} then confirm the account")
-//    public void i_create_a_new_user(String firstName, String lastName, String email, String password, String username) {
-//        Account account = new Account(email, firstName, lastName, password, username);
-//        accountService.addAccount(account);
-//        account.grantAuthority("ROLE_CONFIRMED");
-//        String confirmationCode = account.getConfirmationCode();
-//        accountService.confirmAccount(account, confirmationCode, null);
-//        assertNotNull(accountRepository.findByEmail(email));
-//    }
+   @Before
+   public void setup() {
+       accountRepository.deleteAll();
+   }
 
     @Given("I on the website and am currently logged out")
     public void iOnTheWebsiteAmCurrentlyLoggedOut() throws Exception {
@@ -258,14 +235,47 @@ public class UsernameFeature {
 
     @When("I try to edit my details with first name {string}, last {string}, email {string}, and username {string}")
     public void i_try_to_edit_my_details_with_first_name_last_email_and_username(String fname, String lname, String email, String newUsername)  throws Exception {
+        Assertions.assertNotNull(session);
+        currentEmail = email;
+        currentUsername = newUsername;
         result = mockMvc.perform(post("/editProfile")
                         .session(session)
                         .with(csrf())
                         .param("firstName", fname)
                         .param("lastName", lname)
-                        .param("username", email)
+                        .param("username", currentEmail)
+                        .param("currentProfilePicturePath", "")
+                        .param("streetAddress", "")
+                        .param("suburb", "")
+                        .param("city", "")
+                        .param("country", "")
+                        .param("postcode", "")
                         .param("accountUsername", newUsername))
+
                 .andExpect(status().is3xxRedirection())
+                .andReturn();
+    }
+
+    @When("I try to edit my details with first name {string}, last {string}, email {string}, and invalid username {string}")
+    public void i_try_to_edit_my_details_with_first_name_last_email_and_invalid_username(String fname, String lname, String email, String newUsername)  throws Exception {
+        Assertions.assertNotNull(session);
+        currentEmail = email;
+        currentUsername = accountRepository.findByEmail(currentEmail).getUsername();
+        result = mockMvc.perform(post("/editProfile")
+                        .session(session)
+                        .with(csrf())
+                        .param("firstName", fname)
+                        .param("lastName", lname)
+                        .param("username", currentEmail)
+                        .param("currentProfilePicturePath", "")
+                        .param("streetAddress", "")
+                        .param("suburb", "")
+                        .param("city", "")
+                        .param("country", "")
+                        .param("postcode", "")
+                        .param("accountUsername", newUsername))
+
+                .andExpect(status().is2xxSuccessful())
                 .andReturn();
     }
 
@@ -273,16 +283,25 @@ public class UsernameFeature {
     public void my_details_are_not_updated() {
         Account account = accountService.getAccountByEmail(currentEmail);
         assertNotNull(account);
-        assertEquals(currentUsername, account.getUsername());
+        assertEquals(currentUsername.toLowerCase(), account.getUsername());
     }
 
     @Then("My details are updated")
     public void my_details_are_updated() {
         Account account = accountService.getAccountByEmail(currentEmail);
         assertNotNull(account);
-        assertNotEquals(currentUsername, account.getUsername());
+        assertEquals(currentUsername.toLowerCase(), account.getUsername());
     }
 
+    @Then("I see my username {string} displayed in a text field")
+    public void iSeeMyUsernameDisplayedInATextField(String username) throws Exception {
+        String content = result.getResponse().getContentAsString();
+
+        assertTrue(
+                content.contains(username),
+                "Username not correctly displayed on the profile page"
+        );
+    }
 }
 
 
