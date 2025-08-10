@@ -147,7 +147,6 @@ public class AccountController {
         errored = emailValidator.validateEmail(email, errored, model, currentUserEmail, accountExists, true, false, false, false);
         errored = addressValidator.isInvalidAddress(streetAddress, suburb, city, country, postcode, errored, model);
 
-
         if (errored) {
             Address address = new Address(streetAddress, suburb, city,country,postcode);
             Account account =  new Account(email, firstName, lastName, "", username);
@@ -191,11 +190,8 @@ public class AccountController {
         }
 
         String username = authentication.getName();
-        logger.error("{}{}", username, "#".repeat(200));
         Account account = accountService.getAccountByEmail(username);
-        logger.error("{}{}", account, "#".repeat(200));
         model.addAttribute("account", account);
-        logger.error("{}{}", "#".repeat(200), account.getProfilePicture());
         return "editProfilePage";
     }
 
@@ -456,25 +452,11 @@ public class AccountController {
         boolean errored = false;
         email = email.toLowerCase();
         boolean accountExists = accountService.accountExists(email);
-        Account account1 = accountService.getAccountByEmail(email);
-        logger.error("The account clearly exists here {}", account1.getEmail());
 
         errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, false, false, true);
         if (!errored && accountExists) {
             boolean isValidPasswordForAccount = accountService.isValidPassword(email,password);
             errored = passwordValidator.validatePassword(password, "", model, null, errored, false, true, accountExists, isValidPasswordForAccount, false, false);
-            logger.error("PasswordError: {}, ConfirmPasswordError: {}, OldPasswordError: {}, GeneralError: {}, PasswordClass: {}, ConfirmPasswordClass: {}, OldPasswordClass: {}, EmailClass: {} {}",
-                    model.getAttribute("passwordError"),
-                    model.getAttribute("confirmPasswordError"),
-                    model.getAttribute("oldPasswordError"),
-                    model.getAttribute("generalError"),
-                    model.getAttribute("passwordClass"),
-                    model.getAttribute("confirmPasswordClass"),
-                    model.getAttribute("oldPasswordClass"),
-                    model.getAttribute("emailClass"),
-                    "#".repeat(100)
-            );
-            logger.error("Yet it clearly has some form of error here with the email/password combination");
 
         }
         if (errored) {

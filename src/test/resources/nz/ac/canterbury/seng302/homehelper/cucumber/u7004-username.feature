@@ -169,8 +169,8 @@ and no account is created.
 
   Scenario Outline: AC13 - Given I am on the edit profile form, when I enter a username with capital letters in it and click
   the "Submit" button, the account is updated and the username is converted to all lowercase.
-    Given I make new user with first name "James", last name "Bond", email "bondjames@gmail.com", password <password> and valid username "unique_user007"
-    And I log in with email "bondjames@gmail.com" and password <password>  #Fails at this step
+    Given there is an existing user with email "bondjames@gmail.com" and password "P4$$word" with username "unique-user007"
+    And I log in with email "bondjames@gmail.com" and password "P4$$word"
     And I navigate to the edit profile page
     When I try to edit my details with first name "James", last "Bond", email "bondjames@gmail.com", and username <username>
     Then My details are updated
