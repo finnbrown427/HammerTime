@@ -78,7 +78,7 @@ public class EditProfileTest {
     private static final String COUNTRY2 = "New Zealand";
 
     private static final String POSTCODE = "1234";
-    
+
     private static final String JACK_EMAIL = "jackdoe@gmail.com";
     private static final String JOHN_EMAIL = "johndoe@gmail.com";
     private static final String JANE_EMAIL = "jane@gmail.com";
@@ -169,7 +169,7 @@ public class EditProfileTest {
                         .param("city", "")
                         .param("country", "")
                         .param("postcode", "")
-                        .param("accountUsername", JIM_EMAIL)
+                        .param("accountUsername", USERNAME)
                 )
                 .andExpect(status().is3xxRedirection()) // Check for a redirection
                 .andExpect(redirectedUrl("/profile"));
@@ -418,13 +418,13 @@ public class EditProfileTest {
         mockMvc.perform(post("/editProfile")
                         .param("firstName", "Jane")
                         .param("lastName", "Bleep")
-                        .param("emailAddress", "")
+                        .param("username", "")
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
                         .param("country", COUNTRY)
-                        .param("username", USERNAME)
+                        .param("accountUsername", USERNAME)
                         .param("postcode", POSTCODE)
                         .with(csrf()))
                 .andExpect(status().is2xxSuccessful())
@@ -463,24 +463,24 @@ public class EditProfileTest {
         Account retrievedUser = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD, USERNAME);
         accountService.addAccount(retrievedUser);
         mockMvc.perform(post("/editProfile")
-                .param("firstName", JOHN_FNAME)
-                .param("lastName", DOE_LNAME)
-                .param("emailAddress", "invalid-email")
-                .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
-                .param("streetAddress", STREET_ADDRESS)
-                .param("suburb", SUBURB)
-                .param("city", CITY)
-                .param("country", COUNTRY)
-                .param("postcode", POSTCODE)
-                        .param("username", USERNAME))
+                        .param("firstName", JOHN_FNAME)
+                        .param("lastName", DOE_LNAME)
+                        .param("username", "invalid-email")
+                        .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
+                        .param("streetAddress", STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
 
-            //Check that the address fields are not cleared
-            .andExpect(status().isOk())
-            .andExpect(model().attribute("streetAddress", STREET_ADDRESS))
-            .andExpect(model().attribute("suburb", SUBURB))
-            .andExpect(model().attribute("city", CITY))
-            .andExpect(model().attribute("country", COUNTRY))
-            .andExpect(model().attribute("postcode", POSTCODE));
+                //Check that the address fields are not cleared
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("streetAddress", STREET_ADDRESS))
+                .andExpect(model().attribute("suburb", SUBURB))
+                .andExpect(model().attribute("city", CITY))
+                .andExpect(model().attribute("country", COUNTRY))
+                .andExpect(model().attribute("postcode", POSTCODE));
     }
 
     @Test
