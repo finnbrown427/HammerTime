@@ -50,10 +50,10 @@
 
                     <div class="form-floating mb-3" style="margin-bottom: 20px;">
                         <input type="text" class="form-control rounded-3"
-                               id="emailAddress" name="emailAddress"
+                               id="username" name="username"
                                th:value="${account.getEmail()}"
                                th:classappend="${emailClass}">
-                        <label for="emailAddress">Email address</label>
+                        <label for="username">Email address</label>
                         <div class="invalid-feedback d-block" th:if="${emailError}" th:text="${emailError}"></div>
                     </div>
 
