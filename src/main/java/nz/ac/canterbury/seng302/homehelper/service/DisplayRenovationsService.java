@@ -23,7 +23,7 @@ public class DisplayRenovationsService {
      * @param baseUrl the base URL for pagination links
      * @param pageSize the number of elements per page
      */
-    private void setUpPagination(Model model, int totalElements, int currentPage, int totalPages, String baseUrl, int pageSize) {
+    static void setUpPagination(Model model, int totalElements, int currentPage, int totalPages, String baseUrl, int pageSize) {
         model.addAttribute("totalElements", totalElements);
         model.addAttribute("currentPage", currentPage);
         model.addAttribute("totalPages", totalPages);

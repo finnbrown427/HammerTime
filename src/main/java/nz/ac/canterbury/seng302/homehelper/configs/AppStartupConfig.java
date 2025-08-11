@@ -170,7 +170,7 @@ public class AppStartupConfig implements ApplicationRunner {
                 createMockStream("Example Troubleshooting Stream", "Troubleshooting Clinic", "/videos/Bigfoot_Troubleshooting.mp4", "/images/example_stream_thumbnails/Bigfoot_Troubleshooting.png", account)
         ));
 
-        for (int i = 1; i <= 4; i++) {
+        for (int i = 1; i <= 100; i++) {
             streams.addAll(
                     List.of(
                             createMockStream("Example DIY Stream", "DIY Tutorial", "/videos/Bigfoot_DIY_1.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY.png", account),
