@@ -237,6 +237,14 @@ public class StreamController {
             return("redirect:/profile");
         }
 
+        if (streamService.isUserStreaming(accountId)) {
+            Livestream livestream = streamService.getStreamByAccountId(accountId);
+            return "redirect:/stream/" + livestream.getId();
+        } else if (streamService.isUserStreamPending(accountId)) {
+            Livestream livestream = streamService.getStreamByAccountId(accountId);
+            return "redirect:/stream/check&streamId=" + livestream.getId();
+        }
+
         //Prevent only tasks without a record being selected
         if (renovationRecord == null) {
             renovationRecordTasks = Collections.emptyList();
