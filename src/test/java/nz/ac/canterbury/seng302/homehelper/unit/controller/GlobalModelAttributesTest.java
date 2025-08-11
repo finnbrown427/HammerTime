@@ -4,6 +4,7 @@ import nz.ac.canterbury.seng302.homehelper.configs.GlobalModelAttributes;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
+import nz.ac.canterbury.seng302.homehelper.service.StreamService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import org.junit.jupiter.api.*;
 import org.mockito.MockedStatic;
@@ -18,6 +19,7 @@ import static org.mockito.Mockito.*;
 class GlobalModelAttributesTest {
 
     private AccountService accountService;
+    private StreamService streamService;
     private TagService tagService;
     private AuthenticationService authenticationService;
     private GlobalModelAttributes globalModelAttributes;
@@ -31,7 +33,7 @@ class GlobalModelAttributesTest {
         accountService = mock(AccountService.class);
         tagService = mock(TagService.class);
         authenticationService = mock(AuthenticationService.class);
-        globalModelAttributes = new GlobalModelAttributes(tagService, accountService, accountService);
+        globalModelAttributes = new GlobalModelAttributes(tagService, accountService, streamService);
 
         securityContext = mock(SecurityContext.class);
         auth = mock(Authentication.class);
