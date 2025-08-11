@@ -66,7 +66,7 @@ public class StreamController {
         Account account = accountService.getAccountByEmail(accountEmail);
         Long accountId = account.getId();
 
-        if (accountService.getAccountById(accountId).getIsPrivate()) {
+        if (account.getIsPrivate()) {
             return("redirect:/profile");
         }
 
