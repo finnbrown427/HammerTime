@@ -70,7 +70,6 @@ public class StreamController {
             return("redirect:/profile");
         }
 
-        logger.info("Pending, active.  {},{}", streamService.isUserStreaming(accountId), streamService.isUserStreamPending(accountId));
         if (streamService.isUserStreaming(accountId)) {
             logger.info("User has active stream: Redirecting ...");
             Livestream livestream = streamService.getStreamByAccountId(accountId);
