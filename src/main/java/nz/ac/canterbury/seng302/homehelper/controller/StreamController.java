@@ -309,6 +309,7 @@ public class StreamController {
 
         model.addAttribute("livestream", currentLivestream);
         model.addAttribute("streamId", id);
+        model.addAttribute("isOnStreamPage", true);
 
         String channelName = "stream-" + id;
 

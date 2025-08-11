@@ -46,7 +46,8 @@
                 <div class="d-none d-xxl-flex align-items-center ms-3" th:if="${content != null}" th:replace="${content}"></div>
             </div>
         </nav>
-            <div th:if="${isCurrentAccountStreaming}"class="mustard-banner" style="
+            <div th:if="${isCurrentAccountStreaming} and ${!(isOnStreamPage ?: false)}"
+                 class="mustard-banner" style="
             background-color: #ffdb58;
             color: #000;
             padding: 10px 0;
