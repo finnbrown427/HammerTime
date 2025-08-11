@@ -8,6 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.Executors;
@@ -118,6 +119,22 @@ public class StreamService {
      */
     public boolean isUserStreaming(long userId) {
         return streamRepository.existsByAccountIdAndIsActive(userId, LivestreamState.ACTIVE);
+    }
+
+    /**
+     * Get the current count of active mock streams.
+     * @return number of active streams
+     */
+    public int getCountOfMockStreams() {
+        return streamRepository.countByIsMockData(true);
+    }
+
+    /**
+     * Get a list of all active streams.
+     * @return List of active Livestreams
+     */
+    public List<Livestream> getStreamsByGenre(String genre) {
+        return streamRepository.findByStreamGenre(genre);
     }
 
     /**
