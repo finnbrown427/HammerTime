@@ -272,19 +272,9 @@ public class StreamController {
         if (accountService.getAccountById(accountId).getIsPrivate()) {
             return("redirect:/profile");
         }
-        errored = false;
 
-        //validation here
-
-        if (errored) {
-            //sort error handling
-
-        } else {
-            streamService.startStream(streamId);
-            return "redirect:/stream/" + streamId;
-        }
-
-        return "av-check";
+        streamService.startStream(streamId);
+        return "redirect:/stream/" + streamId;
     }
 
     /**

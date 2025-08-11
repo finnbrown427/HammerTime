@@ -126,7 +126,7 @@
                     Livestream Paused
                 </div>
 
-                <video th:if="${livestream.isMockData}" style="width: 100%; height: auto; object-fit: contain; transform: scaleX(-1);" th:id="videoPreview" th:src="@{${livestream.mockFilePath}}" autoplay loop playsinline></video>
+                <video th:if="${livestream.isMockData}" style="width: 100%; height: auto; object-fit: contain;" th:id="videoPreview" th:src="@{${livestream.mockFilePath}}" autoplay loop playsinline></video>
                 <video th:if="${!livestream.isMockData}" style="width: 100%; height: auto; object-fit: contain; transform: scaleX(-1);" th:id="videoPreview" autoplay loop playsinline></video>
             </div>
 
@@ -254,10 +254,11 @@
     const streamId = /*[[${livestream.id}]]*/ '';
     const websocketPath = /*[[@{/ws/stream}]]*/ '';
     const eyeImagePath = /*[[@{/images/eye-fill.svg}]]*/ '';
+    const isMockData = /*[[${livestream.isMockData}]]*/ false;
 </script>
 
 
-<script th:src="@{/javascript/agoraViewer.js}"></script>
+<script th:if="${!livestream.isMockData}" th:src="@{/javascript/agoraViewer.js}"></script>
 <script th:src="@{/javascript/viewer.js}"></script>
 
 

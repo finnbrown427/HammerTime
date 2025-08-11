@@ -27,10 +27,18 @@ function connectWebSocket() {
     websocket.onopen = function() {
         console.log('WebSocket connected');
         // join the stream
-        sendMessage({
-            type: 'join-stream',
-            streamId: currentStreamId
-        });
+        if (!isMockData) {
+            sendMessage({
+                type: 'join-stream',
+                streamId: currentStreamId
+            });
+        } else {
+            sendMessage({
+                type: 'join-mock-stream',
+                streamId: currentStreamId
+            });
+        }
+
     };
 
     websocket.onmessage = function(event) {

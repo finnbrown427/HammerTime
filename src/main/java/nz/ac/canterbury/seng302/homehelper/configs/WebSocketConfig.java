@@ -16,6 +16,11 @@ public class WebSocketConfig implements WebSocketConfigurer {
         this.streamWebSocketHandler = streamWebSocketHandler;
     }
 
+    /**
+     * This method is used to register WebSocket handlers.
+     * It maps the WebSocket handler to the specified URL.
+     * @param registry the WebSocketHandlerRegistry to register the handler
+     */
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
         registry.addHandler(streamWebSocketHandler, "/ws/stream")

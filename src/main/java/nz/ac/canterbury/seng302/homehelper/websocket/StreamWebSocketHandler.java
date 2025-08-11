@@ -16,16 +16,16 @@ import java.util.concurrent.ConcurrentHashMap;
 @Component
 public class StreamWebSocketHandler extends TextWebSocketHandler {
     private final ObjectMapper objectMapper = new ObjectMapper();
-
-    // Map of streamId -> streamer session
     private final Map<String, WebSocketSession> streamers = new ConcurrentHashMap<>();
-
-    // Map of streamId -> set of viewer sessions
     private final Map<String, Set<WebSocketSession>> streamViewers = new ConcurrentHashMap<>();
-
-    // Map of session -> streamId (to track which stream a viewer is watching)
     private final Map<String, String> viewerToStream = new ConcurrentHashMap<>();
+    private final Set<String> mockStreams = ConcurrentHashMap.newKeySet();
 
+    /**
+     * This method is called when a new WebSocket connection is established.
+     * It can be used to initialize resources or send a welcome message.
+     * @param session The WebSocket session that was opened.
+     */
     @Override
     protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
         try {
@@ -42,6 +42,9 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
                 case "end-stream":
                     handleEndStream(session, jsonNode);
                     break;
+                case "join-mock-stream":
+                    handleJoinMockStream(session, jsonNode);
+                    break;
                 default:
                     System.out.println("Unknown message type: " + type);
             }
@@ -50,6 +53,13 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
         }
     }
 
+    /**
+     * Handles the start of a stream by adding the streamer to the map and initializing the viewer set.
+     * It sends a confirmation message back to the streamer.
+     * @param session The WebSocket session of the streamer.
+     * @param jsonNode The JSON node containing the streamId.
+     * @throws IOException If an error occurs while sending messages.
+     */
     private void handleStartStream(WebSocketSession session, JsonNode jsonNode) throws IOException {
         String streamId = jsonNode.get("streamId").asText();
 
@@ -66,6 +76,14 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
         System.out.println("Stream started: " + streamId);
     }
 
+    /**
+     * Handles a viewer joining a stream.
+     * If the stream exists and has an active streamer, the viewer is added to the stream.
+     * If the stream does not exist, an error message is sent to the viewer.
+     * @param session The WebSocket session of the viewer.
+     * @param jsonNode The JSON node containing the streamId.
+     * @throws IOException If an error occurs while sending messages.
+     */
     private void handleJoinStream(WebSocketSession session, JsonNode jsonNode) throws IOException {
         String streamId = jsonNode.get("streamId").asText();
 
@@ -97,6 +115,48 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
         }
     }
 
+    /**
+     * Handles joining a mock stream, which is a stream without an actual streamer.
+     * This allows viewers to join and interact with mock streams.
+     * @param session The WebSocket session of the viewer.
+     * @param jsonNode The JSON node containing the streamId.
+     * @throws IOException If an error occurs while sending messages.
+     */
+    private void handleJoinMockStream(WebSocketSession session, JsonNode jsonNode) throws IOException {
+        String streamId = jsonNode.get("streamId").asText();
+
+        // Initialize mock stream if it doesn't exist
+        if (!streamViewers.containsKey(streamId)) {
+            streamViewers.put(streamId, ConcurrentHashMap.newKeySet());
+            mockStreams.add(streamId);
+            System.out.println("Mock stream initialized: " + streamId);
+        }
+
+        Set<WebSocketSession> viewers = streamViewers.get(streamId);
+
+        // Add viewer to mock stream
+        viewers.add(session);
+        viewerToStream.put(session.getId(), streamId);
+
+        // Send confirmation to viewer
+        session.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                "type", "stream-joined",
+                "streamId", streamId,
+                "viewerCount", viewers.size()
+        ))));
+
+        // Update viewer count for all viewers (no streamer to notify)
+        updateMockStreamViewerCount(streamId);
+
+        System.out.println("Viewer joined mock stream: " + streamId + " (Total: " + viewers.size() + ")");
+    }
+
+    /**
+     * Handles the end of a stream, notifying all viewers and cleaning up resources.
+     * @param session The WebSocket session of the streamer.
+     * @param jsonNode The JSON node containing the streamId.
+     * @throws IOException If an error occurs while sending messages.
+     */
     private void handleEndStream(WebSocketSession session, JsonNode jsonNode) throws IOException {
         String streamId = jsonNode.get("streamId").asText();
 
@@ -118,7 +178,7 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
                 }
             });
 
-            // Clean up stream
+            // finish off cleanup
             streamers.remove(streamId);
             streamViewers.remove(streamId);
 
@@ -126,6 +186,12 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
         }
     }
 
+    /**
+     * This method is called when a WebSocket connection is closed.
+     * It checks if the session was a streamer or a viewer and handles cleanup accordingly.
+     * @param session The WebSocket session that was closed.
+     * @param status The close status.
+     */
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
         String sessionId = session.getId();
@@ -144,19 +210,31 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
             return false;
         });
 
-        // Check if this was a viewer
+        // Check if this was a viewer + what type of viewer
         String streamId = viewerToStream.get(sessionId);
         if (streamId != null) {
             Set<WebSocketSession> viewers = streamViewers.get(streamId);
             if (viewers != null) {
                 viewers.remove(session);
                 updateViewerCount(streamId);
+
+                if (mockStreams.contains(streamId)) {
+                    updateMockStreamViewerCount(streamId);
+                } else {
+                    updateViewerCount(streamId);
+                }
+
                 System.out.println("Viewer left stream: " + streamId + " (Remaining: " + viewers.size() + ")");
             }
             viewerToStream.remove(sessionId);
         }
     }
 
+    /**
+     * Updates the viewer count for a stream and notifies the streamer and all viewers.
+     * This is used when a viewer joins or leaves a stream.
+     * @param streamId The ID of the stream.
+     */
     private void updateViewerCount(String streamId) {
         WebSocketSession streamer = streamers.get(streamId);
         Set<WebSocketSession> viewers = streamViewers.get(streamId);
@@ -169,6 +247,31 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
                         "streamId", streamId
                 ))));
 
+                for (WebSocketSession viewer : viewers) {
+                    if (viewer.isOpen()) {
+                        viewer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                                "type", "viewer-count",
+                                "count", viewers.size(),
+                                "streamId", streamId
+                        ))));
+                    }
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    /**
+     * Updates the viewer count for mock streams and notifies all viewers.
+     * This is used when a mock stream is joined or when viewers leave.
+     * @param streamId The ID of the mock stream.
+     */
+    private void updateMockStreamViewerCount(String streamId) {
+        Set<WebSocketSession> viewers = streamViewers.get(streamId);
+
+        if (viewers != null) {
+            try {
                 for (WebSocketSession viewer : viewers) {
                     if (viewer.isOpen()) {
                         viewer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
