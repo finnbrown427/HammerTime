@@ -258,6 +258,7 @@ public class AppStartupConfig implements ApplicationRunner {
         if (!accountService.accountExists(email)) {
             Account account = new Account(email, firstName, lastName, password, username);
             account.grantAuthority(role);
+            account.setIsPrivate(false);
             if (profilePictureUrl != null) {
                 account.setProfilePicture(profilePictureUrl);
             }

@@ -19,15 +19,15 @@ async function initializeMediaDevices() {
 }
 
 function toggleMute() {
-    const stream = localStream || global.localStream;
-    if (!stream) return;
+    if (window.localAudioTrack) {
+        if (isMuted) {
+            window.localAudioTrack.setEnabled(true);
+        } else {
+            window.localAudioTrack.setEnabled(false);
+        }
+        isMuted = !isMuted;
+    }
 
-    const audioTrack = stream.getAudioTracks()[0];
-    if (!audioTrack) return;
-
-    audioTrack.enabled = !audioTrack.enabled;
-    isMuted = !audioTrack.enabled;
-    // Update global mute state
     window.isMuted = isMuted;
 
     const muteIcon = document.getElementById("mute-icon");

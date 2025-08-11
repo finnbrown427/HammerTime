@@ -24,16 +24,12 @@ async function startStreaming() {
             agoraConfig.uid
         );
 
-        [localVideoTrack, localAudioTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
+        [localAudioTrack, localVideoTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
 
-        localStream = await navigator.mediaDevices.getUserMedia({
-            video: true,
-            audio: true
-        });
+        window.localVideoTrack = localVideoTrack;
+        window.localAudioTrack = localAudioTrack;
 
-        // Display video preview
-        const videoPreview = document.getElementById('videoPreview');
-        videoPreview.srcObject = localStream;
+        localVideoTrack.play('videoPreview');
 
         await agoraClient.publish([localVideoTrack, localAudioTrack]);
 
