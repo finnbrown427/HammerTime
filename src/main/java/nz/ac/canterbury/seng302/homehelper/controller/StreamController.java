@@ -73,6 +73,17 @@ public class StreamController {
             return("redirect:/profile");
         }
 
+        logger.info("Pending, active.  {},{}", streamService.isUserStreaming(accountId), streamService.isUserStreamPending(accountId));
+        if (streamService.isUserStreaming(accountId)) {
+            logger.info("User has active stream: Redirecting ...");
+            Livestream livestream = streamService.getStreamByAccountId(accountId);
+            return "redirect:/stream/" + livestream.getId();
+        } else if (streamService.isUserStreamPending(accountId)) {
+            Livestream livestream = streamService.getStreamByAccountId(accountId);
+            logger.info("User has pending stream: Redirecting to AV-Check ...");
+            return "redirect:/stream/check?streamId=" + livestream.getId();
+        }
+
         model.addAttribute("publicRecords", renovationRecordService.getPublicRecordsByAccountId(accountId));
         model.addAttribute("selectedTaskIds", Collections.emptyList());
         model.addAttribute("genres", genres);
@@ -237,14 +248,6 @@ public class StreamController {
             return("redirect:/profile");
         }
 
-        if (streamService.isUserStreaming(accountId)) {
-            Livestream livestream = streamService.getStreamByAccountId(accountId);
-            return "redirect:/stream/" + livestream.getId();
-        } else if (streamService.isUserStreamPending(accountId)) {
-            Livestream livestream = streamService.getStreamByAccountId(accountId);
-            return "redirect:/stream/check&streamId=" + livestream.getId();
-        }
-
         //Prevent only tasks without a record being selected
         if (renovationRecord == null) {
             renovationRecordTasks = Collections.emptyList();
@@ -340,19 +343,8 @@ public class StreamController {
         if (accountService.getAccountById(accountId).getIsPrivate()) {
             return("redirect:/profile");
         }
-        errored = false;
-
-        //validation here
-
-        if (errored) {
-            //sort error handling
-
-        } else {
-            streamService.startStream(streamId);
-            return "redirect:/stream/" + streamId;
-        }
-
-        return "av-check";
+        streamService.startStream(streamId);
+        return "redirect:/stream/" + streamId;
     }
 
     /**
