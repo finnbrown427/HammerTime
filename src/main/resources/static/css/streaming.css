@@ -380,7 +380,7 @@
 .viewer-count {
     top: 10px;
     left: 10px;
-    background: rgba(0,0,0,0.7);
+    background: rgba(255, 255, 255, 0.5);
     color: white;
     border-radius: 4px;
 }
@@ -395,39 +395,4 @@
     .main-content-wrapper {
         padding: 0.5rem;
     }
-}
-
-.yellow-banner {
-    background-color: #FFEB3B; /* bright yellow */
-    color: #333;              /* dark text for contrast */
-    padding: 10px 20px;
-    text-align: center;
-    font-weight: 600;
-    font-size: 1.1rem;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-    margin: 0;
-    width: 100%;
-    border-radius: 0;
-    position: relative;
-    z-index: 99;
-}
-
-.yellow-banner .container {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0 15px;
-}
-
-.yellow-banner a.btn {
-    background-color: #333;
-    color: white;
-    padding: 4px 12px;
-    border-radius: 4px;
-    text-decoration: none;
-    transition: background-color 0.3s;
-}
-
-.yellow-banner a.btn:hover {
-    background-color: #555;
 }

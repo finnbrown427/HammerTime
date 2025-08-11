@@ -342,6 +342,10 @@ public class StreamController {
             return "redirect:/login";
         }
         Livestream currentLivestream = streamService.getStreamById(streamId);
+        if (currentLivestream == null) {
+            return "redirect:/discoverLivestream";
+        }
+
         model.addAttribute("livestream", currentLivestream);
 
         String channelName = "stream-" + streamId;
