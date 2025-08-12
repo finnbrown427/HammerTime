@@ -353,7 +353,7 @@ public class StreamControllerIntegrationTest {
         account.setId(1L);
         account.setIsPrivate(false);
 
-        Livestream livestream = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of());
+        Livestream livestream = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of(), null);
         livestream.setMockFilePath(MOCK_FILE_PATH);
         livestream.setThumbnailPath(THUMBNAIL_PATH);
         livestream.setIsMockData(true);
