@@ -10,6 +10,10 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Controller for generating Agora tokens.
+ * This controller handles requests to generate tokens for Agora's real-time communication services.
+ */
 @RestController
 @RequestMapping("/api/agora")
 public class AgoraTokenController {

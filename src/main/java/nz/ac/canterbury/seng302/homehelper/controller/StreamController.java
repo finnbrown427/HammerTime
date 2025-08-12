@@ -350,20 +350,14 @@ public class StreamController {
 
         String channelName = "stream-" + streamId;
 
-        try {
-            ResponseEntity<?> tokenResponse = agoraTokenController.generateTokenGet(
-                    channelName, 0, "audience", 24);
+        ResponseEntity<?> tokenResponse = agoraTokenController.generateTokenGet(
+                channelName, 0, "audience", 24);
 
-            Map<String, Object> tokenData = (Map<String, Object>) tokenResponse.getBody();
+        Map<String, Object> tokenData = (Map<String, Object>) tokenResponse.getBody();
 
-            model.addAttribute("agoraToken", tokenData.get("token"));
-            model.addAttribute("agoraAppId", tokenData.get("appId"));
-            model.addAttribute("agoraChannel", channelName);
-
-        } catch (Exception e) {
-            // Handle error - maybe use mock data or show error
-            model.addAttribute("agoraError", "Could not generate streaming token");
-        }
+        model.addAttribute("agoraToken", tokenData.get("token"));
+        model.addAttribute("agoraAppId", tokenData.get("appId"));
+        model.addAttribute("agoraChannel", channelName);
 
         return "streamViewPage";
     }

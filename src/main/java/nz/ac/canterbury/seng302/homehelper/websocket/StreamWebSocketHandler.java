@@ -13,6 +13,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * WebSocket handler for managing streaming sessions.
+ * This class handles WebSocket connections for streamers and viewers,
+ * allowing them to start streams, join streams, and receive updates on viewer counts.
+ */
 @Component
 public class StreamWebSocketHandler extends TextWebSocketHandler {
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -25,6 +30,8 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
      * This method is called when a new WebSocket connection is established.
      * It can be used to initialize resources or send a welcome message.
      * @param session The WebSocket session that was opened.
+     * @param message The message sent by the client.
+     * @throws Exception If an error occurs during the connection setup.
      */
     @Override
     public void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
