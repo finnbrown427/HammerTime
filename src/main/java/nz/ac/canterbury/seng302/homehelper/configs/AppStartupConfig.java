@@ -152,7 +152,7 @@ public class AppStartupConfig implements ApplicationRunner {
      * Adds mock livestream data for testing purposes.
      * @param account the account to associate with the streams
      */
-    private void addSensicalStreamData(Account account) {
+    public void addSensicalStreamData(Account account) {
         if (streamService.getCountOfMockStreams() > 0) {
             logger.info("Streams already exist, skipping stream data generation");
             return;
@@ -233,7 +233,7 @@ public class AppStartupConfig implements ApplicationRunner {
      * @param tasks the list of tasks associated with the livestream
      * @return a Livestream object with mock data
      */
-    private Livestream createMockStream(String title, String category, String videoPath, String thumbnailPath, Account account, RenovationRecord record, List<Task> tasks) {
+    public Livestream createMockStream(String title, String category, String videoPath, String thumbnailPath, Account account, RenovationRecord record, List<Task> tasks) {
         Livestream stream = new Livestream(title, "This is a test livestream for renovation records.", category, record, account, tasks);
         stream.setMockFilePath(videoPath);
         stream.setThumbnailPath(thumbnailPath);

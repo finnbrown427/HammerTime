@@ -163,11 +163,9 @@ public class StreamService {
 
         if (totalPages == 0) {
             nz.ac.canterbury.seng302.homehelper.service.DisplayRenovationsService.setUpPagination(model, 0, 0, 0, baseUrl, pageSize);
-            model.addAttribute("pagedRecords", List.of());
             return;
         }
 
         nz.ac.canterbury.seng302.homehelper.service.DisplayRenovationsService.setUpPagination(model, totalElements, currentPage, totalPages, baseUrl, pageSize);
-        model.addAttribute("pagedRecords", pagedStreams.getContent());
     }
 }
