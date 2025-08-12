@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 
+import nz.ac.canterbury.seng302.homehelper.controller.AgoraTokenController;
 import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -14,15 +15,18 @@ import nz.ac.canterbury.seng302.homehelper.service.StreamService;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -67,6 +71,23 @@ public class StreamControllerIntegrationTest {
 
     @MockBean
     private RenovationRecordService renovationRecordService;
+
+    @MockBean
+    private AgoraTokenController agoraTokenController;
+
+    @BeforeEach
+    void setup() {
+        Map<String, Object> mockResponseBody = new HashMap<>();
+        mockResponseBody.put("token", "fake-token");
+        mockResponseBody.put("appId", "test-app-id");
+        mockResponseBody.put("channelName", "test-channel");
+        mockResponseBody.put("uid", 0);
+        mockResponseBody.put("expireTime", 123456789);
+
+        doReturn(ResponseEntity.ok(mockResponseBody))
+                .when(agoraTokenController)
+                .generateTokenGet(anyString(), anyInt(), anyString(), anyInt());
+    }
 
     @Test
     @WithMockUser(roles = "CONFIRMED")
@@ -326,6 +347,17 @@ public class StreamControllerIntegrationTest {
         when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
         when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(false);
+
+        Account account = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
+        account.setId(1L);
+        account.setIsPrivate(false);
+
+        Livestream livestream = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of());
+        livestream.setMockFilePath(MOCK_FILE_PATH);
+        livestream.setThumbnailPath(THUMBNAIL_PATH);
+        livestream.setIsMockData(true);
+        livestream.setIsActive(LivestreamState.ACTIVE);
+        when(streamService.getStreamById(anyLong())).thenReturn(livestream);
 
         mockMvc.perform(get("/stream/watch/{streamId}", streamId)
                         .session(session)
