@@ -2,6 +2,8 @@
  * @jest-environment jsdom
  */
 
+global.streamId = "1";
+
 const { initializeMediaDevices, toggleMute, resetStreamingState } = require('../../../../../../../../main/resources/static/javascript/streaming.js');
 
 describe('U7003 - AC3: Active Live Stream Video Preview Test', () => {
