@@ -172,6 +172,7 @@ public class AppStartupConfig implements ApplicationRunner {
                 createMockStream("Example DIY Stream", "Troubleshooting Clinic", "/videos/Bigfoot_Coders_Only_Plans_Spike.mp4", "/images/example_stream_thumbnails/Bigfoot_Coders_Only_Plans_Spike.png", account),
                 createMockStream("Example DIY Stream", "Troubleshooting Clinic", "/videos/Bigfoot_Coders_Only_Plans_Spike.mp4", "/images/example_stream_thumbnails/Bigfoot_Coders_Only_Plans_Spike.png", account),
                 createMockStream("Example Material Spotlight Stream", "Material Spotlight", "/videos/Bigfoot_Coders_Only_Plans_Spike.mp4", "/images/example_stream_thumbnails/Bigfoot_Coders_Only_Plans_Spike.png", account),
+                createMockStream("Example Other Stream", "Other", "/videos/Bigfoot_s_Snowboarding_Mishap.mp4", "/images/example_stream_thumbnails/Bigfoot_s_Snowboarding_Mishap.png", account),
                 createMockStream("Example Progress Check-In Stream", "Progress Check-In", "/videos/Bigfoot_s_DIY_Disaster_Yeti_s_Excavator_Mayhem.mp4", "/images/example_stream_thumbnails/Bigfoot_s_DIY_Disaster_Yeti_s_Excavator_Mayhem.png", account)
                 ));
 
@@ -189,6 +190,7 @@ public class AppStartupConfig implements ApplicationRunner {
                     )
             );
         }
+        streams.add(createMockStream("Example DIY Stream", "DIY Tutorial", "/videos/Bigfoot_Livestream_Mute_Confusion.mp4", "/images/example_stream_thumbnails/Bigfoot_Livestream_Mute_Confusion.png", account));
 
 
         streams.forEach(streamService::initialiseStream);
