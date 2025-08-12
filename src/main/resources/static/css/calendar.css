@@ -292,23 +292,12 @@
         white-space: nowrap;
         overflow: hidden;
         font-size: 8px;
+        transition: background-color 0.3s;
     }
     .month-browse-button {
         min-width: 30px;
         font-size: 13px;
         padding: 2px 6px;
-    }
-
-    .task-overflow-icon {
-        width: 9px;
-        height: 9px;
-    }
-
-    .current-date-number {
-        background-color: #0d6efd;
-        border-radius: 100%;
-        width: 30px;
-        color: white;
     }
     .calendar-weekdays > div, .calendar-dates > div {
         text-align: center;
@@ -380,38 +369,26 @@
         overflow: hidden;
         font-size: 8px;
     }
-    .task-overflow-icon {
-        width: 7px;
-        height: 7px;
-    }
-
-    #month-year {
-        font-size: 1em;
-    }
     .month-browse-button {
-        font-size: 0.6em;
-        min-width: 24px;
-        padding: 2px 4px;
+        min-width: 30px;
+        font-size: 13px;
+        padding: 2px 6px;
     }
 
-    .calendar-weekdays > div, .calendar-dates > div {
-        text-align: center;
-        padding: 3px !important;
+    .task-overflow-icon {
+        width: 9px;
+        height: 9px;
     }
 
     .current-date-number {
         background-color: #0d6efd;
         border-radius: 100%;
-        width: 20px;
+        width: 30px;
         color: white;
-        margin: 0;
-        padding: 3px !important;
     }
-
-    .task-dropdown {
-        font-size: 10px;
-        max-width: 50px;
-
+    .calendar-weekdays > div, .calendar-dates > div {
+        text-align: center;
+        padding: 5px !important;
     }
 }
 
@@ -503,4 +480,9 @@
         text-align: center;
         padding: 3px !important;
     }
+}
+
+.highlight-previous-date {
+    background-color: #fff3cd !important;
+    border: 2px solid #ffc107 !important;
 }
