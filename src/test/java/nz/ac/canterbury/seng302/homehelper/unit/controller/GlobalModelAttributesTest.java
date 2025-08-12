@@ -60,4 +60,56 @@ class GlobalModelAttributesTest {
 
         assertTrue(result);
     }
+
+    @Test
+    void isCurrentAccountStreaming_returnsTrueWhenAccountIsStreaming() {
+        when(accountService.getCurrentUserEmail()).thenReturn("streamer@example.com");
+
+        Account account = mock(Account.class);
+        when(account.getId()).thenReturn(42L);
+        when(accountService.getAccountByEmail("streamer@example.com")).thenReturn(account);
+        when(streamService.isUserStreaming(42L)).thenReturn(true);
+
+        boolean result = globalModelAttributes.isCurrentAccountStreaming();
+
+        assertTrue(result);
+        verify(streamService).isUserStreaming(42L);
+    }
+
+    @Test
+    void isCurrentAccountStreaming_returnsFalseWhenAccountNotStreaming() {
+        when(accountService.getCurrentUserEmail()).thenReturn("viewer@example.com");
+
+        Account account = mock(Account.class);
+        when(account.getId()).thenReturn(7L);
+        when(accountService.getAccountByEmail("viewer@example.com")).thenReturn(account);
+        when(streamService.isUserStreaming(7L)).thenReturn(false);
+
+        boolean result = globalModelAttributes.isCurrentAccountStreaming();
+
+        assertFalse(result);
+        verify(streamService).isUserStreaming(7L);
+    }
+
+    @Test
+    void isCurrentAccountStreaming_returnsFalseWhenNoCurrentUserEmail() {
+        when(accountService.getCurrentUserEmail()).thenReturn(null);
+        when(accountService.getAccountByEmail(null)).thenReturn(null);
+
+        boolean result = globalModelAttributes.isCurrentAccountStreaming();
+
+        assertFalse(result);
+        verify(streamService, never()).isUserStreaming(anyLong());
+    }
+
+    @Test
+    void isCurrentAccountStreaming_returnsFalseWhenAccountLookupReturnsNull() {
+        when(accountService.getCurrentUserEmail()).thenReturn("ghost@example.com");
+        when(accountService.getAccountByEmail("ghost@example.com")).thenReturn(null);
+
+        boolean result = globalModelAttributes.isCurrentAccountStreaming();
+
+        assertFalse(result);
+        verify(streamService, never()).isUserStreaming(anyLong());
+    }
 }

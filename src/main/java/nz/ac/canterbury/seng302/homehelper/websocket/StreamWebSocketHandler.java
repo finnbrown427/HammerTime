@@ -27,7 +27,7 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
      * @param session The WebSocket session that was opened.
      */
     @Override
-    protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
+    public void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
         try {
             JsonNode jsonNode = objectMapper.readTree(message.getPayload());
             String type = jsonNode.get("type").asText();

@@ -21,6 +21,14 @@ public class AgoraTokenController {
     private String appCertificate;
 
     /**
+     * Creates a new instance of RtcTokenBuilder2.
+     * This method is used to generate Agora tokens.
+     *
+     * @return A new instance of RtcTokenBuilder2.
+     */
+    RtcTokenBuilder2 newBuilder() { return new RtcTokenBuilder2(); }
+
+    /**
      * Generates an Agora token based on the provided request.
      * The token is valid for the specified number of hours.
      *
@@ -36,7 +44,7 @@ public class AgoraTokenController {
             Role role = request.getRole().equals("host") ? Role.ROLE_PUBLISHER : Role.ROLE_SUBSCRIBER;
 
             // Generate token
-            RtcTokenBuilder2 token = new RtcTokenBuilder2();
+            RtcTokenBuilder2 token = newBuilder();
             String result = token.buildTokenWithUid(
                     appId,
                     appCertificate,
