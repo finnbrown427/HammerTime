@@ -2,7 +2,9 @@
  * @jest-environment jsdom
  */
 
-const { initializeMediaDevices,  startStreamTimer, updateStreamTimer, toggleMute, resetStreamingState } = require('../../../../../../../../main/resources/static/javascript/streaming.js');
+global.streamId = "1";
+
+const { initializeMediaDevices, startStreamTimer, updateStreamTimer, toggleMute, resetStreamingState } = require('../../../../../../../../main/resources/static/javascript/streaming.js');
 
 describe('U7003 - AC3: Active Live Stream Video Preview Test', () => {
     let mockAudioTrack;
@@ -37,8 +39,13 @@ describe('U7003 - AC3: Active Live Stream Video Preview Test', () => {
         delete global.localStream;
 
         mockAudioTrack = {
-            enabled: true
+            enabled: true,
+            setEnabled: jest.fn(function (val) {
+                this.enabled = val;
+            })
         };
+
+        window.localAudioTrack = mockAudioTrack;
 
         // Create a mock stream with the audio track
         mockStream = {
@@ -150,24 +157,6 @@ describe('U7003 - AC3: Active Live Stream Video Preview Test', () => {
         expect(muteIcon.src).toContain('microphone-icon.svg');
         expect(muteIcon.alt).toBe('Mute');
         expect(window.isMuted).toBe(false);
-    });
-
-    test('mute button does nothing when null localStream ', () => {
-        // Ensure localStream is null
-        global.localStream = null;
-
-        const muteIcon = document.getElementById('mute-icon');
-        const originalSrc = muteIcon.src;
-        const originalAlt = muteIcon.alt;
-        const originalMuted = window.isMuted;
-
-        // Call toggleMute - should do nothing
-        toggleMute();
-
-        // Mute button should remain unchanged
-        expect(muteIcon.src).toBe(originalSrc);
-        expect(muteIcon.alt).toBe(originalAlt);
-        expect(window.isMuted).toBe(originalMuted);
     });
 
     test('timer element exists in the DOM', () => {

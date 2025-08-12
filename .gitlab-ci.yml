@@ -105,9 +105,6 @@ branch-build:
   stage: build
   script:
     - ./gradlew bootJar
-  artifacts:
-    paths:
-      - build/libs
   except:
     - tags
     - main
@@ -130,10 +127,9 @@ deploy-staging:
     - echo "export MAIL_PASSWORD=${MAIL_PASSWORD}" >> /home/gitlab-runner/staging/.env
     - echo "export GEOAPIFY_API_KEY=${GEOAPIFY_API_KEY}" >> /home/gitlab-runner/staging/.env
     - echo "export PERSPECTIVE_API_KEY=${PERSPECTIVE_API_KEY}" >> /home/gitlab-runner/staging/.env
+    - echo "export AGORA_APP_ID=${AGORA_APP_ID}" >> /home/gitlab-runner/staging/.env
+    - echo "export AGORA_APP_CERTIFICATE=${AGORA_APP_CERTIFICATE}" >> /home/gitlab-runner/staging/.env
     - sudo systemctl restart staging
-  artifacts:
-    paths:
-      - build/libs
   only:
     - dev
 
@@ -154,6 +150,8 @@ deploy-production:
     - echo "export MAIL_PASSWORD=${MAIL_PASSWORD}" >> /home/gitlab-runner/production/.env
     - echo "export GEOAPIFY_API_KEY=${GEOAPIFY_API_KEY}" >> /home/gitlab-runner/production/.env
     - echo "export PERSPECTIVE_API_KEY=${PERSPECTIVE_API_KEY}" >> /home/gitlab-runner/production/.env
+    - echo "export AGORA_APP_ID=${AGORA_APP_ID}" >> /home/gitlab-runner/production/.env
+    - echo "export AGORA_APP_CERTIFICATE=${AGORA_APP_CERTIFICATE}" >> /home/gitlab-runner/production/.env
     - sudo systemctl restart production
   artifacts:
     paths:

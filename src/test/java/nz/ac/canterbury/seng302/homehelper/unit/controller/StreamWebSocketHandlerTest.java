@@ -1,0 +1,258 @@
+package nz.ac.canterbury.seng302.homehelper.unit.controller;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import nz.ac.canterbury.seng302.homehelper.websocket.StreamWebSocketHandler;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.web.socket.CloseStatus;
+import org.springframework.web.socket.TextMessage;
+import org.springframework.web.socket.WebSocketSession;
+
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+
+/** * Tests for the StreamWebSocketHandler class.
+ * These tests cover starting streams, joining streams, and handling WebSocket events.
+ * ChatGPT helped significantly with mocking the WebSocketSession behavior
+ */
+class StreamWebSocketHandlerTest {
+
+    private final ObjectMapper om = new ObjectMapper();
+    private StreamWebSocketHandler handler;
+
+    @BeforeEach
+    void setUp() {
+        handler = new StreamWebSocketHandler();
+    }
+
+    private WebSocketSession mockSession(String id, boolean open) {
+        WebSocketSession s = mock(WebSocketSession.class);
+        when(s.getId()).thenReturn(id);
+        when(s.isOpen()).thenReturn(open);
+        return s;
+    }
+
+    private static List<TextMessage> capturedMessages(WebSocketSession s) throws Exception {
+        ArgumentCaptor<TextMessage> cap = ArgumentCaptor.forClass(TextMessage.class);
+        verify(s, atLeast(0)).sendMessage(cap.capture());
+        return cap.getAllValues();
+    }
+
+    private JsonNode asJson(TextMessage msg) throws Exception {
+        return om.readTree(msg.getPayload());
+    }
+
+    private void send(WebSocketSession s, String json) throws Exception {
+        handler.handleTextMessage(s, new TextMessage(json));
+    }
+
+    @Test
+    void startStream_sendsConfirmationToStreamer() throws Exception {
+        WebSocketSession streamer = mockSession("streamer-1", true);
+
+        send(streamer, """
+            {"type":"start-stream","streamId":"s1"}
+        """);
+
+        List<TextMessage> msgs = capturedMessages(streamer);
+        assertEquals(1, msgs.size());
+        JsonNode j = asJson(msgs.get(0));
+        assertEquals("stream-started", j.get("type").asText());
+        assertEquals("s1", j.get("streamId").asText());
+        assertEquals(0, j.get("viewerCount").asInt());
+    }
+
+    @Test
+    void joinExistingStream_notifiesViewerAndUpdatesCounts() throws Exception {
+        WebSocketSession streamer = mockSession("streamer-1", true);
+        WebSocketSession viewer = mockSession("viewer-1", true);
+
+        send(streamer, """
+            {"type":"start-stream","streamId":"s2"}
+        """);
+
+        send(viewer, """
+            {"type":"join-stream","streamId":"s2"}
+        """);
+
+        // Viewer should get "stream-joined" then a "viewer-count"
+        List<TextMessage> viewerMsgs = capturedMessages(viewer);
+        assertTrue(viewerMsgs.size() >= 2);
+        JsonNode joined = asJson(viewerMsgs.get(0));
+        assertEquals("stream-joined", joined.get("type").asText());
+        assertEquals("s2", joined.get("streamId").asText());
+        assertEquals(1, joined.get("viewerCount").asInt());
+
+        boolean hasViewerCountToViewer = viewerMsgs.stream()
+                .map(m -> {
+                    try { return asJson(m); } catch (Exception e) { throw new RuntimeException(e); }
+                })
+                .anyMatch(j -> "viewer-count".equals(j.get("type").asText())
+                        && j.get("count").asInt() == 1
+                        && "s2".equals(j.get("streamId").asText()));
+        assertTrue(hasViewerCountToViewer, "viewer should receive viewer-count=1");
+
+        List<TextMessage> streamerMsgs = capturedMessages(streamer);
+        boolean hasViewerCountToStreamer = streamerMsgs.stream()
+                .map(m -> {
+                    try { return asJson(m); } catch (Exception e) { throw new RuntimeException(e); }
+                })
+                .anyMatch(j -> "viewer-count".equals(j.get("type").asText())
+                        && j.get("count").asInt() == 1
+                        && "s2".equals(j.get("streamId").asText()));
+        assertTrue(hasViewerCountToStreamer, "streamer should receive viewer-count=1");
+    }
+
+    @Test
+    void joinMissingStream_sendsNotFound() throws Exception {
+        WebSocketSession viewer = mockSession("viewer-x", true);
+
+        send(viewer, """
+            {"type":"join-stream","streamId":"nope"}
+        """);
+
+        List<TextMessage> msgs = capturedMessages(viewer);
+        assertEquals(1, msgs.size());
+        JsonNode j = asJson(msgs.get(0));
+        assertEquals("stream-not-found", j.get("type").asText());
+        assertEquals("nope", j.get("streamId").asText());
+    }
+
+    @Test
+    void endStream_notifiesViewers_andCleansUp() throws Exception {
+        WebSocketSession streamer = mockSession("str-3", true);
+        WebSocketSession v1 = mockSession("v1", true);
+        WebSocketSession v2 = mockSession("v2", true);
+
+        send(streamer, """
+            {"type":"start-stream","streamId":"s3"}
+        """);
+        send(v1, """
+            {"type":"join-stream","streamId":"s3"}
+        """);
+        send(v2, """
+            {"type":"join-stream","streamId":"s3"}
+        """);
+
+        send(streamer, """
+            {"type":"end-stream","streamId":"s3"}
+        """);
+
+        for (WebSocketSession v : new WebSocketSession[]{v1, v2}) {
+            List<TextMessage> msgs = capturedMessages(v);
+            boolean gotEnded = msgs.stream().anyMatch(m -> {
+                try {
+                    JsonNode j = asJson(m);
+                    return "stream-ended".equals(j.get("type").asText())
+                            && "s3".equals(j.get("streamId").asText());
+                } catch (Exception e) { return false; }
+            });
+            assertTrue(gotEnded, "viewer should receive stream-ended");
+        }
+
+        WebSocketSession v3 = mockSession("v3", true);
+        send(v3, """
+            {"type":"join-stream","streamId":"s3"}
+        """);
+        List<TextMessage> v3Msgs = capturedMessages(v3);
+        JsonNode j = asJson(v3Msgs.get(0));
+        assertEquals("stream-not-found", j.get("type").asText());
+    }
+
+    @Test
+    void joinMockStream_initializesAndBroadcastsCount() throws Exception {
+        WebSocketSession viewer = mockSession("vm1", true);
+
+        send(viewer, """
+            {"type":"join-mock-stream","streamId":"mock1"}
+        """);
+
+        List<TextMessage> msgs = capturedMessages(viewer);
+        assertTrue(msgs.size() >= 2, "viewer should get stream-joined and viewer-count");
+        JsonNode first = asJson(msgs.get(0));
+        assertEquals("stream-joined", first.get("type").asText());
+        assertEquals("mock1", first.get("streamId").asText());
+        assertEquals(1, first.get("viewerCount").asInt());
+
+        boolean hasViewerCount = msgs.stream().anyMatch(m -> {
+            try {
+                JsonNode j = asJson(m);
+                return "viewer-count".equals(j.get("type").asText())
+                        && j.get("count").asInt() == 1
+                        && "mock1".equals(j.get("streamId").asText());
+            } catch (Exception e) { return false; }
+        });
+        assertTrue(hasViewerCount, "viewer should receive viewer-count=1");
+    }
+
+    @Test
+    void afterConnectionClosed_viewer_updatesCountsAndRemovesMapping() throws Exception {
+        WebSocketSession streamer = mockSession("str-4", true);
+        WebSocketSession viewer = mockSession("vv-4", true);
+
+        send(streamer, """
+            {"type":"start-stream","streamId":"s4"}
+        """);
+        send(viewer, """
+            {"type":"join-stream","streamId":"s4"}
+        """);
+
+        clearInvocations(streamer, viewer);
+
+        handler.afterConnectionClosed(viewer, CloseStatus.NORMAL);
+
+        ArgumentCaptor<TextMessage> streamerCap = ArgumentCaptor.forClass(TextMessage.class);
+        verify(streamer, atLeast(1)).sendMessage(streamerCap.capture());
+        boolean hasZero = streamerCap.getAllValues().stream().anyMatch(m -> {
+            try {
+                JsonNode j = asJson(m);
+                return "viewer-count".equals(j.get("type").asText())
+                        && j.get("count").asInt() == 0
+                        && "s4".equals(j.get("streamId").asText());
+            } catch (Exception e) { return false; }
+        });
+        assertTrue(hasZero, "streamer should be notified count=0");
+    }
+
+    @Test
+    void afterConnectionClosed_streamer_triggersEndAndCleanup() throws Exception {
+        WebSocketSession streamer = mockSession("str-5", true);
+        WebSocketSession viewer = mockSession("vv-5", true);
+
+        send(streamer, """
+            {"type":"start-stream","streamId":"s5"}
+        """);
+        send(viewer, """
+            {"type":"join-stream","streamId":"s5"}
+        """);
+
+        clearInvocations(viewer);
+
+        handler.afterConnectionClosed(streamer, CloseStatus.NORMAL);
+
+        ArgumentCaptor<TextMessage> viewerCap = ArgumentCaptor.forClass(TextMessage.class);
+        verify(viewer, atLeast(1)).sendMessage(viewerCap.capture());
+        boolean gotEnded = viewerCap.getAllValues().stream().anyMatch(m -> {
+            try {
+                JsonNode j = asJson(m);
+                return "stream-ended".equals(j.get("type").asText())
+                        && "s5".equals(j.get("streamId").asText());
+            } catch (Exception e) { return false; }
+        });
+        assertTrue(gotEnded, "viewer should receive stream-ended");
+
+        WebSocketSession anotherViewer = mockSession("vv-6", true);
+        send(anotherViewer, """
+            {"type":"join-stream","streamId":"s5"}
+        """);
+        ArgumentCaptor<TextMessage> anotherCap = ArgumentCaptor.forClass(TextMessage.class);
+        verify(anotherViewer).sendMessage(anotherCap.capture());
+        JsonNode j = asJson(anotherCap.getValue());
+        assertEquals("stream-not-found", j.get("type").asText());
+    }
+}

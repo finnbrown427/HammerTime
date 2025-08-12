@@ -30,7 +30,7 @@
             <div id="livestreamBox" class="livestream_space mb-3">
                 <video style="width: 100%; height: auto; object-fit: contain;" id="videoPreview" autoplay muted
                        playsinline></video>
-                <p class="viewer-count p-1 small">Viewer count: 0</p>
+                <p id="viewerCount" class="viewer-count p-1 m-1" style="color: black"><img class="m-1 align-content-center" th:src="@{/images/eye-fill.svg}" alt="viewcount">   0</p>
                 <p class="stream-timer p-1 small">00:00:00</p>
                 <div style="position: absolute; bottom: 10px; right: 10px; z-index: 10;" th:insert="~{fragments/audio-visualizer.html :: vertical-audio-bar}"></div>
                 <div class="stream-controls">
@@ -57,12 +57,10 @@
                         None
                     </div>
 
-                    <div class="mb-3 w-100 me-5"
-                         style="font-size: 1.1rem; color: #555; font-style: italic; white-space: pre-wrap;"
-                         th:utext="${#strings.escapeXml(livestream.renovationRecord.getRenovationDescription()).replaceAll('\n','<br/>')}">
-                        None
-                    </div>
-
+                <div class="mb-3 w-100 me-5" style="font-size: 1.1rem; color: #555; font-style: italic; white-space: pre-wrap;"
+                     th:utext="${#strings.escapeXml(livestream.renovationRecord.getRenovationDescription()).replaceAll('\n','<br/>')}">
+                    None
+                </div>
                     <!-- Rooms List -->
                     <div th:if="${livestream.renovationRecord.rooms}" class="mb-3 w-100">
                         <span style="font-weight: 500;">Rooms:</span>
@@ -73,9 +71,9 @@
                 th:title="${room.name}">
             Room Name
           </span>
-                            </li>
-                        </ul>
-                    </div>
+                        </li>
+                    </ul>
+                </div>
 
                     <!-- Address -->
                     <div class="w-100 me-5"
@@ -151,7 +149,7 @@
                     </div>
                     <div class="modal-footer justify-content-between">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <form th:action="@{/stream/stop}" method="post" style="display: inline;">
+                        <form th:action="@{/stream/stop}" onclick="stopStreaming()" method="post" style="display: inline;">
                             <input type="hidden" name="streamId" th:value="${streamId}"/>
                             <button type="submit" class="btn btn-danger">Stop Recording</button>
                         </form>
@@ -162,14 +160,34 @@
     </div>
 </div>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
-
-    <!-- JavaScript to toggle the search form visibility -->
 <script th:inline="javascript">
     /*<![CDATA[*/
     const streamStartTime = /*[[${livestream.startTime}]]*/ null;
     /*]]>*/
 </script>
-    <script th:src="@{/javascript/searchBar.js}"> </script>
-    <script type="module" th:src="@{/javascript/streaming.js}"></script>
+<!-- JavaScript to toggle the search form visibility -->
+<script th:src="@{/javascript/searchBar.js}"> </script>
+<script type="module" th:src="@{/javascript/streaming.js}"></script>
+
+<script th:src="@{/webjars/agora-rtc-sdk-ng/4.24.0/AgoraRTC_N-production.js}"></script>
+
+<script th:inline="javascript">
+    let agoraClient;
+    let localVideoTrack;
+    let localAudioTrack;
+
+    const agoraConfig = {
+        appId: /*[[${agoraAppId}]]*/ '',
+        channel: /*[[${agoraChannel}]]*/ '',
+        token: /*[[${agoraToken}]]*/ '',
+        uid: 0 // Will be auto-generated
+    };
+
+    const streamId = /*[[${streamId}]]*/ '';
+    const websocketPath = /*[[@{/ws/stream}]]*/ '';
+    const eyeImagePath = /*[[@{/images/eye-fill.svg}]]*/ '';
+</script>
 </body>
 </html>
+
+<script th:src="@{/javascript/agoraStreamer.js}"></script>

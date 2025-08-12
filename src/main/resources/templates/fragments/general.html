@@ -43,13 +43,14 @@
                         <button class="close-search-button" type="button" id="closeSearch" style="font-size: 1.5rem; border: none; background: none; color: #ffffff">&times;</button>
                     </form>
                 </div>
-
                 <div class="d-none d-xxl-flex align-items-center ms-3" th:if="${content != null}" th:replace="${content}"></div>
             </div>
         </nav>
+            <div th:if="${isCurrentAccountStreaming} and ${!(isOnStreamPage ?: false)}"
+                 class="mustard-banner">
+                You are currently streaming
+            </div>
     </div>
-
-
 
 
     <div th:fragment="navbar-buttons-homepage">
@@ -80,8 +81,6 @@
                     <li><a class="dropdown-item" th:href="@{/discoverLivestream}">Discover Livestreams</a></li>
                 </ul>
             </div>
-
-
 
             <!-- Modal for private account -->
             <div class="modal fade" id="notPublicModal" tabindex="-1" aria-hidden="true">
@@ -167,4 +166,3 @@
 
 <!-- JavaScript to toggle the search form visibility -->
 <script th:src="@{/javascript/searchBar.js}"> </script>
-
