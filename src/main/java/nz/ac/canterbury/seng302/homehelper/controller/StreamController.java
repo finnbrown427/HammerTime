@@ -72,8 +72,18 @@ public class StreamController {
         Account account = accountService.getAccountByEmail(accountEmail);
         Long accountId = account.getId();
 
-        if (accountService.getAccountById(accountId).getIsPrivate()) {
+        if (account.getIsPrivate()) {
             return("redirect:/profile");
+        }
+
+        if (streamService.isUserStreaming(accountId)) {
+            logger.info("User has active stream: Redirecting ...");
+            Livestream livestream = streamService.getStreamByAccountId(accountId);
+            return "redirect:/stream/" + livestream.getId();
+        } else if (streamService.isUserStreamPending(accountId)) {
+            Livestream livestream = streamService.getStreamByAccountId(accountId);
+            logger.info("User has pending stream: Redirecting to AV-Check ...");
+            return "redirect:/stream/check?streamId=" + livestream.getId();
         }
 
         model.addAttribute("publicRecords", renovationRecordService.getPublicRecordsByAccountId(accountId));
