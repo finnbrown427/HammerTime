@@ -109,4 +109,82 @@ public class StreamPaginationIntegrationTest {
                 .andExpect(content().string(containsString(streams.get((page*pageSize) - 1).getStreamTitle())));
     }
 
+    @ParameterizedTest
+    @WithMockUser(roles = "CONFIRMED")
+    @CsvSource({
+            "-1, -4",
+            "0, 0",
+            "-1, -5",
+            "-90, 0",
+            "-1, -5"
+    })
+    void testStreamPagination_NegativeOrZeroPaginationNumbers_DefaultPageAndPageSizeAreDisplayed(int page, int pageSize) throws Exception {
+        String genre = "DIY Tutorial";
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+        Account account2 = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
+        accountRepository.save(account2);
+        List<Livestream> streams = new ArrayList<>();
+        int j = 1;
+        for (int i = 1; i <= 100; i++) {
+            streams.addAll(
+                    List.of(
+                            createMockStream("Example DIY Stream" + j++, genre, "/videos/Bigfoot_DIY_1.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY.png", account2),
+                            createMockStream("Example DIY Stream"+ j++, genre, "/videos/Bigfoot_DIY_2.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY_2.png", account2),
+                            createMockStream("Example DIY Stream"+ j++, genre, "/videos/Bigfoot_DIY_3.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY_3.png", account2),
+                            createMockStream("Example DIY Stream"+ j++, genre, "/videos/Bigfoot_DIY_4.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY_4.png", account2)
+                    )
+            );
+        }
+        streams = streams.stream().sorted(Comparator.comparing(Livestream::getId).reversed()).toList();
+        int expectedPage = 1;
+        int expectedPageSize = 10;
+
+        mockMvc.perform(get("/discoverLivestreamGenreSpecific")
+                        .with(csrf())
+                        .param("genre", genre)
+                        .param("page", String.valueOf(page))
+                        .param("pageSize", String.valueOf(pageSize)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(streams.get(( expectedPage * expectedPageSize) - 1).getStreamTitle())));
+    }
+
+    @ParameterizedTest
+    @WithMockUser(roles = "CONFIRMED")
+    @CsvSource({
+            "1000, 4",
+            "230, 6",
+            "8000, 5",
+            "600, 20",
+            "34000, 8"
+    })
+    void testStreamPagination_LargerThanAvailablePagesPaginationNumbers_LastPageIsDisplayed(int page, int pageSize) throws Exception {
+        String genre = "DIY Tutorial";
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+        Account account2 = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
+        accountRepository.save(account2);
+        List<Livestream> streams = new ArrayList<>();
+        int j = 1;
+        for (int i = 1; i <= 100; i++) {
+            streams.addAll(
+                    List.of(
+                            createMockStream("Example DIY Stream" + j++, genre, "/videos/Bigfoot_DIY_1.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY.png", account2),
+                            createMockStream("Example DIY Stream"+ j++, genre, "/videos/Bigfoot_DIY_2.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY_2.png", account2),
+                            createMockStream("Example DIY Stream"+ j++, genre, "/videos/Bigfoot_DIY_3.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY_3.png", account2),
+                            createMockStream("Example DIY Stream"+ j++, genre, "/videos/Bigfoot_DIY_4.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY_4.png", account2)
+                    )
+            );
+        }
+        streams = streams.stream().sorted(Comparator.comparing(Livestream::getId).reversed()).toList();
+
+
+        mockMvc.perform(get("/discoverLivestreamGenreSpecific")
+                        .with(csrf())
+                        .param("genre", genre)
+                        .param("page", String.valueOf(page))
+                        .param("pageSize", String.valueOf(pageSize)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(streams.getLast().getStreamTitle())));
+    }
 }
