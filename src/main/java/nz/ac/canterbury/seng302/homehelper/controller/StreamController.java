@@ -142,15 +142,15 @@ public class StreamController {
         }
         Pageable pageable = PageRequest.of(page - 1, pageSize);
         Page<Livestream> pagedStreams = streamService.getGenreSpecificLivestreams(genre, pageable);
-
-        if (page > pagedStreams.getTotalPages() && pagedStreams.getTotalPages() != 0) {
-            page = pagedStreams.getTotalPages();
-            pagedStreams = streamService.getGenreSpecificLivestreams(genre, PageRequest.of(page - 1, pageSize));
-        }
-
         String baseURL = "discoverLivestreamGenreSpecific?genre=" + genre + "&page=";
-        streamService.calculateStreamPagination(model, pagedStreams, baseURL);
 
+        if (pagedStreams != null) {
+            if (page > pagedStreams.getTotalPages() && pagedStreams.getTotalPages() != 0) {
+                page = pagedStreams.getTotalPages();
+                pagedStreams = streamService.getGenreSpecificLivestreams(genre, PageRequest.of(page - 1, pageSize));
+            }
+            streamService.calculateStreamPagination(model, pagedStreams, baseURL);
+        }
         model.addAttribute("genre", genre);
         model.addAttribute("genreStreams", pagedStreams);
 

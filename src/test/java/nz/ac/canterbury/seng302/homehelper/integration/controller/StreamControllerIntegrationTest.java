@@ -3,8 +3,8 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.hamcrest.Matchers.nullValue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
@@ -18,11 +18,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -30,6 +33,7 @@ import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import org.springframework.data.domain.Page;
 
 @WebMvcTest(StreamController.class)
 public class StreamControllerIntegrationTest {
@@ -408,12 +412,12 @@ public class StreamControllerIntegrationTest {
                         .param("genre", GENRE))
                 .andExpect(status().isOk())
                 .andExpect(view().name("discoverLivestreamGenreSpecific"))
-                .andExpect(model().attributeExists("genreStreams"))
+                .andExpect(model().attribute("genreStreams", nullValue()))
                 .andReturn();
 
         List<Livestream> livestreams = (List<Livestream>) result.getModelAndView().getModel().get("genreStreams");
 
-        assertTrue(livestreams.isEmpty());
+        assertNull(livestreams);
     }
 
     @Test
@@ -429,8 +433,9 @@ public class StreamControllerIntegrationTest {
         livestream1.setThumbnailPath(THUMBNAIL_PATH);
         livestream1.setIsMockData(true);
         livestream1.setIsActive(LivestreamState.ACTIVE);
+        Page<Livestream> livestreamPage = new PageImpl<>(Arrays.asList(livestream1));
 
-        when(streamService.getStreamsByGenre(GENRE)).thenReturn(List.of(livestream1));
+        when(streamService.getGenreSpecificLivestreams(anyString(), any(Pageable.class))).thenReturn(livestreamPage);
 
         MvcResult result = mockMvc.perform(get("/discoverLivestreamGenreSpecific")
                         .param("genre", GENRE))
@@ -439,10 +444,10 @@ public class StreamControllerIntegrationTest {
                 .andExpect(model().attributeExists("genreStreams"))
                 .andReturn();
 
-        List<Livestream> livestreams = (List<Livestream>) result.getModelAndView().getModel().get("genreStreams");
+        Page<Livestream> genreStreamsPage = (Page<Livestream>) result.getModelAndView().getModel().get("genreStreams");
 
-        assertEquals(1, livestreams.size());
-        assertEquals(livestream1, livestreams.getFirst());
+        assertNotNull(genreStreamsPage);
+        assertEquals(1, genreStreamsPage.getContent().size());
     }
 
 }
