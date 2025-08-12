@@ -1,4 +1,4 @@
-const {calendarTaskList, contextPath, renovationRecordId, userOwnsRecord} = window.CalendarConfig;
+let {calendarTaskList, contextPath, renovationRecordId, userOwnsRecord} = window.CalendarConfig;
 
 const calendarDates = document.querySelector('.calendar-dates');
 const monthYear = document.getElementById('month-year');

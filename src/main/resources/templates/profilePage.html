@@ -43,10 +43,13 @@
 <div class="container mt-5 mb-5">
     <div class="main-tile-container p-4">
 
-        <div class="form-check form-switch d-flex align-items-center justify-content-end gap-2" style="padding: initial">
-            <span>Private</span>
-            <input class="form-check-input" style="margin-left: inherit" type="checkbox" role="switch" id="flexSwitchCheckDefault">
-            <span>Public</span>
+        <div class="d-flex align-items-center justify-content-end gap-2" style="padding: initial">
+            <div data-bs-toggle="tooltip" data-bs-placement="bottom" id="profileVisibilityDiv" th:attr="title=${isUserStreaming} ? 'Please stop streaming to change profile visibility.' : (${account.getIsPrivate()} ? 'Mark my profile as public' : 'Mark my profile as private')">
+                <button class="btn navbar-button" type="button" th:attrappend="disabled=(${isUserStreaming} ? 'disabled' : null)" id="public-private-button" style="width: auto; border: 1px solid #841F27;">
+                    <img th:id="public-private" th:if="${account.getIsPrivate()}" th:src="@{/images/profile_public_private_icons/private.svg}" class="d-block img-fluid">
+                    <img th:id="public-private" th:if="${!account.getIsPrivate()}" th:src="@{/images/profile_public_private_icons/public.svg}" class="d-block img-fluid">
+                </button>
+            </div>
         </div>
 
         <div class="profile-header mb-4">
@@ -80,7 +83,7 @@
 
         <div class="d-flex justify-content-between pt-3">
             <div style="align-self: end">
-                <p th:text="|Member since: ${#temporals.format(account.createdTimestamp, 'dd/MM/yyyy')}|" style="padding-left: 1rem"></p>
+                <p th:text="|Member since: ${#temporals.format(account.createdTimestamp, 'dd/MM/yyyy')}|"></p>
             </div>
             <a th:href="@{editProfile}"
                class="btn mb-2 w-25 secondary-button">Edit</a>
@@ -90,52 +93,13 @@
 
 <script th:src="@{/javascript/searchBar.js}"></script>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const fileInput = document.getElementById("fileInput");
 
-        fileInput.addEventListener("change", function (event) {
-            const file = event.target.files[0];
-            if (file) {
-                console.log("File selected:", file.name);
-
-                const image = document.querySelector('img');
-                image.src = URL.createObjectURL(file);
-
-                const formData = new FormData();
-                formData.append("image", file);
-
-                fetch("/image", {
-                    method: "POST",
-                    body: formData
-                })
-                    .then(response => {
-                        return response.json();
-                    })
-                    .then(data => {
-                        if (data.error) {
-                            document.querySelector('.invalid-feedback').innerText = data.error;
-                            document.querySelector('.invalid-feedback').style.display = 'block';
-                            console.error("Image upload failed:", data.error);
-                        } else if (data.success) {
-                            document.querySelector('.invalid-feedback').innerText = null;
-                            document.querySelector('.valid-feedback').innerText = data.success;
-                            document.querySelector('.valid-feedback').style.display = 'block';
-                            console.log("Image uploaded successfully!");
-                        }
-                    })
-                    .catch(error => {
-                        console.error("Error uploading image:", error);
-                    });
-            }
-        });
-    });
-</script>
 <script th:inline="javascript">
     /*<![CDATA[*/
     const address = /*[[${account.address}]]*/ null;
     /*]]>*/
 </script>
+
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         const nameElement = document.getElementById("name-display");
@@ -214,6 +178,56 @@
     window.addEventListener("resize", resizeUsernameText);
 </script>
 
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]')); // code snippet taken from https://getbootstrap.com/docs/5.0/components/tooltips/
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    });
+</script>
+
+<script th:src="@{/javascript/profile.js}"></script>
+
+<script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", function () {
+        const privatePublicButton = document.getElementById("public-private-button");
+        const accountId = /*[[${account.getId()}]]*/ null;
+
+        if (privatePublicButton.getAttribute("title") !== "Please stop streaming to change profile visibility.") {
+            privatePublicButton.addEventListener("click", function () {
+
+                const updateProfileVisibilityURL = /*[[@{/togglePrivacy}]]*/ '';
+                fetch(updateProfileVisibilityURL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRF-TOKEN':csrf_token
+                    },
+                    body: new URLSearchParams({ accountId })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            const image = privatePublicButton.querySelector('img');
+                            const privateImgPath = /*[[@{/images/profile_public_private_icons/private.svg}]]*/ '';
+                            const publicImgPath = /*[[@{/images/profile_public_private_icons/public.svg}]]*/ '';
+                            const profileVisibilityDiv = document.getElementById('profileVisibilityDiv')
+
+                            togglePrivatePublicButtonIcon(profileVisibilityDiv, privateImgPath, publicImgPath, image, data.isPrivate);
+
+                            bootstrap.Tooltip.getInstance(profileVisibilityDiv).setContent({ '.tooltip-inner': profileVisibilityDiv.getAttribute('title') });
+
+                            window.location.reload();
+                        } else {
+                            console.error("Failed to toggle privacy.");
+                        }
+                    })
+                    .catch(error => console.error("Error toggling privacy:", error));
+            })
+        }
+    })
+</script>
 
 
 </body>

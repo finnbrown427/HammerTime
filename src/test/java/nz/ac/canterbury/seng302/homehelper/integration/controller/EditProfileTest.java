@@ -78,7 +78,7 @@ public class EditProfileTest {
     private static final String COUNTRY2 = "New Zealand";
 
     private static final String POSTCODE = "1234";
-    
+
     private static final String JACK_EMAIL = "jackdoe@gmail.com";
     private static final String JOHN_EMAIL = "johndoe@gmail.com";
     private static final String JANE_EMAIL = "jane@gmail.com";
@@ -87,6 +87,8 @@ public class EditProfileTest {
     private static final String JOHN_FNAME = "john";
     private static final String DOE_LNAME = "Doe";
     private static final String USERNAME = "spikyhair";
+    private static final String DIFFERENT_USERNAME = "theboss";
+
 
 
 
@@ -167,7 +169,7 @@ public class EditProfileTest {
                         .param("city", "")
                         .param("country", "")
                         .param("postcode", "")
-                        .param("accountUsername", JIM_EMAIL)
+                        .param("accountUsername", USERNAME)
                 )
                 .andExpect(status().is3xxRedirection()) // Check for a redirection
                 .andExpect(redirectedUrl("/profile"));
@@ -416,13 +418,13 @@ public class EditProfileTest {
         mockMvc.perform(post("/editProfile")
                         .param("firstName", "Jane")
                         .param("lastName", "Bleep")
-                        .param("emailAddress", "")
+                        .param("username", "")
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", STREET_ADDRESS)
                         .param("suburb", SUBURB)
                         .param("city", CITY)
                         .param("country", COUNTRY)
-                        .param("username", USERNAME)
+                        .param("accountUsername", USERNAME)
                         .param("postcode", POSTCODE)
                         .with(csrf()))
                 .andExpect(status().is2xxSuccessful())
@@ -461,24 +463,121 @@ public class EditProfileTest {
         Account retrievedUser = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD, USERNAME);
         accountService.addAccount(retrievedUser);
         mockMvc.perform(post("/editProfile")
+                        .param("firstName", JOHN_FNAME)
+                        .param("lastName", DOE_LNAME)
+                        .param("username", "invalid-email")
+                        .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
+                        .param("streetAddress", STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
+
+                //Check that the address fields are not cleared
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("streetAddress", STREET_ADDRESS))
+                .andExpect(model().attribute("suburb", SUBURB))
+                .andExpect(model().attribute("city", CITY))
+                .andExpect(model().attribute("country", COUNTRY))
+                .andExpect(model().attribute("postcode", POSTCODE));
+    }
+
+    @Test
+    void updateAccountPrivacy_AccountNotFound_ReturnsPrivacyNotToggled() throws Exception {
+        Account account = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD, USERNAME);
+        account.setId(1L);
+        accountService.addAccount(account);
+
+        mockMvc.perform(post("/togglePrivacy")
+                        .param("accountId", "9999") // Non-existent account ID
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.isPrivate").value(false));
+    }
+
+    @Test
+    void updateAccountPrivacy_AccountExistsAndIsPrivate_ReturnsPrivacyToggled() throws Exception {
+        Account account = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD, USERNAME);
+        account.setId(1L);
+        account.setIsPrivate(true);
+        accountService.addAccount(account);
+
+        mockMvc.perform(post("/togglePrivacy")
+                        .param("accountId", account.getId().toString())
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.isPrivate").value(false)); // Privacy should be toggled to false
+
+        Account editedAccount = accountService.getAccountByEmail(JACK_EMAIL);
+        assertNotNull(editedAccount);
+        assertFalse(editedAccount.getIsPrivate());
+    }
+
+    @Test
+    void updateAccountPrivacy_AccountExistsAndIsPublic_ReturnsPrivacyToggled() throws Exception {
+        Account account = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD, USERNAME);
+        account.setId(1L);
+        account.setIsPrivate(false);
+        accountService.addAccount(account);
+
+        mockMvc.perform(post("/togglePrivacy")
+                        .param("accountId", account.getId().toString())
+                        .with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.isPrivate").value(true)); // Privacy should be toggled to true
+
+        Account editedAccount = accountService.getAccountByEmail(JACK_EMAIL);
+        assertNotNull(editedAccount);
+        assertTrue(editedAccount.getIsPrivate());
+    }
+
+
+    @Test
+    @Transactional
+    void submitForm_NonUniqueUsername_DoesntEditProfile() throws Exception {
+        //Form is submitted with valid data
+        mockMvc.perform(post("/register")
                 .param("firstName", JOHN_FNAME)
                 .param("lastName", DOE_LNAME)
-                .param("emailAddress", "invalid-email")
-                .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
+                .param("username", JOHN_EMAIL)
+                .param("password", TEST_PASSWORD)
+                .param("confirmPassword", TEST_PASSWORD)
                 .param("streetAddress", STREET_ADDRESS)
                 .param("suburb", SUBURB)
                 .param("city", CITY)
                 .param("country", COUNTRY)
                 .param("postcode", POSTCODE)
-                        .param("username", USERNAME))
+                .param("accountUsername", USERNAME));
 
-            //Check that the address fields are not cleared
-            .andExpect(status().isOk())
-            .andExpect(model().attribute("streetAddress", STREET_ADDRESS))
-            .andExpect(model().attribute("suburb", SUBURB))
-            .andExpect(model().attribute("city", CITY))
-            .andExpect(model().attribute("country", COUNTRY))
-            .andExpect(model().attribute("postcode", POSTCODE));
+        // Check the account has been added to persistence and has correct values
+        Account retrievedUser = accountService.getAccountByEmail(JOHN_EMAIL);
+        assertNotNull(retrievedUser);
+
+        accountService.addAccount(new Account(JANE_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD, DIFFERENT_USERNAME));
+
+        mockMvc.perform(post("/editProfile")
+                        .param("firstName", "Good Name")
+                        .param("lastName", "Bleep")
+                        .param("username", JOHN_EMAIL)
+                        .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
+                        .param("streetAddress", STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", DIFFERENT_USERNAME))
+                .andExpect(status().is2xxSuccessful())
+                .andExpect(view().name("editProfilePage"));
+
+
+        assertEquals(JOHN_EMAIL, retrievedUser.getEmail());
+        assertEquals(DOE_LNAME, retrievedUser.getLName());
+        assertEquals(JOHN_FNAME, retrievedUser.getFName());
     }
+
 
 }

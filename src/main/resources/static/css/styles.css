@@ -125,9 +125,25 @@ label {
     padding-bottom: 0.5rem;
 }
 
+/* Container for all streams - switch from flex to grid */
+.stream-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    padding-bottom: 0.5rem;
+}
+
 .stream-row .stream-card {
     flex: 0 0 auto;
     margin-bottom: 0;
+}
+
+/* Container for all streams - switch from flex to grid */
+.stream-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    padding-bottom: 0.5rem;
 }
 
 /* Mobile: 1 stream visible */

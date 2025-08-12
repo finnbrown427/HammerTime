@@ -119,13 +119,14 @@ public class AccountService {
      * @return returns the newly created account
      */
     @Transactional
-    public Account updateAccount(String firstName, String lastName, String newEmail, String oldEmail, Address address) {
+    public Account updateAccount(String firstName, String lastName, String newEmail, String oldEmail, String username, Address address) {
         Account account = getAccountByEmail(oldEmail); // Have to update account within the method rather than repository so changes are reflected in cached data
         if (account != null) {
             account.setFName(firstName);
             account.setLName(lastName);
             account.setEmail(newEmail);
             account.setAddress(address);
+            account.setUsername(username);
             ACCOUNT_REPOSITORY.save(account);
         }
         return account;
@@ -341,24 +342,30 @@ public class AccountService {
     }
 
     /**
-     * Return true if the username is unique or if the current accountholder
+     * Return true if the username is taken by any account that isn't the one identified by the email
      * @param newUsername the new username to check for uniqueness
      * @param email user's email address to verify whether their account already exists and if the chosen new username matches their old username
      * @return true if the username is not unique.
      */
     public boolean isNotUniqueUsername(String newUsername, String email) {
         Account account = getAccountByEmail(email);
-        boolean accountExists;
-        accountExists = account != null;
-        // if the user is choosing their current username
-        if (accountExists && Objects.equals(newUsername, account.getUsername())) {
-            return false;
-        }
-        Iterable<Account> accounts = ACCOUNT_REPOSITORY.findAll();
-        boolean usernameExists = StreamSupport.stream(accounts.spliterator(), false)
-                .anyMatch(a -> a.getUsername().equals(newUsername));
 
-        //if the username isn't unique
-        return !accountExists && usernameExists;
+        // Check username uniqueness against all accounts except current one
+        Iterable<Account> accounts = ACCOUNT_REPOSITORY.findAll();
+
+        return StreamSupport.stream(accounts.spliterator(), false)
+                .anyMatch(a -> a.getUsername().equals(newUsername) &&
+                        (account == null || !a.getEmail().equals(account.getEmail())));
+    }
+    /**
+     * Toggles a users stored privacy value
+     * @param account the account to toggle
+     * @return updated privacy boolean value
+     */
+    public boolean togglePrivacy(Account account) {
+        boolean newPrivacy = !account.getIsPrivate();
+        account.setIsPrivate(newPrivacy);
+        ACCOUNT_REPOSITORY.save(account);
+        return newPrivacy;
     }
 }

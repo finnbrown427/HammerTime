@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.unit.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import org.junit.jupiter.api.Assertions;
@@ -172,9 +171,9 @@ public class AccountServiceTest {
         when(accountRepositorySpy.findByEmail(EMAIL_1)).thenReturn(testAccount);
         when(accountRepositorySpy.save(Mockito.any(Account.class))).thenReturn(testAccount);
 
-        accountService.updateAccount(newFirstName, newLastName, newEmail, EMAIL_1, address);
+        accountService.updateAccount(newFirstName, newLastName, newEmail, EMAIL_1, USERNAME, address);
 
-        Account returnedAccount = new Account(newEmail, newFirstName, newLastName, PASSWORD_1, USERNAME);
+        Account returnedAccount = new Account(newEmail, newFirstName, newLastName, PASSWORD_1,  USERNAME);
         returnedAccount.setAddress(address);
         when(accountRepositorySpy.findByEmail(newEmail)).thenReturn(returnedAccount);
 
@@ -335,5 +334,28 @@ public class AccountServiceTest {
         when(accountRepositorySpy.findAll()).thenReturn(List.of(testAccount1, testAccount2));
         boolean result = accountService.isNotUniqueUsername(USERNAME, aDifferentEmail);
         assertTrue(result);
+    }
+
+    @Test
+    void testToggleAccountPrivacy_UserIsPrivate_ShouldSetAccountToPublic() {
+        Account mockAccount = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
+
+        when(accountRepositorySpy.save(mockAccount)).thenReturn(mockAccount);
+
+        boolean toggledPrivacy = accountService.togglePrivacy(mockAccount);
+        assertFalse(toggledPrivacy); // asserting that the privacy is NOT private after toggling
+        assertFalse(mockAccount.getIsPrivate());
+    }
+
+    @Test
+    void testToggleAccountPrivacy_UserIsPublic_ShouldSetAccountToPrivate() {
+        Account mockAccount = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
+        mockAccount.setIsPrivate(false);
+
+        when(accountRepositorySpy.save(mockAccount)).thenReturn(mockAccount);
+
+        boolean toggledPrivacy = accountService.togglePrivacy(mockAccount);
+        assertTrue(toggledPrivacy); // asserting that the privacy is private after toggling
+        assertTrue(mockAccount.getIsPrivate());
     }
 }
