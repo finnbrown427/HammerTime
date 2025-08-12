@@ -138,7 +138,7 @@ public class StreamController {
             page = 1;
         }
         if (pageSize <= 0) {
-            pageSize = 9;  // default fallback until JS loads
+            pageSize = 10;  // default fallback until JS loads
         }
         Pageable pageable = PageRequest.of(page - 1, pageSize);
         Page<Livestream> pagedStreams = streamService.getGenreSpecificLivestreams(genre, pageable);
@@ -147,17 +147,9 @@ public class StreamController {
             page = pagedStreams.getTotalPages();
             pagedStreams = streamService.getGenreSpecificLivestreams(genre, PageRequest.of(page - 1, pageSize));
         }
-//        List<Livestream> genreSpecificStreams = streamService.getStreamsByGenre(genre);
 
-        String baseURL = "discoverLivestreamGenreSpecific?page=";
+        String baseURL = "discoverLivestreamGenreSpecific?genre=" + genre + "&page=";
         streamService.calculateStreamPagination(model, pagedStreams, baseURL);
-
-//        // Filter out streams that are pending
-//        genreSpecificStreams = genreSpecificStreams.stream()
-//                .filter(stream -> stream.getIsActive() != LivestreamState.PENDING)
-//                .sorted(Comparator.comparing(Livestream::getId).reversed())
-//                .collect(Collectors.toList());
-
 
         model.addAttribute("genre", genre);
         model.addAttribute("genreStreams", pagedStreams);
