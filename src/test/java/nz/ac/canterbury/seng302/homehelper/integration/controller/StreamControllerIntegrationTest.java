@@ -15,15 +15,18 @@ import nz.ac.canterbury.seng302.homehelper.service.StreamService;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -71,6 +74,20 @@ public class StreamControllerIntegrationTest {
 
     @MockBean
     private AgoraTokenController agoraTokenController;
+
+    @BeforeEach
+    void setup() {
+        Map<String, Object> mockResponseBody = new HashMap<>();
+        mockResponseBody.put("token", "fake-token");
+        mockResponseBody.put("appId", "test-app-id");
+        mockResponseBody.put("channelName", "test-channel");
+        mockResponseBody.put("uid", 0);
+        mockResponseBody.put("expireTime", 123456789);
+
+        doReturn(ResponseEntity.ok(mockResponseBody))
+                .when(agoraTokenController)
+                .generateTokenGet(anyString(), anyInt(), anyString(), anyInt());
+    }
 
     @Test
     @WithMockUser(roles = "CONFIRMED")
