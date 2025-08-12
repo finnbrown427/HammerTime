@@ -49,6 +49,8 @@ class RenovationTaskPaginationTest {
     @MockBean
     private TaskService taskService;
     private static final String USERNAME = "spikyhair";
+    private static final String TASK_NAME = "Bathroom tiles";
+    private static final String TASK_DESCRIPTION = "New tiles in bathroom";
 
 
     long testRenovationRecordId;
@@ -93,8 +95,8 @@ class RenovationTaskPaginationTest {
 
         mockMvc.perform(post("/editRenovationTask/" + testTaskID + "/update")
                         .with(csrf())
-                        .param("name", "Bathroom tiles")
-                        .param("taskDescription", "New tiles in bathroom")
+                        .param("name", TASK_NAME)
+                        .param("taskDescription", TASK_DESCRIPTION)
                         .param("roomSelection", (String) null)
                         .param("taskDueDate", "")
                         .param("page", String.valueOf(page))
@@ -124,8 +126,8 @@ class RenovationTaskPaginationTest {
 
         mockMvc.perform(post("/editRenovationTask/" + taskID + "/update")
                         .with(csrf())
-                        .param("name", "Bathroom tiles")
-                        .param("taskDescription", "New tiles in bathroom")
+                        .param("name", TASK_NAME)
+                        .param("taskDescription", TASK_DESCRIPTION)
                         .param("roomSelection", (String) null)
                         .param("taskDueDate", "")
                         .param("page", String.valueOf(page))
@@ -148,7 +150,7 @@ class RenovationTaskPaginationTest {
         mockMvc.perform(post("/editRenovationTask/52/update")
                         .with(csrf())
                         .param("name", "")
-                        .param("taskDescription", "Valid desc")
+                        .param("taskDescription", TASK_DESCRIPTION)
                         .param("taskDueDate", "")
                         .param("page", "3")
                         .param("pageSize", "6"))
@@ -173,8 +175,8 @@ class RenovationTaskPaginationTest {
 
         mockMvc.perform(post("/editRenovationTask/" + taskId + "/update")
                         .with(csrf())
-                        .param("name", "Bathroom tiles")
-                        .param("taskDescription", "New tiles in bathroom")
+                        .param("name", TASK_NAME)
+                        .param("taskDescription", TASK_DESCRIPTION)
                         .param("roomSelection", (String) null)
                         .param("taskDueDate", "")
                    )
