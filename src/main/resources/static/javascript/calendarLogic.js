@@ -80,7 +80,7 @@ function renderCalendar(month, year) {
                 li.style.cursor = 'pointer';
                 li.addEventListener('click', function(e) {
                     e.stopPropagation();
-                    window.location.href = contextPath + "taskDetails/" + task.id;
+                    window.location.href = `${contextPath}taskDetails/${task.id}?returnTo=calendar&date=${key}`;
                 });
 
                 li.addEventListener('keydown', (e) => {

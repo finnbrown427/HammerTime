@@ -220,7 +220,7 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.get('tab') === 'calendar') {
+        if ((urlParams.get('tab') === 'calendar') || (urlParams.get('returnTo') === 'calendar')) {
             const calendarTab = document.getElementById('calendar-tab');
             if (calendarTab) {
                 calendarTab.click();
