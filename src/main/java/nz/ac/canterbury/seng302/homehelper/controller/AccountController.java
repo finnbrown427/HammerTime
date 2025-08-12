@@ -128,7 +128,7 @@ public class AccountController {
                                         @RequestParam(name = "city") String city,
                                         @RequestParam(name = "country") String country,
                                         @RequestParam(name = "postcode") String postcode,
-                                        @RequestParam(name = "accountUsername", defaultValue = "defaultUsername") String username,
+                                        @RequestParam(name = "accountUsername") String username,
                                         Model model) {
         logger.info("POST /editProfile");
         boolean errored;
@@ -142,9 +142,10 @@ public class AccountController {
 
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
+        boolean isNotUniqueUsername = accountService.isNotUniqueUsername(username.toLowerCase(), currentUserEmail.toLowerCase());
+        errored = nameValidator.isInvalidUsername(username, model, errored,isNotUniqueUsername);
         errored = emailValidator.validateEmail(email, errored, model, currentUserEmail, accountExists, true, false, false, false);
         errored = addressValidator.isInvalidAddress(streetAddress, suburb, city, country, postcode, errored, model);
-
 
         if (errored) {
             Address address = new Address(streetAddress, suburb, city,country,postcode);
@@ -160,7 +161,7 @@ public class AccountController {
         } else {
             Address oldAddress = accountService.getAccountByEmail(currentUserEmail).getAddress();
             Address newAddress = addressService.save(oldAddress, streetAddress, suburb, city, country, postcode);
-            Account account = accountService.updateAccount(firstName, lastName, email, currentUserEmail, newAddress);
+            Account account = accountService.updateAccount(firstName, lastName, email, currentUserEmail, username.toLowerCase() , newAddress);
 
             // make a new token for the new user credentials
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
