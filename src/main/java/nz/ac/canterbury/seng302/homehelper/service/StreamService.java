@@ -74,6 +74,7 @@ public class StreamService {
             logger.info("Starting stream {}", stream.getStreamTitle());
             stream.setIsActive(LivestreamState.ACTIVE);
             streamRepository.save(stream);
+            stream.setStartTime(System.currentTimeMillis());
         }
     }
 

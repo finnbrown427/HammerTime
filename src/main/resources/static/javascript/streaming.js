@@ -1,6 +1,6 @@
 let localStream = null;
 let isMuted = false;
-let streamStartTime;
+let startTime;
 
 async function initializeMediaDevices() {
     try {
@@ -51,14 +51,17 @@ function resetStreamingState() {
 }
 
 function startStreamTimer() {
-    streamStartTime = Date.now();
+    // If we have a start time from the database use it, otherwise use the current time
+    startTime = (typeof streamStartTime !== 'undefined' && streamStartTime)
+        ? streamStartTime
+        : Date.now();
     updateStreamTimer();
     setInterval(updateStreamTimer, 1000);
 }
 
 function updateStreamTimer() {
     const currentTime = Date.now();
-    const elapsedStreamTime = currentTime - streamStartTime;
+    const elapsedStreamTime = currentTime - startTime;
 
     const seconds = Math.floor((elapsedStreamTime / 1000) % 60);
     const minutes = Math.floor((elapsedStreamTime / (1000 * 60)) % 60);

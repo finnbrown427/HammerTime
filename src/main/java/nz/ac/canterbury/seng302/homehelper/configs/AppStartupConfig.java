@@ -195,7 +195,7 @@ public class AppStartupConfig implements ApplicationRunner {
      * @return a Livestream object with mock data
      */
     private Livestream createMockStream(String title, String category, String videoPath, String thumbnailPath, Account account) {
-        Livestream stream = new Livestream(title, "This is a test livestream for renovation records.", category, null, account, List.of());
+        Livestream stream = new Livestream(title, "This is a test livestream for renovation records.", category, null, account, List.of(), null);
         stream.setMockFilePath(videoPath);
         stream.setThumbnailPath(thumbnailPath);
         stream.setIsMockData(true);
@@ -214,7 +214,7 @@ public class AppStartupConfig implements ApplicationRunner {
      * @return a Livestream object with mock data
      */
     private Livestream createMockStream(String title, String category, String videoPath, String thumbnailPath, Account account, RenovationRecord record) {
-        Livestream stream = new Livestream(title, "This is a test livestream for renovation records.", category, record, account, List.of());
+        Livestream stream = new Livestream(title, "This is a test livestream for renovation records.", category, record, account, List.of(), null);
         stream.setMockFilePath(videoPath);
         stream.setThumbnailPath(thumbnailPath);
         stream.setIsMockData(true);
@@ -234,7 +234,7 @@ public class AppStartupConfig implements ApplicationRunner {
      * @return a Livestream object with mock data
      */
     private Livestream createMockStream(String title, String category, String videoPath, String thumbnailPath, Account account, RenovationRecord record, List<Task> tasks) {
-        Livestream stream = new Livestream(title, "This is a test livestream for renovation records.", category, record, account, tasks);
+        Livestream stream = new Livestream(title, "This is a test livestream for renovation records.", category, record, account, tasks, null);
         stream.setMockFilePath(videoPath);
         stream.setThumbnailPath(thumbnailPath);
         stream.setIsMockData(true);
