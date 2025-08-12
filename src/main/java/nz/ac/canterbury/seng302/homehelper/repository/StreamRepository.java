@@ -17,4 +17,6 @@ public interface StreamRepository extends CrudRepository<Livestream, Long> {
     Optional<Livestream> findByAccount_Id(long accountId);
 
     int countByIsMockData(boolean isMockData);
+
+    boolean existsByIdAndIsActive(long id, LivestreamState isActive);
 }
