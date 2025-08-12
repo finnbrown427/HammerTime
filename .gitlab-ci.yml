@@ -130,9 +130,6 @@ deploy-staging:
     - echo "export AGORA_APP_ID=${AGORA_APP_ID}" >> /home/gitlab-runner/staging/.env
     - echo "export AGORA_APP_CERTIFICATE=${AGORA_APP_CERTIFICATE}" >> /home/gitlab-runner/staging/.env
     - sudo systemctl restart staging
-  artifacts:
-    paths:
-      - build/libs
   only:
     - dev
 
