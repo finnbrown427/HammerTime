@@ -43,7 +43,7 @@ function connectWebSocket() {
 
     websocket.onmessage = function(event) {
         const message = JSON.parse(event.data);
-        handleWebSocketMessage(message);
+        handleWebSocketMessageViewer(message);
     };
 
     websocket.onclose = function() {
@@ -56,7 +56,7 @@ function connectWebSocket() {
 }
 
 // Handle WebSocket messages
-function handleWebSocketMessage(message) {
+function handleWebSocketMessageViewer(message) {
     switch (message.type) {
         case 'stream-joined':
             console.log('Successfully joined stream:', message);
@@ -114,3 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.addEventListener('beforeunload', cleanup);
 });
+
+if (typeof module !== 'undefined') {
+    module.exports = { handleWebSocketMessageViewer };
+}

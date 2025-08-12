@@ -148,7 +148,7 @@ function connectWebSocket() {
 
     websocket.onmessage = function(event) {
         const message = JSON.parse(event.data);
-        handleWebSocketMessage(message);
+        handleWebSocketMessageStreamer(message);
     };
 
     websocket.onclose = function() {
@@ -161,7 +161,7 @@ function connectWebSocket() {
 }
 
 // Handle WebSocket messages
-function handleWebSocketMessage(message) {
+function handleWebSocketMessageStreamer(message) {
     switch (message.type) {
         case 'stream-started':
             console.log('Stream started confirmation:', message);
@@ -222,5 +222,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Only export the function if being used by Jest
 if (typeof module !== 'undefined') {
-    module.exports = { initializeMediaDevices, toggleMute, resetStreamingState };
+    module.exports = { initializeMediaDevices, toggleMute, resetStreamingState, handleWebSocketMessageStreamer };
 }
