@@ -445,4 +445,47 @@ public class StreamControllerIntegrationTest {
         assertEquals(livestream1, livestreams.getFirst());
     }
 
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testStartLivestream_PendingStreamExists_RedirectedToAVCheck() throws Exception {
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        Account account = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
+        account.setId(1L);
+        account.setIsPrivate(false);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(account);
+        when(streamService.isUserStreaming(account.getId())).thenReturn(false);
+        when(streamService.isUserStreamPending(account.getId())).thenReturn(true);
+
+
+        Livestream livestream1 = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of());
+        livestream1.setIsActive(LivestreamState.PENDING);
+        when(streamService.getStreamByAccountId(1L)).thenReturn(livestream1);
+
+        mockMvc.perform(get("/startLivestream"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/stream/check?streamId=" + livestream1.getId()));
+
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testStartLivestream_ActiveStreamExists_RedirectedToStream() throws Exception {
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        Account account = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
+        account.setId(1L);
+        account.setIsPrivate(false);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(account);
+        when(streamService.isUserStreaming(account.getId())).thenReturn(true);
+
+
+        Livestream livestream1 = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of());
+        livestream1.setIsActive(LivestreamState.ACTIVE);
+        when(streamService.getStreamByAccountId(1L)).thenReturn(livestream1);
+
+        mockMvc.perform(get("/startLivestream"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/stream/" + livestream1.getId()));
+
+    }
+
 }
