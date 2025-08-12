@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 
+import nz.ac.canterbury.seng302.homehelper.controller.AgoraTokenController;
 import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -67,6 +68,9 @@ public class StreamControllerIntegrationTest {
 
     @MockBean
     private RenovationRecordService renovationRecordService;
+
+    @MockBean
+    private AgoraTokenController agoraTokenController;
 
     @Test
     @WithMockUser(roles = "CONFIRMED")
@@ -326,6 +330,17 @@ public class StreamControllerIntegrationTest {
         when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
         when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(false);
+
+        Account account = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
+        account.setId(1L);
+        account.setIsPrivate(false);
+
+        Livestream livestream = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of());
+        livestream.setMockFilePath(MOCK_FILE_PATH);
+        livestream.setThumbnailPath(THUMBNAIL_PATH);
+        livestream.setIsMockData(true);
+        livestream.setIsActive(LivestreamState.ACTIVE);
+        when(streamService.getStreamById(anyLong())).thenReturn(livestream);
 
         mockMvc.perform(get("/stream/watch/{streamId}", streamId)
                         .session(session)

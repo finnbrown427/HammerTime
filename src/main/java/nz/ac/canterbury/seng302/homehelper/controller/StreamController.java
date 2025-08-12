@@ -369,43 +369,6 @@ public class StreamController {
     }
 
     /**
-     * Temp mock data method
-     * @param mockAccount takes a mock account
-     * @return mock livestream
-     */
-    private Livestream getLivestream(Account mockAccount) {
-        RenovationRecord mockRecord = new RenovationRecord("mockRecord",
-                "do some stuff to some things",
-                List.of(),
-                mockAccount,
-                List.of());
-        mockRecord.setAddress(new Address("12 Ilam Road", "Ilam", "Christchurch", "NZ", "12345"));
-        Room room1 = new Room(mockRecord);
-        room1.setName("bathroom");
-        Room room2 = new Room(mockRecord);
-        room2.setName("bedroom");
-        mockRecord.setRooms(List.of(room1, room2));
-        Task task1 = new Task(mockRecord);
-        task1.setName("Task 1 name");
-        task1.setDescription("Task 1 description");
-        task1.setRooms(List.of(room1));
-        Task task2 = new Task(mockRecord);
-        task2.setName("Task 2 name");
-        task2.setDescription("Task 2 description");
-        task2.setRooms(List.of(room2));
-        mockRecord.setTasks(List.of(task1, task2));
-        Livestream mockLivestream = new Livestream();
-        mockLivestream.setTasks(List.of(task1, task2));
-        mockLivestream.setStreamTitle("Great Mock Stream");
-        mockLivestream.setStreamDescription("even better description. it's so descriptive");
-        mockLivestream.setRenovationRecord(mockRecord);
-        mockLivestream.setId(1L);
-        mockLivestream.setStreamGenre(genres.get(0));
-        mockLivestream.setIsActive(LivestreamState.ACTIVE);
-        mockLivestream.setAccount(mockAccount);
-        return mockLivestream;
-    }
-    /**
      * Stops the livestream and redirects to main page
      * @param streamId ID of the stream to stop
      * @param request HTTP request to get session attributes
