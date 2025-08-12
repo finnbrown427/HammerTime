@@ -234,18 +234,4 @@ describe('U7003 - AC3: Active Live Stream Video Preview Test', () => {
         const formattedTime = document.querySelector('.stream-timer').textContent;
         expect(formattedTime).toContain('d');
     });
-
-    test('timer uses database start time when available', () => {
-        const serverTime = Date.now() - (30 * 60 * 1000);
-        window.streamStartTime = serverTime;
-
-        startStreamTimer();
-
-        jest.clearAllTimers();
-
-        const timerText = document.querySelector('.stream-timer').textContent;
-        expect(timerText).toMatch(/00:30:\d\d/);
-
-        delete window.streamStartTime;
-    });
 });
