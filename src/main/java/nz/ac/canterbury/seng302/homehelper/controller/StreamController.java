@@ -262,6 +262,10 @@ public class StreamController {
         if (!streamService.userOwnsStream(accountId, streamId)) {
             return "redirect:/startLivestream";
         }
+        if (streamService.isStreamInState(streamId, LivestreamState.ACTIVE) || streamService.isStreamInState(streamId, LivestreamState.PAUSED)) {
+            return "redirect:/stream/" + streamId ;
+        }
+
         return "av-check";
     }
 
@@ -306,6 +310,10 @@ public class StreamController {
             return "redirect:/startLivestream";
         }
         Livestream currentLivestream = streamService.getStreamById(id);
+
+        if (streamService.isStreamInState(currentLivestream.getId(), LivestreamState.PENDING)) {
+            return "redirect:/stream/check?streamId=" + currentLivestream.getId();
+        }
 
         model.addAttribute("livestream", currentLivestream);
         model.addAttribute("streamId", id);

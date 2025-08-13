@@ -155,4 +155,14 @@ public class StreamService {
          Optional<Livestream> livestream  = streamRepository.findByAccount_Id(accountId);
          return livestream.orElse(null);
     }
+
+    /**
+     * Checks if the given stream is in the given state
+     * @param streamId stream to check
+     * @param state state to compare the stream to
+     * @return true if given stream is in the given state
+     */
+    public boolean isStreamInState(long streamId, LivestreamState state) {
+        return streamRepository.existsByIdAndIsActive(streamId, state);
+    }
 }

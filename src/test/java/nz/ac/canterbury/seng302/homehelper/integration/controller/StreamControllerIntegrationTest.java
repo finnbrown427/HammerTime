@@ -251,9 +251,11 @@ public class StreamControllerIntegrationTest {
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
         long streamId = 2L;
         Livestream livestream = new Livestream();
+        livestream.setId(streamId);
 
         when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(true);
         when(streamService.getStreamById(streamId)).thenReturn(livestream);
+        when(streamService.isStreamInState(streamId, LivestreamState.PENDING)).thenReturn(false);
         mockMvc.perform(get("/stream/{streamId}", streamId)
                         .with(csrf()))
                 .andExpect(status().isOk())
