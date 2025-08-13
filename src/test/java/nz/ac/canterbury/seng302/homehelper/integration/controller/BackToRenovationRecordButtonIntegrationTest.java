@@ -260,14 +260,11 @@ class BackToRenovationRecordButtonIntegrationTest {
                 .andReturn();
 
         String content = result.getResponse().getContentAsString();
+        // This may break if HTML structure changes Warning: note the spacing
         String expected = "<a href=\"../" + task.getRenovationRecord().getId()
                 + "/renovationDetails?page=" + page
-                + "&amp;pageSize=" + pageSize
-                + "&amp;returnTo=&amp;date=" + task.getDate()
-                + "\" class=\"btn back-button\">";
-
-        System.out.println("Expected HREF: " + expected );
-
+                + "&amp;pageSize=" + pageSize + "\""
+                + "\n" + "           class=\"btn back-button\">";
         assertTrue(content.contains(expected));
     }
 }

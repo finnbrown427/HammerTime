@@ -565,6 +565,12 @@ public class RenovationFormController {
                 if (date != null) {
                     redirectUrl += "&date=" + date;
                 }
+                if (page > 0) {
+                    redirectUrl += "&page=" + page;
+                }
+                if (pageSize > 0) {
+                    redirectUrl += "&pageSize=" + pageSize;
+                }
             } else {
                 redirectUrl += "?returnTo=details";
                 if (date != null) {
@@ -572,6 +578,9 @@ public class RenovationFormController {
                 }
             }
             return redirectUrl;
+        } else if ("calendar".equals(returnTo)) {
+            // When editing from calendar view
+            return "redirect:/" + renovationRecordID + "/renovationDetails?tab=calendar&date=" + (newDate != null && !newDate.isEmpty() ? newDate : date);
         } else {
             // When editing directly from renovation details, return to renovation details
             return "redirect:/" + renovationRecordID + "/renovationDetails?page=" + page + "&pageSize=" + pageSize;
@@ -710,10 +719,16 @@ public class RenovationFormController {
                 logger.info("Renovation record does not belong to user and is not public");
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation record does not belong to logged in user, please try another record");
             }
+            // Set page title URL for browse renovations path
+            model.addAttribute("pageTitleUrl", "/browseRenovations");
+            model.addAttribute("pageTitle", "Browse Renovations");
         }
         else {
             logger.info("Renovation record belongs to user");
             model.addAttribute("userOwnsRecord",true);
+            // Set page title URL for my renovations path
+            model.addAttribute("pageTitleUrl", "/myRenovations");
+            model.addAttribute("pageTitle", "My Renovations");
         }
 
         RenovationRecord renovationRecord = task.getRenovationRecord();

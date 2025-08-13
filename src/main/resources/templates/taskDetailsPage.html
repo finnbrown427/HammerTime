@@ -60,7 +60,7 @@
                 </div>
                 <div class="d-flex flex-column">
                     <a th:if="${userOwnsRecord}"
-                       th:href="@{/editRenovationTask/{id}(id=${task.id},page=${page},pageSize=${pageSize},returnTo='taskDetails',date=${date},oldDate=${date},originalReturnTo=${returnTo})}"
+                       th:href="@{/editRenovationTask/{id}(id=${task.id},page=${page},pageSize=${pageSize},returnTo=${returnTo},date=${date},oldDate=${date},originalReturnTo=${returnTo})}"
                        class="btn btn-primary">
                         Edit Task
                     </a>
