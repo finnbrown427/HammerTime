@@ -216,8 +216,76 @@ document.addEventListener('DOMContentLoaded', () => {
             websocket.close();
         }
     });
-});
 
+    function togglePlayPause() {
+        const isPaused = playPauseButtonIcon.alt === "Pause";
+
+        if (isPaused) {
+            // Switch to play icon
+            playPauseButtonIcon.src = playPauseButtonIcon.src.replace('pause-icon.svg', 'play-icon.svg');
+            playPauseButtonIcon.alt = "Play";
+
+            pausedOverlay.style.display = 'flex';
+            videoPreview.style.display = 'none';
+
+            if (window.localVideoTrack && window.localAudioTrack) {
+                window.localVideoTrack.setEnabled(false);
+                if (!window.isMuted) {
+                    toggleMute();
+                } else {
+                    mutedPriorToPause = true;
+                }
+                muteButton.disabled = true;
+            }
+        } else {
+            // Switch to pause icon
+            playPauseButtonIcon.src = playPauseButtonIcon.src.replace('play-icon.svg', 'pause-icon.svg');
+            playPauseButtonIcon.alt = "Pause";
+
+            pausedOverlay.style.display = 'none';
+            videoPreview.style.display = 'block';
+
+            if (window.localVideoTrack && window.localAudioTrack) {
+                window.localVideoTrack.setEnabled(true);
+                if (mutedPriorToPause) {
+                    mutedPriorToPause = false;
+                } else {
+                    toggleMute();
+                }
+                muteButton.disabled = false;
+            }
+        }
+
+        fetch(togglePausePath, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRF-TOKEN': csrf_token
+            },
+            body: new URLSearchParams({
+                streamId: currentStreamId,
+            })
+        }).catch(err => {
+            console.error('Error toggling pause state:', err);
+        })
+    }
+
+    const playPauseButton = document.getElementById('play-pause-button');
+    const playPauseButtonIcon = document.getElementById('play-pause-button-icon');
+    const muteButton = document.getElementById('mute-button');
+    const pausedOverlay = document.getElementById('livestream-paused');
+    const videoPreview = document.getElementById('videoPreview');
+    let mutedPriorToPause = false;
+
+    playPauseButton.addEventListener("click", togglePlayPause);
+
+    window.addEventListener("beforeunload", () => { // cleanup on page unload
+        navigator.sendBeacon(toggleStreamOpenPath, new URLSearchParams({ // beacons are sent even if page is closed!! :fire emoji:
+            streamId: currentStreamId,
+            _csrf: csrf_token
+        }));
+    });
+});
 
 
 // Only export the function if being used by Jest

@@ -165,4 +165,36 @@ public class StreamService {
     public boolean isStreamInState(long streamId, LivestreamState state) {
         return streamRepository.existsByIdAndIsActive(streamId, state);
     }
+
+    /**
+     * Pauses a livestream by setting its state to paused.
+     * @param livestream the livestream to pause
+     */
+    public void pauseStream(Livestream livestream) {
+        livestream.setIsActive(LivestreamState.PAUSED);
+        streamRepository.save(livestream);
+        logger.info("Paused stream {}", livestream.getStreamTitle());
+    }
+
+    /**
+     * Resumes a paused stream by setting its state back to active.
+     * @param livestream the livestream to resume
+     */
+    public void resumeStream(Livestream livestream) {
+        livestream.setIsActive(LivestreamState.ACTIVE);
+        streamRepository.save(livestream);
+        logger.info("Resumed stream {}", livestream.getStreamTitle());
+    }
+
+    /**
+     * Sets the stream tab open for a livestream.
+     * This is used to indicate that the stream tab is currently open in the UI.
+     * @param livestream the livestream to update
+     * @param open true if the stream tab is open, false otherwise
+     */
+    public void setStreamTabOpen(Livestream livestream, boolean open) {
+        livestream.setStreamTabOpen(open);
+        streamRepository.save(livestream);
+        logger.info("Set stream tab open for stream {}", livestream.getStreamTitle());
+    }
 }

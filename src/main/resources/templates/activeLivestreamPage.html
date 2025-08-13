@@ -30,11 +30,12 @@
             <div id="livestreamBox" class="livestream_space mb-3">
                 <video style="width: 100%; height: auto; object-fit: contain;" id="videoPreview" autoplay muted
                        playsinline></video>
+                <div id="livestream-paused" style="display: none" class="paused-overlay">Livestream Paused</div>
                 <p id="viewerCount" class="viewer-count p-1 m-1" style="color: black"><img class="m-1 align-content-center" th:src="@{/images/eye-fill.svg}" alt="viewcount">   0</p>
                 <div style="position: absolute; bottom: 10px; right: 10px; z-index: 10;" th:insert="~{fragments/audio-visualizer.html :: vertical-audio-bar}"></div>
                 <div class="stream-controls">
-                    <button class="pause-stream-button">
-                        <img th:src="@{/images/pause-icon.svg}" alt="Pause">
+                    <button id="play-pause-button" class="pause-stream-button">
+                        <img id="play-pause-button-icon" th:src="@{/images/pause-icon.svg}" alt="Pause">
                     </button>
                     <button class="mute-stream" id="mute-button">
                         <img id="mute-icon" th:src="@{/images/microphone-icon.svg}" alt="Mute">
@@ -181,7 +182,11 @@
     const streamId = /*[[${streamId}]]*/ '';
     const websocketPath = /*[[@{/ws/stream}]]*/ '';
     const eyeImagePath = /*[[@{/images/eye-fill.svg}]]*/ '';
+
+    const togglePausePath = /*[[@{/stream/toggle-pause}]]*/ '';
+    const toggleStreamOpenPath = /*[[@{/stream/toggle-tab-open}]]*/ '';
 </script>
+
 </body>
 </html>
 
