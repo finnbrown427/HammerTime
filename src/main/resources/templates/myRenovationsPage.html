@@ -68,7 +68,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <a id="confirmDeleteBtn" href="#" class="btn btn-danger">Delete</a>
+                    <a id="renovationConfirmDeleteBtn" href="#" class="btn btn-danger">Delete</a>
                 </div>
             </div>
         </div>
@@ -86,7 +86,7 @@
 <script>
     // chat-gpt assisted in making this script for triggering pop up on button delete - gho74
     document.addEventListener("DOMContentLoaded", function () {
-        let deleteLink = document.getElementById("confirmDeleteBtn");
+        let deleteLink = document.getElementById("renovationConfirmDeleteBtn");
 
         document.querySelectorAll(".delete-button").forEach(button => {
             button.addEventListener("click", function () {

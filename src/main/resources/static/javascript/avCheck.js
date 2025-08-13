@@ -82,8 +82,6 @@ function proceedToStream() {
     if (localStream) {
         localStream.getTracks().forEach(track => track.stop());
     }
-    const contextPath = /*[[${#httpServletRequest.contextPath}]]*/
-    window.location.href = contextPath + '/stream';
 }
 
 // Initialize when page loads
@@ -102,7 +100,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 event.preventDefault();
             } else {
                 proceedToStream();
-                event.preventDefault();
             }
         });
     }

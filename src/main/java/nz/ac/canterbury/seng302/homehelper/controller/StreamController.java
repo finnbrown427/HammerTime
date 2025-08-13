@@ -8,6 +8,7 @@ import nz.ac.canterbury.seng302.homehelper.validation.StreamValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -16,10 +17,15 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.*;
+import java.lang.reflect.Array;
 import java.util.stream.Collectors;
 
 @Controller
 public class StreamController {
+
+    @Autowired
+    private AgoraTokenController agoraTokenController;
+
     private final AuthenticationService authenticationService = new AuthenticationService();
     Logger logger = LoggerFactory.getLogger(HomePageController.class);
     private final StreamService streamService;
@@ -256,6 +262,10 @@ public class StreamController {
         if (!streamService.userOwnsStream(accountId, streamId)) {
             return "redirect:/startLivestream";
         }
+        if (streamService.isStreamInState(streamId, LivestreamState.ACTIVE) || streamService.isStreamInState(streamId, LivestreamState.PAUSED)) {
+            return "redirect:/stream/" + streamId ;
+        }
+
         return "av-check";
     }
 
@@ -276,6 +286,7 @@ public class StreamController {
         if (accountService.getAccountById(accountId).getIsPrivate()) {
             return("redirect:/profile");
         }
+
         streamService.startStream(streamId);
         return "redirect:/stream/" + streamId;
     }
@@ -300,8 +311,30 @@ public class StreamController {
         }
         Livestream currentLivestream = streamService.getStreamById(id);
 
+        if (streamService.isStreamInState(currentLivestream.getId(), LivestreamState.PENDING)) {
+            return "redirect:/stream/check?streamId=" + currentLivestream.getId();
+        }
+
         model.addAttribute("livestream", currentLivestream);
         model.addAttribute("streamId", id);
+        model.addAttribute("isOnStreamPage", true);
+
+        String channelName = "stream-" + id;
+
+        try {
+            ResponseEntity<?> tokenResponse = agoraTokenController.generateTokenGet(
+                    channelName, 0, "host", 24);
+
+            Map<String, Object> tokenData = (Map<String, Object>) tokenResponse.getBody();
+
+            model.addAttribute("agoraToken", tokenData.get("token"));
+            model.addAttribute("agoraAppId", tokenData.get("appId"));
+            model.addAttribute("agoraChannel", channelName);
+
+        } catch (Exception e) {
+            model.addAttribute("agoraError", "Could not generate broadcasting token");
+        }
+
         return "activeLivestreamPage";
     }
 
@@ -316,89 +349,25 @@ public class StreamController {
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
-//        Livestream currentLivestream = streamService.getStreamById(streamId);
-        //mock data for testing
-        Account mockAccount =  new Account("jane@example.com", "jane","j","ghg^%^FGDVH","jane_babe");
-        mockAccount.setProfilePicture("/images/NavBarIcons/profile.svg");
-        Livestream mockLivestream = getLivestream(mockAccount);
+        Livestream currentLivestream = streamService.getStreamById(streamId);
+        if (currentLivestream == null) {
+            return "redirect:/discoverLivestream";
+        }
 
-        model.addAttribute("livestream", mockLivestream);
+        model.addAttribute("livestream", currentLivestream);
+
+        String channelName = "stream-" + streamId;
+
+        ResponseEntity<?> tokenResponse = agoraTokenController.generateTokenGet(
+                channelName, 0, "audience", 24);
+
+        Map<String, Object> tokenData = (Map<String, Object>) tokenResponse.getBody();
+
+        model.addAttribute("agoraToken", tokenData.get("token"));
+        model.addAttribute("agoraAppId", tokenData.get("appId"));
+        model.addAttribute("agoraChannel", channelName);
+
         return "streamViewPage";
-    }
-
-    /**
-     * Temp mock data method
-     * @param mockAccount takes a mock account
-     * @return mock livestream
-     */
-    private Livestream getLivestream(Account mockAccount) {
-//        RenovationRecord mockRecord = new RenovationRecord("mockRecord",
-//                "do some stuff to some things",
-//                List.of(),
-//                mockAccount,
-//                List.of());
-//        mockRecord.setAddress(new Address("12 Ilam Road", "Ilam", "Christchurch", "NZ", "12345"));
-//          uncomment this to test with long data strings
-        String str256 = "x".repeat(256);
-        String str512 = "y".repeat(512);
-        String suburbCityCountry128 = "s".repeat(128);
-        String postcode64 = "z".repeat(64);
-
-        RenovationRecord mockRecord = new RenovationRecord(
-                str256, // title or name
-                str512, // description
-                List.of(),
-                mockAccount,
-                List.of());
-
-        mockRecord.setAddress(new Address(str256, suburbCityCountry128, suburbCityCountry128, suburbCityCountry128, postcode64));
-        Room room1 = new Room(mockRecord);
-        room1.setName(str256);
-        Room room2 = new Room(mockRecord);
-        room2.setName(str256);
-        mockRecord.setRooms(List.of(room1, room2));
-        Task task1 = new Task(mockRecord);
-        task1.setName(str256);
-        task1.setDescription(str512);
-        task1.setRooms(List.of(room1));
-        Task task2 = new Task(mockRecord);
-        task2.setName(str256);
-        task2.setDescription(str512);
-        task2.setRooms(List.of(room2));
-        mockRecord.setTasks(List.of(task1, task2));
-        Livestream mockLivestream = new Livestream();
-        mockLivestream.setTasks(List.of(task1, task2));
-        mockLivestream.setStreamTitle(str256);
-        mockLivestream.setStreamDescription(str512);
-
-//        Room room1 = new Room(mockRecord);
-//        room1.setName("Conference Room A - Main Hall with seating for 200 attendees and modern AV equipment");
-//        Room room2 = new Room(mockRecord);
-//        room2.setName("Workshop Room B - Equipped for hands-on sessions and group activities");
-//        mockRecord.setRooms(List.of(room1, room2));
-//
-//        Task task1 = new Task(mockRecord);
-//        task1.setName("Keynote Speech by CEO");
-//        task1.setDescription("An inspiring keynote speech by our CEO highlighting the company's vision, recent achievements, and future plans to motivate and inform all attendees.");
-//        task1.setRooms(List.of(room1));
-//
-//        Task task2 = new Task(mockRecord);
-//        task2.setName("Technical Workshop");
-//        task2.setDescription("An interactive technical workshop focusing on the latest developments in our product line, including live demonstrations and Q&A sessions.");
-//        task2.setRooms(List.of(room2));
-//
-//        mockRecord.setTasks(List.of(task1, task2));
-//
-//        Livestream mockLivestream = new Livestream();
-//        mockLivestream.setTasks(List.of(task1, task2));
-//        mockLivestream.setStreamTitle("Annual Conference 2024 Livestream");
-//        mockLivestream.setStreamDescription("Join us live for the annual conference featuring keynote addresses, workshops, and panel discussions with industry leaders.");
-        mockLivestream.setRenovationRecord(mockRecord);
-        mockLivestream.setId(1L);
-        mockLivestream.setStreamGenre(genres.get(0));
-        mockLivestream.setIsActive(LivestreamState.PAUSED);
-        mockLivestream.setAccount(mockAccount);
-        return mockLivestream;
     }
 
     /**
