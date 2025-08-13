@@ -331,6 +331,7 @@ public class RenovationFormController {
                                      @RequestParam int pageSize, // dynamic size
                                      @RequestParam(name = "returnTo", required = false) String returnTo,
                                      @RequestParam(value = "date", required = false) String date,
+                                     @RequestParam(value = "originalReturnTo", required = false) String originalReturnTo,
                                      Model model){
         logger.info("GET /editRenovationTask/{}", taskId);
 
@@ -354,6 +355,7 @@ public class RenovationFormController {
         model.addAttribute("page", page);
         model.addAttribute("pageSize", pageSize);
         model.addAttribute("returnTo", returnTo);
+        model.addAttribute("originalReturnTo", originalReturnTo);
         return "editRenovationTaskPage";
     }
 
@@ -496,20 +498,22 @@ public class RenovationFormController {
      */
     @PostMapping("/editRenovationTask/{id}/update")
     public String updateTask(@PathVariable("id") Long id,
-                             @RequestParam(name = "name") String newName,
-                             @RequestParam(name = "taskDescription") String newDescription,
-                             @RequestParam(name = "roomSelection", required = false) List<String> roomsSelected,
-                             @RequestParam(name = "taskDueDate") String newDate,
-                             @RequestParam(name = "page", required = false, defaultValue = "0") int page,
-                             @RequestParam(name = "pageSize", required = false, defaultValue = "0") int pageSize,
-                             @RequestParam(name = "returnTo", required = false) String returnTo,
-                             @RequestParam(value = "date", required = false) String date,
-                             @RequestParam(name = "oldDate", required = false) String oldDate,
-                             Model model) {
+                         @RequestParam(name = "name") String newName,
+                         @RequestParam(name = "taskDescription") String newDescription,
+                         @RequestParam(name = "roomSelection", required = false) List<String> roomsSelected,
+                         @RequestParam(name = "taskDueDate") String newDate,
+                         @RequestParam(name = "page", required = false, defaultValue = "0") int page,
+                         @RequestParam(name = "pageSize", required = false, defaultValue = "0") int pageSize,
+                         @RequestParam(name = "returnTo", required = false) String returnTo,
+                         @RequestParam(value = "date", required = false) String date,
+                         @RequestParam(name = "oldDate", required = false) String oldDate,
+                         @RequestParam(value = "originalReturnTo", required = false) String originalReturnTo,
+                         Model model) {
         logger.info("POST /editRenovationTask/{id}/update");
 
         model.addAttribute("date", date);
         model.addAttribute("returnTo", returnTo);
+        model.addAttribute("originalReturnTo", originalReturnTo);
 
         Task originalTask = taskService.getTaskById(id);
         long renovationRecordID = originalTask.getRenovationRecordID();
@@ -545,6 +549,7 @@ public class RenovationFormController {
             model.addAttribute("page", page);
             model.addAttribute("pageSize", pageSize);
             model.addAttribute("returnTo", returnTo);
+            model.addAttribute("originalReturnTo", originalReturnTo);
             model.addAttribute("date", date);
             model.addAttribute("oldDate", oldDate);
             return "editRenovationTaskPage";
@@ -553,10 +558,22 @@ public class RenovationFormController {
         taskService.saveEdits(originalTask, newName, newDescription, parsedDueDate, updatedRooms);
 
         if ("taskDetails".equals(returnTo)) {
-            return "redirect:/taskDetails/" + id + "?returnTo=calendar&date=" + oldDate;
-        } else if ("calendar".equals(returnTo)) {
-            return "redirect:/" + renovationRecordID + "/renovationDetails?tab=calendar&date=" + oldDate + "&highlightCalendar=true";
+            // When editing from task details, return to task details with the original return to saved
+            String redirectUrl = "redirect:/taskDetails/" + id;
+            if (originalReturnTo != null) {
+                redirectUrl += "?returnTo=" + originalReturnTo;
+                if (date != null) {
+                    redirectUrl += "&date=" + date;
+                }
+            } else {
+                redirectUrl += "?returnTo=details";
+                if (date != null) {
+                    redirectUrl += "&date=" + date;
+                }
+            }
+            return redirectUrl;
         } else {
+            // When editing directly from renovation details, return to renovation details
             return "redirect:/" + renovationRecordID + "/renovationDetails?page=" + page + "&pageSize=" + pageSize;
         }
     }

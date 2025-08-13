@@ -23,8 +23,21 @@
 <body>
 <div>
     <div class="container mt-5 mb-5">
-        <a th:if="${userOwnsRecord}" th:href="@{../{renoId}/renovationDetails(renoId=${renovationRecord.id}, page=${page},pageSize=${pageSize},returnTo=${returnTo},date=${displayDate})}" class="btn back-button">Back to Renovation</a>
-        <a th:if="!${userOwnsRecord}" th:href="@{../{renoId}/browseRenovationDetails(renoId=${renovationRecord.id}, page=${page},pageSize=${pageSize},returnTo=${returnTo},date=${displayDate})}" class="btn back-button">Back to Renovation</a>
+        <a th:if="${userOwnsRecord and returnTo == 'calendar'}"
+           th:href="@{../{renoId}/renovationDetails(renoId=${renovationRecord.id}, tab='calendar', date=${date}, highlightCalendar='true')}"
+           class="btn back-button">Back to Calendar</a>
+
+        <a th:if="${userOwnsRecord and returnTo != 'calendar'}"
+           th:href="@{../{renoId}/renovationDetails(renoId=${renovationRecord.id}, page=${page}, pageSize=${pageSize})}"
+           class="btn back-button">Back to Renovation</a>
+
+        <a th:if="${!userOwnsRecord and returnTo == 'calendar'}"
+           th:href="@{../{renoId}/browseRenovationDetails(renoId=${renovationRecord.id}, tab='calendar', date=${date}, highlightCalendar='true')}"
+           class="btn back-button">Back to Calendar</a>
+
+        <a th:if="${!userOwnsRecord and returnTo != 'calendar'}"
+           th:href="@{../{renoId}/browseRenovationDetails(renoId=${renovationRecord.id}, page=${page}, pageSize=${pageSize})}"
+           class="btn back-button">Back to Renovation</a>
 
         <!-- Title Section -->
         <div class="myRenovationsTitle">
@@ -47,7 +60,7 @@
                 </div>
                 <div class="d-flex flex-column">
                     <a th:if="${userOwnsRecord}"
-                       th:href="@{/editRenovationTask/{id}(id=${task.id},page=${page},pageSize=${pageSize},returnTo=${returnTo}, date=${date})}"
+                       th:href="@{/editRenovationTask/{id}(id=${task.id},page=${page},pageSize=${pageSize},returnTo='taskDetails',date=${date},oldDate=${date},originalReturnTo=${returnTo})}"
                        class="btn btn-primary">
                         Edit Task
                     </a>

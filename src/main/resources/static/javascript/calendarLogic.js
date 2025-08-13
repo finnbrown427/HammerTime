@@ -198,7 +198,7 @@ function showTaskDropdown(liElement, key) {
         item.style.cursor = 'pointer';
         item.addEventListener('click', e => {
             e.stopPropagation();
-            window.location.href = `${contextPath}taskDetails/${task.id}`;
+            window.location.href = `${contextPath}taskDetails/${task.id}?returnTo=calendar&date=${key}`;
         });
         dropdown.appendChild(item);
     });
