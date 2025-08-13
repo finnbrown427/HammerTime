@@ -108,6 +108,7 @@ public class StreamControllerIntegrationTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrlPattern("/stream/check?streamId=*"));
     }
+
     @Test
     @WithMockUser(roles = "CONFIRMED")
     void testStartLivestream_invalidTitle_returnsToStartStreamPageWithErrors() throws Exception {
@@ -155,7 +156,8 @@ public class StreamControllerIntegrationTest {
 
     @Test
     @WithMockUser(roles = "CONFIRMED")
-    void testStartLivestream_invalidGenre_returnsToStartStreamPageWithErrors() throws Exception {when(accountService.getAccountByEmail(anyString())).thenReturn(mock(nz.ac.canterbury.seng302.homehelper.entity.Account.class));
+    void testStartLivestream_invalidGenre_returnsToStartStreamPageWithErrors() throws Exception {
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(nz.ac.canterbury.seng302.homehelper.entity.Account.class));
         when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
 
@@ -232,6 +234,7 @@ public class StreamControllerIntegrationTest {
                         .param("streamId", Long.toString(streamId)))
                 .andExpect(status().isOk()).andExpect(view().name("av-check"));
     }
+
     @Test
     @WithMockUser(roles = "CONFIRMED")
     void testStream_userDoesNotOwnRecord_RedirectToStartStream() throws Exception {
@@ -244,6 +247,7 @@ public class StreamControllerIntegrationTest {
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection()).andExpect(redirectedUrl("/startLivestream"));
     }
+
     @Test
     @WithMockUser(roles = "CONFIRMED")
     void testStream_userDoesOwnRecord_NoChange() throws Exception {
@@ -522,4 +526,150 @@ public class StreamControllerIntegrationTest {
 
     }
 
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testPauseStream_UserDoesNotOwnStream_HTTPStatusForbiddenReturned() throws Exception {
+        long streamId = 1L;
+        MockHttpSession session = new MockHttpSession();
+
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+        when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(false);
+
+        mockMvc.perform(post("/stream/toggle-pause")
+                        .param("streamId", String.valueOf(streamId))
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testPauseStream_UserOwnsStreamAndStreamIsNotPaused_StreamIsPausedAndOKReturned() throws Exception {
+        long streamId = 2L;
+        MockHttpSession session = new MockHttpSession();
+        Livestream livestream = mock(Livestream.class);
+
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+        when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(true);
+        when(streamService.getStreamById(streamId)).thenReturn(livestream);
+        when(livestream.getIsActive()).thenReturn(LivestreamState.ACTIVE);
+
+        mockMvc.perform(post("/stream/toggle-pause")
+                        .param("streamId", String.valueOf(streamId))
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().isOk());
+
+        verify(streamService, times(1)).pauseStream(livestream);
+        verify(streamService, never()).resumeStream(any());
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testPauseStream_UserOwnsStreamAndStreamIsPaused_StreamIsResumedAndOKReturned() throws Exception {
+        long streamId = 3L;
+        MockHttpSession session = new MockHttpSession();
+        Livestream livestream = mock(Livestream.class);
+
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+        when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(true);
+        when(streamService.getStreamById(streamId)).thenReturn(livestream);
+        when(livestream.getIsActive()).thenReturn(LivestreamState.PAUSED);
+
+        mockMvc.perform(post("/stream/toggle-pause")
+                        .param("streamId", String.valueOf(streamId))
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().isOk());
+
+        verify(streamService, times(1)).resumeStream(livestream);
+        verify(streamService, never()).pauseStream(any());
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testPauseStream_UserOwnsStreamAndStreamIsPending_StreamIsNotPausedAndNotFoundReturned() throws Exception {
+        long streamId = 4L;
+        MockHttpSession session = new MockHttpSession();
+        Livestream livestream = mock(Livestream.class);
+
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+        when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(true);
+        when(streamService.getStreamById(streamId)).thenReturn(livestream);
+        when(livestream.getIsActive()).thenReturn(LivestreamState.PENDING);
+
+        mockMvc.perform(post("/stream/toggle-pause")
+                        .param("streamId", String.valueOf(streamId))
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().isNotFound());
+
+        verify(streamService, never()).pauseStream(any());
+        verify(streamService, never()).resumeStream(any());
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testToggleStreamTabOpen_UserDoesNotOwnStream_HTTPStatusForbiddenReturned() throws Exception {
+        long streamId = 1L;
+        MockHttpSession session = new MockHttpSession();
+
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+        when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(false);
+
+        mockMvc.perform(post("/stream/toggle-tab-open")
+                        .param("streamId", String.valueOf(streamId))
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testToggleStreamTabOpen_UserOwnsStreamAndStreamCurrentlyHasStreamTabOpen_StreamTabOpenToggledToFalse() throws Exception {
+        long streamId = 4L;
+        MockHttpSession session = new MockHttpSession();
+        Livestream livestream = mock(Livestream.class);
+
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+        when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(true);
+        when(streamService.getStreamById(streamId)).thenReturn(livestream);
+        when(livestream.getStreamTabOpen()).thenReturn(true);
+
+        mockMvc.perform(post("/stream/toggle-tab-open")
+                        .param("streamId", String.valueOf(streamId))
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().isOk());
+
+        verify(streamService).setStreamTabOpen(any(), eq(false));
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testToggleStreamTabOpen_UserOwnsStreamAndStreamCurrentlyHasNoStreamTabOpen_StreamTabOpenToggledToTrue() throws Exception {
+        long streamId = 5L;
+        MockHttpSession session = new MockHttpSession();
+        Livestream livestream = mock(Livestream.class);
+
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
+        when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(true);
+        when(streamService.getStreamById(streamId)).thenReturn(livestream);
+        when(livestream.getStreamTabOpen()).thenReturn(false);
+
+        mockMvc.perform(post("/stream/toggle-tab-open")
+                        .param("streamId", String.valueOf(streamId))
+                        .session(session)
+                        .with(csrf()))
+                .andExpect(status().isOk());
+
+        verify(streamService).setStreamTabOpen(any(), eq(true));
+    }
 }

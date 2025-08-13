@@ -415,9 +415,9 @@ public class StreamController {
         }
         Livestream livestream = streamService.getStreamById(streamId);
 
-        if (livestream != null && livestream.getIsActive() == LivestreamState.ACTIVE) {
+        if (livestream.getIsActive() == LivestreamState.ACTIVE) {
             streamService.pauseStream(livestream);
-        } else if (livestream != null && livestream.getIsActive() == LivestreamState.PAUSED) {
+        } else if (livestream.getIsActive() == LivestreamState.PAUSED) {
             streamService.resumeStream(livestream);
         } else {
             logger.error("Stream with ID {} not found or is not in a valid state to pause.", streamId);
@@ -441,11 +441,8 @@ public class StreamController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
         Livestream livestream = streamService.getStreamById(streamId);
-        if (livestream != null) {
-            streamService.setStreamTabOpen(livestream, !livestream.getStreamTabOpen());
-            return ResponseEntity.ok().build();
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+
+        streamService.setStreamTabOpen(livestream, !livestream.getStreamTabOpen());
+        return ResponseEntity.ok().build();
     }
 }

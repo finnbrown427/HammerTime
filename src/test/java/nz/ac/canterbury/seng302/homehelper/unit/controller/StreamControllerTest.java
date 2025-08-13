@@ -2,16 +2,15 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
-import nz.ac.canterbury.seng302.homehelper.entity.Account;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.StreamService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -119,5 +118,174 @@ public class StreamControllerTest {
 
         String viewName = streamController.stopStream(streamId, httpServletRequest);
         Assertions.assertEquals("redirect:/startLivestream", viewName);
+    }
+
+
+    @Test
+    void testPauseStream_StreamDoesExistButUserDoesNotOwnStream_HTTPStatusForbidden() {
+        long streamId = 1L;
+
+        Account mockAccount = mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
+        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
+        when(streamServiceSpy.userOwnsStream(accountId, streamId)).thenReturn(false);
+
+        ResponseEntity<Void> response = streamController.pauseStream(streamId);
+
+        Assertions.assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        verify(streamServiceSpy, never()).pauseStream(any());
+        verify(streamServiceSpy, never()).resumeStream(any());
+    }
+
+    @Test
+    void testPauseStream_StreamIsActive_PausesStreamAndReturnsOK() {
+        long streamId = 2L;
+        Livestream livestream = mock(Livestream.class);
+
+        Account mockAccount = mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
+        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
+        when(streamServiceSpy.userOwnsStream(accountId, streamId)).thenReturn(true);
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
+        when(livestream.getIsActive()).thenReturn(LivestreamState.ACTIVE);
+
+        ResponseEntity<Void> response = streamController.pauseStream(streamId);
+
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(streamServiceSpy).pauseStream(livestream);
+        verify(streamServiceSpy, never()).resumeStream(any());
+    }
+
+    @Test
+    void testPauseStream_StreamDoesNotExist_HTTPStatusForbidden() {
+        long streamId = 1L;
+
+        Account mockAccount = mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
+        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
+        when(streamServiceSpy.userOwnsStream(accountId, streamId)).thenReturn(false);
+
+        ResponseEntity<Void> response = streamController.pauseStream(streamId);
+
+        Assertions.assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        verify(streamServiceSpy, never()).pauseStream(any());
+        verify(streamServiceSpy, never()).resumeStream(any());
+    }
+
+    @Test
+    void testPauseStream_StreamIsPaused_ResumesStreamAndReturnsOK() {
+        long streamId = 3L;
+        Livestream livestream = mock(Livestream.class);
+
+        Account mockAccount = mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
+        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
+        when(streamServiceSpy.userOwnsStream(accountId, streamId)).thenReturn(true);
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
+        when(livestream.getIsActive()).thenReturn(LivestreamState.PAUSED);
+
+        ResponseEntity<Void> response = streamController.pauseStream(streamId);
+
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(streamServiceSpy).resumeStream(livestream);
+        verify(streamServiceSpy, never()).pauseStream(any());
+    }
+
+    @Test
+    void testPauseStream_StreamNotFoundOrInvalidState_ReturnsNotFound() {
+        long streamId = 4L;
+        Livestream livestream = mock(Livestream.class);
+
+        Account mockAccount = mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
+        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
+        when(streamServiceSpy.userOwnsStream(accountId, streamId)).thenReturn(true);
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
+        // invalid state (not active or paused)
+        when(livestream.getIsActive()).thenReturn(LivestreamState.TIMED_OUT);
+
+        ResponseEntity<Void> response = streamController.pauseStream(streamId);
+
+        Assertions.assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        verify(streamServiceSpy, never()).pauseStream(any());
+        verify(streamServiceSpy, never()).resumeStream(any());
+    }
+
+    @Test
+    void testToggleStreamTabOpen_StreamDoesExistButUserDoesNotOwnStream_HTTPStatusForbidden() {
+        long streamId = 1L;
+
+        Account mockAccount = mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
+        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
+        when(streamServiceSpy.userOwnsStream(accountId, streamId)).thenReturn(false);
+
+        ResponseEntity<Void> response = streamController.toggleStreamTabOpen(streamId);
+
+        Assertions.assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        verify(streamServiceSpy, never()).setStreamTabOpen(any(), anyBoolean());
+    }
+
+    @Test
+    void testToggleStreamTabOpen_StreamDoesNotExist_HTTPStatusForbidden() {
+        long streamId = 1L;
+
+        Account mockAccount = mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
+        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
+        when(streamServiceSpy.userOwnsStream(accountId, streamId)).thenReturn(false);
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(null);
+
+        ResponseEntity<Void> response = streamController.toggleStreamTabOpen(streamId);
+
+        Assertions.assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        verify(streamServiceSpy, never()).setStreamTabOpen(any(), anyBoolean());
+    }
+
+    @Test
+    void testToggleStreamTabOpen_StreamExistsAndStreamTabCurrentlyOpen_HTTPStatusOkAndLivestreamTabOpenToggled(){
+        Long streamId = 1L;
+
+        Account mockAccount = mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
+        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
+        when(streamServiceSpy.userOwnsStream(accountId, streamId)).thenReturn(true);
+
+        Livestream livestream = mock(Livestream.class);
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
+        when(livestream.getStreamTabOpen()).thenReturn(true);
+
+        ResponseEntity<Void> response = streamController.toggleStreamTabOpen(streamId);
+
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(streamServiceSpy).setStreamTabOpen(livestream, false);
+    }
+
+    @Test
+    void testToggleStreamTabOpen_StreamExistsAndStreamTabCurrentlyClosed_HTTPStatusOkAndLivestreamTabOpenToggled(){
+        Long streamId = 1L;
+
+        Account mockAccount = mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
+        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
+        when(streamServiceSpy.userOwnsStream(accountId, streamId)).thenReturn(true);
+
+        Livestream livestream = mock(Livestream.class);
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
+        when(livestream.getStreamTabOpen()).thenReturn(false);
+
+        ResponseEntity<Void> response = streamController.toggleStreamTabOpen(streamId);
+
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(streamServiceSpy).setStreamTabOpen(livestream, true);
     }
 }
