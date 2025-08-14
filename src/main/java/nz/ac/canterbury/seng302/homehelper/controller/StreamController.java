@@ -306,6 +306,7 @@ public class StreamController {
             return "redirect:/startLivestream";
         }
         Livestream currentLivestream = streamService.getStreamById(id);
+        currentLivestream.setStartTime(System.currentTimeMillis());
 
         model.addAttribute("livestream", currentLivestream);
         model.addAttribute("streamId", id);
