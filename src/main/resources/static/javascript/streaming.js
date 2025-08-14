@@ -1,5 +1,11 @@
 let localStream = null;
 let isMuted = false;
+const playPauseButton = document.getElementById('play-pause-button');
+const playPauseButtonIcon = document.getElementById('play-pause-button-icon');
+const muteButton = document.getElementById('mute-button');
+const pausedOverlay = document.getElementById('livestream-paused');
+const videoPreview = document.getElementById('videoPreview');
+let mutedPriorToPause = false;
 
 async function initializeMediaDevices() {
     try {
@@ -49,8 +55,197 @@ function resetStreamingState() {
     window.isMuted = false;
 }
 
+let websocket = null;
+let currentStreamId = streamId;
+
+function startStreaming() {
+    if (!currentStreamId) {
+        console.error('Stream ID not initialized');
+        return;
+    }
+    try {
+        connectWebSocket();
+        console.log('Attempting to start stream:', currentStreamId);
+    } catch (error) {
+        console.error('Error starting stream:', error);
+    }
+}
+
+function connectWebSocket() {
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${protocol}//${window.location.host}${websocketPath}`;
+
+    websocket = new WebSocket(wsUrl);
+
+    websocket.onopen = function() {
+        console.log('WebSocket connected');
+        // Now that connection is open, send the start-stream message
+        sendMessage({
+            type: 'start-stream',
+            streamId: currentStreamId,
+        });
+    };
+
+    websocket.onmessage = function(event) {
+        const message = JSON.parse(event.data);
+        handleWebSocketMessageStreamer(message);
+    };
+
+    websocket.onclose = function() {
+        console.log('WebSocket disconnected');
+    };
+
+    websocket.onerror = function(error) {
+        console.error('WebSocket error:', error);
+    };
+}
+
+// Handle WebSocket messages
+function handleWebSocketMessageStreamer(message) {
+    switch (message.type) {
+        case 'stream-started':
+            console.log('Stream started confirmation:', message);
+            updateViewerCount(message.viewerCount || 0);
+            break;
+
+        case 'viewer-count':
+            updateViewerCount(message.count);
+            break;
+
+        case 'stream-pause-warning':
+            displayWarningBanner();
+            break;
+
+        case "stream-pause-end":
+            handleStreamEnd();
+            updateViewerCount(0);
+            break;
+
+        default:
+            console.log('Unknown message type:', message.type);
+    }
+}
+
+function displayWarningBanner () {
+    const warningBanner = document.getElementById("livestream-ending-warning-banner")
+    warningBanner.style.display = 'block'
+}
+
+function sendMessage(message) {
+    if (websocket && websocket.readyState === WebSocket.OPEN) {
+        websocket.send(JSON.stringify(message));
+    } else {
+        console.error('WebSocket not connected');
+    }
+}
+
+function handleStreamEnd() {
+    const endStreamForm = document.getElementById("endStreamForm");
+    if (endStreamForm) {
+        endStreamForm.submit();
+    } else {
+        console.error("End stream form not found.");
+    }
+}
+
+function stopStreamingWebsocket() {
+    if (websocket) {
+        sendMessage({
+            type: 'end-stream',
+            streamId: currentStreamId
+        });
+        websocket.close();
+        websocket = null;
+    }
+
+    console.log('Stream stopped');
+}
+
+// Update viewer count display
+function updateViewerCount(count) {
+    const viewerCountElement = document.getElementById('viewerCount');
+    if (viewerCountElement) {
+        viewerCountElement.innerHTML = `<img class="m-1 align-content-center" src="${eyeImagePath}" alt="viewcount">${count || 0}`;
+    }
+    console.log('Viewer count updated:', count);
+}
+
+function togglePlayPause() {
+    const isPaused = playPauseButtonIcon.alt === "Pause";
+
+    if (isPaused) {
+        // Switch to play icon
+        playPauseButtonIcon.src = playPauseButtonIcon.src.replace('pause-icon.svg', 'play-icon.svg');
+        playPauseButtonIcon.alt = "Play";
+
+        pausedOverlay.style.display = 'flex';
+        videoPreview.style.display = 'none';
+
+        if (window.localVideoTrack && window.localAudioTrack) {
+            window.localVideoTrack.setEnabled(false);
+            if (!window.isMuted) {
+                toggleMute();
+            } else {
+                mutedPriorToPause = true;
+            }
+            muteButton.disabled = true;
+        }
+    } else {
+        // Switch to pause icon
+        playPauseButtonIcon.src = playPauseButtonIcon.src.replace('play-icon.svg', 'pause-icon.svg');
+        playPauseButtonIcon.alt = "Pause";
+
+        pausedOverlay.style.display = 'none';
+        videoPreview.style.display = 'block';
+
+        const warningBanner = document.getElementById("livestream-ending-warning-banner")
+        if (warningBanner.style.display === 'block') {
+            warningBanner.style.display = 'none'
+        }
+
+        if (window.localVideoTrack && window.localAudioTrack) {
+            window.localVideoTrack.setEnabled(true);
+            if (mutedPriorToPause) {
+                mutedPriorToPause = false;
+            } else {
+                toggleMute();
+            }
+            muteButton.disabled = false;
+        }
+    }
+}
+
+// Initialize when page loads
 document.addEventListener('DOMContentLoaded', () => {
     initializeMediaDevices();
+    startStreaming();
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', () => {
+        if (websocket) {
+            websocket.close();
+        }
+    });
+
+    function toggleServerPlayPause() {
+        fetch(togglePausePath, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRF-TOKEN': csrf_token
+            },
+            body: new URLSearchParams({
+                streamId: currentStreamId,
+            })
+        }).catch(err => {
+            console.error('Error toggling pause state:', err);
+        })
+    }
+
+    playPauseButton.addEventListener("click", () => {
+        togglePlayPause()
+        toggleServerPlayPause()
+    });
+
     document.getElementById("mute-button").addEventListener("click", toggleMute);
 
     // Ensure stream is displayed nicely
@@ -111,173 +306,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     `;
     document.head.appendChild(style);
-});
-
-
-let websocket = null;
-let currentStreamId = streamId;
-
-
-function startStreaming() {
-    if (!currentStreamId) {
-        console.error('Stream ID not initialized');
-        return;
-    }
-    try {
-        connectWebSocket();
-        console.log('Attempting to start stream:', currentStreamId);
-    } catch (error) {
-        console.error('Error starting stream:', error);
-    }
-}
-
-function connectWebSocket() {
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = `${protocol}//${window.location.host}${websocketPath}`;
-
-    websocket = new WebSocket(wsUrl);
-
-    websocket.onopen = function() {
-        console.log('WebSocket connected');
-        // Now that connection is open, send the start-stream message
-        sendMessage({
-            type: 'start-stream',
-            streamId: currentStreamId,
-        });
-    };
-
-    websocket.onmessage = function(event) {
-        const message = JSON.parse(event.data);
-        handleWebSocketMessageStreamer(message);
-    };
-
-    websocket.onclose = function() {
-        console.log('WebSocket disconnected');
-    };
-
-    websocket.onerror = function(error) {
-        console.error('WebSocket error:', error);
-    };
-}
-
-// Handle WebSocket messages
-function handleWebSocketMessageStreamer(message) {
-    switch (message.type) {
-        case 'stream-started':
-            console.log('Stream started confirmation:', message);
-            updateViewerCount(message.viewerCount || 0);
-            break;
-
-        case 'viewer-count':
-            updateViewerCount(message.count);
-            break;
-
-        default:
-            console.log('Unknown message type:', message.type);
-    }
-}
-
-function sendMessage(message) {
-    if (websocket && websocket.readyState === WebSocket.OPEN) {
-        websocket.send(JSON.stringify(message));
-    } else {
-        console.error('WebSocket not connected');
-    }
-}
-
-function stopStreaming() {
-    if (websocket) {
-        sendMessage({
-            type: 'end-stream',
-            streamId: currentStreamId
-        });
-        websocket.close();
-        websocket = null;
-    }
-
-    console.log('Stream stopped');
-}
-
-// Update viewer count display
-function updateViewerCount(count) {
-    const viewerCountElement = document.getElementById('viewerCount');
-    if (viewerCountElement) {
-        viewerCountElement.innerHTML = `<img class="m-1 align-content-center" src="${eyeImagePath}" alt="viewcount">${count || 0}`;
-    }
-    console.log('Viewer count updated:', count);
-}
-
-// Initialize when page loads
-document.addEventListener('DOMContentLoaded', () => {
-    startStreaming();
-    // Cleanup on page unload
-    window.addEventListener('beforeunload', () => {
-        if (websocket) {
-            websocket.close();
-        }
-    });
-
-    function togglePlayPause() {
-        const isPaused = playPauseButtonIcon.alt === "Pause";
-
-        if (isPaused) {
-            // Switch to play icon
-            playPauseButtonIcon.src = playPauseButtonIcon.src.replace('pause-icon.svg', 'play-icon.svg');
-            playPauseButtonIcon.alt = "Play";
-
-            pausedOverlay.style.display = 'flex';
-            videoPreview.style.display = 'none';
-
-            if (window.localVideoTrack && window.localAudioTrack) {
-                window.localVideoTrack.setEnabled(false);
-                if (!window.isMuted) {
-                    toggleMute();
-                } else {
-                    mutedPriorToPause = true;
-                }
-                muteButton.disabled = true;
-            }
-        } else {
-            // Switch to pause icon
-            playPauseButtonIcon.src = playPauseButtonIcon.src.replace('play-icon.svg', 'pause-icon.svg');
-            playPauseButtonIcon.alt = "Pause";
-
-            pausedOverlay.style.display = 'none';
-            videoPreview.style.display = 'block';
-
-            if (window.localVideoTrack && window.localAudioTrack) {
-                window.localVideoTrack.setEnabled(true);
-                if (mutedPriorToPause) {
-                    mutedPriorToPause = false;
-                } else {
-                    toggleMute();
-                }
-                muteButton.disabled = false;
-            }
-        }
-
-        fetch(togglePausePath, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-                'X-CSRF-TOKEN': csrf_token
-            },
-            body: new URLSearchParams({
-                streamId: currentStreamId,
-            })
-        }).catch(err => {
-            console.error('Error toggling pause state:', err);
-        })
-    }
-
-    const playPauseButton = document.getElementById('play-pause-button');
-    const playPauseButtonIcon = document.getElementById('play-pause-button-icon');
-    const muteButton = document.getElementById('mute-button');
-    const pausedOverlay = document.getElementById('livestream-paused');
-    const videoPreview = document.getElementById('videoPreview');
-    let mutedPriorToPause = false;
-
-    playPauseButton.addEventListener("click", togglePlayPause);
 
     window.addEventListener("beforeunload", () => { // cleanup on page unload
         navigator.sendBeacon(toggleStreamOpenPath, new URLSearchParams({ // beacons are sent even if page is closed!! :fire emoji:

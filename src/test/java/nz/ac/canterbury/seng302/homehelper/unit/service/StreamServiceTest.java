@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.LivestreamState;
 import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
 import nz.ac.canterbury.seng302.homehelper.service.StreamService;
+import nz.ac.canterbury.seng302.homehelper.websocket.StreamWebSocketHandler;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,14 +23,15 @@ import static org.mockito.Mockito.when;
 public class StreamServiceTest {
 
     private StreamRepository streamRepositorySpy;
-
+    private StreamWebSocketHandler streamWebSocketHandlerSpy;
     private StreamService streamService;
 
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
         streamRepositorySpy = Mockito.mock(StreamRepository.class);
-        streamService = spy(new StreamService(streamRepositorySpy));
+        streamWebSocketHandlerSpy = Mockito.mock(StreamWebSocketHandler.class);
+        streamService = spy(new StreamService(streamRepositorySpy, streamWebSocketHandlerSpy));
     }
 
     @Test

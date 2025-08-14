@@ -149,7 +149,7 @@
                     </div>
                     <div class="modal-footer justify-content-between">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <form th:action="@{/stream/stop}" onclick="stopStreaming()" method="post" style="display: inline;">
+                        <form id="endStreamForm" th:action="@{/stream/stop}" onclick="stopStreaming()" method="post" style="display: inline;">
                             <input type="hidden" name="streamId" th:value="${streamId}"/>
                             <button type="submit" class="btn btn-danger">Stop Recording</button>
                         </form>
@@ -185,6 +185,8 @@
 
     const togglePausePath = /*[[@{/stream/toggle-pause}]]*/ '';
     const toggleStreamOpenPath = /*[[@{/stream/toggle-tab-open}]]*/ '';
+
+    const liveStreamActiveStatus = /*[[${livestream.isActive.getValue()}]]*/ 0;
 </script>
 
 </body>

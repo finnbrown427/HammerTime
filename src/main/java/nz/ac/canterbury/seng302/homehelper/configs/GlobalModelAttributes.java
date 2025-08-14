@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.configs;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.StreamService;
@@ -19,6 +20,8 @@ public class GlobalModelAttributes {
     private final TagService tagService;
     private final AccountService accountService;
     private final StreamService streamService;
+
+    private final int NINE_MINUTE_TIMEOUT = 15;
 
 
     public GlobalModelAttributes(TagService tagService, AccountService accountService, StreamService streamService) {
@@ -67,6 +70,19 @@ public class GlobalModelAttributes {
         Account account = accountService.getAccountByEmail(email);
         if (account != null) {
             return streamService.isUserStreaming(account.getId());
+        }
+        return false;
+    }
+
+    @ModelAttribute("livestreamPauseWarning")
+    public boolean isCurrentAccountStreamingPausedTooLong() {
+        String email = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountByEmail(email);
+        if (account != null) {
+            Livestream livestream = streamService.getStreamByAccountId(account.getId());
+            if (livestream != null && livestream.getTimeOfPause() != null) {
+                return System.currentTimeMillis() >= livestream.getTimeOfPause() + (NINE_MINUTE_TIMEOUT * 1000);
+            }
         }
         return false;
     }

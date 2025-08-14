@@ -34,7 +34,7 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
      * @throws Exception If an error occurs during the connection setup.
      */
     @Override
-    public void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
+    public void handleTextMessage(WebSocketSession session, TextMessage message) {
         try {
             JsonNode jsonNode = objectMapper.readTree(message.getPayload());
             String type = jsonNode.get("type").asText();
@@ -288,6 +288,45 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
                         ))));
                     }
                 }
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+
+    /**
+     * this sends a message to the owner of the stream (if exists)
+     * this tells them to display the warning banner
+     * @param streamId id of stream to notify
+     */
+    public void updateStreamerWithPauseWarningBanner(Long streamId) {
+        WebSocketSession streamer = streamers.get(streamId.toString());
+        if (streamer != null && streamer.isOpen()) {
+            try {
+                streamer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                        "type", "stream-pause-warning",
+                        "streamId", streamId
+                ))));
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    /**
+     * this sends a message to the owner of the stream (if exists)
+     * this tells them to end stream
+     * @param streamId id of stream to notify
+     */
+    public void updateStreamerWithStreamEnd (Long streamId) {
+        WebSocketSession streamer = streamers.get(streamId.toString());
+        if (streamer != null && streamer.isOpen()) {
+            try {
+                streamer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                        "type", "stream-pause-end",
+                        "streamId", streamId
+                ))));
             } catch (IOException e) {
                 e.printStackTrace();
             }
