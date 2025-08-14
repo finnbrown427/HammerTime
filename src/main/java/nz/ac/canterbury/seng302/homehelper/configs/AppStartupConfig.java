@@ -173,8 +173,11 @@ public class AppStartupConfig implements ApplicationRunner {
                 createMockStream("Example DIY Stream", "Troubleshooting Clinic", "/videos/Bigfoot_Coders_Only_Plans_Spike.mp4", "/images/example_stream_thumbnails/Bigfoot_Coders_Only_Plans_Spike.png", account),
                 createMockStream("Example Material Spotlight Stream", "Material Spotlight", "/videos/Bigfoot_Coders_Only_Plans_Spike.mp4", "/images/example_stream_thumbnails/Bigfoot_Coders_Only_Plans_Spike.png", account),
                 createMockStream("Example Other Stream", "Other", "/videos/Bigfoot_s_Snowboarding_Mishap.mp4", "/images/example_stream_thumbnails/Bigfoot_s_Snowboarding_Mishap.png", account),
-                createMockStream("Example Progress Check-In Stream", "Progress Check-In", "/videos/Bigfoot_s_DIY_Disaster_Yeti_s_Excavator_Mayhem.mp4", "/images/example_stream_thumbnails/Bigfoot_s_DIY_Disaster_Yeti_s_Excavator_Mayhem.png", account)
-                ));
+                createMockStream("Example Progress Check-In Stream", "Progress Check-In", "/videos/Bigfoot_s_DIY_Disaster_Yeti_s_Excavator_Mayhem.mp4", "/images/example_stream_thumbnails/Bigfoot_s_DIY_Disaster_Yeti_s_Excavator_Mayhem.png", account),
+                createMockStream("Example Progress Check-In Stream", "Progress Check-In", "/videos/Bigfoot_s_HTML_Frustration.mp4", "/images/example_stream_thumbnails/Bigfoot_s_HTML_Frustration.png", account),
+                createMockStream("Example Progress Check-In Stream", "Progress Check-In", "/videos/Bigfoot_Hosts_Yeti_Podcast.mp4", "/images/example_stream_thumbnails/Bigfoot_Hosts_Yeti_Podcast.png", account),
+                createMockStream("Example Progress Check-In Stream", "Progress Check-In", "/videos/Bigfoot_Arrested_at_Airport_Sings.mp4", "/images/example_stream_thumbnails/Bigfoot_Arrested_at_Airport_Sings.png", account)
+        ));
 
         for (int i = 1; i <= 4; i++) {
             streams.addAll(
