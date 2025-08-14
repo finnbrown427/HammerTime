@@ -29,15 +29,15 @@ function createTestPage(totalPages, currentPage, baseUrl) {
     }
 
     // Generate "First" and "Last" links
-    const firstLink = totalPages > 10 ? `
-        <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
-            <a class="page-link" href="${baseUrl}1">First</a>
-        </li>` : '';
+    const firstLink = `
+        <li id="first-button-parent" class="page-item ${(currentPage === 1|| totalPages < 10) ? 'disabled' : ''}">
+            <a id="first-button" class="page-link" href="${baseUrl}1">First</a>
+        </li>`;
 
-    const lastLink = totalPages > 10 ? `
-        <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+    const lastLink = `
+        <li id="last-button-parent" class="page-item ${(currentPage === totalPages || totalPages < 10)? 'disabled' : ''}">
             <a id="last-button" class="page-link" href="${baseUrl}${totalPages}">Last</a>
-        </li>` : '';
+        </li>`;
 
     // Generate Prev and Next links
     const prevLink = `
@@ -66,12 +66,8 @@ function createTestPage(totalPages, currentPage, baseUrl) {
     `;
 }
 
-describe('U7006-AC8: Previous and Next buttons are visible', () => {
+describe('U7006-AC8,9,10: Pagination Buttons', () => {
     const baseURL = 'baseURL'
-    function navigate(url) {
-        sessionStorage.setItem('scrollPosition', window.scrollY);
-        window.location.href = url;
-    }
 
     beforeEach(() => {
         document.body.innerHTML = '';
@@ -99,23 +95,31 @@ describe('U7006-AC8: Previous and Next buttons are visible', () => {
         expect(prevButton.getAttribute('href')).toContain(expectedHref);
     });
 
-    // test('current page number is highlighted and navigating next highlights the next number', () => {
-    //     document.body.innerHTML  = createTestPage(20, 1, baseURL);
-    //     const nextButton = document.getElementById('next-button');
-    //     expect(nextButton).not.toBeNull();
-    //     // document.getElementById('next-button')
-    //     //     .addEventListener('click', () => {
-    //     //     goToPage({ page: 2, max: 20, currentPage: 1, baseUrl, onNavigate: navigate, onInvalid: showError });
-    //     // });
-    //
-    //     let currentPageButton = document.getElementById('current-page-button');
-    //     expect(currentPageButton.textContent).toBe("1");
-    //     const currentPageButtonParent = document.getElementById('current-page-button-parent');
-    //     expect(currentPageButtonParent).not.toBeNull();
-    //     expect(currentPageButtonParent.classList.contains('active')).toBe(true);
-    //     nextButton.click();
-    //     currentPageButton = document.getElementById('current-page-button');
-    //     expect(currentPageButton.textContent).toBe("2");
-    //     }
-    // );
+    test('last button exists on page 1 and links to last page first button is disabled', () => {
+        document.body.innerHTML  = createTestPage(20, 1, baseURL);
+        const lastButton = document.getElementById('last-button');
+        expect(lastButton).not.toBeNull();
+        expect(lastButton.textContent).toBe('Last');
+        const expectedHref = `${baseURL}${20}`; // since total pages = 20
+        expect(lastButton.getAttribute('href')).toContain(expectedHref);
+        const firstButton = document.getElementById('first-button');
+        expect(firstButton).not.toBeNull();
+        expect(firstButton.textContent).toBe('First');
+        const firstButtonParent = document.getElementById('first-button-parent');
+        expect(firstButtonParent.className === 'page-item disabled').toBe(true);
+    });
+
+    test('last and first buttons are disabled for less than 10 total pages', () => {
+        document.body.innerHTML  = createTestPage(9, 1, baseURL);
+        const lastButton = document.getElementById('last-button');
+        expect(lastButton).not.toBeNull();
+        expect(lastButton.textContent).toBe('Last');
+        const firstButton = document.getElementById('first-button');
+        expect(firstButton).not.toBeNull();
+        expect(firstButton.textContent).toBe('First');
+        const lastButtonParent = document.getElementById('last-button-parent');
+        expect(lastButtonParent.className === 'page-item disabled').toBe(true);
+        const firstButtonParent = document.getElementById('last-button-parent');
+        expect(firstButtonParent.className === 'page-item disabled').toBe(true);
+    });
 })
