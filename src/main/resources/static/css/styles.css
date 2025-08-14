@@ -125,6 +125,14 @@ label {
     padding-bottom: 0.5rem;
 }
 
+/* Container for all streams - switch from flex to grid */
+.stream-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    padding-bottom: 0.5rem;
+}
+
 .stream-row .stream-card {
     flex: 0 0 auto;
     margin-bottom: 0;
@@ -956,4 +964,13 @@ input:disabled {
 .nav-tabs .nav-link:hover {
     color: black;
     background-color: #9f9f9f;
+}
+
+.mustard-banner {
+    background-color: #ffdb58;
+    color: #000;
+    padding: 10px 0;
+    text-align: center;
+    font-weight: 600;
+    font-size: 1rem;
 }

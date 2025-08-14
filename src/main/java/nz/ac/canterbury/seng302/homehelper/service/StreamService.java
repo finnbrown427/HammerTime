@@ -8,7 +8,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -117,5 +119,50 @@ public class StreamService {
      */
     public boolean isUserStreaming(long userId) {
         return streamRepository.existsByAccountIdAndIsActive(userId, LivestreamState.ACTIVE);
+    }
+
+    /**
+     * Get the current count of active mock streams.
+     * @return number of active streams
+     */
+    public int getCountOfMockStreams() {
+        return streamRepository.countByIsMockData(true);
+    }
+
+    /**
+     * Get a list of all active streams.
+     * @return List of active Livestreams
+     */
+    public List<Livestream> getStreamsByGenre(String genre) {
+        return streamRepository.findByStreamGenre(genre);
+    }
+
+    /**
+     * Returns whether a user currently has a pending stream.
+     * @param userId id of user to check
+     * @return true if the user has a pending stream, false otherwise
+     */
+    public boolean isUserStreamPending(long userId) {
+        return streamRepository.existsByAccountIdAndIsActive(userId, LivestreamState.PENDING);
+    }
+
+    /**
+     * Returns the livestream that corresponds to the accountId
+     * @param accountId id of account to check
+     * @return the specific livestream object
+     */
+    public Livestream getStreamByAccountId(long accountId) {
+         Optional<Livestream> livestream  = streamRepository.findByAccount_Id(accountId);
+         return livestream.orElse(null);
+    }
+
+    /**
+     * Checks if the given stream is in the given state
+     * @param streamId stream to check
+     * @param state state to compare the stream to
+     * @return true if given stream is in the given state
+     */
+    public boolean isStreamInState(long streamId, LivestreamState state) {
+        return streamRepository.existsByIdAndIsActive(streamId, state);
     }
 }

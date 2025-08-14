@@ -260,7 +260,15 @@ class BackToRenovationRecordButtonIntegrationTest {
                 .andReturn();
 
         String content = result.getResponse().getContentAsString();
-        assertTrue(content.contains("href=\"../" + task.getRenovationRecord().getId() + "/renovationDetails?page=" + page + "&amp;pageSize=" + pageSize + "\""));
+        String expected = "<a href=\"../" + task.getRenovationRecord().getId()
+                + "/renovationDetails?page=" + page
+                + "&amp;pageSize=" + pageSize
+                + "&amp;returnTo=&amp;date=" + task.getDate()
+                + "\" class=\"btn back-button\">";
+
+        System.out.println("Expected HREF: " + expected );
+
+        assertTrue(content.contains(expected));
     }
 }
 

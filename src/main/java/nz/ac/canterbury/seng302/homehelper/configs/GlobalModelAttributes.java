@@ -1,19 +1,30 @@
 package nz.ac.canterbury.seng302.homehelper.configs;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.StreamService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 import java.util.List;
 
+/**
+ * This class is used to add global attributes to the model, which can be accessed in all views.
+ */
 @ControllerAdvice
 public class GlobalModelAttributes {
 
     private final TagService tagService;
+    private final AccountService accountService;
+    private final StreamService streamService;
 
-    public GlobalModelAttributes(TagService tagService) {
+
+    public GlobalModelAttributes(TagService tagService, AccountService accountService, StreamService streamService) {
         this.tagService = tagService;
+        this.accountService = accountService;
+        this.streamService = streamService;
     }
 
     /**
@@ -25,4 +36,40 @@ public class GlobalModelAttributes {
     public List<String> populateAllTagNames() {
         return tagService.getAllTags().stream().map(Tag::getName).toList();
     }
+
+
+    /**
+     * Any time a controller method is invoked, before it returns,
+     * the result of this method will be added to the Model under
+     * the name “isPrivateAccount”.
+     * This is so the nav bar warning modal can always check the status (public/private) of the account
+     */
+    @ModelAttribute("isPrivateAccount")
+    public boolean addAccountStatusToModel() {
+        String email = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountByEmail(email);
+        if (account != null) {
+            return account.getIsPrivate();
+        }
+        // Return private if user is not logged in, not confirmed, or account not found
+        return true;
+    }
+
+    /**
+     * Any time a controller method is invoked, before it returns,
+     * the result of this method will be added to the Model under
+     * the name “isCurrentAccountStreaming”.
+     * This is used to check if the current user is streaming for the nav bar banner.
+     */
+    @ModelAttribute("isCurrentAccountStreaming")
+    public boolean isCurrentAccountStreaming() {
+        String email = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountByEmail(email);
+        if (account != null) {
+            return streamService.isUserStreaming(account.getId());
+        }
+        return false;
+    }
+
+
 }

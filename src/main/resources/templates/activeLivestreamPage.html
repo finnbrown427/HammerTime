@@ -16,33 +16,36 @@
 <div class="main-content-wrapper">
     <div class="card shadow-lg p-3 mb-5 bg-white rounded main-card">
         <div class="stream-content">
-            <h1 th:text="${livestream.getStreamTitle()}" class="text-truncate mb-2" style="font-size: 1.3rem;">Live stream title goes here</h1>
+            <h1 th:text="${livestream.getStreamTitle()}" class="text-truncate mb-2" style="font-size: 1.3rem;">Live
+                stream title goes here</h1>
 
             <div class="d-flex flex-row justify-content-between align-items-center gap-1 mb-2">
                 <p class="stream-genre mb-0 small" th:text="${livestream.getStreamGenre()}">Genre</p>
-                <button id="stopRecordingButton" class="btn btn-danger btn-sm" href="#" data-bs-toggle="modal" data-bs-target="#stopStreamingModal">
+                <button id="stopRecordingButton" class="btn btn-danger btn-sm" href="#" data-bs-toggle="modal"
+                        data-bs-target="#stopStreamingModal">
                     Stop Recording
                 </button>
             </div>
 
             <div id="livestreamBox" class="livestream_space mb-3">
-                <video style="width: 100%; height: auto; object-fit: contain;" id="videoPreview" autoplay muted playsinline></video>
-                <p class="viewer-count p-1 small">Viewer count: 0</p>
-                <div class="sound-bar"></div>
+                <video style="width: 100%; height: auto; object-fit: contain;" id="videoPreview" autoplay muted
+                       playsinline></video>
+                <p id="viewerCount" class="viewer-count p-1 m-1" style="color: black"><img class="m-1 align-content-center" th:src="@{/images/eye-fill.svg}" alt="viewcount">   0</p>
+                <div style="position: absolute; bottom: 10px; right: 10px; z-index: 10;" th:insert="~{fragments/audio-visualizer.html :: vertical-audio-bar}"></div>
                 <div class="stream-controls">
                     <button class="pause-stream-button">
                         <img th:src="@{/images/pause-icon.svg}" alt="Pause">
                     </button>
-                    <button class="mute-stream">
-                        <img th:src="@{/images/microphone-icon.svg}" alt="Mute">
+                    <button class="mute-stream" id="mute-button">
+                        <img id="mute-icon" th:src="@{/images/microphone-icon.svg}" alt="Mute">
                     </button>
                 </div>
             </div>
 
-            <div>
+            <div class="d-flex flex-row justify-content-between align-items-center gap-2 mb-2">
                 <h2>Stream Description</h2>
-                <p th:text="${livestream.getStreamDescription()}"></p>
             </div>
+            <p class="text-truncate" th:text="${livestream.getStreamDescription()}"></p>
             <div th:if="${livestream.renovationRecord}" class="card bg-light shadow m-1 pe-5 ">
                 <div class="d-flex flex-column justify-content-between align-items-start m-4 gap-3 w-100">
 
@@ -53,11 +56,10 @@
                         None
                     </div>
 
-                    <div class="mb-3 w-100 me-5" style="font-size: 1.1rem; color: #555; font-style: italic; white-space: pre-wrap;"
-                         th:utext="${#strings.escapeXml(livestream.renovationRecord.getRenovationDescription()).replaceAll('\n','<br/>')}">
-                        None
-                    </div>
-
+                <div class="mb-3 w-100 me-5" style="font-size: 1.1rem; color: #555; font-style: italic; white-space: pre-wrap;"
+                     th:utext="${#strings.escapeXml(livestream.renovationRecord.getRenovationDescription()).replaceAll('\n','<br/>')}">
+                    None
+                </div>
                     <!-- Rooms List -->
                     <div th:if="${livestream.renovationRecord.rooms}" class="mb-3 w-100">
                         <span style="font-weight: 500;">Rooms:</span>
@@ -68,12 +70,13 @@
                 th:title="${room.name}">
             Room Name
           </span>
-                            </li>
-                        </ul>
-                    </div>
+                        </li>
+                    </ul>
+                </div>
 
                     <!-- Address -->
-                    <div class="w-100 me-5" th:if="${livestream.renovationRecord.address != null and livestream.renovationRecord.address.streetAddress != ''}">
+                    <div class="w-100 me-5"
+                         th:if="${livestream.renovationRecord.address != null and livestream.renovationRecord.address.streetAddress != ''}">
                         <span style="font-weight: 500;">Address:</span>
                         <p class="ms-3 mb-0 text-truncate w-100"
                            th:text="${livestream.renovationRecord.address.streetAddress}"
@@ -96,32 +99,33 @@
                             None
                         </p>
                     </div>
-
                 </div>
             </div>
 
             <div th:if="${livestream.tasks != null and !#lists.isEmpty(livestream.tasks)}"
                  class="card livestream-tasks p-2 bg-light shadow m-1">
                 <div class="card shadow-sm p-3 mt-3" th:each="task : ${livestream.tasks}">
-                    <a th:href="@{/taskDetails/{id}(id=${task.id})}" style="text-decoration: none; color: inherit;" class="task-link d-flex flex-column flex-md-row gap-2">
-                        <div class="task-header mb-3 col">
-                            <div class="task-content">
-                                <img th:src="@{/images/task_icons/{iconFileName}(iconFileName=${task.icon})}"
-                                     alt="Task Icon"
-                                     class="img-fluid"
-                                     style="width: 60px; height: 60px;"/>
-                                <h5 class="task-name mb-0 text-truncate"
-                                    th:text="${task.name}">
-                                </h5>
+                    <a th:href="@{/taskDetails/{id}(id=${task.id})}" style="text-decoration: none; color: inherit;"
+                       class="task-link d-flex flex-column flex-md-row gap-3 align-items-start">
+                        <div class="task-header-container d-flex align-items-center gap-2 flex-shrink-0"
+                             style="min-width: 200px; max-width: 300px;">
+                            <img th:src="@{/images/task_icons/{iconFileName}(iconFileName=${task.icon})}"
+                                 alt="Task Icon"
+                                 class="task-icon"
+                                 style="width: 50px; height: 50px; object-fit: contain; flex-shrink: 0;"/>
+                            <h5 class="task-name-truncated mb-0 text-truncate flex-grow-1"
+                                th:text="${task.name}"
+                                th:title="${task.name}">
+                            </h5>
 
-                            </div>
                         </div>
-                        <div class="ps-2 col">
-                            <p class="w-100 mb-1 task-description" style="justify-self: end"
-                               th:text="${task.description}">
+                        <div class="task-details-container flex-grow-1 min-width-0">
+                            <p class="task-description-truncated mb-2"
+                               th:text="${task.description}"
+                               th:title="${task.description}">
                             </p>
-                            <div class="text-end col h-75" style="align-content: flex-end">
-                                <small class="text-muted"
+                            <div class="d-flex justify-content-end">
+                                <small class="text-muted text-nowrap"
                                        th:if="${task.date}"
                                        th:text="|Due: ${#temporals.format(task.date, 'dd/MM/yyyy')}|">
                                     Due: N/A
@@ -133,33 +137,52 @@
             </div>
         </div>
 
-    </div>
-</div>
-
-<div class="modal fade" id="stopStreamingModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                Are you sure you want to stop recording?
-            </div>
-            <div class="modal-footer justify-content-between">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <form th:action="@{/stream/stop}" method="post" style="display: inline;">
-                    <input type="hidden" name="streamId" th:value="${streamId}" />
-                    <button type="submit" class="btn btn-danger">Stop Recording</button>
-                </form>
+        <div class="modal fade" id="stopStreamingModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        Are you sure you want to stop recording?
+                    </div>
+                    <div class="modal-footer justify-content-between">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <form th:action="@{/stream/stop}" onclick="stopStreaming()" method="post" style="display: inline;">
+                            <input type="hidden" name="streamId" th:value="${streamId}"/>
+                            <button type="submit" class="btn btn-danger">Stop Recording</button>
+                        </form>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 
-    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<!-- JavaScript to toggle the search form visibility -->
+<script th:src="@{/javascript/searchBar.js}"> </script>
+<script type="module" th:src="@{/javascript/streaming.js}"></script>
 
-    <!-- JavaScript to toggle the search form visibility -->
-    <script th:src="@{/javascript/searchBar.js}"> </script>
-    <script type="module" th:src="@{/javascript/streaming.js}"></script>
+<script th:src="@{/webjars/agora-rtc-sdk-ng/4.24.0/AgoraRTC_N-production.js}"></script>
+
+<script th:inline="javascript">
+    let agoraClient;
+    let localVideoTrack;
+    let localAudioTrack;
+
+    const agoraConfig = {
+        appId: /*[[${agoraAppId}]]*/ '',
+        channel: /*[[${agoraChannel}]]*/ '',
+        token: /*[[${agoraToken}]]*/ '',
+        uid: 0 // Will be auto-generated
+    };
+
+    const streamId = /*[[${streamId}]]*/ '';
+    const websocketPath = /*[[@{/ws/stream}]]*/ '';
+    const eyeImagePath = /*[[@{/images/eye-fill.svg}]]*/ '';
+</script>
 </body>
 </html>
+
+<script th:src="@{/javascript/agoraStreamer.js}"></script>

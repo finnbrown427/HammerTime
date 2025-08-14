@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org"
+      lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Home Helper | Stream View Page</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+    <link th:href="@{/css/streaming.css}" rel="stylesheet"/>
+    <style>
+        .profile-picture {
+            border-radius: 50%;
+            max-width: 50px;
+            max-height: 50px;
+        }
+
+        .streamer-info {
+            display: flex;
+            align-items: end;
+            gap: 20px;
+            margin: 10px;
+            font-weight: bold;
+        }
+
+        .multiline-truncate {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-word;
+            hyphens: auto;
+        }
+
+        .text-truncate {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: normal;
+            display: block;
+        }
+
+        .min-width-0 {
+            min-width: 0;
+        }
+
+        .task-name-truncated {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            word-break: break-all;
+        }
+
+        .task-description-truncated {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            word-break: break-word;
+            hyphens: auto;
+            line-height: 1.4;
+        }
+
+        .task-header-container {
+            flex-shrink: 0;
+        }
+
+        .task-details-container {
+            overflow: hidden;
+        }
+
+        .task-link {
+            width: 100%;
+            overflow: hidden;
+        }
+
+        @media (min-width: 768px) {
+            .info-block {
+                width: 23%;
+            }
+
+            .task-header-container {
+                min-width: 250px;
+                max-width: 350px;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            .info-block {
+                width: 100% !important;
+                margin-right: 0;
+                margin-block: 3px;
+            }
+
+            .task-link {
+                flex-direction: column !important;
+            }
+
+            .task-header-container {
+                min-width: auto;
+                max-width: 100%;
+                width: 100%;
+            }
+
+            .task-details-container {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
+
+<div class="main-content-wrapper">
+    <div class="card shadow-lg p-3 mb-5 bg-white rounded main-card">
+        <div class="stream-content">
+            <div class="d-flex flex-row justify-content-between align-items-center gap-2 mb-2">
+                <h1 th:text="${livestream.getStreamTitle()}" class="text-truncate" style="font-size: 1.3rem">Live stream title goes here</h1>
+                <a th:href="@{/discoverLivestream}" class="btn back-button">Back to Streams</a>
+            </div>
+
+            <div id="livestreamBox" class="livestream_space">
+                <p id="viewerCount" class="viewer-count p-1 m-1" style="z-index: 1000; color: black"><img class="m-1 align-content-center" th:src="@{/images/eye-fill.svg}" alt="viewcount">   0</p>
+                <!-- Overlay appears only if livestream is paused -->
+                <div th:if="${livestream.isActive.getValue() == 3}" class="paused-overlay">
+                    Livestream Paused
+                </div>
+
+                <video th:if="${livestream.isMockData}" style="width: 100%; height: auto; object-fit: contain;" th:id="videoPreview" th:src="@{${livestream.mockFilePath}}" autoplay loop playsinline></video>
+                <video th:if="${!livestream.isMockData}" style="width: 100%; height: auto; object-fit: contain; transform: scaleX(-1);" th:id="videoPreview" autoplay loop playsinline></video>
+            </div>
+
+            <div>
+                <div class="row-cols-2 streamer-info">
+                    <img th:src="@{${livestream.getAccount.getProfilePicture()}}"
+                         alt="ProfileImage" class="profile-picture mb-1">
+                    <p th:text="${livestream.getAccount().getUsername()}"></p>
+
+                </div>
+                <div class="d-flex flex-row justify-content-between align-items-center gap-2 mb-2">
+                    <h2 style="font-size: 1.3rem">Stream Description</h2>
+                    <p class="stream-genre" th:text="${livestream.getStreamGenre()}">Genre</p>
+                </div>
+                <p th:text="${livestream.getStreamDescription()}"></p>
+            </div>
+
+            <div th:if="${livestream.renovationRecord}" class="card bg-light shadow m-1 pe-5 ">
+                <div class="d-flex flex-column justify-content-between align-items-start m-4 gap-3 w-100">
+
+                    <!-- Name (bold, single line truncate) -->
+                    <div class="mb-3 w-100 text-truncate fw-bold"
+                         th:title="${livestream.renovationRecord.name}"
+                         th:text="${livestream.renovationRecord.name}">
+                        None
+                    </div>
+
+                <!-- Description -->
+                <div class="info-block" style="margin-right: 2%; box-sizing: border-box;">
+                    <span style="font-weight: 500;">Description:</span>
+                    <div class="multiline-truncate"
+                         th:utext="${#strings.escapeXml(livestream.renovationRecord.getRenovationDescription()).replaceAll('\n','<br/>')}">
+                    </div>
+                </div>
+
+                <!-- Rooms -->
+                <div th:if="${livestream.renovationRecord.rooms}" class="info-block"
+                     style="margin-right: 2%; box-sizing: border-box;">
+                    <span style="font-weight: 500;">Rooms:</span>
+                    <ul class="list mb-0">
+                        <li th:each="room : ${livestream.renovationRecord.rooms}">
+                            <span class="multiline-truncate" th:text="${room.name}" th:title="${room.name}"></span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Address -->
+                <div th:if="${livestream.renovationRecord.address != null and livestream.renovationRecord.address.streetAddress != ''}"
+                     class="info-block" style="box-sizing: border-box;">
+                    <span style="font-weight: 500;">Address:</span>
+                    <div>
+                        <p class="mb-0 multiline-truncate"
+                           th:text="${livestream.renovationRecord.address.streetAddress}"
+                           th:title="${livestream.renovationRecord.address.streetAddress}"></p>
+                        <p class="mb-0 multiline-truncate" th:text="${livestream.renovationRecord.address.suburb}"
+                           th:title="${livestream.renovationRecord.address.suburb}"></p>
+                        <p class="mb-0 multiline-truncate"
+                           th:text="${livestream.renovationRecord.address.city + ' ' + livestream.renovationRecord.address.postcode}"
+                           th:title="${livestream.renovationRecord.address.city + ' ' + livestream.renovationRecord.address.postcode}"></p>
+                        <p class="mb-0 multiline-truncate" th:text="${livestream.renovationRecord.address.country}"
+                           th:title="${livestream.renovationRecord.address.country}"></p>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${livestream.tasks != null and !#lists.isEmpty(livestream.tasks)}"
+                 class="card livestream-tasks p-2 bg-light shadow m-1">
+                <div class="card shadow-sm p-3 mt-3" th:each="task : ${livestream.tasks}">
+                    <a th:href="@{/taskDetails/{id}(id=${task.id})}" style="text-decoration: none; color: inherit;"
+                       class="task-link d-flex flex-column flex-md-row gap-3 align-items-start">
+                        <!-- Task Icon and Name -->
+                        <div class="task-header-container d-flex align-items-center gap-2 flex-shrink-0"
+                             style="min-width: 200px; max-width: 300px;">
+                            <img th:src="@{/images/task_icons/{iconFileName}(iconFileName=${task.icon})}"
+                                 alt="Task Icon"
+                                 class="task-icon"
+                                 style="width: 50px; height: 50px; object-fit: contain; flex-shrink: 0;"/>
+                            <h5 class="task-name-truncated mb-0 text-truncate flex-grow-1"
+                                th:text="${task.name}"
+                                th:title="${task.name}">
+                            </h5>
+                        </div>
+
+                        <!-- Task Details -->
+                        <div class="task-details-container flex-grow-1 min-width-0">
+                            <p class="task-description-truncated"
+                               th:text="${task.description}"
+                               th:title="${task.description}">
+                            </p>
+                            <div class="task-due-date">
+                                <small class="text-muted text-nowrap"
+                                       th:if="${task.date}"
+                                       th:text="|Due: ${#temporals.format(task.date, 'dd/MM/yyyy')}|">
+                                    Due: N/A
+                                </small>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</body>
+</html>
+
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
+<!-- JavaScript to toggle the search form visibility -->
+<script th:src="@{/javascript/searchBar.js}"> </script>
+
+<script th:src="@{/webjars/agora-rtc-sdk-ng/4.24.0/AgoraRTC_N-production.js}"></script>
+
+<script th:inline="javascript">
+    let agoraClient;
+
+    const agoraConfig = {
+        appId: /*[[${agoraAppId}]]*/ '',
+        channel: /*[[${agoraChannel}]]*/ '',
+        token: /*[[${agoraToken}]]*/ '',
+        uid: 0 // Will be auto-generated
+    };
+
+    const streamId = /*[[${livestream.id}]]*/ '';
+    const websocketPath = /*[[@{/ws/stream}]]*/ '';
+    const eyeImagePath = /*[[@{/images/eye-fill.svg}]]*/ '';
+    const isMockData = /*[[${livestream.isMockData}]]*/ false;
+</script>
+
+
+<script th:if="${!livestream.isMockData}" th:src="@{/javascript/agoraViewer.js}"></script>
+<script th:src="@{/javascript/viewer.js}"></script>
+
+
+
+
