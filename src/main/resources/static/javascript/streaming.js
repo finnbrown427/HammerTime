@@ -7,6 +7,67 @@ const pausedOverlay = document.getElementById('livestream-paused');
 const videoPreview = document.getElementById('videoPreview');
 let mutedPriorToPause = false;
 
+function togglePlayPause() {
+    const isPaused = playPauseButtonIcon.alt === "Pause";
+
+    if (isPaused) {
+        // Switch to play icon
+        playPauseButtonIcon.src = playPauseButtonIcon.src.replace('pause-icon.svg', 'play-icon.svg');
+        playPauseButtonIcon.alt = "Play";
+
+        pausedOverlay.style.display = 'flex';
+        videoPreview.style.display = 'none';
+
+        if (window.localVideoTrack && window.localAudioTrack) {
+            window.localVideoTrack.setEnabled(false);
+            if (!window.isMuted) {
+                toggleMute();
+            } else {
+                mutedPriorToPause = true;
+            }
+            muteButton.disabled = true;
+        }
+    } else {
+        // Switch to pause icon
+        playPauseButtonIcon.src = playPauseButtonIcon.src.replace('play-icon.svg', 'pause-icon.svg');
+        playPauseButtonIcon.alt = "Pause";
+
+        pausedOverlay.style.display = 'none';
+        videoPreview.style.display = 'block';
+
+        const warningBanner = document.getElementById("livestream-ending-warning-banner")
+        if (warningBanner.style.display === 'block') {
+            warningBanner.style.display = 'none'
+        }
+
+        if (window.localVideoTrack && window.localAudioTrack) {
+            window.localVideoTrack.setEnabled(true);
+            if (mutedPriorToPause) {
+                mutedPriorToPause = false;
+            } else {
+                toggleMute();
+            }
+            muteButton.disabled = false;
+        }
+    }
+}
+
+function toggleServerPlayPause() {
+    fetch(togglePausePath, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRF-TOKEN': csrf_token
+        },
+        body: new URLSearchParams({
+            streamId: currentStreamId,
+        })
+    }).catch(err => {
+        console.error('Error toggling pause state:', err);
+    })
+}
+
+
 async function initializeMediaDevices() {
     try {
         localStream = await navigator.mediaDevices.getUserMedia({
@@ -238,88 +299,10 @@ document.addEventListener('DOMContentLoaded', () => {
     document.head.appendChild(style);
 
     initializeMediaDevices();
+    startStreaming();
 
-    // Handle paused state from backend
-    if (liveStreamActiveStatus === 3) { // 3 means PAUSED
-        console.log("Livestream was paused on backend, restoring paused state.");
-        playPauseButtonIcon.src = playPauseButtonIcon.src.replace('pause-icon.svg', 'play-icon.svg');
-        playPauseButtonIcon.alt = "Play";
 
-        pausedOverlay.style.display = 'flex';
-        videoPreview.style.display = 'none';
 
-        if (window.localVideoTrack) window.localVideoTrack.setEnabled(false);
-        if (window.localAudioTrack) {
-            if (!window.isMuted) {
-                toggleMute();
-            } else {
-                mutedPriorToPause = true;
-            }
-        }
-        muteButton.disabled = true;
-    } else {
-        startStreaming();
-    }
-
-    function togglePlayPause() {
-        const isPaused = playPauseButtonIcon.alt === "Pause";
-
-        if (isPaused) {
-            // Switch to play icon
-            playPauseButtonIcon.src = playPauseButtonIcon.src.replace('pause-icon.svg', 'play-icon.svg');
-            playPauseButtonIcon.alt = "Play";
-
-            pausedOverlay.style.display = 'flex';
-            videoPreview.style.display = 'none';
-
-            if (window.localVideoTrack && window.localAudioTrack) {
-                window.localVideoTrack.setEnabled(false);
-                if (!window.isMuted) {
-                    toggleMute();
-                } else {
-                    mutedPriorToPause = true;
-                }
-                muteButton.disabled = true;
-            }
-        } else {
-            // Switch to pause icon
-            playPauseButtonIcon.src = playPauseButtonIcon.src.replace('play-icon.svg', 'pause-icon.svg');
-            playPauseButtonIcon.alt = "Pause";
-
-            pausedOverlay.style.display = 'none';
-            videoPreview.style.display = 'block';
-
-            const warningBanner = document.getElementById("livestream-ending-warning-banner")
-            if (warningBanner.style.display === 'block') {
-                warningBanner.style.display = 'none'
-            }
-
-            if (window.localVideoTrack && window.localAudioTrack) {
-                window.localVideoTrack.setEnabled(true);
-                if (mutedPriorToPause) {
-                    mutedPriorToPause = false;
-                } else {
-                    toggleMute();
-                }
-                muteButton.disabled = false;
-            }
-        }
-    }
-
-    function toggleServerPlayPause() {
-        fetch(togglePausePath, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-                'X-CSRF-TOKEN': csrf_token
-            },
-            body: new URLSearchParams({
-                streamId: currentStreamId,
-            })
-        }).catch(err => {
-            console.error('Error toggling pause state:', err);
-        })
-    }
 
     playPauseButton.addEventListener("click", () => {
         togglePlayPause()
@@ -343,6 +326,14 @@ document.addEventListener('DOMContentLoaded', () => {
             websocket.close();
         }
     });
+    // Check if the livestream was paused (status 3 = PAUSED)
+    if (liveStreamActiveStatus === 3) {
+        console.log("Pause status from the activeLivestreampage")
+        const isAlreadyPaused = playPauseButtonIcon.alt === "Play";
+        if (!isAlreadyPaused) {
+            togglePlayPause();
+        }
+    }
 });
 
 
