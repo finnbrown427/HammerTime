@@ -4,7 +4,6 @@ stages:
   - test
   - sonarqube
   - deploy
-  - e2eTests
 
 workflow:
   rules:
@@ -88,6 +87,13 @@ cucumber-acceptance-tests:
         coverage_format: jacoco
         path: build/reports/coverage/cucumber.xml
 
+endToEndTests:
+  stage: test
+  script:
+    - ./gradlew end2end
+  artifacts:
+    paths:
+      - build/jacoco/end2end.exec
 
 generate-test-coverage-reports:
   stage: test
@@ -95,6 +101,7 @@ generate-test-coverage-reports:
     - unit-tests
     - integration-tests
     - cucumber-acceptance-tests
+    - endToEndTests
   script:
     ./gradlew jacocoTestReport
   artifacts:
@@ -156,10 +163,3 @@ deploy-production:
     - sudo systemctl restart production
   only:
     - tags
-
-endToEndTests:
-  stage: test
-  script:
-    - ./gradlew end2end
-  only:
-    - dev
