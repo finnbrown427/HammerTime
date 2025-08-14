@@ -118,7 +118,7 @@ public class StreamService {
      * @return true if the user is streaming, false otherwise
      */
     public boolean isUserStreaming(long userId) {
-        return streamRepository.existsByAccountIdAndIsActive(userId, LivestreamState.ACTIVE);
+        return streamRepository.existsByAccountIdAndIsActive(userId, LivestreamState.ACTIVE) || streamRepository.existsByAccountIdAndIsActive(userId, LivestreamState.PAUSED);
     }
 
     /**

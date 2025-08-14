@@ -199,6 +199,13 @@
     font-weight: bold;
     z-index: 10;
 }
+
+@media (max-width: 768px) {
+    .paused-overlay {
+        font-size: 1.5em;
+    }
+}
+
 .mute-stream {
      position: absolute;
      bottom: 0;
