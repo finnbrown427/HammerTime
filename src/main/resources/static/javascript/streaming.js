@@ -232,7 +232,32 @@ document.addEventListener('DOMContentLoaded', () => {
     document.head.appendChild(style);
 
     initializeMediaDevices();
-    startStreaming();
+
+    // Handle paused state from backend
+    console.log("livestreamstatus")
+    if (liveStreamActiveStatus === 3) { // 3 means PAUSED
+        console.log("Livestream was paused on backend, restoring paused state.");
+        playPauseButtonIcon.src = playPauseButtonIcon.src.replace('pause-icon.svg', 'play-icon.svg');
+        playPauseButtonIcon.alt = "Play";
+
+        pausedOverlay.style.display = 'flex';
+        videoPreview.style.display = 'none';
+
+        if (window.localVideoTrack) window.localVideoTrack.setEnabled(false);
+        if (window.localAudioTrack) {
+            if (!window.isMuted) {
+                toggleMute();
+            } else {
+                mutedPriorToPause = true;
+            }
+        }
+        muteButton.disabled = true;
+    } else {
+        startStreaming();
+    }
+
+
+
     // Cleanup on page unload
     window.addEventListener('beforeunload', () => {
         if (websocket) {
@@ -315,6 +340,7 @@ document.addEventListener('DOMContentLoaded', () => {
             _csrf: csrf_token
         }));
     });
+
 });
 
 
