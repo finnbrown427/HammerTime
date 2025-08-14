@@ -70,17 +70,49 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
     private void handleStartStream(WebSocketSession session, JsonNode jsonNode) throws IOException {
         String streamId = jsonNode.get("streamId").asText();
 
-        streamers.put(streamId, session);
-        streamViewers.put(streamId, ConcurrentHashMap.newKeySet());
+        // Check if another streamer is already active for this stream
+        WebSocketSession existingStreamer = streamers.get(streamId);
+        if (existingStreamer != null && existingStreamer.isOpen()) {
+            // Another streamer is already active, send conflict message
+            session.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                "type", "stream-already-active",
+                "streamId", streamId
+            ))));
+            System.out.println("Stream already active, rejecting new streamer: " + streamId);
+            return;
+        }
 
-        // Send confirmation to streamer
+        // Close any existing connection for this stream (cleanup)
+        if (existingStreamer != null) {
+            try {
+                existingStreamer.close();
+            } catch (IOException e) {
+                System.out.println("Error closing existing streamer connection: " + e.getMessage());
+            }
+        }
+
+        // Preserve existing viewers when streamer reconnects
+        Set<WebSocketSession> existingViewers = streamViewers.get(streamId);
+        if (existingViewers == null) {
+            existingViewers = ConcurrentHashMap.newKeySet();
+        }
+
+        streamers.put(streamId, session);
+        streamViewers.put(streamId, existingViewers);
+
+        // Send confirmation to streamer with current viewer count
         session.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
                 "type", "stream-started",
                 "streamId", streamId,
-                "viewerCount", 0
+                "viewerCount", existingViewers.size()
         ))));
 
-        System.out.println("Stream started: " + streamId);
+        // Update viewer count for all existing viewers to notify them that streamer is back
+        if (!existingViewers.isEmpty()) {
+            updateViewerCount(streamId);
+        }
+
+        System.out.println("Stream started: " + streamId + " with " + existingViewers.size() + " existing viewers");
     }
 
     /**
@@ -97,8 +129,8 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
         Set<WebSocketSession> viewers = streamViewers.get(streamId);
         WebSocketSession streamer = streamers.get(streamId);
 
-        if (viewers != null && streamer != null && streamer.isOpen()) {
-            // Add viewer to stream
+        if (viewers != null) {
+            // Add viewer to stream (even if streamer is away)
             viewers.add(session);
             viewerToStream.put(session.getId(), streamId);
 
@@ -109,8 +141,14 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
                     "viewerCount", viewers.size()
             ))));
 
-            // Update viewer count for streamer
-            updateViewerCount(streamId);
+            // Update viewer count for all viewers
+            if (streamer != null && streamer.isOpen()) {
+                // Streamer is active, update for streamer and all viewers
+                updateViewerCount(streamId);
+            } else {
+                // Streamer is away, just update for all viewers
+                updateViewerCountForAllViewers(streamId);
+            }
 
             System.out.println("Viewer joined stream: " + streamId + " (Total: " + viewers.size() + ")");
         } else {
@@ -207,11 +245,7 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
         streamers.entrySet().removeIf(entry -> {
             if (entry.getValue() == session) {
                 String streamId = entry.getKey();
-                try {
-                    handleEndStream(session, objectMapper.createObjectNode().put("streamId", streamId));
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
+                System.out.println("Streamer disconnected temporarily: " + streamId + ", preserving viewers");
                 return true;
             }
             return false;
@@ -223,13 +257,9 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
             Set<WebSocketSession> viewers = streamViewers.get(streamId);
             if (viewers != null) {
                 viewers.remove(session);
+                
+                // Update viewer count for all viewers (and streamer if active)
                 updateViewerCount(streamId);
-
-                if (mockStreams.contains(streamId)) {
-                    updateMockStreamViewerCount(streamId);
-                } else {
-                    updateViewerCount(streamId);
-                }
 
                 System.out.println("Viewer left stream: " + streamId + " (Remaining: " + viewers.size() + ")");
             }
@@ -253,7 +283,25 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
                         "count", viewers.size(),
                         "streamId", streamId
                 ))));
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
 
+        // Always update viewer count for all viewers, regardless of streamer status
+        updateViewerCountForAllViewers(streamId);
+    }
+
+    /**
+     * Updates the viewer count for all viewers of a stream, regardless of streamer status.
+     * This ensures viewers get updated counts even when the streamer is temporarily away.
+     * @param streamId The ID of the stream.
+     */
+    private void updateViewerCountForAllViewers(String streamId) {
+        Set<WebSocketSession> viewers = streamViewers.get(streamId);
+
+        if (viewers != null) {
+            try {
                 for (WebSocketSession viewer : viewers) {
                     if (viewer.isOpen()) {
                         viewer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(

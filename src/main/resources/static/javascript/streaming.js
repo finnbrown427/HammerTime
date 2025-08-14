@@ -79,7 +79,6 @@ function connectWebSocket() {
 
     websocket.onopen = function() {
         console.log('WebSocket connected');
-        // Now that connection is open, send the start-stream message
         sendMessage({
             type: 'start-stream',
             streamId: currentStreamId,
@@ -106,6 +105,12 @@ function handleWebSocketMessageStreamer(message) {
         case 'stream-started':
             console.log('Stream started confirmation:', message);
             updateViewerCount(message.viewerCount || 0);
+            break;
+
+        case 'stream-already-active':
+            console.log('Another tab is already streaming this stream');
+            // Redirect to discover page
+            window.location.href = discoverLivestreamsPath;
             break;
 
         case 'viewer-count':
@@ -172,6 +177,7 @@ function updateViewerCount(count) {
 
 // Initialize when page loads
 document.addEventListener('DOMContentLoaded', () => {
+
     // Ensure stream is displayed nicely
     const style = document.createElement('style');
     style.textContent = `
@@ -234,7 +240,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initializeMediaDevices();
 
     // Handle paused state from backend
-    console.log("livestreamstatus")
     if (liveStreamActiveStatus === 3) { // 3 means PAUSED
         console.log("Livestream was paused on backend, restoring paused state.");
         playPauseButtonIcon.src = playPauseButtonIcon.src.replace('pause-icon.svg', 'play-icon.svg');
@@ -255,15 +260,6 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
         startStreaming();
     }
-
-
-
-    // Cleanup on page unload
-    window.addEventListener('beforeunload', () => {
-        if (websocket) {
-            websocket.close();
-        }
-    });
 
     function togglePlayPause() {
         const isPaused = playPauseButtonIcon.alt === "Pause";
@@ -334,13 +330,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-    window.addEventListener("beforeunload", () => { // cleanup on page unload
-        navigator.sendBeacon(toggleStreamOpenPath, new URLSearchParams({ // beacons are sent even if page is closed!! :fire emoji:
-            streamId: currentStreamId,
-            _csrf: csrf_token
-        }));
+    // Handle page unload
+    window.addEventListener("beforeunload", () => {
+        if (websocket) {
+            websocket.close();
+        }
     });
 
+    // also using pagehide for better reliability
+    window.addEventListener("pagehide", () => {
+        if (websocket) {
+            websocket.close();
+        }
+    });
 });
 
 

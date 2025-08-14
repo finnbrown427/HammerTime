@@ -313,12 +313,6 @@ public class StreamController {
         }
         Livestream currentLivestream = streamService.getStreamById(id);
 
-        if (currentLivestream.getStreamTabOpen()) {
-            return "redirect:/discoverLivestream";
-        } else {
-            streamService.setStreamTabOpen(currentLivestream, true);
-        }
-
         if (streamService.isStreamInState(currentLivestream.getId(), LivestreamState.PENDING)) {
             return "redirect:/stream/check?streamId=" + currentLivestream.getId();
         }
@@ -424,25 +418,6 @@ public class StreamController {
             return ResponseEntity.notFound().build();
         }
 
-        return ResponseEntity.ok().build();
-    }
-
-    /**
-     * Toggles the stream tab open state for a livestream.
-     * This is used to manage whether the stream tab is open or closed in the UI.
-     * @param streamId ID of the stream to toggle
-     * @return ResponseEntity indicating success or failure
-     */
-    @PostMapping("/stream/toggle-tab-open")
-    @ResponseBody
-    public ResponseEntity<Void> toggleStreamTabOpen(@RequestParam(name = "streamId") Long streamId) {
-        Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
-        if (!streamService.userOwnsStream(accountId, streamId)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
-        }
-        Livestream livestream = streamService.getStreamById(streamId);
-
-        streamService.setStreamTabOpen(livestream, !livestream.getStreamTabOpen());
         return ResponseEntity.ok().build();
     }
 }
