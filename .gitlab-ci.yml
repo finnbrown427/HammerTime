@@ -158,7 +158,7 @@ deploy-production:
     - tags
 
 endToEndTests:
-  stage: e2eTests
+  stage: test
   script:
     - ./gradlew end2end
   only:
