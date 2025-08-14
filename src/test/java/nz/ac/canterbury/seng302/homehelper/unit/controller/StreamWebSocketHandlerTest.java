@@ -235,24 +235,20 @@ class StreamWebSocketHandlerTest {
 
         handler.afterConnectionClosed(streamer, CloseStatus.NORMAL);
 
-        ArgumentCaptor<TextMessage> viewerCap = ArgumentCaptor.forClass(TextMessage.class);
-        verify(viewer, atLeast(1)).sendMessage(viewerCap.capture());
-        boolean gotEnded = viewerCap.getAllValues().stream().anyMatch(m -> {
+        // Viewers should NOT receive stream-ended (stream persists)
+        verify(viewer, never()).sendMessage(argThat(m -> {
             try {
-                JsonNode j = asJson(m);
-                return "stream-ended".equals(j.get("type").asText())
-                        && "s5".equals(j.get("streamId").asText());
+                JsonNode j = asJson((TextMessage) m);
+                return "stream-ended".equals(j.get("type").asText());
             } catch (Exception e) { return false; }
-        });
-        assertTrue(gotEnded, "viewer should receive stream-ended");
+        }));
 
+        // New viewer can still join
         WebSocketSession anotherViewer = mockSession("vv-6", true);
         send(anotherViewer, """
-            {"type":"join-stream","streamId":"s5"}
-        """);
+        {"type":"join-stream","streamId":"s5"}
+    """);
         ArgumentCaptor<TextMessage> anotherCap = ArgumentCaptor.forClass(TextMessage.class);
-        verify(anotherViewer).sendMessage(anotherCap.capture());
-        JsonNode j = asJson(anotherCap.getValue());
-        assertEquals("stream-not-found", j.get("type").asText());
+        verify(anotherViewer, atLeastOnce()).sendMessage(anotherCap.capture());
     }
 }

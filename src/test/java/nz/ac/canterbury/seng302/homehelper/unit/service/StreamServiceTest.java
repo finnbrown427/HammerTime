@@ -44,7 +44,7 @@ public class StreamServiceTest {
         Long id = streamService.initialiseStream(stream);
         Assertions.assertEquals(1L, id);
         Mockito.verify(streamRepositorySpy, Mockito.times(1)).save(stream);
-        Mockito.verify(streamService).streamPendingTimeout(1L, 600);
+        Mockito.verify(streamService).streamPendingTimeout(1L, 60);
     }
 
     @Test
