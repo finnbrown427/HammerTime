@@ -154,9 +154,6 @@ deploy-production:
     - echo "export AGORA_APP_ID=${AGORA_APP_ID}" >> /home/gitlab-runner/production/.env
     - echo "export AGORA_APP_CERTIFICATE=${AGORA_APP_CERTIFICATE}" >> /home/gitlab-runner/production/.env
     - sudo systemctl restart production
-  artifacts:
-    paths:
-      - build/libs
   only:
     - tags
 

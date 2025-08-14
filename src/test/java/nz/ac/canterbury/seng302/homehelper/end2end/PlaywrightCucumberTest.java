@@ -14,7 +14,6 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 import nz.ac.canterbury.seng302.homehelper.HomeHelperApplication;
-import java.util.Objects;
 
 @Suite
 @IncludeEngines("cucumber")
@@ -46,7 +45,8 @@ public class PlaywrightCucumberTest {
         browser = playwright.chromium().launch();
         // The current config runs the tests headlessly - this means that the browser is not displayed.
         // To run the browser headed (you can see the browser GUI as the tests run), switch to the following line:
-        browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(false).setSlowMo(1000));
+//        browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(false).setSlowMo(1000));
+//        browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(false));
 
     }
 

@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.end2end;
 
 import io.cucumber.java.en.And;
-import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
@@ -26,16 +25,16 @@ public class EditProfileFeature {
     @Autowired
     private AccountRepository accountRepository;
 
-    @Given("I am on the edit profile page {string}")
+    @When("I am on the edit profile page {string}")
     public void iAmOnTheEditProfilePage(String page) {
         PlaywrightCucumberTest.page.navigate(PlaywrightCucumberTest.baseUrl + page);
     }
 
-    @When("I enter valid value {string} for last name and {string} for first name and {string} for email")
+    @And("I enter valid value {string} for last name and {string} for first name and {string} for email")
     public void iEnterValidValueForLastNameAndForFirstNameAndForEmail(String newLastName, String newFirstName, String newEmail) {
         page.locator("#firstName").fill(newFirstName);
         page.locator("#lastName").fill(newLastName);
-        page.locator("#emailAddress").fill(newEmail);
+        page.locator("#username").fill(newEmail);
         newName = newFirstName + " " + newLastName;
         updatedEmail = newEmail;
     }
