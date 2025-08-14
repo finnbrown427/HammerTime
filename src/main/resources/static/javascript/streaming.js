@@ -170,84 +170,8 @@ function updateViewerCount(count) {
     console.log('Viewer count updated:', count);
 }
 
-function togglePlayPause() {
-    const isPaused = playPauseButtonIcon.alt === "Pause";
-
-    if (isPaused) {
-        // Switch to play icon
-        playPauseButtonIcon.src = playPauseButtonIcon.src.replace('pause-icon.svg', 'play-icon.svg');
-        playPauseButtonIcon.alt = "Play";
-
-        pausedOverlay.style.display = 'flex';
-        videoPreview.style.display = 'none';
-
-        if (window.localVideoTrack && window.localAudioTrack) {
-            window.localVideoTrack.setEnabled(false);
-            if (!window.isMuted) {
-                toggleMute();
-            } else {
-                mutedPriorToPause = true;
-            }
-            muteButton.disabled = true;
-        }
-    } else {
-        // Switch to pause icon
-        playPauseButtonIcon.src = playPauseButtonIcon.src.replace('play-icon.svg', 'pause-icon.svg');
-        playPauseButtonIcon.alt = "Pause";
-
-        pausedOverlay.style.display = 'none';
-        videoPreview.style.display = 'block';
-
-        const warningBanner = document.getElementById("livestream-ending-warning-banner")
-        if (warningBanner.style.display === 'block') {
-            warningBanner.style.display = 'none'
-        }
-
-        if (window.localVideoTrack && window.localAudioTrack) {
-            window.localVideoTrack.setEnabled(true);
-            if (mutedPriorToPause) {
-                mutedPriorToPause = false;
-            } else {
-                toggleMute();
-            }
-            muteButton.disabled = false;
-        }
-    }
-}
-
 // Initialize when page loads
 document.addEventListener('DOMContentLoaded', () => {
-    initializeMediaDevices();
-    startStreaming();
-    // Cleanup on page unload
-    window.addEventListener('beforeunload', () => {
-        if (websocket) {
-            websocket.close();
-        }
-    });
-
-    function toggleServerPlayPause() {
-        fetch(togglePausePath, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-                'X-CSRF-TOKEN': csrf_token
-            },
-            body: new URLSearchParams({
-                streamId: currentStreamId,
-            })
-        }).catch(err => {
-            console.error('Error toggling pause state:', err);
-        })
-    }
-
-    playPauseButton.addEventListener("click", () => {
-        togglePlayPause()
-        toggleServerPlayPause()
-    });
-
-    document.getElementById("mute-button").addEventListener("click", toggleMute);
-
     // Ensure stream is displayed nicely
     const style = document.createElement('style');
     style.textContent = `
@@ -306,6 +230,84 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     `;
     document.head.appendChild(style);
+
+    initializeMediaDevices();
+    startStreaming();
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', () => {
+        if (websocket) {
+            websocket.close();
+        }
+    });
+
+    function togglePlayPause() {
+        const isPaused = playPauseButtonIcon.alt === "Pause";
+
+        if (isPaused) {
+            // Switch to play icon
+            playPauseButtonIcon.src = playPauseButtonIcon.src.replace('pause-icon.svg', 'play-icon.svg');
+            playPauseButtonIcon.alt = "Play";
+
+            pausedOverlay.style.display = 'flex';
+            videoPreview.style.display = 'none';
+
+            if (window.localVideoTrack && window.localAudioTrack) {
+                window.localVideoTrack.setEnabled(false);
+                if (!window.isMuted) {
+                    toggleMute();
+                } else {
+                    mutedPriorToPause = true;
+                }
+                muteButton.disabled = true;
+            }
+        } else {
+            // Switch to pause icon
+            playPauseButtonIcon.src = playPauseButtonIcon.src.replace('play-icon.svg', 'pause-icon.svg');
+            playPauseButtonIcon.alt = "Pause";
+
+            pausedOverlay.style.display = 'none';
+            videoPreview.style.display = 'block';
+
+            const warningBanner = document.getElementById("livestream-ending-warning-banner")
+            if (warningBanner.style.display === 'block') {
+                warningBanner.style.display = 'none'
+            }
+
+            if (window.localVideoTrack && window.localAudioTrack) {
+                window.localVideoTrack.setEnabled(true);
+                if (mutedPriorToPause) {
+                    mutedPriorToPause = false;
+                } else {
+                    toggleMute();
+                }
+                muteButton.disabled = false;
+            }
+        }
+    }
+
+    function toggleServerPlayPause() {
+        fetch(togglePausePath, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRF-TOKEN': csrf_token
+            },
+            body: new URLSearchParams({
+                streamId: currentStreamId,
+            })
+        }).catch(err => {
+            console.error('Error toggling pause state:', err);
+        })
+    }
+
+    playPauseButton.addEventListener("click", () => {
+        togglePlayPause()
+        toggleServerPlayPause()
+    });
+
+    document.getElementById("mute-button").addEventListener("click", toggleMute);
+
+
 
     window.addEventListener("beforeunload", () => { // cleanup on page unload
         navigator.sendBeacon(toggleStreamOpenPath, new URLSearchParams({ // beacons are sent even if page is closed!! :fire emoji:
