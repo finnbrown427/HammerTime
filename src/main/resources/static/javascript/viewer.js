@@ -99,6 +99,16 @@ function handleStreamEnded() {
     if (viewerCountElement) {
         viewerCountElement.innerHTML = `<img class="m-1 align-content-center" src="${eyeImagePath}" alt="viewcount">0`;
     }
+
+    // Show the end stream overlay
+    const box = document.getElementById("livestreamBox");
+    const username = document.getElementById("streamerUsername").textContent;
+
+    const overlay = document.createElement("div");
+    overlay.className = "end-overlay";
+    overlay.textContent = `${username}'s livestream has concluded, thanks for watching!`;
+
+    box.appendChild(overlay);
 }
 
 function cleanup() {
