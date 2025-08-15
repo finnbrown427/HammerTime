@@ -2,7 +2,12 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
 <body>
 <div th:fragment="autocomplete(suggestionsId, tagInputId, width, height, marginTop, autocompleteType)" th:remove="tag">
-    <div th:attr="id=${suggestionsId}" class="dropdown-menu show" th:style="'width:' + ${width} + '; max-height:' + ${height} + '; margin-top:' + ${marginTop} + '; overflow-y: auto; position: absolute; z-index: 1000; padding: 5px; '"></div>
+    <div th:attr="id=${suggestionsId}"
+         class="dropdown-menu show"
+         th:style="'width:' + ${width} +
+               '; max-height:' + ${height} +
+               '; overflow-y:auto; position:absolute; z-index:1055; top:100%; left:0 !important;'">
+    </div>
 
     <script th:inline="javascript">
         /*<![CDATA[*/
