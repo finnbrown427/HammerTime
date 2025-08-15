@@ -22,12 +22,15 @@ function createTestStreamerPage() {
 
 function createTestViewerPage() {
     document.body.innerHTML = `
-        <div id="stream-content">
-            <div id="livestreamBox" class="livestream_space mb-3">
-                <h2>Viewer</h2>
-                <p id="viewerCount" class="viewer-count p-1 m-1" style="color: black"><img class="m-1 align-content-center" src="../../../../../../../../main/resources/static/images/eye-fill.svg" alt="viewcount">   0</p>
-                <p>Viewer content goes here</p>
-            </div>
+       <div id="stream-content">
+          <div id="livestreamBox" class="livestream_space mb-3">
+            <h2>Viewer</h2>
+            <p id="viewerCount" class="viewer-count p-1 m-1" style="color: black">
+              <img class="m-1 align-content-center" src="../../../../../../../../main/resources/static/images/eye-fill.svg" alt="viewcount"> 0
+            </p>
+            <p>Viewer content goes here</p>
+            <span id="streamerUsername">Alice</span>
+          </div>
         </div>
     `;
 }
