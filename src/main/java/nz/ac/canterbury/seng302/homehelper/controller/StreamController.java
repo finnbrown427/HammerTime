@@ -310,7 +310,6 @@ public class StreamController {
             return "redirect:/startLivestream";
         }
         Livestream currentLivestream = streamService.getStreamById(id);
-        currentLivestream.setStartTime(System.currentTimeMillis());
 
         if (streamService.isStreamInState(currentLivestream.getId(), LivestreamState.PENDING)) {
             return "redirect:/stream/check?streamId=" + currentLivestream.getId();
