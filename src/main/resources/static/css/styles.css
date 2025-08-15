@@ -909,12 +909,11 @@ input:disabled {
     gap: 1rem;
     min-width: 0;
 }
-.task-name-task-details  span{
-    white-space: pre-wrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
-    max-width: 600px
+.task-name-task-details {
+    display: inline-block;
+    max-width: 88%;
+    word-wrap: break-word;
+    white-space: normal;
 }
 
 .task-description-details span{
