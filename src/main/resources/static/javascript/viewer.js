@@ -102,6 +102,9 @@ function handleStreamEnded() {
 
     // Show the end stream overlay
     const box = document.getElementById("livestreamBox");
+    if (box.querySelector(".end-overlay")) {
+        return; // overlay already exists
+    }
     const username = document.getElementById("streamerUsername").textContent;
 
     const overlay = document.createElement("div");
