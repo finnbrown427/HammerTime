@@ -247,7 +247,7 @@ public class AppStartupConfig implements ApplicationRunner {
      * @return a Livestream object with mock data
      */
     public Livestream createMockStream(String title, String category, String videoPath, String thumbnailPath, Account account, RenovationRecord record, List<Task> tasks) {
-        Livestream stream = new Livestream(title, "This is a test livestream for renovation records.", category, record, account, tasks);
+        Livestream stream = new Livestream(title, "This is a test livestream for renovation records.", category, record, account, tasks, null);
         stream.setMockFilePath(videoPath);
         stream.setThumbnailPath(thumbnailPath);
         stream.setIsMockData(true);
