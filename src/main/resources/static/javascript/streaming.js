@@ -1,5 +1,6 @@
 let localStream = null;
 let isMuted = false;
+let startTime;
 
 async function initializeMediaDevices() {
     try {
@@ -49,9 +50,44 @@ function resetStreamingState() {
     window.isMuted = false;
 }
 
+function startStreamTimer() {
+    // If we have a start time from the database use it, otherwise use the current time
+    startTime = (typeof streamStartTime !== 'undefined' && streamStartTime)
+        ? streamStartTime
+        : Date.now();
+    updateStreamTimer();
+    setInterval(updateStreamTimer, 1000);
+}
+
+function updateStreamTimer() {
+    const currentTime = Date.now();
+    const elapsedStreamTime = currentTime - startTime;
+
+    const seconds = Math.floor((elapsedStreamTime / 1000) % 60);
+    const minutes = Math.floor((elapsedStreamTime / (1000 * 60)) % 60);
+    const hours = Math.floor((elapsedStreamTime / (1000 * 60 * 60)));
+
+    let formattedTime;
+    if (hours > 99) {
+        // Handling for super long streams
+        const days = Math.floor(hours / 24);
+        const remainingHours = hours % 24;
+        formattedTime = `${days}d ${remainingHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    } else {
+        formattedTime = [
+            hours.toString().padStart(2, '0'),
+            minutes.toString().padStart(2, '0'),
+            seconds.toString().padStart(2, '0')
+        ].join(':');
+    }
+    document.querySelector('.stream-timer').textContent = formattedTime;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initializeMediaDevices();
     document.getElementById("mute-button").addEventListener("click", toggleMute);
+
+    startStreamTimer();
 
     // Ensure stream is displayed nicely
     const style = document.createElement('style');
@@ -290,5 +326,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Only export the function if being used by Jest
 if (typeof module !== 'undefined') {
-    module.exports = { initializeMediaDevices, toggleMute, resetStreamingState, handleWebSocketMessageStreamer };
+    module.exports = { initializeMediaDevices, startStreamTimer, updateStreamTimer, toggleMute, resetStreamingState, handleWebSocketMessageStreamer };
 }

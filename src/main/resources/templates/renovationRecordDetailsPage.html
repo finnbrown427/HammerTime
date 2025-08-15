@@ -41,14 +41,18 @@
                                                             ${#strings.escapeXml(#strings.substring(renovationRecord.getName(), 0, 40)).replaceAll('\n','<br/>').replaceAll(' ','&nbsp;')} + '...' :
                                                             ${#strings.escapeXml(renovationRecord.getName()).replaceAll('\n','<br/>').replaceAll(' ','&nbsp;')}"
                         ></span>
-                    <div th:if="${userOwnsRecord}" class="tag-input-wrapper flex-column">
-                        <div class="d-flex">
-                            <input class="form-control tag-input-fullscreen" type="text" id="tagName" autocomplete="off" placeholder="Add tags here" maxlength="255"/>
-                            <div th:replace="~{fragments/autocomplete :: autocomplete('suggestions', 'tagName', '300px', '200px', '50px', 'addTags')}"></div>
-                            <button class="btn btn-primary plus-btn" id="addTagsButton"></button>
+
+                    <!-- Tag input and error message -->
+                    <div th:if="${userOwnsRecord}" class="tag-input-wrapper position-relative d-flex">
+                        <input class="form-control tag-input-fullscreen"
+                               type="text" id="tagName" autocomplete="off"
+                               placeholder="Add tags here" maxlength="255"/>
+                            <div th:replace="~{fragments/autocomplete ::autocomplete('suggestions', 'tagName', '300px', '200px', '0', 'addTags')}">
                         </div>
-                        <div class="invalid-feedback d-block" id="tagErrorDiv" th:text="${tagError}" style="margin-top: 4px;"></div>
+                        <button class="btn btn-primary plus-btn" id="addTagsButton"></button>
                     </div>
+
+                    <div class="invalid-feedback d-block" id="tagErrorDiv" th:text="${tagError}" style="margin-top: 4px;"></div>
                 </div>
                 <div class="d-flex flex-column">
                     <a th:if="${userOwnsRecord}" th:href="@{/editRenovationRecord/{id}(id=${renovationRecord.getId()})}" class="btn btn-primary">Edit Renovation Record</a>
