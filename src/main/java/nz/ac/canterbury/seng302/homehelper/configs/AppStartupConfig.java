@@ -152,7 +152,7 @@ public class AppStartupConfig implements ApplicationRunner {
      * Adds mock livestream data for testing purposes.
      * @param account the account to associate with the streams
      */
-    private void addSensicalStreamData(Account account) {
+    public void addSensicalStreamData(Account account) {
         if (streamService.getCountOfMockStreams() > 0) {
             logger.info("Streams already exist, skipping stream data generation");
             return;
@@ -175,18 +175,20 @@ public class AppStartupConfig implements ApplicationRunner {
                 createMockStream("Example Other Stream", "Other", "/videos/Bigfoot_s_Snowboarding_Mishap.mp4", "/images/example_stream_thumbnails/Bigfoot_s_Snowboarding_Mishap.png", account),
                 createMockStream("Example Progress Check-In Stream", "Progress Check-In", "/videos/Bigfoot_s_DIY_Disaster_Yeti_s_Excavator_Mayhem.mp4", "/images/example_stream_thumbnails/Bigfoot_s_DIY_Disaster_Yeti_s_Excavator_Mayhem.png", account)
                 ));
-
-        for (int i = 1; i <= 4; i++) {
+        int j = 1;
+        int k = 1;
+        for (int i = 1; i <= 100; i++) {
             streams.addAll(
                     List.of(
-                            createMockStream("Example DIY Stream", "DIY Tutorial", "/videos/Bigfoot_DIY_1.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY.png", account),
-                            createMockStream("Example DIY Stream", "DIY Tutorial", "/videos/Bigfoot_DIY_2.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY_2.png", account, records.getFirst(), recordTasks.subList(0, 5)),
-                            createMockStream("Example DIY Stream", "DIY Tutorial", "/videos/Bigfoot_DIY_3.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY_3.png", account),
-                            createMockStream("Example DIY Stream", "DIY Tutorial", "/videos/Bigfoot_DIY_4.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY_4.png", account, records.getFirst(), recordTasks.subList(0, 5)),
-                            createMockStream("Example Troubleshooting Stream", "Troubleshooting Clinic", "/videos/Bigfoot_Troubleshooting.mp4", "/images/example_stream_thumbnails/Bigfoot_Troubleshooting.png", account),
-                            createMockStream("Example Troubleshooting Stream", "Troubleshooting Clinic", "/videos/Bigfoot_s_Leaky_Hallway_Rant.mp4", "/images/example_stream_thumbnails/Bigfoot_s_Leaky_Hallway_Rant.png", account),
-                            createMockStream("Example Troubleshooting Stream", "Troubleshooting Clinic", "/videos/Bigfoot_s_Office_Prank_Revealed.mp4", "/images/example_stream_thumbnails/Bigfoot_s_Office_Prank_Revealed.png", account),
-                            createMockStream("Example Troubleshooting Stream", "Troubleshooting Clinic", "/videos/Bigfoot_s_Shed_Renovation_Gone_Wrong.mp4", "/images/example_stream_thumbnails/Bigfoot_s_Shed_Renovation_Gone_Wrong.png", account)
+                            createMockStream("Example DIY Stream" + j++, "DIY Tutorial", "/videos/Bigfoot_DIY_1.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY.png", account),
+                            createMockStream("Example DIY Stream"+ j++, "DIY Tutorial", "/videos/Bigfoot_DIY_2.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY_2.png", account, records.getFirst(), recordTasks.subList(0, 5)),
+                            createMockStream("Example DIY Stream"+ j++, "DIY Tutorial", "/videos/Bigfoot_DIY_3.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY_3.png", account),
+                            createMockStream("Example DIY Stream"+ j++, "DIY Tutorial", "/videos/Bigfoot_DIY_4.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY_4.png", account, records.getFirst(), recordTasks.subList(0, 5)),
+                            createMockStream("Example Troubleshooting Stream" + k++, "Troubleshooting Clinic", "/videos/Bigfoot_Troubleshooting.mp4", "/images/example_stream_thumbnails/Bigfoot_Troubleshooting.png", account),
+                            createMockStream("Example Troubleshooting Stream" + k++, "Troubleshooting Clinic", "/videos/Bigfoot_s_Leaky_Hallway_Rant.mp4", "/images/example_stream_thumbnails/Bigfoot_s_Leaky_Hallway_Rant.png", account),
+                            createMockStream("Example Troubleshooting Stream"+ k++, "Troubleshooting Clinic", "/videos/Bigfoot_s_Office_Prank_Revealed.mp4", "/images/example_stream_thumbnails/Bigfoot_s_Office_Prank_Revealed.png", account),
+                            createMockStream("Example Troubleshooting Stream"+ k++, "Troubleshooting Clinic", "/videos/Bigfoot_s_Shed_Renovation_Gone_Wrong.mp4", "/images/example_stream_thumbnails/Bigfoot_s_Shed_Renovation_Gone_Wrong.png", account)
+
                     )
             );
         }
@@ -244,7 +246,7 @@ public class AppStartupConfig implements ApplicationRunner {
      * @param tasks the list of tasks associated with the livestream
      * @return a Livestream object with mock data
      */
-    private Livestream createMockStream(String title, String category, String videoPath, String thumbnailPath, Account account, RenovationRecord record, List<Task> tasks) {
+    public Livestream createMockStream(String title, String category, String videoPath, String thumbnailPath, Account account, RenovationRecord record, List<Task> tasks) {
         Livestream stream = new Livestream(title, "This is a test livestream for renovation records.", category, record, account, tasks, null);
         stream.setMockFilePath(videoPath);
         stream.setThumbnailPath(thumbnailPath);
