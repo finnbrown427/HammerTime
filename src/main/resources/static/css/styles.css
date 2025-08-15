@@ -114,6 +114,7 @@ label {
 /* Stream card responsive layout */
 .stream-card {
     margin-bottom: 1rem;
+    max-width: 247px;
 }
 
 /* Stream cards responsive grid - one row only */

@@ -2,11 +2,15 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.LivestreamState;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.ui.Model;
 
 import java.util.List;
 import java.util.Objects;
@@ -136,6 +140,35 @@ public class StreamService {
      */
     public List<Livestream> getStreamsByGenre(String genre) {
         return streamRepository.findByStreamGenre(genre);
+    }
+
+    /**
+     * Get the genre-specific streams for pagination
+     * @return all genre-specific streams as a Page type
+     */
+    public Page<Livestream> getGenreSpecificLivestreams(String genre, Pageable pageable) {
+        return streamRepository.findAllGenreSpecificStreams(genre, pageable);
+    }
+
+    /**
+     * This method calculates the pagination for the renovation details page.
+     * It uses the import spring data pagination module/object to get the total number of pages and the current page number.
+     * @param model the model to add attributes to
+     * @param pagedStreams the paginated renovation records
+     * @param baseUrl the base URL for pagination links
+     */
+    public void calculateStreamPagination(Model model, Page<Livestream> pagedStreams, String baseUrl) {
+        int totalPages = pagedStreams.getTotalPages();
+        int currentPage = pagedStreams.getNumber() + 1; // Page is 0-indexed
+        int pageSize = pagedStreams.getSize();
+        int totalElements = (int) pagedStreams.getTotalElements();
+
+        if (totalPages == 0) {
+            nz.ac.canterbury.seng302.homehelper.service.DisplayRenovationsService.setUpPagination(model, 0, 0, 0, baseUrl, pageSize);
+            return;
+        }
+
+        nz.ac.canterbury.seng302.homehelper.service.DisplayRenovationsService.setUpPagination(model, totalElements, currentPage, totalPages, baseUrl, pageSize);
     }
 
     /**
