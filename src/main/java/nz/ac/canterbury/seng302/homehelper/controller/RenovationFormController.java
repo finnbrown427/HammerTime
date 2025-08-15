@@ -331,6 +331,7 @@ public class RenovationFormController {
                                      @RequestParam int pageSize, // dynamic size
                                      @RequestParam(name = "returnTo", required = false) String returnTo,
                                      @RequestParam(value = "date", required = false) String date,
+                                     @RequestParam(value = "originalReturnTo", required = false) String originalReturnTo,
                                      Model model){
         logger.info("GET /editRenovationTask/{}", taskId);
 
@@ -348,11 +349,13 @@ public class RenovationFormController {
         model.addAttribute("selectedRooms", renovationTask.getRooms());
         model.addAttribute("displayName", renovationTask.getName());
         model.addAttribute("displayTaskDescription", renovationTask.getDescription());
+        model.addAttribute("oldDate", date);
         model.addAttribute("date", date);
         model.addAttribute("displayDate", renovationTask.getDate());
         model.addAttribute("page", page);
         model.addAttribute("pageSize", pageSize);
         model.addAttribute("returnTo", returnTo);
+        model.addAttribute("originalReturnTo", originalReturnTo);
         return "editRenovationTaskPage";
     }
 
@@ -495,19 +498,22 @@ public class RenovationFormController {
      */
     @PostMapping("/editRenovationTask/{id}/update")
     public String updateTask(@PathVariable("id") Long id,
-                             @RequestParam(name = "name") String newName,
-                             @RequestParam(name = "taskDescription") String newDescription,
-                             @RequestParam(name = "roomSelection", required = false) List<String> roomsSelected,
-                             @RequestParam(name = "taskDueDate") String newDate,
-                             @RequestParam(name = "page", required = false, defaultValue = "0") int page,
-                             @RequestParam(name = "pageSize", required = false, defaultValue = "0") int pageSize,
-                             @RequestParam(name = "returnTo", required = false) String returnTo,
-                             @RequestParam(value = "date", required = false) String date,
-                             Model model) {
+                         @RequestParam(name = "name") String newName,
+                         @RequestParam(name = "taskDescription") String newDescription,
+                         @RequestParam(name = "roomSelection", required = false) List<String> roomsSelected,
+                         @RequestParam(name = "taskDueDate") String newDate,
+                         @RequestParam(name = "page", required = false, defaultValue = "0") int page,
+                         @RequestParam(name = "pageSize", required = false, defaultValue = "0") int pageSize,
+                         @RequestParam(name = "returnTo", required = false) String returnTo,
+                         @RequestParam(value = "date", required = false) String date,
+                         @RequestParam(name = "oldDate", required = false) String oldDate,
+                         @RequestParam(value = "originalReturnTo", required = false) String originalReturnTo,
+                         Model model) {
         logger.info("POST /editRenovationTask/{id}/update");
 
         model.addAttribute("date", date);
         model.addAttribute("returnTo", returnTo);
+        model.addAttribute("originalReturnTo", originalReturnTo);
 
         Task originalTask = taskService.getTaskById(id);
         long renovationRecordID = originalTask.getRenovationRecordID();
@@ -517,9 +523,9 @@ public class RenovationFormController {
         if (roomsSelected != null) {
             roomsSelectedIds = roomsSelected.stream()
                     .map(Long::parseLong)
-                    .toList();
+                    .collect(Collectors.toList());
         } else {
-            roomsSelectedIds = new ArrayList<>();
+            roomsSelectedIds = List.of();
         }
         List<Room> updatedRooms = roomService.getRoomsByIds(roomsSelectedIds);
 
@@ -543,19 +549,43 @@ public class RenovationFormController {
             model.addAttribute("page", page);
             model.addAttribute("pageSize", pageSize);
             model.addAttribute("returnTo", returnTo);
+            model.addAttribute("originalReturnTo", originalReturnTo);
             model.addAttribute("date", date);
+            model.addAttribute("oldDate", oldDate);
             return "editRenovationTaskPage";
         }
 
         taskService.saveEdits(originalTask, newName, newDescription, parsedDueDate, updatedRooms);
+
         if ("taskDetails".equals(returnTo)) {
-            return "redirect:/taskDetails/" + id;
-        } if ("calendar".equals(returnTo)) {
-            return "redirect:/taskDetails/" + id + "?returnTo=calendar&date=" + date + "&page=" + page + "&pageSize=" + pageSize;
+            // When editing from task details, return to task details with the original return to saved
+            String redirectUrl = "redirect:/taskDetails/" + id;
+            if (originalReturnTo != null) {
+                redirectUrl += "?returnTo=" + originalReturnTo;
+                if (date != null) {
+                    redirectUrl += "&date=" + date;
+                }
+                if (page > 0) {
+                    redirectUrl += "&page=" + page;
+                }
+                if (pageSize > 0) {
+                    redirectUrl += "&pageSize=" + pageSize;
+                }
+            } else {
+                redirectUrl += "?returnTo=details";
+                if (date != null) {
+                    redirectUrl += "&date=" + date;
+                }
+            }
+            return redirectUrl;
+        } else if ("calendar".equals(returnTo)) {
+            // When editing from calendar view, go back to the original date and highlight it
+            String dateToShow = oldDate != null && !oldDate.isEmpty() ? oldDate : date;
+            return "redirect:/" + renovationRecordID + "/renovationDetails?tab=calendar&date=" +
+                   dateToShow + "&highlightCalendar=true&highlightDate=" + dateToShow;
         } else {
-            model.addAttribute("page", page);
-            model.addAttribute("pageSize", pageSize);
-            return "redirect:/taskDetails/" + id + "?page=" + page + "&pageSize=" + pageSize;
+            // When editing directly from renovation details, return to renovation details
+            return "redirect:/" + renovationRecordID + "/renovationDetails?page=" + page + "&pageSize=" + pageSize;
         }
     }
 
@@ -691,10 +721,16 @@ public class RenovationFormController {
                 logger.info("Renovation record does not belong to user and is not public");
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Renovation record does not belong to logged in user, please try another record");
             }
+            // Set page title URL for browse renovations path
+            model.addAttribute("pageTitleUrl", "/browseRenovations");
+            model.addAttribute("pageTitle", "Browse Renovations");
         }
         else {
             logger.info("Renovation record belongs to user");
             model.addAttribute("userOwnsRecord",true);
+            // Set page title URL for my renovations path
+            model.addAttribute("pageTitleUrl", "/myRenovations");
+            model.addAttribute("pageTitle", "My Renovations");
         }
 
         RenovationRecord renovationRecord = task.getRenovationRecord();

@@ -7,6 +7,10 @@ let currentDate = new Date();
 let currentMonth = currentDate.getMonth();
 let currentYear = currentDate.getFullYear();
 
+const urlParams = new URLSearchParams(window.location.search);
+const highlightCalendar = urlParams.get('highlightCalendar');
+const highlightDate = urlParams.get('highlightDate');
+
 const months = [
     'January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December'
@@ -35,11 +39,31 @@ function renderCalendar(month, year) {
 
     const today = new Date();
 
+    //Checking for the day to highlight
+    let highlightedDay = null;
+    let highlightedMonth = null;
+    let highlightedYear = null;
+
+    if (highlightCalendar === 'true' && highlightDate) {
+        const [hyear, hmonth, hday] = highlightDate.split('-').map(Number);
+        highlightedYear = hyear;
+        highlightedMonth = hmonth;
+        highlightedDay = hday;
+    }
+
     // Add actual days
     for (let i = 1; i <= daysInMonth; i++) {
         const day = document.createElement('div');
         day.classList.add('calendar-date');
         day.setAttribute('tabindex', '0');
+
+        // Check if this day should be highlighted (original day of task)
+        if (highlightCalendar === 'true' &&
+            i === highlightedDay &&
+            month + 1 === highlightedMonth &&
+            year === highlightedYear) {
+            day.classList.add('highlight-previous-date');
+        }
 
         if (userOwnsRecord) {
             day.style.cursor = 'pointer';
@@ -174,7 +198,7 @@ function showTaskDropdown(liElement, key) {
         item.style.cursor = 'pointer';
         item.addEventListener('click', e => {
             e.stopPropagation();
-            window.location.href = `${contextPath}taskDetails/${task.id}`;
+            window.location.href = `${contextPath}taskDetails/${task.id}?returnTo=calendar&date=${key}`;
         });
         dropdown.appendChild(item);
     });
