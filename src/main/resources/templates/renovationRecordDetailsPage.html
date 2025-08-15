@@ -236,20 +236,3 @@
         }
     });
 </script>
-
-<script th:inline="javascript">
-    /*<![CDATA[*/
-    document.addEventListener('DOMContentLoaded', function () {
-        // This helps the style of the suggestions dropdown menu to match the input field width and align it properly
-        const sugId = /*[[${suggestionsId}]]*/ 'suggestions';
-        const inputId = /*[[${tagInputId}]]*/ 'tagName';
-        const menu = document.getElementById(sugId);
-        const input = document.getElementById(inputId);
-        if (menu && input) {
-            const setWidth = () => menu.style.width = input.offsetWidth + 'px';
-            setWidth();
-            window.addEventListener('resize', setWidth);
-        }
-    });
-    /*]]>*/
-</script>
