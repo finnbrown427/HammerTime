@@ -24,7 +24,7 @@
 <div>
     <div class="container mt-5 mb-5">
         <a th:if="${userOwnsRecord and returnTo == 'calendar'}"
-           th:href="@{../{renoId}/renovationDetails(renoId=${renovationRecord.id}, tab='calendar', date=${date}, highlightCalendar='true')}"
+           th:href="@{../{renoId}/renovationDetails(renoId=${renovationRecord.id}, tab='calendar', date=${date})}"
            class="btn back-button">Back to Calendar</a>
 
         <a th:if="${userOwnsRecord and returnTo != 'calendar'}"
@@ -32,7 +32,7 @@
            class="btn back-button">Back to Renovation</a>
 
         <a th:if="${!userOwnsRecord and returnTo == 'calendar'}"
-           th:href="@{../{renoId}/browseRenovationDetails(renoId=${renovationRecord.id}, tab='calendar', date=${date}, highlightCalendar='true')}"
+           th:href="@{../{renoId}/browseRenovationDetails(renoId=${renovationRecord.id}, tab='calendar', date=${date})}"
            class="btn back-button">Back to Calendar</a>
 
         <a th:if="${!userOwnsRecord and returnTo != 'calendar'}"

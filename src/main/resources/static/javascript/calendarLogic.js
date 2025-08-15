@@ -9,7 +9,7 @@ let currentYear = currentDate.getFullYear();
 
 const urlParams = new URLSearchParams(window.location.search);
 const highlightCalendar = urlParams.get('highlightCalendar');
-const highlightDate = urlParams.get('date');
+const highlightDate = urlParams.get('highlightDate');
 
 const months = [
     'January', 'February', 'March', 'April', 'May', 'June',

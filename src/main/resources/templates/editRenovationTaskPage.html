@@ -188,7 +188,7 @@
           <input type="hidden" name="oldDate" th:value="${oldDate}" />
           <button type="submit" class="btn submission-button" style="margin-right: 5px;">Submit</button>
           <a th:if="${returnTo == 'taskDetails'}" th:href="@{/taskDetails/{id}(id=${renovationTask.id}, returnTo=${originalReturnTo}, date=${date})}" class="btn secondary-button">Cancel</a>
-          <a th:if="${returnTo == 'calendar'}" th:href="@{/taskDetails/{id}(id=${renovationTask.id}, returnTo='calendar', date=${displayDate}, highlightCalendar=${'true'})}" class="btn secondary-button">Cancel</a>
+          <a th:if="${returnTo == 'calendar'}" th:href="@{/taskDetails/{id}(id=${renovationTask.id}, returnTo='calendar', date=${oldDate})}" class="btn secondary-button">Cancel</a>
           <a th:if="${returnTo != 'taskDetails' && returnTo != 'calendar'}" th:href="@{/{id}/renovationDetails(id=${renovationTask.getRenovationRecordID()}, page=${page}, pageSize=${pageSize})}"  class="btn secondary-button">Cancel</a>
         </div>
       </div>

@@ -579,8 +579,10 @@ public class RenovationFormController {
             }
             return redirectUrl;
         } else if ("calendar".equals(returnTo)) {
-            // When editing from calendar view
-            return "redirect:/" + renovationRecordID + "/renovationDetails?tab=calendar&date=" + (newDate != null && !newDate.isEmpty() ? newDate : date);
+            // When editing from calendar view, go back to the original date and highlight it
+            String dateToShow = oldDate != null && !oldDate.isEmpty() ? oldDate : date;
+            return "redirect:/" + renovationRecordID + "/renovationDetails?tab=calendar&date=" +
+                   dateToShow + "&highlightCalendar=true&highlightDate=" + dateToShow;
         } else {
             // When editing directly from renovation details, return to renovation details
             return "redirect:/" + renovationRecordID + "/renovationDetails?page=" + page + "&pageSize=" + pageSize;
