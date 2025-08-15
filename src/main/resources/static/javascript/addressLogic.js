@@ -1,6 +1,5 @@
 let debounceTimeout;
 let allowSuggestions = false;
-let currentFocus = -1;
 
 const {addressApiBaseUrl} = window.AddressPageData;
 const locationSearchUrl = addressApiBaseUrl

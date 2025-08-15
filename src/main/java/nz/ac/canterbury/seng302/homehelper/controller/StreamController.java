@@ -8,6 +8,9 @@ import nz.ac.canterbury.seng302.homehelper.validation.StreamValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -135,6 +138,8 @@ public class StreamController {
      */
     @GetMapping("/discoverLivestreamGenreSpecific")
     public String discoverLivestreamGenreSpecific(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "9") int pageSize,
             Model model,
             @RequestParam String genre) {
         logger.info("GET /discoverLivestreamGenreSpecific");
@@ -143,17 +148,27 @@ public class StreamController {
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
-        List<Livestream> genreSpecificStreams = streamService.getStreamsByGenre(genre);
 
-        // Filter out streams that are pending
-        genreSpecificStreams = genreSpecificStreams.stream()
-                .filter(stream -> stream.getIsActive() != LivestreamState.PENDING)
-                .sorted(Comparator.comparing(Livestream::getId).reversed())
-                .collect(Collectors.toList());
+        // Page validation
+        if (page <= 0) {
+            page = 1;
+        }
+        if (pageSize <= 0) {
+            pageSize = 10;  // default fallback until JS loads
+        }
+        Pageable pageable = PageRequest.of(page - 1, pageSize);
+        Page<Livestream> pagedStreams = streamService.getGenreSpecificLivestreams(genre, pageable);
+        String baseURL = "discoverLivestreamGenreSpecific?genre=" + genre + "&page=";
 
-
+        if (pagedStreams != null) {
+            if (page > pagedStreams.getTotalPages() && pagedStreams.getTotalPages() != 0) {
+                page = pagedStreams.getTotalPages();
+                pagedStreams = streamService.getGenreSpecificLivestreams(genre, PageRequest.of(page - 1, pageSize));
+            }
+            streamService.calculateStreamPagination(model, pagedStreams, baseURL);
+        }
         model.addAttribute("genre", genre);
-        model.addAttribute("genreStreams", genreSpecificStreams);
+        model.addAttribute("genreStreams", pagedStreams);
 
         return "discoverLivestreamGenreSpecific";
     }
@@ -212,7 +227,7 @@ public class StreamController {
                 model.addAttribute("selectedTaskIds", Collections.emptyList());
             }
         } else {
-            Livestream stream = new Livestream(streamTitle, streamDescription, selectedGenre, renovationRecord, account, renovationRecordTasks);
+            Livestream stream = new Livestream(streamTitle, streamDescription, selectedGenre, renovationRecord, account, renovationRecordTasks, System.currentTimeMillis());
             long id = streamService.initialiseStream(stream);
             redirectAttributes.addAttribute("streamId", id);
             return "redirect:/stream/check";

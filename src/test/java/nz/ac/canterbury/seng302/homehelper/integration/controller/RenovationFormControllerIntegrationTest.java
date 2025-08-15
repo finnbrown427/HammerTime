@@ -549,7 +549,7 @@ class RenovationFormControllerIntegrationTest {
                         .param("roomSelection", roomList.get(0).toString(), roomList.get(1).toString())
                         .param("taskDueDate", "2025-11-10"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/taskDetails/" + existingTaskId + "?page=" + 0 + "&pageSize=" + 0));
+                .andExpect(redirectedUrl("/" + renovationRecord.getId()  + "/renovationDetails" + "?page=" + 0 + "&pageSize=" + 0));
 
         Task updatedTask = taskService.getTaskWithRooms(existingTaskId);
         Assertions.assertEquals("Bathroom floor", updatedTask.getName());
@@ -586,7 +586,7 @@ class RenovationFormControllerIntegrationTest {
                         .param("roomSelection", (String) null)
                         .param("taskDueDate", ""))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/taskDetails/" + existingTaskId + "?page=" + 0 + "&pageSize=" + 0));
+                .andExpect(redirectedUrl("/" + renovationRecord.getId()  + "/renovationDetails" + "?page=" + 0 + "&pageSize=" + 0));
 
         Task updatedTask = taskService.getTaskWithRooms(existingTaskId);
         Assertions.assertEquals("Bathroom floor", updatedTask.getName());
