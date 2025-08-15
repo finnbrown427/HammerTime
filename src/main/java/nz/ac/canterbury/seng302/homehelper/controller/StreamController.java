@@ -212,7 +212,7 @@ public class StreamController {
                 model.addAttribute("selectedTaskIds", Collections.emptyList());
             }
         } else {
-            Livestream stream = new Livestream(streamTitle, streamDescription, selectedGenre, renovationRecord, account, renovationRecordTasks, System.currentTimeMillis());
+            Livestream stream = new Livestream(streamTitle, streamDescription, selectedGenre, renovationRecord, account, renovationRecordTasks);
             long id = streamService.initialiseStream(stream);
             redirectAttributes.addAttribute("streamId", id);
             return "redirect:/stream/check";
@@ -310,7 +310,6 @@ public class StreamController {
             return "redirect:/startLivestream";
         }
         Livestream currentLivestream = streamService.getStreamById(id);
-        currentLivestream.setStartTime(System.currentTimeMillis());
 
         if (streamService.isStreamInState(currentLivestream.getId(), LivestreamState.PENDING)) {
             return "redirect:/stream/check?streamId=" + currentLivestream.getId();

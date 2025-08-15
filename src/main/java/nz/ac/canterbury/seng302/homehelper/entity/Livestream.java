@@ -62,7 +62,7 @@ public class Livestream {
      */
     public Livestream() {}
 
-    public Livestream(String title, String description, String genre, RenovationRecord record, Account account, List<Task> tasks, Long startTime) {
+    public Livestream(String title, String description, String genre, RenovationRecord record, Account account, List<Task> tasks) {
         this.streamTitle = title;
         this.streamDescription = description;
         this.streamGenre = genre;
@@ -72,7 +72,7 @@ public class Livestream {
         this.isActive = LivestreamState.PENDING;
         this.isMockData = false;
         this.thumbnailPath = "/images/default-thumbnail.jpeg";
-        this.startTime = startTime;
+        this.startTime = System.currentTimeMillis();
     }
 
     public void setId(Long id) {
@@ -161,10 +161,6 @@ public class Livestream {
 
     public void setIsMockData(boolean mockData) {
         isMockData = mockData;
-    }
-
-    public long getStartTime() {
-        return startTime;
     }
 
     public void setStartTime(long startTime) {
