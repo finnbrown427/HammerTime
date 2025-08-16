@@ -537,6 +537,7 @@ public class StreamControllerIntegrationTest {
     @WithMockUser(roles = "CONFIRMED")
     void testPauseStream_UserDoesNotOwnStream_HTTPStatusForbiddenReturned() throws Exception {
         long streamId = 1L;
+        int timeSpentPaused = 0;
         MockHttpSession session = new MockHttpSession();
 
         when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
@@ -545,6 +546,7 @@ public class StreamControllerIntegrationTest {
 
         mockMvc.perform(post("/stream/toggle-pause")
                         .param("streamId", String.valueOf(streamId))
+                        .param("timePaused", String.valueOf(timeSpentPaused))
                         .session(session)
                         .with(csrf()))
                 .andExpect(status().isForbidden());
@@ -554,6 +556,7 @@ public class StreamControllerIntegrationTest {
     @WithMockUser(roles = "CONFIRMED")
     void testPauseStream_UserOwnsStreamAndStreamIsNotPaused_StreamIsPausedAndOKReturned() throws Exception {
         long streamId = 2L;
+        int timeSpentPaused = 0;
         MockHttpSession session = new MockHttpSession();
         Livestream livestream = mock(Livestream.class);
 
@@ -565,18 +568,20 @@ public class StreamControllerIntegrationTest {
 
         mockMvc.perform(post("/stream/toggle-pause")
                         .param("streamId", String.valueOf(streamId))
+                        .param("timePaused", String.valueOf(timeSpentPaused))
                         .session(session)
                         .with(csrf()))
                 .andExpect(status().isOk());
 
         verify(streamService, times(1)).pauseStream(livestream);
-        verify(streamService, never()).resumeStream(any());
+        verify(streamService, never()).resumeStream(any(), anyInt());
     }
 
     @Test
     @WithMockUser(roles = "CONFIRMED")
     void testPauseStream_UserOwnsStreamAndStreamIsPaused_StreamIsResumedAndOKReturned() throws Exception {
         long streamId = 3L;
+        int timeSpentPaused = 0;
         MockHttpSession session = new MockHttpSession();
         Livestream livestream = mock(Livestream.class);
 
@@ -588,11 +593,12 @@ public class StreamControllerIntegrationTest {
 
         mockMvc.perform(post("/stream/toggle-pause")
                         .param("streamId", String.valueOf(streamId))
+                        .param("timePaused", String.valueOf(timeSpentPaused))
                         .session(session)
                         .with(csrf()))
                 .andExpect(status().isOk());
 
-        verify(streamService, times(1)).resumeStream(livestream);
+        verify(streamService, times(1)).resumeStream(livestream, timeSpentPaused);
         verify(streamService, never()).pauseStream(any());
     }
 
@@ -600,6 +606,7 @@ public class StreamControllerIntegrationTest {
     @WithMockUser(roles = "CONFIRMED")
     void testPauseStream_UserOwnsStreamAndStreamIsPending_StreamIsNotPausedAndNotFoundReturned() throws Exception {
         long streamId = 4L;
+        int timeSpentPaused = 0;
         MockHttpSession session = new MockHttpSession();
         Livestream livestream = mock(Livestream.class);
 
@@ -611,12 +618,13 @@ public class StreamControllerIntegrationTest {
 
         mockMvc.perform(post("/stream/toggle-pause")
                         .param("streamId", String.valueOf(streamId))
+                        .param("timePaused", String.valueOf(timeSpentPaused))
                         .session(session)
                         .with(csrf()))
                 .andExpect(status().isNotFound());
 
         verify(streamService, never()).pauseStream(any());
-        verify(streamService, never()).resumeStream(any());
+        verify(streamService, never()).resumeStream(any(), anyInt());
     }
 
     @Test

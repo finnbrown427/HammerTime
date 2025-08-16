@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.LivestreamState;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -214,8 +213,9 @@ public class StreamService {
      * Resumes a paused stream by setting its state back to active.
      * @param livestream the livestream to resume
      */
-    public void resumeStream(Livestream livestream) {
+    public void resumeStream(Livestream livestream, int timePaused) {
         livestream.setIsActive(LivestreamState.ACTIVE);
+        livestream.setStartTime(livestream.getStartTime() + timePaused);
         streamRepository.save(livestream);
         logger.info("Resumed stream {}", livestream.getStreamTitle());
     }

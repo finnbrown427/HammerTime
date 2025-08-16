@@ -417,11 +417,12 @@ public class StreamController {
      * If the stream is active, it will be paused.
      * If the stream is paused, it will be resumed.
      * @param streamId ID of the stream to toggle pause state
+     * @param timePaused time that the stream spent paused (sent when stream is unpaused)
      * @return ResponseEntity indicating success or failure
      */
     @PostMapping("/stream/toggle-pause")
     @ResponseBody
-    public ResponseEntity<Void> pauseStream(@RequestParam(name = "streamId") Long streamId) {
+    public ResponseEntity<Void> pauseStream(@RequestParam(name = "streamId") Long streamId, @RequestParam(required = false) int timePaused) {
         Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
         if (!streamService.userOwnsStream(accountId, streamId)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
@@ -431,7 +432,7 @@ public class StreamController {
         if (livestream.getIsActive() == LivestreamState.ACTIVE) {
             streamService.pauseStream(livestream);
         } else if (livestream.getIsActive() == LivestreamState.PAUSED) {
-            streamService.resumeStream(livestream);
+            streamService.resumeStream(livestream, timePaused);
         } else {
             logger.error("Stream with ID {} not found or is not in a valid state to pause.", streamId);
             return ResponseEntity.notFound().build();

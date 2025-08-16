@@ -1,6 +1,10 @@
 let localStream = null;
 let isMuted = false;
 let startTime;
+let pauseStartTime = null;
+let totalPausedTime = 0;
+let timerInterval = null;
+let isPaused = false;
 
 async function initializeMediaDevices() {
     try {
@@ -48,6 +52,38 @@ function resetStreamingState() {
     localStream = null;
     isMuted = false;
     window.isMuted = false;
+    pauseStartTime = null;
+    totalPausedTime = 0;
+    timerInterval = null;
+    isPaused = false;
+}
+
+function getPauseState() {
+    return isPaused;
+}
+
+function pauseTimer() {
+    pauseStartTime = Date.now();
+    isPaused = true;
+
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+}
+
+function unPauseTimer() {
+    if (pauseStartTime) {
+        totalPausedTime += Date.now() - pauseStartTime;
+        pauseStartTime = null;
+        isPaused = false;
+
+        // restart timer interval with updated time
+        updateStreamTimer();
+        timerInterval = setInterval(updateStreamTimer, 1000);
+
+        console.log('Timer resumed');
+    }
 }
 
 function startStreamTimer() {
@@ -56,12 +92,17 @@ function startStreamTimer() {
         ? streamStartTime
         : Date.now();
     updateStreamTimer();
-    setInterval(updateStreamTimer, 1000);
+    timerInterval = setInterval(updateStreamTimer, 1000);
 }
 
 function updateStreamTimer() {
     const currentTime = Date.now();
-    const elapsedStreamTime = currentTime - startTime;
+    let elapsedStreamTime = currentTime - startTime - totalPausedTime;
+
+    // If currently paused, don't include the current pause duration
+    if (isPaused && pauseStartTime) {
+        elapsedStreamTime = pauseStartTime - startTime - totalPausedTime;
+    }
 
     const seconds = Math.floor((elapsedStreamTime / 1000) % 60);
     const minutes = Math.floor((elapsedStreamTime / (1000 * 60)) % 60);
@@ -264,6 +305,8 @@ document.addEventListener('DOMContentLoaded', () => {
             pausedOverlay.style.display = 'flex';
             videoPreview.style.display = 'none';
 
+            pauseTimer();
+
             if (window.localVideoTrack && window.localAudioTrack) {
                 window.localVideoTrack.setEnabled(false);
                 if (!window.isMuted) {
@@ -280,6 +323,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             pausedOverlay.style.display = 'none';
             videoPreview.style.display = 'block';
+
+            unPauseTimer()
 
             if (window.localVideoTrack && window.localAudioTrack) {
                 window.localVideoTrack.setEnabled(true);
@@ -300,6 +345,7 @@ document.addEventListener('DOMContentLoaded', () => {
             },
             body: new URLSearchParams({
                 streamId: currentStreamId,
+                timePaused: !isPaused ? totalPausedTime : 0
             })
         }).catch(err => {
             console.error('Error toggling pause state:', err);
@@ -326,5 +372,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Only export the function if being used by Jest
 if (typeof module !== 'undefined') {
-    module.exports = { initializeMediaDevices, startStreamTimer, updateStreamTimer, toggleMute, resetStreamingState, handleWebSocketMessageStreamer };
+    module.exports = { initializeMediaDevices, startStreamTimer, updateStreamTimer, toggleMute, resetStreamingState, handleWebSocketMessageStreamer, pauseTimer, unPauseTimer, getPauseState };
 }
