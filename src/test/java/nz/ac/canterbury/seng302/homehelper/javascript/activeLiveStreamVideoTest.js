@@ -4,7 +4,7 @@
 
 global.streamId = "1";
 
-const { initializeMediaDevices, startStreamTimer, updateStreamTimer, toggleMute, resetStreamingState } = require('../../../../../../../../main/resources/static/javascript/streaming.js');
+const { initializeMediaDevices, startStreamTimer, updateStreamTimer, toggleMute, resetStreamingState, pauseTimer, unPauseTimer, getPauseState } = require('../../../../../../../../main/resources/static/javascript/streaming.js');
 
 describe('U7003 - AC3: Active Live Stream Video Preview Test', () => {
     let mockAudioTrack;
@@ -125,7 +125,6 @@ describe('U7003 - AC3: Active Live Stream Video Preview Test', () => {
     test('viewer count element is present', () => {
         const viewerCount = document.querySelector('.viewer-count');
         expect(viewerCount).not.toBeNull();
-        // TODO Change this to work with the actual viewer count logic
         expect(viewerCount.textContent).toContain('Viewer count: 0');
     });
 
@@ -241,4 +240,68 @@ describe('U7003 - AC3: Active Live Stream Video Preview Test', () => {
         const timerText = document.querySelector('.stream-timer').textContent;
         expect(timerText).toMatch(/00:30:\d\d/);
     });
+
+    test('pause the stream pauses the timer', () => {
+        // Set up timer state first
+        const startTime = new Date(2067, 0, 1, 0, 0, 0).getTime();
+        mockDateNow(startTime);
+        startStreamTimer();
+        
+        // Let some time pass
+        jest.clearAllTimers();
+        const currentTime = new Date(2067, 0, 1, 0, 0, 5).getTime();
+        mockDateNow(currentTime);
+        updateStreamTimer();
+        
+        // Verify timer is running
+        expect(document.querySelector('.stream-timer').textContent).toBe('00:00:05');
+        
+        // Pause the timer
+        pauseTimer();
+        
+        // Verify timer is paused (should show the same time)
+        expect(document.querySelector('.stream-timer').textContent).toBe('00:00:05');
+        
+        // Verify pause state
+        expect(getPauseState()).toBe(true);
+    });
+
+    test('unpausing the stream resumes the timer', () => {
+        // Set up timer state first
+        const startTime = new Date(2067, 0, 1, 0, 0, 0).getTime();
+        mockDateNow(startTime);
+        startStreamTimer();
+        
+        // Let some time pass
+        jest.clearAllTimers();
+        const currentTime = new Date(2067, 0, 1, 0, 0, 5).getTime();
+        mockDateNow(currentTime);
+        updateStreamTimer();
+        
+        // Verify timer is running
+        expect(document.querySelector('.stream-timer').textContent).toBe('00:00:05');
+        
+        // Pause the timer
+        pauseTimer();
+        
+        // Verify timer is paused
+        expect(document.querySelector('.stream-timer').textContent).toBe('00:00:05');
+        expect(getPauseState()).toBe(true);
+        
+        // Unpause the timer
+        unPauseTimer();
+        
+        // Verify timer is unpaused
+        expect(getPauseState()).toBe(false);
+        
+        // Let more time pass and verify timer continues
+        jest.clearAllTimers();
+        const laterTime = new Date(2067, 0, 1, 0, 0, 10).getTime();
+        mockDateNow(laterTime);
+        updateStreamTimer();
+        
+        // Timer should continue from where it left off (5 seconds) plus the new time (5 more seconds)
+        expect(document.querySelector('.stream-timer').textContent).toBe('00:00:10');
+    });
+
 });
