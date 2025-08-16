@@ -110,8 +110,29 @@ function handlePause() {
         pausedOverlay.style.display = 'block';
     }
 
-    // Keep video visible but show overlay on top
-    // document.getElementById("videoPreview").style.display = 'none';
+    let pauseMusic = document.getElementById('pause-music')
+    if (!pauseMusic) {
+        pauseMusic = document.createElement('audio');
+        pauseMusic.id = 'pause-music';
+
+        const basePath = eyeImagePath.substring(0, eyeImagePath.lastIndexOf('/'));
+        const rootPath = basePath.substring(0, basePath.lastIndexOf('/'));
+        pauseMusic.src = `${rootPath}/audio/livestream-pause-music.mp3`;
+
+        // Music from #Uppbeat (free for Creators!):
+        //
+        // https://uppbeat.io/t/kevin-macleod/monkeys-spinning-monkeys
+        //
+        // License code: NUKLGIXAZDSMPOTJ
+
+        pauseMusic.autoplay = true;
+        pauseMusic.loop = true;
+        document.body.appendChild(pauseMusic);
+    }
+
+    pauseMusic.play().catch(error => {
+        console.error('Error playing pause music:', error);
+    });
 }
 
 function handleResume() {
@@ -120,6 +141,12 @@ function handleResume() {
         pausedOverlay.style.display = 'none';
     }
     document.getElementById("videoPreview").style.display = 'block';
+
+    const pauseMusic = document.getElementById('pause-music');
+    if (pauseMusic) {
+        pauseMusic.pause();
+        pauseMusic.currentTime = 0; // restart song
+    }
 }
 
 window.handlePause = handlePause;
@@ -158,6 +185,11 @@ function handleStreamEnded() {
     const overlay = document.createElement("div");
     overlay.className = "end-overlay";
     overlay.textContent = `${username}'s livestream has concluded, thanks for watching!`;
+
+    const pauseMusic = document.getElementById('pause-music');
+    if (pauseMusic) {
+        pauseMusic.parentNode.removeChild(pauseMusic);
+    }
 
     box.appendChild(overlay);
 }
