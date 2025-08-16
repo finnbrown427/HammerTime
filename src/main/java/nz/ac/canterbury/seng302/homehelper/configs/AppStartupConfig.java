@@ -164,27 +164,17 @@ public class AppStartupConfig implements ApplicationRunner {
         List<Livestream> streams = new ArrayList<>(List.of(
                 createMockStream("Example Budget Breakdown Stream", "Budget Breakdown", "/videos/Bigfoot_Budget_Breakdown.mp4", "/images/example_stream_thumbnails/Bigfoot_Budget.png", account, records.getFirst()),
                 createMockStream("Example Just Chatting Stream", "Just Chatting", "/videos/Bigfoot_Just_Chatting.mp4", "/images/example_stream_thumbnails/Bigfoot_Chatting.png", account),
-                createMockStream("Example Just Chatting Stream", "Just Chatting", "/videos/Bigfoot_Just_Chatting_1.mp4", "/images/example_stream_thumbnails/Bigfoot_RightBehindMe.png", account),
                 createMockStream("Example Just Chatting Stream", "Just Chatting", "/videos/Bigfoot_Hosts_Podcast_Roasts_Guest.mp4", "/images/example_stream_thumbnails/Bigfoot_Hosts_Podcast_Roasts_Guest.png", account),
                 createMockStream("Example Just Chatting Stream", "Just Chatting", "/videos/Bigfoot_Prefers_Claude_Over_Gemini.mp4", "/images/example_stream_thumbnails/Bigfoot_Prefers_Claude_Over_Gemini.png", account),
                 createMockStream("Example Material Spotlight Stream", "Material Spotlight", "/videos/Bigfoot_Material_Spotlight.mp4", "/images/example_stream_thumbnails/Bigfoot_Material_Spotlight.png", account, records.getFirst()),
-                createMockStream("Example Material Spotlight Stream", "Material Spotlight", "/videos/Bigfoot_Material_Spotlight_1.mp4", "/images/example_stream_thumbnails/Bigfoot_EEFFOC.png", account, records.getFirst()),
                 createMockStream("Example Other Stream", "Other", "/videos/Bigfoot_Other.mp4", "/images/example_stream_thumbnails/Bigfoot_Other.png", account),
-                createMockStream("Example Other Stream", "Other", "/videos/Bigfoot_Other_1.mp4", "/images/example_stream_thumbnails/Bigfoot_Clocking.png", account),
                 createMockStream("Example Style Showcase Stream", "Style Showcase", "/videos/Bigfoot_Style_Showcase.mp4", "/images/example_stream_thumbnails/Bigfoot_Style_Showcase.png", account, records.getFirst(), recordTasks.subList(0, 5)),
                 createMockStream("Example DIY Stream", "Troubleshooting Clinic", "/videos/Bigfoot_Coders_Only_Plans_Spike.mp4", "/images/example_stream_thumbnails/Bigfoot_Coders_Only_Plans_Spike.png", account),
                 createMockStream("Example DIY Stream", "Troubleshooting Clinic", "/videos/Bigfoot_Coders_Only_Plans_Spike.mp4", "/images/example_stream_thumbnails/Bigfoot_Coders_Only_Plans_Spike.png", account),
                 createMockStream("Example Material Spotlight Stream", "Material Spotlight", "/videos/Bigfoot_Coders_Only_Plans_Spike.mp4", "/images/example_stream_thumbnails/Bigfoot_Coders_Only_Plans_Spike.png", account),
                 createMockStream("Example Other Stream", "Other", "/videos/Bigfoot_s_Snowboarding_Mishap.mp4", "/images/example_stream_thumbnails/Bigfoot_s_Snowboarding_Mishap.png", account),
-                createMockStream("Example Progress Check-In Stream", "Progress Check-In", "/videos/Bigfoot_s_DIY_Disaster_Yeti_s_Excavator_Mayhem.mp4", "/images/example_stream_thumbnails/Bigfoot_s_DIY_Disaster_Yeti_s_Excavator_Mayhem.png", account),
-                createMockStream("Example Progress Check-In Stream", "Progress Check-In", "/videos/Bigfoot_s_HTML_Frustration.mp4", "/images/example_stream_thumbnails/Bigfoot_s_HTML_Frustration.png", account),
-                createMockStream("Example Progress Check-In Stream", "Progress Check-In", "/videos/Bigfoot_Hosts_Yeti_Podcast.mp4", "/images/example_stream_thumbnails/Bigfoot_Hosts_Yeti_Podcast.png", account),
-                createMockStream("Example Progress Check-In Stream", "Progress Check-In", "/videos/Bigfoot_Arrested_at_Airport_Sings.mp4", "/images/example_stream_thumbnails/Bigfoot_Arrested_at_Airport_Sings.png", account)
-        ));
-
-        for (int i = 1; i <= 4; i++) {
                 createMockStream("Example Progress Check-In Stream", "Progress Check-In", "/videos/Bigfoot_s_DIY_Disaster_Yeti_s_Excavator_Mayhem.mp4", "/images/example_stream_thumbnails/Bigfoot_s_DIY_Disaster_Yeti_s_Excavator_Mayhem.png", account)
-                ));
+        ));
         int j = 1;
         int k = 1;
         for (int i = 1; i <= 100; i++) {
@@ -202,9 +192,7 @@ public class AppStartupConfig implements ApplicationRunner {
                     )
             );
         }
-        streams.add(createMockStream("Example DIY Stream", "Troubleshooting Clinic", "/videos/Bigfoot_Troubleshooting_1.mp4", "/images/example_stream_thumbnails/Bigfoot_HeSaid.png", account));
         streams.add(createMockStream("Example DIY Stream", "DIY Tutorial", "/videos/Bigfoot_Livestream_Mute_Confusion.mp4", "/images/example_stream_thumbnails/Bigfoot_Livestream_Mute_Confusion.png", account));
-        streams.add(createMockStream("Example DIY Stream", "DIY Tutorial", "/videos/Bigfoot_DIY_5.mp4", "/images/example_stream_thumbnails/Bigfoot_NeedSumMilk.png", account));
 
 
         streams.forEach(streamService::initialiseStream);
