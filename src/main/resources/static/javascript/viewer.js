@@ -28,6 +28,7 @@ function connectWebSocket() {
         console.log('WebSocket connected');
         // join the stream
         if (!isMockData) {
+            console.log('Sending join-stream message for stream:', currentStreamId)
             sendMessage({
                 type: 'join-stream',
                 streamId: currentStreamId
@@ -42,12 +43,20 @@ function connectWebSocket() {
     };
 
     websocket.onmessage = function(event) {
+        console.log('WebSocket message Incoming:', event.data);
         const message = JSON.parse(event.data);
         handleWebSocketMessageViewer(message);
     };
 
     websocket.onclose = function() {
         console.log('WebSocket disconnected');
+
+
+        // Attempt to reconnect after a short delay
+        setTimeout(() => {
+            console.log('Attempting to reconnect WebSocket...');
+            connectWebSocket();
+        }, 2000);
     };
 
     websocket.onerror = function(error) {
@@ -57,6 +66,7 @@ function connectWebSocket() {
 
 // Handle WebSocket messages
 function handleWebSocketMessageViewer(message) {
+    console.log("Received WebSocket message:", message);
     switch (message.type) {
         case 'stream-joined':
             console.log('Successfully joined stream:', message);
@@ -72,10 +82,48 @@ function handleWebSocketMessageViewer(message) {
             updateViewerCount(message.count);
             break;
 
+        case 'stream-paused':
+            console.log('Stream paused:', message.streamId);
+            handlePause();
+            break;
+
+        case 'stream-resumed':
+            console.log('Stream resumed:', message.streamId);
+            handleResume();
+            break;
+
         default:
             console.log('Unknown message type:', message.type);
     }
 }
+
+function handlePause() {
+    // Check if overlay already exists
+    let pausedOverlay = document.querySelector('.paused-overlay');
+
+    if (!pausedOverlay) {
+        pausedOverlay = document.createElement('div');
+        pausedOverlay.className = 'paused-overlay';
+        pausedOverlay.textContent = 'Livestream Paused';
+        document.getElementById('livestreamBox').appendChild(pausedOverlay);
+    } else {
+        pausedOverlay.style.display = 'block';
+    }
+
+    // Keep video visible but show overlay on top
+    // document.getElementById("videoPreview").style.display = 'none';
+}
+
+function handleResume() {
+    const pausedOverlay = document.querySelector('.paused-overlay');
+    if (pausedOverlay) {
+        pausedOverlay.style.display = 'none';
+    }
+    document.getElementById("videoPreview").style.display = 'block';
+}
+
+window.handlePause = handlePause;
+window.handleResume = handleResume;
 
 // Send message via WebSocket
 function sendMessage(message) {
@@ -124,7 +172,6 @@ function cleanup() {
 // Initialize when page loads
 document.addEventListener('DOMContentLoaded', () => {
     initialiseViewer();
-
     window.addEventListener('beforeunload', cleanup);
 });
 
