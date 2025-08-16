@@ -135,9 +135,6 @@ public class AccountController {
         // THIS EMAIL.TRIM MAKES SURE EMAIL HAS NO LEADING OR TRAILING SPACES
         email = email.trim();
         email = email.toLowerCase();
-        streetAddress = streetAddress.trim();
-        suburb = suburb.trim();
-        city = city.trim();
         String currentUserEmail = accountService.getCurrentUserEmail();
 
         errored = nameValidator.validateNames(firstName, lastName, model);
@@ -235,9 +232,6 @@ public class AccountController {
         boolean errored;
 
         email = email.toLowerCase();
-        streetAddress = streetAddress.trim();
-        suburb = suburb.trim();
-        city = city.trim();
 
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean isNotUniqueUsername = accountService.isNotUniqueUsername(username.toLowerCase(), email.toLowerCase());

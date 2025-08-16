@@ -114,9 +114,6 @@ public class RenovationFormController {
         logger.info("POST /createRenovationRecord");
 
         model.addAttribute("nameValidityRegex", nameValidityRegex);
-        streetAddress = streetAddress.trim();
-        suburb = suburb.trim();
-        city = city.trim();
 
         model.addAttribute("originalName", renovationName);
         model.addAttribute("displayFloatingRoomName", floatingRoomName);
@@ -425,10 +422,6 @@ public class RenovationFormController {
                              Model model) {
         logger.info("POST /editRenovationRecord/{id}/update");
         model.addAttribute("displayFloatingRoomName", floatingRoomName);
-
-        streetAddress = streetAddress.trim();
-        suburb = suburb.trim();
-        city = city.trim();
 
         RenovationRecord originalRenovationRecord = renovationRecordService.getRenovationRecordById(id);
         List<Room> existingRooms = originalRenovationRecord.getRooms();
