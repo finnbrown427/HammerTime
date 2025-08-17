@@ -28,7 +28,7 @@
                         <div class="col">
                             <label class="form-label mb-1">Top Up Amount</label>
                             <div class="form-text">
-                                Please enter a whole number dollar value between $5 and $1000.
+                                Please enter a whole number value between $5 and $1000.
                             </div>
                         </div>
 
@@ -39,23 +39,27 @@
                             left: 1px;
                             transform: translateY(-50%);
                             color: #6c757d;">$</span>
-                            <input type="number"
-                                   class="form-control"
-                                   placeholder="XX"
-                                   min="5" max="1000"/>
-                         </div>
+                            <label>
+                                <input type="number"
+                                       class="form-control"
+                                       placeholder="XX"
+                                       min="5" max="1000"/>
+                            </label>
+                        </div>
                     </div>
 
                     <div class="mb-3">
                         <label for="card-number" class="form-label">Credit or debit card</label>
                         <!-- Note: there's a parsing error if Card Number isn't wrapped with quotes '-->
                         <input id="card-number" th:placeholder="'Card Number'" class="form-control" style="padding: 12px; height: 45px;">
+                        <div class="invalid-feedback" th:text="${cardNumberError}"></div>
                     </div>
 
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="card-holder-name" class="form-label">Card Holder Name</label>
                             <input id="card-holder-name" th:placeholder="Name" class="form-control" style="padding: 12px; height: 45px;">
+                            <div class="invalid-feedback" th:text="${cardholderNameError}"></div>
                         </div>
 
                         <div class="col-md-3">
@@ -63,12 +67,15 @@
                             <input id="card-expiry-date"
                                    type="month"
                                    class="form-control"
-                                   style="padding: 12px; height: 45px;" /></div>
+                                   style="padding: 12px; height: 45px;" />
+                            <div class="invalid-feedback" th:text="${expiryDateError}"></div>
+                        </div>
 
                         <div class="col-md-3">
                             <label for="card-cvc" class="form-label">CVC/CVV</label>
                             <input id="card-cvc" th:placeholder="XXX" maxlength="4"
-                                   class="form-control" style="padding: 12px; height: 45px;"></input>
+                                   class="form-control" style="padding: 12px; height: 45px;"/>
+                            <div class="invalid-feedback" th:text="${cvcError}"></div>
                         </div>
                     </div>
 
