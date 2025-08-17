@@ -4,8 +4,8 @@ package nz.ac.canterbury.seng302.homehelper.integration.controller;
 import nz.ac.canterbury.seng302.homehelper.controller.AgoraTokenController;
 import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.hamcrest.Matchers.nullValue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
@@ -20,11 +20,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import java.util.Arrays;
 
 import java.util.HashMap;
 import java.util.List;
@@ -34,6 +37,8 @@ import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import org.springframework.data.domain.Page;
+
 
 @WebMvcTest(StreamController.class)
 public class StreamControllerIntegrationTest {
@@ -255,6 +260,7 @@ public class StreamControllerIntegrationTest {
         when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
         long streamId = 2L;
         Livestream livestream = new Livestream();
+        livestream.setStartTime(System.currentTimeMillis());
         livestream.setId(streamId);
         livestream.setIsActive(LivestreamState.ACTIVE);
 
@@ -359,7 +365,7 @@ public class StreamControllerIntegrationTest {
         account.setId(1L);
         account.setIsPrivate(false);
 
-        Livestream livestream = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of());
+        Livestream livestream = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of(), null);
         livestream.setMockFilePath(MOCK_FILE_PATH);
         livestream.setThumbnailPath(THUMBNAIL_PATH);
         livestream.setIsMockData(true);
@@ -408,7 +414,7 @@ public class StreamControllerIntegrationTest {
 
         Account account = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
 
-        Livestream livestream1 = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of());
+        Livestream livestream1 = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of(), null);
         livestream1.setMockFilePath(MOCK_FILE_PATH);
         livestream1.setThumbnailPath(THUMBNAIL_PATH);
         livestream1.setIsMockData(true);
@@ -447,12 +453,12 @@ public class StreamControllerIntegrationTest {
                         .param("genre", GENRE))
                 .andExpect(status().isOk())
                 .andExpect(view().name("discoverLivestreamGenreSpecific"))
-                .andExpect(model().attributeExists("genreStreams"))
+                .andExpect(model().attribute("genreStreams", nullValue()))
                 .andReturn();
 
         List<Livestream> livestreams = (List<Livestream>) result.getModelAndView().getModel().get("genreStreams");
 
-        assertTrue(livestreams.isEmpty());
+        assertNull(livestreams);
     }
 
     @Test
@@ -463,13 +469,14 @@ public class StreamControllerIntegrationTest {
 
         Account account = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
 
-        Livestream livestream1 = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of());
+        Livestream livestream1 = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of(), null);
         livestream1.setMockFilePath(MOCK_FILE_PATH);
         livestream1.setThumbnailPath(THUMBNAIL_PATH);
         livestream1.setIsMockData(true);
         livestream1.setIsActive(LivestreamState.ACTIVE);
+        Page<Livestream> livestreamPage = new PageImpl<>(Arrays.asList(livestream1));
 
-        when(streamService.getStreamsByGenre(GENRE)).thenReturn(List.of(livestream1));
+        when(streamService.getGenreSpecificLivestreams(anyString(), any(Pageable.class))).thenReturn(livestreamPage);
 
         MvcResult result = mockMvc.perform(get("/discoverLivestreamGenreSpecific")
                         .param("genre", GENRE))
@@ -478,10 +485,10 @@ public class StreamControllerIntegrationTest {
                 .andExpect(model().attributeExists("genreStreams"))
                 .andReturn();
 
-        List<Livestream> livestreams = (List<Livestream>) result.getModelAndView().getModel().get("genreStreams");
+        Page<Livestream> genreStreamsPage = (Page<Livestream>) result.getModelAndView().getModel().get("genreStreams");
 
-        assertEquals(1, livestreams.size());
-        assertEquals(livestream1, livestreams.getFirst());
+        assertNotNull(genreStreamsPage);
+        assertEquals(1, genreStreamsPage.getContent().size());
     }
 
     @Test
@@ -496,7 +503,7 @@ public class StreamControllerIntegrationTest {
         when(streamService.isUserStreamPending(account.getId())).thenReturn(true);
 
 
-        Livestream livestream1 = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of());
+        Livestream livestream1 = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of(), null);
         livestream1.setIsActive(LivestreamState.PENDING);
         when(streamService.getStreamByAccountId(1L)).thenReturn(livestream1);
 
@@ -517,7 +524,7 @@ public class StreamControllerIntegrationTest {
         when(streamService.isUserStreaming(account.getId())).thenReturn(true);
 
 
-        Livestream livestream1 = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of());
+        Livestream livestream1 = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of(), null);
         livestream1.setIsActive(LivestreamState.ACTIVE);
         when(streamService.getStreamByAccountId(1L)).thenReturn(livestream1);
 
@@ -531,6 +538,7 @@ public class StreamControllerIntegrationTest {
     @WithMockUser(roles = "CONFIRMED")
     void testPauseStream_UserDoesNotOwnStream_HTTPStatusForbiddenReturned() throws Exception {
         long streamId = 1L;
+        int timeSpentPaused = 0;
         MockHttpSession session = new MockHttpSession();
 
         when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
@@ -539,6 +547,7 @@ public class StreamControllerIntegrationTest {
 
         mockMvc.perform(post("/stream/toggle-pause")
                         .param("streamId", String.valueOf(streamId))
+                        .param("timePaused", String.valueOf(timeSpentPaused))
                         .session(session)
                         .with(csrf()))
                 .andExpect(status().isForbidden());
@@ -548,6 +557,7 @@ public class StreamControllerIntegrationTest {
     @WithMockUser(roles = "CONFIRMED")
     void testPauseStream_UserOwnsStreamAndStreamIsNotPaused_StreamIsPausedAndOKReturned() throws Exception {
         long streamId = 2L;
+        int timeSpentPaused = 0;
         MockHttpSession session = new MockHttpSession();
         Livestream livestream = mock(Livestream.class);
 
@@ -559,18 +569,20 @@ public class StreamControllerIntegrationTest {
 
         mockMvc.perform(post("/stream/toggle-pause")
                         .param("streamId", String.valueOf(streamId))
+                        .param("timePaused", String.valueOf(timeSpentPaused))
                         .session(session)
                         .with(csrf()))
                 .andExpect(status().isOk());
 
         verify(streamService, times(1)).pauseStream(livestream);
-        verify(streamService, never()).resumeStream(any());
+        verify(streamService, never()).resumeStream(any(), anyInt());
     }
 
     @Test
     @WithMockUser(roles = "CONFIRMED")
     void testPauseStream_UserOwnsStreamAndStreamIsPaused_StreamIsResumedAndOKReturned() throws Exception {
         long streamId = 3L;
+        int timeSpentPaused = 0;
         MockHttpSession session = new MockHttpSession();
         Livestream livestream = mock(Livestream.class);
 
@@ -582,11 +594,12 @@ public class StreamControllerIntegrationTest {
 
         mockMvc.perform(post("/stream/toggle-pause")
                         .param("streamId", String.valueOf(streamId))
+                        .param("timePaused", String.valueOf(timeSpentPaused))
                         .session(session)
                         .with(csrf()))
                 .andExpect(status().isOk());
 
-        verify(streamService, times(1)).resumeStream(livestream);
+        verify(streamService, times(1)).resumeStream(livestream, timeSpentPaused);
         verify(streamService, never()).pauseStream(any());
     }
 
@@ -594,6 +607,7 @@ public class StreamControllerIntegrationTest {
     @WithMockUser(roles = "CONFIRMED")
     void testPauseStream_UserOwnsStreamAndStreamIsPending_StreamIsNotPausedAndNotFoundReturned() throws Exception {
         long streamId = 4L;
+        int timeSpentPaused = 0;
         MockHttpSession session = new MockHttpSession();
         Livestream livestream = mock(Livestream.class);
 
@@ -605,11 +619,12 @@ public class StreamControllerIntegrationTest {
 
         mockMvc.perform(post("/stream/toggle-pause")
                         .param("streamId", String.valueOf(streamId))
+                        .param("timePaused", String.valueOf(timeSpentPaused))
                         .session(session)
                         .with(csrf()))
                 .andExpect(status().isNotFound());
 
         verify(streamService, never()).pauseStream(any());
-        verify(streamService, never()).resumeStream(any());
+        verify(streamService, never()).resumeStream(any(), anyInt());
     }
 }

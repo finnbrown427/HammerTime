@@ -9,17 +9,18 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.*;
-import java.lang.reflect.Array;
 import java.util.stream.Collectors;
 
 @Controller
@@ -137,6 +138,8 @@ public class StreamController {
      */
     @GetMapping("/discoverLivestreamGenreSpecific")
     public String discoverLivestreamGenreSpecific(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "9") int pageSize,
             Model model,
             @RequestParam String genre) {
         logger.info("GET /discoverLivestreamGenreSpecific");
@@ -145,17 +148,27 @@ public class StreamController {
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
-        List<Livestream> genreSpecificStreams = streamService.getStreamsByGenre(genre);
 
-        // Filter out streams that are pending
-        genreSpecificStreams = genreSpecificStreams.stream()
-                .filter(stream -> stream.getIsActive() != LivestreamState.PENDING)
-                .sorted(Comparator.comparing(Livestream::getId).reversed())
-                .collect(Collectors.toList());
+        // Page validation
+        if (page <= 0) {
+            page = 1;
+        }
+        if (pageSize <= 0) {
+            pageSize = 10;  // default fallback until JS loads
+        }
+        Pageable pageable = PageRequest.of(page - 1, pageSize);
+        Page<Livestream> pagedStreams = streamService.getGenreSpecificLivestreams(genre, pageable);
+        String baseURL = "discoverLivestreamGenreSpecific?genre=" + genre + "&page=";
 
-
+        if (pagedStreams != null) {
+            if (page > pagedStreams.getTotalPages() && pagedStreams.getTotalPages() != 0) {
+                page = pagedStreams.getTotalPages();
+                pagedStreams = streamService.getGenreSpecificLivestreams(genre, PageRequest.of(page - 1, pageSize));
+            }
+            streamService.calculateStreamPagination(model, pagedStreams, baseURL);
+        }
         model.addAttribute("genre", genre);
-        model.addAttribute("genreStreams", genreSpecificStreams);
+        model.addAttribute("genreStreams", pagedStreams);
 
         return "discoverLivestreamGenreSpecific";
     }
@@ -214,7 +227,7 @@ public class StreamController {
                 model.addAttribute("selectedTaskIds", Collections.emptyList());
             }
         } else {
-            Livestream stream = new Livestream(streamTitle, streamDescription, selectedGenre, renovationRecord, account, renovationRecordTasks);
+            Livestream stream = new Livestream(streamTitle, streamDescription, selectedGenre, renovationRecord, account, renovationRecordTasks, System.currentTimeMillis());
             long id = streamService.initialiseStream(stream);
             redirectAttributes.addAttribute("streamId", id);
             return "redirect:/stream/check";
@@ -398,11 +411,12 @@ public class StreamController {
      * If the stream is active, it will be paused.
      * If the stream is paused, it will be resumed.
      * @param streamId ID of the stream to toggle pause state
+     * @param timePaused time that the stream spent paused (sent when stream is unpaused)
      * @return ResponseEntity indicating success or failure
      */
     @PostMapping("/stream/toggle-pause")
     @ResponseBody
-    public ResponseEntity<Void> pauseStream(@RequestParam(name = "streamId") Long streamId) {
+    public ResponseEntity<Void> pauseStream(@RequestParam(name = "streamId") Long streamId, @RequestParam(required = false) int timePaused) {
         Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
         if (!streamService.userOwnsStream(accountId, streamId)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
@@ -412,7 +426,7 @@ public class StreamController {
         if (livestream.getIsActive() == LivestreamState.ACTIVE) {
             streamService.pauseStream(livestream);
         } else if (livestream.getIsActive() == LivestreamState.PAUSED) {
-            streamService.resumeStream(livestream);
+            streamService.resumeStream(livestream, timePaused);
         } else {
             logger.error("Stream with ID {} not found or is not in a valid state to pause.", streamId);
             return ResponseEntity.notFound().build();

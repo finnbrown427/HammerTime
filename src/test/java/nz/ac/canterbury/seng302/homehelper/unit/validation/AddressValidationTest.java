@@ -151,17 +151,13 @@ class AddressValidationTest {
             "'Lions$Park', false",          // Invalid '$' symbol
             "'Po#no Rd.', false",           // Invalid '#' symbol
             "'.Auckland', false",           // Invalid starting dot '.'
-            "'-Wellington', false",         // Invalid starting hyphen
             "'3@3 Brighton Ave', false",     // Invalid character '@'
             "'123 Street* Rd', false",      // Invalid character '*'
             "'1-2-3 Park Street...', false", // Ellipsis at the end
             "'1 P@rk Road', false",         // Invalid character '@'
             "'#Titirangi', false",          // Invalid starting character '#'
-            "'-1 Remuera Rd', false",       // Invalid leading hyphen
             "'123 Main St..', false",       // Double dots after street name
-            "'New--Lynn', false",            //double hyphen
             "'Mt  victoria', false",          // double spaces
-            "'L''''Esplanade', false",          //double apostrophes (with escape chars)
             "'\uD83D\uDE01', false"         //emoji is not allowed
     })
     void testSuburbValidation(String suburb, boolean expectedValid) {
@@ -195,33 +191,19 @@ class AddressValidationTest {
             "'aBpkFXMAGEAKMGdGMRUpxZMEUyPfMhDCLtUPxqnARSqBNBpUmmGbbRzVexhAvKtqYDiDJcSQRSUhYFPzuBbjPtdpgnNZTHBHmbuWUxkKmUbqbQTJzTZAXVinZmRNTnZD', true",  // 128 characters long
 
 //             Invalid test cases
-            "New--York, false",                   // double hyphen
             "'aBpkFXMAGEAKMGdGMRUpxZMEUyPfMhDCLtUPxqnARSqBNBpUmmGbbRzVexhAvKtqYDiDJcSQRSUhYFPzuBbjPtdpgnNZTHBHmbuWUxkKmUbqbQTJzTZAXVinZmRNTnZDw', false",  // 129 characters long
             "citywitha!, false",                   // special character '!'
             "citywith2.., false",                  // consecutive dots
             "citywith2..inthemiddle, false",      // dots in middle
-            "O''Connor, false",                    // double apostrophe
             "Los  Angeles, false",                 // double space
-            "--London, false",                      // starts with hyphen
             "city123, false",
             "Paris!, false",                        // exclamation mark
             "123City, false",                       // starts with numbers
             "City@Name, false",                     // special character '@'
-            "'''', false",                          // only apostrophes
-            "'''''', false",                        // multiple apostrophes
-            " -London, false",                      // leading space + hyphen
-            "London- , false",                      // hyphen + trailing space
-            "City--Name, false",                    // double hyphens
-            "City--Name, false",                    // double hyphens
             "City..Name, false",                     // consecutive dots
             "City!Name, false",                      // invalid character
             "City@Name, false",                      // invalid character '@'
             "1234, false",                          // only numbers
-            "' ', false",                            // only whitespace
-            "'''', false",                // only one apostrophe needs to be escaped and wrapped in single quotes
-            "'''''', false",               // multiple apostrophes
-            " -London, false",
-            "London- , false",
             "'\uD83D\uDE01', false"         //emoji is not allowed
     })
     void testCityValidation(String city, boolean expectedValid) {

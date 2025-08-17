@@ -1,5 +1,10 @@
 let localStream = null;
 let isMuted = false;
+let startTime;
+let pauseStartTime = null;
+let totalPausedTime = 0;
+let timerInterval = null;
+let isPaused = false;
 const playPauseButton = document.getElementById('play-pause-button');
 const playPauseButtonIcon = document.getElementById('play-pause-button-icon');
 const muteButton = document.getElementById('mute-button');
@@ -17,6 +22,8 @@ function togglePlayPause() {
 
         pausedOverlay.style.display = 'flex';
         videoPreview.style.display = 'none';
+
+        pauseTimer();
 
         if (window.localVideoTrack && window.localAudioTrack) {
             window.localVideoTrack.setEnabled(false);
@@ -39,6 +46,7 @@ function togglePlayPause() {
         if (warningBanner.style.display === 'block') {
             warningBanner.style.display = 'none'
         }
+        unPauseTimer()
 
         if (window.localVideoTrack && window.localAudioTrack) {
             window.localVideoTrack.setEnabled(true);
@@ -61,6 +69,7 @@ function toggleServerPlayPause() {
         },
         body: new URLSearchParams({
             streamId: currentStreamId,
+            timePaused: !isPaused ? totalPausedTime : 0
         })
     }).catch(err => {
         console.error('Error toggling pause state:', err);
@@ -114,6 +123,76 @@ function resetStreamingState() {
     localStream = null;
     isMuted = false;
     window.isMuted = false;
+    pauseStartTime = null;
+    totalPausedTime = 0;
+    timerInterval = null;
+    isPaused = false;
+}
+
+function getPauseState() {
+    return isPaused;
+}
+
+function pauseTimer() {
+    pauseStartTime = Date.now();
+    isPaused = true;
+
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+}
+
+function unPauseTimer() {
+    if (pauseStartTime) {
+        totalPausedTime += Date.now() - pauseStartTime;
+        pauseStartTime = null;
+        isPaused = false;
+
+        // restart timer interval with updated time
+        updateStreamTimer();
+        timerInterval = setInterval(updateStreamTimer, 1000);
+
+        console.log('Timer resumed');
+    }
+}
+
+function startStreamTimer() {
+    // If we have a start time from the database use it, otherwise use the current time
+    startTime = (typeof streamStartTime !== 'undefined' && streamStartTime)
+        ? streamStartTime
+        : Date.now();
+    updateStreamTimer();
+    timerInterval = setInterval(updateStreamTimer, 1000);
+}
+
+function updateStreamTimer() {
+    const currentTime = Date.now();
+    let elapsedStreamTime = currentTime - startTime - totalPausedTime;
+
+    // If currently paused, don't include the current pause duration
+    if (isPaused && pauseStartTime) {
+        elapsedStreamTime = pauseStartTime - startTime - totalPausedTime;
+    }
+
+    const seconds = Math.floor((elapsedStreamTime / 1000) % 60);
+    const minutes = Math.floor((elapsedStreamTime / (1000 * 60)) % 60);
+    const hours = Math.floor((elapsedStreamTime / (1000 * 60 * 60)));
+
+    let formattedTime;
+    if (hours > 99) {
+        // Handling for super long streams
+        const days = Math.floor(hours / 24);
+        const remainingHours = hours % 24;
+        formattedTime = `${days}d ${remainingHours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    } else {
+        formattedTime = [
+            hours.toString().padStart(2, '0'),
+            minutes.toString().padStart(2, '0'),
+            seconds.toString().padStart(2, '0')
+        ].join(':');
+    }
+    document.querySelector('.stream-timer').textContent = formattedTime;
 }
 
 let websocket = null;
@@ -224,7 +303,7 @@ function stopStreamingWebsocket() {
         websocket = null;
     }
 
-    console.log('Stream stopped');
+    console.log('Stream stoppauseTimer();ped');
 }
 
 // Update viewer count display
@@ -310,6 +389,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         }
     }).then(startStreaming);
+    startStreamTimer();
 
     playPauseButton.addEventListener("click", () => {
         togglePlayPause()
@@ -332,12 +412,17 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener("pagehide", () => {
         if (websocket) {
             websocket.close();
-        }
+        }});
+    window.addEventListener("beforeunload", () => { // cleanup on page unload
+        navigator.sendBeacon(toggleStreamOpenPath, new URLSearchParams({ // beacons are sent even if page is closed!! :fire emoji:
+            streamId: currentStreamId,
+            _csrf: csrf_token
+        }));
     });
 });
 
 
 // Only export the function if being used by Jest
 if (typeof module !== 'undefined') {
-    module.exports = { initializeMediaDevices, toggleMute, resetStreamingState, handleWebSocketMessageStreamer };
+    module.exports = { initializeMediaDevices, startStreamTimer, updateStreamTimer, toggleMute, resetStreamingState, handleWebSocketMessageStreamer, pauseTimer, unPauseTimer, getPauseState };
 }

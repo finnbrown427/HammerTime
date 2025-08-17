@@ -143,12 +143,15 @@ public class StreamServiceTest {
 
     @Test
     void testResumeStream_validLivestream_StreamIsThenResumed() {
+        int timeSpentPaused = 0;
+
         Livestream stream = new Livestream();
         stream.setId(1L);
         stream.setIsActive(LivestreamState.PAUSED);
+        stream.setStartTime(timeSpentPaused);
         when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
 
-        streamService.resumeStream(stream);
+        streamService.resumeStream(stream, timeSpentPaused);
 
         Assertions.assertEquals(LivestreamState.ACTIVE, stream.getIsActive());
         Mockito.verify(streamRepositorySpy, Mockito.times(1)).save(stream);

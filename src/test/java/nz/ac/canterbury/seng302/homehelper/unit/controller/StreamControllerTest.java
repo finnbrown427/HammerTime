@@ -124,6 +124,7 @@ public class StreamControllerTest {
     @Test
     void testPauseStream_StreamDoesExistButUserDoesNotOwnStream_HTTPStatusForbidden() {
         long streamId = 1L;
+        int timeSpentPaused = 0;
 
         Account mockAccount = mock(Account.class);
         when(mockAccount.getId()).thenReturn(accountId);
@@ -131,16 +132,18 @@ public class StreamControllerTest {
         when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
         when(streamServiceSpy.userOwnsStream(accountId, streamId)).thenReturn(false);
 
-        ResponseEntity<Void> response = streamController.pauseStream(streamId);
+        ResponseEntity<Void> response = streamController.pauseStream(streamId, timeSpentPaused);
 
         Assertions.assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
         verify(streamServiceSpy, never()).pauseStream(any());
-        verify(streamServiceSpy, never()).resumeStream(any());
+        verify(streamServiceSpy, never()).resumeStream(any(), anyInt());
     }
 
     @Test
     void testPauseStream_StreamIsActive_PausesStreamAndReturnsOK() {
         long streamId = 2L;
+        int timeSpentPaused = 0;
+
         Livestream livestream = mock(Livestream.class);
 
         Account mockAccount = mock(Account.class);
@@ -151,16 +154,17 @@ public class StreamControllerTest {
         when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
         when(livestream.getIsActive()).thenReturn(LivestreamState.ACTIVE);
 
-        ResponseEntity<Void> response = streamController.pauseStream(streamId);
+        ResponseEntity<Void> response = streamController.pauseStream(streamId, timeSpentPaused);
 
         Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
         verify(streamServiceSpy).pauseStream(livestream);
-        verify(streamServiceSpy, never()).resumeStream(any());
+        verify(streamServiceSpy, never()).resumeStream(any(), anyInt());
     }
 
     @Test
     void testPauseStream_StreamDoesNotExist_HTTPStatusForbidden() {
         long streamId = 1L;
+        int timeSpentPaused = 0;
 
         Account mockAccount = mock(Account.class);
         when(mockAccount.getId()).thenReturn(accountId);
@@ -168,16 +172,18 @@ public class StreamControllerTest {
         when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
         when(streamServiceSpy.userOwnsStream(accountId, streamId)).thenReturn(false);
 
-        ResponseEntity<Void> response = streamController.pauseStream(streamId);
+        ResponseEntity<Void> response = streamController.pauseStream(streamId, timeSpentPaused);
 
         Assertions.assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
         verify(streamServiceSpy, never()).pauseStream(any());
-        verify(streamServiceSpy, never()).resumeStream(any());
+        verify(streamServiceSpy, never()).resumeStream(any(), anyInt());
     }
 
     @Test
     void testPauseStream_StreamIsPaused_ResumesStreamAndReturnsOK() {
         long streamId = 3L;
+        int timeSpentPaused = 0;
+
         Livestream livestream = mock(Livestream.class);
 
         Account mockAccount = mock(Account.class);
@@ -188,16 +194,18 @@ public class StreamControllerTest {
         when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
         when(livestream.getIsActive()).thenReturn(LivestreamState.PAUSED);
 
-        ResponseEntity<Void> response = streamController.pauseStream(streamId);
+        ResponseEntity<Void> response = streamController.pauseStream(streamId, timeSpentPaused);
 
         Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
-        verify(streamServiceSpy).resumeStream(livestream);
+        verify(streamServiceSpy).resumeStream(livestream, timeSpentPaused);
         verify(streamServiceSpy, never()).pauseStream(any());
     }
 
     @Test
     void testPauseStream_StreamNotFoundOrInvalidState_ReturnsNotFound() {
         long streamId = 4L;
+        int timeSpentPaused = 0;
+
         Livestream livestream = mock(Livestream.class);
 
         Account mockAccount = mock(Account.class);
@@ -209,10 +217,10 @@ public class StreamControllerTest {
         // invalid state (not active or paused)
         when(livestream.getIsActive()).thenReturn(LivestreamState.TIMED_OUT);
 
-        ResponseEntity<Void> response = streamController.pauseStream(streamId);
+        ResponseEntity<Void> response = streamController.pauseStream(streamId, timeSpentPaused);
 
         Assertions.assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         verify(streamServiceSpy, never()).pauseStream(any());
-        verify(streamServiceSpy, never()).resumeStream(any());
+        verify(streamServiceSpy, never()).resumeStream(any(), anyInt());
     }
 }
