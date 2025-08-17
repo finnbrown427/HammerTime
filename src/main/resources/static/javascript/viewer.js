@@ -71,7 +71,6 @@ function handleWebSocketMessageViewer(message) {
         case 'stream-joined':
             console.log('Successfully joined stream:', message);
             updateViewerCount(message.viewerCount);
-            // checkPauseState(message.streamId);
             break;
 
         case 'stream-ended':
@@ -97,22 +96,6 @@ function handleWebSocketMessageViewer(message) {
             console.log('Unknown message type:', message.type);
     }
 }
-
-
-
-function checkPauseState(streamId) {
-
-    if (streamId === currentStreamId) {
-
-        if (pausedOverlay) {
-            handleResume();
-        } else {
-            handlePause();
-        }
-    }
-}
-
-
 
 function handlePause() {
     let pausedOverlay = document.querySelector('.paused-overlay');
@@ -224,5 +207,5 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 if (typeof module !== 'undefined') {
-    module.exports = { handleWebSocketMessageViewer };
+    module.exports = { handleWebSocketMessageViewer, handlePause, handleResume };
 }
