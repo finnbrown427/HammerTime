@@ -71,6 +71,7 @@ function handleWebSocketMessageViewer(message) {
         case 'stream-joined':
             console.log('Successfully joined stream:', message);
             updateViewerCount(message.viewerCount);
+            // checkPauseState(message.streamId);
             break;
 
         case 'stream-ended':
@@ -97,8 +98,23 @@ function handleWebSocketMessageViewer(message) {
     }
 }
 
+
+
+function checkPauseState(streamId) {
+
+    if (streamId === currentStreamId) {
+
+        if (pausedOverlay) {
+            handleResume();
+        } else {
+            handlePause();
+        }
+    }
+}
+
+
+
 function handlePause() {
-    // Check if overlay already exists
     let pausedOverlay = document.querySelector('.paused-overlay');
 
     if (!pausedOverlay) {

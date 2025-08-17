@@ -364,13 +364,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content');
-
         fetch(togglePausePath, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded',
-                'X-CSRF-TOKEN': csrfToken || ''
+                'X-CSRF-TOKEN': csrf_token
             },
             body: new URLSearchParams({
                 streamId: currentStreamId,

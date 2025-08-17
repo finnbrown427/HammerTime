@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.websocket;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
@@ -13,6 +14,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+import nz.ac.canterbury.seng302.homehelper.service.StreamService;
+import nz.ac.canterbury.seng302.homehelper.entity.LivestreamState;
+
 /**
  * WebSocket handler for managing streaming sessions.
  * This class handles WebSocket connections for streamers and viewers,
@@ -20,6 +24,13 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 @Component
 public class StreamWebSocketHandler extends TextWebSocketHandler {
+    private final StreamService streamService;
+
+    @Autowired
+    public StreamWebSocketHandler(StreamService streamService) {
+        this.streamService = streamService;
+    }
+
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final Map<String, WebSocketSession> streamers = new ConcurrentHashMap<>();
     private final Map<String, Set<WebSocketSession>> streamViewers = new ConcurrentHashMap<>();
@@ -108,11 +119,21 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
             viewers.add(session);
             viewerToStream.put(session.getId(), streamId);
 
+            // Get pause state
+            boolean isPaused = false;
+            try {
+                long streamIdLong = Long.parseLong(streamId);
+                isPaused = streamService.isStreamInState(streamIdLong, LivestreamState.PAUSED);
+            } catch (Exception e) {
+                System.err.println("Error checking stream state: " + e.getMessage());
+            }
+
             // Send confirmation to viewer
             session.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
                     "type", "stream-joined",
                     "streamId", streamId,
-                    "viewerCount", viewers.size()
+                    "viewerCount", viewers.size(),
+                    "isPaused", isPaused
             ))));
 
             // Update viewer count for streamer
