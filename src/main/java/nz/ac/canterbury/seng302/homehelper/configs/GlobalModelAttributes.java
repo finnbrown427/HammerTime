@@ -21,7 +21,7 @@ public class GlobalModelAttributes {
     private final AccountService accountService;
     private final StreamService streamService;
 
-    private final int NINE_MINUTE_TIMEOUT = 15;
+    private final int NINE_MINUTE_TIMEOUT = 540;
 
 
     public GlobalModelAttributes(TagService tagService, AccountService accountService, StreamService streamService) {

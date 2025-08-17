@@ -27,9 +27,9 @@ public class StreamService {
     private final StreamRepository streamRepository;
     private final Logger logger = LoggerFactory.getLogger(StreamService.class);
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
-    private final int TEN_MINUTE_TIMEOUT = 60;
-    private final int NINE_MINUTE_TIMEOUT = 30;
-    private StreamWebSocketHandler handler;
+    private final int TEN_MINUTE_TIMEOUT = 600;
+    private final int NINE_MINUTE_TIMEOUT = 540;
+    private final StreamWebSocketHandler handler;
 
     @Autowired
     public StreamService(StreamRepository streamRepository, StreamWebSocketHandler streamWebSocketHandler) {

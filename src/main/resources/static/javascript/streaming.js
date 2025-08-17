@@ -298,11 +298,18 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
     document.head.appendChild(style);
 
-    initializeMediaDevices();
-    startStreaming();
+    initializeMediaDevices()
+        .then(initializeAgora).then(() => {
+        // Check if the livestream was paused (status 3 = PAUSED)
+        if (liveStreamActiveStatus === 3) {
+            const isAlreadyPaused = playPauseButtonIcon.alt === "Play";
+            if (!isAlreadyPaused) {
+                togglePlayPause();
+            }
+        } else {
 
-
-
+        }
+    }).then(startStreaming);
 
     playPauseButton.addEventListener("click", () => {
         togglePlayPause()
@@ -320,20 +327,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+
     // also using pagehide for better reliability
     window.addEventListener("pagehide", () => {
         if (websocket) {
             websocket.close();
         }
     });
-    // Check if the livestream was paused (status 3 = PAUSED)
-    if (liveStreamActiveStatus === 3) {
-        console.log("Pause status from the activeLivestreampage")
-        const isAlreadyPaused = playPauseButtonIcon.alt === "Play";
-        if (!isAlreadyPaused) {
-            togglePlayPause();
-        }
-    }
 });
 
 
