@@ -1,4 +1,4 @@
-let {calendarTaskList, contextPath, renovationRecordId, userOwnsRecord} = window.CalendarConfig;
+let {calendarTaskList, contextPath, renovationRecordId, userOwnsRecord, isSearching} = window.CalendarConfig;
 
 const calendarDates = document.querySelector('.calendar-dates');
 const monthYear = document.getElementById('month-year');
@@ -72,7 +72,7 @@ function renderCalendar(month, year) {
                 const monthStr = String(month + 1).padStart(2, '0');
                 const dayStr = String(i).padStart(2, '0');
                 const dateStr = `${year}-${monthStr}-${dayStr}`;
-                window.location.href = contextPath + `createCalendarTask/${renovationRecordId}?date=${dateStr}`;
+                window.location.href = contextPath + `createCalendarTask/${renovationRecordId}?date=${dateStr}&isSearching=${isSearching}`;
             });
         }
 
@@ -104,7 +104,7 @@ function renderCalendar(month, year) {
                 li.style.cursor = 'pointer';
                 li.addEventListener('click', function(e) {
                     e.stopPropagation();
-                    window.location.href = `${contextPath}taskDetails/${task.id}?returnTo=calendar&date=${key}`;
+                    window.location.href = `${contextPath}taskDetails/${task.id}?returnTo=calendar&date=${key}&isSearching=${isSearching}`;
                 });
 
                 li.addEventListener('keydown', (e) => {
@@ -198,7 +198,7 @@ function showTaskDropdown(liElement, key) {
         item.style.cursor = 'pointer';
         item.addEventListener('click', e => {
             e.stopPropagation();
-            window.location.href = `${contextPath}taskDetails/${task.id}?returnTo=calendar&date=${key}`;
+            window.location.href = `${contextPath}taskDetails/${task.id}?returnTo=calendar&date=${key}&isSearching=${isSearching}`;
         });
         dropdown.appendChild(item);
     });

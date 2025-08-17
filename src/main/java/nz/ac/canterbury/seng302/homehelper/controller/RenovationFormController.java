@@ -172,6 +172,7 @@ public class RenovationFormController {
      */
     @GetMapping("/createRenovationTask/{id}")
     public String createRenovationTask(@PathVariable("id") Long renovationId,
+                                       @RequestParam(required = false, defaultValue = "false") Boolean isSearching,
                                        Model model){
         logger.info("GET /createRenovationTask/{}", renovationId);
 
@@ -192,6 +193,7 @@ public class RenovationFormController {
         model.addAttribute("renovationRecord", renovationRecord);
         model.addAttribute("selectedRooms", new ArrayList<>());
         model.addAttribute("returnTo", "details");
+        model.addAttribute("isSearching", isSearching);
         return "createRenovationTaskPage";
     }
 
@@ -205,6 +207,7 @@ public class RenovationFormController {
     @GetMapping("/createCalendarTask/{id}")
     public String createRenovationTaskFromCalendar(@PathVariable("id") Long renovationId,
                                                    @RequestParam String date,
+                                                   @RequestParam(required = false, defaultValue = "false") Boolean isSearching,
                                                    Model model) {
         logger.info("GET /createCalendarTask/{}", renovationId);
 
@@ -226,6 +229,7 @@ public class RenovationFormController {
         model.addAttribute("selectedRooms", new ArrayList<>());
         model.addAttribute("displayDate", LocalDate.parse(date));
         model.addAttribute("returnTo", "calendar");
+        model.addAttribute("isSearching", isSearching);
         return "createRenovationTaskPage";
     }
 
@@ -249,6 +253,7 @@ public class RenovationFormController {
                                        @RequestParam(name = "taskDescription") String taskDescription,//
                                        @RequestParam(name = "taskDueDate") String dueDate, // date comes to the controller as a string initially
                                        @RequestParam(name = "returnTo") String returnTo,
+                                       @RequestParam(required = false, defaultValue = "false") Boolean isSearching,
                                        Model model){
         logger.info("POST /createRenovationTask/{id}");
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
@@ -283,6 +288,7 @@ public class RenovationFormController {
             model.addAttribute("rooms", rooms);
             model.addAttribute("selectedRooms", chosenRooms == null ? new ArrayList<>() : chosenRooms);
             model.addAttribute("returnTo", returnTo);
+            model.addAttribute("isSearching", isSearching);
             return "createRenovationTaskPage";
         }
 
@@ -310,9 +316,9 @@ public class RenovationFormController {
         taskService.saveTask(newTask);
 
         if ("calendar".equals(returnTo) && dueDate != null && !dueDate.isEmpty()) {
-            return "redirect:/{id}/renovationDetails?tab=calendar&date=" + dueDate;
+            return "redirect:/{id}/renovationDetails?tab=calendar&date=" + dueDate + "&isSearching=" + isSearching;
         }
-        return "redirect:/{id}/renovationDetails?tab=" + returnTo;
+        return "redirect:/{id}/renovationDetails?tab=" + returnTo + "&isSearching=" + isSearching;
     }
 
     /**
@@ -329,6 +335,7 @@ public class RenovationFormController {
                                      @RequestParam(name = "returnTo", required = false) String returnTo,
                                      @RequestParam(value = "date", required = false) String date,
                                      @RequestParam(value = "originalReturnTo", required = false) String originalReturnTo,
+                                     @RequestParam(required = false, defaultValue = "false") Boolean isSearching,
                                      Model model){
         logger.info("GET /editRenovationTask/{}", taskId);
 
@@ -353,6 +360,7 @@ public class RenovationFormController {
         model.addAttribute("pageSize", pageSize);
         model.addAttribute("returnTo", returnTo);
         model.addAttribute("originalReturnTo", originalReturnTo);
+        model.addAttribute("isSearching", isSearching);
         return "editRenovationTaskPage";
     }
 
@@ -362,7 +370,9 @@ public class RenovationFormController {
      * @param model model for accessing in html file
      */
     @GetMapping("/editRenovationRecord/{id}")
-    public String editForm(@PathVariable("id") Long id, Model model) {
+    public String editForm(@PathVariable("id") Long id,
+                           @RequestParam(required = false, defaultValue = "false") Boolean isSearching,
+                           Model model) {
         logger.info("GET /editRenovationRecord/{}", id);
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -385,6 +395,7 @@ public class RenovationFormController {
         model.addAttribute("nameValidityRegex", nameValidityRegex);
         model.addAttribute("renovationRecord", renovationRecord);
         model.addAttribute("displayRooms", renovationRecord.getRooms());
+        model.addAttribute("isSearching", isSearching);
         return "editRenovationRecordPage";
     }
 
@@ -419,6 +430,7 @@ public class RenovationFormController {
                              @RequestParam(name = "city") String city,
                              @RequestParam(name = "country") String country,
                              @RequestParam(name = "postcode") String postcode,
+                             @RequestParam(required = false, defaultValue = "false") Boolean isSearching,
                              Model model) {
         logger.info("POST /editRenovationRecord/{id}/update");
         model.addAttribute("displayFloatingRoomName", floatingRoomName);
@@ -470,6 +482,7 @@ public class RenovationFormController {
         if (errored) {
             resetModel(model, newRenovationName, newDescription, updatedRooms, streetAddress, suburb, city, country, postcode);
             model.addAttribute("renovationRecord", originalRenovationRecord);
+            model.addAttribute("isSearching", isSearching);
             return "editRenovationRecordPage";
         } else {
             for (Room room : updatedRooms) {
@@ -480,7 +493,7 @@ public class RenovationFormController {
             Address oldAddress = originalRenovationRecord.getAddress();
             Address newAddress = addressService.save(oldAddress, streetAddress, suburb, city, country, postcode);
             renovationRecordService.saveEdits(originalRenovationRecord, newRenovationName, newDescription, updatedRooms, newAddress);
-            return "redirect:/{id}/renovationDetails";
+            return "redirect:/{id}/renovationDetails?isSearching=" + isSearching;
         }
     }
 
@@ -501,12 +514,14 @@ public class RenovationFormController {
                          @RequestParam(value = "date", required = false) String date,
                          @RequestParam(name = "oldDate", required = false) String oldDate,
                          @RequestParam(value = "originalReturnTo", required = false) String originalReturnTo,
+                         @RequestParam(required = false, defaultValue = "false") Boolean isSearching,
                          Model model) {
         logger.info("POST /editRenovationTask/{id}/update");
 
         model.addAttribute("date", date);
         model.addAttribute("returnTo", returnTo);
         model.addAttribute("originalReturnTo", originalReturnTo);
+        model.addAttribute("isSearching", isSearching);
 
         Task originalTask = taskService.getTaskById(id);
         long renovationRecordID = originalTask.getRenovationRecordID();
@@ -570,15 +585,16 @@ public class RenovationFormController {
                     redirectUrl += "&date=" + date;
                 }
             }
+            redirectUrl += "&isSearching=" + isSearching;
             return redirectUrl;
         } else if ("calendar".equals(returnTo)) {
             // When editing from calendar view, go back to the original date and highlight it
             String dateToShow = oldDate != null && !oldDate.isEmpty() ? oldDate : date;
             return "redirect:/" + renovationRecordID + "/renovationDetails?tab=calendar&date=" +
-                   dateToShow + "&highlightCalendar=true&highlightDate=" + dateToShow;
+                   dateToShow + "&highlightCalendar=true&highlightDate=" + dateToShow + "&isSearching=" + isSearching;
         } else {
             // When editing directly from renovation details, return to renovation details
-            return "redirect:/" + renovationRecordID + "/renovationDetails?page=" + page + "&pageSize=" + pageSize;
+            return "redirect:/" + renovationRecordID + "/renovationDetails?page=" + page + "&pageSize=" + pageSize + "&isSearching=" + isSearching;
         }
     }
 
@@ -691,6 +707,7 @@ public class RenovationFormController {
                               @RequestParam(name = "pageSize", required = false, defaultValue = "0") int pageSize,
                               @RequestParam(value = "returnTo", required = false) String returnTo,
                               @RequestParam(value = "date", required = false) String date,
+                              @RequestParam(required = false, defaultValue = "false") Boolean isSearching,
                               Model model) {
         logger.info("GET /taskDetails/{}", taskId);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -701,6 +718,7 @@ public class RenovationFormController {
         model.addAttribute("date", date);
         model.addAttribute("isLoggedIn", true);
         model.addAttribute("returnTo", returnTo);
+        model.addAttribute("isSearching", isSearching);
         String currentUser = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(currentUser);
         Task task = taskService.getTaskById(taskId);

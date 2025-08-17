@@ -71,9 +71,10 @@
           </div>
         </div>
       </div>
+      <input type="hidden" name="isSearching" th:value="${isSearching}" />
       <button type="submit" class="btn submission-button" style="margin-right: 5px;">Create</button>
-      <a th:if="${returnTo == 'calendar'}" th:href="@{/{id}/renovationDetails(id=${renovationRecord.id}, tab='calendar', date=${displayDate})}"  class="btn secondary-button">Cancel</a>
-      <a th:if="${returnTo != 'calendar'}" th:href="@{/{id}/renovationDetails(id=${renovationRecord.id})}"  class="btn secondary-button">Cancel</a>
+      <a th:if="${returnTo == 'calendar'}" th:href="@{/{id}/renovationDetails(id=${renovationRecord.id}, tab='calendar', date=${displayDate}, isSearching=${isSearching})}"  class="btn secondary-button">Cancel</a>
+      <a th:if="${returnTo != 'calendar'}" th:href="@{/{id}/renovationDetails(id=${renovationRecord.id},isSearching=${isSearching})}"  class="btn secondary-button">Cancel</a>
     </form>
   </div>
 </div>

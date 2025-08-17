@@ -24,19 +24,19 @@
 <div>
     <div class="container mt-5 mb-5">
         <a th:if="${userOwnsRecord and returnTo == 'calendar'}"
-           th:href="@{../{renoId}/renovationDetails(renoId=${renovationRecord.id}, tab='calendar', date=${date})}"
+           th:href="@{../{renoId}/renovationDetails(renoId=${renovationRecord.id}, tab='calendar', date=${date}, isSearching=${isSearching})}"
            class="btn back-button">Back to Calendar</a>
 
         <a th:if="${userOwnsRecord and returnTo != 'calendar'}"
-           th:href="@{../{renoId}/renovationDetails(renoId=${renovationRecord.id}, page=${page}, pageSize=${pageSize})}"
+           th:href="@{../{renoId}/renovationDetails(renoId=${renovationRecord.id}, page=${page}, pageSize=${pageSize}, isSearching=${isSearching})}"
            class="btn back-button">Back to Renovation</a>
 
         <a th:if="${!userOwnsRecord and returnTo == 'calendar'}"
-           th:href="@{../{renoId}/browseRenovationDetails(renoId=${renovationRecord.id}, tab='calendar', date=${date})}"
+           th:href="@{../{renoId}/browseRenovationDetails(renoId=${renovationRecord.id}, tab='calendar', date=${date}, isSearching=${isSearching})}"
            class="btn back-button">Back to Calendar</a>
 
         <a th:if="${!userOwnsRecord and returnTo != 'calendar'}"
-           th:href="@{../{renoId}/browseRenovationDetails(renoId=${renovationRecord.id}, page=${page}, pageSize=${pageSize})}"
+           th:href="@{../{renoId}/browseRenovationDetails(renoId=${renovationRecord.id}, page=${page}, pageSize=${pageSize}, isSearching=${isSearching})}"
            class="btn back-button">Back to Renovation</a>
 
         <!-- Title Section -->
@@ -57,7 +57,7 @@
                           th:text="${task.name}">
                     </span>
                     <a th:if="${userOwnsRecord}"
-                       th:href="@{/editRenovationTask/{id}(id=${task.id},page=${page},pageSize=${pageSize},returnTo=${returnTo},date=${date},oldDate=${date},originalReturnTo=${returnTo})}"
+                       th:href="@{/editRenovationTask/{id}(id=${task.id},page=${page},pageSize=${pageSize},returnTo=${returnTo},date=${date},oldDate=${date},originalReturnTo=${returnTo},isSearching=${isSearching})}"
                        class="btn btn-primary">
                         Edit Task
                     </a>
