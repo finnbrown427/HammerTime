@@ -45,6 +45,7 @@
                                        placeholder="XX"
                                        min="5" max="1000"/>
                             </label>
+                            <div class="invalid-feedback" th:text="${topUpAmountError}"></div>
                         </div>
                     </div>
 
@@ -94,3 +95,39 @@
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script th:src="@{/javascript/searchBar.js}"></script>
+<script> // Copilot helped write this script for error handling
+    document.getElementById('payment-form').addEventListener('submit', async function (event) {
+        event.preventDefault();
+
+        const cardNumber = document.getElementById('card-number').value;
+        const cardHolderName = document.getElementById('card-holder-name').value;
+        const expiryDate = document.getElementById('card-expiry-date').value;
+        const cvc = document.getElementById('card-cvc').value;
+        const topUpAmount = document.querySelector('input[type="number"]').value;
+
+        const response = await fetch('/topUp/validate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="_csrf"]').content
+            },
+            body: JSON.stringify({ cardNumber, cardHolderName, expiryDate, cvc, topUpAmount })
+        });
+
+        const result = await response.json();
+
+        if (result.valid) {
+            // todo create modal + show the modal if validation is successful
+            // const modal = new bootstrap.Modal(document.getElementById('topUpModal'));
+            // modal.show();
+        } else {
+            Object.keys(result.errors).forEach(key => {
+                const errorElement = document.querySelector(`#${key} ~ .invalid-feedback`);
+                if (errorElement) {
+                    errorElement.textContent = result.errors[key];
+                    errorElement.style.display = 'block';
+                }
+            });
+        }
+    });
+</script>
