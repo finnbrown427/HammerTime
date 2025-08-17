@@ -326,7 +326,9 @@
     .calendar-date-number {
         margin: 0;
     }
-
+    #month-year {
+        font-size: 0.8em;
+    }
     .calendar-weekdays div {
         font-size: 3vw;
         width: 100%;
@@ -370,9 +372,9 @@
         font-size: 8px;
     }
     .month-browse-button {
-        min-width: 30px;
-        font-size: 13px;
-        padding: 2px 6px;
+        font-size: 0.7em;
+        min-width: 24px;
+        padding: 2px 4px;
     }
 
     .task-overflow-icon {
@@ -413,15 +415,6 @@
     .calendar-weekdays div {
         font-size: 2vw;
         width: 100%;
-    }
-
-    #month-year {
-        font-size: 0.8em;
-    }
-    .month-browse-button {
-        font-size: 0.4em;
-        min-width: 24px;
-        padding: 2px 4px;
     }
 
     .calendar-task-list {
