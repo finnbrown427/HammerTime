@@ -270,7 +270,7 @@ class RenovationFormControllerIntegrationTest {
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?isSearching=false"));
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
         Assertions.assertEquals("I Like Integration Tests", updatedRenovationRecord.getName());
         Assertions.assertEquals("I do not", updatedRenovationRecord.getRenovationDescription());
@@ -323,7 +323,7 @@ class RenovationFormControllerIntegrationTest {
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?isSearching=false"));
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
         Assertions.assertEquals("John", updatedRenovationRecord.getName());
         Assertions.assertEquals("Living room renovation", updatedRenovationRecord.getRenovationDescription());
@@ -374,7 +374,7 @@ class RenovationFormControllerIntegrationTest {
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?isSearching=false"));
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
         Assertions.assertEquals("John", updatedRenovationRecord.getName());
         Assertions.assertEquals("Living room renovation", updatedRenovationRecord.getRenovationDescription());
@@ -449,7 +449,7 @@ class RenovationFormControllerIntegrationTest {
                         .param("taskDueDate", "")
                         .param("returnTo", DETAILS_TAB))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + DETAILS_TAB));
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + DETAILS_TAB + "&isSearching=false"));
 
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
         Long newTaskId = updatedRenovationRecord.getTasks().getLast().getId();
@@ -508,7 +508,7 @@ class RenovationFormControllerIntegrationTest {
                         .param("taskDueDate", "2025-11-10")
                         .param("returnTo", DETAILS_TAB))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + DETAILS_TAB));
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + DETAILS_TAB + "&isSearching=false"));
 
 
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
@@ -549,7 +549,7 @@ class RenovationFormControllerIntegrationTest {
                         .param("roomSelection", roomList.get(0).toString(), roomList.get(1).toString())
                         .param("taskDueDate", "2025-11-10"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + renovationRecord.getId()  + "/renovationDetails" + "?page=" + 0 + "&pageSize=" + 0));
+                .andExpect(redirectedUrl("/" + renovationRecord.getId()  + "/renovationDetails" + "?page=" + 0 + "&pageSize=" + 0 + "&isSearching=false"));
 
         Task updatedTask = taskService.getTaskWithRooms(existingTaskId);
         Assertions.assertEquals("Bathroom floor", updatedTask.getName());
@@ -586,7 +586,7 @@ class RenovationFormControllerIntegrationTest {
                         .param("roomSelection", (String) null)
                         .param("taskDueDate", ""))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + renovationRecord.getId()  + "/renovationDetails" + "?page=" + 0 + "&pageSize=" + 0));
+                .andExpect(redirectedUrl("/" + renovationRecord.getId()  + "/renovationDetails" + "?page=" + 0 + "&pageSize=" + 0 + "&isSearching=false"));
 
         Task updatedTask = taskService.getTaskWithRooms(existingTaskId);
         Assertions.assertEquals("Bathroom floor", updatedTask.getName());

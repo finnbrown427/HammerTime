@@ -399,7 +399,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("city", CITY)
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
-                .andExpect(view().name("redirect:/{id}/renovationDetails"))
+                .andExpect(view().name("redirect:/{id}/renovationDetails?isSearching=false"))
                 .andExpect(status().is3xxRedirection());
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
@@ -452,7 +452,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("city", CITY)
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
-                .andExpect(view().name("redirect:/{id}/renovationDetails"))
+                .andExpect(view().name("redirect:/{id}/renovationDetails?isSearching=false"))
                 .andExpect(status().is3xxRedirection());
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
@@ -560,7 +560,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("city", CITY)
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
-                .andExpect(view().name("redirect:/{id}/renovationDetails"))
+                .andExpect(view().name("redirect:/{id}/renovationDetails?isSearching=false"))
                 .andExpect(status().is3xxRedirection());
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
@@ -614,7 +614,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
                         .param("city", CITY)
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
-                .andExpect(view().name("redirect:/{id}/renovationDetails"))
+                .andExpect(view().name("redirect:/{id}/renovationDetails?isSearching=false"))
                 .andExpect(status().is3xxRedirection());
 
         List<RenovationRecord> renovationRecords = renovationRecordService.getAllRenovationRecords(); // Gets the
