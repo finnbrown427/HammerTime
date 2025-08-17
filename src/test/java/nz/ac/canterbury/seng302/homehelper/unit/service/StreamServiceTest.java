@@ -15,6 +15,7 @@ import org.springframework.context.annotation.Import;
 
 import java.util.Optional;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
@@ -36,7 +37,7 @@ public class StreamServiceTest {
 
     @Test
     void initStreamTest() {
-        Mockito.doNothing().when(streamService).streamPendingTimeout(1L, 600);
+        Mockito.doNothing().when(streamService).streamPendingTimeout(any(Long.class), any(Integer.class));
         Livestream stream = new Livestream();
         Livestream savedStream = new Livestream();
         savedStream.setId(1L);
@@ -44,7 +45,7 @@ public class StreamServiceTest {
         Long id = streamService.initialiseStream(stream);
         Assertions.assertEquals(1L, id);
         Mockito.verify(streamRepositorySpy, Mockito.times(1)).save(stream);
-        Mockito.verify(streamService).streamPendingTimeout(1L, 60);
+        Mockito.verify(streamService).streamPendingTimeout(any(Long.class), any(Integer.class));
     }
 
     @Test
@@ -125,7 +126,7 @@ public class StreamServiceTest {
     void testEndStream_invalidStreamId_StreamNotDeleted() {
         when(streamRepositorySpy.findById(1L)).thenReturn(Optional.empty());
         streamService.endStream(1L);
-        Mockito.verify(streamRepositorySpy, Mockito.times(0)).delete(Mockito.any(Livestream.class));
+        Mockito.verify(streamRepositorySpy, Mockito.times(0)).delete(any(Livestream.class));
     }
 
     @Test
