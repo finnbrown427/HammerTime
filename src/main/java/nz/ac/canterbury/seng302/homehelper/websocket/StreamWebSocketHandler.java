@@ -52,6 +52,12 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
                 case "join-mock-stream":
                     handleJoinMockStream(session, jsonNode);
                     break;
+                case "stream-paused":
+                    handleStreamPaused(session, jsonNode);
+                    break;
+                case "stream-resumed":
+                    handleStreamResumed(session, jsonNode);
+                    break;
                 default:
                     System.out.println("Unknown message type: " + type);
             }
@@ -190,6 +196,58 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
             streamViewers.remove(streamId);
 
             System.out.println("Stream ended: " + streamId);
+        }
+    }
+
+    /**
+     * Handles when a streamer pauses their stream.
+     * @param session The WebSocket session of the streamer.
+     * @param jsonNode The JSON node containing the streamId.
+     * @throws IOException If an error occurs while sending messages.
+     */
+    private void handleStreamPaused(WebSocketSession session, JsonNode jsonNode) throws IOException {
+        String streamId = jsonNode.get("streamId").asText();
+
+        if (streamers.get(streamId) == session) {
+            Set<WebSocketSession> viewers = streamViewers.get(streamId);
+
+            if (viewers != null) {
+                for (WebSocketSession viewer : viewers) {
+                    if (viewer.isOpen()) {
+                        viewer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                                "type", "stream-paused",
+                                "streamId", streamId
+                        ))));
+                    }
+                }
+            }
+            System.out.println("Stream paused: " + streamId);
+        }
+    }
+
+    /**
+     * Handles when a streamer resumes their stream.
+     * @param session The WebSocket session of the streamer.
+     * @param jsonNode The JSON node containing the streamId.
+     * @throws IOException If an error occurs while sending messages.
+     */
+    private void handleStreamResumed(WebSocketSession session, JsonNode jsonNode) throws IOException {
+        String streamId = jsonNode.get("streamId").asText();
+
+        if (streamers.get(streamId) == session) {
+            Set<WebSocketSession> viewers = streamViewers.get(streamId);
+
+            if (viewers != null) {
+                for (WebSocketSession viewer : viewers) {
+                    if (viewer.isOpen()) {
+                        viewer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                                "type", "stream-resumed",
+                                "streamId", streamId
+                        ))));
+                    }
+                }
+            }
+            System.out.println("Stream resumed: " + streamId);
         }
     }
 
