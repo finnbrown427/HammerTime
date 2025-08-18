@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.websocket;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
@@ -13,6 +14,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+import nz.ac.canterbury.seng302.homehelper.service.StreamService;
+import nz.ac.canterbury.seng302.homehelper.entity.LivestreamState;
+
 /**
  * WebSocket handler for managing streaming sessions.
  * This class handles WebSocket connections for streamers and viewers,
@@ -20,6 +24,13 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 @Component
 public class StreamWebSocketHandler extends TextWebSocketHandler {
+    private final StreamService streamService;
+
+    @Autowired
+    public StreamWebSocketHandler(StreamService streamService) {
+        this.streamService = streamService;
+    }
+
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final Map<String, WebSocketSession> streamers = new ConcurrentHashMap<>();
     private final Map<String, Set<WebSocketSession>> streamViewers = new ConcurrentHashMap<>();
@@ -51,6 +62,12 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
                     break;
                 case "join-mock-stream":
                     handleJoinMockStream(session, jsonNode);
+                    break;
+                case "stream-paused":
+                    handleStreamPaused(session, jsonNode);
+                    break;
+                case "stream-resumed":
+                    handleStreamResumed(session, jsonNode);
                     break;
                 default:
                     System.out.println("Unknown message type: " + type);
@@ -102,11 +119,21 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
             viewers.add(session);
             viewerToStream.put(session.getId(), streamId);
 
+            // Get pause state
+            boolean isPaused = false;
+            try {
+                long streamIdLong = Long.parseLong(streamId);
+                isPaused = streamService.isStreamInState(streamIdLong, LivestreamState.PAUSED);
+            } catch (Exception e) {
+                System.err.println("Error checking stream state: " + e.getMessage());
+            }
+
             // Send confirmation to viewer
             session.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
                     "type", "stream-joined",
                     "streamId", streamId,
-                    "viewerCount", viewers.size()
+                    "viewerCount", viewers.size(),
+                    "isPaused", isPaused
             ))));
 
             // Update viewer count for streamer
@@ -190,6 +217,58 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
             streamViewers.remove(streamId);
 
             System.out.println("Stream ended: " + streamId);
+        }
+    }
+
+    /**
+     * Handles when a streamer pauses their stream.
+     * @param session The WebSocket session of the streamer.
+     * @param jsonNode The JSON node containing the streamId.
+     * @throws IOException If an error occurs while sending messages.
+     */
+    private void handleStreamPaused(WebSocketSession session, JsonNode jsonNode) throws IOException {
+        String streamId = jsonNode.get("streamId").asText();
+
+        if (streamers.get(streamId) == session) {
+            Set<WebSocketSession> viewers = streamViewers.get(streamId);
+
+            if (viewers != null) {
+                for (WebSocketSession viewer : viewers) {
+                    if (viewer.isOpen()) {
+                        viewer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                                "type", "stream-paused",
+                                "streamId", streamId
+                        ))));
+                    }
+                }
+            }
+            System.out.println("Stream paused: " + streamId);
+        }
+    }
+
+    /**
+     * Handles when a streamer resumes their stream.
+     * @param session The WebSocket session of the streamer.
+     * @param jsonNode The JSON node containing the streamId.
+     * @throws IOException If an error occurs while sending messages.
+     */
+    private void handleStreamResumed(WebSocketSession session, JsonNode jsonNode) throws IOException {
+        String streamId = jsonNode.get("streamId").asText();
+
+        if (streamers.get(streamId) == session) {
+            Set<WebSocketSession> viewers = streamViewers.get(streamId);
+
+            if (viewers != null) {
+                for (WebSocketSession viewer : viewers) {
+                    if (viewer.isOpen()) {
+                        viewer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                                "type", "stream-resumed",
+                                "streamId", streamId
+                        ))));
+                    }
+                }
+            }
+            System.out.println("Stream resumed: " + streamId);
         }
     }
 
