@@ -71,6 +71,11 @@ function handleWebSocketMessageViewer(message) {
         case 'stream-joined':
             console.log('Successfully joined stream:', message);
             updateViewerCount(message.viewerCount);
+
+            if (message.isPaused) {
+                console.log("handling da pause")
+                handlePause();
+            }
             break;
 
         case 'stream-ended':
@@ -123,14 +128,45 @@ function handlePause() {
         //
         // License code: NUKLGIXAZDSMPOTJ
 
-        pauseMusic.autoplay = true;
+        // pauseMusic.autoplay = true;
         pauseMusic.loop = true;
+        pauseMusic.mute = true;
         document.body.appendChild(pauseMusic);
-    }
 
-    pauseMusic.play().catch(error => {
-        console.error('Error playing pause music:', error);
-    });
+        const setupAudioInteraction = () => {
+            if (!window.audioInteractionHandled) {
+                window.audioInteractionHandled = true;
+
+                const interactionHandler = () => {
+                    pauseMusic.muted = false;
+                    pauseMusic.play().catch(e => console.log('Already playing'));
+
+                    // Clean up event listeners
+                    ['click', 'keydown', 'touchstart'].forEach(event => {
+                        document.removeEventListener(event, interactionHandler);
+                    });
+                };
+
+                // Listen for any user interaction
+                ['click', 'keydown', 'touchstart'].forEach(event => {
+                    document.addEventListener(event, interactionHandler);
+                });
+            }
+        }
+
+        pauseMusic.play()
+            .then(() => {
+                pauseMusic.muted = false; // Try to unmute if play succeeds
+            })
+            .catch(error => {
+                console.error('Error playing pause music:', error);
+                setupAudioInteraction(); // Set up interaction handler if play fails
+            });
+    } else {
+        pauseMusic.play().catch(error => {
+            console.error('Error playing pause music:', error);
+        });
+    }
 }
 
 function handleResume() {
