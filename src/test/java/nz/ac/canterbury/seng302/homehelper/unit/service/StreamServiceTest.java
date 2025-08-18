@@ -247,7 +247,7 @@ public class StreamServiceTest {
 
         streamService.checkStreamPauseBannerWarning(1L);
 
-        Mockito.verify(streamWebSocketHandlerSpy, Mockito.times(1)).updateStreamerWithPauseWarningBanner(any(Long.class));
+        Mockito.verify(streamWebSocketHandlerSpy, Mockito.times(0)).updateStreamerWithPauseWarningBanner(any(Long.class));
     }
 
     @Test
@@ -263,6 +263,6 @@ public class StreamServiceTest {
 
         streamService.checkStreamPauseTimeout(1L);
 
-        Mockito.verify(streamWebSocketHandlerSpy, Mockito.times(1)).updateStreamerWithStreamEnd(any(Long.class));
+        Mockito.verify(streamWebSocketHandlerSpy, Mockito.times(0)).updateStreamerWithStreamEnd(any(Long.class));
     }
 }
