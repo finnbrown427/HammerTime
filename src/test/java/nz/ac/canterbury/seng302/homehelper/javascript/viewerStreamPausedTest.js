@@ -74,7 +74,7 @@ describe('Livestream Pause Screen Tests', () => {
         expect(pauseMusic).not.toBeNull();
         expect(pauseMusic.tagName.toLowerCase()).toBe('audio');
         expect(pauseMusic.src).toContain('livestream-pause-music.mp3');
-        expect(pauseMusic.autoplay).toBe(true);
+        expect(pauseMusic.mute).toBe(true);
         expect(pauseMusic.loop).toBe(true);
         expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
     });
