@@ -11,209 +11,168 @@
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
 </head>
 <body>
-
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <div class="container mt-5 mb-5">
-    <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-2 mb-3">
-        <h1>Wallet Top Up</h1>
-    </div>
+    <h1>Wallet Top Up</h1>
 
-    <div class="card p-4 shadow-sm">
-        <div class="row">
-            <div class="payment-warning-banner">IMPORTANT! : DO NOT ENTER PERSONAL CARD DETAILS. THIS IS A MOCK ENVIRONMENT ONLY</div>
-            <h4 class="card-title mb-4" style="font-weight: bold;">Payment Details</h4>
+        <div class="card p-4 shadow-sm">
+            <div class="row">
+                <div class="payment-warning-banner">IMPORTANT! : DO NOT ENTER PERSONAL CARD DETAILS. THIS IS A MOCK ENVIRONMENT ONLY</div>
+                <h4 class="card-title mb-4" style="font-weight: bold;">Payment Details</h4>
                 <p class="mb-4">Please enter your card details below to complete your payment.</p>
 
                 <form id="payment-form" th:action="@{/topUp/submit}" method="post">
-                    <div class="row mb-3 align-items-center">
-                        <div class="col">
-                            <label class="form-label mb-1">Top Up Amount</label>
-                            <div class="form-text">
-                                Please enter a whole number value between $5 and $1000.
-                            </div>
-                        </div>
+            <div class="row mb-3 align-items-center">
+                <div class="col">
+                    <label class="form-label mb-1">Top Up Amount</label>
+                    <div class="form-text">Please enter a whole number value between $5 and $1000.</div>
+                </div>
+                <div class="position-relative" style="width: 150px;">
+                    <span style="position: absolute; top: 50%; left: 1px; transform: translateY(-50%); color: #6c757d;">$</span>
+                    <input id="top-up-amount" name="top-up-amount"
+                           th:class="${topUpAmountError != null ? 'form-control is-invalid' : 'form-control'}"
+                           placeholder="XX" min="5" max="1000" th:value="${topUpAmount}" style="padding-left: 20px;">
+                    <div class="invalid-feedback" th:if="${topUpAmountError}" th:text="${topUpAmountError}"></div>
+                </div>
+            </div>
 
-                        <div class="position-relative" style="width: 150px;">
-                          <span style="
-                            position: absolute;
-                            top: 50%;
-                            left: 1px;
-                            transform: translateY(-50%);
-                            color: #6c757d;">$</span>
-                            <label>
-                                <input
-                                       id="top-up-amount"
-                                       name="top-up-amount"
-                                       th:class="${topUpAmountError != null ? 'form-control is-invalid' : 'form-control'}"
-                                       placeholder="XX"
-                                       min="5" max="1000"
-                                       th:value="${topUpAmount}"/>
-                            </label>
-                            <div class="invalid-feedback" th:if="${topUpAmountError}" th:text="${topUpAmountError}"></div>
-                        </div>
-                    </div>
+            <div class="mb-3">
+                <label class="form-label">Credit or Debit Card</label>
+                <div id="card-number" class="form-control" style="padding:12px; height:45px;"></div>
+                <div id="card-errors" class="text-danger mt-2 small"></div>
+            </div>
 
-                    <div class="mb-3">
-                        <label for="card-number" class="form-label">Credit or debit card</label>
-                        <!-- Note: there's a parsing error if Card Number isn't wrapped with quotes '-->
-                        <input id="card-number" name="card-number" th:placeholder="'Card Number'" th:class="${cardNumberError != null ? 'form-control is-invalid' : 'form-control'}" style="padding: 12px; height: 45px;" th:value="${cardNumber}">
-                        <div class="invalid-feedback" th:if="${cardNumberError}" th:text="${cardNumberError}"></div>
-                    </div>
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Cardholder Name</label>
+                    <input id="card-holder-name" name="card-holder-name" class="form-control" placeholder="Name">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Expiry Date</label>
+                    <div id="card-expiry-date" class="form-control" style="padding:12px; height:45px;"></div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">CVC/CVV</label>
+                    <div id="card-cvc" class="form-control" style="padding:12px; height:45px;"></div>
+                </div>
+            </div>
 
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="card-holder-name" class="form-label">Cardholder Name</label>
-                            <input id="card-holder-name" name="card-holder-name" th:placeholder="Name" th:class="${cardholderNameError != null ? 'form-control is-invalid' : 'form-control'}" style="padding: 12px; height: 45px;" th:value="${cardHolderName}">
-                            <div class="invalid-feedback" th:if="${cardholderNameError}" th:text="${cardholderNameError}"></div>
-                        </div>
+            <div class="d-flex mt-4">
+                <button type="submit" id="submit-button" class="btn submission-button">Submit</button>
+                <a th:href="@{/profile}" class="btn secondary-button ms-2">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
 
-                        <div class="col-md-3">
-                            <label for="card-expiry-date" class="form-label">Expiry Date</label>
-                            <input id="card-expiry-date"
-                                   name="card-expiry-date"
-                                   th:placeholder="'MM/YY'"
-                                   th:class="${expiryDateError != null ? 'form-control is-invalid' : 'form-control'}"
-                                   style="padding: 12px; height: 45px;"
-                                   th:value="${cardExpiryDate}"/>
-                            <div class="invalid-feedback" th:if="${expiryDateError}" th:text="${expiryDateError}"></div>
-                        </div>
-
-                        <div class="col-md-3">
-                            <label for="card-cvc" class="form-label">CVC/CVV</label>
-                            <input id="card-cvc" name="card-cvc" th:placeholder="XXX" maxlength="4"
-                                   th:class="${cvcError != null ? 'form-control is-invalid' : 'form-control'}" style="padding: 12px; height: 45px;" th:value="${cardCvc}"/>
-                            <div class="invalid-feedback" th:if="${cvcError}" th:text="${cvcError}"></div>
-                        </div>
-                    </div>
-
-                    <div class="d-flex mt-4">
-                        <button id="submit-button" class="btn submission-button">
-                            <span id="button-text">Submit</span>
-                        </button>
-                        <a th:href="@{/profile}" class="btn secondary-button ms-2">Cancel</a>
-                    </div>
-
-                </form>
+<div class="modal fade" id="top-up-confirmation-modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content text-center">
+            <div class="modal-header">
+                <h5 class="modal-title w-100 fw-bold">Confirm Top-Up</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Top-Up Amount: <span id="confirm-amount"></span></p>
+                <p>Card: <span id="confirm-card-number"></span></p>
+                <p>Cardholder Name: <span id="confirm-card-name"></span></p>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No</button>
+                <button type="button" id="confirm-pay-btn" class="btn btn-primary">Yes</button>
             </div>
         </div>
     </div>
+</div>
 
-    <div class="modal fade" id="top-up-confirmation-modal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content text-center">
-                <div class="modal-header">
-                    <h5 class="modal-title w-100 fw-bold" >Are you sure you want to complete this top-up?</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body text-center">
-                    <span id="confirm-amount" class="fw-bold"></span><br/>
-                    <span id="confirm-card-number"></span><br/>
-                    <span id="confirm-card-name"></span>
-                </div>
-                <div class="modal-footer justify-content-between">
-                    <button type="button" class="btn btn-secondary" style="width: 120px;" data-bs-dismiss="modal">No</button>
-                    <button id="confirm-pay-btn" type="button" class="btn btn-primary" style="width: 120px;">Yes</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-</body>
-
+<script src="https://js.stripe.com/v3/"></script>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
-<script th:src="@{/javascript/searchBar.js}"></script>
+
 <script th:inline="javascript">
-    document.addEventListener('DOMContentLoaded', async () => {
+    document.addEventListener('DOMContentLoaded', () => {
         const csrfToken = document.querySelector('meta[name="_csrf"]').content;
         const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
 
         const stripe = Stripe([[${@environment.getProperty('STRIPE_PUBLISHABLE_KEY')}]]);
         const elements = stripe.elements();
+        const style = { base: { fontSize: '16px', color: '#32325d' }, invalid: { color: '#dc3545' } };
 
-        const style = {
-            base: {
-                color: '#32325d',
-                fontFamily: 'Arial, sans-serif',
-                fontSmoothing: 'antialiased',
-                fontSize: '16px',
-                '::placeholder': {
-                    color: '#aab7c4'
-                }
-            },
-            invalid: {
-                color: '#dc3545',
-                iconColor: '#dc3545'
-            }
-        };
-        const cardNumber = elements.create('cardNumber', {style});
+        const cardNumber = elements.create('cardNumber', { style });
+        const cardExpiry = elements.create('cardExpiry', { style });
+        const cardCvc = elements.create('cardCvc', { style });
+
         cardNumber.mount('#card-number');
-
-        const cardExpiry = elements.create('cardExpiry', {style});
-        cardExpiry.mount('#card-expiry');
-
-        const cardCvc = elements.create('cardCvc', {style});
+        cardExpiry.mount('#card-expiry-date');
         cardCvc.mount('#card-cvc');
 
-        const cardholderName = document.getElementById('cardholder-name').value;
-
-        const result = await stripe.confirmCardPayment(clientSecret, {
-            payment_method: {
-                card: cardNumber,
-                billing_details: {
-                    name: cardholderName
-                }
-            }
-        });
-
-    });
-</script>
-
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        // Handles Modal Confirmation for Top-Up Payment
-        const form = document.getElementById('payment-form');
-        const amountEl = document.getElementById('top-up-amount');
-        const cardEl   = document.getElementById('card-number');
-        const nameEl   = document.getElementById('card-holder-name');
-
-        const confirmAmountEl = document.getElementById('confirm-amount');
-        const confirmCardEl   = document.getElementById('confirm-card-number');
-        const confirmNameEl   = document.getElementById('confirm-card-name');
-
-        const confirmationModal = new bootstrap.Modal(
-            document.getElementById('top-up-confirmation-modal')
-        );
+        const submitBtn = document.getElementById('submit-button');
         const confirmBtn = document.getElementById('confirm-pay-btn');
+        const form = document.getElementById('payment-form');
+        const nameEl = document.getElementById('card-holder-name');
 
-        /// Chat GPT helped with this function to mask the last 4 digits of the card number
-        function maskLast4(num) {
-            // Remove all non-digit characters and get the last 4 digits for security
-            const digits = (num || '').replace(/\D/g, '');
-            const last4 = digits.slice(-4) || '••••';
+        function maskCardNumber(number) {
+            const last4 = (number || '').slice(-4);
             return `**** **** **** ${last4}`;
         }
 
-        /// Chat GPT helped with this function to format the currency in NZD
-        function formatCurrencyNZD(value) {
-            // Convert the input value to a number and format it as NZD currency
-            const n = Number(value);
-            return isFinite(n)
-                ? n.toLocaleString('en-NZ', { style: 'currency', currency: 'NZD' })
-                : '$—';
-        }
-
         form.addEventListener('submit', (e) => {
-            e.preventDefault();
-
-            // Assign values to confirmation modal from the input fields
-            confirmAmountEl.textContent = `Top-Up Amount: ${formatCurrencyNZD(amountEl.value)}`;
-            confirmCardEl.textContent   = `Card Number: ${maskLast4(cardEl.value)}`;
-            confirmNameEl.textContent   = `Cardholder Name: ${nameEl.value || '—'}`;
-
-            confirmationModal.show();
+            e.preventDefault(); // Stop actual form submission
+            showConfirmationModal();
         });
 
-        confirmBtn.addEventListener('click', () => form.submit());
+        // Open modal on top-up button
+        function showConfirmationModal() {
+            const amount = document.getElementById('top-up-amount').value;
+            document.getElementById('confirm-amount').textContent = `$${amount}`;
+            document.getElementById('confirm-card-number').textContent = maskCardNumber(cardNumber._complete ? cardNumber._value : '');
+            document.getElementById('confirm-card-name').textContent = nameEl.value || '—';
+
+            const confirmationModal = new bootstrap.Modal(document.getElementById('top-up-confirmation-modal'));
+            confirmationModal.show();
+        };
+
+        // Handle actual Stripe payment on modal confirm
+        confirmBtn.addEventListener('click', async () => {
+            confirmBtn.disabled = true;
+            try {
+                const amount = parseFloat(document.getElementById('top-up-amount').value) * 100;
+                const response = await fetch(`/test/api/payment/create-payment-intent?amount=${amount}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', [csrfHeader]: csrfToken }
+                });
+                const { clientSecret } = await response.json();
+
+                const { error: pmError, paymentMethod } = await stripe.createPaymentMethod({
+                    type: 'card',
+                    card: cardNumber,
+                    billing_details: { name: nameEl.value }
+                });
+
+                if (pmError) {
+                    document.getElementById('card-errors').textContent = pmError.message;
+                    return;
+                }
+
+                const { error: confirmError, paymentIntent } = await stripe.confirmCardPayment(clientSecret, {
+                    payment_method: paymentMethod.id
+                });
+
+                if (confirmError) {
+                    document.getElementById('card-errors').textContent = confirmError.message;
+                } else if (paymentIntent.status === 'succeeded') {
+                    form.classList.add('d-none');
+                    bootstrap.Modal.getInstance(document.getElementById('top-up-confirmation-modal')).hide();
+                    alert('Payment succeeded!');
+                    contextPath = /*[[@{/}]]*/ '';
+                    window.location.href = contextPath + 'profile'; // Redirect to profile or success page
+                }
+            } finally {
+                confirmBtn.disabled = false;
+            }
+        });
     });
 </script>
+</div>
+</body>
+</html>
