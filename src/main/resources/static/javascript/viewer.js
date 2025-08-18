@@ -98,16 +98,15 @@ function handleWebSocketMessageViewer(message) {
 }
 
 function handlePause() {
-    let pausedOverlay = document.querySelector('.paused-overlay');
-
-    if (!pausedOverlay) {
-        pausedOverlay = document.createElement('div');
-        pausedOverlay.className = 'paused-overlay';
-        pausedOverlay.textContent = 'Livestream Paused';
-        document.getElementById('livestreamBox').appendChild(pausedOverlay);
-    } else {
-        pausedOverlay.style.display = 'block';
+    const existingOverlay = document.querySelector('.paused-overlay');
+    if (existingOverlay) {
+        existingOverlay.remove();
     }
+
+    const pausedOverlay = document.createElement('div');
+    pausedOverlay.className = 'paused-overlay';
+    pausedOverlay.textContent = 'Livestream Paused';
+    document.getElementById('livestreamBox').appendChild(pausedOverlay);
 
     let pauseMusic = document.getElementById('pause-music')
     if (!pauseMusic) {
