@@ -73,9 +73,10 @@
                 </li>
             </ul>
             <input type="hidden" name="roomErrorExists" id="hasError" value="false">
+            <input type="hidden" name="isSearching" th:value="${isSearching}" />
             <div th:insert="~{fragments/addressField.html :: address-fields (${address})}"></div>
             <button type="submit" class="btn submission-button" style="margin-right: 5px;">Submit</button>
-            <a th:href="@{/{id}/renovationDetails(id=${renovationRecord.id})}" class="btn btn-secondary">Cancel</a>
+            <a th:href="@{/{id}/renovationDetails(id=${renovationRecord.id},isSearching=${isSearching})}" class="btn btn-secondary">Cancel</a>
         </form>
 
     </div>

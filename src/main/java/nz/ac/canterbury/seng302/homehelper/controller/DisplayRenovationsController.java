@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.CalendarTask;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
@@ -385,6 +386,7 @@ public class DisplayRenovationsController {
                                     @RequestParam(value = "tags", required = false) List<String> tags,
                                     @RequestParam(defaultValue = DEFAULT_FIRST_PAGE) int page,
                                     @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) int pageSize,
+                                    HttpSession session,
                                     Model model) {
         logger.info("GET /renovationSearchResultsPage with query: '{}'", query);
 
@@ -443,6 +445,14 @@ public class DisplayRenovationsController {
         model.addAttribute("query", query);
         model.addAttribute("parentPage", page);
         model.addAttribute("tags", tags);
+
+        session.setAttribute("searchContext", Map.of(
+                "query", query,
+                "tags", tags == null ? List.of() : tags,
+                "page", page,
+                "pageSize", pageSize
+        ));
+
         return "renovationSearchResultsPage";
     }
 

@@ -12,6 +12,7 @@ import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
+import nz.ac.canterbury.seng302.homehelper.cucumber.TestContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
@@ -48,6 +49,9 @@ public class AddAndRemoveTagsFeature {
 
     @Autowired
     private TagService tagService;
+
+    @Autowired
+    private TestContext context;
 
     private MvcResult result;
     private MockHttpSession session;
@@ -99,6 +103,8 @@ public class AddAndRemoveTagsFeature {
         session = (MockHttpSession) result.getRequest().getSession(false);
         assertNotNull(session);
         assertEquals("/confirmation", result.getResponse().getRedirectedUrl());
+        
+        context.setSession(session);
     }
 
     @Given("I am on the renovation details page for the existing record, I can see a list of tags with names {string}")

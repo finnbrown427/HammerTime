@@ -15,16 +15,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -145,12 +143,21 @@ class BackToSearchPageButtonIntegrationTest {
         String tags = "[carpentry]";
         int parentPage = 2;
 
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("searchContext", Map.of(
+                "query", query,
+                "tags", tags,
+                "page", parentPage,
+                "pageSize", 1
+        ));
+
         MvcResult result = mockMvc.perform(get("/" + renovationRecord.getId() + "/browseRenovationDetails")
                         .param("isSearching", "true")
                         .param("query", query)
                         .param("tags", tags)
                         .param("parentPage", String.valueOf(parentPage))
-                        .param("pageSize", "1"))
+                        .param("pageSize", "1")
+                        .session(session))
                 .andExpect(status().isOk())
                 .andExpect(model().attributeExists("renovationRecord"))
                 .andExpect(model().attribute("query", query))

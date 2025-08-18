@@ -263,7 +263,7 @@ class BackToRenovationRecordButtonIntegrationTest {
         // This may break if HTML structure changes Warning: note the spacing
         String expected = "<a href=\"../" + task.getRenovationRecord().getId()
                 + "/renovationDetails?page=" + page
-                + "&amp;pageSize=" + pageSize + "\""
+                + "&amp;pageSize=" + pageSize + "&amp;isSearching=false\""
                 + "\n" + "           class=\"btn back-button\">";
         assertTrue(content.contains(expected));
     }
