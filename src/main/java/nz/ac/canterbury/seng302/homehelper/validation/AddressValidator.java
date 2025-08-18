@@ -8,10 +8,10 @@ import java.util.regex.Pattern;
  * ChatGPT was used to refine the regex pattern to make sure that it worked correctly for all our test edge cases.
  */
 public class AddressValidator {
-    private static final String suburbRegex1 = "^[\\p{L}0-9]+(?:[ '\\-][\\p{L}0-9]+)*$";
-    private static final String cityRegex = "^(?!.*[ '-]{2,})\\p{L}+(?:[ '-]\\p{L}+)*$";
-    private static final String countryRegex = "^( |\\p{L}+(?:[ '\\-’]\\p{L}+)*)$";
-    private static final String postcodeRegex = "^(?=[^ ]* ?[^ ]*$)[\\p{L}0-9 ]+$";
+    private static final String suburbRegex1 = "^(?!.* {2})[\\p{L}\\p{N}\\-'\\s]*$";
+    private static final String cityRegex = "^(?!.* {2})[\\p{L}\\-'\\s]*$";
+    private static final String countryRegex = "^(?!.* {2})[\\p{L}\\-'\\s]*$";
+    private static final String postcodeRegex = "^[\\p{L}\\p{N}]*( [\\p{L}\\p{N}]*)?$";
 
     private static final Pattern VALID_SUBURB_PATTERN = Pattern.compile(suburbRegex1);
     private static final Pattern VALID_CITY_PATTERN = Pattern.compile(cityRegex);
@@ -80,8 +80,6 @@ public class AddressValidator {
      * @return true if the suburb matches the pattern
      */
     public boolean isInvalidSuburb(String suburb, boolean errored, Model model) {
-        suburb = suburb.trim();
-
         //Suburb is an optional field and can be left blank
         if (suburb.isEmpty()) {
             return errored;
@@ -139,7 +137,6 @@ public class AddressValidator {
      * @return         The updated boolean flag indicating whether the input is invalid (true if invalid).
      */
     public boolean isInvalidCity(String city, boolean errored, Model model) {
-        city = city.trim();
         //city can't be an empty string
         if (city.isEmpty()) {
             errored = true;
