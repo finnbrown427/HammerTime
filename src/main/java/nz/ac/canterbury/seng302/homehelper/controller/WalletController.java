@@ -31,6 +31,14 @@ public class WalletController {
         this.accountService = accountService;
     }
 
+    /**
+     * Endpoint for Stripe Spike example implementation.
+     * @return stripe example implementation page
+     */
+    @GetMapping("/StripeSpike")
+    public String getStripeSpike() {
+        return "stripeImplementation";
+    }
 
     /**
      * Handles GET requests to the "/topUp" endpoint.
@@ -63,15 +71,18 @@ public class WalletController {
 
         PaymentValidator validator = new PaymentValidator();
 
-        boolean errored = validator.isInvalidCardNumber(cardNumber, model) ||
-                validator.isInvalidCardholderName(cardHolderName, model) ||
-                validator.isInvalidExpiryDate(expiryDate, model) ||
-                validator.isInvalidCVC(cvc, model) ||
-                validator.isInvalidTopUpAmount(topUpAmount, model);
+        // Validate all inputs using the PaymentValidator so that model is updated with all errors
+        boolean cardNumberErrored = validator.isInvalidCardNumber(cardNumber.trim(), model);
+        boolean cardholderNameErrored = validator.isInvalidCardholderName(cardHolderName, model);
+        boolean expiryDateErrored = validator.isInvalidExpiryDate(expiryDate, model);
+        boolean cvcErrored = validator.isInvalidCVC(cvc, model);
+        boolean topUpAmountErrored = validator.isInvalidTopUpAmount(topUpAmount, model);
+
+        boolean errored = cardNumberErrored || cardholderNameErrored || expiryDateErrored || cvcErrored || topUpAmountErrored;
 
         if (errored) {
             logger.warn("Top up validation failed with errors");
-            model.addAttribute("cardNumber", cardNumber);
+            model.addAttribute("cardNumber", cardNumber.trim());
             model.addAttribute("cardHolderName", cardHolderName);
             model.addAttribute("cardExpiryDate", expiryDate);
             model.addAttribute("cardCvc", cvc);
@@ -83,53 +94,4 @@ public class WalletController {
         }
 
     }
-
-//    todo connect to API
-//    /**
-//     * Creates a Stripe Payment Intent with the specified amount.
-//     *
-//     * @param amount the amount to charge in cents
-//     * @return a map containing the client secret for the payment intent
-//     */
-//    @PostMapping("/create-payment-intent")
-//    public Map<String, Object> createPaymentIntent(@RequestParam Long amount) throws Exception {
-//        PaymentIntentCreateParams params = PaymentIntentCreateParams.builder()
-//                .setAmount(amount)
-//                .setCurrency("nzd")
-//                .build();
-//
-//        PaymentIntent intent = PaymentIntent.create(params);
-//
-//        Map<String, Object> response = new HashMap<>();
-//        response.put("clientSecret", intent.getClientSecret());
-//        return response;
-//    }
-//
-//    /**
-//     * Handles Stripe webhook events.
-//     *
-//     * @param payload the raw JSON payload from Stripe
-//     * @param signatureHeader the Stripe signature header for verification
-//     * @return ResponseEntity indicating the result of the webhook handling
-//     */
-//    @PostMapping("/stripe-webhook")
-//    public ResponseEntity<String> handleStripeWebhook(@RequestBody String payload,
-//                                                      @RequestHeader("Stripe-Signature") String signatureHeader) {
-//
-//        String endpointSecret = System.getenv("STRIPE_WEBHOOK_SECRET");
-//
-//        try {
-//            Event event = Webhook.constructEvent(payload, signatureHeader, endpointSecret);
-//
-//            if ("payment_intent.succeeded".equals(event.getType())) {
-//                PaymentIntent intent = (PaymentIntent) event.getDataObjectDeserializer().getObject().get();
-//                String paymentId = intent.getId();
-//                Long amount = intent.getAmount();
-//                // Handle successful payment intent here later TODO
-//            }
-//            return ResponseEntity.ok("");
-//        } catch (SignatureVerificationException e) {
-//            return ResponseEntity.status(400).body("Invalid signature");
-//        }
-//    }
 }

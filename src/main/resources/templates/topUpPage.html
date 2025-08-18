@@ -43,7 +43,7 @@
                                 <input
                                        id="top-up-amount"
                                        name="top-up-amount"
-                                       class="form-control"
+                                       th:class="${topUpAmountError != null ? 'form-control is-invalid' : 'form-control'}"
                                        placeholder="XX"
                                        min="5" max="1000"
                                        th:value="${topUpAmount}"/>
@@ -55,14 +55,14 @@
                     <div class="mb-3">
                         <label for="card-number" class="form-label">Credit or debit card</label>
                         <!-- Note: there's a parsing error if Card Number isn't wrapped with quotes '-->
-                        <input id="card-number" name="card-number" th:placeholder="'Card Number'" class="form-control" style="padding: 12px; height: 45px;" th:value="${cardNumber}">
+                        <input id="card-number" name="card-number" th:placeholder="'Card Number'" th:class="${cardNumberError != null ? 'form-control is-invalid' : 'form-control'}" style="padding: 12px; height: 45px;" th:value="${cardNumber}">
                         <div class="invalid-feedback" th:if="${cardNumberError}" th:text="${cardNumberError}"></div>
                     </div>
 
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="card-holder-name" class="form-label">Card Holder Name</label>
-                            <input id="card-holder-name" name="card-holder-name" th:placeholder="Name" class="form-control" style="padding: 12px; height: 45px;" th:value="${cardHolderName}">
+                            <input id="card-holder-name" name="card-holder-name" th:placeholder="Name" th:class="${cardholderNameError != null ? 'form-control is-invalid' : 'form-control'}" style="padding: 12px; height: 45px;" th:value="${cardHolderName}">
                             <div class="invalid-feedback" th:if="${cardholderNameError}" th:text="${cardholderNameError}"></div>
                         </div>
 
@@ -70,8 +70,8 @@
                             <label for="card-expiry-date" class="form-label">Expiry Date</label>
                             <input id="card-expiry-date"
                                    name="card-expiry-date"
-                                   type="month"
-                                   class="form-control"
+                                   th:placeholder="'MM/YY'"
+                                   th:class="${expiryDateError != null ? 'form-control is-invalid' : 'form-control'}"
                                    style="padding: 12px; height: 45px;"
                                    th:value="${cardExpiryDate}"/>
                             <div class="invalid-feedback" th:if="${expiryDateError}" th:text="${expiryDateError}"></div>
@@ -80,7 +80,7 @@
                         <div class="col-md-3">
                             <label for="card-cvc" class="form-label">CVC/CVV</label>
                             <input id="card-cvc" name="card-cvc" th:placeholder="XXX" maxlength="4"
-                                   class="form-control" style="padding: 12px; height: 45px;" th:value="${cardCvc}"/>
+                                   th:class="${cvcError != null ? 'form-control is-invalid' : 'form-control'}" style="padding: 12px; height: 45px;" th:value="${cardCvc}"/>
                             <div class="invalid-feedback" th:if="${cvcError}" th:text="${cvcError}"></div>
                         </div>
                     </div>
@@ -100,6 +100,51 @@
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script th:src="@{/javascript/searchBar.js}"></script>
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', async () => {
+        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+
+        const stripe = Stripe([[${@environment.getProperty('STRIPE_PUBLISHABLE_KEY')}]]);
+        const elements = stripe.elements();
+
+        const style = {
+            base: {
+                color: '#32325d',
+                fontFamily: 'Arial, sans-serif',
+                fontSmoothing: 'antialiased',
+                fontSize: '16px',
+                '::placeholder': {
+                    color: '#aab7c4'
+                }
+            },
+            invalid: {
+                color: '#dc3545',
+                iconColor: '#dc3545'
+            }
+        };
+        const cardNumber = elements.create('cardNumber', {style});
+        cardNumber.mount('#card-number');
+
+        const cardExpiry = elements.create('cardExpiry', {style});
+        cardExpiry.mount('#card-expiry');
+
+        const cardCvc = elements.create('cardCvc', {style});
+        cardCvc.mount('#card-cvc');
+
+        const cardholderName = document.getElementById('cardholder-name').value;
+
+        const result = await stripe.confirmCardPayment(clientSecret, {
+            payment_method: {
+                card: cardNumber,
+                billing_details: {
+                    name: cardholderName
+                }
+            }
+        });
+
+    });
+</script>
 <!--<script> // Copilot helped write this script for error handling-->
 <!--    // document.getElementById('payment-form').addEventListener('submit', async function (event) {-->
 <!--    //     event.preventDefault();-->
