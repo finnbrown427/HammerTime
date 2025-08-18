@@ -77,7 +77,7 @@ function toggleServerPlayPause() {
 }
 
 
-async function initializeMediaDevices() {
+async function initializeMediaDevices(shouldDisplayStream = true) {
     try {
         localStream = await navigator.mediaDevices.getUserMedia({
             video: true,
@@ -86,8 +86,11 @@ async function initializeMediaDevices() {
 
         // Display video preview
         const videoPreview = document.getElementById('videoPreview');
-        videoPreview.srcObject = localStream;
-        videoPreview.style.transform = 'scaleX(-1)'; // Mirror effect
+        if (!shouldDisplayStream) {
+            videoPreview.style.display = "none"
+            videoPreview.srcObject = localStream;
+            videoPreview.style.transform = 'scaleX(-1)'; // Mirror effect
+        }
     } catch (error) {
         console.error('Error accessing media devices:', error);
         alert('Error accessing camera or microphone. Please ensure you have granted the necessary permissions.');
@@ -377,7 +380,12 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
     document.head.appendChild(style);
 
-    initializeMediaDevices()
+    let shouldDisplayStream = true
+    if (liveStreamActiveStatus === 3) {
+        shouldDisplayStream = false
+    }
+
+    initializeMediaDevices(shouldDisplayStream)
         .then(initializeAgora).then(() => {
         // Check if the livestream was paused (status 3 = PAUSED)
         if (liveStreamActiveStatus === 3) {
