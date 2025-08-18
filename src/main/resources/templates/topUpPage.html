@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <meta name="robots" content="noindex,nofollow">
     <title>Home Helper | Payment</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
@@ -20,7 +21,8 @@
 
     <div class="card p-4 shadow-sm">
         <div class="row">
-                <h4 class="card-title mb-4" style="font-weight: bold;">Payment Details</h4>
+            <div class="payment-warning-banner">IMPORTANT! : DO NOT ENTER PERSONAL CARD DETAILS. THIS IS A MOCK ENVIRONMENT ONLY</div>
+            <h4 class="card-title mb-4" style="font-weight: bold;">Payment Details</h4>
                 <p class="mb-4">Please enter your card details below to complete your payment.</p>
 
                 <form id="payment-form" th:action="@{/topUp/submit}" method="post">
@@ -61,7 +63,7 @@
 
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <label for="card-holder-name" class="form-label">Card Holder Name</label>
+                            <label for="card-holder-name" class="form-label">Cardholder Name</label>
                             <input id="card-holder-name" name="card-holder-name" th:placeholder="Name" th:class="${cardholderNameError != null ? 'form-control is-invalid' : 'form-control'}" style="padding: 12px; height: 45px;" th:value="${cardHolderName}">
                             <div class="invalid-feedback" th:if="${cardholderNameError}" th:text="${cardholderNameError}"></div>
                         </div>
@@ -96,6 +98,27 @@
             </div>
         </div>
     </div>
+
+    <div class="modal fade" id="top-up-confirmation-modal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content text-center">
+                <div class="modal-header">
+                    <h5 class="modal-title w-100 fw-bold" >Are you sure you want to complete this top-up?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <span id="confirm-amount" class="fw-bold"></span><br/>
+                    <span id="confirm-card-number"></span><br/>
+                    <span id="confirm-card-name"></span>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <button type="button" class="btn btn-secondary" style="width: 120px;" data-bs-dismiss="modal">No</button>
+                    <button id="confirm-pay-btn" type="button" class="btn btn-primary" style="width: 120px;">Yes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
 </body>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
@@ -145,39 +168,52 @@
 
     });
 </script>
-<!--<script> // Copilot helped write this script for error handling-->
-<!--    // document.getElementById('payment-form').addEventListener('submit', async function (event) {-->
-<!--    //     event.preventDefault();-->
-<!--    //-->
-<!--    //     const cardNumber = document.getElementById('card-number').value;-->
-<!--    //     const cardHolderName = document.getElementById('card-holder-name').value;-->
-<!--    //     const expiryDate = document.getElementById('card-expiry-date').value;-->
-<!--    //     const cvc = document.getElementById('card-cvc').value;-->
-<!--    //     const topUpAmount = document.getElementById('top-up-amount').value;-->
-<!--    //-->
-<!--    //     const response = await fetch('/topUp/validate', {-->
-<!--    //         method: 'POST',-->
-<!--    //         headers: {-->
-<!--    //             'Content-Type': 'application/json',-->
-<!--    //             'X-CSRF-TOKEN': document.querySelector('meta[name="_csrf"]').content-->
-<!--    //         },-->
-<!--    //         body: JSON.stringify({ cardNumber, cardHolderName, expiryDate, cvc, topUpAmount })-->
-<!--    //     });-->
-<!--    //-->
-<!--    //     const result = await response.json();-->
-<!--    //-->
-<!--    //     if (result.valid) {-->
-<!--    //         // todo create modal + show the modal if validation is successful-->
-<!--    //         // const modal = new bootstrap.Modal(document.getElementById('topUpModal'));-->
-<!--    //         // modal.show();-->
-<!--    //     } else {-->
-<!--    //         Object.keys(result.errors).forEach(key => {-->
-<!--    //             const errorElement = document.querySelector(`#${key} ~ .invalid-feedback`);-->
-<!--    //             if (errorElement) {-->
-<!--    //                 errorElement.textContent = result.errors[key];-->
-<!--    //                 errorElement.style.display = 'block';-->
-<!--    //             }-->
-<!--    //         });-->
-<!--    //     }-->
-<!--    // });-->
-<!--</script>-->
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Handles Modal Confirmation for Top-Up Payment
+        const form = document.getElementById('payment-form');
+        const amountEl = document.getElementById('top-up-amount');
+        const cardEl   = document.getElementById('card-number');
+        const nameEl   = document.getElementById('card-holder-name');
+
+        const confirmAmountEl = document.getElementById('confirm-amount');
+        const confirmCardEl   = document.getElementById('confirm-card-number');
+        const confirmNameEl   = document.getElementById('confirm-card-name');
+
+        const confirmationModal = new bootstrap.Modal(
+            document.getElementById('top-up-confirmation-modal')
+        );
+        const confirmBtn = document.getElementById('confirm-pay-btn');
+
+        /// Chat GPT helped with this function to mask the last 4 digits of the card number
+        function maskLast4(num) {
+            // Remove all non-digit characters and get the last 4 digits for security
+            const digits = (num || '').replace(/\D/g, '');
+            const last4 = digits.slice(-4) || '••••';
+            return `**** **** **** ${last4}`;
+        }
+
+        /// Chat GPT helped with this function to format the currency in NZD
+        function formatCurrencyNZD(value) {
+            // Convert the input value to a number and format it as NZD currency
+            const n = Number(value);
+            return isFinite(n)
+                ? n.toLocaleString('en-NZ', { style: 'currency', currency: 'NZD' })
+                : '$—';
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // Assign values to confirmation modal from the input fields
+            confirmAmountEl.textContent = `Top-Up Amount: ${formatCurrencyNZD(amountEl.value)}`;
+            confirmCardEl.textContent   = `Card Number: ${maskLast4(cardEl.value)}`;
+            confirmNameEl.textContent   = `Cardholder Name: ${nameEl.value || '—'}`;
+
+            confirmationModal.show();
+        });
+
+        confirmBtn.addEventListener('click', () => form.submit());
+    });
+</script>
