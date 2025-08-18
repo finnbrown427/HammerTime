@@ -47,6 +47,7 @@ function togglePlayPause() {
             warningBanner.style.display = 'none'
         }
         unPauseTimer()
+        displayWarningBanner(false)
 
         if (window.localVideoTrack && window.localAudioTrack) {
             window.localVideoTrack.setEnabled(true);
@@ -274,9 +275,14 @@ function handleWebSocketMessageStreamer(message) {
     }
 }
 
-function displayWarningBanner () {
+function displayWarningBanner (shouldDisplay = true) {
     const warningBanner = document.getElementById("livestream-ending-warning-banner")
-    warningBanner.style.display = 'block'
+    if (shouldDisplay) {
+        warningBanner.style.display = 'block'
+    } else {
+        warningBanner.style.display = 'none'
+    }
+
 }
 
 function sendMessage(message) {
