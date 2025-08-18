@@ -123,7 +123,7 @@ public class StreamService {
     }
 
     /**
-     * Returns whether or not a user currently has an active stream
+     * Returns whether a user currently has an active stream
      * @param userId id of user to check
      * @return true if the user is streaming, false otherwise
      */
@@ -206,7 +206,7 @@ public class StreamService {
     }
 
     /**
-     * Pauses a livestream by setting its state to paused.
+     * Pauses a livestream by setting its state to pause.
      * @param livestream the livestream to pause
      */
     public void pauseStream(Livestream livestream) {
@@ -244,8 +244,8 @@ public class StreamService {
     /**
      * Starts the two timeouts for when a stream is paused
      * One will show a banner warning, the other removes the stream after
-     * a 10 minute pause
-     * @param livestream the livestream to set up schedulars for
+     * a 10-minute pause
+     * @param livestream the livestream to set up schedulers for
      */
     public void streamPauseTimeouts(Livestream livestream) {
         scheduler.schedule(() -> checkStreamPauseBannerWarning(livestream.getId()), NINE_MINUTE_TIMEOUT, TimeUnit.SECONDS);
