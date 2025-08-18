@@ -17,6 +17,7 @@ import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -89,6 +90,7 @@ public class StreamControllerIntegrationTest {
         mockResponseBody.put("uid", 0);
         mockResponseBody.put("expireTime", 123456789);
 
+        Mockito.doNothing().when(streamService).streamPauseTimeouts(any(Livestream.class));
         doReturn(ResponseEntity.ok(mockResponseBody))
                 .when(agoraTokenController)
                 .generateTokenGet(anyString(), anyInt(), anyString(), anyInt());

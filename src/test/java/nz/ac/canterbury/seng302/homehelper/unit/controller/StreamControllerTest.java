@@ -9,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.service.StreamService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.web.servlet.MockMvc;
@@ -72,6 +73,8 @@ public class StreamControllerTest {
         renovationRecord.setId(renovationRecordId);
 
         when(renovationRecordServiceSpy.getRenovationRecordById(renovationRecordId)).thenReturn(renovationRecord);
+        Mockito.doNothing().when(streamServiceSpy).streamPauseTimeouts(any(Livestream.class));
+
     }
 
 
