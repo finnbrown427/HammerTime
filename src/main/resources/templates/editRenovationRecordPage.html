@@ -3,6 +3,7 @@
 <head>
     <meta http-equiv="Content-Type" context="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
     <title>Home Helper</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
@@ -72,9 +73,10 @@
                 </li>
             </ul>
             <input type="hidden" name="roomErrorExists" id="hasError" value="false">
+            <input type="hidden" name="isSearching" th:value="${isSearching}" />
             <div th:insert="~{fragments/addressField.html :: address-fields (${address})}"></div>
             <button type="submit" class="btn submission-button" style="margin-right: 5px;">Submit</button>
-            <a th:href="@{/{id}/renovationDetails(id=${renovationRecord.id})}" class="btn btn-secondary">Cancel</a>
+            <a th:href="@{/{id}/renovationDetails(id=${renovationRecord.id},isSearching=${isSearching})}" class="btn btn-secondary">Cancel</a>
         </form>
 
     </div>

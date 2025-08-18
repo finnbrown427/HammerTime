@@ -4,6 +4,7 @@
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
     <title>Home Helper | Stream View Page</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
@@ -121,7 +122,6 @@
 
             <div id="livestreamBox" class="livestream_space">
                 <p id="viewerCount" class="viewer-count p-1 m-1" style="z-index: 1000; color: black"><img class="m-1 align-content-center" th:src="@{/images/eye-fill.svg}" alt="viewcount">   0</p>
-                <!-- Overlay appears only if livestream is paused -->
                 <div th:if="${livestream.isActive.getValue() == 3}" class="paused-overlay">
                     Livestream Paused
                 </div>

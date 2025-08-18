@@ -148,7 +148,7 @@ public class RenovationFormControllerTaskIntegrationTest {
                         .param("taskDueDate", "")
                         .param("returnTo", DETAILS_TAB))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + DETAILS_TAB));
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + DETAILS_TAB + "&isSearching=false"));
 
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
         Long newTaskId = updatedRenovationRecord.getTasks().getLast().getId();
@@ -179,7 +179,7 @@ public class RenovationFormControllerTaskIntegrationTest {
                         .param("taskDueDate", VALID_TASK_DUE_DATE)
                         .param("returnTo", DETAILS_TAB))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + DETAILS_TAB));
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + DETAILS_TAB + "&isSearching=false"));
 
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
         Long newTaskId = updatedRenovationRecord.getTasks().getLast().getId();
@@ -200,7 +200,7 @@ public class RenovationFormControllerTaskIntegrationTest {
                         .param("roomSelection", roomList.get(0).toString(), roomList.get(1).toString())
                         .param("taskDueDate", VALID_TASK_DUE_DATE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + renovationRecord.getId()  + "/renovationDetails" + "?page=" + 0 + "&pageSize=" + 0));
+                .andExpect(redirectedUrl("/" + renovationRecord.getId()  + "/renovationDetails" + "?page=" + 0 + "&pageSize=" + 0 + "&isSearching=false"));
 
         Task updatedTask = taskService.getTaskWithRooms(existingTaskId);
         Assertions.assertEquals(VALID_TASK_NAME2, updatedTask.getName());
@@ -218,7 +218,7 @@ public class RenovationFormControllerTaskIntegrationTest {
                         .param("roomSelection", (String) null)
                         .param("taskDueDate", ""))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + renovationRecord.getId()  + "/renovationDetails" + "?page=" + 0 + "&pageSize=" + 0));
+                .andExpect(redirectedUrl("/" + renovationRecord.getId()  + "/renovationDetails" + "?page=" + 0 + "&pageSize=" + 0 + "&isSearching=false"));
 
         Task updatedTask = taskService.getTaskWithRooms(existingTaskId);
         Assertions.assertEquals(VALID_TASK_NAME2, updatedTask.getName());
@@ -267,7 +267,7 @@ public class RenovationFormControllerTaskIntegrationTest {
                         .param("taskDueDate", VALID_TASK_DUE_DATE)
                         .param("returnTo", DETAILS_TAB))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + DETAILS_TAB));
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + DETAILS_TAB + "&isSearching=false"));
 
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
         Long newTaskId = updatedRenovationRecord.getTasks().getLast().getId();
@@ -288,7 +288,7 @@ public class RenovationFormControllerTaskIntegrationTest {
                         .param("roomSelection", roomList.get(0).toString(), roomList.get(1).toString())
                         .param("taskDueDate", VALID_TASK_DUE_DATE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + renovationRecord.getId()  + "/renovationDetails" + "?page=" + 0 + "&pageSize=" + 0));
+                .andExpect(redirectedUrl("/" + renovationRecord.getId()  + "/renovationDetails" + "?page=" + 0 + "&pageSize=" + 0 + "&isSearching=false"));
 
         Task updatedTask = taskService.getTaskWithRooms(existingTaskId);
         Assertions.assertEquals(VALID_TASK_NAME2, updatedTask.getName());
@@ -354,7 +354,7 @@ public class RenovationFormControllerTaskIntegrationTest {
                         .param("taskDueDate", VALID_TASK_DUE_DATE)
                         .param("returnTo", DETAILS_TAB))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + DETAILS_TAB));
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + DETAILS_TAB + "&isSearching=false"));
     }
 
     @Test
@@ -366,7 +366,7 @@ public class RenovationFormControllerTaskIntegrationTest {
                         .param("taskDueDate", VALID_TASK_DUE_DATE)
                         .param("returnTo", CALENDAR_TAB))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + CALENDAR_TAB + "&date=" + VALID_TASK_DUE_DATE));
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?tab=" + CALENDAR_TAB + "&date=" + VALID_TASK_DUE_DATE + "&isSearching=false"));
     }
 
     @Test

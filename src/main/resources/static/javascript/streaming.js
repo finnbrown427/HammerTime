@@ -15,7 +15,18 @@ let mutedPriorToPause = false;
 function togglePlayPause() {
     const isPaused = playPauseButtonIcon.alt === "Pause";
 
+    console.log(isPaused ? 'Pausing stream' : 'Resuming stream');
+
     if (isPaused) {
+        if (websocket && websocket.readyState === WebSocket.OPEN) {
+            sendMessage({
+                type: 'stream-paused',
+                streamId: currentStreamId
+            });
+            console.log('Sent pause message via WebSocket');
+        } else {
+            console.error('WebSocket not connected, cannot send pause message');
+        }
         // Switch to play icon
         playPauseButtonIcon.src = playPauseButtonIcon.src.replace('pause-icon.svg', 'play-icon.svg');
         playPauseButtonIcon.alt = "Play";
@@ -33,6 +44,15 @@ function togglePlayPause() {
             muteButton.disabled = true;
         }
     } else {
+        if (websocket && websocket.readyState === WebSocket.OPEN) {
+            sendMessage({
+                type: 'stream-resumed',
+                streamId: currentStreamId
+            });
+            console.log('Sent resume message via WebSocket');
+        } else {
+            console.error('WebSocket not connected, cannot send resume message');
+        }
         // Switch to pause icon
         playPauseButtonIcon.src = playPauseButtonIcon.src.replace('play-icon.svg', 'pause-icon.svg');
         playPauseButtonIcon.alt = "Pause";
@@ -202,6 +222,10 @@ function connectWebSocket() {
 
     websocket.onclose = function() {
         console.log('WebSocket disconnected');
+        setTimeout(() => {
+            console.log('Attempting to reconnect WebSocket...');
+            connectWebSocket();
+        }, 2000);
     };
 
     websocket.onerror = function(error) {
@@ -237,7 +261,7 @@ function handleWebSocketMessageStreamer(message) {
             break;
 
         default:
-            console.log('Unknown message type:', message.type);
+            console.log('Unknown websocket message type:', message.type);
     }
 }
 
@@ -253,6 +277,7 @@ function displayWarningBanner (shouldDisplay = true) {
 
 function sendMessage(message) {
     if (websocket && websocket.readyState === WebSocket.OPEN) {
+        console.log('Sending websocket message:', message);
         websocket.send(JSON.stringify(message));
     } else {
         console.error('WebSocket not connected');

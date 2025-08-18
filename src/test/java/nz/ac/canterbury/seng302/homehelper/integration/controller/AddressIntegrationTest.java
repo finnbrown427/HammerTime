@@ -808,7 +808,7 @@ public class AddressIntegrationTest {
                         .param("postcode", "")
                         .param("accountUsername", USERNAME))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?isSearching=false"));
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
         Assertions.assertEquals(RENOVATION_NAME, updatedRenovationRecord.getName());
         Assertions.assertEquals(RENOVATION_DESCRIPTION, updatedRenovationRecord.getRenovationDescription());
@@ -1021,7 +1021,7 @@ public class AddressIntegrationTest {
                         .param("postcode", POSTCODE)
                         .param("accountUsername", USERNAME))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?isSearching=false"));
 
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
         assertNotNull(updatedRenovationRecord.getAddress());
@@ -1099,7 +1099,7 @@ public class AddressIntegrationTest {
                         .param("postcode", postcode)
                         .param("accountUsername", USERNAME))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails"));
+                .andExpect(redirectedUrl("/" + existingRenovationRecordId + "/renovationDetails?isSearching=false"));
 
         RenovationRecord updatedRenovationRecord = renovationRecordService.getRenovationRecordById(existingRenovationRecordId);
         assertNotNull(updatedRenovationRecord.getAddress());

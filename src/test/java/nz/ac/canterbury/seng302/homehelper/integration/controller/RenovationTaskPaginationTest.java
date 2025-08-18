@@ -102,7 +102,8 @@ class RenovationTaskPaginationTest {
                         .param("page", String.valueOf(page))
                         .param("pageSize", String.valueOf(pageSize)))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + testRenovationRecordId  + "/renovationDetails" + "?page=" + page + "&pageSize=" + pageSize));    }
+                .andExpect(redirectedUrl("/" + testRenovationRecordId  + "/renovationDetails" + "?page=" + page + "&pageSize=" + pageSize + "&isSearching=false"));
+    }
 
     @ParameterizedTest
     @CsvSource({
@@ -133,7 +134,8 @@ class RenovationTaskPaginationTest {
                         .param("page", String.valueOf(page))
                         .param("pageSize", String.valueOf(pageSize)))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + testRenovationRecordId + "/renovationDetails" + "?page=" + page + "&pageSize=" + pageSize));    }
+                .andExpect(redirectedUrl("/" + testRenovationRecordId + "/renovationDetails" + "?page=" + page + "&pageSize=" + pageSize + "&isSearching=false"));
+    }
 
     @Test
     void testTaskUpdateValidationError_EmptyNameAndValidPaginationValues_PreservesPageNumberAndSize() throws Exception {
@@ -181,7 +183,7 @@ class RenovationTaskPaginationTest {
                         .param("taskDueDate", "")
                    )
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + testRenovationRecordId  + "/renovationDetails" + "?page=" + 0 + "&pageSize=" + 0));    }
+                .andExpect(redirectedUrl("/" + testRenovationRecordId  + "/renovationDetails" + "?page=" + 0 + "&pageSize=" + 0 + "&isSearching=false"));    }
 
 
 

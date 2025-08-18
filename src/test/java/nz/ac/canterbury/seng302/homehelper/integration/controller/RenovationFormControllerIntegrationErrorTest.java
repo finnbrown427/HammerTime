@@ -526,7 +526,7 @@ class RenovationFormControllerIntegrationErrorTest {
                         .param("country", COUNTRY)
                         .param("postcode", POSTCODE))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + record.getId() + "/renovationDetails"));
+                .andExpect(redirectedUrl("/" + record.getId() + "/renovationDetails?isSearching=false"));
 
         RenovationRecord updatedRecord = renovationRecordRepository.findById(record.getId()).orElseThrow();
         Assertions.assertEquals("DiningRenovationUpdated", updatedRecord.getName());

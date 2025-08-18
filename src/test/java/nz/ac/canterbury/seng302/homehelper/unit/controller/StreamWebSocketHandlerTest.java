@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import nz.ac.canterbury.seng302.homehelper.service.StreamService;
 import nz.ac.canterbury.seng302.homehelper.websocket.StreamWebSocketHandler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,9 +26,12 @@ class StreamWebSocketHandlerTest {
     private final ObjectMapper om = new ObjectMapper();
     private StreamWebSocketHandler handler;
 
+    private static StreamService streamServiceSpy;
+
+
     @BeforeEach
     void setUp() {
-        handler = new StreamWebSocketHandler();
+        handler = new StreamWebSocketHandler(streamServiceSpy);
     }
 
     private WebSocketSession mockSession(String id, boolean open) {
@@ -274,6 +278,62 @@ class StreamWebSocketHandlerTest {
         JsonNode j = asJson(msgs.get(0));
         assertEquals("stream-pause-warning", j.get("type").asText());
         assertEquals("100", j.get("streamId").asText());
+    }
+
+    @Test
+    void handleStreamPaused_streamIsPaused_viewersGetPauseMessage() throws Exception {
+        WebSocketSession streamer = mockSession("streamer-id", true);
+        WebSocketSession viewer = mockSession("viewer1-id", true);
+
+        send(streamer, "{\"type\":\"start-stream\",\"streamId\":\"stream1\"}");
+        send(viewer, "{\"type\":\"join-stream\",\"streamId\":\"stream1\"}");
+
+        clearInvocations(viewer);
+
+        send(streamer, "{\"type\":\"stream-paused\",\"streamId\":\"stream1\"}");
+
+        List<TextMessage> messages = capturedMessages(viewer);
+        assertTrue(messages.size() >= 1, "Viewer should receive pause notification");
+
+        boolean receivedPauseMessage = messages.stream().anyMatch(msg -> {
+            try {
+                JsonNode json = asJson(msg);
+                return "stream-paused".equals(json.get("type").asText())
+                        && "stream1".equals(json.get("streamId").asText());
+            } catch (Exception e) {
+                return false;
+            }
+        });
+
+        assertTrue(receivedPauseMessage, "Viewer should receive stream-paused message");
+    }
+
+    @Test
+    void handleStreamResumed_streamIsResumed_viewersGetResumeMessage() throws Exception {
+        WebSocketSession streamer = mockSession("streamer-id", true);
+        WebSocketSession viewer = mockSession("viewer1-id", true);
+
+        send(streamer, "{\"type\":\"start-stream\",\"streamId\":\"stream1\"}");
+        send(viewer, "{\"type\":\"join-stream\",\"streamId\":\"stream1\"}");
+
+        clearInvocations(viewer);
+
+        send(streamer, "{\"type\":\"stream-resumed\",\"streamId\":\"stream1\"}");
+
+        List<TextMessage> messages = capturedMessages(viewer);
+        assertTrue(messages.size() >= 1, "Viewer should receive resume notification");
+
+        boolean receivedResumeMessage = messages.stream().anyMatch(msg -> {
+            try {
+                JsonNode json = asJson(msg);
+                return "stream-resumed".equals(json.get("type").asText())
+                        && "stream1".equals(json.get("streamId").asText());
+            } catch (Exception e) {
+                return false;
+            }
+        });
+
+        assertTrue(receivedResumeMessage, "Viewer should receive stream-resumed message");
     }
 
     @Test
