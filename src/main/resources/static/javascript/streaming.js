@@ -86,9 +86,9 @@ async function initializeMediaDevices(shouldDisplayStream = true) {
         const videoPreview = document.getElementById('videoPreview');
         if (!shouldDisplayStream) {
             videoPreview.style.display = "none"
-            videoPreview.srcObject = localStream;
-            videoPreview.style.transform = 'scaleX(-1)'; // Mirror effect
         }
+        videoPreview.srcObject = localStream;
+        videoPreview.style.transform = 'scaleX(-1)'; // Mirror effect
     } catch (error) {
         console.error('Error accessing media devices:', error);
         alert('Error accessing camera or microphone. Please ensure you have granted the necessary permissions.');
@@ -402,5 +402,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Only export the function if being used by Jest
 if (typeof module !== 'undefined') {
-    module.exports = { initializeMediaDevices, startStreamTimer, updateStreamTimer, toggleMute, resetStreamingState, handleWebSocketMessageStreamer, getPauseState };
+    module.exports = { initializeMediaDevices, startStreamTimer, updateStreamTimer, toggleMute, resetStreamingState, handleWebSocketMessageStreamer};
 }
