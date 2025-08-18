@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <meta name="robots" content="noindex,nofollow">
     <title>Home Helper | Payment</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
@@ -20,7 +21,8 @@
 
     <div class="card p-4 shadow-sm">
         <div class="row">
-                <h4 class="card-title mb-4" style="font-weight: bold;">Payment Details</h4>
+            <div class="payment-warning-banner">IMPORTANT! : DO NOT ENTER PERSONAL CARD DETAILS. THIS IS A MOCK ENVIRONMENT ONLY</div>
+            <h4 class="card-title mb-4" style="font-weight: bold;">Payment Details</h4>
                 <p class="mb-4">Please enter your card details below to complete your payment.</p>
 
                 <form id="payment-form">
