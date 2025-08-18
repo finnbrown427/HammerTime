@@ -23,7 +23,7 @@
                 <h4 class="card-title mb-4" style="font-weight: bold;">Payment Details</h4>
                 <p class="mb-4">Please enter your card details below to complete your payment.</p>
 
-                <form id="payment-form">
+                <form id="payment-form" th:action="@{/topUp/submit}" method="post">
                     <div class="row mb-3 align-items-center">
                         <div class="col">
                             <label class="form-label mb-1">Top Up Amount</label>
@@ -41,42 +41,47 @@
                             color: #6c757d;">$</span>
                             <label>
                                 <input type="number"
+                                       id="top-up-amount"
+                                       name="top-up-amount"
                                        class="form-control"
                                        placeholder="XX"
-                                       min="5" max="1000"/>
+                                       min="5" max="1000"
+                                       th:value="${topUpAmount}"/>
                             </label>
-                            <div class="invalid-feedback" th:text="${topUpAmountError}"></div>
+                            <div class="invalid-feedback" th:if="${topUpAmountError}" th:text="${topUpAmountError}"></div>
                         </div>
                     </div>
 
                     <div class="mb-3">
                         <label for="card-number" class="form-label">Credit or debit card</label>
                         <!-- Note: there's a parsing error if Card Number isn't wrapped with quotes '-->
-                        <input id="card-number" th:placeholder="'Card Number'" class="form-control" style="padding: 12px; height: 45px;">
-                        <div class="invalid-feedback" th:text="${cardNumberError}"></div>
+                        <input id="card-number" name="card-number" th:placeholder="'Card Number'" class="form-control" style="padding: 12px; height: 45px;" th:value="${cardNumber}">
+                        <div class="invalid-feedback" th:if="${cardNumberError}" th:text="${cardNumberError}"></div>
                     </div>
 
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label for="card-holder-name" class="form-label">Card Holder Name</label>
-                            <input id="card-holder-name" th:placeholder="Name" class="form-control" style="padding: 12px; height: 45px;">
-                            <div class="invalid-feedback" th:text="${cardholderNameError}"></div>
+                            <input id="card-holder-name" name="card-holder-name" th:placeholder="Name" class="form-control" style="padding: 12px; height: 45px;" th:value="${cardHolderName}">
+                            <div class="invalid-feedback" th:if="${cardholderNameError}" th:text="${cardholderNameError}"></div>
                         </div>
 
                         <div class="col-md-3">
                             <label for="card-expiry-date" class="form-label">Expiry Date</label>
                             <input id="card-expiry-date"
+                                   name="card-expiry-date"
                                    type="month"
                                    class="form-control"
-                                   style="padding: 12px; height: 45px;" />
-                            <div class="invalid-feedback" th:text="${expiryDateError}"></div>
+                                   style="padding: 12px; height: 45px;"
+                                   th:value="${cardExpiryDate}"/>
+                            <div class="invalid-feedback" th:if="${expiryDateError}" th:text="${expiryDateError}"></div>
                         </div>
 
                         <div class="col-md-3">
                             <label for="card-cvc" class="form-label">CVC/CVV</label>
-                            <input id="card-cvc" th:placeholder="XXX" maxlength="4"
-                                   class="form-control" style="padding: 12px; height: 45px;"/>
-                            <div class="invalid-feedback" th:text="${cvcError}"></div>
+                            <input id="card-cvc" name="card-cvc" th:placeholder="XXX" maxlength="4"
+                                   class="form-control" style="padding: 12px; height: 45px;" th:value="${cardCvc}"/>
+                            <div class="invalid-feedback" th:if="${cvcError}" th:text="${cvcError}"></div>
                         </div>
                     </div>
 
@@ -95,39 +100,39 @@
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script th:src="@{/javascript/searchBar.js}"></script>
-<script> // Copilot helped write this script for error handling
-    document.getElementById('payment-form').addEventListener('submit', async function (event) {
-        event.preventDefault();
-
-        const cardNumber = document.getElementById('card-number').value;
-        const cardHolderName = document.getElementById('card-holder-name').value;
-        const expiryDate = document.getElementById('card-expiry-date').value;
-        const cvc = document.getElementById('card-cvc').value;
-        const topUpAmount = document.querySelector('input[type="number"]').value;
-
-        const response = await fetch('/topUp/validate', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="_csrf"]').content
-            },
-            body: JSON.stringify({ cardNumber, cardHolderName, expiryDate, cvc, topUpAmount })
-        });
-
-        const result = await response.json();
-
-        if (result.valid) {
-            // todo create modal + show the modal if validation is successful
-            // const modal = new bootstrap.Modal(document.getElementById('topUpModal'));
-            // modal.show();
-        } else {
-            Object.keys(result.errors).forEach(key => {
-                const errorElement = document.querySelector(`#${key} ~ .invalid-feedback`);
-                if (errorElement) {
-                    errorElement.textContent = result.errors[key];
-                    errorElement.style.display = 'block';
-                }
-            });
-        }
-    });
-</script>
+<!--<script> // Copilot helped write this script for error handling-->
+<!--    // document.getElementById('payment-form').addEventListener('submit', async function (event) {-->
+<!--    //     event.preventDefault();-->
+<!--    //-->
+<!--    //     const cardNumber = document.getElementById('card-number').value;-->
+<!--    //     const cardHolderName = document.getElementById('card-holder-name').value;-->
+<!--    //     const expiryDate = document.getElementById('card-expiry-date').value;-->
+<!--    //     const cvc = document.getElementById('card-cvc').value;-->
+<!--    //     const topUpAmount = document.getElementById('top-up-amount').value;-->
+<!--    //-->
+<!--    //     const response = await fetch('/topUp/validate', {-->
+<!--    //         method: 'POST',-->
+<!--    //         headers: {-->
+<!--    //             'Content-Type': 'application/json',-->
+<!--    //             'X-CSRF-TOKEN': document.querySelector('meta[name="_csrf"]').content-->
+<!--    //         },-->
+<!--    //         body: JSON.stringify({ cardNumber, cardHolderName, expiryDate, cvc, topUpAmount })-->
+<!--    //     });-->
+<!--    //-->
+<!--    //     const result = await response.json();-->
+<!--    //-->
+<!--    //     if (result.valid) {-->
+<!--    //         // todo create modal + show the modal if validation is successful-->
+<!--    //         // const modal = new bootstrap.Modal(document.getElementById('topUpModal'));-->
+<!--    //         // modal.show();-->
+<!--    //     } else {-->
+<!--    //         Object.keys(result.errors).forEach(key => {-->
+<!--    //             const errorElement = document.querySelector(`#${key} ~ .invalid-feedback`);-->
+<!--    //             if (errorElement) {-->
+<!--    //                 errorElement.textContent = result.errors[key];-->
+<!--    //                 errorElement.style.display = 'block';-->
+<!--    //             }-->
+<!--    //         });-->
+<!--    //     }-->
+<!--    // });-->
+<!--</script>-->

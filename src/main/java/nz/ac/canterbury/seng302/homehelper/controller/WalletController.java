@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.validation.PaymentValidator;
@@ -39,8 +40,8 @@ public class WalletController {
      * @return The name of the view to be rendered or a redirect to the login page.
      */
     @GetMapping("/topUp")
-    public String myRenovationsPage(Model model){
-        logger.info("GET /myRenovations");
+    public String topUpPage(Model model){
+        logger.info("GET /topUp");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
@@ -50,39 +51,37 @@ public class WalletController {
         return "topUpPage";
     }
 
-    @PostMapping("/topUp/validate")
-    @ResponseBody
-    public Map<String, Object> validateTopUpInputs(@RequestBody Map<String, String> inputs, Model model) {
+    @PostMapping("/topUp/submit")
+    public String validateTopUpInputs(HttpServletRequest request,
+                                      @RequestParam(name = "card-number") String cardNumber,
+                                      @RequestParam(name = "card-holder-name") String cardHolderName,
+                                      @RequestParam(name = "card-expiry-date") String expiryDate,
+                                      @RequestParam(name = "card-cvc") String cvc,
+                                      @RequestParam(name = "top-up-amount") String topUpAmount,
+                                      Model model) {
+        logger.info("POST /topUp/submit");
+
         PaymentValidator validator = new PaymentValidator();
-        Map<String, Object> response = new HashMap<>();
-        Map<String, String> errors = new HashMap<>();
 
-        boolean valid = true;
+        boolean errored = validator.isInvalidCardNumber(cardNumber, model) ||
+                validator.isInvalidCardholderName(cardHolderName, model) ||
+                validator.isInvalidExpiryDate(expiryDate, model) ||
+                validator.isInvalidCVC(cvc, model) ||
+                validator.isInvalidTopUpAmount(topUpAmount, model);
 
-        if (validator.isInvalidCardNumber(inputs.get("cardNumber"), model)) {
-            errors.put("cardNumberError", model.getAttribute("cardNumberError").toString());
-            valid = false;
-        }
-        if (validator.isInvalidCardholderName(inputs.get("cardHolderName"), model)) {
-            errors.put("cardholderNameError", model.getAttribute("cardholderNameError").toString());
-            valid = false;
-        }
-        if (validator.isInvalidExpiryDate(inputs.get("expiryDate"), model)) {
-            errors.put("expiryDateError", model.getAttribute("expiryDateError").toString());
-            valid = false;
-        }
-        if (validator.isInvalidCVC(inputs.get("cvc"), model)) {
-            errors.put("cvcError", model.getAttribute("cvcError").toString());
-            valid = false;
-        }
-        if (validator.isInvalidTopUpAmount(inputs.get("topUpAmount"), model)) {
-            errors.put("topUpAmountError", model.getAttribute("topUpAmountError").toString());
-            valid = false;
+        if (errored) {
+            logger.warn("Top up validation failed with errors");
+            model.addAttribute("cardNumber", cardNumber);
+            model.addAttribute("cardHolderName", cardHolderName);
+            model.addAttribute("cardExpiryDate", expiryDate);
+            model.addAttribute("cardCvc", cvc);
+            model.addAttribute("topUpAmount", topUpAmount);
+            return "topUpPage";
+        } else {
+
+            return "redirect:/myRenovations";
         }
 
-        response.put("valid", valid);
-        response.put("errors", errors);
-        return response;
     }
 
 //    todo connect to API
