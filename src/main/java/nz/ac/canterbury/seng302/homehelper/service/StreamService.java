@@ -6,7 +6,10 @@ import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.ui.Model;
 
 import java.util.List;
 import java.util.Objects;
@@ -119,7 +122,7 @@ public class StreamService {
      * @return true if the user is streaming, false otherwise
      */
     public boolean isUserStreaming(long userId) {
-        return streamRepository.existsByAccountIdAndIsActive(userId, LivestreamState.ACTIVE);
+        return streamRepository.existsByAccountIdAndIsActive(userId, LivestreamState.ACTIVE) || streamRepository.existsByAccountIdAndIsActive(userId, LivestreamState.PAUSED);
     }
 
     /**
@@ -136,6 +139,35 @@ public class StreamService {
      */
     public List<Livestream> getStreamsByGenre(String genre) {
         return streamRepository.findByStreamGenre(genre);
+    }
+
+    /**
+     * Get the genre-specific streams for pagination
+     * @return all genre-specific streams as a Page type
+     */
+    public Page<Livestream> getGenreSpecificLivestreams(String genre, Pageable pageable) {
+        return streamRepository.findAllGenreSpecificStreams(genre, pageable);
+    }
+
+    /**
+     * This method calculates the pagination for the renovation details page.
+     * It uses the import spring data pagination module/object to get the total number of pages and the current page number.
+     * @param model the model to add attributes to
+     * @param pagedStreams the paginated renovation records
+     * @param baseUrl the base URL for pagination links
+     */
+    public void calculateStreamPagination(Model model, Page<Livestream> pagedStreams, String baseUrl) {
+        int totalPages = pagedStreams.getTotalPages();
+        int currentPage = pagedStreams.getNumber() + 1; // Page is 0-indexed
+        int pageSize = pagedStreams.getSize();
+        int totalElements = (int) pagedStreams.getTotalElements();
+
+        if (totalPages == 0) {
+            nz.ac.canterbury.seng302.homehelper.service.DisplayRenovationsService.setUpPagination(model, 0, 0, 0, baseUrl, pageSize);
+            return;
+        }
+
+        nz.ac.canterbury.seng302.homehelper.service.DisplayRenovationsService.setUpPagination(model, totalElements, currentPage, totalPages, baseUrl, pageSize);
     }
 
     /**
@@ -165,5 +197,38 @@ public class StreamService {
      */
     public boolean isStreamInState(long streamId, LivestreamState state) {
         return streamRepository.existsByIdAndIsActive(streamId, state);
+    }
+
+    /**
+     * Pauses a livestream by setting its state to paused.
+     * @param livestream the livestream to pause
+     */
+    public void pauseStream(Livestream livestream) {
+        livestream.setIsActive(LivestreamState.PAUSED);
+        streamRepository.save(livestream);
+        logger.info("Paused stream {}", livestream.getStreamTitle());
+    }
+
+    /**
+     * Resumes a paused stream by setting its state back to active.
+     * @param livestream the livestream to resume
+     */
+    public void resumeStream(Livestream livestream, int timePaused) {
+        livestream.setIsActive(LivestreamState.ACTIVE);
+        livestream.setStartTime(livestream.getStartTime() + timePaused);
+        streamRepository.save(livestream);
+        logger.info("Resumed stream {}", livestream.getStreamTitle());
+    }
+
+    /**
+     * Sets the stream tab open for a livestream.
+     * This is used to indicate that the stream tab is currently open in the UI.
+     * @param livestream the livestream to update
+     * @param open true if the stream tab is open, false otherwise
+     */
+    public void setStreamTabOpen(Livestream livestream, boolean open) {
+        livestream.setStreamTabOpen(open);
+        streamRepository.save(livestream);
+        logger.info("Set stream tab open for stream {}", livestream.getStreamTitle());
     }
 }

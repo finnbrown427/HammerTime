@@ -126,5 +126,59 @@ public class StreamServiceTest {
         Mockito.verify(streamRepositorySpy, Mockito.times(0)).delete(Mockito.any(Livestream.class));
     }
 
+    @Test
+    void testPauseStream_validLivestream_StreamIsThenPaused() {
+        Livestream stream = new Livestream();
+        stream.setId(1L);
+        stream.setIsActive(LivestreamState.ACTIVE);
+        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
 
+        streamService.pauseStream(stream);
+
+        Assertions.assertEquals(LivestreamState.PAUSED, stream.getIsActive());
+        Mockito.verify(streamRepositorySpy, Mockito.times(1)).save(stream);
+    }
+
+    @Test
+    void testResumeStream_validLivestream_StreamIsThenResumed() {
+        int timeSpentPaused = 0;
+
+        Livestream stream = new Livestream();
+        stream.setId(1L);
+        stream.setIsActive(LivestreamState.PAUSED);
+        stream.setStartTime(timeSpentPaused);
+        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
+
+        streamService.resumeStream(stream, timeSpentPaused);
+
+        Assertions.assertEquals(LivestreamState.ACTIVE, stream.getIsActive());
+        Mockito.verify(streamRepositorySpy, Mockito.times(1)).save(stream);
+    }
+
+    @Test
+    void testToggleStreamTabOpen_validStreamAndTabCurrentlyClosed_StreamTabIsOpened() {
+        Livestream stream = new Livestream();
+        stream.setId(1L);
+        stream.setIsActive(LivestreamState.ACTIVE);
+        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
+
+        streamService.setStreamTabOpen(stream, true);
+
+        Assertions.assertTrue(stream.getStreamTabOpen());
+        Mockito.verify(streamRepositorySpy, Mockito.times(1)).save(stream);
+    }
+
+    @Test
+    void testToggleStreamTabOpen_validStreamAndTabCurrentlyOpen_StreamTabIsClosed() {
+        Livestream stream = new Livestream();
+        stream.setId(1L);
+        stream.setIsActive(LivestreamState.ACTIVE);
+        stream.setStreamTabOpen(true);
+        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
+
+        streamService.setStreamTabOpen(stream, false);
+
+        Assertions.assertFalse(stream.getStreamTabOpen());
+        Mockito.verify(streamRepositorySpy, Mockito.times(1)).save(stream);
+    }
 }

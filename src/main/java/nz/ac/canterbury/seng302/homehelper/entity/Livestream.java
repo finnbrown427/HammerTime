@@ -57,6 +57,9 @@ public class Livestream {
     @Column(name = "is_mock_data")
     private boolean isMockData;
 
+    @Column(name = "stream_tab_open")
+    private boolean streamTabOpen = false;
+
     /**
      * JPA required no-args constructor
      */
@@ -161,6 +164,14 @@ public class Livestream {
 
     public void setIsMockData(boolean mockData) {
         isMockData = mockData;
+    }
+
+    public boolean getStreamTabOpen() {
+        return streamTabOpen;
+    }
+
+    public void setStreamTabOpen(boolean streamTabOpen) {
+        this.streamTabOpen = streamTabOpen;
     }
 
     public long getStartTime() {

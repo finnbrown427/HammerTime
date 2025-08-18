@@ -203,6 +203,13 @@
     z-index: 10;
 }
 
+@media (max-width: 768px) {
+    .paused-overlay {
+        font-size: 1.5em;
+    }
+}
+
+
 .end-overlay {
     position:absolute;
     inset:0;

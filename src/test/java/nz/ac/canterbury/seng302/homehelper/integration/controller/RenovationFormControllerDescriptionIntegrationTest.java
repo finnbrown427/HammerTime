@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.annotation.PostConstruct;
+import jakarta.transaction.Transactional;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
@@ -22,7 +23,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.test.web.servlet.MvcResult;
-import org.thymeleaf.spring6.expression.Mvc;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -150,6 +150,7 @@ public class RenovationFormControllerDescriptionIntegrationTest {
         Assertions.assertEquals("/" + capturedFormResult.getId() + "/renovationDetails", result.getResponse().getRedirectedUrl());
     }
 
+    @Transactional
     @Test
     void testCreateRenovationRecord_ValidInputsDescriptionSpacesAtMaxLength_CorrectlyRedirectedAndRecordCreatedWithDescription() throws Exception {
         Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);

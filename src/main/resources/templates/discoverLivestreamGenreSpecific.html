@@ -45,18 +45,32 @@
                         </a>
                     </div>
                 </div>
+                <div id="pageInfo"
+                     th:data-current-page="${currentPage}"
+                     th:data-total-pages="${totalPages}"
+                     th:data-total-elements="${totalElements}"
+                     style="display: none;">
+                </div>
             </div>
             <!-- Show no streams message if empty -->
             <div th:if="${genreStreams == null or #lists.isEmpty(genreStreams)}"
                  class="text-center text-muted py-4">
                 <p th:text="|There are no active ${genre} streams|">No streams available</p>
             </div>
+            <div th:insert="~{fragments/pagination :: pagination(${currentPage}, ${totalPages}, ${baseUrl})}"></div>
         </div>
     </div>
 </div>
-<!--TODO: Add Pagination here-->
 
 </body>
 </html>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script th:src="@{/javascript/searchBar.js}"></script>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const baseCount = 10;
+    const mediumWindowCount = 8;
+    const smallWindowCount = 4;
+    /*]]>*/
+</script>
+<script th:src="@{/javascript/paginationPageCalculation.js}"></script>
