@@ -56,7 +56,7 @@
                 Stream will end in 1 minute if not resumed
             </div>
 
-            <div id="livestream-ending-warning-banner" th:if="${(isOnStreamPage ?: false)}" style="display: none"
+            <div id="livestream-ending-warning-banner" th:if="${(isOnStreamPage ?: false)}" th:style="${livestreamPauseWarning} ? '' :'display: none;'"
                  class="mustard-banner">
                 Stream will end in 1 minute if not resumed
             </div>
