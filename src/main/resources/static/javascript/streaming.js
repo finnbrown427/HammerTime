@@ -23,8 +23,6 @@ function togglePlayPause() {
         pausedOverlay.style.display = 'flex';
         videoPreview.style.display = 'none';
 
-        pauseTimer();
-
         if (window.localVideoTrack && window.localAudioTrack) {
             window.localVideoTrack.setEnabled(false);
             if (!window.isMuted) {
@@ -46,7 +44,6 @@ function togglePlayPause() {
         if (warningBanner.style.display === 'block') {
             warningBanner.style.display = 'none'
         }
-        unPauseTimer()
         displayWarningBanner(false)
 
         if (window.localVideoTrack && window.localAudioTrack) {
@@ -127,38 +124,12 @@ function resetStreamingState() {
     localStream = null;
     isMuted = false;
     window.isMuted = false;
-    pauseStartTime = null;
-    totalPausedTime = 0;
     timerInterval = null;
     isPaused = false;
 }
 
 function getPauseState() {
     return isPaused;
-}
-
-function pauseTimer() {
-    pauseStartTime = Date.now();
-    isPaused = true;
-
-    if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-    }
-}
-
-function unPauseTimer() {
-    if (pauseStartTime) {
-        totalPausedTime += Date.now() - pauseStartTime;
-        pauseStartTime = null;
-        isPaused = false;
-
-        // restart timer interval with updated time
-        updateStreamTimer();
-        timerInterval = setInterval(updateStreamTimer, 1000);
-
-        console.log('Timer resumed');
-    }
 }
 
 function startStreamTimer() {
@@ -172,12 +143,7 @@ function startStreamTimer() {
 
 function updateStreamTimer() {
     const currentTime = Date.now();
-    let elapsedStreamTime = currentTime - startTime - totalPausedTime;
-
-    // If currently paused, don't include the current pause duration
-    if (isPaused && pauseStartTime) {
-        elapsedStreamTime = pauseStartTime - startTime - totalPausedTime;
-    }
+    let elapsedStreamTime = currentTime - startTime
 
     const seconds = Math.floor((elapsedStreamTime / 1000) % 60);
     const minutes = Math.floor((elapsedStreamTime / (1000 * 60)) % 60);
@@ -311,8 +277,6 @@ function stopStreamingWebsocket() {
         websocket.close();
         websocket = null;
     }
-
-    console.log('Stream stoppauseTimer();ped');
 }
 
 // Update viewer count display
@@ -438,5 +402,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Only export the function if being used by Jest
 if (typeof module !== 'undefined') {
-    module.exports = { initializeMediaDevices, startStreamTimer, updateStreamTimer, toggleMute, resetStreamingState, handleWebSocketMessageStreamer, pauseTimer, unPauseTimer, getPauseState };
+    module.exports = { initializeMediaDevices, startStreamTimer, updateStreamTimer, toggleMute, resetStreamingState, handleWebSocketMessageStreamer, getPauseState };
 }
