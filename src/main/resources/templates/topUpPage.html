@@ -16,53 +16,57 @@
 <div class="container mt-5 mb-5">
     <h1>Wallet Top Up</h1>
 
-        <div class="card p-4 shadow-sm">
-            <div class="row">
-                <div class="payment-warning-banner">IMPORTANT! : DO NOT ENTER PERSONAL CARD DETAILS. THIS IS A MOCK ENVIRONMENT ONLY</div>
-                <h4 class="card-title mb-4" style="font-weight: bold;">Payment Details</h4>
-                <p class="mb-4">Please enter your card details below to complete your payment.</p>
+    <div class="card p-4 shadow-sm">
+        <div class="row">
+            <div class="payment-warning-banner">IMPORTANT! : DO NOT ENTER PERSONAL CARD DETAILS. THIS IS A MOCK ENVIRONMENT ONLY</div>
+            <h4 class="card-title mb-4" style="font-weight: bold;">Payment Details</h4>
+            <p class="mb-4">Please enter your card details below to complete your payment.</p>
 
-                <form id="payment-form" th:action="@{/topUp/submit}" method="post">
-            <div class="row mb-3 align-items-center">
-                <div class="col">
-                    <label class="form-label mb-1">Top Up Amount</label>
-                    <div class="form-text">Please enter a whole number value between $5 and $1000.</div>
+            <form id="payment-form" th:action="@{/topUp/submit}" method="post" novalidate>
+                <div class="row mb-3 align-items-center">
+                    <div class="col">
+                        <label class="form-label mb-1">Top Up Amount</label>
+                        <div class="form-text">Please enter a whole number value between $5 and $1000.</div>
+                    </div>
+                    <div class="position-relative" style="width: 150px;">
+                        <span style="position: absolute; top: 50%; left: 1px; transform: translateY(-50%); color: #6c757d;">$</span>
+                        <input id="top-up-amount" name="top-up-amount"
+                               th:class="${topUpAmountError != null ? 'form-control is-invalid' : 'form-control'}"
+                               placeholder="XX" min="5" max="1000" th:value="${topUpAmount}" style="padding-left: 20px;">
+                        <div class="invalid-feedback" th:if="${topUpAmountError}" th:text="${topUpAmountError}"></div>
+                    </div>
                 </div>
-                <div class="position-relative" style="width: 150px;">
-                    <span style="position: absolute; top: 50%; left: 1px; transform: translateY(-50%); color: #6c757d;">$</span>
-                    <input id="top-up-amount" name="top-up-amount"
-                           th:class="${topUpAmountError != null ? 'form-control is-invalid' : 'form-control'}"
-                           placeholder="XX" min="5" max="1000" th:value="${topUpAmount}" style="padding-left: 20px;">
-                    <div class="invalid-feedback" th:if="${topUpAmountError}" th:text="${topUpAmountError}"></div>
-                </div>
-            </div>
 
-            <div class="mb-3">
-                <label class="form-label">Credit or Debit Card</label>
-                <div id="card-number" class="form-control" style="padding:12px; height:45px;"></div>
-                <div id="card-errors" class="text-danger mt-2 small"></div>
-            </div>
+                <div class="mb-3">
+                    <label class="form-label">Credit or Debit Card</label>
+                    <div id="card-number" class="form-control" style="padding:12px; height:45px;"></div>
+                    <div id="card-number-error" class="text-danger mt-2 small" role="alert" aria-live="polite"></div>
+                </div>
 
-            <div class="row mb-3">
-                <div class="col-md-6">
-                    <label class="form-label">Cardholder Name</label>
-                    <input id="card-holder-name" name="card-holder-name" class="form-control" placeholder="Name">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Cardholder Name</label>
+                        <input id="card-holder-name" name="card-holder-name" class="form-control" placeholder="Name" maxlength="128" autocomplete="cc-name">
+                        <div id="card-name-error" class="text-danger mt-2 small" role="alert" aria-live="polite"></div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Expiry Date</label>
+                        <div id="card-expiry-date" class="form-control" style="padding:12px; height:45px;"></div>
+                        <div id="card-expiry-error" class="text-danger mt-2 small" role="alert" aria-live="polite"></div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">CVC/CVV</label>
+                        <div id="card-cvc" class="form-control" style="padding:12px; height:45px;"></div>
+                        <div id="card-cvc-error" class="text-danger mt-2 small" role="alert" aria-live="polite"></div>
+                    </div>
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label">Expiry Date</label>
-                    <div id="card-expiry-date" class="form-control" style="padding:12px; height:45px;"></div>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">CVC/CVV</label>
-                    <div id="card-cvc" class="form-control" style="padding:12px; height:45px;"></div>
-                </div>
-            </div>
 
-            <div class="d-flex mt-4">
-                <button type="submit" id="submit-button" class="btn submission-button">Submit</button>
-                <a th:href="@{/profile}" class="btn secondary-button ms-2">Cancel</a>
-            </div>
-        </form>
+                <div class="d-flex mt-4">
+                    <button type="submit" id="submit-button" class="btn submission-button">Submit</button>
+                    <a th:href="@{/profile}" class="btn secondary-button ms-2">Cancel</a>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 
@@ -86,58 +90,182 @@
     </div>
 </div>
 
+<div id="loading-overlay"
+     class="position-fixed top-0 start-0 w-100 h-100 d-none
+            d-flex justify-content-center align-items-center"
+     style="background-color: rgba(255, 255, 255, 0.25); z-index:1060;">
+    <div class="spinner-border text-primary" role="status"></div>
+</div>
+
 <script src="https://js.stripe.com/v3/"></script>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 
 <script th:inline="javascript">
     document.addEventListener('DOMContentLoaded', () => {
-        const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+        const csrfToken  = document.querySelector('meta[name="_csrf"]').content;
         const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
 
-        const stripe = Stripe([[${@environment.getProperty('STRIPE_PUBLISHABLE_KEY')}]]);
+        const stripe   = Stripe([[${@environment.getProperty('STRIPE_PUBLISHABLE_KEY')}]]);
         const elements = stripe.elements();
-        const style = { base: { fontSize: '16px', color: '#32325d' }, invalid: { color: '#dc3545' } };
+        const style    = { base: { fontSize: '16px', color: '#32325d' }, invalid: { color: '#dc3545' } };
 
         const cardNumber = elements.create('cardNumber', { style });
         const cardExpiry = elements.create('cardExpiry', { style });
-        const cardCvc = elements.create('cardCvc', { style });
+        const cardCvc    = elements.create('cardCvc', { style });
 
         cardNumber.mount('#card-number');
         cardExpiry.mount('#card-expiry-date');
         cardCvc.mount('#card-cvc');
 
-        const submitBtn = document.getElementById('submit-button');
-        const confirmBtn = document.getElementById('confirm-pay-btn');
-        const form = document.getElementById('payment-form');
-        const nameEl = document.getElementById('card-holder-name');
+        const form        = document.getElementById('payment-form');
+        const nameEl      = document.getElementById('card-holder-name');
+        const amountEl    = document.getElementById('top-up-amount');
+        const submitBtn   = document.getElementById('submit-button');
+        const confirmBtn  = document.getElementById('confirm-pay-btn');
 
-        function maskCardNumber(number) {
-            const last4 = (number || '').slice(-4);
-            return `**** **** **** ${last4}`;
+        const errName   = document.getElementById('card-name-error');
+        const errNum    = document.getElementById('card-number-error');
+        const errExp    = document.getElementById('card-expiry-error');
+        const errCvc    = document.getElementById('card-cvc-error');
+
+        const cardNumberDiv = document.getElementById('card-number');
+        const cardExpiryDiv = document.getElementById('card-expiry-date');
+        const cardholderNameDiv = document.getElementById('card-holder-name');
+        const cardCvcDiv = document.getElementById('card-cvc');
+
+        const NAME_REGEX = /^[A-Za-z\s'\-]+$/;
+
+        function setError(el, msg) {
+            el.textContent = msg || '';
+        }
+        function clearAllErrors() {
+            setError(errName, '');
+            setError(errNum,  '');
+            setError(errExp,  '');
+            setError(errCvc,  '');
         }
 
-        form.addEventListener('submit', (e) => {
-            e.preventDefault(); // Stop actual form submission
-            showConfirmationModal();
-        });
+        function validateName() {
+            const v = nameEl.value.trim();
+            if (v.length > 128) {
+                setError(errName, 'Name must be 128 characters or less');
+                cardholderNameDiv.classList.add('is-invalid');
+                return false;
+            }
+            if (v.length === 0 || !NAME_REGEX.test(v)) {
+                setError(errName, 'Please enter a valid name using letters, spaces, hyphens, or apostrophes');
+                cardholderNameDiv.classList.add('is-invalid');
+                return false;
+            }
+            cardholderNameDiv.classList.remove('is-invalid');
+            setError(errName, '');
+            return true;
+        }
 
-        // Open modal on top-up button
-        function showConfirmationModal() {
-            const amount = document.getElementById('top-up-amount').value;
+        function mapCardNumberError(evt) {
+            if (evt.error || evt.empty || evt.complete === false) {
+                setError(errNum, 'Please enter a valid card number between 13 and 19 digits');
+                cardNumberDiv.classList.add('is-invalid');
+                return false;
+            }
+            cardNumberDiv.classList.remove('is-invalid');
+            setError(errNum, '');
+            return true;
+        }
+        function mapExpiryError(evt) {
+            if (evt.error || evt.empty || evt.complete === false) {
+                setError(errExp, 'Please enter a valid expiry date in MM/YY format and ensure it is not expired');
+                cardExpiryDiv.classList.add('is-invalid');
+                return false;
+            }
+            cardExpiryDiv.classList.remove('is-invalid');
+            setError(errExp, '');
+            return true;
+        }
+        function mapCvcError(evt) {
+            if (evt.error || evt.empty || evt.complete === false) {
+                setError(errCvc, 'Please enter a valid CVC/CVV (3 or 4 digits).');
+                cardCvcDiv.classList.add('is-invalid');
+                return false;
+            }
+            cardCvcDiv.classList.remove('is-invalid');
+            setError(errCvc, '');
+            return true;
+        }
+
+        cardNumber.on('change', mapCardNumberError);
+        cardExpiry.on('change', mapExpiryError);
+        cardCvc.on('change',    mapCvcError);
+        nameEl.addEventListener('input', validateName);
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const nameOK = validateName();
+
+            let numOK = true, expOK = true, cvcOK = true;
+
+            numOK = errNum.textContent === '' && (cardNumber._complete === true);
+            if (!numOK) {
+                setError(errNum, 'Please enter a valid card number between 13 and 19 digits');
+                cardNumberDiv.classList.add('is-invalid');
+            } else {
+                cardNumberDiv.classList.remove('is-invalid');
+            }
+
+            expOK = errExp.textContent === '' && (cardExpiry._complete === true);
+            if (!expOK) {
+                setError(errExp, 'Please enter a valid expiry date in MM/YY format and ensure it is not expired');
+                cardExpiryDiv.classList.add('is-invalid');
+            } else {
+                cardExpiryDiv.classList.remove('is-invalid');
+            }
+
+            cvcOK = errCvc.textContent === '' && (cardCvc._complete === true);
+            if (!cvcOK) {
+                setError(errCvc, 'Please enter a valid CVC/CVV (3 or 4 digits).');
+                cardCvcDiv.classList.add('is-invalid');
+            } else {
+                cardCvcDiv.classList.remove('is-invalid');
+            }
+
+            if (!(nameOK && numOK && expOK && cvcOK)) {
+                return;
+            }
+
+            const amount = amountEl.value;
             document.getElementById('confirm-amount').textContent = `$${amount}`;
-            document.getElementById('confirm-card-number').textContent = maskCardNumber(cardNumber._complete ? cardNumber._value : '');
-            document.getElementById('confirm-card-name').textContent = nameEl.value || '—';
+
+             const masked = (cardNumber && cardNumber._value) ? ('**** **** **** ' + String(cardNumber._value).slice(-4)) : '**** **** **** ••••';
+            document.getElementById('confirm-card-number').textContent = masked;
+            document.getElementById('confirm-card-name').textContent   = nameEl.value || '—';
 
             const confirmationModal = new bootstrap.Modal(document.getElementById('top-up-confirmation-modal'));
             confirmationModal.show();
-        };
+        });
 
-        // Handle actual Stripe payment on modal confirm
-        confirmBtn.addEventListener('click', async () => {
-            confirmBtn.disabled = true;
-            try {
-                const amount = parseFloat(document.getElementById('top-up-amount').value) * 100;
-                const response = await fetch(`/test/api/payment/create-payment-intent?amount=${amount}`, {
+         confirmBtn.addEventListener('click', async () => {
+             confirmBtn.disabled = true;
+             const overlay = document.getElementById('loading-overlay');
+             let contextPath = /*[[@{/}]]*/ '';
+
+             try {
+                if (!(validateName() && cardNumber._complete && cardExpiry._complete && cardCvc._complete)) {
+                    return;
+                }
+
+                // Close modal
+                const modalEl = document.getElementById('top-up-confirmation-modal');
+                const modalInstance = bootstrap.Modal.getInstance(modalEl);
+                if (modalInstance) {
+                    modalInstance.hide();
+                }
+
+                // Show loading overlay
+                overlay.classList.remove('d-none');
+
+                const amount = parseFloat(amountEl.value) * 100;
+                const response = await fetch(`${contextPath}api/payment/create-payment-intent?amount=${amount}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', [csrfHeader]: csrfToken }
                 });
@@ -148,9 +276,7 @@
                     card: cardNumber,
                     billing_details: { name: nameEl.value }
                 });
-
                 if (pmError) {
-                    document.getElementById('card-errors').textContent = pmError.message;
                     return;
                 }
 
@@ -159,20 +285,43 @@
                 });
 
                 if (confirmError) {
-                    document.getElementById('card-errors').textContent = confirmError.message;
-                } else if (paymentIntent.status === 'succeeded') {
+                    const code = confirmError.code || '';
+                    if (code.includes('cvc')) {
+                        cardCvcDiv.classList.add('is-invalid');
+                        setError(errCvc, 'Please enter a valid CVC/CVV (3 or 4 digits).');
+                    } else if (code.includes('expiry')) {
+                        cardExpiryDiv.classList.add('is-invalid');
+                        setError(errExp, 'Please enter a valid expiry date in MM/YY format and ensure it is not expired');
+                    } else {
+                        cardNumberDiv.classList.add('is-invalid');
+                        setError(errNum, 'Please enter a valid card number between 13 and 19 digits');
+                    }
+                    return;
+                }
+
+                if (paymentIntent && paymentIntent.status === 'succeeded') {
                     form.classList.add('d-none');
                     bootstrap.Modal.getInstance(document.getElementById('top-up-confirmation-modal')).hide();
                     alert('Payment succeeded!');
-                    contextPath = /*[[@{/}]]*/ '';
-                    window.location.href = contextPath + 'profile'; // Redirect to profile or success page
+                    try {
+                        const res = await fetch(`${contextPath}updateWalletBalance?amount=${amount}`, {
+                            method: 'POST',
+                            headers: {[csrfHeader]: csrfToken} // no Content-Type needed
+                        });
+                        if (!res.ok) {
+                            console.error('Wallet update failed', res.status);
+                            // optionally show a toast/error here
+                        }
+                    } finally {
+                        window.location.href = contextPath + 'profile';
+                    }
                 }
             } finally {
+                overlay.classList.add('d-none');
                 confirmBtn.disabled = false;
             }
         });
     });
 </script>
-</div>
 </body>
 </html>

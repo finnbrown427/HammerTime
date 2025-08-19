@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.validation.PaymentValidator;
@@ -66,30 +67,33 @@ public class WalletController {
 
         PaymentValidator validator = new PaymentValidator();
 
-        // Validate all inputs using the PaymentValidator so that model is updated with all errors
-//        boolean cardNumberErrored = validator.isInvalidCardNumber(cardNumber.trim(), model);
-//        boolean cardholderNameErrored = validator.isInvalidCardholderName(cardHolderName, model);
-//        boolean expiryDateErrored = validator.isInvalidExpiryDate(expiryDate, model);
-//        boolean cvcErrored = validator.isInvalidCVC(cvc, model);
-//        boolean topUpAmountErrored = validator.isInvalidTopUpAmount(topUpAmount, model);
-//
-//        // cardNumberErrored
-//        boolean errored =  cardholderNameErrored || expiryDateErrored || cvcErrored || topUpAmountErrored;
-
-
         model.addAttribute("cardNumber", "");
         model.addAttribute("cardHolderName", cardHolderName);
         model.addAttribute("cardExpiryDate", expiryDate);
         model.addAttribute("cardCvc", cvc);
         model.addAttribute("topUpAmount", topUpAmount);
 
-//        if (errored) {
-//            logger.warn("Top up validation failed with errors");
-//            return "topUpPage";
-//        } else {
-            model.addAttribute("openModal", "successModal");
-            return "topUpPage";
-        //}
-
+        model.addAttribute("openModal", "successModal");
+        return "topUpPage";
     }
+
+    @PostMapping("/updateWalletBalance")
+    public void updateWalletBalance(@RequestParam("amount") Long amount) {
+        logger.info("POST /updateWalletBalance with amount: {}", amount);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+
+        String username = authentication.getName();
+        Account account = accountService.getAccountByEmail(username);
+        Long accountID = account.getId();
+
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
+            accountService.updateWalletBalance(accountID, amount);
+        } else {
+            logger.warn("Unauthorized access attempt to update wallet balance");
+        }
+    }
+
+
+
 }

@@ -368,4 +368,18 @@ public class AccountService {
         ACCOUNT_REPOSITORY.save(account);
         return newPrivacy;
     }
+
+    /**
+     * Updates the wallet balance of the user with the given account ID by the specified amount.
+     * @param accountID the ID of the account to update
+     * @param amount the amount to add to the wallet balance
+     */
+    public void updateWalletBalance(Long accountID, Long amount) {
+        amount = amount / 1000;
+        Account account = getAccountById(accountID);
+        if (account != null) {
+            account.setWalletBalance(account.getWalletBalance() + amount.intValue());
+            ACCOUNT_REPOSITORY.save(account);
+        }
+    }
 }

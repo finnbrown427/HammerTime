@@ -488,6 +488,7 @@ public class AccountController {
 
         model.addAttribute("account", account);
         model.addAttribute("isUserStreaming", streamService.isUserStreaming(account.getId()));
+        model.addAttribute("accountBalance", account.getWalletBalance());
 
         return "profilePage";
     }

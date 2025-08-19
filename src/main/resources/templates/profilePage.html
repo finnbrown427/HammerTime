@@ -85,7 +85,9 @@
 
         <div class="d-flex justify-content-between pt-3">
             <div style="align-self: end">
-                <p>Wallet Balance: $1000</p>
+                <p>
+                    Wallet Balance: $<span th:text="${#numbers.formatDecimal(accountBalance, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                </p>
             </div>
             <a th:href="@{topUp}"
                class="btn mb-2 w-25 secondary-button">Top Up</a>
