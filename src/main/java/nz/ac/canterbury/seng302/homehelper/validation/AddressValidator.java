@@ -61,7 +61,7 @@ public class AddressValidator {
 
         // If the address contains a number, apply strict validation to match U18 AC6
         boolean containsNumber = streetAddress.matches(".*\\d.*");
-        String strictRegex = "^[\\p{L}\\p{N}\\s\\-'.’]+$";
+        String strictRegex = "^[\\p{L}\\p{N}\\s\\-'.’/]+$";
 
         if (streetAddress.isEmpty() || (containsNumber && !streetAddress.matches(strictRegex))) {
             model.addAttribute("streetAddressError", "Street address contains invalid characters.");
