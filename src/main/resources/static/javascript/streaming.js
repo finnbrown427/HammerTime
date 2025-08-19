@@ -13,6 +13,36 @@ const videoPreview = document.getElementById('videoPreview');
 let mutedPriorToPause = false;
 let amMuted = false;
 
+function pauseStreamForError() {
+    displayWarningBanner(true)
+
+    if (websocket && websocket.readyState === WebSocket.OPEN) {
+        sendMessage({
+            type: 'stream-paused',
+            streamId: currentStreamId
+        });
+        console.log('Sent pause message via WebSocket');
+    } else {
+        console.error('WebSocket not connected, cannot send pause message');
+    }
+
+    playPauseButtonIcon.src = playPauseButtonIcon.src.replace('pause-icon.svg', 'play-icon.svg');
+    playPauseButtonIcon.alt = "Play";
+
+    pausedOverlay.style.display = 'flex';
+    videoPreview.style.display = 'none';
+
+    if (window.localVideoTrack && window.localAudioTrack) {
+        window.localVideoTrack.setEnabled(false);
+        if (!window.isMuted) {
+            toggleMute();
+        } else {
+            mutedPriorToPause = true;
+        }
+        muteButton.disabled = true;
+    }
+}
+
 function togglePlayPause() {
     const isPaused = playPauseButtonIcon.alt === "Pause";
 
@@ -329,7 +359,8 @@ function monitorMediaTracks() {
             const trackType = track.kind; // 'audio' or 'video'
             console.log("Lost input from: " + trackType);
 
-            togglePlayPause();
+            pauseStreamForError();
+            toggleServerPlayPause();
 
             if (trackType === 'video') {
                 console.log("Video Disconnected");
