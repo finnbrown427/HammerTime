@@ -28,11 +28,16 @@
                         <label class="form-label mb-1">Top Up Amount</label>
                         <div class="form-text">Please enter a whole number value between $5 and $1000.</div>
                     </div>
-                    <div class="position-relative" style="width: 150px;">
-                        <span style="position: absolute; top: 50%; left: 1px; transform: translateY(-50%); color: #6c757d;">$</span>
-                        <input id="top-up-amount" name="top-up-amount"
-                               th:class="${topUpAmountError != null ? 'form-control is-invalid' : 'form-control'}"
-                               placeholder="XX" min="5" max="1000" th:value="${topUpAmount}" style="padding-left: 20px;">
+                    <div class="input-group" style="width: 150px;">
+                        <span class="input-group-text">$</span>
+                        <input id="top-up-amount"
+                               name="top-up-amount"
+                               type="number"
+                               class="form-control"
+                               placeholder="XX"
+                               min="5"
+                               max="1000"
+                               th:value="${topUpAmount}">
                         <div class="invalid-feedback" th:if="${topUpAmountError}" th:text="${topUpAmountError}"></div>
                     </div>
                 </div>
@@ -120,6 +125,8 @@
         const form        = document.getElementById('payment-form');
         const nameEl      = document.getElementById('card-holder-name');
         const amountEl    = document.getElementById('top-up-amount');
+        amountEl.addEventListener('input', validateAmount);
+        amountEl.addEventListener('blur', validateAmount);
         const submitBtn   = document.getElementById('submit-button');
         const confirmBtn  = document.getElementById('confirm-pay-btn');
 
@@ -144,6 +151,38 @@
             setError(errExp,  '');
             setError(errCvc,  '');
         }
+
+        function getAmountErrorEl() {
+            let err = amountEl.nextElementSibling;
+            if (!err || !err.classList.contains('invalid-feedback')) {
+                err = document.createElement('div');
+                err.className = 'invalid-feedback';
+                amountEl.parentElement.appendChild(err);
+            }
+            return err;
+        }
+
+        function validateAmount() {
+            const val = amountEl.value.trim();
+            const num = Number(val);
+            const err = getAmountErrorEl();
+
+            const valid =
+                Number.isInteger(num) &&
+                num >= 5 &&
+                num <= 1000;
+
+            if (!valid) {
+                amountEl.classList.add('is-invalid');
+                err.textContent = 'Please enter a whole number between $5 and $1000.';
+                return false;
+            }
+
+            amountEl.classList.remove('is-invalid');
+            err.textContent = '';
+            return true;
+        }
+
 
         function validateName() {
             const v = nameEl.value.trim();
@@ -201,11 +240,10 @@
         form.addEventListener('submit', (e) => {
             e.preventDefault();
 
-            const nameOK = validateName();
+            const nameOK   = validateName();
+            const amountOK = validateAmount();
 
-            let numOK = true, expOK = true, cvcOK = true;
-
-            numOK = errNum.textContent === '' && (cardNumber._complete === true);
+            let numOK = errNum.textContent === '' && (cardNumber._complete === true);
             if (!numOK) {
                 setError(errNum, 'Please enter a valid card number between 13 and 19 digits');
                 cardNumberDiv.classList.add('is-invalid');
@@ -213,7 +251,7 @@
                 cardNumberDiv.classList.remove('is-invalid');
             }
 
-            expOK = errExp.textContent === '' && (cardExpiry._complete === true);
+            let expOK = errExp.textContent === '' && (cardExpiry._complete === true);
             if (!expOK) {
                 setError(errExp, 'Please enter a valid expiry date in MM/YY format and ensure it is not expired');
                 cardExpiryDiv.classList.add('is-invalid');
@@ -221,7 +259,7 @@
                 cardExpiryDiv.classList.remove('is-invalid');
             }
 
-            cvcOK = errCvc.textContent === '' && (cardCvc._complete === true);
+            let cvcOK = errCvc.textContent === '' && (cardCvc._complete === true);
             if (!cvcOK) {
                 setError(errCvc, 'Please enter a valid CVC/CVV (3 or 4 digits).');
                 cardCvcDiv.classList.add('is-invalid');
@@ -229,14 +267,16 @@
                 cardCvcDiv.classList.remove('is-invalid');
             }
 
-            if (!(nameOK && numOK && expOK && cvcOK)) {
+            if (!(nameOK && amountOK && numOK && expOK && cvcOK)) {
                 return;
             }
 
-            const amount = amountEl.value;
+            const amount = amountEl.value.trim();
             document.getElementById('confirm-amount').textContent = `$${amount}`;
 
-             const masked = (cardNumber && cardNumber._value) ? ('**** **** **** ' + String(cardNumber._value).slice(-4)) : '**** **** **** ••••';
+            const masked = (cardNumber && cardNumber._value)
+                ? ('**** **** **** ' + String(cardNumber._value).slice(-4))
+                : '**** **** **** ••••';
             document.getElementById('confirm-card-number').textContent = masked;
             document.getElementById('confirm-card-name').textContent   = nameEl.value || '—';
 
@@ -244,7 +284,9 @@
             confirmationModal.show();
         });
 
-         confirmBtn.addEventListener('click', async () => {
+
+
+        confirmBtn.addEventListener('click', async () => {
              confirmBtn.disabled = true;
              const overlay = document.getElementById('loading-overlay');
              let contextPath = /*[[@{/}]]*/ '';
@@ -306,11 +348,10 @@
                     try {
                         const res = await fetch(`${contextPath}updateWalletBalance?amount=${amount}`, {
                             method: 'POST',
-                            headers: {[csrfHeader]: csrfToken} // no Content-Type needed
+                            headers: {[csrfHeader]: csrfToken}
                         });
                         if (!res.ok) {
                             console.error('Wallet update failed', res.status);
-                            // optionally show a toast/error here
                         }
                     } finally {
                         window.location.href = contextPath + 'profile';
