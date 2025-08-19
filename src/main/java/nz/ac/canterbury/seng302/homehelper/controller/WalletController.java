@@ -6,7 +6,6 @@ import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
-import nz.ac.canterbury.seng302.homehelper.validation.PaymentValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
@@ -30,15 +29,6 @@ public class WalletController {
     public WalletController(AccountService accountService, EmailService emailService){
         this.accountService = accountService;
         this.emailService = emailService;
-    }
-
-    /**
-     * Endpoint for Stripe Spike example implementation.
-     * @return stripe example implementation page
-     */
-    @GetMapping("/StripeSpike")
-    public String getStripeSpike() {
-        return "stripeImplementation";
     }
 
     /**
@@ -69,8 +59,6 @@ public class WalletController {
                                       @RequestParam(name = "top-up-amount", required = false) String topUpAmount,
                                       Model model) {
         logger.info("POST /topUp/submit");
-
-        PaymentValidator validator = new PaymentValidator();
 
         model.addAttribute("cardNumber", "");
         model.addAttribute("cardHolderName", cardHolderName);

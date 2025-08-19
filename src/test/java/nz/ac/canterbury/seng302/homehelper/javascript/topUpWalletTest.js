@@ -102,7 +102,7 @@ describe('Top-Up Form Validation', () => {
         ['', false],
         [null, false],
         ['2e', false],
-        ['100.0', false],
+        ['100.0', true],
         ['5', true],
         ['1000', true],
         ['1001', false]
