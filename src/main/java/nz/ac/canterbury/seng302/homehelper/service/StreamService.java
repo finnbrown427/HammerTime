@@ -31,6 +31,7 @@ public class StreamService {
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
     private final int TEN_MINUTE_TIMEOUT = 600;
     private final int NINE_MINUTE_TIMEOUT = 540;
+    private final int MS_PER_S = 1000;
     private final StreamNotifier notifier;
 
     @Autowired
@@ -260,7 +261,7 @@ public class StreamService {
     public void checkStreamPauseBannerWarning(Long streamId) {
         Livestream livestream = streamRepository.findById(streamId).orElse(null);
         if (livestream != null && livestream.getTimeOfPause() != null) {
-            if (System.currentTimeMillis() >= livestream.getTimeOfPause() + (NINE_MINUTE_TIMEOUT * 1000)) {
+            if (System.currentTimeMillis() >= livestream.getTimeOfPause() + (NINE_MINUTE_TIMEOUT * MS_PER_S)) {
                 notifier.updateStreamerWithPauseWarningBanner(livestream.getId());
             }
         }
@@ -274,7 +275,7 @@ public class StreamService {
     public void checkStreamPauseTimeout(Long streamId) {
         Livestream livestream = streamRepository.findById(streamId).orElse(null);
         if (livestream != null && livestream.getTimeOfPause() != null) {
-            if (System.currentTimeMillis() >= livestream.getTimeOfPause() + (TEN_MINUTE_TIMEOUT * 1000)) {
+            if (System.currentTimeMillis() >= livestream.getTimeOfPause() + (TEN_MINUTE_TIMEOUT * MS_PER_S)) {
                 notifier.updateStreamerWithStreamEnd(livestream.getId());
             }
         }

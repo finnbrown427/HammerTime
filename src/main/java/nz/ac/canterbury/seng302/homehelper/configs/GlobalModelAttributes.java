@@ -22,6 +22,7 @@ public class GlobalModelAttributes {
     private final StreamService streamService;
 
     private final int NINE_MINUTE_TIMEOUT = 540;
+    private final int MS_PER_S = 1000;
 
 
     public GlobalModelAttributes(TagService tagService, AccountService accountService, StreamService streamService) {
@@ -74,6 +75,12 @@ public class GlobalModelAttributes {
         return false;
     }
 
+    /**
+     * Any time a controller method is invoked, before it returns,
+     * the result of this method will be added to the Model under
+     * the name “livestreamPauseWarning”.
+     * This is used to check if the livestream has been paused for more than 9 minutes
+     */
     @ModelAttribute("livestreamPauseWarning")
     public boolean isCurrentAccountStreamingPausedTooLong() {
         String email = accountService.getCurrentUserEmail();
@@ -81,7 +88,7 @@ public class GlobalModelAttributes {
         if (account != null) {
             Livestream livestream = streamService.getStreamByAccountId(account.getId());
             if (livestream != null && livestream.getTimeOfPause() != null) {
-                return System.currentTimeMillis() >= livestream.getTimeOfPause() + (NINE_MINUTE_TIMEOUT * 1000);
+                return System.currentTimeMillis() >= livestream.getTimeOfPause() + (NINE_MINUTE_TIMEOUT * MS_PER_S);
             }
         }
         return false;
