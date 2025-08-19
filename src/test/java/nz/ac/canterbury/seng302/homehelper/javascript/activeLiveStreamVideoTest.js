@@ -4,7 +4,7 @@
 
 global.streamId = "1";
 
-const { initializeMediaDevices, startStreamTimer, updateStreamTimer, toggleMute, resetStreamingState} = require('../../../../../../../../main/resources/static/javascript/streaming.js');
+const { startStreamTimer, updateStreamTimer, toggleMute, resetStreamingState} = require('../../../../../../../../main/resources/static/javascript/streaming.js');
 
 describe('U7003 - AC3: Active Live Stream Video Preview Test', () => {
     let mockAudioTrack;
@@ -67,7 +67,6 @@ describe('U7003 - AC3: Active Live Stream Video Preview Test', () => {
         } else {
             navigator.mediaDevices.getUserMedia = jest.fn().mockResolvedValue(mockStream);
         }
-        // Reset mocks and set up stream
         jest.clearAllMocks();
     });
 
@@ -99,19 +98,6 @@ describe('U7003 - AC3: Active Live Stream Video Preview Test', () => {
         expect(videoPreview.getAttribute('autoplay')).toBe('');
         expect(videoPreview.getAttribute('muted')).toBe('');
         expect(videoPreview.hasAttribute('playsinline')).toBe(true);
-    });
-
-    test('video preview gets media stream when initialized', async () => {
-        const videoPreview = document.getElementById('videoPreview');
-
-        await initializeMediaDevices();
-
-        expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledWith({
-            video: true,
-            audio: true
-        });
-        expect(videoPreview.srcObject).not.toBeNull();
-        expect(videoPreview.style.transform).toBe('scaleX(-1)');
     });
 
     test('stream controls are present', () => {

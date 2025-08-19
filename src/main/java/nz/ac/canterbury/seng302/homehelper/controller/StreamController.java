@@ -16,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -432,6 +433,29 @@ public class StreamController {
             return ResponseEntity.notFound().build();
         }
 
+        return ResponseEntity.ok().build();
+    }
+
+    /**
+     * Sets the isErrored state of a livestream.
+     * @param streamId ID of the stream to set isErrored
+     * @param isErrored boolean indicating whether the stream is errored or not
+     * @return ResponseEntity indicating success or failure
+     */
+    @PostMapping("/stream/set-is-errored")
+    @ResponseBody
+    @Transactional
+    public ResponseEntity<Void> setIsErrored(@RequestParam(name = "streamId") Long streamId, @RequestParam boolean isErrored) {
+        Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
+        if (!streamService.userOwnsStream(accountId, streamId)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        Livestream livestream = streamService.getStreamById(streamId);
+        if (livestream == null) {
+            logger.error("Stream with ID {} not found.", streamId);
+            return ResponseEntity.notFound().build();
+        }
+        streamService.setStreamErrored(livestream, isErrored);
         return ResponseEntity.ok().build();
     }
 }

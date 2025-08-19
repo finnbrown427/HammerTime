@@ -94,5 +94,29 @@ public class GlobalModelAttributes {
         return false;
     }
 
+    @ModelAttribute("livestreamInputLoss")
+    public boolean isCurrentAccountStreamingInputLoss() {
+        String email = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountByEmail(email);
+        if (account != null) {
+            Livestream livestream = streamService.getStreamByAccountId(account.getId());
+            if (livestream != null) {
+                return livestream.isErrored();
+            }
+        }
+        return false;
+    }
 
+    @ModelAttribute("inputLossLivestreamID")
+    public Long getInputLossLivestreamID() {
+        String email = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountByEmail(email);
+        if (account != null) {
+            Livestream livestream = streamService.getStreamByAccountId(account.getId());
+            if (livestream != null && livestream.isErrored()) {
+                return livestream.getId();
+            }
+        }
+        return null;
+    }
 }

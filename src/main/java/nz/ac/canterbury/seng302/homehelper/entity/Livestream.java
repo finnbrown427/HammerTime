@@ -63,6 +63,9 @@ public class Livestream {
     @Column
     private Long timeOfPause;
 
+    @Column
+    private boolean isErrored = false;
+
     /**
      * JPA required no-args constructor
      */
@@ -191,5 +194,13 @@ public class Livestream {
 
     public void setStartTime(long startTime) {
         this.startTime = startTime;
+    }
+
+    public boolean isErrored() {
+        return isErrored;
+    }
+
+    public void setErrored(boolean errored) {
+        this.isErrored = errored;
     }
 }
