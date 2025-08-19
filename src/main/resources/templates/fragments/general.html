@@ -64,12 +64,12 @@
 
             <div th:if="${livestreamInputLoss} and ${!(isOnStreamPage ?: false)}"
                  class="mustard-banner">
-                Stream is paused, please check your connected devices and network. Click {here} to go back to your stream.
+                Stream is paused, please check your connected devices and network. Click <a th:href="@{/stream/{id}(id=${inputLossLivestreamID})}">here</a> to go back to your stream.
             </div>
 
             <div id="livestream-input-loss-banner" th:if="${(isOnStreamPage ?: false)}" th:style="${livestreamInputLoss} ? '' :'display: none;'"
                  class="mustard-banner">
-                Stream is paused, please check your connected devices and network. Click {here} to go back to your stream.
+                Stream is paused, please check your connected devices and network. Click <a th:href="@{/stream/{id}(id=${inputLossLivestreamID})}">here</a> to go back to your stream.
             </div>
     </div>
 

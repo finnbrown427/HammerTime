@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
@@ -16,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -28,6 +30,9 @@ public class StreamController {
 
     @Autowired
     private AgoraTokenController agoraTokenController;
+
+    @Autowired
+    private EntityManager entityManager;
 
     private final AuthenticationService authenticationService = new AuthenticationService();
     Logger logger = LoggerFactory.getLogger(HomePageController.class);
@@ -437,6 +442,7 @@ public class StreamController {
 
     @PostMapping("/stream/set-is-errored")
     @ResponseBody
+    @Transactional
     public ResponseEntity<Void> setIsErrored(@RequestParam(name = "streamId") Long streamId, @RequestParam boolean isErrored) {
         Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
         if (!streamService.userOwnsStream(accountId, streamId)) {
@@ -447,9 +453,7 @@ public class StreamController {
             logger.error("Stream with ID {} not found.", streamId);
             return ResponseEntity.notFound().build();
         }
-        logger.info("Setting isErrored for stream with ID {} to {}", streamId, isErrored);
-
-        streamService.saveStream(livestream, isErrored);
+        streamService.setStreamErrored(livestream, isErrored);
         return ResponseEntity.ok().build();
     }
 }

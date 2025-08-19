@@ -11,6 +11,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 
 import java.util.List;
@@ -281,12 +282,8 @@ public class StreamService {
         }
     }
 
-    public void saveStream(Livestream livestream, boolean isErrored) {
+    public void setStreamErrored(Livestream livestream, boolean isErrored) {
         livestream.setErrored(isErrored);
         streamRepository.save(livestream);
-        logger.info("Saved stream {}", livestream.getStreamTitle());
-        Livestream livestream2 = streamRepository.findById(livestream.getId()).orElse(null);
-        assert livestream2 != null;
-        logger.info("Stream {} isErrored: {}", livestream.getStreamTitle(), livestream2.isErrored());
     }
 }
