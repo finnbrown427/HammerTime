@@ -66,9 +66,25 @@
                     </div>
                 </div>
 
-                <div class="d-flex mt-4">
-                    <button type="submit" id="submit-button" class="btn submission-button">Submit</button>
-                    <a th:href="@{/profile}" class="btn secondary-button ms-2">Cancel</a>
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <div>
+                        <button type="submit" id="submit-button" class="btn submission-button">Submit</button>
+                        <a th:href="@{/profile}" class="btn secondary-button ms-2">Cancel</a>
+                    </div>
+                    <button type="button"
+                            class="btn btn-dark"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="FOR STRIPE TESTING PURPOSES,
+                        YOU CAN USE THE TEST CARD NUMBER 4242 4242 4242 4242
+                        WITH ANY FUTURE EXPIRY DATE AND ANY CVC.
+                        THIS IS A MOCK ENVIRONMENT ONLY.
+
+                        NOTICE THAT CVC AND CVV WILL CHANGE DYNAMICALLY DEPENDING ON THE CARD TYPE.
+                        THIS STRIPE VALIDATION AND MESSAGE HAS BEEN APPROVED BY THE PO.">
+
+                        NOTE FOR TESTERS - HOVER OVER ME
+                    </button>
                 </div>
             </form>
         </div>
@@ -364,5 +380,16 @@
         });
     });
 </script>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function(){
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+    });
+</script>
+
 </body>
 </html>

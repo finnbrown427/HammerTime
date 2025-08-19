@@ -91,10 +91,10 @@ public class WalletController {
 
         String username = authentication.getName();
         Account account = accountService.getAccountByEmail(username);
-        Long accountID = account.getId();
+
 
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
-            accountService.updateWalletBalance(accountID, amount);
+            accountService.updateWalletBalance(account.getId(), amount);
         } else {
             logger.warn("Unauthorized access attempt to update wallet balance");
             return ResponseEntity.status(403).build();

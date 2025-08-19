@@ -48,7 +48,7 @@ public class WalletControllerIntegrationTest {
     @ParameterizedTest
     @CsvSource({
             "100, 1, 1.00",
-            "300, 2, 2.00",
+            "200, 2, 2.00",
             "700, 7, 7.00"
     })
     @WithMockUser(username = JACK_EMAIL, password = TEST_PASSWORD, roles = "CONFIRMED")
@@ -78,12 +78,12 @@ public class WalletControllerIntegrationTest {
 
     @Test
     @WithMockUser(username = JACK_EMAIL, password = TEST_PASSWORD, roles = "CONFIRMED")
-    void multipleTopUps_Accumulate() throws Exception {
+    void testWalletUpdate_MultipleUpdate_AmountCorrectlyAccumulates() throws Exception {
         Account user = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD, USERNAME);
         user.grantAuthority("ROLE_CONFIRMED");
         accountService.addAccount(user);
         int amount1 = 100;
-        int amount2 = 100;
+        int amount2 = 300;
 
         mockMvc.perform(post("/updateWalletBalance").param("amount", Integer.toString(amount1)).with(csrf()))
                 .andExpect(status().isOk());
@@ -99,14 +99,18 @@ public class WalletControllerIntegrationTest {
                 .andExpect(content().string(containsString("Wallet Balance: $<span>4.00")));
     }
 
-
     @Test
-    void unauthenticatedUser_IsRedirectedToLogin() throws Exception {
-         mockMvc.perform(post("/updateWalletBalance")
-                        .param("amount", "100")
-                        .with(csrf()))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrlPattern("**/login"));
+    @WithMockUser(username = JACK_EMAIL, password = TEST_PASSWORD, roles = "CONFIRMED")
+    void postWithoutCsrf_IsForbidden() throws Exception {
+        Account user = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD, USERNAME);
+        user.grantAuthority("ROLE_CONFIRMED");
+        accountService.addAccount(user);
+
+        mockMvc.perform(post("/updateWalletBalance")
+                        .param("amount", "100"))
+                .andExpect(status().isForbidden());
+
+        assertEquals(0L, accountService.getAccountByEmail(JACK_EMAIL).getWalletBalance());
     }
 
 
