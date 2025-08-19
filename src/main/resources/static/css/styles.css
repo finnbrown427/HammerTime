@@ -26,7 +26,7 @@ label {
     background: white;
     color: black;
     width: 190px;
-    box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
+    box-shadow: 2px 3px 3px 0 rgba(0,0,0,0.5);
 }
 .navbar-browse-button:hover {
     background: #b3b3b3;
@@ -36,7 +36,7 @@ label {
     background: white;
     color: black;
     width: 130px;
-    box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
+    box-shadow: 2px 3px 3px 0 rgba(0,0,0,0.5);
 }
 .navbar-button:hover {
     background: #b3b3b3;
@@ -266,7 +266,7 @@ label {
     min-width: 80px;
     background: #7D1D25;
     border: none;
-    box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
+    box-shadow: 2px 3px 3px 0 rgba(0,0,0,0.5);
     color: white;
 }
 .submission-button:hover {
@@ -296,7 +296,7 @@ label {
     min-width: 80px;
     background-color: #6c757d;
     border: none;
-    box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
+    box-shadow: 2px 3px 3px 0 rgba(0,0,0,0.5);
     color: white
 }
 .secondary-button:hover {
@@ -311,7 +311,7 @@ label {
     border: none;
     display: inline-block;
     white-space: nowrap;
-    box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
+    box-shadow: 2px 3px 3px 0 rgba(0,0,0,0.5);
     color: white;
 }
 .modal-submission-button:hover {
@@ -324,7 +324,7 @@ label {
     display: inline-block;
     white-space: nowrap;
     border: none;
-    box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
+    box-shadow: 2px 3px 3px 0 rgba(0,0,0,0.5);
     color: white
 }
 .modal-secondary-button:hover {
@@ -394,7 +394,7 @@ label {
     min-width: 80px;
     background: #ff0000;
     border: none;
-    box-shadow: 2px 3px 3px 0px rgba(0,0,0,0.5);
+    box-shadow: 2px 3px 3px 0 rgba(0,0,0,0.5);
     color: #ffffff;
 }
 .delete-button:hover {
@@ -555,8 +555,8 @@ label {
 
 .tag-input-wrapper {
     display: flex;
-    margin-top: 0px;
-    margin-bottom: 0px;
+    margin-top: 0;
+    margin-bottom: 0;
 }
 
 .tag-input-fullscreen {
@@ -569,7 +569,7 @@ label {
 }
 
 .tag-add-button {
-    margin-left: 0px;
+    margin-left: 0;
     margin-top: 16px;
     height: 30px;
     width: 30px;
@@ -618,7 +618,7 @@ label {
 
 .tag-li {
     position: relative;
-    padding: 0px 24px 0px 8px;
+    padding: 0 24px 0 8px;
     border: 2px solid #7D1D25;
     margin-top: 10px;
     border-radius: 0.25rem;
@@ -917,11 +917,11 @@ input:disabled {
     white-space: pre-wrap;
 }
 
-.task-description-details span{
-    white-space: break-spaces;
-    word-wrap: break-word;
+.task-description-details{
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: break-word;
     max-width: 700px;
-    overflow: hidden;
 }
 
 .task-name {
