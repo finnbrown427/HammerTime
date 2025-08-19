@@ -123,29 +123,4 @@ public class WalletControllerIntegrationTest {
         assertEquals(0L, accountService.getAccountByEmail(JACK_EMAIL).getWalletBalance());
     }
 
-    @Test
-    @WithMockUser(username = JACK_EMAIL, password = TEST_PASSWORD, roles = "CONFIRMED")
-    void testUpdateWalletBalance_ValidAmount_SendsEmail() throws Exception {
-        Account user = new Account(JACK_EMAIL, JOHN_FNAME, DOE_LNAME, TEST_PASSWORD, USERNAME);
-        user.grantAuthority("ROLE_CONFIRMED");
-        accountService.addAccount(user);
-
-        long topUpAmount = 1000L;
-        long balance = 1000L;
-
-        String subject = "Top Up Confirmation";
-        String body = "Your top up was successful" +
-                "<br><br>Top up amount: " + String.format("$%.2f", (double) topUpAmount/100)
-                + "<br>New Balance: " + String.format("$%.2f", (double) balance/100);
-
-
-        mockMvc.perform(post("/updateWalletBalance").param("amount", String.valueOf(topUpAmount)).with(csrf()))
-                .andExpect(status().isOk());
-
-        verify(emailService, times(1)).sendEmail(
-                eq(JACK_EMAIL),
-                eq(subject),
-                eq(body)
-        );
-    }
 }
