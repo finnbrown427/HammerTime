@@ -334,6 +334,9 @@ function displayWarningBanner (shouldDisplay = true) {
     const warningBanner = document.getElementById("livestream-ending-warning-banner")
     if (shouldDisplay) {
         warningBanner.style.display = 'block'
+        warningBanner.innerHTML= `
+                        Stream is paused, please check your connected devices and network. Click <a href=${streamInputLossPath}>here</a> to go back to your stream.
+                       `
     } else {
         warningBanner.style.display = 'none'
     }
