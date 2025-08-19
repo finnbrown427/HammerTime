@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
@@ -30,9 +29,6 @@ public class StreamController {
 
     @Autowired
     private AgoraTokenController agoraTokenController;
-
-    @Autowired
-    private EntityManager entityManager;
 
     private final AuthenticationService authenticationService = new AuthenticationService();
     Logger logger = LoggerFactory.getLogger(HomePageController.class);
