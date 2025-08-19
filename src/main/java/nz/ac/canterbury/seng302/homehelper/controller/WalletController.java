@@ -12,6 +12,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
+
 
 /** * Controller for handling wallet-related requests.
  * This controller provides endpoints for managing the user's wallet, such as topping up the wallet.
@@ -77,11 +79,15 @@ public class WalletController {
         return "topUpPage";
     }
 
+    /** * Endpoint to update the wallet balance.
+     * This endpoint is protected and can only be accessed by authenticated users with the "ROLE_CONFIRMED" role.
+     *
+     * @param amount The amount to be added to the wallet balance.
+     */
     @PostMapping("/updateWalletBalance")
-    public void updateWalletBalance(@RequestParam("amount") Long amount) {
+    public ResponseEntity<Void> updateWalletBalance(@RequestParam("amount") Long amount) {
         logger.info("POST /updateWalletBalance with amount: {}", amount);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-
 
         String username = authentication.getName();
         Account account = accountService.getAccountByEmail(username);
@@ -91,7 +97,10 @@ public class WalletController {
             accountService.updateWalletBalance(accountID, amount);
         } else {
             logger.warn("Unauthorized access attempt to update wallet balance");
+            return ResponseEntity.status(403).build();
         }
+        return ResponseEntity.ok().build();
+
     }
 
 

@@ -375,7 +375,7 @@ public class AccountService {
      * @param amount the amount to add to the wallet balance
      */
     public void updateWalletBalance(Long accountID, Long amount) {
-        amount = amount / 1000;
+        amount = amount / 100;
         Account account = getAccountById(accountID);
         if (account != null) {
             account.setWalletBalance(account.getWalletBalance() + amount.intValue());

@@ -33,7 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @SpringBootTest
 @WithMockUser
-public class StreamPaginationIntegrationTest {
+public class  StreamPaginationIntegrationTest {
 
     @Autowired
     private MockMvc mockMvc;
