@@ -1,9 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.validation.PaymentValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,10 +25,11 @@ public class WalletController {
     Logger logger = LoggerFactory.getLogger(WalletController.class);
     private final AuthenticationService authenticationService = new AuthenticationService();
     private final AccountService accountService;
+    private final EmailService emailService;
 
-
-    public WalletController(AccountService accountService){
+    public WalletController(AccountService accountService, EmailService emailService){
         this.accountService = accountService;
+        this.emailService = emailService;
     }
 
     /**
@@ -95,6 +98,7 @@ public class WalletController {
 
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             accountService.updateWalletBalance(account.getId(), amount);
+            sendTopUpEmail(amount, (long) account.getWalletBalance());
         } else {
             logger.warn("Unauthorized access attempt to update wallet balance");
             return ResponseEntity.status(403).build();
@@ -102,6 +106,22 @@ public class WalletController {
         return ResponseEntity.ok().build();
 
     }
+
+    /**
+     * Helper function to send email to user on successful stripe payment
+     * @param topUpValue amount increased by
+     * @param amount new total balance in cents
+     */
+    private void sendTopUpEmail(Long topUpValue, Long amount) {
+        logger.info("Sending top up email confirmation");
+        try {
+            String currentEmail = accountService.getCurrentUserEmail();
+            emailService.sendTopUpConfirmationEmail(currentEmail, topUpValue / 100, amount);
+        } catch (MessagingException e) {
+            logger.error("Unable to send top up email", e);
+        }
+    }
+
 
 
 
