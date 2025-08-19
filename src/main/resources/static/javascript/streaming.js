@@ -33,6 +33,7 @@ function pauseStreamForError() {
     displayInputLossBanner(true);
 
     updateServerStreamIsErrored(true);
+    playPauseButton.disabled = true;
 
     if (websocket && websocket.readyState === WebSocket.OPEN) {
         sendMessage({
