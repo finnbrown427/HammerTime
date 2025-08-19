@@ -23,17 +23,5 @@
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 
-<script>
-    window.addEventListener('DOMContentLoaded', (event) => {
-        const flashBanner = document.getElementById('flash-banner');
-        if (flashBanner) {
-            setTimeout(() => {
-                const alert = new bootstrap.Alert(flashBanner);
-                alert.close();
-            }, 3000); // 3 secs
-        }
-    });
-</script>
-
 <!-- JavaScript to toggle the search form visibility -->
 <script th:src="@{/javascript/searchBar.js}"> </script>

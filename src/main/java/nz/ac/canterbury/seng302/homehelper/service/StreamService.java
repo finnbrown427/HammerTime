@@ -3,9 +3,11 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.LivestreamState;
 import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
+import nz.ac.canterbury.seng302.homehelper.websocket.StreamNotifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -22,16 +24,20 @@ import java.util.concurrent.TimeUnit;
  * Service class for Livestream entities.
  */
 @Service
+@EnableScheduling
 public class StreamService {
-
     private final StreamRepository streamRepository;
     private final Logger logger = LoggerFactory.getLogger(StreamService.class);
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
     private final int TEN_MINUTE_TIMEOUT = 600;
+    private final int NINE_MINUTE_TIMEOUT = 540;
+    private final int MS_PER_S = 1000;
+    private final StreamNotifier notifier;
 
     @Autowired
-    public StreamService(StreamRepository streamRepository) {
+    public StreamService(StreamRepository streamRepository, StreamNotifier notifier) {
         this.streamRepository = streamRepository;
+        this.notifier = notifier;
     }
 
     /**
@@ -117,7 +123,7 @@ public class StreamService {
     }
 
     /**
-     * Returns whether or not a user currently has an active stream
+     * Returns whether a user currently has an active stream
      * @param userId id of user to check
      * @return true if the user is streaming, false otherwise
      */
@@ -200,12 +206,14 @@ public class StreamService {
     }
 
     /**
-     * Pauses a livestream by setting its state to paused.
+     * Pauses a livestream by setting its state to pause.
      * @param livestream the livestream to pause
      */
     public void pauseStream(Livestream livestream) {
         livestream.setIsActive(LivestreamState.PAUSED);
+        livestream.setTimeOfPause(System.currentTimeMillis());
         streamRepository.save(livestream);
+        streamPauseTimeouts(livestream);
         logger.info("Paused stream {}", livestream.getStreamTitle());
     }
 
@@ -215,6 +223,7 @@ public class StreamService {
      */
     public void resumeStream(Livestream livestream, int timePaused) {
         livestream.setIsActive(LivestreamState.ACTIVE);
+        livestream.setTimeOfPause(null);
         livestream.setStartTime(livestream.getStartTime() + timePaused);
         streamRepository.save(livestream);
         logger.info("Resumed stream {}", livestream.getStreamTitle());
@@ -230,5 +239,45 @@ public class StreamService {
         livestream.setStreamTabOpen(open);
         streamRepository.save(livestream);
         logger.info("Set stream tab open for stream {}", livestream.getStreamTitle());
+    }
+
+    /**
+     * Starts the two timeouts for when a stream is paused
+     * One will show a banner warning, the other removes the stream after
+     * a 10-minute pause
+     * @param livestream the livestream to set up schedulers for
+     */
+    public void streamPauseTimeouts(Livestream livestream) {
+        scheduler.schedule(() -> checkStreamPauseBannerWarning(livestream.getId()), NINE_MINUTE_TIMEOUT, TimeUnit.SECONDS);
+
+        scheduler.schedule(() -> checkStreamPauseTimeout(livestream.getId()), TEN_MINUTE_TIMEOUT, TimeUnit.SECONDS);
+    }
+
+    /**
+     * This function checks if the current time has been longer than 9 minutes
+     * If so, tells the streamer to display a warning banner
+     * @param streamId Livestream to check
+     */
+    public void checkStreamPauseBannerWarning(Long streamId) {
+        Livestream livestream = streamRepository.findById(streamId).orElse(null);
+        if (livestream != null && livestream.getTimeOfPause() != null) {
+            if (System.currentTimeMillis() >= livestream.getTimeOfPause() + (NINE_MINUTE_TIMEOUT * MS_PER_S)) {
+                notifier.updateStreamerWithPauseWarningBanner(livestream.getId());
+            }
+        }
+    }
+
+    /**
+     * This function checks if the current time has been longer than 10 minutes
+     * If so, tells the streamer to end stream
+     * @param streamId Livestream to check
+     */
+    public void checkStreamPauseTimeout(Long streamId) {
+        Livestream livestream = streamRepository.findById(streamId).orElse(null);
+        if (livestream != null && livestream.getTimeOfPause() != null) {
+            if (System.currentTimeMillis() >= livestream.getTimeOfPause() + (TEN_MINUTE_TIMEOUT * MS_PER_S)) {
+                notifier.updateStreamerWithStreamEnd(livestream.getId());
+            }
+        }
     }
 }

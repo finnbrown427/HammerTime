@@ -122,13 +122,12 @@
 
             <div id="livestreamBox" class="livestream_space">
                 <p id="viewerCount" class="viewer-count p-1 m-1" style="z-index: 1000; color: black"><img class="m-1 align-content-center" th:src="@{/images/eye-fill.svg}" alt="viewcount">   0</p>
-                <!-- Overlay appears only if livestream is paused -->
                 <div th:if="${livestream.isActive.getValue() == 3}" class="paused-overlay">
                     Livestream Paused
                 </div>
 
-                <video th:if="${livestream.isMockData}" style="width: 100%; height: auto; object-fit: contain;" th:id="videoPreview" th:src="@{${livestream.mockFilePath}}" autoplay loop playsinline></video>
-                <video th:if="${!livestream.isMockData}" style="width: 100%; height: auto; object-fit: contain; transform: scaleX(-1);" th:id="videoPreview" autoplay loop playsinline></video>
+                <video th:if="${livestream.isMockData}" style="width: 100%; height: auto; max-height: 80vw; object-fit: contain;" th:id="videoPreview" th:src="@{${livestream.mockFilePath}}" autoplay loop playsinline></video>
+                <video th:if="${!livestream.isMockData}" style="width: 100%; height: auto; max-height: 80vw; object-fit: contain; transform: scaleX(-1);" th:id="videoPreview" autoplay loop playsinline></video>
             </div>
 
             <div>

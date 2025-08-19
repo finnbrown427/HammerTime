@@ -51,6 +51,16 @@
                  class="mustard-banner">
                 You are currently streaming
             </div>
+
+            <div th:if="${livestreamPauseWarning} and ${!(isOnStreamPage ?: false)}"
+                 class="mustard-banner">
+                Stream will end in 1 minute if not resumed
+            </div>
+
+            <div id="livestream-ending-warning-banner" th:if="${(isOnStreamPage ?: false)}" th:style="${livestreamPauseWarning} ? '' :'display: none;'"
+                 class="mustard-banner">
+                Stream will end in 1 minute if not resumed
+            </div>
     </div>
 
 
@@ -139,7 +149,6 @@
 
         <script th:inline="javascript">
             const { isPrivateAccount } = window.AccountState;
-            console.log(isPrivateAccount)
 
             document.addEventListener("DOMContentLoaded", function () {
                 // Logic to handle warning modal if account is private
