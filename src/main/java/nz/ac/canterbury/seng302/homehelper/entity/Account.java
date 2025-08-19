@@ -82,6 +82,9 @@ public class Account {
     @Column(nullable = false)
     private boolean isPrivate;
 
+    @Column(nullable = true)
+    private int walletBalance = 0;
+
     protected Account() {
         // JPA empty constructor
     }
@@ -194,6 +197,14 @@ public class Account {
 
     public void setIsPrivate(boolean isPrivate) {
         this.isPrivate = isPrivate;
+    }
+
+    public void setWalletBalance(int walletBalance) {
+        this.walletBalance = walletBalance;
+    }
+
+    public int getWalletBalance() {
+        return walletBalance;
     }
 
     @Override
