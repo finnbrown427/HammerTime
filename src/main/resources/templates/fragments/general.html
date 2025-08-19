@@ -52,7 +52,7 @@
                 You are currently streaming
             </div>
 
-            <div th:if="${livestreamPauseWarning} and ${!(isOnStreamPage ?: false)}"
+            <div th:if="${isCurrentAccountStreaming} and ${!(isOnStreamPage ?: false)} and ${!livestreamInputLoss}"
                  class="mustard-banner">
                 Stream will end in 1 minute if not resumed
             </div>
