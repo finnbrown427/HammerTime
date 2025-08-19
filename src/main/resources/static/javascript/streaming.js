@@ -325,6 +325,9 @@ function displayInputLossBanner(shouldDisplay) {
     const inputLossBanner = document.getElementById("livestream-input-loss-banner")
     if (shouldDisplay) {
         inputLossBanner.style.display = 'block'
+        inputLossBanner.innerHTML= `
+                        Stream is paused, please check your connected devices and network. Click <a href=${streamInputLossPath}>here</a> to go back to your stream.
+                       `
     } else {
         inputLossBanner.style.display = 'none'
     }
@@ -334,9 +337,6 @@ function displayWarningBanner (shouldDisplay = true) {
     const warningBanner = document.getElementById("livestream-ending-warning-banner")
     if (shouldDisplay) {
         warningBanner.style.display = 'block'
-        warningBanner.innerHTML= `
-                        Stream is paused, please check your connected devices and network. Click <a href=${streamInputLossPath}>here</a> to go back to your stream.
-                       `
     } else {
         warningBanner.style.display = 'none'
     }
@@ -465,25 +465,27 @@ document.addEventListener('DOMContentLoaded', () => {
     document.head.appendChild(style);
 
     let shouldDisplayStream = true
-    if (liveStreamActiveStatus === 3) {
+    if (liveStreamActiveStatus === 3 || isLivestreamErrored) {
         shouldDisplayStream = false
     }
 
-    initializeMediaDevices(shouldDisplayStream)
-        .then(initializeAgora).then(() => {
-        // Check if the livestream was paused (status 3 = PAUSED)
-        if (liveStreamActiveStatus === 3) {
-            const isAlreadyPaused = playPauseButtonIcon.alt === "Play";
-            if (!isAlreadyPaused) {
-                togglePlayPause();
-                amMuted = true;
+    if (!isLivestreamErrored) {
+        initializeMediaDevices(shouldDisplayStream)
+            .then(initializeAgora).then(() => {
+            // Check if the livestream was paused (status 3 = PAUSED)
+            if (liveStreamActiveStatus === 3) {
+                const isAlreadyPaused = playPauseButtonIcon.alt === "Play";
+                if (!isAlreadyPaused) {
+                    togglePlayPause();
+                    amMuted = true;
+                }
             }
-        }
 
-        monitorMediaTracks();
+            monitorMediaTracks();
 
-    }).then(startStreaming).then(updateServerStreamIsErrored(false)); // todo add .then(post to server saying that isErrored is false)
-    startStreamTimer();
+        }).then(startStreaming); // todo add .then(post to server saying that isErrored is false)
+        startStreamTimer();
+    }
 
     playPauseButton.addEventListener("click", () => {
         togglePlayPause()

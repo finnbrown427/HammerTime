@@ -194,7 +194,10 @@
     const togglePausePath = /*[[@{/stream/toggle-pause}]]*/ '';
     const discoverLivestreamsPath = /*[[@{/discoverLivestream}]]*/ '';
     const setIsErroredPath = /*[[@{/stream/set-is-errored}]]*/ '';
-    const streamInputLossPath = /*[[@{/stream/{id}(id=${streamId})}]]*/ '';
+    let streamInputLossPath = /*[[@{/stream}]]*/ '';
+    streamInputLossPath += "/" + streamId;
+
+    const isLivestreamErrored = /*[[${livestream.isErrored}]]*/ false;
 
     const liveStreamActiveStatus = /*[[${livestream.isActive.getValue()}]]*/ 0;
 </script>
