@@ -434,4 +434,22 @@ public class StreamController {
 
         return ResponseEntity.ok().build();
     }
+
+    @PostMapping("/stream/set-is-errored")
+    @ResponseBody
+    public ResponseEntity<Void> setIsErrored(@RequestParam(name = "streamId") Long streamId, @RequestParam boolean isErrored) {
+        Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
+        if (!streamService.userOwnsStream(accountId, streamId)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        Livestream livestream = streamService.getStreamById(streamId);
+        if (livestream == null) {
+            logger.error("Stream with ID {} not found.", streamId);
+            return ResponseEntity.notFound().build();
+        }
+        logger.info("Setting isErrored for stream with ID {} to {}", streamId, isErrored);
+
+        streamService.saveStream(livestream, isErrored);
+        return ResponseEntity.ok().build();
+    }
 }

@@ -13,8 +13,26 @@ const videoPreview = document.getElementById('videoPreview');
 let mutedPriorToPause = false;
 let amMuted = false;
 
+function updateServerStreamIsErrored(isErrored) {
+    fetch(setIsErroredPath, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRF-TOKEN': csrf_token
+        },
+        body: new URLSearchParams({
+            streamId: currentStreamId,
+            isErrored: isErrored
+        })
+    }).catch(err => {
+        console.error('Error setting stream as errored:', err);
+    })
+}
+
 function pauseStreamForError() {
-    displayWarningBanner(true)
+    displayInputLossBanner(true);
+
+    updateServerStreamIsErrored(true);
 
     if (websocket && websocket.readyState === WebSocket.OPEN) {
         sendMessage({
@@ -302,6 +320,15 @@ function handleWebSocketMessageStreamer(message) {
     }
 }
 
+function displayInputLossBanner(shouldDisplay) {
+    const inputLossBanner = document.getElementById("livestream-input-loss-banner")
+    if (shouldDisplay) {
+        inputLossBanner.style.display = 'block'
+    } else {
+        inputLossBanner.style.display = 'none'
+    }
+}
+
 function displayWarningBanner (shouldDisplay = true) {
     const warningBanner = document.getElementById("livestream-ending-warning-banner")
     if (shouldDisplay) {
@@ -451,7 +478,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         monitorMediaTracks();
 
-    }).then(startStreaming);
+    }).then(startStreaming).then(updateServerStreamIsErrored(false)); // todo add .then(post to server saying that isErrored is false)
     startStreamTimer();
 
     playPauseButton.addEventListener("click", () => {

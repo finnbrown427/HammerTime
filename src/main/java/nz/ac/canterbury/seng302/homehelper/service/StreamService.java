@@ -280,4 +280,13 @@ public class StreamService {
             }
         }
     }
+
+    public void saveStream(Livestream livestream, boolean isErrored) {
+        livestream.setErrored(isErrored);
+        streamRepository.save(livestream);
+        logger.info("Saved stream {}", livestream.getStreamTitle());
+        Livestream livestream2 = streamRepository.findById(livestream.getId()).orElse(null);
+        assert livestream2 != null;
+        logger.info("Stream {} isErrored: {}", livestream.getStreamTitle(), livestream2.isErrored());
+    }
 }

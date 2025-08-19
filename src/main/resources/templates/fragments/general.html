@@ -61,6 +61,16 @@
                  class="mustard-banner">
                 Stream will end in 1 minute if not resumed
             </div>
+
+            <div th:if="${livestreamInputLoss} and ${!(isOnStreamPage ?: false)}"
+                 class="mustard-banner">
+                Stream is paused, please check your connected devices and network. Click {here} to go back to your stream.
+            </div>
+
+            <div id="livestream-input-loss-banner" th:if="${(isOnStreamPage ?: false)}" th:style="${livestreamInputLoss} ? '' :'display: none;'"
+                 class="mustard-banner">
+                Stream is paused, please check your connected devices and network. Click {here} to go back to your stream.
+            </div>
     </div>
 
 
