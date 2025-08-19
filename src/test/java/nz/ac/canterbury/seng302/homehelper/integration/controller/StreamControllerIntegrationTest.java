@@ -17,6 +17,7 @@ import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
@@ -89,6 +90,7 @@ public class StreamControllerIntegrationTest {
         mockResponseBody.put("uid", 0);
         mockResponseBody.put("expireTime", 123456789);
 
+        Mockito.doNothing().when(streamService).streamPauseTimeouts(any(Livestream.class));
         doReturn(ResponseEntity.ok(mockResponseBody))
                 .when(agoraTokenController)
                 .generateTokenGet(anyString(), anyInt(), anyString(), anyInt());
@@ -262,6 +264,7 @@ public class StreamControllerIntegrationTest {
         Livestream livestream = new Livestream();
         livestream.setStartTime(System.currentTimeMillis());
         livestream.setId(streamId);
+        livestream.setIsActive(LivestreamState.ACTIVE);
 
         when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(true);
         when(streamService.getStreamById(streamId)).thenReturn(livestream);
@@ -625,66 +628,5 @@ public class StreamControllerIntegrationTest {
 
         verify(streamService, never()).pauseStream(any());
         verify(streamService, never()).resumeStream(any(), anyInt());
-    }
-
-    @Test
-    @WithMockUser(roles = "CONFIRMED")
-    void testToggleStreamTabOpen_UserDoesNotOwnStream_HTTPStatusForbiddenReturned() throws Exception {
-        long streamId = 1L;
-        MockHttpSession session = new MockHttpSession();
-
-        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
-        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
-        when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(false);
-
-        mockMvc.perform(post("/stream/toggle-tab-open")
-                        .param("streamId", String.valueOf(streamId))
-                        .session(session)
-                        .with(csrf()))
-                .andExpect(status().isForbidden());
-    }
-
-    @Test
-    @WithMockUser(roles = "CONFIRMED")
-    void testToggleStreamTabOpen_UserOwnsStreamAndStreamCurrentlyHasStreamTabOpen_StreamTabOpenToggledToFalse() throws Exception {
-        long streamId = 4L;
-        MockHttpSession session = new MockHttpSession();
-        Livestream livestream = mock(Livestream.class);
-
-        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
-        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
-        when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(true);
-        when(streamService.getStreamById(streamId)).thenReturn(livestream);
-        when(livestream.getStreamTabOpen()).thenReturn(true);
-
-        mockMvc.perform(post("/stream/toggle-tab-open")
-                        .param("streamId", String.valueOf(streamId))
-                        .session(session)
-                        .with(csrf()))
-                .andExpect(status().isOk());
-
-        verify(streamService).setStreamTabOpen(any(), eq(false));
-    }
-
-    @Test
-    @WithMockUser(roles = "CONFIRMED")
-    void testToggleStreamTabOpen_UserOwnsStreamAndStreamCurrentlyHasNoStreamTabOpen_StreamTabOpenToggledToTrue() throws Exception {
-        long streamId = 5L;
-        MockHttpSession session = new MockHttpSession();
-        Livestream livestream = mock(Livestream.class);
-
-        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
-        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
-        when(streamService.userOwnsStream(any(Long.class), eq(streamId))).thenReturn(true);
-        when(streamService.getStreamById(streamId)).thenReturn(livestream);
-        when(livestream.getStreamTabOpen()).thenReturn(false);
-
-        mockMvc.perform(post("/stream/toggle-tab-open")
-                        .param("streamId", String.valueOf(streamId))
-                        .session(session)
-                        .with(csrf()))
-                .andExpect(status().isOk());
-
-        verify(streamService).setStreamTabOpen(any(), eq(true));
     }
 }

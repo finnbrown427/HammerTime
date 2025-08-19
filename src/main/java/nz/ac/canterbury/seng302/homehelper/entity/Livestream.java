@@ -60,6 +60,9 @@ public class Livestream {
     @Column(name = "stream_tab_open")
     private boolean streamTabOpen = false;
 
+    @Column
+    private Long timeOfPause;
+
     /**
      * JPA required no-args constructor
      */
@@ -172,6 +175,14 @@ public class Livestream {
 
     public void setStreamTabOpen(boolean streamTabOpen) {
         this.streamTabOpen = streamTabOpen;
+    }
+
+    public Long getTimeOfPause() {
+        return timeOfPause;
+    }
+
+    public void setTimeOfPause(Long timeOfPause) {
+        this.timeOfPause = timeOfPause;
     }
 
     public long getStartTime() {

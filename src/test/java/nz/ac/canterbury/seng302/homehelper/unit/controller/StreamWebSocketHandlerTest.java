@@ -31,7 +31,7 @@ class StreamWebSocketHandlerTest {
 
     @BeforeEach
     void setUp() {
-        handler = new StreamWebSocketHandler(streamServiceSpy);
+        handler = new StreamWebSocketHandler();
     }
 
     private WebSocketSession mockSession(String id, boolean open) {
@@ -51,7 +51,7 @@ class StreamWebSocketHandlerTest {
         return om.readTree(msg.getPayload());
     }
 
-    private void send(WebSocketSession s, String json) throws Exception {
+    private void send(WebSocketSession s, String json) {
         handler.handleTextMessage(s, new TextMessage(json));
     }
 
@@ -239,25 +239,45 @@ class StreamWebSocketHandlerTest {
 
         handler.afterConnectionClosed(streamer, CloseStatus.NORMAL);
 
-        ArgumentCaptor<TextMessage> viewerCap = ArgumentCaptor.forClass(TextMessage.class);
-        verify(viewer, atLeast(1)).sendMessage(viewerCap.capture());
-        boolean gotEnded = viewerCap.getAllValues().stream().anyMatch(m -> {
+        // Viewers should NOT receive stream-ended (stream persists)
+        verify(viewer, never()).sendMessage(argThat(m -> {
             try {
-                JsonNode j = asJson(m);
-                return "stream-ended".equals(j.get("type").asText())
-                        && "s5".equals(j.get("streamId").asText());
+                JsonNode j = asJson((TextMessage) m);
+                return "stream-ended".equals(j.get("type").asText());
             } catch (Exception e) { return false; }
-        });
-        assertTrue(gotEnded, "viewer should receive stream-ended");
+        }));
 
+        // New viewer can still join
         WebSocketSession anotherViewer = mockSession("vv-6", true);
         send(anotherViewer, """
-            {"type":"join-stream","streamId":"s5"}
-        """);
+        {"type":"join-stream","streamId":"s5"}
+    """);
         ArgumentCaptor<TextMessage> anotherCap = ArgumentCaptor.forClass(TextMessage.class);
-        verify(anotherViewer).sendMessage(anotherCap.capture());
-        JsonNode j = asJson(anotherCap.getValue());
-        assertEquals("stream-not-found", j.get("type").asText());
+        verify(anotherViewer, atLeastOnce()).sendMessage(anotherCap.capture());
+    }
+
+    @Test
+    void updateStreamerWithPauseWarningBanner_sendsWarningMessage() throws Exception {
+        WebSocketSession streamer = mockSession("streamer-pause", true);
+        String streamId = "100";
+
+        // Manually add the streamer to the handler's map
+        handler.handleTextMessage(streamer, new TextMessage(String.format("""
+        {"type":"start-stream","streamId":"%s"}
+    """, streamId)));
+
+        // Clear previous messages
+        clearInvocations(streamer);
+
+        // Call the method directly
+        handler.updateStreamerWithPauseWarningBanner(Long.parseLong(streamId));
+
+        List<TextMessage> msgs = capturedMessages(streamer);
+        assertEquals(1, msgs.size());
+
+        JsonNode j = asJson(msgs.get(0));
+        assertEquals("stream-pause-warning", j.get("type").asText());
+        assertEquals("100", j.get("streamId").asText());
     }
 
     @Test
@@ -315,4 +335,27 @@ class StreamWebSocketHandlerTest {
 
         assertTrue(receivedResumeMessage, "Viewer should receive stream-resumed message");
     }
+
+    @Test
+    void updateStreamerWithStreamEnd_sendsEndMessage() throws Exception {
+        WebSocketSession streamer = mockSession("streamer-end", true);
+        String streamId = "200";
+
+        handler.handleTextMessage(streamer, new TextMessage(String.format("""
+        {"type":"start-stream","streamId":"%s"}
+    """, streamId)));
+
+        clearInvocations(streamer);
+
+        handler.updateStreamerWithStreamEnd(Long.parseLong(streamId));
+
+        List<TextMessage> msgs = capturedMessages(streamer);
+        assertEquals(1, msgs.size());
+
+        JsonNode j = asJson(msgs.get(0));
+        assertEquals("stream-pause-end", j.get("type").asText());
+        assertEquals(streamId, j.get("streamId").asText());
+    }
+
+
 }

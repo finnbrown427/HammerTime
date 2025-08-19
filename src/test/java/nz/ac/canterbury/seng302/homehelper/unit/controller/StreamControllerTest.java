@@ -9,6 +9,7 @@ import nz.ac.canterbury.seng302.homehelper.service.StreamService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.web.servlet.MockMvc;
@@ -72,6 +73,8 @@ public class StreamControllerTest {
         renovationRecord.setId(renovationRecordId);
 
         when(renovationRecordServiceSpy.getRenovationRecordById(renovationRecordId)).thenReturn(renovationRecord);
+        Mockito.doNothing().when(streamServiceSpy).streamPauseTimeouts(any(Livestream.class));
+
     }
 
 
@@ -222,78 +225,5 @@ public class StreamControllerTest {
         Assertions.assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         verify(streamServiceSpy, never()).pauseStream(any());
         verify(streamServiceSpy, never()).resumeStream(any(), anyInt());
-    }
-
-    @Test
-    void testToggleStreamTabOpen_StreamDoesExistButUserDoesNotOwnStream_HTTPStatusForbidden() {
-        long streamId = 1L;
-
-        Account mockAccount = mock(Account.class);
-        when(mockAccount.getId()).thenReturn(accountId);
-        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
-        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
-        when(streamServiceSpy.userOwnsStream(accountId, streamId)).thenReturn(false);
-
-        ResponseEntity<Void> response = streamController.toggleStreamTabOpen(streamId);
-
-        Assertions.assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
-        verify(streamServiceSpy, never()).setStreamTabOpen(any(), anyBoolean());
-    }
-
-    @Test
-    void testToggleStreamTabOpen_StreamDoesNotExist_HTTPStatusForbidden() {
-        long streamId = 1L;
-
-        Account mockAccount = mock(Account.class);
-        when(mockAccount.getId()).thenReturn(accountId);
-        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
-        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
-        when(streamServiceSpy.userOwnsStream(accountId, streamId)).thenReturn(false);
-        when(streamServiceSpy.getStreamById(streamId)).thenReturn(null);
-
-        ResponseEntity<Void> response = streamController.toggleStreamTabOpen(streamId);
-
-        Assertions.assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
-        verify(streamServiceSpy, never()).setStreamTabOpen(any(), anyBoolean());
-    }
-
-    @Test
-    void testToggleStreamTabOpen_StreamExistsAndStreamTabCurrentlyOpen_HTTPStatusOkAndLivestreamTabOpenToggled(){
-        Long streamId = 1L;
-
-        Account mockAccount = mock(Account.class);
-        when(mockAccount.getId()).thenReturn(accountId);
-        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
-        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
-        when(streamServiceSpy.userOwnsStream(accountId, streamId)).thenReturn(true);
-
-        Livestream livestream = mock(Livestream.class);
-        when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
-        when(livestream.getStreamTabOpen()).thenReturn(true);
-
-        ResponseEntity<Void> response = streamController.toggleStreamTabOpen(streamId);
-
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
-        verify(streamServiceSpy).setStreamTabOpen(livestream, false);
-    }
-
-    @Test
-    void testToggleStreamTabOpen_StreamExistsAndStreamTabCurrentlyClosed_HTTPStatusOkAndLivestreamTabOpenToggled(){
-        Long streamId = 1L;
-
-        Account mockAccount = mock(Account.class);
-        when(mockAccount.getId()).thenReturn(accountId);
-        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
-        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
-        when(streamServiceSpy.userOwnsStream(accountId, streamId)).thenReturn(true);
-
-        Livestream livestream = mock(Livestream.class);
-        when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
-        when(livestream.getStreamTabOpen()).thenReturn(false);
-
-        ResponseEntity<Void> response = streamController.toggleStreamTabOpen(streamId);
-
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
-        verify(streamServiceSpy).setStreamTabOpen(livestream, true);
     }
 }

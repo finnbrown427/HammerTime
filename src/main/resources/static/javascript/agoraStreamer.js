@@ -62,10 +62,7 @@ async function stopStreaming() {
     }
 }
 
-document.addEventListener('DOMContentLoaded', function() {
-    initializeAgora();
-});
-
 window.addEventListener('beforeunload', function() {
     stopStreaming();
+    stopStreamingWebsocket();
 });
