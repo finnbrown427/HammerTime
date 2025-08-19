@@ -167,7 +167,7 @@ function initializeTopUpForm(stripePublishableKey, contextPath, csrfToken, csrfH
 
         const masked = (cardNumber && cardNumber._value)
             ? ('**** **** **** ' + String(cardNumber._value).slice(-4))
-            : '**** **** **** ••••';
+            : '**** **** **** ****';
         document.getElementById('confirm-card-number').textContent = masked;
         document.getElementById('confirm-card-name').textContent = nameEl.value || '—';
 
