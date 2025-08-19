@@ -436,6 +436,12 @@ public class StreamController {
         return ResponseEntity.ok().build();
     }
 
+    /**
+     * Sets the isErrored state of a livestream.
+     * @param streamId ID of the stream to set isErrored
+     * @param isErrored boolean indicating whether the stream is errored or not
+     * @return ResponseEntity indicating success or failure
+     */
     @PostMapping("/stream/set-is-errored")
     @ResponseBody
     @Transactional

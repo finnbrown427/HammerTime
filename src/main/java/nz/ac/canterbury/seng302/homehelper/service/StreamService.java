@@ -282,6 +282,11 @@ public class StreamService {
         }
     }
 
+    /**
+     * Sets the stream as errored, which is used to indicate that there has been an issue with the stream.
+     * @param livestream the livestream to update
+     * @param isErrored true if the stream is errored, false otherwise
+     */
     public void setStreamErrored(Livestream livestream, boolean isErrored) {
         livestream.setErrored(isErrored);
         streamRepository.save(livestream);
