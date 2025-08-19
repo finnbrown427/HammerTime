@@ -48,7 +48,7 @@
                     <div th:each="stream : ${genreStreams['Subscribed']}" class="stream-card">
                         <a th:href="@{/stream/watch/{streamId}(streamId=${stream.id})}" class="text-decoration-none">
                             <div class="card h-100 shadow-sm">
-                                <img th:src="@{${stream.thumbnailPath}}" class="card-img-top" alt="Stream thumbnail"
+                                <img th:src="@{${stream.thumbnailPath}}" class="card-img-top" alt="Stream thumbnail" loading="lazy"
                                      style="height: 150px; object-fit: cover;">
                                 <div class="card-body p-2">
                                     <h6 class="card-title mb-1" th:text="${stream.title}"
