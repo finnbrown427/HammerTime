@@ -28,7 +28,7 @@ function initializeTopUpForm(stripePublishableKey, contextPath, csrfToken, csrfH
     const cardholderNameDiv = document.getElementById('card-holder-name');
     const cardCvcDiv = document.getElementById('card-cvc');
 
-    const NAME_REGEX = /^[A-Za-z\s'\-]+$/;
+    const NAME_REGEX = /^[\p{L}\p{So}\s'-]*$/u;
 
     amountEl.addEventListener('input', validateAmount);
     amountEl.addEventListener('blur', validateAmount);
@@ -170,6 +170,11 @@ function initializeTopUpForm(stripePublishableKey, contextPath, csrfToken, csrfH
             : '**** **** **** ••••';
         document.getElementById('confirm-card-number').textContent = masked;
         document.getElementById('confirm-card-name').textContent = nameEl.value || '—';
+
+        const span = document.getElementById("confirm-card-name");
+        if (span.textContent.length > 32) {
+            span.textContent = span.textContent.substring(0, 32) + "…";
+        }
 
         const confirmationModal = new bootstrap.Modal(document.getElementById('top-up-confirmation-modal'));
         confirmationModal.show();
