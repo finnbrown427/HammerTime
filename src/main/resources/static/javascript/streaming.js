@@ -152,6 +152,8 @@ async function initializeMediaDevices(shouldDisplayStream = true) {
             audio: true
         });
 
+        updateServerStreamIsErrored(false);
+
         // Display video preview
         const videoPreview = document.getElementById('videoPreview');
         if (!shouldDisplayStream) {
@@ -465,26 +467,36 @@ document.addEventListener('DOMContentLoaded', () => {
     document.head.appendChild(style);
 
     let shouldDisplayStream = true
-    if (liveStreamActiveStatus === 3 || isLivestreamErrored) {
+    if (liveStreamActiveStatus === 3) {
         shouldDisplayStream = false
     }
 
-    if (!isLivestreamErrored) {
-        initializeMediaDevices(shouldDisplayStream)
-            .then(initializeAgora).then(() => {
-            // Check if the livestream was paused (status 3 = PAUSED)
-            if (liveStreamActiveStatus === 3) {
-                const isAlreadyPaused = playPauseButtonIcon.alt === "Play";
-                if (!isAlreadyPaused) {
+    initializeMediaDevices(shouldDisplayStream)
+        .then(initializeAgora).then(() => {
+        // Check if the livestream was paused (status 3 = PAUSED)
+        if (liveStreamActiveStatus === 3) {
+            const isAlreadyPaused = playPauseButtonIcon.alt === "Play";
+            if (!isAlreadyPaused) {
+                if (!isLivestreamErrored) {
                     togglePlayPause();
                     amMuted = true;
                 }
             }
+        }
 
-            monitorMediaTracks();
+        monitorMediaTracks();
 
-        }).then(startStreaming); // todo add .then(post to server saying that isErrored is false)
-        startStreamTimer();
+    }).then(startStreaming);
+    startStreamTimer();
+
+
+    if (isLivestreamErrored) {
+        isMuted = true;
+        window.isMuted = true;
+
+        togglePlayPause();
+
+        monitorMediaTracks();
     }
 
     playPauseButton.addEventListener("click", () => {
