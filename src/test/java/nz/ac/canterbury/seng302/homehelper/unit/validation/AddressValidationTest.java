@@ -48,8 +48,8 @@ class AddressValidationTest {
             "'123 King's Rd.', true",
             "'123 O’Connell Street', true", // Unicode apostrophe
             "'PO Box 17999', true", // Contains number + letters
-            "'1/133 Clyde Road', false", // Slash is invalid
-            "'1-2/3-4 Complex Blvd', false", // Slash invalid
+            "'1/133 Clyde Road', true", // Slash is not invalid
+            "'1-2/3-4 Complex Blvd', true", // Slash not invalid
             "'1 . Main Street', true", // space+dot allowed
             "'1', true", // Just a number is okay
             "'1  Main  Street', true", // double spaces allowed (new rule doesn't restrict spaces)
@@ -68,7 +68,7 @@ class AddressValidationTest {
             "'1 Main Street?', false",
             "'1M@in Street', false",
             "'123 Address$', false",
-            "'1/2-4 Broadway Rd.', false", // slash not allowed
+            "'1/2-4 Broadway Rd.', true", // slash allowed
             "'1111111111111111$', false", // contains invalid char $
 
             // Length validation
