@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
  * This class creates default test data for development and staging profiles.
  * Used ChatGPT to generate the test data.
  */
-@Profile("app | staging")
+@Profile("app | staging | production")
 @Configuration
 @EnableAsync
 @Transactional
