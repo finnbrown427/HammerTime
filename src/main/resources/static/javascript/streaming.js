@@ -320,6 +320,26 @@ function updateViewerCount(count) {
     console.log('Viewer count updated:', count);
 }
 
+function monitorMediaTracks() {
+    if (!localStream) return;
+
+// Monitor existing tracks for the 'ended' event
+    localStream.getTracks().forEach(track => {
+        track.addEventListener('ended', () => {
+            const trackType = track.kind; // 'audio' or 'video'
+            console.log("Lost input from: " + trackType);
+
+            togglePlayPause();
+
+            if (trackType === 'video') {
+                console.log("Video Disconnected");
+            } else if (trackType === 'audio') {
+                console.log("Audio Disconnected");
+            }
+        });
+    });
+}
+
 // Initialize when page loads
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -397,6 +417,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 amMuted = true;
             }
         }
+
+        monitorMediaTracks();
+
     }).then(startStreaming);
     startStreamTimer();
 
