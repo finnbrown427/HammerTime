@@ -1,8 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
-import io.cucumber.java.After;
 import io.cucumber.java.Before;
-import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 
@@ -17,14 +15,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-
 import org.springframework.data.domain.Page;
-
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -34,7 +27,6 @@ import java.util.stream.Collectors;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -66,8 +58,10 @@ public class SharingRenovationsFeature {
     private static final String CITY = "Christchurch";
     private static final String COUNTRY = "New Zealand";
     private static final String POSTCODE = "1234";
+    private static final String USERNAME_2 = "testusername22";
 
-    @After
+
+    @Before
     public void tearDownSecurityContext() {
         SecurityContextHolder.clearContext();
         accountRepository.deleteAll();
@@ -82,7 +76,7 @@ public class SharingRenovationsFeature {
         String lastName = "Smith";
         String password = "P4$$word";
 
-        Account account = new Account(email, firstName, lastName, password);
+        Account account = new Account(email, firstName, lastName, password, USERNAME_2);
         accountService.addAccount(account);
         account.grantAuthority("ROLE_CONFIRMED");
         String confirmationCode = account.getConfirmationCode();
@@ -182,8 +176,6 @@ public class SharingRenovationsFeature {
         for (RenovationRecord record : records) {
             renovationRecordId = record.getId();
             Assertions.assertEquals("/" + renovationRecordId + "/renovationDetails", result.getResponse().getRedirectedUrl());
-            System.out.println(record.getName());
-            System.out.println(record.getAccount().getEmail());// Will print the toString representation of each record
         }
     }
 

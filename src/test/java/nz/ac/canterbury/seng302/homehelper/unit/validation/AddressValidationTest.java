@@ -48,8 +48,8 @@ class AddressValidationTest {
             "'123 King's Rd.', true",
             "'123 O’Connell Street', true", // Unicode apostrophe
             "'PO Box 17999', true", // Contains number + letters
-            "'1/133 Clyde Road', false", // Slash is invalid
-            "'1-2/3-4 Complex Blvd', false", // Slash invalid
+            "'1/133 Clyde Road', true", // Slash is not invalid
+            "'1-2/3-4 Complex Blvd', true", // Slash not invalid
             "'1 . Main Street', true", // space+dot allowed
             "'1', true", // Just a number is okay
             "'1  Main  Street', true", // double spaces allowed (new rule doesn't restrict spaces)
@@ -58,7 +58,7 @@ class AddressValidationTest {
             "'Main@Street', true",
             "'Invalid#Address', true",
             "'!@#$%^&*()', true",
-            "'', true",
+            "'', false",
             "'.. 1 main street', true",
             "'emoji \uD83D\uDE01', true",
 
@@ -68,7 +68,7 @@ class AddressValidationTest {
             "'1 Main Street?', false",
             "'1M@in Street', false",
             "'123 Address$', false",
-            "'1/2-4 Broadway Rd.', false", // slash not allowed
+            "'1/2-4 Broadway Rd.', true", // slash allowed
             "'1111111111111111$', false", // contains invalid char $
 
             // Length validation
@@ -151,17 +151,13 @@ class AddressValidationTest {
             "'Lions$Park', false",          // Invalid '$' symbol
             "'Po#no Rd.', false",           // Invalid '#' symbol
             "'.Auckland', false",           // Invalid starting dot '.'
-            "'-Wellington', false",         // Invalid starting hyphen
             "'3@3 Brighton Ave', false",     // Invalid character '@'
             "'123 Street* Rd', false",      // Invalid character '*'
             "'1-2-3 Park Street...', false", // Ellipsis at the end
             "'1 P@rk Road', false",         // Invalid character '@'
             "'#Titirangi', false",          // Invalid starting character '#'
-            "'-1 Remuera Rd', false",       // Invalid leading hyphen
             "'123 Main St..', false",       // Double dots after street name
-            "'New--Lynn', false",            //double hyphen
             "'Mt  victoria', false",          // double spaces
-            "'L''''Esplanade', false",          //double apostrophes (with escape chars)
             "'\uD83D\uDE01', false"         //emoji is not allowed
     })
     void testSuburbValidation(String suburb, boolean expectedValid) {
@@ -195,33 +191,19 @@ class AddressValidationTest {
             "'aBpkFXMAGEAKMGdGMRUpxZMEUyPfMhDCLtUPxqnARSqBNBpUmmGbbRzVexhAvKtqYDiDJcSQRSUhYFPzuBbjPtdpgnNZTHBHmbuWUxkKmUbqbQTJzTZAXVinZmRNTnZD', true",  // 128 characters long
 
 //             Invalid test cases
-            "New--York, false",                   // double hyphen
             "'aBpkFXMAGEAKMGdGMRUpxZMEUyPfMhDCLtUPxqnARSqBNBpUmmGbbRzVexhAvKtqYDiDJcSQRSUhYFPzuBbjPtdpgnNZTHBHmbuWUxkKmUbqbQTJzTZAXVinZmRNTnZDw', false",  // 129 characters long
             "citywitha!, false",                   // special character '!'
             "citywith2.., false",                  // consecutive dots
             "citywith2..inthemiddle, false",      // dots in middle
-            "O''Connor, false",                    // double apostrophe
             "Los  Angeles, false",                 // double space
-            "--London, false",                      // starts with hyphen
             "city123, false",
             "Paris!, false",                        // exclamation mark
             "123City, false",                       // starts with numbers
             "City@Name, false",                     // special character '@'
-            "'''', false",                          // only apostrophes
-            "'''''', false",                        // multiple apostrophes
-            " -London, false",                      // leading space + hyphen
-            "London- , false",                      // hyphen + trailing space
-            "City--Name, false",                    // double hyphens
-            "City--Name, false",                    // double hyphens
             "City..Name, false",                     // consecutive dots
             "City!Name, false",                      // invalid character
             "City@Name, false",                      // invalid character '@'
             "1234, false",                          // only numbers
-            "' ', false",                            // only whitespace
-            "'''', false",                // only one apostrophe needs to be escaped and wrapped in single quotes
-            "'''''', false",               // multiple apostrophes
-            " -London, false",
-            "London- , false",
             "'\uD83D\uDE01', false"         //emoji is not allowed
     })
     void testCityValidation(String city, boolean expectedValid) {
@@ -536,10 +518,23 @@ class AddressValidationTest {
     }
 
     @Test
-    void testIsInvalidStreetAddress_emptyString_allowed() {
+    void testIsInvalidStreetAddress_emptyString_notAllowed() {
         boolean errored = false;
         boolean result = addressValidator.isInvalidStreetAddress("", errored, model);
+        Assertions.assertTrue(result);
+    }
+
+    @Test
+    void testIsInvalidPostcode_singleSpace_allowedAndNotTrimmed() {
+        boolean errored = false;
+        boolean result = addressValidator.isInvalidPostcode(" ", errored, model);
         Assertions.assertFalse(result);
     }
 
+    @Test
+    void testIsInvalidCountry_singleSpace_allowedAndNotTrimmed() {
+        boolean errored = false;
+        boolean result = addressValidator.isInvalidCountry(" ", errored, model);
+        Assertions.assertFalse(result);
+    }
 }

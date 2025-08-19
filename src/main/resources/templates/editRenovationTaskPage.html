@@ -5,6 +5,7 @@
 <head>
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
   <title>My Renovations</title>
   <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
   <link th:href="@{/css/styles.css}" rel="stylesheet"/>
@@ -182,10 +183,15 @@
           <!-- Form Buttons -->
           <input type="hidden" name="page" th:value="${page}" />
           <input type="hidden" name="pageSize" th:value="${pageSize}" />
-          <input type="hidden" name="returnTo" th:value="${param.returnTo}" />
+          <input type="hidden" name="returnTo" th:value="${returnTo}" />
+          <input type="hidden" name="originalReturnTo" th:value="${originalReturnTo}" />
+          <input type="hidden" name="date" th:value="${date}" />
+          <input type="hidden" name="oldDate" th:value="${oldDate}" />
+          <input type="hidden" name="isSearching" th:value="${isSearching}" />
           <button type="submit" class="btn submission-button" style="margin-right: 5px;">Submit</button>
-          <a th:if="${returnTo == 'taskDetails'}" th:href="@{/taskDetails/{id}(id=${renovationTask.id}, page=${page}, pageSize=${pageSize})}" class="btn secondary-button">Cancel</a>
-          <a th:if="${returnTo != 'taskDetails'}" th:href="@{/{id}/renovationDetails(id=${renovationTask.getRenovationRecordID()}, page=${page}, pageSize=${pageSize})}"  class="btn secondary-button">Cancel</a>
+          <a th:if="${returnTo == 'taskDetails'}" th:href="@{/taskDetails/{id}(id=${renovationTask.id}, returnTo=${originalReturnTo}, date=${date},isSearching=${isSearching})}" class="btn secondary-button">Cancel</a>
+          <a th:if="${returnTo == 'calendar'}" th:href="@{/taskDetails/{id}(id=${renovationTask.id}, returnTo='calendar', date=${oldDate},isSearching=${isSearching})}" class="btn secondary-button">Cancel</a>
+          <a th:if="${returnTo != 'taskDetails' && returnTo != 'calendar'}" th:href="@{/{id}/renovationDetails(id=${renovationTask.getRenovationRecordID()}, page=${page}, pageSize=${pageSize},isSearching=${isSearching})}"  class="btn secondary-button">Cancel</a>
         </div>
       </div>
     </form>

@@ -47,6 +47,8 @@ sonarqube-report: # Got ChatGPT to make it so that the coverage reports are all 
       artifacts: true
     - job: cucumber-acceptance-tests
       artifacts: true
+    - job: jest-tests
+      artifacts: true
   script:
     ./gradlew sonarqube
 
@@ -63,6 +65,15 @@ integration-tests:
         coverage_format: jacoco
         path: build/reports/coverage/integration.xml
 
+jest-tests:
+  stage: test
+  script:
+    - npm ci
+    - npm test -- --ci --coverage
+  artifacts:
+    reports:
+      junit: test-results/junit.xml
+
 cucumber-acceptance-tests:
   stage: test
   script:
@@ -76,6 +87,13 @@ cucumber-acceptance-tests:
         coverage_format: jacoco
         path: build/reports/coverage/cucumber.xml
 
+endToEndTests:
+  stage: test
+  script:
+    - ./gradlew end2end
+  artifacts:
+    paths:
+      - build/jacoco/end2end.exec
 
 generate-test-coverage-reports:
   stage: test
@@ -83,6 +101,7 @@ generate-test-coverage-reports:
     - unit-tests
     - integration-tests
     - cucumber-acceptance-tests
+    - endToEndTests
   script:
     ./gradlew jacocoTestReport
   artifacts:
@@ -94,9 +113,6 @@ branch-build:
   stage: build
   script:
     - ./gradlew bootJar
-  artifacts:
-    paths:
-      - build/libs
   except:
     - tags
     - main
@@ -119,10 +135,9 @@ deploy-staging:
     - echo "export MAIL_PASSWORD=${MAIL_PASSWORD}" >> /home/gitlab-runner/staging/.env
     - echo "export GEOAPIFY_API_KEY=${GEOAPIFY_API_KEY}" >> /home/gitlab-runner/staging/.env
     - echo "export PERSPECTIVE_API_KEY=${PERSPECTIVE_API_KEY}" >> /home/gitlab-runner/staging/.env
+    - echo "export AGORA_APP_ID=${AGORA_APP_ID}" >> /home/gitlab-runner/staging/.env
+    - echo "export AGORA_APP_CERTIFICATE=${AGORA_APP_CERTIFICATE}" >> /home/gitlab-runner/staging/.env
     - sudo systemctl restart staging
-  artifacts:
-    paths:
-      - build/libs
   only:
     - dev
 
@@ -143,9 +158,8 @@ deploy-production:
     - echo "export MAIL_PASSWORD=${MAIL_PASSWORD}" >> /home/gitlab-runner/production/.env
     - echo "export GEOAPIFY_API_KEY=${GEOAPIFY_API_KEY}" >> /home/gitlab-runner/production/.env
     - echo "export PERSPECTIVE_API_KEY=${PERSPECTIVE_API_KEY}" >> /home/gitlab-runner/production/.env
+    - echo "export AGORA_APP_ID=${AGORA_APP_ID}" >> /home/gitlab-runner/production/.env
+    - echo "export AGORA_APP_CERTIFICATE=${AGORA_APP_CERTIFICATE}" >> /home/gitlab-runner/production/.env
     - sudo systemctl restart production
-  artifacts:
-    paths:
-      - build/libs
   only:
     - tags

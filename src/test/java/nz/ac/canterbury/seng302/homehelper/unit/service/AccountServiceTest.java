@@ -3,7 +3,6 @@ package nz.ac.canterbury.seng302.homehelper.unit.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Room;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import org.junit.jupiter.api.Assertions;
@@ -42,9 +41,12 @@ public class AccountServiceTest {
 
     public static final String DIFFERENT_PASSWORD = "aA1!1111";
 
+    private static final String USERNAME = "spikyhair";
+    private static final String USERNAME1 = "spikyhair1";
 
-    public static final Account testAccount1 = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1);
-    public static final Account testAccount2 = new Account(EMAIL_2, FIRST_NAME_2, LAST_NAME_2, PASSWORD_2);
+
+    public static final Account testAccount1 = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
+    public static final Account testAccount2 = new Account(EMAIL_2, FIRST_NAME_2, LAST_NAME_2, PASSWORD_2, USERNAME1);
 
     private AccountRepository accountRepositorySpy;
 
@@ -64,7 +66,7 @@ public class AccountServiceTest {
         Mockito.doAnswer(invocation -> invocation.getArgument(0)).when(accountRepositorySpy).save(Mockito.any(Account.class));
 
         //Actual test
-        accountService.addAccount(new Account("john.doe@example.com", "John", "Doe", "P@ssword123"));
+        accountService.addAccount(new Account("john.doe@example.com", "John", "Doe", "P@ssword123", USERNAME));
 
         //Get argument passed to accountRepository.save()
         ArgumentCaptor<Account> accountArgumentCaptor = ArgumentCaptor.forClass(Account.class);
@@ -164,14 +166,14 @@ public class AccountServiceTest {
         String newLastName = "Perry";
         String newEmail = "Sandra@Perry.com";
         Address address = new Address("Street", "City", "State", "Country", "Postcode");
-        Account testAccount = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1);
+        Account testAccount = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
 
         when(accountRepositorySpy.findByEmail(EMAIL_1)).thenReturn(testAccount);
         when(accountRepositorySpy.save(Mockito.any(Account.class))).thenReturn(testAccount);
 
-        accountService.updateAccount(newFirstName, newLastName, newEmail, EMAIL_1, address);
+        accountService.updateAccount(newFirstName, newLastName, newEmail, EMAIL_1, USERNAME, address);
 
-        Account returnedAccount = new Account(newEmail, newFirstName, newLastName, PASSWORD_1);
+        Account returnedAccount = new Account(newEmail, newFirstName, newLastName, PASSWORD_1,  USERNAME);
         returnedAccount.setAddress(address);
         when(accountRepositorySpy.findByEmail(newEmail)).thenReturn(returnedAccount);
 
@@ -224,7 +226,7 @@ public class AccountServiceTest {
 
     @Test
     public void testSaveResetPasswordToken_validToken_tokenSaved() {
-        Account account = new Account("john.doe@example.com", "John", "Doe", "P@ssword123");
+        Account account = new Account("john.doe@example.com", "John", "Doe", "P@ssword123", USERNAME);
         String token = "resetToken";
 
         accountService.saveResetPasswordToken(account, token);
@@ -239,7 +241,7 @@ public class AccountServiceTest {
 
     @Test
     public void testSaveAccountWithNewPassword_validAccountAndPassword_detailsSaved() {
-        Account account = new Account("john.doe@example.com", "John", "Doe", "oldPassword1!");
+        Account account = new Account("john.doe@example.com", "John", "Doe", "oldPassword1!", USERNAME);
         String newPassword = "newPassword123!";
 
         accountService.saveAccountWithNewPassword(account, newPassword);
@@ -257,7 +259,7 @@ public class AccountServiceTest {
     @Test
     public void testGetAccountByResetPasswordToken_validToken_accountReturned() {
         String token = "resetToken";
-        Account account = new Account("john@example.com", "John", "Doe", "P@ssword123");
+        Account account = new Account("john@example.com", "John", "Doe", "P@ssword123", USERNAME);
         account.setResetPasswordToken(token);
 
         when(accountRepositorySpy.findByResetPasswordToken(token)).thenReturn(account);
@@ -269,7 +271,7 @@ public class AccountServiceTest {
     @Test
     public void testClearResetPasswordToken_validAccount_tokenCleared() {
         String token = "resetToken";
-        Account account = new Account("john@example.com", "John", "Doe", "P@ssword123");
+        Account account = new Account("john@example.com", "John", "Doe", "P@ssword123", USERNAME);
         account.setResetPasswordToken(token);
 
         accountService.clearResetPasswordToken(account);
@@ -305,9 +307,55 @@ public class AccountServiceTest {
 
     @Test
     void accountExists_trimmedWhitespace_duplicateDetected() {
-        Account mockAccount = new Account("jimmy@gmail.com", "Jimmy", "Doe", "password123");
+        Account mockAccount = new Account("jimmy@gmail.com", "Jimmy", "Doe", "password123", USERNAME);
         when(accountRepositorySpy.findByEmail("jimmy@gmail.com")).thenReturn(mockAccount); // Mock the repository method
         boolean isTaken = accountService.accountExists("    jimmy@gmail.com    "); // Test with trimmed email
         assertTrue(isTaken); // Assert that the email is detected as duplicate
+    }
+
+    @Test
+    void usernameUniqueness_withUniqueUsernameAndNoAccount_returnsFalse() {
+        boolean result = accountService.isNotUniqueUsername(USERNAME, EMAIL_1);
+        assertFalse(result);
+    }
+
+    @Test
+    void usernameUniqueness_userHasAccountWithSameUsername_returnsFalse() {
+        Account mockAccount = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
+        when(accountRepositorySpy.findByEmail(EMAIL_1)).thenReturn(mockAccount);
+        boolean result = accountService.isNotUniqueUsername(USERNAME, EMAIL_1);
+        assertFalse(result);
+    }
+
+    @Test
+    void usernameUniqueness_UsernameNotUnique_returnsTrue() {
+        String aDifferentEmail = "jeffy@gmail.com";
+        when(accountRepositorySpy.findByEmail(EMAIL_1)).thenReturn(null);
+        when(accountRepositorySpy.findAll()).thenReturn(List.of(testAccount1, testAccount2));
+        boolean result = accountService.isNotUniqueUsername(USERNAME, aDifferentEmail);
+        assertTrue(result);
+    }
+
+    @Test
+    void testToggleAccountPrivacy_UserIsPrivate_ShouldSetAccountToPublic() {
+        Account mockAccount = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
+
+        when(accountRepositorySpy.save(mockAccount)).thenReturn(mockAccount);
+
+        boolean toggledPrivacy = accountService.togglePrivacy(mockAccount);
+        assertFalse(toggledPrivacy); // asserting that the privacy is NOT private after toggling
+        assertFalse(mockAccount.getIsPrivate());
+    }
+
+    @Test
+    void testToggleAccountPrivacy_UserIsPublic_ShouldSetAccountToPrivate() {
+        Account mockAccount = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
+        mockAccount.setIsPrivate(false);
+
+        when(accountRepositorySpy.save(mockAccount)).thenReturn(mockAccount);
+
+        boolean toggledPrivacy = accountService.togglePrivacy(mockAccount);
+        assertTrue(toggledPrivacy); // asserting that the privacy is private after toggling
+        assertTrue(mockAccount.getIsPrivate());
     }
 }

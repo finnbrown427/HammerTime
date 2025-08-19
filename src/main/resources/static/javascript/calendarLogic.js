@@ -1,4 +1,4 @@
-const {calendarTaskList, contextPath, renovationRecordId, userOwnsRecord} = window.CalendarConfig;
+let {calendarTaskList, contextPath, renovationRecordId, userOwnsRecord, isSearching} = window.CalendarConfig;
 
 const calendarDates = document.querySelector('.calendar-dates');
 const monthYear = document.getElementById('month-year');
@@ -6,6 +6,10 @@ const monthYear = document.getElementById('month-year');
 let currentDate = new Date();
 let currentMonth = currentDate.getMonth();
 let currentYear = currentDate.getFullYear();
+
+const urlParams = new URLSearchParams(window.location.search);
+const highlightCalendar = urlParams.get('highlightCalendar');
+const highlightDate = urlParams.get('highlightDate');
 
 const months = [
     'January', 'February', 'March', 'April', 'May', 'June',
@@ -35,11 +39,31 @@ function renderCalendar(month, year) {
 
     const today = new Date();
 
+    //Checking for the day to highlight
+    let highlightedDay = null;
+    let highlightedMonth = null;
+    let highlightedYear = null;
+
+    if (highlightCalendar === 'true' && highlightDate) {
+        const [hyear, hmonth, hday] = highlightDate.split('-').map(Number);
+        highlightedYear = hyear;
+        highlightedMonth = hmonth;
+        highlightedDay = hday;
+    }
+
     // Add actual days
     for (let i = 1; i <= daysInMonth; i++) {
         const day = document.createElement('div');
         day.classList.add('calendar-date');
         day.setAttribute('tabindex', '0');
+
+        // Check if this day should be highlighted (original day of task)
+        if (highlightCalendar === 'true' &&
+            i === highlightedDay &&
+            month + 1 === highlightedMonth &&
+            year === highlightedYear) {
+            day.classList.add('highlight-previous-date');
+        }
 
         if (userOwnsRecord) {
             day.style.cursor = 'pointer';
@@ -48,7 +72,7 @@ function renderCalendar(month, year) {
                 const monthStr = String(month + 1).padStart(2, '0');
                 const dayStr = String(i).padStart(2, '0');
                 const dateStr = `${year}-${monthStr}-${dayStr}`;
-                window.location.href = contextPath + `createCalendarTask/${renovationRecordId}?date=${dateStr}`;
+                window.location.href = contextPath + `createCalendarTask/${renovationRecordId}?date=${dateStr}&isSearching=${isSearching}`;
             });
         }
 
@@ -80,7 +104,7 @@ function renderCalendar(month, year) {
                 li.style.cursor = 'pointer';
                 li.addEventListener('click', function(e) {
                     e.stopPropagation();
-                    window.location.href = contextPath + "taskDetails/" + task.id;
+                    window.location.href = `${contextPath}taskDetails/${task.id}?returnTo=calendar&date=${key}&isSearching=${isSearching}`;
                 });
 
                 li.addEventListener('keydown', (e) => {
@@ -174,7 +198,7 @@ function showTaskDropdown(liElement, key) {
         item.style.cursor = 'pointer';
         item.addEventListener('click', e => {
             e.stopPropagation();
-            window.location.href = `${contextPath}taskDetails/${task.id}`;
+            window.location.href = `${contextPath}taskDetails/${task.id}?returnTo=calendar&date=${key}&isSearching=${isSearching}`;
         });
         dropdown.appendChild(item);
     });

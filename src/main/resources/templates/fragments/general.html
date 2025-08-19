@@ -2,6 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:fragment="headerfiles">
     <meta charset="UTF-8"/>
+    <meta name="robots" content="noindex,nofollow">
     <link th:href="@{/css/styles.css}" rel="stylesheet">
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
 </head>
@@ -13,7 +14,7 @@
              style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%); height: 60px;">
             <div class="container-fluid d-flex align-items-center" style="margin-right: 0;">
                 <div class="d-flex align-items-center" style="gap: 0.5rem;">
-                    <a class="navbar-brand mb-0" style="color: #FFFFFF; font-size: x-large; font-weight: bold"
+                    <a class="navbar-brand mb-0 navbar-brand-responsive"
                        th:href="@{${link}}">Home Helper</a>
                 </div>
                 <div class="ms-auto d-flex align-items-center" th:if="${content != null}" th:replace="${content}"></div>
@@ -22,16 +23,13 @@
     </div>
 
     <div th:fragment="navbar_general_with_search(content, link)">
-        <nav class="navbar navbar-expand-xxl navbar-light"
+        <nav class="navbar navbar-expand-xxl navbar-light flex-nowrap"
              style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%); height: 60px;">
             <div class="container-fluid d-flex align-items-center justify-content-between">
-                <a class="navbar-brand mb-0" id="homeHelperLogo" style="color: #FFFFFF; font-size: x-large; font-weight: bold"
+                <a class="navbar-brand mb-0 navbar-brand-responsive" id="homeHelperLogo"
                    th:href="@{${link}}">Home Helper</a>
 
                 <div class="d-flex align-items-center flex-grow-1 justify-content-start position-relative pe-2" style="gap: 0.5rem;">
-                    <a th:href="@{/browseRenovationsPage}"
-                       class="btn me-2 navbar-browse-button d-none d-xxl-inline"
-                       type="button">Browse Renovations</a>
                     <button class="btn" type="button" id="searchButton" aria-label="Search" style="outline: none;">
                         <img class="search-button" th:src="@{/images/magnifying-glass-solid.svg}" alt="Search" style="width: 20px; height: 20px;" />
                     </button>
@@ -46,17 +44,28 @@
                         <button class="close-search-button" type="button" id="closeSearch" style="font-size: 1.5rem; border: none; background: none; color: #ffffff">&times;</button>
                     </form>
                 </div>
-
                 <div class="d-none d-xxl-flex align-items-center ms-3" th:if="${content != null}" th:replace="${content}"></div>
             </div>
         </nav>
+            <div th:if="${isCurrentAccountStreaming} and ${!(isOnStreamPage ?: false)}"
+                 class="mustard-banner">
+                You are currently streaming
+            </div>
+
+            <div th:if="${livestreamPauseWarning} and ${!(isOnStreamPage ?: false)}"
+                 class="mustard-banner">
+                Stream will end in 1 minute if not resumed
+            </div>
+
+            <div id="livestream-ending-warning-banner" th:if="${(isOnStreamPage ?: false)}" th:style="${livestreamPauseWarning} ? '' :'display: none;'"
+                 class="mustard-banner">
+                Stream will end in 1 minute if not resumed
+            </div>
     </div>
 
 
-
-
     <div th:fragment="navbar-buttons-homepage">
-        <button class="navbar-toggler" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: #D9D9D9;">
+        <button id="navbar-toggle-button" class="navbar-toggler" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: #D9D9D9;">
             <span class="navbar-toggler-icon"></span>
         </button>
 
@@ -66,39 +75,102 @@
         </div>
 
         <ul class="dropdown-menu dropdown-menu-end">
-            <li><a class="dropdown-item" th:href="@{/browseRenovationsPage}">Browse Renovations</a></li>
             <li><a class="dropdown-item" th:href="@{/register}">Register</a></li>
-            <li><a class="dropdown-item" th:href="@{/login}">Sign in</a></li>
+            <li><a id="sign-in-button" class="dropdown-item" th:href="@{/login}">Sign in</a></li>
         </ul>
     </div>
 
     <div th:fragment="navbar-buttons-loggedin" style="margin-left: 0">
-        <button class="navbar-toggler" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: #D9D9D9;">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="d-none d-xxl-flex">
+        <div class="d-flex flex-nowrap">
+            <!-- Livestream Dropdown -->
+            <div class="dropdown me-1">
+                <button class="btn navbar-button dropdown-toggle navbar-dropdown-button" type="button" id="livestreamDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img th:src="@{/images/NavBarIcons/livestream.svg}" alt="Livestream">
+                </button>
+                <ul class="dropdown-menu" aria-labelledby="livestreamDropdown">
+                    <li><a href="#" class="dropdown-item" id="startLivestreamBtn">Start Livestream</a></li>
+                    <li><a class="dropdown-item" th:href="@{/discoverLivestream}">Discover Livestreams</a></li>
+                </ul>
+            </div>
 
-            <a th:href="@{/startLivestream}" class="btn me-5 navbar-button" style="min-width: 150px">Livestream</a>
-            <a th:href="@{/myRenovations}" class="btn me-5 navbar-button" style="min-width: 150px">My Renovations</a>
-            <a th:href="@{/profile}" class="btn me-5 navbar-button" style="min-width: 150px">My Profile</a>
-            <form th:action="@{/logout}" method="post"> <!-- Spring security requires a post request to realise that it needs to log out -->
-                <button type="submit" class="btn me-5 navbar-button" style="min-width: 150px" >Log Out</button>
-            </form>
+            <!-- Modal for private account -->
+            <div class="modal fade" id="notPublicModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Update Profile Visibility</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            This action is only available to <strong>public profiles</strong>. Please <strong>set your profile to public</strong>.
+                        </div>
+                        <div class="modal-footer justify-content-between">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <a id="confirmDeleteBtn" th:href="@{/profile}" class="btn btn-primary">Take me to Profile</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Renovation Dropdown -->
+            <div class="dropdown me-1">
+                <button class="btn navbar-button dropdown-toggle navbar-dropdown-button" type="button" id="renovationsDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img th:src="@{/images/NavBarIcons/renovation.svg}" alt="Renovations">
+                </button>
+                <ul class="dropdown-menu" aria-labelledby="renovationsDropdown">
+                    <li><a class="dropdown-item" th:href="@{/myRenovations}">My Renovations</a></li>
+                    <li><a class="dropdown-item" th:href="@{/browseRenovationsPage}">Browse Renovations</a></li>
+                </ul>
+            </div>
+
+            <!-- Profile Dropdown -->
+            <div class="dropdown">
+                <button class="btn navbar-button dropdown-toggle navbar-dropdown-button" type="button" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img th:src="@{/images/NavBarIcons/profile.svg}" alt="Profile">
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+                    <li><a class="dropdown-item" th:href="@{/profile}">My Profile</a></li>
+                    <li>
+                        <form th:action="@{/logout}" method="post" class="d-inline">
+                            <button id="sign-out-button1" class="dropdown-item" type="submit">Log Out</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
         </div>
+        <script th:inline="javascript">
+            /*<![CDATA[*/
+            window.AccountState = {
+                isPrivateAccount: /*[[${isPrivateAccount}]]*/ false
+            };
+            /*]]>*/
+        </script>
 
-        <ul class="dropdown-menu dropdown-menu-end">
-            <li><a class="dropdown-item" th:href="@{/startLivestream}">Livestream</a></li>
-            <li><a class="dropdown-item" th:href="@{/browseRenovationsPage}">Browse Renovations</a></li>
-            <li><a class="dropdown-item" th:href="@{/myRenovations}">My Renovations</a></li>
-            <li><a class="dropdown-item" th:href="@{/profile}">My Profile</a></li>
-            <li>
-                <form th:action="@{/logout}" method="post"> <!-- Spring security requires a post request to realise that it needs to log out -->
-                    <button class="dropdown-item" type="submit">Log Out</button>
-                </form>
-            </li>
-        </ul>
+        <script th:inline="javascript">
+            const { isPrivateAccount } = window.AccountState;
+
+            document.addEventListener("DOMContentLoaded", function () {
+                // Logic to handle warning modal if account is private
+                const startBtn = document.getElementById("startLivestreamBtn");
+                if (startBtn) {
+                    startBtn.addEventListener("click", function (event) {
+                        event.preventDefault();
+                        if (typeof isPrivateAccount !== 'undefined' && isPrivateAccount) {
+                            const modal = new bootstrap.Modal(document.getElementById('notPublicModal'));
+                            modal.show();
+                        }
+                        else {
+                            window.location.href = /*[[@{/startLivestream}]]*/ '/startLivestream';
+                        }
+                    });
+                }
+            });
+
+        </script>
     </div>
 </div>
+
 </body>
 </html>
 

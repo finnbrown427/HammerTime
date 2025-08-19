@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
+import io.cucumber.java.Before;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -7,9 +8,11 @@ import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
+import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.TagService;
+import nz.ac.canterbury.seng302.homehelper.cucumber.TestContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
@@ -42,7 +45,13 @@ public class AddAndRemoveTagsFeature {
     private RenovationRecordService renovationRecordService;
 
     @Autowired
+    private AccountRepository accountRepository;
+
+    @Autowired
     private TagService tagService;
+
+    @Autowired
+    private TestContext context;
 
     private MvcResult result;
     private MockHttpSession session;
@@ -50,6 +59,11 @@ public class AddAndRemoveTagsFeature {
 
     private RenovationRecord renovationRecord;
     private String firstTagName;
+
+    @Before
+    public void tearDown() {
+        accountRepository.deleteAll();
+    }
 
     @And("there is an existing renovation record with name {string}, description {string}, and list of tags with names {string}. The renovation record has no rooms or tasks, for user with email {string}")
     public void there_is_an_existing_record_with_name_description_tags_for_user(String renovationRecordName, String renovationDescription, String listOfTagNames, String userEmail) {
@@ -89,6 +103,8 @@ public class AddAndRemoveTagsFeature {
         session = (MockHttpSession) result.getRequest().getSession(false);
         assertNotNull(session);
         assertEquals("/confirmation", result.getResponse().getRedirectedUrl());
+        
+        context.setSession(session);
     }
 
     @Given("I am on the renovation details page for the existing record, I can see a list of tags with names {string}")
@@ -181,7 +197,6 @@ public class AddAndRemoveTagsFeature {
         assertEquals(400, result.getResponse().getStatus());
 
         String responseBody = result.getResponse().getContentAsString();
-        System.out.println(responseBody);
         assertTrue(responseBody.contains(errorMessage));
     }
 

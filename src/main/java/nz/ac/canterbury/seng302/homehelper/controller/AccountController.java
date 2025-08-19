@@ -5,10 +5,7 @@ import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Address;
-import nz.ac.canterbury.seng302.homehelper.service.AccountService;
-import nz.ac.canterbury.seng302.homehelper.service.AddressService;
-import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
-import nz.ac.canterbury.seng302.homehelper.service.EmailService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,6 +47,7 @@ import java.util.UUID;
  */
 @Controller
 public class AccountController {
+    private final StreamService streamService;
     Logger logger = LoggerFactory.getLogger(AccountController.class);
     AuthenticationService authenticationService = new AuthenticationService();
     private final AccountService accountService;
@@ -70,7 +68,7 @@ public class AccountController {
     private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpg", "image/jpeg", "image/png", "image/svg", "image/svg+xml");
 
     @Autowired
-    public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService, AddressService addressService) {
+    public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService, AddressService addressService, StreamService streamService) {
 
         this.accountService = accountService;
         this.addressService = addressService;
@@ -80,6 +78,7 @@ public class AccountController {
         this.emailValidator = new EmailValidator();
         this.nameValidator = new NameValidator();
         this.addressValidator = new AddressValidator();
+        this.streamService = streamService;
     }
 
     /**
@@ -122,35 +121,32 @@ public class AccountController {
     public String submitEditProfileForm(HttpServletRequest request,
                                         @RequestParam(name = "firstName") String firstName,
                                         @RequestParam(name = "lastName") String lastName,
-                                        @RequestParam(name = "emailAddress") String email,
+                                        @RequestParam(name = "username") String email,
                                         @RequestParam(name = "currentProfilePicturePath") String profilePicturePath,
                                         @RequestParam(name = "streetAddress") String streetAddress,
                                         @RequestParam(name = "suburb") String suburb,
                                         @RequestParam(name = "city") String city,
                                         @RequestParam(name = "country") String country,
                                         @RequestParam(name = "postcode") String postcode,
+                                        @RequestParam(name = "accountUsername") String username,
                                         Model model) {
         logger.info("POST /editProfile");
         boolean errored;
         // THIS EMAIL.TRIM MAKES SURE EMAIL HAS NO LEADING OR TRAILING SPACES
         email = email.trim();
         email = email.toLowerCase();
-        streetAddress = streetAddress.trim();
-        suburb = suburb.trim();
-        city = city.trim();
-        country = country.trim();
-        postcode = postcode.trim();
         String currentUserEmail = accountService.getCurrentUserEmail();
 
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
+        boolean isNotUniqueUsername = accountService.isNotUniqueUsername(username.toLowerCase(), currentUserEmail.toLowerCase());
+        errored = nameValidator.isInvalidUsername(username, model, errored,isNotUniqueUsername);
         errored = emailValidator.validateEmail(email, errored, model, currentUserEmail, accountExists, true, false, false, false);
         errored = addressValidator.isInvalidAddress(streetAddress, suburb, city, country, postcode, errored, model);
 
-
         if (errored) {
             Address address = new Address(streetAddress, suburb, city,country,postcode);
-            Account account =  new Account(email, firstName, lastName, "");
+            Account account =  new Account(email, firstName, lastName, "", username);
             account.setAddress(address);
             model.addAttribute("account", account);
             model.addAttribute("streetAddress", streetAddress);
@@ -162,7 +158,7 @@ public class AccountController {
         } else {
             Address oldAddress = accountService.getAccountByEmail(currentUserEmail).getAddress();
             Address newAddress = addressService.save(oldAddress, streetAddress, suburb, city, country, postcode);
-            Account account = accountService.updateAccount(firstName, lastName, email, currentUserEmail, newAddress);
+            Account account = accountService.updateAccount(firstName, lastName, email, currentUserEmail, username.toLowerCase() , newAddress);
 
             // make a new token for the new user credentials
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
@@ -197,7 +193,6 @@ public class AccountController {
     }
 
 
-
     /**
      * Handles the POST request to process user registration.
      * Validates user input, creates a new user account if validation passes,
@@ -230,18 +225,17 @@ public class AccountController {
             @RequestParam(name = "city") String city,
             @RequestParam(name = "country") String country,
             @RequestParam(name = "postcode") String postcode,
+            @RequestParam(name = "accountUsername") String username,
             Model model) {
         logger.info("POST /register");
 
         boolean errored;
 
         email = email.toLowerCase();
-        streetAddress = streetAddress.trim();
-        suburb = suburb.trim();
-        city = city.trim();
-        country = country.trim();
-        postcode = postcode.trim();
+
         errored = nameValidator.validateNames(firstName, lastName, model);
+        boolean isNotUniqueUsername = accountService.isNotUniqueUsername(username.toLowerCase(), email.toLowerCase());
+        errored = nameValidator.isInvalidUsername(username, model, errored,isNotUniqueUsername);
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, null, accountExists, false, false, true, false);
         errored = passwordValidator.validatePassword(password, confirmPassword, model, null, errored, false, false, accountExists, false, true, false);
@@ -250,7 +244,8 @@ public class AccountController {
         if (errored) {
             model.addAttribute("firstName", firstName); // This is how we pass through the users inputs to the refreshed page
             model.addAttribute("lastName", lastName);
-            model.addAttribute("emailAddress", email);
+            model.addAttribute("accountUsername", username);
+            model.addAttribute("username", email);
             model.addAttribute("streetAddress", streetAddress);
             model.addAttribute("suburb", suburb);
             model.addAttribute("city",city);
@@ -259,7 +254,7 @@ public class AccountController {
             model.addAttribute("address", new nz.ac.canterbury.seng302.homehelper.entity.Address(streetAddress, suburb, city, country, postcode));
             return "registrationPage";
         } else {
-            Account account = new Account(email, firstName, lastName, password);
+            Account account = new Account(email, firstName, lastName, password, username.toLowerCase());
             Address address = addressService.save(null, streetAddress, suburb, city, country, postcode);
             account.setAddress(address);
             account.grantAuthority("ROLE_UNCONFIRMED");
@@ -272,7 +267,7 @@ public class AccountController {
                 request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
             }
             model.addAttribute("account", account); // We need to pass the account through to the html to display info
-            logger.debug("Account registered: First Name={}, Last Name={} Email={}", firstName, lastName, email);
+            logger.debug("Account registered: First Name={}, Last Name={} Email={} Username={}", firstName, lastName, email, username.toLowerCase());
             try {
                 logger.info("Sending email verification confirmation");
                 String confirmationCode = account.getConfirmationCode();
@@ -490,7 +485,9 @@ public class AccountController {
 
         String username = authentication.getName();
         Account account = accountService.getAccountByEmail(username);
+
         model.addAttribute("account", account);
+        model.addAttribute("isUserStreaming", streamService.isUserStreaming(account.getId()));
 
         return "profilePage";
     }
@@ -693,6 +690,29 @@ public class AccountController {
         }
 
         return "redirect:/login";
+    }
+
+    /**
+     * Post mapping used by profile to allow user to easily update their privacy setting
+     * @param accountId the account of the user toggling their account privacy
+     * @return if toggling was a success and the new privacy boolean value
+     */
+    @PostMapping("/togglePrivacy")
+    public ResponseEntity<Map<String, Object>> togglePrivacy(@RequestParam(name = "accountId") Long accountId) {
+        logger.info("POST /togglePrivacy");
+
+        Account account = accountService.getAccountById(accountId);
+        boolean updatedPrivacy = false;
+
+        if (account != null) {
+            updatedPrivacy = accountService.togglePrivacy(account);
+        }
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("success", account != null);
+        response.put("isPrivate", updatedPrivacy);
+
+        return ResponseEntity.ok(response);
     }
 }
 

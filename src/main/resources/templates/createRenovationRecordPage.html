@@ -3,6 +3,7 @@
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
     <title>My Renovations</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
@@ -64,6 +65,7 @@
 
 <!-- JavaScript to toggle the search form visibility -->
 <script th:src="@{/javascript/searchBar.js}"> </script>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 
 <script> //Logic for the active character count - help from chatGPT to debug
 let area = document.getElementById('renovationDescription')
@@ -135,7 +137,7 @@ area.addEventListener('input', function () {
             });
         });
 
-        document.querySelectorAll("li").forEach(function(element){
+        document.querySelectorAll("#myUL li").forEach(function(element){
             const span = document.createElement("SPAN");
             span.classList.add("close");
             span.textContent = "\u00D7";
@@ -197,7 +199,8 @@ area.addEventListener('input', function () {
             const addRoomUrl = /*[[@{/add-room-create}]]*/ '';
             fetch(addRoomUrl, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
                     'X-CSRF-TOKEN':csrf_token
                 },
                 body: new URLSearchParams({ roomName })

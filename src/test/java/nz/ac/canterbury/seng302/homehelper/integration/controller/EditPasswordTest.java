@@ -19,7 +19,6 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.parameters.P;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
@@ -64,6 +63,7 @@ public class EditPasswordTest {
     private static final String CITY = "Christchurch";
     private static final String POSTCODE = "1234";
     private final String COUNTRY = "UK";
+    private final String USERNAME = "spikehair";
 
     public Account retrievedUser;
 
@@ -80,7 +80,8 @@ public class EditPasswordTest {
                 .param("suburb", SUBURB)
                 .param("city", CITY)
                 .param("country", COUNTRY)
-                .param("postcode", POSTCODE));
+                .param("postcode", POSTCODE)
+                .param("accountUsername", USERNAME));
         // Check the account has been added to persistence and has correct values
         retrievedUser = accountService.getAccountByEmail(VALID_EMAIL);
         assertEquals(retrievedUser.getFName(), VALID_FIRST_NAME);

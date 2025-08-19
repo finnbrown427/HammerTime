@@ -51,6 +51,7 @@ public class RenovationFormControllerTest {
     private static final String DETAILS_TAB = "details";
     private static final String VALID_TASK_DUE_DATE = "2026-10-01";
     private static final String INVALID_TASK_DUE_DATE = "2023-10-01";
+    private static final boolean IS_SEARCHING = false;
 
 
 
@@ -225,7 +226,7 @@ public class RenovationFormControllerTest {
         recordToEdit.setId(ID);
         when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
 
-        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, INVALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
+        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, INVALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, IS_SEARCHING, model);
         verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE);
         verify(model).addAttribute("displayRenovationDescription", NEW_DESCRIPTION);
         verify(model).addAttribute("displayRooms", EMPTY_ROOM_LIST);
@@ -248,7 +249,7 @@ public class RenovationFormControllerTest {
         recordToEdit.setId(ID);
         when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
 
-        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, VALID_STREET_ADDRESS, INVALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
+        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, VALID_STREET_ADDRESS, INVALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, IS_SEARCHING, model);
         verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE);
         verify(model).addAttribute("displayRenovationDescription", NEW_DESCRIPTION);
         verify(model).addAttribute("displayRooms", EMPTY_ROOM_LIST);
@@ -273,7 +274,7 @@ public class RenovationFormControllerTest {
         when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
 
         String INVALID_COUNTRY = "New York!!!";
-        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, INVALID_COUNTRY, VALID_POSTCODE, model);
+        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, INVALID_COUNTRY, VALID_POSTCODE, IS_SEARCHING, model);
         verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE);
         verify(model).addAttribute("displayRenovationDescription", NEW_DESCRIPTION);
         verify(model).addAttribute("displayRooms", EMPTY_ROOM_LIST);
@@ -297,7 +298,7 @@ public class RenovationFormControllerTest {
         recordToEdit.setId(ID);
         when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
 
-        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, VALID_STREET_ADDRESS, VALID_SUBURB, INVALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
+        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, VALID_STREET_ADDRESS, VALID_SUBURB, INVALID_CITY, VALID_COUNTRY, VALID_POSTCODE, IS_SEARCHING, model);
         verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE);
         verify(model).addAttribute("displayRenovationDescription", NEW_DESCRIPTION);
         verify(model).addAttribute("displayRooms", EMPTY_ROOM_LIST);
@@ -408,7 +409,7 @@ public class RenovationFormControllerTest {
         recordToEdit.setId(ID);
         when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
 
-        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, VALID_STREET_ADDRESS, VALID_SUBURB, INVALID_CITY, VALID_COUNTRY, INVALID_POSTCODE, model);
+        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, VALID_STREET_ADDRESS, VALID_SUBURB, INVALID_CITY, VALID_COUNTRY, INVALID_POSTCODE, IS_SEARCHING, model);
         verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE);
         verify(model).addAttribute("displayRenovationDescription", NEW_DESCRIPTION);
         verify(model).addAttribute("displayRooms", EMPTY_ROOM_LIST);
@@ -455,7 +456,7 @@ public class RenovationFormControllerTest {
         recordToEdit.setId(ID);
         when(renovationRecordServiceSpy.getRenovationRecordById(ID)).thenReturn(recordToEdit);
 
-        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, INVALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, model);
+        String path = renovationFormController.updateForm(ID, NAME_WITH_WHITE_SPACE, NEW_DESCRIPTION, EMPTY_ROOM_LIST, ORIGINAL_NAME, "", false, INVALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, IS_SEARCHING, model);
         verify(model).addAttribute("displayName", NAME_WITH_WHITE_SPACE);
         verify(model).addAttribute("displayRenovationDescription", NEW_DESCRIPTION);
         verify(model).addAttribute("displayRooms", EMPTY_ROOM_LIST);
@@ -493,9 +494,9 @@ public class RenovationFormControllerTest {
         doNothing().when(taskService).saveTask(any(Task.class));
         doNothing().when(roomService).saveRoom(any(Room.class));
 
-        String viewName = renovationFormController.submitRenovationTask(ID, VALID_TASK, EMPTY_ROOM_LIST, VALID_TASK_DESCRIPTION, "", DETAILS_TAB, model);
+        String viewName = renovationFormController.submitRenovationTask(ID, VALID_TASK, EMPTY_ROOM_LIST, VALID_TASK_DESCRIPTION, "", DETAILS_TAB, IS_SEARCHING, model);
 
-        assertEquals("redirect:/{id}/renovationDetails?tab=details", viewName);
+        assertEquals("redirect:/{id}/renovationDetails?tab=details&isSearching=" + IS_SEARCHING, viewName);
     }
 
     @Test
@@ -512,9 +513,9 @@ public class RenovationFormControllerTest {
         doNothing().when(taskService).saveTask(any(Task.class));
         doNothing().when(roomService).saveRoom(any(Room.class));
 
-        String viewName = renovationFormController.submitRenovationTask(ID, VALID_TASK, EMPTY_ROOM_LIST, VALID_TASK_DESCRIPTION, VALID_TASK_DUE_DATE, CALENDAR_TAB, model);
+        String viewName = renovationFormController.submitRenovationTask(ID, VALID_TASK, EMPTY_ROOM_LIST, VALID_TASK_DESCRIPTION, VALID_TASK_DUE_DATE, CALENDAR_TAB, IS_SEARCHING, model);
 
-        assertEquals("redirect:/{id}/renovationDetails?tab=calendar&date=" + VALID_TASK_DUE_DATE, viewName);
+        assertEquals("redirect:/{id}/renovationDetails?tab=calendar&date=" + VALID_TASK_DUE_DATE + "&isSearching=" + IS_SEARCHING , viewName);
     }
 
     @Test
@@ -531,7 +532,7 @@ public class RenovationFormControllerTest {
         doNothing().when(taskService).saveTask(any(Task.class));
         doNothing().when(roomService).saveRoom(any(Room.class));
 
-        String viewName = renovationFormController.submitRenovationTask(ID, VALID_TASK, EMPTY_ROOM_LIST, VALID_TASK_DESCRIPTION, INVALID_TASK_DUE_DATE, CALENDAR_TAB, model);
+        String viewName = renovationFormController.submitRenovationTask(ID, VALID_TASK, EMPTY_ROOM_LIST, VALID_TASK_DESCRIPTION, INVALID_TASK_DUE_DATE, CALENDAR_TAB, IS_SEARCHING, model);
 
         assertEquals("createRenovationTaskPage", viewName);
         Mockito.verify(model).addAttribute("returnTo", CALENDAR_TAB);

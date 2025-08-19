@@ -5,6 +5,7 @@
 <head>
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
   <title>My Renovations</title>
   <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
   <link th:href="@{/css/styles.css}" rel="stylesheet"/>
@@ -71,9 +72,10 @@
           </div>
         </div>
       </div>
+      <input type="hidden" name="isSearching" th:value="${isSearching}" />
       <button type="submit" class="btn submission-button" style="margin-right: 5px;">Create</button>
-      <a th:if="${returnTo == 'calendar'}" th:href="@{/{id}/renovationDetails(id=${renovationRecord.id}, tab='calendar', date=${displayDate})}"  class="btn secondary-button">Cancel</a>
-      <a th:if="${returnTo != 'calendar'}" th:href="@{/{id}/renovationDetails(id=${renovationRecord.id})}"  class="btn secondary-button">Cancel</a>
+      <a th:if="${returnTo == 'calendar'}" th:href="@{/{id}/renovationDetails(id=${renovationRecord.id}, tab='calendar', date=${displayDate}, isSearching=${isSearching})}"  class="btn secondary-button">Cancel</a>
+      <a th:if="${returnTo != 'calendar'}" th:href="@{/{id}/renovationDetails(id=${renovationRecord.id},isSearching=${isSearching})}"  class="btn secondary-button">Cancel</a>
     </form>
   </div>
 </div>

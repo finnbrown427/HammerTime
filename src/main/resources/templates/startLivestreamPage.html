@@ -1,6 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org"
+      lang="en">
 <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
     <title>Start New Livestream</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
@@ -68,9 +72,11 @@
 
             <button type="submit" class="btn submission-button" style="margin-right: 5px;">Start Stream Setup</button>
             <a th:href="@{/myRenovations}" class="btn secondary-button">Cancel</a>
+
         </form>
     </div>
 </div>
+
 </body>
 </html>
 
@@ -169,3 +175,5 @@ area.addEventListener('input', function () {
         });
     });
 </script>
+
+<script th:src="@{/javascript/searchBar.js}"> </script>

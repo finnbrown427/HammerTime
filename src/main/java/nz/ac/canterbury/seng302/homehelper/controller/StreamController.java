@@ -1,15 +1,18 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
-import nz.ac.canterbury.seng302.homehelper.entity.Account;
-import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
-import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
-import nz.ac.canterbury.seng302.homehelper.entity.Task;
+import jakarta.servlet.http.HttpServletRequest;
+import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 
 import nz.ac.canterbury.seng302.homehelper.validation.StreamValidator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -17,14 +20,15 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Controller
 public class StreamController {
+
+    @Autowired
+    private AgoraTokenController agoraTokenController;
+
     private final AuthenticationService authenticationService = new AuthenticationService();
     Logger logger = LoggerFactory.getLogger(HomePageController.class);
     private final StreamService streamService;
@@ -71,11 +75,102 @@ public class StreamController {
         Account account = accountService.getAccountByEmail(accountEmail);
         Long accountId = account.getId();
 
+        if (account.getIsPrivate()) {
+            return("redirect:/profile");
+        }
+
+        if (streamService.isUserStreaming(accountId)) {
+            logger.info("User has active stream: Redirecting ...");
+            Livestream livestream = streamService.getStreamByAccountId(accountId);
+            return "redirect:/stream/" + livestream.getId();
+        } else if (streamService.isUserStreamPending(accountId)) {
+            Livestream livestream = streamService.getStreamByAccountId(accountId);
+            logger.info("User has pending stream: Redirecting to AV-Check ...");
+            return "redirect:/stream/check?streamId=" + livestream.getId();
+        }
+
         model.addAttribute("publicRecords", renovationRecordService.getPublicRecordsByAccountId(accountId));
 
         model.addAttribute("genres", genres);
 
         return "startLivestreamPage";
+    }
+
+    /**
+     * Redirects to discoverLivestream
+     * Shows the discover livestreams page with all available streams organized by subbed and genre
+     * @param model To pass variables through to the view
+     */
+    @GetMapping("/discoverLivestream")
+    public String discoverLivestream(Model model) {
+        logger.info("GET /discoverLivestream");
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
+            return "redirect:/login";
+        }
+
+        HashMap<String, List<Livestream>> genreStreams = new HashMap<>();
+        for (String genre : genres) {
+            List<Livestream> genreSpecificStreams = streamService.getStreamsByGenre(genre);
+
+            // Filter out streams that are pending
+            genreSpecificStreams = genreSpecificStreams.stream()
+                    .filter(stream -> stream.getIsActive() != LivestreamState.PENDING)
+                    .sorted(Comparator.comparing(Livestream::getId).reversed())
+                    .collect(Collectors.toList());
+
+            genreStreams.put(genre, genreSpecificStreams);
+        }
+
+
+        model.addAttribute("genres", genres);
+        model.addAttribute("genreStreams", genreStreams);
+
+        return "discoverLivestream";
+    }
+
+    /**
+     * Redirects to discoverLivestreamGenreSpecific
+     * Shows the discover livestreams page with only the chosen genre of streams displayed
+     * @param model To pass variables through to the view
+     * @param genre Specifies which genre the user is selecting to view more of
+     */
+    @GetMapping("/discoverLivestreamGenreSpecific")
+    public String discoverLivestreamGenreSpecific(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "9") int pageSize,
+            Model model,
+            @RequestParam String genre) {
+        logger.info("GET /discoverLivestreamGenreSpecific");
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
+            return "redirect:/login";
+        }
+
+        // Page validation
+        if (page <= 0) {
+            page = 1;
+        }
+        if (pageSize <= 0) {
+            pageSize = 10;  // default fallback until JS loads
+        }
+        Pageable pageable = PageRequest.of(page - 1, pageSize);
+        Page<Livestream> pagedStreams = streamService.getGenreSpecificLivestreams(genre, pageable);
+        String baseURL = "discoverLivestreamGenreSpecific?genre=" + genre + "&page=";
+
+        if (pagedStreams != null) {
+            if (page > pagedStreams.getTotalPages() && pagedStreams.getTotalPages() != 0) {
+                page = pagedStreams.getTotalPages();
+                pagedStreams = streamService.getGenreSpecificLivestreams(genre, PageRequest.of(page - 1, pageSize));
+            }
+            streamService.calculateStreamPagination(model, pagedStreams, baseURL);
+        }
+        model.addAttribute("genre", genre);
+        model.addAttribute("genreStreams", pagedStreams);
+
+        return "discoverLivestreamGenreSpecific";
     }
 
     /**
@@ -103,6 +198,15 @@ public class StreamController {
         Long accountId = account.getId();
         errored = false;
 
+        if (accountService.getAccountById(accountId).getIsPrivate()) {
+            return("redirect:/profile");
+        }
+
+        //Prevent only tasks without a record being selected
+        if (renovationRecord == null) {
+            renovationRecordTasks = Collections.emptyList();
+        }
+
         boolean isInvalidTitle = streamValidator.isInvalidStreamTitle(streamTitle, model);
         boolean isInvalidDescription = streamValidator.isInvalidStreamDescription(streamDescription, model);
         boolean isInvalidGenre = streamValidator.isInvalidStreamGenre(selectedGenre, model);
@@ -123,7 +227,7 @@ public class StreamController {
                 model.addAttribute("selectedTaskIds", Collections.emptyList());
             }
         } else {
-            Livestream stream = new Livestream(streamTitle, streamDescription, selectedGenre, renovationRecord, account, renovationRecordTasks);
+            Livestream stream = new Livestream(streamTitle, streamDescription, selectedGenre, renovationRecord, account, renovationRecordTasks, System.currentTimeMillis());
             long id = streamService.initialiseStream(stream);
             redirectAttributes.addAttribute("streamId", id);
             return "redirect:/stream/check";
@@ -165,48 +269,88 @@ public class StreamController {
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
+        Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
+
+        if (accountService.getAccountById(accountId).getIsPrivate()) {
+            return("redirect:/profile");
+        }
+        if (!streamService.userOwnsStream(accountId, streamId)) {
+            return "redirect:/startLivestream";
+        }
+        if (streamService.isStreamInState(streamId, LivestreamState.ACTIVE) || streamService.isStreamInState(streamId, LivestreamState.PAUSED)) {
+            return "redirect:/stream/" + streamId ;
+        }
+
         return "av-check";
     }
 
     /**
      * Form submission of av checks
      * @param streamId id of stream to start
-     * @param model model
      * @return stream page
      */
     @PostMapping("/stream/check")
-    public String avCheck(@RequestParam(name = "streamId") long streamId,
-                        Model model) {
+    public String avCheck(@RequestParam(name = "streamId") long streamId) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
-        errored = false;
 
-        //validation here
-
-        if (errored) {
-            //sort error handling
-        } else {
-            streamService.startStream(streamId);
-            return "redirect:/stream";
+        String email = accountService.getCurrentUserEmail();
+        Long accountId = accountService.getAccountByEmail(email).getId();
+        if (accountService.getAccountById(accountId).getIsPrivate()) {
+            return("redirect:/profile");
         }
 
-        return "av-check";
+        streamService.startStream(streamId);
+        return "redirect:/stream/" + streamId;
     }
 
     /**
      * Get stream page
+     * @param id id of stream to view
+     * @param model model to add attributes to
      * @return stream template
      */
-    @GetMapping("/stream")
-    public String stream() {
+    @GetMapping("/stream/{id}")
+    public String stream(@PathVariable Long id, Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
-        return "mainPage"; //TODO REMOVE THIS ONCE STREAM PAGE EXISTS
-//        return "stream";
+
+        Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
+
+        if (!streamService.userOwnsStream(accountId, id)) {
+            return "redirect:/startLivestream";
+        }
+        Livestream currentLivestream = streamService.getStreamById(id);
+
+        if (streamService.isStreamInState(currentLivestream.getId(), LivestreamState.PENDING)) {
+            return "redirect:/stream/check?streamId=" + currentLivestream.getId();
+        }
+
+        model.addAttribute("livestream", currentLivestream);
+        model.addAttribute("streamId", id);
+        model.addAttribute("isOnStreamPage", true);
+
+        String channelName = "stream-" + id;
+
+        try {
+            ResponseEntity<?> tokenResponse = agoraTokenController.generateTokenGet(
+                    channelName, 0, "host", 24);
+
+            Map<String, Object> tokenData = (Map<String, Object>) tokenResponse.getBody();
+
+            model.addAttribute("agoraToken", tokenData.get("token"));
+            model.addAttribute("agoraAppId", tokenData.get("appId"));
+            model.addAttribute("agoraChannel", channelName);
+
+        } catch (Exception e) {
+            model.addAttribute("agoraError", "Could not generate broadcasting token");
+        }
+
+        return "activeLivestreamPage";
     }
 
     /**
@@ -215,11 +359,79 @@ public class StreamController {
      * @return viewer template
      */
     @GetMapping("/stream/watch/{streamId}")
-    public String watch(@PathVariable String streamId) {
+    public String watch(@PathVariable Long streamId, Model model) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
-        return "viewer";
+        Livestream currentLivestream = streamService.getStreamById(streamId);
+        if (currentLivestream == null) {
+            return "redirect:/discoverLivestream";
+        }
+
+        model.addAttribute("livestream", currentLivestream);
+
+        String channelName = "stream-" + streamId;
+
+        ResponseEntity<?> tokenResponse = agoraTokenController.generateTokenGet(
+                channelName, 0, "audience", 24);
+
+        Map<String, Object> tokenData = (Map<String, Object>) tokenResponse.getBody();
+
+        model.addAttribute("agoraToken", tokenData.get("token"));
+        model.addAttribute("agoraAppId", tokenData.get("appId"));
+        model.addAttribute("agoraChannel", channelName);
+
+        return "streamViewPage";
+    }
+
+    /**
+     * Stops the livestream and redirects to main page
+     * @param streamId ID of the stream to stop
+     * @param request HTTP request to get session attributes
+     * @return redirect to main page with success message
+     */
+    @PostMapping("/stream/stop")
+    public String stopStream(@RequestParam(name = "streamId") long streamId, HttpServletRequest request) {
+
+        Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
+        if (!streamService.userOwnsStream(accountId, streamId)) {
+            return "redirect:/startLivestream";
+        }
+
+        streamService.endStream(streamId);
+
+        request.getSession().setAttribute("mainBannerMessage", "Recording stopped successfully.");
+
+        return "redirect:/main";
+    }
+
+    /**
+     * Toggles the pause state of a livestream.
+     * If the stream is active, it will be paused.
+     * If the stream is paused, it will be resumed.
+     * @param streamId ID of the stream to toggle pause state
+     * @param timePaused time that the stream spent paused (sent when stream is unpaused)
+     * @return ResponseEntity indicating success or failure
+     */
+    @PostMapping("/stream/toggle-pause")
+    @ResponseBody
+    public ResponseEntity<Void> pauseStream(@RequestParam(name = "streamId") Long streamId, @RequestParam(required = false) int timePaused) {
+        Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
+        if (!streamService.userOwnsStream(accountId, streamId)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        Livestream livestream = streamService.getStreamById(streamId);
+
+        if (livestream.getIsActive() == LivestreamState.ACTIVE) {
+            streamService.pauseStream(livestream);
+        } else if (livestream.getIsActive() == LivestreamState.PAUSED) {
+            streamService.resumeStream(livestream, timePaused);
+        } else {
+            logger.error("Stream with ID {} not found or is not in a valid state to pause.", streamId);
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok().build();
     }
 }

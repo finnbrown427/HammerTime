@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits;
 
 @Entity
 public class Address {
@@ -9,7 +11,7 @@ public class Address {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column (nullable = false)
+    @Column (nullable = false, length = ValidationLimits.MAX_STREET_ADDRESS_LENGTH)
     private String streetAddress;
 
     @Column(nullable = true)
@@ -25,6 +27,7 @@ public class Address {
     private String postcode;
 
     @OneToOne(mappedBy = "address")
+    @JsonIgnore
     private Account account;
 
     @OneToOne(mappedBy = "address")

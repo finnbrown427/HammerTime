@@ -323,6 +323,43 @@ async function moderateTagName(text, resultId) {
     const moderationUrl = window.AppConfig.moderation_url;
     const output = document.getElementById(resultId);
     const input = document.getElementById(tagInputId);
+    function normalizeText(input) {
+        return input.replaceAll("1", "i")
+            .replaceAll("!", "i")
+            .replaceAll("\\(", "c")
+            .replaceAll("3", "e")
+            .replaceAll("4", "a")
+            .replaceAll("@", "a")
+            .replaceAll("5", "s")
+            .replaceAll("7", "t")
+            .replaceAll("0", "o")
+            .replaceAll("9", "g")
+            .replaceAll("\\$", "s")
+            .replaceAll("ā", "a")
+            .replaceAll("ē", "e")
+            .replaceAll("ī", "i")
+            .replaceAll("ō", "o")
+            .replaceAll("ū", "u")
+            .replaceAll("ä", "a")
+            .replaceAll("ë", "e")
+            .replaceAll("ï", "i")
+            .replaceAll("ö", "o")
+            .replaceAll("ü", "u")
+            .replaceAll("Ä", "A")
+            .replaceAll("Ë", "E")
+            .replaceAll("Ï", "I")
+            .replaceAll("Ö", "O")
+            .replaceAll("Ā", "A")
+            .replaceAll("Ē", "E")
+            .replaceAll("Ī", "I")
+            .replaceAll("Ō", "O")
+            .replaceAll("Ū", "U");
+    }
+
+    let normalizedText = normalizeText(text);
+
+    // Call the normalization function to account for special characters
+    normalizedText = normalizedText.normalize("NFKD").replace(/\p{Diacritic}/gu, "");
     const url = `${checkValidTagUrl}?tagName=${encodeURIComponent(text)}&renovationId=${encodeURIComponent(renovationId)}`;
 
     try {
@@ -348,7 +385,7 @@ async function moderateTagName(text, resultId) {
                 'Content-Type': 'application/json',
                 'X-CSRF-TOKEN': window.AppConfig.csrf_token
             },
-            body: JSON.stringify({ text })
+            body: JSON.stringify({ text: normalizedText })
         });
 
         const result = await response.json();
@@ -365,7 +402,7 @@ async function moderateTagName(text, resultId) {
             scores.SEVERE_TOXICITY?.summaryScore.value || 0
         );
 
-        if (score >= 0.65) {
+        if (score >= 0.1) {
             output.innerText = `Tag is not following the system language standards`;
             output.style.color = "red";
             input.classList.add("is-invalid");

@@ -3,36 +3,48 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.LivestreamState;
 import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
+import nz.ac.canterbury.seng302.homehelper.websocket.StreamNotifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.ui.Model;
 
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Service class for Livestream entities, defined by the @link{Service} annotation
- * This class automatically links with @link{StreamRepository}
+ * Service class for Livestream entities.
  */
 @Service
+@EnableScheduling
 public class StreamService {
     private final StreamRepository streamRepository;
-    Logger logger = LoggerFactory.getLogger(StreamRepository.class);
+    private final Logger logger = LoggerFactory.getLogger(StreamService.class);
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
     private final int TEN_MINUTE_TIMEOUT = 600;
+    private final int NINE_MINUTE_TIMEOUT = 540;
+    private final int MS_PER_S = 1000;
+    private final StreamNotifier notifier;
 
     @Autowired
-    public StreamService(StreamRepository streamRepository) {
+    public StreamService(StreamRepository streamRepository, StreamNotifier notifier) {
         this.streamRepository = streamRepository;
+        this.notifier = notifier;
     }
 
     /**
      * Initialise a stream entity with a pending state
-     * and start a timer to delete it if it isn't started
-     * @param stream stream objet to save
-     * @return newly made id of stream
+     * and start a timer to delete it if it isn't started.
+     * @param stream stream object to save
+     * @return newly created ID of stream
      */
     public Long initialiseStream(Livestream stream) {
         Long id = streamRepository.save(stream).getId();
@@ -41,44 +53,231 @@ public class StreamService {
     }
 
     /**
-     * Start timeout for a pending stream
-     * @param id id of stream
-     * @param timeoutSecs amount of seconds to wait
+     * Start timeout for a pending stream.
+     * @param id ID of stream
+     * @param timeoutSecs seconds to wait before checking stream status
      */
     public void streamPendingTimeout(long id, int timeoutSecs) {
         scheduler.schedule(() -> checkStreamPending(id), timeoutSecs, TimeUnit.SECONDS);
     }
 
     /**
-     * Checks and deletes the stream if it is pending
-     * @param id id of stream to check
+     * Checks and deletes the stream if it is still pending.
+     * @param id ID of stream to check
      */
     public void checkStreamPending(long id) {
-        Livestream pendingStream = streamRepository.findById(id);
-        if ((pendingStream != null) && pendingStream.getIsActive() == LivestreamState.PENDING) {
+        Livestream pendingStream = streamRepository.findById(id).orElse(null);
+        if (pendingStream != null && pendingStream.getIsActive() == LivestreamState.PENDING) {
             streamRepository.delete(pendingStream);
+            logger.info("Deleted pending stream with ID {}", id);
         }
     }
 
     /**
-     * Changes state of livestream entity from pending to active
-     * @param streamId id of stream to update
+     * Changes state of livestream entity from pending to active.
+     * @param streamId ID of stream to update
      */
     public void startStream(long streamId) {
-        Livestream stream = streamRepository.findById(streamId);
-        logger.info("Starting stream {}", stream.getStreamTitle());
-        stream.setIsActive(LivestreamState.ACTIVE);
-        streamRepository.save(stream);
+        Livestream stream = streamRepository.findById(streamId).orElse(null);
+        if (stream != null) {
+            logger.info("Starting stream {}", stream.getStreamTitle());
+            stream.setIsActive(LivestreamState.ACTIVE);
+            stream.setStartTime(System.currentTimeMillis());
+            streamRepository.save(stream);
+        }
     }
 
     /**
-     * Changes state of the livestream entity from active to completed
-     * @param streamId if of stream to update
+     * Removes a stream from the database when the streamer ends the stream.
+     * @param streamId ID of stream to update
      */
     public void endStream(long streamId) {
-        Livestream stream = streamRepository.findById(streamId);
-        logger.info("Ending stream {}", stream.getStreamTitle());
-        stream.setIsActive(LivestreamState.COMPLETED);
-        streamRepository.save(stream);
+        Livestream stream = streamRepository.findById(streamId).orElse(null);
+        if (stream != null) {
+            logger.info("Ending stream {}", stream.getStreamTitle());
+            streamRepository.delete(stream);
+        }
+    }
+
+    /**
+     * Returns true if the user owns the livestream (userId matches stream's accountId).
+     * @param userId ID of account to check
+     * @param streamId ID of stream to check
+     * @return true if user owns stream, false otherwise
+     */
+    public boolean userOwnsStream(Long userId, Long streamId) {
+        Livestream livestream = streamRepository.findById(streamId).orElse(null);
+        if (livestream == null || livestream.getAccount() == null) {
+            return false;
+        }
+        return Objects.equals(livestream.getAccount().getId(), userId);
+    }
+
+    /**
+     * Retrieve a stream by its ID.
+     * @param streamId ID of stream to retrieve
+     * @return Livestream if found, otherwise null
+     */
+    public Livestream getStreamById(long streamId) {
+        return streamRepository.findById(streamId).orElse(null);
+    }
+
+    /**
+     * Returns whether a user currently has an active stream
+     * @param userId id of user to check
+     * @return true if the user is streaming, false otherwise
+     */
+    public boolean isUserStreaming(long userId) {
+        return streamRepository.existsByAccountIdAndIsActive(userId, LivestreamState.ACTIVE) || streamRepository.existsByAccountIdAndIsActive(userId, LivestreamState.PAUSED);
+    }
+
+    /**
+     * Get the current count of active mock streams.
+     * @return number of active streams
+     */
+    public int getCountOfMockStreams() {
+        return streamRepository.countByIsMockData(true);
+    }
+
+    /**
+     * Get a list of all active streams.
+     * @return List of active Livestreams
+     */
+    public List<Livestream> getStreamsByGenre(String genre) {
+        return streamRepository.findByStreamGenre(genre);
+    }
+
+    /**
+     * Get the genre-specific streams for pagination
+     * @return all genre-specific streams as a Page type
+     */
+    public Page<Livestream> getGenreSpecificLivestreams(String genre, Pageable pageable) {
+        return streamRepository.findAllGenreSpecificStreams(genre, pageable);
+    }
+
+    /**
+     * This method calculates the pagination for the renovation details page.
+     * It uses the import spring data pagination module/object to get the total number of pages and the current page number.
+     * @param model the model to add attributes to
+     * @param pagedStreams the paginated renovation records
+     * @param baseUrl the base URL for pagination links
+     */
+    public void calculateStreamPagination(Model model, Page<Livestream> pagedStreams, String baseUrl) {
+        int totalPages = pagedStreams.getTotalPages();
+        int currentPage = pagedStreams.getNumber() + 1; // Page is 0-indexed
+        int pageSize = pagedStreams.getSize();
+        int totalElements = (int) pagedStreams.getTotalElements();
+
+        if (totalPages == 0) {
+            nz.ac.canterbury.seng302.homehelper.service.DisplayRenovationsService.setUpPagination(model, 0, 0, 0, baseUrl, pageSize);
+            return;
+        }
+
+        nz.ac.canterbury.seng302.homehelper.service.DisplayRenovationsService.setUpPagination(model, totalElements, currentPage, totalPages, baseUrl, pageSize);
+    }
+
+    /**
+     * Returns whether a user currently has a pending stream.
+     * @param userId id of user to check
+     * @return true if the user has a pending stream, false otherwise
+     */
+    public boolean isUserStreamPending(long userId) {
+        return streamRepository.existsByAccountIdAndIsActive(userId, LivestreamState.PENDING);
+    }
+
+    /**
+     * Returns the livestream that corresponds to the accountId
+     * @param accountId id of account to check
+     * @return the specific livestream object
+     */
+    public Livestream getStreamByAccountId(long accountId) {
+         Optional<Livestream> livestream  = streamRepository.findByAccount_Id(accountId);
+         return livestream.orElse(null);
+    }
+
+    /**
+     * Checks if the given stream is in the given state
+     * @param streamId stream to check
+     * @param state state to compare the stream to
+     * @return true if given stream is in the given state
+     */
+    public boolean isStreamInState(long streamId, LivestreamState state) {
+        return streamRepository.existsByIdAndIsActive(streamId, state);
+    }
+
+    /**
+     * Pauses a livestream by setting its state to pause.
+     * @param livestream the livestream to pause
+     */
+    public void pauseStream(Livestream livestream) {
+        livestream.setIsActive(LivestreamState.PAUSED);
+        livestream.setTimeOfPause(System.currentTimeMillis());
+        streamRepository.save(livestream);
+        streamPauseTimeouts(livestream);
+        logger.info("Paused stream {}", livestream.getStreamTitle());
+    }
+
+    /**
+     * Resumes a paused stream by setting its state back to active.
+     * @param livestream the livestream to resume
+     */
+    public void resumeStream(Livestream livestream, int timePaused) {
+        livestream.setIsActive(LivestreamState.ACTIVE);
+        livestream.setTimeOfPause(null);
+        livestream.setStartTime(livestream.getStartTime() + timePaused);
+        streamRepository.save(livestream);
+        logger.info("Resumed stream {}", livestream.getStreamTitle());
+    }
+
+    /**
+     * Sets the stream tab open for a livestream.
+     * This is used to indicate that the stream tab is currently open in the UI.
+     * @param livestream the livestream to update
+     * @param open true if the stream tab is open, false otherwise
+     */
+    public void setStreamTabOpen(Livestream livestream, boolean open) {
+        livestream.setStreamTabOpen(open);
+        streamRepository.save(livestream);
+        logger.info("Set stream tab open for stream {}", livestream.getStreamTitle());
+    }
+
+    /**
+     * Starts the two timeouts for when a stream is paused
+     * One will show a banner warning, the other removes the stream after
+     * a 10-minute pause
+     * @param livestream the livestream to set up schedulers for
+     */
+    public void streamPauseTimeouts(Livestream livestream) {
+        scheduler.schedule(() -> checkStreamPauseBannerWarning(livestream.getId()), NINE_MINUTE_TIMEOUT, TimeUnit.SECONDS);
+
+        scheduler.schedule(() -> checkStreamPauseTimeout(livestream.getId()), TEN_MINUTE_TIMEOUT, TimeUnit.SECONDS);
+    }
+
+    /**
+     * This function checks if the current time has been longer than 9 minutes
+     * If so, tells the streamer to display a warning banner
+     * @param streamId Livestream to check
+     */
+    public void checkStreamPauseBannerWarning(Long streamId) {
+        Livestream livestream = streamRepository.findById(streamId).orElse(null);
+        if (livestream != null && livestream.getTimeOfPause() != null) {
+            if (System.currentTimeMillis() >= livestream.getTimeOfPause() + (NINE_MINUTE_TIMEOUT * MS_PER_S)) {
+                notifier.updateStreamerWithPauseWarningBanner(livestream.getId());
+            }
+        }
+    }
+
+    /**
+     * This function checks if the current time has been longer than 10 minutes
+     * If so, tells the streamer to end stream
+     * @param streamId Livestream to check
+     */
+    public void checkStreamPauseTimeout(Long streamId) {
+        Livestream livestream = streamRepository.findById(streamId).orElse(null);
+        if (livestream != null && livestream.getTimeOfPause() != null) {
+            if (System.currentTimeMillis() >= livestream.getTimeOfPause() + (TEN_MINUTE_TIMEOUT * MS_PER_S)) {
+                notifier.updateStreamerWithStreamEnd(livestream.getId());
+            }
+        }
     }
 }

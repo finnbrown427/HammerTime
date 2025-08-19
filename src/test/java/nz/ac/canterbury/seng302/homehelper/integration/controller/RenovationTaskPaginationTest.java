@@ -48,6 +48,9 @@ class RenovationTaskPaginationTest {
     private RenovationRecordService renovationRecordService;
     @MockBean
     private TaskService taskService;
+    private static final String USERNAME = "spikyhair";
+    private static final String TASK_NAME = "Bathroom tiles";
+    private static final String TASK_DESCRIPTION = "New tiles in bathroom";
 
 
     long testRenovationRecordId;
@@ -58,7 +61,7 @@ class RenovationTaskPaginationTest {
         accountRepository.deleteAll();
         taskRepository.deleteAll();
 
-        Account account = new Account("bob@email.com", "bob", "bobson", "password");
+        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME);
         accountRepository.save(account);
 
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
@@ -80,25 +83,26 @@ class RenovationTaskPaginationTest {
             "5, 10"
     })
     void testUpdateTask_ValidPaginationPageNumberAndSize_RedirectsToCorrectPage(int page, int pageSize) throws Exception {
+        Long testTaskID = 52L;
         Task task = new Task();
         task.setName("Old Name");
         task.setDescription("Old Description");
-        task.setId(52L);
+        task.setId(testTaskID);
         task.setRenovationRecord(renovationRecordService.getRenovationRecordById(testRenovationRecordId));
         taskRepository.save(task);
 
-        given(taskService.getTaskById(52L)).willReturn(task);
+        given(taskService.getTaskById(testTaskID)).willReturn(task);
 
-        mockMvc.perform(post("/editRenovationTask/52/update")
+        mockMvc.perform(post("/editRenovationTask/" + testTaskID + "/update")
                         .with(csrf())
-                        .param("name", "Bathroom tiles")
-                        .param("taskDescription", "New tiles in bathroom")
+                        .param("name", TASK_NAME)
+                        .param("taskDescription", TASK_DESCRIPTION)
                         .param("roomSelection", (String) null)
                         .param("taskDueDate", "")
                         .param("page", String.valueOf(page))
                         .param("pageSize", String.valueOf(pageSize)))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + testRenovationRecordId +  "/renovationDetails?page=" + page + "&pageSize=" + pageSize));
+                .andExpect(redirectedUrl("/" + testRenovationRecordId  + "/renovationDetails" + "?page=" + page + "&pageSize=" + pageSize + "&isSearching=false"));
     }
 
     @ParameterizedTest
@@ -111,25 +115,26 @@ class RenovationTaskPaginationTest {
 
     })
     void testUpdateTask_InvalidNegativePaginationValues_SuccessfulRedirection(int page, int pageSize) throws Exception {
+        Long taskID = 30L;
         Task task = new Task();
         task.setName("Old Name");
         task.setDescription("Old Description");
-        task.setId(30L);
+        task.setId(taskID);
         task.setRenovationRecord(renovationRecordService.getRenovationRecordById(testRenovationRecordId));
         taskRepository.save(task);
 
-        given(taskService.getTaskById(30L)).willReturn(task);
+        given(taskService.getTaskById(taskID)).willReturn(task);
 
-        mockMvc.perform(post("/editRenovationTask/30/update")
+        mockMvc.perform(post("/editRenovationTask/" + taskID + "/update")
                         .with(csrf())
-                        .param("name", "Bathroom tiles")
-                        .param("taskDescription", "New tiles in bathroom")
+                        .param("name", TASK_NAME)
+                        .param("taskDescription", TASK_DESCRIPTION)
                         .param("roomSelection", (String) null)
                         .param("taskDueDate", "")
                         .param("page", String.valueOf(page))
                         .param("pageSize", String.valueOf(pageSize)))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + testRenovationRecordId +  "/renovationDetails?page=" + page + "&pageSize=" + pageSize));
+                .andExpect(redirectedUrl("/" + testRenovationRecordId + "/renovationDetails" + "?page=" + page + "&pageSize=" + pageSize + "&isSearching=false"));
     }
 
     @Test
@@ -147,7 +152,7 @@ class RenovationTaskPaginationTest {
         mockMvc.perform(post("/editRenovationTask/52/update")
                         .with(csrf())
                         .param("name", "")
-                        .param("taskDescription", "Valid desc")
+                        .param("taskDescription", TASK_DESCRIPTION)
                         .param("taskDueDate", "")
                         .param("page", "3")
                         .param("pageSize", "6"))
@@ -160,25 +165,25 @@ class RenovationTaskPaginationTest {
 
     @Test
     void testUpdateTask_InvalidNegativePaginationValues_12122() throws Exception {
+        Long taskId = 30L;
         Task task = new Task();
         task.setName("Old Name");
         task.setDescription("Old Description");
-        task.setId(30L);
+        task.setId(taskId);
         task.setRenovationRecord(renovationRecordService.getRenovationRecordById(testRenovationRecordId));
         taskRepository.save(task);
 
-        given(taskService.getTaskById(30L)).willReturn(task);
+        given(taskService.getTaskById(taskId)).willReturn(task);
 
-        mockMvc.perform(post("/editRenovationTask/30/update")
+        mockMvc.perform(post("/editRenovationTask/" + taskId + "/update")
                         .with(csrf())
-                        .param("name", "Bathroom tiles")
-                        .param("taskDescription", "New tiles in bathroom")
+                        .param("name", TASK_NAME)
+                        .param("taskDescription", TASK_DESCRIPTION)
                         .param("roomSelection", (String) null)
                         .param("taskDueDate", "")
                    )
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/" + testRenovationRecordId +  "/renovationDetails?page=" + 0 + "&pageSize=" + 0));
-    }
+                .andExpect(redirectedUrl("/" + testRenovationRecordId  + "/renovationDetails" + "?page=" + 0 + "&pageSize=" + 0 + "&isSearching=false"));    }
 
 
 

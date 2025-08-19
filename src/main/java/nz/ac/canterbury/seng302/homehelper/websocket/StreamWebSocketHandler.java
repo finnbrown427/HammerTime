@@ -1,0 +1,456 @@
+package nz.ac.canterbury.seng302.homehelper.websocket;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.stereotype.Component;
+import org.springframework.web.socket.CloseStatus;
+import org.springframework.web.socket.TextMessage;
+import org.springframework.web.socket.WebSocketSession;
+import org.springframework.web.socket.handler.TextWebSocketHandler;
+
+import java.io.IOException;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * WebSocket handler for managing streaming sessions.
+ * This class handles WebSocket connections for streamers and viewers,
+ * allowing them to start streams, join streams, and receive updates on viewer counts.
+ */
+@Component
+public class StreamWebSocketHandler extends TextWebSocketHandler implements StreamNotifier {
+    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final Map<String, WebSocketSession> streamers = new ConcurrentHashMap<>();
+    private final Map<String, Set<WebSocketSession>> streamViewers = new ConcurrentHashMap<>();
+    private final Map<String, String> viewerToStream = new ConcurrentHashMap<>();
+    private final Set<String> mockStreams = ConcurrentHashMap.newKeySet();
+    private final Map<String, Boolean> streamPauseStates = new ConcurrentHashMap<>();
+
+    /**
+     * This method is called when a new WebSocket connection is established.
+     * It can be used to initialize resources or send a welcome message.
+     * @param session The WebSocket session that was opened.
+     * @param message The message sent by the client.
+     * @throws Exception If an error occurs during the connection setup.
+     */
+    @Override
+    public void handleTextMessage(WebSocketSession session, TextMessage message) {
+        try {
+            JsonNode jsonNode = objectMapper.readTree(message.getPayload());
+            String type = jsonNode.get("type").asText();
+
+            switch (type) {
+                case "start-stream":
+                    handleStartStream(session, jsonNode);
+                    break;
+                case "join-stream":
+                    handleJoinStream(session, jsonNode);
+                    break;
+                case "end-stream":
+                    handleEndStream(session, jsonNode);
+                    break;
+                case "join-mock-stream":
+                    handleJoinMockStream(session, jsonNode);
+                    break;
+                case "stream-paused":
+                    handleStreamPaused(session, jsonNode);
+                    break;
+                case "stream-resumed":
+                    handleStreamResumed(session, jsonNode);
+                    break;
+                default:
+                    System.out.println("Unknown message type: " + type);
+            }
+        } catch (Exception e) {
+            System.err.println("Error handling WebSocket message: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Handles the start of a stream by adding the streamer to the map and initializing the viewer set.
+     * It sends a confirmation message back to the streamer.
+     * @param session The WebSocket session of the streamer.
+     * @param jsonNode The JSON node containing the streamId.
+     * @throws IOException If an error occurs while sending messages.
+     */
+    private void handleStartStream(WebSocketSession session, JsonNode jsonNode) throws IOException {
+        String streamId = jsonNode.get("streamId").asText();
+
+        // Check if another streamer is already active for this stream
+        WebSocketSession existingStreamer = streamers.get(streamId);
+        if (existingStreamer != null && existingStreamer.isOpen()) {
+            // Another streamer is already active, send conflict message
+            session.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                "type", "stream-already-active",
+                "streamId", streamId
+            ))));
+            System.out.println("Stream already active, rejecting new streamer: " + streamId);
+            return;
+        }
+
+        // Close any existing connection for this stream (cleanup)
+        if (existingStreamer != null) {
+            try {
+                existingStreamer.close();
+            } catch (IOException e) {
+                System.out.println("Error closing existing streamer connection: " + e.getMessage());
+            }
+        }
+
+        // Preserve existing viewers when streamer reconnects
+        Set<WebSocketSession> existingViewers = streamViewers.get(streamId);
+        if (existingViewers == null) {
+            existingViewers = ConcurrentHashMap.newKeySet();
+        }
+
+        streamers.put(streamId, session);
+        streamViewers.put(streamId, existingViewers);
+        streamPauseStates.put(streamId, false); // Initialize pause state
+
+        // Send confirmation to streamer with current viewer count
+        session.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                "type", "stream-started",
+                "streamId", streamId,
+                "viewerCount", existingViewers.size()
+        ))));
+
+        // Update viewer count for all existing viewers to notify them that streamer is back
+        if (!existingViewers.isEmpty()) {
+            updateViewerCount(streamId);
+        }
+
+        System.out.println("Stream started: " + streamId + " with " + existingViewers.size() + " existing viewers");
+    }
+
+    /**
+     * Handles a viewer joining a stream.
+     * If the stream exists and has an active streamer, the viewer is added to the stream.
+     * If the stream does not exist, an error message is sent to the viewer.
+     * @param session The WebSocket session of the viewer.
+     * @param jsonNode The JSON node containing the streamId.
+     * @throws IOException If an error occurs while sending messages.
+     */
+    private void handleJoinStream(WebSocketSession session, JsonNode jsonNode) throws IOException {
+        String streamId = jsonNode.get("streamId").asText();
+
+        Set<WebSocketSession> viewers = streamViewers.get(streamId);
+        WebSocketSession streamer = streamers.get(streamId);
+
+        if (viewers != null) {
+            // Add viewer to stream (even if streamer is away)
+            viewers.add(session);
+            viewerToStream.put(session.getId(), streamId);
+
+            // Get pause state - simplified to avoid circular dependency
+            boolean isPaused = streamPauseStates.getOrDefault(streamId, false);
+
+            // Send confirmation to viewer
+            session.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                    "type", "stream-joined",
+                    "streamId", streamId,
+                    "viewerCount", viewers.size(),
+                    "isPaused", isPaused
+            ))));
+
+            // Update viewer count for all viewers
+            if (streamer != null && streamer.isOpen()) {
+                // Streamer is active, update for streamer and all viewers
+                updateViewerCount(streamId);
+            } else {
+                // Streamer is away, just update for all viewers
+                updateViewerCountForAllViewers(streamId);
+            }
+
+            System.out.println("Viewer joined stream: " + streamId + " (Total: " + viewers.size() + ")");
+        } else {
+            // Stream not found
+            session.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                    "type", "stream-not-found",
+                    "streamId", streamId
+            ))));
+        }
+    }
+
+    /**
+     * Handles joining a mock stream, which is a stream without an actual streamer.
+     * This allows viewers to join and interact with mock streams.
+     * @param session The WebSocket session of the viewer.
+     * @param jsonNode The JSON node containing the streamId.
+     * @throws IOException If an error occurs while sending messages.
+     */
+    private void handleJoinMockStream(WebSocketSession session, JsonNode jsonNode) throws IOException {
+        String streamId = jsonNode.get("streamId").asText();
+
+        // Initialize mock stream if it doesn't exist
+        if (!streamViewers.containsKey(streamId)) {
+            streamViewers.put(streamId, ConcurrentHashMap.newKeySet());
+            mockStreams.add(streamId);
+            System.out.println("Mock stream initialized: " + streamId);
+        }
+
+        Set<WebSocketSession> viewers = streamViewers.get(streamId);
+
+        // Add viewer to mock stream
+        viewers.add(session);
+        viewerToStream.put(session.getId(), streamId);
+
+        // Send confirmation to viewer
+        session.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                "type", "stream-joined",
+                "streamId", streamId,
+                "viewerCount", viewers.size()
+        ))));
+
+        // Update viewer count for all viewers (no streamer to notify)
+        updateMockStreamViewerCount(streamId);
+
+        System.out.println("Viewer joined mock stream: " + streamId + " (Total: " + viewers.size() + ")");
+    }
+
+    /**
+     * Handles the end of a stream, notifying all viewers and cleaning up resources.
+     * @param session The WebSocket session of the streamer.
+     * @param jsonNode The JSON node containing the streamId.
+     * @throws IOException If an error occurs while sending messages.
+     */
+    private void handleEndStream(WebSocketSession session, JsonNode jsonNode) throws IOException {
+        String streamId = jsonNode.get("streamId").asText();
+
+        Set<WebSocketSession> viewers = streamViewers.get(streamId);
+
+        if (viewers != null) {
+            // Notify all viewers that stream has ended
+            viewers.forEach(viewer -> {
+                try {
+                    if (viewer.isOpen()) {
+                        viewer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                                "type", "stream-ended",
+                                "streamId", streamId
+                        ))));
+                    }
+                    viewerToStream.remove(viewer.getId());
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            });
+
+            // finish off cleanup
+            streamers.remove(streamId);
+            streamViewers.remove(streamId);
+            streamPauseStates.remove(streamId);
+
+            System.out.println("Stream ended: " + streamId);
+        }
+    }
+
+    /**
+     * Handles when a streamer pauses their stream.
+     * @param session The WebSocket session of the streamer.
+     * @param jsonNode The JSON node containing the streamId.
+     * @throws IOException If an error occurs while sending messages.
+     */
+    private void handleStreamPaused(WebSocketSession session, JsonNode jsonNode) throws IOException {
+        String streamId = jsonNode.get("streamId").asText();
+
+        if (streamers.get(streamId) == session) {
+            // Track pause state locally
+            streamPauseStates.put(streamId, true);
+            
+            Set<WebSocketSession> viewers = streamViewers.get(streamId);
+
+            if (viewers != null) {
+                for (WebSocketSession viewer : viewers) {
+                    if (viewer.isOpen()) {
+                        viewer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                                "type", "stream-paused",
+                                "streamId", streamId
+                        ))));
+                    }
+                }
+            }
+            System.out.println("Stream paused: " + streamId);
+        }
+    }
+
+    /**
+     * Handles when a streamer resumes their stream.
+     * @param session The WebSocket session of the streamer.
+     * @param jsonNode The JSON node containing the streamId.
+     * @throws IOException If an error occurs while sending messages.
+     */
+    private void handleStreamResumed(WebSocketSession session, JsonNode jsonNode) throws IOException {
+        String streamId = jsonNode.get("streamId").asText();
+
+        if (streamers.get(streamId) == session) {
+            // Track pause state locally
+            streamPauseStates.put(streamId, false);
+            
+            Set<WebSocketSession> viewers = streamViewers.get(streamId);
+
+            if (viewers != null) {
+                for (WebSocketSession viewer : viewers) {
+                    if (viewer.isOpen()) {
+                        viewer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                                "type", "stream-resumed",
+                                "streamId", streamId
+                        ))));
+                    }
+                }
+            }
+            System.out.println("Stream resumed: " + streamId);
+        }
+    }
+
+    /**
+     * This method is called when a WebSocket connection is closed.
+     * It checks if the session was a streamer or a viewer and handles cleanup accordingly.
+     * @param session The WebSocket session that was closed.
+     * @param status The close status.
+     */
+    @Override
+    public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
+        String sessionId = session.getId();
+
+        // Check if this was a streamer
+        streamers.entrySet().removeIf(entry -> {
+            if (entry.getValue() == session) {
+                String streamId = entry.getKey();
+                System.out.println("Streamer disconnected temporarily: " + streamId + ", preserving viewers");
+                return true;
+            }
+            return false;
+        });
+
+        // Check if this was a viewer + what type of viewer
+        String streamId = viewerToStream.get(sessionId);
+        if (streamId != null) {
+            Set<WebSocketSession> viewers = streamViewers.get(streamId);
+            if (viewers != null) {
+                viewers.remove(session);
+                
+                // Update viewer count for all viewers (and streamer if active)
+                updateViewerCount(streamId);
+
+                System.out.println("Viewer left stream: " + streamId + " (Remaining: " + viewers.size() + ")");
+            }
+            viewerToStream.remove(sessionId);
+        }
+    }
+
+    /**
+     * Updates the viewer count for a stream and notifies the streamer and all viewers.
+     * This is used when a viewer joins or leaves a stream.
+     * @param streamId The ID of the stream.
+     */
+    private void updateViewerCount(String streamId) {
+        WebSocketSession streamer = streamers.get(streamId);
+        Set<WebSocketSession> viewers = streamViewers.get(streamId);
+
+        if (streamer != null && streamer.isOpen() && viewers != null) {
+            try {
+                streamer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                        "type", "viewer-count",
+                        "count", viewers.size(),
+                        "streamId", streamId
+                ))));
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+
+        // Always update viewer count for all viewers, regardless of streamer status
+        updateViewerCountForAllViewers(streamId);
+    }
+
+    /**
+     * Updates the viewer count for all viewers of a stream, regardless of streamer status.
+     * This ensures viewers get updated counts even when the streamer is temporarily away.
+     * @param streamId The ID of the stream.
+     */
+    private void updateViewerCountForAllViewers(String streamId) {
+        Set<WebSocketSession> viewers = streamViewers.get(streamId);
+
+        if (viewers != null) {
+            try {
+                for (WebSocketSession viewer : viewers) {
+                    if (viewer.isOpen()) {
+                        viewer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                                "type", "viewer-count",
+                                "count", viewers.size(),
+                                "streamId", streamId
+                        ))));
+                    }
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    /**
+     * Updates the viewer count for mock streams and notifies all viewers.
+     * This is used when a mock stream is joined or when viewers leave.
+     * @param streamId The ID of the mock stream.
+     */
+    private void updateMockStreamViewerCount(String streamId) {
+        Set<WebSocketSession> viewers = streamViewers.get(streamId);
+
+        if (viewers != null) {
+            try {
+                for (WebSocketSession viewer : viewers) {
+                    if (viewer.isOpen()) {
+                        viewer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                                "type", "viewer-count",
+                                "count", viewers.size(),
+                                "streamId", streamId
+                        ))));
+                    }
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+
+    /**
+     * this sends a message to the owner of the stream (if exists)
+     * this tells them to display the warning banner
+     * @param streamId id of stream to notify
+     */
+    @Override
+    public void updateStreamerWithPauseWarningBanner(Long streamId) {
+        WebSocketSession streamer = streamers.get(streamId.toString());
+        if (streamer != null && streamer.isOpen()) {
+            try {
+                streamer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                        "type", "stream-pause-warning",
+                        "streamId", streamId
+                ))));
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    /**
+     * this sends a message to the owner of the stream (if exists)
+     * this tells them to end stream
+     * @param streamId id of stream to notify
+     */
+    @Override
+    public void updateStreamerWithStreamEnd (Long streamId) {
+        WebSocketSession streamer = streamers.get(streamId.toString());
+        if (streamer != null && streamer.isOpen()) {
+            try {
+                streamer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                        "type", "stream-pause-end",
+                        "streamId", streamId
+                ))));
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+}
