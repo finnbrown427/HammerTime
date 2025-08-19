@@ -10,7 +10,6 @@ const playPauseButtonIcon = document.getElementById('play-pause-button-icon');
 const muteButton = document.getElementById('mute-button');
 const pausedOverlay = document.getElementById('livestream-paused');
 const videoPreview = document.getElementById('videoPreview');
-let mutedPriorToPause = false;
 let amMuted = false;
 
 function togglePlayPause() {
@@ -39,8 +38,6 @@ function togglePlayPause() {
             window.localVideoTrack.setEnabled(false);
             if (!window.isMuted) {
                 toggleMute();
-            } else {
-                mutedPriorToPause = true;
             }
             muteButton.disabled = true;
         }
@@ -69,11 +66,9 @@ function togglePlayPause() {
 
         if (window.localVideoTrack && window.localAudioTrack) {
             window.localVideoTrack.setEnabled(true);
-            if (mutedPriorToPause) {
-                mutedPriorToPause = false;
-            } else {
-                toggleMute();
-            }
+
+            toggleMute();
+
             muteButton.disabled = false;
         }
     }
