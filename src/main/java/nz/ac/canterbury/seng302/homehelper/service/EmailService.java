@@ -70,6 +70,22 @@ public class EmailService {
     }
 
     /**
+     * Formats and sends a wallet confirmation top-up email with the amount and new balance
+     * @param email users email address
+     * @param topUpAmount confirmed amount that topped up
+     * @param balance new total balance
+     * @throws MessagingException exception
+     */
+    @Async
+    public void sendTopUpConfirmationEmail(String email, Long topUpAmount, Long balance) throws MessagingException {
+        String subject = "Top Up Confirmation";
+        String content = "Your top up was successful" +
+                "<br><br>Top up amount: " + String.format("$%.2f", (double) topUpAmount)
+                + "<br>New Balance: " + String.format("$%.2f", (double) balance);
+        sendEmail(email, subject, content);
+    }
+
+    /**
      * Sends an email with the provided subject and content to the specified recipient.
      * @param to the recipient's email address
      * @param subject the subject of the email

@@ -47,7 +47,7 @@
                 <div class="d-none d-xxl-flex align-items-center ms-3" th:if="${content != null}" th:replace="${content}"></div>
             </div>
         </nav>
-            <div th:if="${isCurrentAccountStreaming} and ${!(isOnStreamPage ?: false)}"
+            <div th:if="${isCurrentAccountStreaming} and ${!(isOnStreamPage ?: false)} and ${!livestreamInputLoss}"
                  class="mustard-banner">
                 You are currently streaming
             </div>
@@ -60,6 +60,16 @@
             <div id="livestream-ending-warning-banner" th:if="${(isOnStreamPage ?: false)}" th:style="${livestreamPauseWarning} ? '' :'display: none;'"
                  class="mustard-banner">
                 Stream will end in 1 minute if not resumed
+            </div>
+
+            <div th:if="${livestreamInputLoss} and ${!(isOnStreamPage ?: false)}"
+                 class="mustard-banner">
+                Stream is paused, please check your connected devices and network. Click <a th:href="@{/stream/{id}(id=${inputLossLivestreamID})}">here</a> to go back to your stream.
+            </div>
+
+            <div id="livestream-input-loss-banner" th:if="${(isOnStreamPage ?: false)}" th:style="${livestreamInputLoss} ? '' :'display: none;'"
+                 class="mustard-banner">
+                Stream is paused, please check your connected devices and network. Click <a th:href="@{/stream/{id}(id=${inputLossLivestreamID})}">here</a> to go back to your stream.
             </div>
     </div>
 

@@ -24,7 +24,7 @@
                 <p class="stream-genre mb-0 small" th:text="${livestream.getStreamGenre()}">Genre</p>
                 <button id="stopRecordingButton" class="btn btn-danger btn-sm" href="#" data-bs-toggle="modal"
                         data-bs-target="#stopStreamingModal">
-                    Stop Recording
+                    <img id="stop-icon" th:src="@{/images/sign-stop-fill.svg}" alt="Mute" style="height: 30px; filter: invert(1);">
                 </button>
             </div>
 
@@ -193,6 +193,11 @@
 
     const togglePausePath = /*[[@{/stream/toggle-pause}]]*/ '';
     const discoverLivestreamsPath = /*[[@{/discoverLivestream}]]*/ '';
+    const setIsErroredPath = /*[[@{/stream/set-is-errored}]]*/ '';
+    let streamInputLossPath = /*[[@{/stream}]]*/ '';
+    streamInputLossPath += "/" + streamId;
+
+    const isLivestreamErrored = /*[[${livestream.isErrored}]]*/ false;
 
     const liveStreamActiveStatus = /*[[${livestream.isActive.getValue()}]]*/ 0;
 </script>

@@ -12,6 +12,55 @@ const pausedOverlay = document.getElementById('livestream-paused');
 const videoPreview = document.getElementById('videoPreview');
 let amMuted = false;
 
+function updateServerStreamIsErrored(isErrored) {
+    fetch(setIsErroredPath, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRF-TOKEN': csrf_token
+        },
+        body: new URLSearchParams({
+            streamId: currentStreamId,
+            isErrored: isErrored
+        })
+    }).catch(err => {
+        console.error('Error setting stream as errored:', err);
+    })
+}
+
+function pauseStreamForError() {
+    displayInputLossBanner(true);
+
+    updateServerStreamIsErrored(true);
+    playPauseButton.disabled = true;
+
+    if (websocket && websocket.readyState === WebSocket.OPEN) {
+        sendMessage({
+            type: 'stream-paused',
+            streamId: currentStreamId
+        });
+        console.log('Sent pause message via WebSocket');
+    } else {
+        console.error('WebSocket not connected, cannot send pause message');
+    }
+
+    playPauseButtonIcon.src = playPauseButtonIcon.src.replace('pause-icon.svg', 'play-icon.svg');
+    playPauseButtonIcon.alt = "Play";
+
+    pausedOverlay.style.display = 'flex';
+    videoPreview.style.display = 'none';
+
+    if (window.localVideoTrack && window.localAudioTrack) {
+        window.localVideoTrack.setEnabled(false);
+        if (!window.isMuted) {
+            toggleMute();
+        } else {
+            mutedPriorToPause = true;
+        }
+        muteButton.disabled = true;
+    }
+}
+
 function togglePlayPause() {
     const isPaused = playPauseButtonIcon.alt === "Pause";
 
@@ -97,6 +146,8 @@ async function initializeMediaDevices(shouldDisplayStream = true) {
             video: true,
             audio: true
         });
+
+        updateServerStreamIsErrored(false);
 
         // Display video preview
         const videoPreview = document.getElementById('videoPreview');
@@ -267,6 +318,18 @@ function handleWebSocketMessageStreamer(message) {
     }
 }
 
+function displayInputLossBanner(shouldDisplay) {
+    const inputLossBanner = document.getElementById("livestream-input-loss-banner")
+    if (shouldDisplay) {
+        inputLossBanner.style.display = 'block'
+        inputLossBanner.innerHTML= `
+                        Stream is paused, please check your connected devices and network. Click <a href=${streamInputLossPath}>here</a> to go back to your stream.
+                       `
+    } else {
+        inputLossBanner.style.display = 'none'
+    }
+}
+
 function displayWarningBanner (shouldDisplay = true) {
     const warningBanner = document.getElementById("livestream-ending-warning-banner")
     if (shouldDisplay) {
@@ -313,6 +376,27 @@ function updateViewerCount(count) {
         viewerCountElement.innerHTML = `<img class="m-1 align-content-center" src="${eyeImagePath}" alt="viewcount">${count || 0}`;
     }
     console.log('Viewer count updated:', count);
+}
+
+function monitorMediaTracks() {
+    if (!localStream) return;
+
+// Monitor existing tracks for the 'ended' event
+    localStream.getTracks().forEach(track => {
+        track.addEventListener('ended', () => {
+            const trackType = track.kind; // 'audio' or 'video'
+            console.log("Lost input from: " + trackType);
+
+            pauseStreamForError();
+            toggleServerPlayPause();
+
+            if (trackType === 'video') {
+                console.log("Video Disconnected");
+            } else if (trackType === 'audio') {
+                console.log("Audio Disconnected");
+            }
+        });
+    });
 }
 
 // Initialize when page loads
@@ -388,12 +472,27 @@ document.addEventListener('DOMContentLoaded', () => {
         if (liveStreamActiveStatus === 3) {
             const isAlreadyPaused = playPauseButtonIcon.alt === "Play";
             if (!isAlreadyPaused) {
-                togglePlayPause();
-                amMuted = true;
+                if (!isLivestreamErrored) {
+                    togglePlayPause();
+                    amMuted = true;
+                }
             }
         }
+
+        monitorMediaTracks();
+
     }).then(startStreaming);
     startStreamTimer();
+
+
+    if (isLivestreamErrored) {
+        isMuted = true;
+        window.isMuted = true;
+
+        togglePlayPause();
+
+        monitorMediaTracks();
+    }
 
     playPauseButton.addEventListener("click", () => {
         togglePlayPause()

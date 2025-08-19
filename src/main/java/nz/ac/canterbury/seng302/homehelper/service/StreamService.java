@@ -11,6 +11,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 
 import java.util.List;
@@ -279,5 +280,15 @@ public class StreamService {
                 notifier.updateStreamerWithStreamEnd(livestream.getId());
             }
         }
+    }
+
+    /**
+     * Sets the stream as errored, which is used to indicate that there has been an issue with the stream.
+     * @param livestream the livestream to update
+     * @param isErrored true if the stream is errored, false otherwise
+     */
+    public void setStreamErrored(Livestream livestream, boolean isErrored) {
+        livestream.setErrored(isErrored);
+        streamRepository.save(livestream);
     }
 }
