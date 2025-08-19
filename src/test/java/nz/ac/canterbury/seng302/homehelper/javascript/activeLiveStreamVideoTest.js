@@ -3,25 +3,12 @@
  */
 
 global.streamId = "1";
-global.setIsErroredPath = "/mock/setIsErrored"
-global.csrf_token = "mockCsrfToken";
 
-const { initializeMediaDevices, startStreamTimer, updateStreamTimer, toggleMute, resetStreamingState} = require('../../../../../../../../main/resources/static/javascript/streaming.js');
+const { startStreamTimer, updateStreamTimer, toggleMute, resetStreamingState} = require('../../../../../../../../main/resources/static/javascript/streaming.js');
 
 describe('U7003 - AC3: Active Live Stream Video Preview Test', () => {
     let mockAudioTrack;
     let mockStream;
-
-    beforeAll(() => {
-        window.alert = jest.fn(); // silence alert in jsdom
-
-        global.fetch = jest.fn(() =>
-            Promise.resolve({
-                ok: true,
-                json: () => Promise.resolve({}),
-            })
-        );
-    });
 
     beforeEach(() => {
         // Reset streaming state
@@ -80,9 +67,7 @@ describe('U7003 - AC3: Active Live Stream Video Preview Test', () => {
         } else {
             navigator.mediaDevices.getUserMedia = jest.fn().mockResolvedValue(mockStream);
         }
-        // Reset mocks and set up stream
-        jest.clearAllTimers();
-        fetch.mockClear();
+        jest.clearAllMocks();
     });
 
     function mockDateNow(value) {
