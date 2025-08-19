@@ -3,7 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.LivestreamState;
 import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
-import nz.ac.canterbury.seng302.homehelper.websocket.StreamWebSocketHandler;
+import nz.ac.canterbury.seng302.homehelper.websocket.StreamNotifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,18 +26,17 @@ import java.util.concurrent.TimeUnit;
 @Service
 @EnableScheduling
 public class StreamService {
-
     private final StreamRepository streamRepository;
     private final Logger logger = LoggerFactory.getLogger(StreamService.class);
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
     private final int TEN_MINUTE_TIMEOUT = 600;
     private final int NINE_MINUTE_TIMEOUT = 540;
-    private final StreamWebSocketHandler handler;
+    private final StreamNotifier notifier;
 
     @Autowired
-    public StreamService(StreamRepository streamRepository, StreamWebSocketHandler streamWebSocketHandler) {
+    public StreamService(StreamRepository streamRepository, StreamNotifier notifier) {
         this.streamRepository = streamRepository;
-        this.handler = streamWebSocketHandler;
+        this.notifier = notifier;
     }
 
     /**
@@ -262,7 +261,7 @@ public class StreamService {
         Livestream livestream = streamRepository.findById(streamId).orElse(null);
         if (livestream != null && livestream.getTimeOfPause() != null) {
             if (System.currentTimeMillis() >= livestream.getTimeOfPause() + (NINE_MINUTE_TIMEOUT * 1000)) {
-                handler.updateStreamerWithPauseWarningBanner(livestream.getId());
+                notifier.updateStreamerWithPauseWarningBanner(livestream.getId());
             }
         }
     }
@@ -276,7 +275,7 @@ public class StreamService {
         Livestream livestream = streamRepository.findById(streamId).orElse(null);
         if (livestream != null && livestream.getTimeOfPause() != null) {
             if (System.currentTimeMillis() >= livestream.getTimeOfPause() + (TEN_MINUTE_TIMEOUT * 1000)) {
-                handler.updateStreamerWithStreamEnd(livestream.getId());
+                notifier.updateStreamerWithStreamEnd(livestream.getId());
             }
         }
     }

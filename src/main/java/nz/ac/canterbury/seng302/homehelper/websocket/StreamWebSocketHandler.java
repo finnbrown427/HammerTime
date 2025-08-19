@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.websocket;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
@@ -14,28 +13,19 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-import nz.ac.canterbury.seng302.homehelper.service.StreamService;
-import nz.ac.canterbury.seng302.homehelper.entity.LivestreamState;
-
 /**
  * WebSocket handler for managing streaming sessions.
  * This class handles WebSocket connections for streamers and viewers,
  * allowing them to start streams, join streams, and receive updates on viewer counts.
  */
 @Component
-public class StreamWebSocketHandler extends TextWebSocketHandler {
-    private final StreamService streamService;
-
-    @Autowired
-    public StreamWebSocketHandler(StreamService streamService) {
-        this.streamService = streamService;
-    }
-
+public class StreamWebSocketHandler extends TextWebSocketHandler implements StreamNotifier {
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final Map<String, WebSocketSession> streamers = new ConcurrentHashMap<>();
     private final Map<String, Set<WebSocketSession>> streamViewers = new ConcurrentHashMap<>();
     private final Map<String, String> viewerToStream = new ConcurrentHashMap<>();
     private final Set<String> mockStreams = ConcurrentHashMap.newKeySet();
+    private final Map<String, Boolean> streamPauseStates = new ConcurrentHashMap<>();
 
     /**
      * This method is called when a new WebSocket connection is established.
@@ -116,6 +106,7 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
 
         streamers.put(streamId, session);
         streamViewers.put(streamId, existingViewers);
+        streamPauseStates.put(streamId, false); // Initialize pause state
 
         // Send confirmation to streamer with current viewer count
         session.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
@@ -151,14 +142,8 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
             viewers.add(session);
             viewerToStream.put(session.getId(), streamId);
 
-            // Get pause state
-            boolean isPaused = false;
-            try {
-                long streamIdLong = Long.parseLong(streamId);
-                isPaused = streamService.isStreamInState(streamIdLong, LivestreamState.PAUSED);
-            } catch (Exception e) {
-                System.err.println("Error checking stream state: " + e.getMessage());
-            }
+            // Get pause state - simplified to avoid circular dependency
+            boolean isPaused = streamPauseStates.getOrDefault(streamId, false);
 
             // Send confirmation to viewer
             session.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
@@ -253,6 +238,7 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
             // finish off cleanup
             streamers.remove(streamId);
             streamViewers.remove(streamId);
+            streamPauseStates.remove(streamId);
 
             System.out.println("Stream ended: " + streamId);
         }
@@ -268,6 +254,9 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
         String streamId = jsonNode.get("streamId").asText();
 
         if (streamers.get(streamId) == session) {
+            // Track pause state locally
+            streamPauseStates.put(streamId, true);
+            
             Set<WebSocketSession> viewers = streamViewers.get(streamId);
 
             if (viewers != null) {
@@ -294,6 +283,9 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
         String streamId = jsonNode.get("streamId").asText();
 
         if (streamers.get(streamId) == session) {
+            // Track pause state locally
+            streamPauseStates.put(streamId, false);
+            
             Set<WebSocketSession> viewers = streamViewers.get(streamId);
 
             if (viewers != null) {
@@ -427,6 +419,7 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
      * this tells them to display the warning banner
      * @param streamId id of stream to notify
      */
+    @Override
     public void updateStreamerWithPauseWarningBanner(Long streamId) {
         WebSocketSession streamer = streamers.get(streamId.toString());
         if (streamer != null && streamer.isOpen()) {
@@ -446,6 +439,7 @@ public class StreamWebSocketHandler extends TextWebSocketHandler {
      * this tells them to end stream
      * @param streamId id of stream to notify
      */
+    @Override
     public void updateStreamerWithStreamEnd (Long streamId) {
         WebSocketSession streamer = streamers.get(streamId.toString());
         if (streamer != null && streamer.isOpen()) {

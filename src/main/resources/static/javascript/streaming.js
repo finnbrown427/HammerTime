@@ -11,6 +11,7 @@ const muteButton = document.getElementById('mute-button');
 const pausedOverlay = document.getElementById('livestream-paused');
 const videoPreview = document.getElementById('videoPreview');
 let mutedPriorToPause = false;
+let amMuted = false;
 
 function togglePlayPause() {
     const isPaused = playPauseButtonIcon.alt === "Pause";
@@ -209,6 +210,12 @@ function connectWebSocket() {
 
     websocket.onopen = function() {
         console.log('WebSocket connected');
+
+        playPauseButton.disabled = false;
+        if (!amMuted) {
+            muteButton.disabled = false;
+        }
+
         sendMessage({
             type: 'start-stream',
             streamId: currentStreamId,
@@ -387,9 +394,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const isAlreadyPaused = playPauseButtonIcon.alt === "Play";
             if (!isAlreadyPaused) {
                 togglePlayPause();
+                amMuted = true;
             }
-        } else {
-
         }
     }).then(startStreaming);
     startStreamTimer();

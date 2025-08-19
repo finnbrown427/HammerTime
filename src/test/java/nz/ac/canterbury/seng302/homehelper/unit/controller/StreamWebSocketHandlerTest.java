@@ -31,7 +31,7 @@ class StreamWebSocketHandlerTest {
 
     @BeforeEach
     void setUp() {
-        handler = new StreamWebSocketHandler(streamServiceSpy);
+        handler = new StreamWebSocketHandler();
     }
 
     private WebSocketSession mockSession(String id, boolean open) {
