@@ -93,6 +93,8 @@ public class StreamService {
      * @param streamId ID of stream to update
      */
     public void endStream(long streamId) {
+        notifier.handleEndStream(streamId);
+
         Livestream stream = streamRepository.findById(streamId).orElse(null);
         if (stream != null) {
             logger.info("Ending stream {}", stream.getStreamTitle());
@@ -278,6 +280,8 @@ public class StreamService {
         if (livestream != null && livestream.getTimeOfPause() != null) {
             if (System.currentTimeMillis() >= livestream.getTimeOfPause() + (TEN_MINUTE_TIMEOUT * MS_PER_S)) {
                 notifier.updateStreamerWithStreamEnd(livestream.getId());
+
+                endStream(livestream.getId());
             }
         }
     }

@@ -245,6 +245,42 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
     }
 
     /**
+     * Handles the end of a stream, notifying all viewers and cleaning up resources.
+     * This method is called externally when a stream ends.
+     * @param streamId The ID of the stream that has ended.
+     */
+    @Override
+    public void handleEndStream(Long streamId) {
+        Set<WebSocketSession> viewers = streamViewers.get(streamId.toString());
+
+        if (viewers != null) {
+            // Notify all viewers that stream has ended
+            viewers.forEach(viewer -> {
+                try {
+                    if (viewer.isOpen()) {
+                        viewer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                                "type", "stream-ended",
+                                "streamId", streamId
+                        ))));
+                    }
+                    viewerToStream.remove(viewer.getId());
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            });
+
+            // finish off cleanup
+            streamers.remove(streamId.toString());
+            streamViewers.remove(streamId.toString());
+            streamPauseStates.remove(streamId.toString());
+
+            System.out.println("Stream ended: " + streamId);
+        }
+    }
+
+
+
+    /**
      * Handles when a streamer pauses their stream.
      * @param session The WebSocket session of the streamer.
      * @param jsonNode The JSON node containing the streamId.
