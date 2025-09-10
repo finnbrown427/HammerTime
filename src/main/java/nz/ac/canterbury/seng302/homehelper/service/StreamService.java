@@ -11,7 +11,6 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 
 import java.util.List;
@@ -93,11 +92,10 @@ public class StreamService {
      * @param streamId ID of stream to update
      */
     public void endStream(long streamId) {
-        notifier.handleEndStream(streamId);
-
         Livestream stream = streamRepository.findById(streamId).orElse(null);
         if (stream != null) {
             logger.info("Ending stream {}", stream.getStreamTitle());
+            notifier.handleEndStream(streamId);
             streamRepository.delete(stream);
         }
     }

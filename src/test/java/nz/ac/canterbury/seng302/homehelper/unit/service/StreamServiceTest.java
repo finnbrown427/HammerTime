@@ -17,8 +17,8 @@ import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.times;
 
 @Import(StreamService.class)
 public class StreamServiceTest {
@@ -120,6 +120,8 @@ public class StreamServiceTest {
         stream.setId(1L);
         when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
         streamService.endStream(1L);
+
+        Mockito.verify(streamWebSocketHandlerSpy, times(1)).handleEndStream(stream.getId());
         Mockito.verify(streamRepositorySpy, Mockito.times(1)).delete(stream);
     }
 
@@ -127,6 +129,7 @@ public class StreamServiceTest {
     void testEndStream_invalidStreamId_StreamNotDeleted() {
         when(streamRepositorySpy.findById(1L)).thenReturn(Optional.empty());
         streamService.endStream(1L);
+        Mockito.verify(streamWebSocketHandlerSpy, times(0)).handleEndStream(anyLong());
         Mockito.verify(streamRepositorySpy, Mockito.times(0)).delete(any(Livestream.class));
     }
 
