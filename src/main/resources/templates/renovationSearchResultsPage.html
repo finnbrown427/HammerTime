@@ -23,34 +23,53 @@
             </div>
         </div>
 
-        <div class="card p-4 shadow-sm">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <div th:if="${query != null}" style="max-width: 100%; overflow: hidden;">
-                    <h5 class="query-truncate" th:utext="'Results for: &quot;' + ${query} + '&quot;'"></h5>
-                    <div th:if="${tags != null}">
-                        <h6>Showing renovations including:</h6>
-                        <ul id="tagUL" class="d-flex flex-lg-wrap align-items-start flex-column flex-lg-row">
-                            <li th:each="tag, iterStat : ${tags}">
-                                <span class="tag-li" th:text="${tag}"></span>
-                                <input type="hidden" name="tags" th:value="${tag}" />
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            <div th:if="${#lists.isEmpty(emptyCheck)}" class="text-center mt-4">
-                <p>No renovations match your search.</p>
-            </div>
+        <ul class="nav nav-tabs" id="renovationTabs" role="tablist"  >
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="details-tab" data-bs-toggle="tab" data-bs-target="#detailsContent"
+                        type="button" role="tab" aria-controls="detailsContent" aria-selected="true">
+                    Details
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="calendar-tab" data-bs-toggle="tab" data-bs-target="#calendarContent"
+                        type="button" role="tab" aria-controls="calendarContent" aria-selected="false">
+                    Calendar
+                </button>
+            </li>
+        </ul>
 
-            <div class="container">
-                <div class="row justify-content-center align-items-stretch">
-                    <div id="renovationRecordsContainer"
-                         th:insert="~{fragments/renovationRecords :: renovationRecordsFromSearch(${pagedRecords}, ${currentPage}, ${totalPages}, ${baseUrl})}">
+        <div class="tab-content" id="renovationTabsContent" style="min-height:unset;">
+            <div class="tab-pane fade show active" id="detailsContent" role="tabpanel" aria-labelledby="details-tab">
+                <div class="card p-4 shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div th:if="${query != null}" style="max-width: 100%; overflow: hidden;">
+                            <h5 class="query-truncate" th:utext="'Results for: &quot;' + ${query} + '&quot;'"></h5>
+                            <div th:if="${tags != null}">
+                                <h6>Showing renovations including:</h6>
+                                <ul id="tagUL" class="d-flex flex-lg-wrap align-items-start flex-column flex-lg-row">
+                                    <li th:each="tag, iterStat : ${tags}">
+                                        <span class="tag-li" th:text="${tag}"></span>
+                                        <input type="hidden" name="tags" th:value="${tag}" />
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div th:if="${#lists.isEmpty(emptyCheck)}" class="text-center mt-4">
+                        <p>No renovations match your search.</p>
+                    </div>
+
+                    <div class="container">
+                        <div class="row justify-content-center align-items-stretch">
+                            <div id="renovationRecordsContainer"
+                                 th:insert="~{fragments/renovationRecords :: renovationRecordsFromSearch(${pagedRecords}, ${currentPage}, ${totalPages}, ${baseUrl})}">
+                            </div>
+                        </div>
+                    </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
 </div>
 <div id="pageInfo"
      th:data-current-page="${currentPage}"
