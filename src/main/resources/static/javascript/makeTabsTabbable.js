@@ -1,11 +1,11 @@
 // Makes tabs with id 'displayTabs' tabbable for NFR5
 
-export function makeTabsTabbable() {
+function makeTabsTabbable() {
     const tabs = document.querySelectorAll('.nav-tabs .nav-link');
     tabs.forEach(tab => tab.setAttribute('tabindex', '0'));
 }
 
-export function initTabs() {
+function initTabs() {
     setTimeout(makeTabsTabbable, 50);
 
     const tabsList = document.getElementById('displayTabs');
@@ -14,4 +14,9 @@ export function initTabs() {
     }
 }
 
-document.addEventListener('DOMContentLoaded', initTabs);
+// Export for Node/Jest; auto-init for browser
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { makeTabsTabbable, initTabs };
+} else {
+    document.addEventListener('DOMContentLoaded', initTabs);
+}
