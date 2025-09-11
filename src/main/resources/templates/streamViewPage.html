@@ -148,7 +148,7 @@
                                 <div class="d-flex justify-content-center">
                                     <div class="card shadow-lg m-2" style="max-width: 250px;">
                                         <div class="card-body text-center">
-                                            <p class="card-text" >@hardcodedusername</p>
+                                            <p class="card-text" th:text="${'@' + livestream.account.username}"></p>
                                         </div>
                                     </div>
                                 </div>
@@ -160,9 +160,12 @@
                                         <div class="invalid-feedback" th:text="${amountError}"></div>
                                     </div>
                                     <div class="form-floating mb-3" style="margin-bottom: 20px;">
-                                        <input type="text" class="form-control rounded-3" id="message" name="message" placeholder="Message" th:classappend="${messageClass}">
+                                        <textarea class="form-control rounded-3"  id="message" name="message" placeholder="Message" th:classappend="${messageClass}" style="height: 100px;"></textarea>
                                         <label for="message">Message</label>
                                         <div class="invalid-feedback" th:text="${messageError}"></div>
+                                        <p class="character-count label-alternate2">
+                                            <span id="char">0</span>/512
+                                        </p>
                                     </div>
                                     <hr class="my-4 border-top border-secondary">
                                     <div class = "d-flex justify-content-center">
@@ -177,13 +180,13 @@
                     <div class="modal fade" id="confirm-donations-modal" tabindex="-1" aria-hidden="true">
                         <div class="modal-dialog">
                             <div class="modal-content p-3">
-<!--                                <div class="modal-header">-->
-<!--                                    <h2 class="modal-title" style="color: #7d3339; font-weight: bold">Confirm Donation</h2>-->
-<!--                                </div>-->
+                                <div class="modal-header">
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
                                 <div class="d-flex justify-content-center">
-                                    <div class="card shadow-lg m-2" style="max-width: 450px;">
+                                    <div class="card shadow-lg m-2" style="max-width: 450px; height: 150px;">
                                         <div class="card-body text-center">
-                                            <p class="card-text" >Confirm donation of ${amount} to ${streamer}</p>
+                                            <p class="card-text" id="confirmation-text" style="font-size: 1.5rem; line-height: 2rem;"></p>
                                         </div>
                                     </div>
                                 </div>
@@ -334,12 +337,20 @@
 <script th:inline="javascript">
     let donationModal;
     let confirmDonationModal;
+    let currentAmount = '';
+    let currentMessage = '';
+    const username = document.getElementById('streamerUsername').innerText;
+
     document.addEventListener("DOMContentLoaded", function() {
         //logic to open donation modal
         const donateButton = document.getElementById("donate-button");
         if (donateButton) {
             donateButton.addEventListener("click", function (event) {
                 event.preventDefault();
+                currentAmount = '';
+                currentMessage = '';
+                document.getElementById("amount").value = currentAmount;
+                document.getElementById("message").value = currentMessage;
                 donationModal = new bootstrap.Modal(document.getElementById("donations-modal"));
                 donationModal.show();
             })
@@ -352,21 +363,32 @@
         if (submitButton) {
             submitButton.addEventListener("click", function (event) {
                 event.preventDefault();
+                currentAmount = document.getElementById("amount").value;
+                currentMessage = document.getElementById("message").value;
                 //TODO: add validation here
                 confirmDonationModal = new bootstrap.Modal(document.getElementById("confirm-donations-modal"));
                 donationModal.hide();
+                document.getElementById("confirmation-text").innerText = `Confirm donation of $${currentAmount} to @` + username;
                 confirmDonationModal.show();
             })
         }
     })
+
 
     document.addEventListener("DOMContentLoaded", function () {
         const cancelButton = document.getElementById("cancel-donation")
         if (cancelButton) {
             cancelButton.addEventListener("click", function (event) {
                 event.preventDefault();
-                confirmDonationModal.hide();
-                donationModal.show();
+                if (confirmDonationModal) {
+                    confirmDonationModal.hide();
+                }
+                if (donationModal) {
+                    // Pre-fill the fields with previous data
+                    document.getElementById("amount").value = currentAmount;
+                    document.getElementById("message").value = currentMessage;
+                    donationModal.show();
+                }
             })
         }
     })
@@ -377,13 +399,19 @@
             submitDonationButton.addEventListener("click", function (event) {
                 event.preventDefault();
                 //TODO: add a post request here
-                donationModal.hide();
-                confirmDonationModal.hide();
+                currentAmount = '';
+                currentMessage = '';
+                document.getElementById("amount").value = currentAmount;
+                document.getElementById("message").value = currentMessage;
+                if (confirmDonationModal) {
+                    confirmDonationModal.hide();
+                }
+                if (donationModal) {
+                    donationModal.hide();
+                }
             })
         }
     })
-
-
 </script>
 
 
