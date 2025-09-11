@@ -1,4 +1,5 @@
-// /javascript/makeTabsTabbable.js
+// Makes tabs with id 'displayTabs' tabbable for NFR5
+
 export function makeTabsTabbable() {
     const tabs = document.querySelectorAll('.nav-tabs .nav-link');
     tabs.forEach(tab => tab.setAttribute('tabindex', '0'));
