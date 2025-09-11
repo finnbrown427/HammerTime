@@ -42,10 +42,12 @@
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <div class="container mt-5 mb-5">
+    <div class="d-flex align-items-center justify-content-start gap-2" th:if="${!userOwnsRecord}">
+        <button class="btn back-button mb-3">  th:text="${isSearching} ? 'Back to Search' : 'Back to Profile'<br>
+            Use above for implementation to switch text based off the flow (No functionality yet)
+        </button>
+    </div>
     <div class="main-tile-container p-4">
-<!--        <div class="d-flex align-items-center justify-content-start gap-2" th:if="${!userOwnsRecord}">-->
-<!--            <button>Back to search results (No Functionality)</button>-->
-<!--        </div>-->
         <div class="d-flex align-items-center justify-content-end gap-2" th:if="${userOwnsRecord}" style="padding: initial">
             <div data-bs-toggle="tooltip" data-bs-placement="bottom" id="profileVisibilityDiv" th:attr="title=${isUserStreaming} ? 'Please stop streaming to change profile visibility.' : (${account.getIsPrivate()} ? 'Mark my profile as public' : 'Mark my profile as private')">
                 <button class="btn navbar-button" type="button" th:attrappend="disabled=(${isUserStreaming} ? 'disabled' : null)" id="public-private-button" style="width: auto; border: 1px solid #841F27;">
@@ -83,6 +85,10 @@
             <hr class="my-4">
         </div>
         <hr class="my-4">
+
+        <div th:if="${!userOwnsRecord}" class="d-flex justify-content-center mt-1 mb-1">
+            <button class="btn back-button">Subscribe (No functionality)</button>
+        </div>
 
         <div class="d-flex justify-content-between pt-3" th:if="${userOwnsRecord}">
             <div style="align-self: end">
