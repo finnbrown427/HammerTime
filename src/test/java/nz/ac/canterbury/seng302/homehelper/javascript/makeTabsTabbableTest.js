@@ -18,7 +18,7 @@ const {
     initTabs,
 } = require('../../../../../../../../main/resources/static/javascript/makeTabsTabbable.js');
 
-describe('U70017 - Tabs tabbable/accessibility', () => {
+describe('Test Tabs tabbable/accessibility', () => {
     beforeEach(() => {
         document.body.innerHTML = `
       <ul class="nav-tabs">
