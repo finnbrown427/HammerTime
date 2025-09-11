@@ -21,14 +21,11 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.*;
 
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -489,9 +486,43 @@ public class AccountController {
         model.addAttribute("account", account);
         model.addAttribute("isUserStreaming", streamService.isUserStreaming(account.getId()));
         model.addAttribute("accountBalance", account.getWalletBalance());
+        model.addAttribute("userOwnsRecord", true);
 
         return "profilePage";
     }
+
+    /**
+     * Navigates to profile page
+     * @return profile page
+     */
+    @GetMapping("/profile/{id}")
+    public String openOtherProfilePage(Model model, @PathVariable int id) {
+        logger.info("GET /profilePage/{id}");
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
+            return "redirect:/confirmation";
+        } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
+            return "redirect:/login";
+        }
+
+        String loggedInUsername = authentication.getName();
+        Account loggedInAccount = accountService.getAccountByEmail(loggedInUsername);
+
+        Account viewingAccount = accountService.getAccountById((long) id);
+        boolean userOwnsRecord = loggedInAccount.getId() == (long) id;
+        if (userOwnsRecord) {
+            return "redirect:/profile"; //Go to default profile mapping
+        }
+
+        model.addAttribute("account", viewingAccount);
+        model.addAttribute("userOwnsRecord", false);
+//        model.addAttribute("isUserStreaming", streamService.isUserStreaming(account.getId()));
+//        model.addAttribute("accountBalance", account.getWalletBalance());
+
+        return "profilePage";
+    }
+
+
 
     /**
      * Uploads profile picture to user profile
