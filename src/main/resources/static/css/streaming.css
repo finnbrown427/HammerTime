@@ -434,3 +434,82 @@
         padding: 0.5rem;
     }
 }
+.stream-chat-container {
+    width: 25vw;
+    max-width: 500px;
+    min-width: 320px;
+    border: none;
+    max-height: 600px;
+}
+
+.chat-panel {
+    display: flex;
+    flex-direction: column;
+    height: 520px;
+}
+
+.chat-messages {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.chat-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.chat-avatar {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #e9ecef;
+    color: #495057;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.chat-bubble {
+    background: #f8f9fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 8px 10px;
+    max-width: 100%;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.chat-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 2px;
+}
+
+.chat-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.chat-username {
+    font-weight: 600;
+}
+
+.chat-time {
+    align-self: center;
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.chat-content {
+    font-size: smaller;
+    white-space: pre-wrap;
+    line-height: 1.35;
+}
