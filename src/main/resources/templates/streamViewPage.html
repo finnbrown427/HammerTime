@@ -177,8 +177,19 @@
                     <div class="modal fade" id="confirm-donations-modal" tabindex="-1" aria-hidden="true">
                         <div class="modal-dialog">
                             <div class="modal-content p-3">
-                                <div class="modal-header">
-                                    <h2 class="modal-title" style="color: #7d3339; font-weight: bold">Confirm Donation</h2>
+<!--                                <div class="modal-header">-->
+<!--                                    <h2 class="modal-title" style="color: #7d3339; font-weight: bold">Confirm Donation</h2>-->
+<!--                                </div>-->
+                                <div class="d-flex justify-content-center">
+                                    <div class="card shadow-lg m-2" style="max-width: 450px;">
+                                        <div class="card-body text-center">
+                                            <p class="card-text" >Confirm donation of ${amount} to ${streamer}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class = "d-flex justify-content-around">
+                                    <button id="submit-donation-confirmation" class="btn mb-2 w-25 submission-button">Confirm</button>
+                                    <button id="cancel-donation" class="btn mb-2 w-25 secondary-button">Cancel</button>
                                 </div>
                             </div>
                         </div>
@@ -321,29 +332,57 @@
 <script th:if="${!livestream.isMockData}" th:src="@{/javascript/agoraViewer.js}"></script>
 <script th:src="@{/javascript/viewer.js}"></script>
 <script th:inline="javascript">
+    let donationModal;
+    let confirmDonationModal;
     document.addEventListener("DOMContentLoaded", function() {
         //logic to open donation modal
         const donateButton = document.getElementById("donate-button");
         if (donateButton) {
             donateButton.addEventListener("click", function (event) {
                 event.preventDefault();
-                const donationModal = new bootstrap.Modal(document.getElementById("donations-modal"));
+                donationModal = new bootstrap.Modal(document.getElementById("donations-modal"));
                 donationModal.show();
-
-                document.addEventListener("DOMContentLoaded", function () {
-                    // logic to open confirm donation modal
-                const submitButton = document.getElementById("submit-donation")
-                if (submitButton) {
-                    submitButton.addEventListener("click", function (event) {
-                        event.preventDefault();
-                        const confirmDonationModal = new bootstrap.Modal(document.getElementById("confirm-donations-modal"));
-                        confirmDonationModal.show();
-                    })
-                }
-                })
             })
         }
     })
+
+    document.addEventListener("DOMContentLoaded", function () {
+        // logic to open confirm donation modal
+        const submitButton = document.getElementById("submit-donation")
+        if (submitButton) {
+            submitButton.addEventListener("click", function (event) {
+                event.preventDefault();
+                //TODO: add validation here
+                confirmDonationModal = new bootstrap.Modal(document.getElementById("confirm-donations-modal"));
+                donationModal.hide();
+                confirmDonationModal.show();
+            })
+        }
+    })
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const cancelButton = document.getElementById("cancel-donation")
+        if (cancelButton) {
+            cancelButton.addEventListener("click", function (event) {
+                event.preventDefault();
+                confirmDonationModal.hide();
+                donationModal.show();
+            })
+        }
+    })
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const submitDonationButton = document.getElementById("submit-donation-confirmation")
+        if (submitDonationButton) {
+            submitDonationButton.addEventListener("click", function (event) {
+                event.preventDefault();
+                //TODO: add a post request here
+                donationModal.hide();
+                confirmDonationModal.hide();
+            })
+        }
+    })
+
 
 </script>
 
