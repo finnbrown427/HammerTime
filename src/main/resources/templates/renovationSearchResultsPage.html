@@ -23,23 +23,23 @@
             </div>
         </div>
 
-        <ul class="nav nav-tabs" id="renovationTabs" role="tablist"  >
+        <ul class="nav nav-tabs" id="displayTabs" role="tablist"  >
             <li class="nav-item" role="presentation">
-                <button class="nav-link active" id="details-tab" data-bs-toggle="tab" data-bs-target="#detailsContent"
-                        type="button" role="tab" aria-controls="detailsContent" aria-selected="true">
-                    Details
+                <button class="nav-link active" id="details-tab" data-bs-toggle="tab" data-bs-target="#renovationContent"
+                        type="button" role="tab" aria-controls="renovationContent" aria-selected="true">
+                    View Renovations
                 </button>
             </li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link" id="calendar-tab" data-bs-toggle="tab" data-bs-target="#calendarContent"
-                        type="button" role="tab" aria-controls="calendarContent" aria-selected="false">
-                    Calendar
+                <button class="nav-link" id="calendar-tab" data-bs-toggle="tab" data-bs-target="#usersContent"
+                        type="button" role="tab" aria-controls="usersContent" aria-selected="false">
+                    View Users
                 </button>
             </li>
         </ul>
 
         <div class="tab-content" id="renovationTabsContent" style="min-height:unset;">
-            <div class="tab-pane fade show active" id="detailsContent" role="tabpanel" aria-labelledby="details-tab">
+            <div class="tab-pane fade show active" id="renovationContent" role="tabpanel" aria-labelledby="details-tab">
                 <div class="card p-4 shadow-sm">
                     <div class="d-flex justify-content-between align-items-center mb-4">
                         <div th:if="${query != null}" style="max-width: 100%; overflow: hidden;">
@@ -69,6 +69,16 @@
                     </div>
                 </div>
             </div>
+
+        <div class="tab-pane fade show active" id="usersContent" role="tabpanel" aria-labelledby="details-tab">
+            <div class="card p-4 shadow-sm">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div th:if="${query != null}" style="max-width: 100%; overflow: hidden;">
+                        <h5 class="query-truncate" th:utext="'Results for: &quot;' + ${query} + '&quot;'"></h5>
+                        <!-- Put user results here -->
+                    </div>
+                </div>
+            </div>
         </div>
 </div>
 <div id="pageInfo"
@@ -81,6 +91,8 @@
 
 </body>
 </html>
+
+<script type="module" th:src="@{/javascript/makeTabsTabbable.js}"></script>
 
 
 <!-- JavaScript to toggle the search form visibility -->
