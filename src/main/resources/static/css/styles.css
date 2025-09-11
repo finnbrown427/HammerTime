@@ -985,3 +985,16 @@ input:disabled {
     border-radius:5px;
     margin-bottom: 20px;
 }
+
+.form-check-input {
+    transform: scale(1.3);
+}
+
+.donations-switch-container {
+    padding: 6px 12px;
+}
+
+.donations-switch-label {
+    font-size: 13px;
+    color: #676767;
+}
