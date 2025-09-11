@@ -135,6 +135,7 @@
                     <img th:src="@{${livestream.getAccount.getProfilePicture()}}"
                          alt="ProfileImage" class="profile-picture mb-1">
                     <p id="streamerUsername" th:text="${livestream.getAccount().getUsername()}"></p>
+<!--                    temporary donate button for testing -->
                     <button id="donate-button" class="btn back-button">Donate</button>
 
                     <!-- Modal for donations -->
@@ -148,7 +149,7 @@
                                 <div class="d-flex justify-content-center">
                                     <div class="card shadow-lg m-2" style="max-width: 250px;">
                                         <div class="card-body text-center">
-                                            <p class="card-text" th:text="${'@' + livestream.account.username}"></p>
+                                            <p class="card-text" th:text="${'@' + account.username}"></p>
                                         </div>
                                     </div>
                                 </div>

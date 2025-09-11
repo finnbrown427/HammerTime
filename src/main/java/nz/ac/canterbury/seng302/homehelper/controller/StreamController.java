@@ -369,7 +369,8 @@ public class StreamController {
         if (currentLivestream == null) {
             return "redirect:/discoverLivestream";
         }
-
+        Account account =accountService.getAccountByEmail(accountService.getCurrentUserEmail());
+        model.addAttribute("account", account);
         model.addAttribute("livestream", currentLivestream);
 
         String channelName = "stream-" + streamId;
