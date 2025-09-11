@@ -22,6 +22,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.*;
@@ -513,12 +514,12 @@ public class AccountController {
         if (userOwnsRecord) {
             return "redirect:/profile"; //Go to default profile mapping
         }
+        if (viewingAccount.getIsPrivate()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "You do not have permission to view this profile");
+        }
 
         model.addAttribute("account", viewingAccount);
         model.addAttribute("userOwnsRecord", false);
-//        model.addAttribute("isUserStreaming", streamService.isUserStreaming(account.getId()));
-//        model.addAttribute("accountBalance", account.getWalletBalance());
-
         return "profilePage";
     }
 
