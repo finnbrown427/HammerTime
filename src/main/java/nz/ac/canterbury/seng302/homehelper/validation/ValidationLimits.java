@@ -24,4 +24,6 @@ public class ValidationLimits {
     public static final int MAX_TAG_LIST_LENGTH = 5;
 
     public static final int MAX_USERNAME_LENGTH = 32;
+
+    public static final int MAX_CHAT_MESSAGE_LENGTH = 300;
 }
