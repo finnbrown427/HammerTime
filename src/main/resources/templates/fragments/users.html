@@ -1,0 +1,31 @@
+<div th:fragment="users(pagedUsers,currentPage, totalPages, baseUrl)">
+    <!-- Wrap in a row -->
+    <div class="row">
+        <div class="col-12 col-md-6 col-lg-4 mb-4" th:each="user : ${pagedUsers}">
+            <div class="card shadow text-center p-4 w-100 h-100 d-flex flex-column justify-content-center mx-auto position-relative">
+                <a th:href="@{/{id}/profilePage(id=${user.id})}" class="stretched-link"></a>
+                <div class="my-5">
+                    <h5 style="word-break: break-word; white-space: pre-wrap;"
+                        th:text="${user.getName()}">User Name</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div th:insert="~{fragments/pagination :: pagination(${currentPage}, ${totalPages}, ${baseUrl})}"></div>
+</div>
+
+<div th:fragment="usersFromSearch(pagedUsers,currentPage, totalPages, baseUrl)">
+    <!-- Wrap in a row -->
+    <div class="row">
+        <div class="col-12 col-md-6 col-lg-4 mb-4" th:each="user : ${pagedUsers}">
+            <div class="card search-result shadow text-center p-4 w-100 h-100 d-flex flex-column justify-content-center mx-auto position-relative">
+                <a th:href="@{/{id}/profilePage(id=${user.id}, isSearching=${isSearching}, query=${query}, tags=${tags}, parentPage=${parentPage})}" class="stretched-link"></a>
+                <div class="my-5">
+                    <h5 style="word-break: break-word; white-space: pre-wrap;"
+                        th:text="${user.getName()}">User Name</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div th:insert="~{fragments/pagination :: pagination(${currentPage}, ${totalPages}, ${baseUrl})}"></div>
+</div>

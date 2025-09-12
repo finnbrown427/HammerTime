@@ -10,7 +10,19 @@
 </head>
 
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
-
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script type="module" th:src="@{/javascript/makeTabsTabbable.js}"></script>
+<!-- JavaScript to toggle the search form visibility -->
+<script th:src="@{/javascript/searchBar.js}"> </script>
+<script th:src="@{/javascript/paginationPageCalculation.js}"></script>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const baseCount = 9;
+    const mediumWindowCount = 8;
+    const smallWindowCount = 4;
+    /*]]>*/
+</script>
+<script th:src="@{/javascript/paginationPageCalculation.js}"></script>
 <body>
 
 <div>
@@ -87,7 +99,19 @@
                     <div class="d-flex justify-content-between align-items-center mb-4">
                         <div th:if="${query != null}" style="max-width: 100%; overflow: hidden;">
                             <h5 class="query-truncate" th:utext="'Results for: &quot;' + ${query} + '&quot;'"></h5>
-                            <!-- Put user results here -->
+                        </div>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(pagedUsers.content)}" class="text-center mt-4">
+                        <p>No users match your search.</p>
+                    </div>
+
+                    <div class="container">
+                            <div class="row justify-content-center align-items-stretch">
+                                <div id="usersContainer"
+                                     th:insert="~{fragments/users :: usersFromSearch(${pagedUsers}, ${currentPage}, ${totalPages}, ${baseUrl})}">
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -101,21 +125,9 @@
          th:data-total-elements="${totalElements}"
          style="display: none;">
     </div>
-    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
-    <script type="module" th:src="@{/javascript/makeTabsTabbable.js}"></script>
 </body>
 </html>
 
-<!-- JavaScript to toggle the search form visibility -->
-<script th:src="@{/javascript/searchBar.js}"> </script>
-<script th:src="@{/javascript/paginationPageCalculation.js}"></script>
-<script th:inline="javascript">
-    /*<![CDATA[*/
-    const baseCount = 9;
-    const mediumWindowCount = 8;
-    const smallWindowCount = 4;
-    /*]]>*/
-</script>
-<script th:src="@{/javascript/paginationPageCalculation.js}"></script>
+
 
 
