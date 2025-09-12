@@ -125,8 +125,6 @@ function handlePause() {
         // Music from #Uppbeat (free for Creators!):
         //
         // https://uppbeat.io/t/kevin-macleod/monkeys-spinning-monkeys
-        //
-        // License code: NUKLGIXAZDSMPOTJ
 
         // pauseMusic.autoplay = true;
         pauseMusic.loop = true;
