@@ -367,7 +367,7 @@ public class StreamControllerIntegrationTest {
         account.setId(1L);
         account.setIsPrivate(false);
 
-        Livestream livestream = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of(), null);
+        Livestream livestream = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of(), null, false);
         livestream.setMockFilePath(MOCK_FILE_PATH);
         livestream.setThumbnailPath(THUMBNAIL_PATH);
         livestream.setIsMockData(true);
@@ -416,7 +416,7 @@ public class StreamControllerIntegrationTest {
 
         Account account = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
 
-        Livestream livestream1 = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of(), null);
+        Livestream livestream1 = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of(), null, false);
         livestream1.setMockFilePath(MOCK_FILE_PATH);
         livestream1.setThumbnailPath(THUMBNAIL_PATH);
         livestream1.setIsMockData(true);
@@ -471,7 +471,7 @@ public class StreamControllerIntegrationTest {
 
         Account account = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
 
-        Livestream livestream1 = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of(), null);
+        Livestream livestream1 = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of(), null, false);
         livestream1.setMockFilePath(MOCK_FILE_PATH);
         livestream1.setThumbnailPath(THUMBNAIL_PATH);
         livestream1.setIsMockData(true);
@@ -505,7 +505,7 @@ public class StreamControllerIntegrationTest {
         when(streamService.isUserStreamPending(account.getId())).thenReturn(true);
 
 
-        Livestream livestream1 = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of(), null);
+        Livestream livestream1 = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of(), null, false);
         livestream1.setIsActive(LivestreamState.PENDING);
         when(streamService.getStreamByAccountId(1L)).thenReturn(livestream1);
 
@@ -526,7 +526,7 @@ public class StreamControllerIntegrationTest {
         when(streamService.isUserStreaming(account.getId())).thenReturn(true);
 
 
-        Livestream livestream1 = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of(), null);
+        Livestream livestream1 = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of(), null, false);
         livestream1.setIsActive(LivestreamState.ACTIVE);
         when(streamService.getStreamByAccountId(1L)).thenReturn(livestream1);
 

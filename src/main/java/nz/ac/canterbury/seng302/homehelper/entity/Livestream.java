@@ -63,6 +63,9 @@ public class Livestream {
     @Column
     private Long timeOfPause;
 
+    @Column(name = "donations_enabled")
+    private  boolean donationsEnabled;
+
     @Column
     private boolean isErrored = false;
 
@@ -71,7 +74,7 @@ public class Livestream {
      */
     public Livestream() {}
 
-    public Livestream(String title, String description, String genre, RenovationRecord record, Account account, List<Task> tasks, Long startTime) {
+    public Livestream(String title, String description, String genre, RenovationRecord record, Account account, List<Task> tasks, Long startTime, boolean donationsEnabled) {
         this.streamTitle = title;
         this.streamDescription = description;
         this.streamGenre = genre;
@@ -82,6 +85,7 @@ public class Livestream {
         this.isMockData = false;
         this.thumbnailPath = "/images/default-thumbnail.jpeg";
         this.startTime = startTime;
+        this.donationsEnabled = donationsEnabled;
     }
 
     public void setId(Long id) {
@@ -202,5 +206,13 @@ public class Livestream {
 
     public void setErrored(boolean errored) {
         this.isErrored = errored;
+    }
+
+    public boolean isDonationsEnabled() {
+        return donationsEnabled;
+    }
+
+    public void setDonationsEnabled(boolean donationsEnabled) {
+        this.donationsEnabled = donationsEnabled;
     }
 }
