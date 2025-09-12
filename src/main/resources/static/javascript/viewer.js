@@ -124,11 +124,9 @@ function handlePause() {
             const rootPath = basePath.substring(0, basePath.lastIndexOf('/'));
             pauseMusic.src = `${rootPath}/audio/livestream-pause-music.mp3`;
 
-            // Music from #Uppbeat (free for Creators!):
-            //
-            // https://uppbeat.io/t/kevin-macleod/monkeys-spinning-monkeys
-            //
-            // License code: NUKLGIXAZDSMPOTJ
+        // Music from #Uppbeat (free for Creators!):
+        //
+        // https://uppbeat.io/t/kevin-macleod/monkeys-spinning-monkeys
 
             // pauseMusic.autoplay = true;
             pauseMusic.loop = true;
