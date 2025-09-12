@@ -125,8 +125,6 @@ public class StreamController {
             genreStreams.put(genre, genreSpecificStreams);
         }
 
-        streamService.deleteAllLivestreams();
-
         model.addAttribute("genres", genres);
         model.addAttribute("genreStreams", genreStreams);
 
