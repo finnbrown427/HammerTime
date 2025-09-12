@@ -203,6 +203,16 @@ public class StreamController {
             return("redirect:/profile");
         }
 
+        if (streamService.isUserStreaming(accountId)) {
+            logger.info("User has active stream: Redirecting ...");
+            Livestream livestream = streamService.getStreamByAccountId(accountId);
+            return "redirect:/stream/" + livestream.getId();
+        } else if (streamService.isUserStreamPending(accountId)) {
+            Livestream livestream = streamService.getStreamByAccountId(accountId);
+            logger.info("User has pending stream: Redirecting to AV-Check ...");
+            return "redirect:/stream/check?streamId=" + livestream.getId();
+        }
+
         //Prevent only tasks without a record being selected
         if (renovationRecord == null) {
             renovationRecordTasks = Collections.emptyList();
@@ -301,6 +311,12 @@ public class StreamController {
         Long accountId = accountService.getAccountByEmail(email).getId();
         if (accountService.getAccountById(accountId).getIsPrivate()) {
             return("redirect:/profile");
+        }
+
+        if (streamService.isUserStreaming(accountId)) {
+            logger.info("User has active stream: Redirecting ...");
+            Livestream livestream = streamService.getStreamByAccountId(accountId);
+            return "redirect:/stream/" + livestream.getId();
         }
 
         streamService.startStream(streamId);

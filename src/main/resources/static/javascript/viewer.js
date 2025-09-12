@@ -1,5 +1,6 @@
 let websocket = null;
 let currentStreamId = streamId;
+let hasEnded = false;
 
 // Initialize viewer
 function initialiseViewer() {
@@ -66,7 +67,6 @@ function connectWebSocket() {
 
 // Handle WebSocket messages
 function handleWebSocketMessageViewer(message) {
-    console.log("Received WebSocket message:", message);
     switch (message.type) {
         case 'stream-joined':
             console.log('Successfully joined stream:', message);
@@ -103,67 +103,70 @@ function handleWebSocketMessageViewer(message) {
 }
 
 function handlePause() {
-    const existingOverlay = document.querySelector('.paused-overlay');
-    if (existingOverlay) {
-        existingOverlay.remove();
-    }
+    if (!hasEnded) {
+        console.log('Handling pause state as stream has not ended');
+        const existingOverlay = document.querySelector('.paused-overlay');
+        if (existingOverlay) {
+            existingOverlay.remove();
+        }
 
-    const pausedOverlay = document.createElement('div');
-    pausedOverlay.className = 'paused-overlay';
-    pausedOverlay.textContent = 'Livestream Paused';
-    document.getElementById('livestreamBox').appendChild(pausedOverlay);
+        const pausedOverlay = document.createElement('div');
+        pausedOverlay.className = 'paused-overlay';
+        pausedOverlay.textContent = 'Livestream Paused';
+        document.getElementById('livestreamBox').appendChild(pausedOverlay);
 
-    let pauseMusic = document.getElementById('pause-music')
-    if (!pauseMusic) {
-        pauseMusic = document.createElement('audio');
-        pauseMusic.id = 'pause-music';
+        let pauseMusic = document.getElementById('pause-music')
+        if (!pauseMusic) {
+            pauseMusic = document.createElement('audio');
+            pauseMusic.id = 'pause-music';
 
-        const basePath = eyeImagePath.substring(0, eyeImagePath.lastIndexOf('/'));
-        const rootPath = basePath.substring(0, basePath.lastIndexOf('/'));
-        pauseMusic.src = `${rootPath}/audio/livestream-pause-music.mp3`;
+            const basePath = eyeImagePath.substring(0, eyeImagePath.lastIndexOf('/'));
+            const rootPath = basePath.substring(0, basePath.lastIndexOf('/'));
+            pauseMusic.src = `${rootPath}/audio/livestream-pause-music.mp3`;
 
         // Music from #Uppbeat (free for Creators!):
         //
         // https://uppbeat.io/t/kevin-macleod/monkeys-spinning-monkeys
 
-        // pauseMusic.autoplay = true;
-        pauseMusic.loop = true;
-        pauseMusic.mute = true;
-        document.body.appendChild(pauseMusic);
+            // pauseMusic.autoplay = true;
+            pauseMusic.loop = true;
+            pauseMusic.mute = true;
+            document.body.appendChild(pauseMusic);
 
-        const setupAudioInteraction = () => {
-            if (!window.audioInteractionHandled) {
-                window.audioInteractionHandled = true;
+            const setupAudioInteraction = () => {
+                if (!window.audioInteractionHandled) {
+                    window.audioInteractionHandled = true;
 
-                const interactionHandler = () => {
-                    pauseMusic.muted = false;
-                    pauseMusic.play().catch(e => console.log('Already playing'));
+                    const interactionHandler = () => {
+                        pauseMusic.muted = false;
+                        pauseMusic.play().catch(e => console.log('Already playing'));
 
-                    // Clean up event listeners
+                        // Clean up event listeners
+                        ['click', 'keydown', 'touchstart'].forEach(event => {
+                            document.removeEventListener(event, interactionHandler);
+                        });
+                    };
+
+                    // Listen for any user interaction
                     ['click', 'keydown', 'touchstart'].forEach(event => {
-                        document.removeEventListener(event, interactionHandler);
+                        document.addEventListener(event, interactionHandler);
                     });
-                };
-
-                // Listen for any user interaction
-                ['click', 'keydown', 'touchstart'].forEach(event => {
-                    document.addEventListener(event, interactionHandler);
-                });
+                }
             }
-        }
 
-        pauseMusic.play()
-            .then(() => {
-                pauseMusic.muted = false; // Try to unmute if play succeeds
-            })
-            .catch(error => {
+            pauseMusic.play()
+                .then(() => {
+                    pauseMusic.muted = false; // Try to unmute if play succeeds
+                })
+                .catch(error => {
+                    console.error('Error playing pause music:', error);
+                    setupAudioInteraction(); // Set up interaction handler if play fails
+                });
+        } else {
+            pauseMusic.play().catch(error => {
                 console.error('Error playing pause music:', error);
-                setupAudioInteraction(); // Set up interaction handler if play fails
             });
-    } else {
-        pauseMusic.play().catch(error => {
-            console.error('Error playing pause music:', error);
-        });
+        }
     }
 }
 
@@ -202,6 +205,8 @@ function updateViewerCount(count) {
 }
 
 function handleStreamEnded() {
+    hasEnded = true;
+
     const viewerCountElement = document.getElementById('viewerCount');
     if (viewerCountElement) {
         viewerCountElement.innerHTML = `<img class="m-1 align-content-center" src="${eyeImagePath}" alt="viewcount">0`;
@@ -213,6 +218,11 @@ function handleStreamEnded() {
         return; // overlay already exists
     }
     const username = document.getElementById("streamerUsername").textContent;
+
+    const pausedOverlay = document.querySelector('.paused-overlay');
+    if (pausedOverlay) {
+        pausedOverlay.style.display = 'none';
+    }
 
     const overlay = document.createElement("div");
     overlay.className = "end-overlay";

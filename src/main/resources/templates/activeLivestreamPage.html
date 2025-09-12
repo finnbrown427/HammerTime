@@ -15,7 +15,7 @@
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <div class="main-content-wrapper">
-    <div class="card shadow-lg p-3 mb-5 bg-white rounded main-card">
+    <div class="card shadow-lg p-3 mb-5 bg-white rounded main-card" style="height: max-content">
         <div class="stream-content">
             <h1 th:text="${livestream.getStreamTitle()}" class="text-truncate mb-2" style="font-size: 1.3rem;">Live
                 stream title goes here</h1>
