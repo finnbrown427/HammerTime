@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 
 import nz.ac.canterbury.seng302.homehelper.validation.StreamValidator;
@@ -124,6 +125,7 @@ public class StreamController {
             genreStreams.put(genre, genreSpecificStreams);
         }
 
+        streamService.deleteAllLivestreams();
 
         model.addAttribute("genres", genres);
         model.addAttribute("genreStreams", genreStreams);

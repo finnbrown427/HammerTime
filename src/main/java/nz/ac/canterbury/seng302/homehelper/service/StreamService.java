@@ -41,6 +41,11 @@ public class StreamService {
         this.notifier = notifier;
     }
 
+    @Transactional
+    public void deleteAllLivestreams() {
+        streamRepository.deleteAll();
+    }
+
     /**
      * Initialise a stream entity with a pending state
      * and start a timer to delete it if it isn't started.
