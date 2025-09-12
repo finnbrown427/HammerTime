@@ -9,6 +9,8 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 
 /**
  * User repository accessory using Spring's @Link{CrudRepository}.
@@ -26,4 +28,10 @@ public interface AccountRepository extends CrudRepository<Account, Long> {
     @Query("SELECT a FROM Account a where a.resetPasswordToken = :resetPasswordToken")
     Account findByResetPasswordToken(String resetPasswordToken);
 
+    @Query("SELECT (a.username, a.profilePicture, a.subscribers) " +
+            "FROM Account a " +
+            "WHERE a.isPrivate = false " +
+            "AND LOWER(a.username) LIKE LOWER(CONCAT('%', :query, '%')) " +
+            "ORDER BY a.username ASC")
+    List<Account> findPublicUsersByQuery(@Param("searchTerm") String query);
 }

@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
+import org.checkerframework.checker.units.qual.A;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -428,4 +429,12 @@ public class AccountService {
         return getAccountSubscriptions(accountId).size();
     }
 
+    /**
+     * Searches for public users whose usernames match the given query (case-insensitive).
+     * @param query
+     * @return list of accounts with matching usernames (alphabetically ascending by username).
+     */
+    public List<Account> getPublicUsersByQuery(String query) {
+        return ACCOUNT_REPOSITORY.findPublicUsersByQuery(query);
+    }
 }

@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -357,5 +358,20 @@ public class AccountServiceTest {
         boolean toggledPrivacy = accountService.togglePrivacy(mockAccount);
         assertTrue(toggledPrivacy); // asserting that the privacy is private after toggling
         assertTrue(mockAccount.getIsPrivate());
+    }
+
+    @Test
+    void testFindPublicUsersByPartialUsername_UsersAreFound_ListIsReturned() {
+
+        List<Account> accounts = List.of(testAccount1, testAccount2);
+
+        when(accountRepositorySpy.findPublicUsersByQuery("test")).thenReturn(accounts);
+
+        List<Account> results = accountService.getPublicUsersByQuery("test");
+
+        assertTrue(results.size() == 2);
+        assertTrue(results.get(0).getUsername().equals("spikyHair")); // Alphabetical ordering
+        assertTrue(results.get(1).getUsername().equals("spikyHair1"));
+
     }
 }
