@@ -137,98 +137,133 @@
                     <p id="streamerUsername" th:text="${livestream.getAccount().getUsername()}"></p>
 
                 </div>
-                <div class="d-flex flex-row justify-content-between align-items-center gap-2 mb-2">
-                    <h2 style="font-size: 1.3rem">Stream Description</h2>
-                    <p class="stream-genre" th:text="${livestream.getStreamGenre()}">Genre</p>
-                </div>
-                <p th:text="${livestream.getStreamDescription()}"></p>
-            </div>
 
-            <div th:if="${livestream.renovationRecord}" class="card bg-light shadow m-1 pe-5 ">
-                <div class="d-flex flex-column justify-content-between align-items-start m-4 gap-3 w-100">
+                <ul class="nav nav-tabs d-lg-none mb-3" id="displayTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active"
+                                id="info-tab"
+                                data-bs-toggle="tab"
+                                data-bs-target="#infoContent"
+                                type="button" role="tab"
+                                aria-controls="infoContent"
+                                aria-selected="true">
+                            Stream Info
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link"
+                                id="chat-tab"
+                                data-bs-toggle="tab"
+                                data-bs-target="#chatContent"
+                                type="button" role="tab"
+                                aria-controls="chatContent"
+                                aria-selected="false">
+                            Chat
+                        </button>
+                    </li>
+                </ul>
+                <div class="tab-content" id="infoTabsContent" style="min-height:unset;">
+                    <!-- Pane 1 - Stream Info (default active) -->
+                    <div class="tab-pane fade show active" id="infoContent" role="tabpanel" aria-labelledby="info-tab">
 
-                    <!-- Name (bold, single line truncate) -->
-                    <div class="mb-3 w-100 text-truncate fw-bold"
-                         th:title="${livestream.renovationRecord.name}"
-                         th:text="${livestream.renovationRecord.name}">
-                        None
+                    <div class="d-flex flex-row justify-content-between align-items-center gap-2 mb-2">
+                        <h2 style="font-size: 1.3rem">Stream Description</h2>
+                        <p class="stream-genre" th:text="${livestream.getStreamGenre()}">Genre</p>
                     </div>
 
-                <!-- Description -->
-                <div class="info-block" style="margin-right: 2%; box-sizing: border-box;">
-                    <span style="font-weight: 500;">Description:</span>
-                    <div class="multiline-truncate"
-                         th:utext="${#strings.escapeXml(livestream.renovationRecord.getRenovationDescription()).replaceAll('\n','<br/>')}">
-                    </div>
-                </div>
 
-                <!-- Rooms -->
-                <div th:if="${livestream.renovationRecord.rooms}" class="info-block"
-                     style="margin-right: 2%; box-sizing: border-box;">
-                    <span style="font-weight: 500;">Rooms:</span>
-                    <ul class="list mb-0">
-                        <li th:each="room : ${livestream.renovationRecord.rooms}">
-                            <span class="multiline-truncate" th:text="${room.name}" th:title="${room.name}"></span>
-                        </li>
-                    </ul>
-                </div>
+                    <p th:text="${livestream.getStreamDescription()}"></p>
+                        <div th:if="${livestream.renovationRecord}" class="card bg-light shadow m-1 pe-5 ">
+                            <div class="d-flex flex-column justify-content-between align-items-start m-4 gap-3 w-100">
 
-                <!-- Address -->
-                <div th:if="${livestream.renovationRecord.address != null and livestream.renovationRecord.address.streetAddress != ''}"
-                     class="info-block" style="box-sizing: border-box;">
-                    <span style="font-weight: 500;">Address:</span>
-                    <div>
-                        <p class="mb-0 multiline-truncate"
-                           th:text="${livestream.renovationRecord.address.streetAddress}"
-                           th:title="${livestream.renovationRecord.address.streetAddress}"></p>
-                        <p class="mb-0 multiline-truncate" th:text="${livestream.renovationRecord.address.suburb}"
-                           th:title="${livestream.renovationRecord.address.suburb}"></p>
-                        <p class="mb-0 multiline-truncate"
-                           th:text="${livestream.renovationRecord.address.city + ' ' + livestream.renovationRecord.address.postcode}"
-                           th:title="${livestream.renovationRecord.address.city + ' ' + livestream.renovationRecord.address.postcode}"></p>
-                        <p class="mb-0 multiline-truncate" th:text="${livestream.renovationRecord.address.country}"
-                           th:title="${livestream.renovationRecord.address.country}"></p>
-                    </div>
-                </div>
-            </div>
+                                <!-- Name (bold, single line truncate) -->
+                                <div class="mb-3 w-100 text-truncate fw-bold"
+                                     th:title="${livestream.renovationRecord.name}"
+                                     th:text="${livestream.renovationRecord.name}">
+                                    None
+                                </div>
 
-            <div th:if="${livestream.tasks != null and !#lists.isEmpty(livestream.tasks)}"
-                 class="card livestream-tasks p-2 bg-light shadow m-1">
-                <div class="card shadow-sm p-3 mt-3" th:each="task : ${livestream.tasks}">
-                    <a th:href="@{/taskDetails/{id}(id=${task.id})}" style="text-decoration: none; color: inherit;"
-                       class="task-link d-flex flex-column flex-md-row gap-3 align-items-start">
-                        <!-- Task Icon and Name -->
-                        <div class="task-header-container d-flex align-items-center gap-2 flex-shrink-0"
-                             style="min-width: 200px; max-width: 300px;">
-                            <img th:src="@{/images/task_icons/{iconFileName}(iconFileName=${task.icon})}"
-                                 alt="Task Icon"
-                                 class="task-icon"
-                                 style="width: 50px; height: 50px; object-fit: contain; flex-shrink: 0;"/>
-                            <h5 class="task-name-truncated mb-0 text-truncate flex-grow-1"
-                                th:text="${task.name}"
-                                th:title="${task.name}">
-                            </h5>
+                                <!-- Description -->
+                                <div class="info-block" style="margin-right: 2%; box-sizing: border-box;">
+                                    <span style="font-weight: 500;">Description:</span>
+                                    <div class="multiline-truncate"
+                                         th:utext="${#strings.escapeXml(livestream.renovationRecord.getRenovationDescription()).replaceAll('\n','<br/>')}">
+                                    </div>
+                                </div>
+
+                                <!-- Rooms -->
+                                <div th:if="${livestream.renovationRecord.rooms}" class="info-block"
+                                     style="margin-right: 2%; box-sizing: border-box;">
+                                    <span style="font-weight: 500;">Rooms:</span>
+                                    <ul class="list mb-0">
+                                        <li th:each="room : ${livestream.renovationRecord.rooms}">
+                                            <span class="multiline-truncate" th:text="${room.name}" th:title="${room.name}"></span>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <!-- Address -->
+                                <div th:if="${livestream.renovationRecord.address != null and livestream.renovationRecord.address.streetAddress != ''}"
+                                     class="info-block" style="box-sizing: border-box;">
+                                    <span style="font-weight: 500;">Address:</span>
+                                    <div>
+                                        <p class="mb-0 multiline-truncate"
+                                           th:text="${livestream.renovationRecord.address.streetAddress}"
+                                           th:title="${livestream.renovationRecord.address.streetAddress}"></p>
+                                        <p class="mb-0 multiline-truncate" th:text="${livestream.renovationRecord.address.suburb}"
+                                           th:title="${livestream.renovationRecord.address.suburb}"></p>
+                                        <p class="mb-0 multiline-truncate"
+                                           th:text="${livestream.renovationRecord.address.city + ' ' + livestream.renovationRecord.address.postcode}"
+                                           th:title="${livestream.renovationRecord.address.city + ' ' + livestream.renovationRecord.address.postcode}"></p>
+                                        <p class="mb-0 multiline-truncate" th:text="${livestream.renovationRecord.address.country}"
+                                           th:title="${livestream.renovationRecord.address.country}"></p>
+                                    </div>
+                                </div>
                         </div>
+                    </div>
 
-                        <!-- Task Details -->
-                        <div class="task-details-container flex-grow-1 min-width-0">
-                            <p class="task-description-truncated"
-                               th:text="${task.description}"
-                               th:title="${task.description}">
-                            </p>
-                            <div class="task-due-date">
-                                <small class="text-muted text-nowrap"
-                                       th:if="${task.date}"
-                                       th:text="|Due: ${#temporals.format(task.date, 'dd/MM/yyyy')}|">
-                                    Due: N/A
-                                </small>
+                        <div th:if="${livestream.tasks != null and !#lists.isEmpty(livestream.tasks)}"
+                             class="card livestream-tasks p-2 bg-light shadow m-1">
+                            <div class="card shadow-sm p-3 mt-3" th:each="task : ${livestream.tasks}">
+                                <a th:href="@{/taskDetails/{id}(id=${task.id})}" style="text-decoration: none; color: inherit;"
+                                   class="task-link d-flex flex-column flex-md-row gap-3 align-items-start">
+                                    <!-- Task Icon and Name -->
+                                    <div class="task-header-container d-flex align-items-center gap-2 flex-shrink-0"
+                                         style="min-width: 200px; max-width: 300px;">
+                                        <img th:src="@{/images/task_icons/{iconFileName}(iconFileName=${task.icon})}"
+                                             alt="Task Icon"
+                                             class="task-icon"
+                                             style="width: 50px; height: 50px; object-fit: contain; flex-shrink: 0;"/>
+                                        <h5 class="task-name-truncated mb-0 text-truncate flex-grow-1"
+                                            th:text="${task.name}"
+                                            th:title="${task.name}">
+                                        </h5>
+                                    </div>
+
+                                    <!-- Task Details -->
+                                    <div class="task-details-container flex-grow-1 min-width-0">
+                                        <p class="task-description-truncated"
+                                           th:text="${task.description}"
+                                           th:title="${task.description}">
+                                        </p>
+                                        <div class="task-due-date">
+                                            <small class="text-muted text-nowrap"
+                                                   th:if="${task.date}"
+                                                   th:text="|Due: ${#temporals.format(task.date, 'dd/MM/yyyy')}|">
+                                                Due: N/A
+                                            </small>
+                                        </div>
+                                    </div>
+                                </a>
                             </div>
                         </div>
-                    </a>
+                    </div>
+                        <div class="tab-pane fade" id="chatContent" role="tabpanel" aria-labelledby="chat-tab">
+                            <div th:insert="~{fragments/liveChat :: liveChatMobile(${chatMessages})}" th:remove="tag"></div>
+                        </div>
                 </div>
             </div>
         </div>
-    </div>
 </div>
     <div th:insert="~{fragments/liveChat :: liveChat(${chatMessages})}" th:remove="tag"></div>
 </div>
@@ -236,15 +271,6 @@
 </html>
 
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
-
-<script th:inline="javascript">
-    document.addEventListener('DOMContentLoaded', () => {
-        const container = document.getElementById('chatMessagesContainer');
-        if (container) {
-            container.scrollTop = container.scrollHeight;
-        }
-    });
-</script>
 
 <!-- JavaScript to toggle the search form visibility -->
 <script th:src="@{/javascript/searchBar.js}"> </script>
