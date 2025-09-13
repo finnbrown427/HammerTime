@@ -376,9 +376,11 @@ public class AccountService {
      */
     public void updateWalletBalance(Long accountID, Long amount) {
         amount = amount / 100;
+        System.out.println("amount" + amount);
         Account account = getAccountById(accountID);
         if (account != null) {
             account.setWalletBalance(account.getWalletBalance() + amount.intValue());
+            System.out.print("Updated wallet balance: " + account.getWalletBalance());
             ACCOUNT_REPOSITORY.save(account);
         }
     }

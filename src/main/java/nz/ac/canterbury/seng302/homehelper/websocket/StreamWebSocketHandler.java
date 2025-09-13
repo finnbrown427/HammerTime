@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.websocket;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
+import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -489,6 +490,29 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
                         "type", "stream-pause-end",
                         "streamId", streamId
                 ))));
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    @Override
+    public void updateViewersWithNewDonation(Long streamId, Long amount, String message, Account donor) {
+        Set<WebSocketSession> viewers = streamViewers.get(streamId.toString());
+
+        if (viewers != null) {
+            try {
+                for (WebSocketSession viewer : viewers) {
+                    if (viewer.isOpen()) {
+                        viewer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                                "type", "new-donation",
+                                "amount", amount,
+                                "message", message,
+                                "donorUsername", donor.getFName() + " " + donor.getLName(),
+                                "donorProfilePic", donor.getProfilePicture()
+                        ))));
+                    }
+                }
             } catch (IOException e) {
                 e.printStackTrace();
             }

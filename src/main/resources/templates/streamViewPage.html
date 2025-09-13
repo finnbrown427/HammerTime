@@ -375,7 +375,7 @@
     let currentAmount = '';
     let currentMessage = '';
     const username = document.getElementById('streamerUsername').innerText;
-    const currentUserBalance = /*[[${account.walletBalance}]]*/ 0;
+    let currentUserBalance = /*[[${account.walletBalance}]]*/ 0;
     const profilePagePath = /*[[@{/profile}]]*/ '';
 
     const amountInput = document.getElementById("amount");
@@ -451,11 +451,27 @@
         if (submitDonationButton) {
             submitDonationButton.addEventListener("click", function (event) {
                 event.preventDefault();
-                //TODO: add a post request here
-                currentAmount = '';
-                currentMessage = '';
-                document.getElementById("amount").value = currentAmount;
-                document.getElementById("message").value = currentMessage;
+
+                const donatePath = /*[[@{/donate}]]*/ '';
+                fetch(donatePath, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRF-TOKEN': csrf_token
+                    },
+                    body: new URLSearchParams({
+                        streamId: streamId,
+                        amount: currentAmount,
+                        message: currentMessage
+                    })
+                }).catch(err => {
+                    console.error('Error setting stream as errored:', err);
+                }).then(response => {
+                    if (response.ok) {
+                        currentUserBalance -= currentAmount
+                    }
+                });
+
                 if (confirmDonationModal) {
                     confirmDonationModal.hide();
                 }

@@ -97,6 +97,10 @@ function handleWebSocketMessageViewer(message) {
             handleResume();
             break;
 
+        case 'new-donation':
+            // TODO: do something with the new donation
+            break;
+
         default:
             console.log('Unknown message type:', message.type);
     }

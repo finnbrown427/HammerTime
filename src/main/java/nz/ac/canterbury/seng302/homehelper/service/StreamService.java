@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.LivestreamState;
 import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
@@ -292,5 +293,16 @@ public class StreamService {
     public void setStreamErrored(Livestream livestream, boolean isErrored) {
         livestream.setErrored(isErrored);
         streamRepository.save(livestream);
+    }
+
+    /**
+     * Adds a donation to the stream and notifies viewers of the new donation.
+     * @param streamId ID of the stream to add the donation to
+     * @param amount Amount of the donation
+     * @param message Message associated with the donation
+     * @param donor Account of the donor
+     */
+    public void addDonationToStream(Long streamId, Long amount, String message, Account donor) {
+        notifier.updateViewersWithNewDonation(streamId, amount, message, donor);
     }
 }
