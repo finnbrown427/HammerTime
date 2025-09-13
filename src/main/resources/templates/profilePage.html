@@ -43,8 +43,8 @@
 
 <div class="container mt-5 mb-5">
     <div class="d-flex align-items-center justify-content-start gap-2" th:if="${!userOwnsRecord}">
-<!--        todo change searching and profile link-->
-        <a th:if="${isSearching}" href="javascript:history.back()" class="btn back-button mb-3">Back to Search</a>
+<!--        todo check/change searching link-->
+        <a th:if="${isSearching}" th:href="@{/search(query=${query}, tags=${tags}, page=${parentPage})}" class="btn back-button mb-3">Back to Search</a>
         <a th:unless="${isSearching}" href="javascript:history.back()" class="btn back-button mb-3">Back to Profile</a>
     </div>
 
