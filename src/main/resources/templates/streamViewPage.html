@@ -134,7 +134,7 @@
                         <p id="streamerUsername" th:text="${livestream.getAccount().getUsername()}"></p>
                     </div>
 
-                    <button id="donateButton" type="button" class="donate-btn btn" style="max-width: 100px;" th:if="${livestream.isDonationsEnabled()}">
+                    <button id="donate-button" type="button" class="donate-btn btn" style="max-width: 100px;" th:if="${livestream.isDonationsEnabled()}">
                         Donate
                     </button>
 
