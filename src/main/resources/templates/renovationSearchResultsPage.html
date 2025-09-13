@@ -112,6 +112,40 @@
     /*]]>*/
 </script>
 
+<!-- Username responsive sizing -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // resizes usernames based on length
+        function resizeUsernames() {
+            const usernameElements = document.querySelectorAll('.username-display');
+
+            usernameElements.forEach(function(element) {
+                const username = element.textContent.trim();
+                const usernameLength = username.length;
+
+                //removes and assigns correct class based on size
+                element.classList.remove('long-username', 'very-long-username');
+
+                if (usernameLength >= 34) {
+                    element.classList.add('very-long-username');
+                } else if (usernameLength >= 26) {
+                    element.classList.add('long-username');
+                }
+            });
+        }
+
+        resizeUsernames();
+
+        // Resize when tab content changes
+        const userTab = document.getElementById('users-tab');
+        if (userTab) {
+            userTab.addEventListener('shown.bs.tab', function() {
+                setTimeout(resizeUsernames, 100);
+            });
+        }
+    });
+</script>
+
 </body>
 </html>
 
