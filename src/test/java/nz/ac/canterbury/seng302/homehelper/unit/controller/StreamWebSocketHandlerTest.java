@@ -357,5 +357,39 @@ class StreamWebSocketHandlerTest {
         assertEquals(streamId, j.get("streamId").asText());
     }
 
+    @Test
+    void testEndStreamExternally_triggersEndAndCleanup() throws Exception {
+        String streamId = "1";
+        WebSocketSession streamer = mockSession("str-ext", true);
+        WebSocketSession v1 = mockSession("v1-ext", true);
+        WebSocketSession v2 = mockSession("v2-ext", true);
 
+        send(streamer, String.format("{\"type\":\"start-stream\",\"streamId\":\"%s\"}", streamId));
+        send(v1, String.format("{\"type\":\"join-stream\",\"streamId\":\"%s\"}", streamId));
+        send(v2, String.format("{\"type\":\"join-stream\",\"streamId\":\"%s\"}", streamId));
+
+        clearInvocations(v1, v2);
+
+        handler.handleEndStream(Long.parseLong(streamId));
+
+        for (WebSocketSession v : new WebSocketSession[]{v1, v2}) {
+            List<TextMessage> msgs = capturedMessages(v);
+            boolean gotEnded = msgs.stream().anyMatch(m -> {
+                try {
+                    JsonNode j = asJson(m);
+                    return "stream-ended".equals(j.get("type").asText())
+                            && streamId.equals(j.get("streamId").asText());
+                } catch (Exception e) { return false; }
+            });
+            assertTrue(gotEnded, "viewer should receive stream-ended");
+        }
+
+        // After cleanup, joining again should send stream-not-found
+        WebSocketSession v3 = mockSession("v3-ext", true);
+        send(v3, String.format("{\"type\":\"join-stream\",\"streamId\":\"%s\"}", streamId));
+        List<TextMessage> v3Msgs = capturedMessages(v3);
+        JsonNode j = asJson(v3Msgs.get(0));
+        assertEquals("stream-not-found", j.get("type").asText());
+        assertEquals(streamId, j.get("streamId").asText());
+    }
 }

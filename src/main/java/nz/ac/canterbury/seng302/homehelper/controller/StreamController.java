@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 
 import nz.ac.canterbury.seng302.homehelper.validation.StreamValidator;
@@ -124,7 +125,6 @@ public class StreamController {
             genreStreams.put(genre, genreSpecificStreams);
         }
 
-
         model.addAttribute("genres", genres);
         model.addAttribute("genreStreams", genreStreams);
 
@@ -201,6 +201,16 @@ public class StreamController {
 
         if (accountService.getAccountById(accountId).getIsPrivate()) {
             return("redirect:/profile");
+        }
+
+        if (streamService.isUserStreaming(accountId)) {
+            logger.info("User has active stream: Redirecting ...");
+            Livestream livestream = streamService.getStreamByAccountId(accountId);
+            return "redirect:/stream/" + livestream.getId();
+        } else if (streamService.isUserStreamPending(accountId)) {
+            Livestream livestream = streamService.getStreamByAccountId(accountId);
+            logger.info("User has pending stream: Redirecting to AV-Check ...");
+            return "redirect:/stream/check?streamId=" + livestream.getId();
         }
 
         //Prevent only tasks without a record being selected
@@ -303,6 +313,12 @@ public class StreamController {
             return("redirect:/profile");
         }
 
+        if (streamService.isUserStreaming(accountId)) {
+            logger.info("User has active stream: Redirecting ...");
+            Livestream livestream = streamService.getStreamByAccountId(accountId);
+            return "redirect:/stream/" + livestream.getId();
+        }
+
         streamService.startStream(streamId);
         return "redirect:/stream/" + streamId;
     }
@@ -369,7 +385,8 @@ public class StreamController {
         if (currentLivestream == null) {
             return "redirect:/discoverLivestream";
         }
-
+        Account account =accountService.getAccountByEmail(accountService.getCurrentUserEmail());
+        model.addAttribute("account", account);
         model.addAttribute("livestream", currentLivestream);
 
         String channelName = "stream-" + streamId;
