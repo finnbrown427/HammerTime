@@ -513,8 +513,8 @@ public class AccountController {
         Account loggedInAccount = accountService.getAccountByEmail(loggedInUsername);
 
         Account viewingAccount = accountService.getAccountById(id);
-        boolean userOwnsRecord = Objects.equals(loggedInAccount.getId(), id);
-        if (userOwnsRecord) {
+        boolean userOwnsAccount = Objects.equals(loggedInAccount.getId(), id);
+        if (userOwnsAccount) {
             return "redirect:/profile"; //Go to default profile mapping
         }
         if (viewingAccount.getIsPrivate()) {
@@ -522,7 +522,7 @@ public class AccountController {
         }
 
         model.addAttribute("account", viewingAccount);
-        model.addAttribute("userOwnsRecord", false);
+        model.addAttribute("userOwnsAccount", false);
         return "profilePage";
     }
 
