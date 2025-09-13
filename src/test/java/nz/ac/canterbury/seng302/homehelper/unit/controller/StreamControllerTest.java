@@ -78,18 +78,18 @@ public class StreamControllerTest {
 
     @Test
     void testStartLiveStream_allValidValues_RedirectedAVCheckPage () {
-        String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, renovationRecord, selectedTasks, redirectAttributes, model);
+        String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, renovationRecord, selectedTasks, false, redirectAttributes, model);
         Assertions.assertEquals("redirect:/stream/check", viewname);
     }
     @Test
     void testStartLiveStream_validWithNoTasks_RedirectedAVCheckPage () {
-        String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, renovationRecord, null, redirectAttributes, model);
+        String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, renovationRecord, null, false, redirectAttributes, model);
         Assertions.assertEquals("redirect:/stream/check", viewname);
     }
 
     @Test
     void testStartLiveStream_validWithNoRenovation_RedirectedAVCheckPage () {
-        String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, null, null, redirectAttributes, model);
+        String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, null, null, false, redirectAttributes, model);
         Assertions.assertEquals("redirect:/stream/check", viewname);
     }
 
@@ -103,7 +103,7 @@ public class StreamControllerTest {
         when(streamServiceSpy.getStreamByAccountId(anyLong())).thenReturn(pendingStream);
 
 
-        String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, renovationRecord, selectedTasks, redirectAttributes, model);
+        String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, renovationRecord, selectedTasks, false, redirectAttributes, model);
         Assertions.assertEquals("redirect:/stream/check?streamId=" + pendingStream.getId(), viewname);
     }
 
@@ -116,7 +116,7 @@ public class StreamControllerTest {
         when(streamServiceSpy.isUserStreaming(accountId)).thenReturn(true);
         when(streamServiceSpy.getStreamByAccountId(anyLong())).thenReturn(activeStream);
 
-        String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, renovationRecord, selectedTasks, redirectAttributes, model);
+        String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, renovationRecord, selectedTasks, false, redirectAttributes, model);
         Assertions.assertEquals("redirect:/stream/" + activeStream.getId(), viewname);
     }
 
