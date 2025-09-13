@@ -376,8 +376,10 @@ public class DisplayRenovationsController {
      * matching the search query. It combines the private and public results, and then applies pagination
      *
      * @param query the search query string
+     * @param tags list of tags to filter renovation records by
      * @param page the current page number for pagination
      * @param pageSize the number of records to display per page
+     * @param session HTTP session to store search context
      * @param model the model to hold attributes for rendering the view
      * @return renovationSearchResultsPage template page
      */
@@ -410,7 +412,7 @@ public class DisplayRenovationsController {
         // Get list of records matching the search query and tags
         List<RenovationRecord> combinedList = renovationRecordService.buildSearchResults(accountId, query, tags);
 
-        // Manual pagination
+        // Manual pagination for renovations
         int total = combinedList.size();
         int fromIndex = Math.min((page - 1) * pageSize, total);
         int toIndex = Math.min(fromIndex + pageSize, total);
@@ -424,6 +426,25 @@ public class DisplayRenovationsController {
             toIndex = Math.min(fromIndex + pageSize, total);
             paginated = combinedList.subList(fromIndex, toIndex);
             pageResult = new PageImpl<>(paginated, PageRequest.of(page - 1, pageSize), total);
+        }
+
+        // Get list of users matching the search query
+        List<Account> userResults = searchUsers(query, accountId);
+
+        // TODO fix this in U70010b Pagination
+        // Manual pagination for users
+        int userTotal = userResults.size();
+        int userFromIndex = Math.min((page - 1) * pageSize, userTotal);
+        int userToIndex = Math.min(userFromIndex + pageSize, userTotal);
+        List<Account> userPaginated = userResults.subList(userFromIndex, userToIndex);
+        Page<Account> userPageResult = new PageImpl<>(userPaginated, PageRequest.of(page - 1, pageSize), userTotal);
+
+        // If page exceeds total pages, redirect to last page
+        if (page > userPageResult.getTotalPages() && userPageResult.getTotalPages() != 0) {
+            userFromIndex = Math.min((userPageResult.getTotalPages() - 1) * pageSize, userTotal);
+            userToIndex = Math.min(userFromIndex + pageSize, userTotal);
+            userPaginated = userResults.subList(userFromIndex, userToIndex);
+            userPageResult = new PageImpl<>(userPaginated, PageRequest.of(userPageResult.getTotalPages() - 1, pageSize), userTotal);
         }
 
         StringBuilder baseURLBuilder = new StringBuilder("renovationSearchResultsPage?query=")
@@ -441,10 +462,13 @@ public class DisplayRenovationsController {
 
         model.addAttribute("isSearching", true);
         model.addAttribute("records", pageResult);
+        model.addAttribute("pagedRecords", pageResult.getContent());
         model.addAttribute("emptyCheck", pageResult.getContent());
+        model.addAttribute("pagedUsers", userPageResult);
         model.addAttribute("query", query);
         model.addAttribute("parentPage", page);
         model.addAttribute("tags", tags);
+        model.addAttribute("baseUrl", baseURL);
 
         session.setAttribute("searchContext", Map.of(
                 "query", query,
@@ -456,5 +480,42 @@ public class DisplayRenovationsController {
         return "renovationSearchResultsPage";
     }
 
+    /**
+     * Searches for users based on the query string (username only)
+     * @param query the search query
+     * @param currentUserId the ID of the current user to exclude from results
+     * @return list of accounts that match the search criteria
+     */
+    private List<Account> searchUsers(String query, Long currentUserId) {
+        List<Account> allUsers = new ArrayList<>();
 
+        // Get all accounts from the repository
+        Iterable<Account> accounts = accountService.getAllAccounts();
+
+        for (Account account : accounts) {
+            // Skip private accounts (but allow current user if they're public)
+            if (account.getIsPrivate()) {
+                continue;
+            }
+
+            if (!account.isConfirmed()) {
+                continue;
+            }
+
+            // If query is empty, include all public confirmed users
+            if (query == null || query.trim().isEmpty()) {
+                allUsers.add(account);
+                continue;
+            }
+
+            String lowerQuery = query.toLowerCase().trim();
+
+            // Check if query matches username
+            if (account.getUsername() != null && account.getUsername().toLowerCase().contains(lowerQuery)) {
+                allUsers.add(account);
+            }
+        }
+
+        return allUsers;
+    }
 }

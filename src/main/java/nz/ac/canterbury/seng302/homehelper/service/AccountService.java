@@ -382,4 +382,12 @@ public class AccountService {
             ACCOUNT_REPOSITORY.save(account);
         }
     }
+
+    /**
+     * Gets all accounts from the repository
+     * @return an iterable of all accounts
+     */
+    public Iterable<Account> getAllAccounts() {
+        return ACCOUNT_REPOSITORY.findAll();
+    }
 }
