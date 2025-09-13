@@ -83,7 +83,7 @@ public class Account {
     private boolean isPrivate;
 
     @Column(nullable = true)
-    private int walletBalance = 500;
+    private int walletBalance = 0;
 
     protected Account() {
         // JPA empty constructor
