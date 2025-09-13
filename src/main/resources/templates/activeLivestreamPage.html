@@ -209,7 +209,9 @@
 <script th:src="@{/javascript/searchBar.js}"> </script>
 <script type="module" th:src="@{/javascript/streaming.js}"></script>
 
-<script th:src="@{/webjars/agora-rtc-sdk-ng/4.24.0/AgoraRTC_N-production.js}"></script>
+<script type="module" th:src="@{/javascript/makeTabsTabbable.js}"></script>
+
+    <script th:src="@{/webjars/agora-rtc-sdk-ng/4.24.0/AgoraRTC_N-production.js}"></script>
 
 <script th:inline="javascript">
     let agoraClient;
