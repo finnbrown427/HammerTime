@@ -6,6 +6,11 @@
     max-width: 500px;
     margin: auto; /* This centres the box along with the padding */
 }
+
+.align-with-main-tile {
+    max-width: 500px;
+    margin: auto;
+}
 .modal-container {
     width: 90%;
     max-width: 600px;
