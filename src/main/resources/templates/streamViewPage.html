@@ -155,12 +155,12 @@
                                     <div class="form-floating mb-3" style="margin-bottom: 20px;">
                                         <input type="number" class="form-control rounded-3" id="amount" name="amount" placeholder="Amount" th:classappend="${amountClass}">
                                         <label for="amount">Amount</label>
-                                        <div class="invalid-feedback" id="amountErrorMessage" th:text="${amountError}"></div>
+                                        <div class="invalid-feedback" th:text="${amountError}"></div>
                                     </div>
                                     <div class="form-floating mb-3" style="margin-bottom: 20px;">
                                         <textarea class="form-control rounded-3"  id="message" name="message" placeholder="Message" th:classappend="${messageClass}" style="height: 100px;"></textarea>
                                         <label for="message">Message</label>
-                                        <div class="invalid-feedback" id="messageErrorMessage" th:text="${messageError}"></div>
+                                        <div class="invalid-feedback" th:text="${messageError}"></div>
                                         <p class="character-count label-alternate2">
                                             <span id="char">0</span>/512
                                         </p>
@@ -368,23 +368,12 @@
 
 <script th:if="${!livestream.isMockData}" th:src="@{/javascript/agoraViewer.js}"></script>
 <script th:src="@{/javascript/viewer.js}"></script>
-<script th:src="@{/javascript/donatingToStreamer.js}"></script>
 <script th:inline="javascript">
     let donationModal;
     let confirmDonationModal;
     let currentAmount = '';
     let currentMessage = '';
     const username = document.getElementById('streamerUsername').innerText;
-    const currentUserBalance = /*[[${account.walletBalance}]]*/ 0;
-    const profilePagePath = /*[[@{/profile}]]*/ '';
-
-    const amountInput = document.getElementById("amount");
-    const messageInput = document.getElementById('message');
-    const char = document.getElementById('char');
-
-    messageInput.addEventListener('input', function () {
-        char.textContent = countAdjustedLength(this.value);
-    });
 
     document.addEventListener("DOMContentLoaded", function() {
         //logic to open donation modal
@@ -392,7 +381,7 @@
         if (donateButton) {
             donateButton.addEventListener("click", function (event) {
                 event.preventDefault();
-                currentAmount = null;
+                currentAmount = '';
                 currentMessage = '';
                 document.getElementById("amount").value = currentAmount;
                 document.getElementById("message").value = currentMessage;
@@ -410,15 +399,7 @@
                 event.preventDefault();
                 currentAmount = document.getElementById("amount").value;
                 currentMessage = document.getElementById("message").value;
-
-                const amountErrorMessage = document.getElementById("amountErrorMessage");
-                const messageErrorMessage = document.getElementById("messageErrorMessage");
-
-                let isErrored = validateDonationInput(currentAmount, currentMessage, currentUserBalance, amountInput, amountErrorMessage, messageInput, messageErrorMessage, profilePagePath);
-                if (isErrored) {
-                    return; // Stop if there are validation errors
-                }
-
+                //TODO: add validation here
                 confirmDonationModal = new bootstrap.Modal(document.getElementById("confirm-donations-modal"));
                 donationModal.hide();
                 document.getElementById("confirmation-text").innerText = `Confirm donation of $${currentAmount} to @` + username;
