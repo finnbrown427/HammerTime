@@ -496,6 +496,13 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
         }
     }
 
+    /**
+     * Notifies all viewers of a stream about a new donation.
+     * @param streamId The ID of the stream.
+     * @param amount The amount donated.
+     * @param message The message from the donor.
+     * @param donor The Account of the donor.
+     */
     @Override
     public void updateViewersWithNewDonation(Long streamId, Long amount, String message, Account donor) {
         Set<WebSocketSession> viewers = streamViewers.get(streamId.toString());
