@@ -89,12 +89,12 @@
 let area = document.getElementById('taskDescription')
 let char = document.getElementById('char');
 
-`function countAdjustedLength(text) {
+function countAdjustedLength(text) {
   // Replace each newline with two characters (e.g., two spaces or just 'xx')
   // to simulate counting each newline as two characters.
   let adjustedText = text.replace(/\r\n/g, 'xx').replace(/\n/g, 'xx');
   return adjustedText.length;
-}`
+}
 
 // Initial count
 char.textContent = countAdjustedLength(area.value);
