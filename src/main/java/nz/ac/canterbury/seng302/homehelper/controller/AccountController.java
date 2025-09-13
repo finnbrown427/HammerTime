@@ -493,11 +493,14 @@ public class AccountController {
     }
 
     /**
-     * Navigates to profile page
+     * Navigates to another users public profile page
+     * If viewing a private record, throw error
+     * If viewing current users record, redirect to detailed profile controller
+     * @param id id of user's profile to view
      * @return profile page
      */
     @GetMapping("/profile/{id}")
-    public String openOtherProfilePage(Model model, @PathVariable int id) {
+    public String openOtherProfilePage(Model model, @PathVariable Long id) {
         logger.info("GET /profilePage/{id}");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
@@ -509,8 +512,8 @@ public class AccountController {
         String loggedInUsername = authentication.getName();
         Account loggedInAccount = accountService.getAccountByEmail(loggedInUsername);
 
-        Account viewingAccount = accountService.getAccountById((long) id);
-        boolean userOwnsRecord = loggedInAccount.getId() == (long) id;
+        Account viewingAccount = accountService.getAccountById(id);
+        boolean userOwnsRecord = Objects.equals(loggedInAccount.getId(), id);
         if (userOwnsRecord) {
             return "redirect:/profile"; //Go to default profile mapping
         }
