@@ -998,3 +998,16 @@ input:disabled {
     font-size: 13px;
     color: #676767;
 }
+
+.donate-btn {
+    max-width: 100px;
+    background: #7D1D25;
+    border: none;
+    color: white;
+    font-size: 15px;
+}
+
+.donate-btn:hover {
+    background: #671920;
+    color: white;
+}

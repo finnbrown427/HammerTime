@@ -131,11 +131,16 @@
             </div>
 
             <div>
-                <div class="row-cols-2 streamer-info">
-                    <img th:src="@{${livestream.getAccount.getProfilePicture()}}"
-                         alt="ProfileImage" class="profile-picture mb-1">
-                    <p id="streamerUsername" th:text="${livestream.getAccount().getUsername()}"></p>
+                <div class="row-cols-2 streamer-info d-flex justify-content-between align-items-center">
+                    <div class="hstack row-cols-2 streamer-info">
+                        <img th:src="@{${livestream.getAccount.getProfilePicture()}}"
+                             alt="ProfileImage" class="profile-picture mb-1">
+                        <p id="streamerUsername" th:text="${livestream.getAccount().getUsername()}"></p>
+                    </div>
 
+                    <button id="donateButton" type="button" class="donate-btn btn" style="max-width: 100px;" th:if="${livestream.isDonationsEnabled()}">
+                        Donate
+                    </button>
                 </div>
                 <div class="d-flex flex-row justify-content-between align-items-center gap-2 mb-2">
                     <h2 style="font-size: 1.3rem">Stream Description</h2>
