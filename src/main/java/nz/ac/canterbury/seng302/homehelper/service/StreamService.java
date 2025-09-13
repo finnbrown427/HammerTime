@@ -11,7 +11,6 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 
 import java.util.List;
@@ -96,6 +95,7 @@ public class StreamService {
         Livestream stream = streamRepository.findById(streamId).orElse(null);
         if (stream != null) {
             logger.info("Ending stream {}", stream.getStreamTitle());
+            notifier.handleEndStream(streamId);
             streamRepository.delete(stream);
         }
     }
@@ -278,6 +278,8 @@ public class StreamService {
         if (livestream != null && livestream.getTimeOfPause() != null) {
             if (System.currentTimeMillis() >= livestream.getTimeOfPause() + (TEN_MINUTE_TIMEOUT * MS_PER_S)) {
                 notifier.updateStreamerWithStreamEnd(livestream.getId());
+
+                endStream(livestream.getId());
             }
         }
     }

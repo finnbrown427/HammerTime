@@ -4,6 +4,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -68,6 +69,10 @@ public class Livestream {
 
     @Column
     private boolean isErrored = false;
+
+    @OneToMany(mappedBy = "livestream", fetch = FetchType.LAZY,
+            cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ChatMessage> messages = new ArrayList<>();
 
     /**
      * JPA required no-args constructor
@@ -214,5 +219,13 @@ public class Livestream {
 
     public void setDonationsEnabled(boolean donationsEnabled) {
         this.donationsEnabled = donationsEnabled;
+    }
+
+    public List<ChatMessage> getMessages() {
+        return messages;
+    }
+
+    public void setMessages(List<ChatMessage> messages) {
+        this.messages = messages;
     }
 }

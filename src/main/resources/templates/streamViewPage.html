@@ -75,10 +75,6 @@
         }
 
         @media (min-width: 768px) {
-            .info-block {
-                width: 23%;
-            }
-
             .task-header-container {
                 min-width: 250px;
                 max-width: 350px;
@@ -113,7 +109,7 @@
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <div class="main-content-wrapper">
-    <div class="card shadow-lg p-3 mb-5 bg-white rounded main-card">
+    <div class="card shadow-lg p-3 mb-5 bg-white rounded main-card" style="height: max-content">
         <div class="stream-content">
             <div class="d-flex flex-row justify-content-between align-items-center gap-2 mb-2">
                 <h1 th:text="${livestream.getStreamTitle()}" class="text-truncate" style="font-size: 1.3rem">Live stream title goes here</h1>
@@ -141,100 +137,197 @@
                     <button id="donateButton" type="button" class="donate-btn btn" style="max-width: 100px;" th:if="${livestream.isDonationsEnabled()}">
                         Donate
                     </button>
-                </div>
-                <div class="d-flex flex-row justify-content-between align-items-center gap-2 mb-2">
-                    <h2 style="font-size: 1.3rem">Stream Description</h2>
-                    <p class="stream-genre" th:text="${livestream.getStreamGenre()}">Genre</p>
-                </div>
-                <p th:text="${livestream.getStreamDescription()}"></p>
-            </div>
 
-            <div th:if="${livestream.renovationRecord}" class="card bg-light shadow m-1 pe-5 ">
-                <div class="d-flex flex-column justify-content-between align-items-start m-4 gap-3 w-100">
+                    <!-- Modal for donations -->
+                    <div class="modal fade" id="donations-modal" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content p-3">
+                                <div class="modal-header">
+                                    <h2 class="modal-title" style="color: #7d3339; font-weight: bold">Donate</h2>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="d-flex justify-content-center">
+                                    <div class="card shadow-lg m-2" style="max-width: 250px;">
+                                        <div class="card-body text-center">
+                                            <p class="card-text" th:text="${'@' + account.username}"></p>
+                                        </div>
+                                    </div>
+                                </div>
 
-                    <!-- Name (bold, single line truncate) -->
-                    <div class="mb-3 w-100 text-truncate fw-bold"
-                         th:title="${livestream.renovationRecord.name}"
-                         th:text="${livestream.renovationRecord.name}">
-                        None
-                    </div>
-
-                <!-- Description -->
-                <div class="info-block" style="margin-right: 2%; box-sizing: border-box;">
-                    <span style="font-weight: 500;">Description:</span>
-                    <div class="multiline-truncate"
-                         th:utext="${#strings.escapeXml(livestream.renovationRecord.getRenovationDescription()).replaceAll('\n','<br/>')}">
-                    </div>
-                </div>
-
-                <!-- Rooms -->
-                <div th:if="${livestream.renovationRecord.rooms}" class="info-block"
-                     style="margin-right: 2%; box-sizing: border-box;">
-                    <span style="font-weight: 500;">Rooms:</span>
-                    <ul class="list mb-0">
-                        <li th:each="room : ${livestream.renovationRecord.rooms}">
-                            <span class="multiline-truncate" th:text="${room.name}" th:title="${room.name}"></span>
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Address -->
-                <div th:if="${livestream.renovationRecord.address != null and livestream.renovationRecord.address.streetAddress != ''}"
-                     class="info-block" style="box-sizing: border-box;">
-                    <span style="font-weight: 500;">Address:</span>
-                    <div>
-                        <p class="mb-0 multiline-truncate"
-                           th:text="${livestream.renovationRecord.address.streetAddress}"
-                           th:title="${livestream.renovationRecord.address.streetAddress}"></p>
-                        <p class="mb-0 multiline-truncate" th:text="${livestream.renovationRecord.address.suburb}"
-                           th:title="${livestream.renovationRecord.address.suburb}"></p>
-                        <p class="mb-0 multiline-truncate"
-                           th:text="${livestream.renovationRecord.address.city + ' ' + livestream.renovationRecord.address.postcode}"
-                           th:title="${livestream.renovationRecord.address.city + ' ' + livestream.renovationRecord.address.postcode}"></p>
-                        <p class="mb-0 multiline-truncate" th:text="${livestream.renovationRecord.address.country}"
-                           th:title="${livestream.renovationRecord.address.country}"></p>
-                    </div>
-                </div>
-            </div>
-
-            <div th:if="${livestream.tasks != null and !#lists.isEmpty(livestream.tasks)}"
-                 class="card livestream-tasks p-2 bg-light shadow m-1">
-                <div class="card shadow-sm p-3 mt-3" th:each="task : ${livestream.tasks}">
-                    <a th:href="@{/taskDetails/{id}(id=${task.id})}" style="text-decoration: none; color: inherit;"
-                       class="task-link d-flex flex-column flex-md-row gap-3 align-items-start">
-                        <!-- Task Icon and Name -->
-                        <div class="task-header-container d-flex align-items-center gap-2 flex-shrink-0"
-                             style="min-width: 200px; max-width: 300px;">
-                            <img th:src="@{/images/task_icons/{iconFileName}(iconFileName=${task.icon})}"
-                                 alt="Task Icon"
-                                 class="task-icon"
-                                 style="width: 50px; height: 50px; object-fit: contain; flex-shrink: 0;"/>
-                            <h5 class="task-name-truncated mb-0 text-truncate flex-grow-1"
-                                th:text="${task.name}"
-                                th:title="${task.name}">
-                            </h5>
-                        </div>
-
-                        <!-- Task Details -->
-                        <div class="task-details-container flex-grow-1 min-width-0">
-                            <p class="task-description-truncated"
-                               th:text="${task.description}"
-                               th:title="${task.description}">
-                            </p>
-                            <div class="task-due-date">
-                                <small class="text-muted text-nowrap"
-                                       th:if="${task.date}"
-                                       th:text="|Due: ${#temporals.format(task.date, 'dd/MM/yyyy')}|">
-                                    Due: N/A
-                                </small>
+                                <form>
+                                    <div class="form-floating mb-3" style="margin-bottom: 20px;">
+                                        <input type="number" class="form-control rounded-3" id="amount" name="amount" placeholder="Amount" th:classappend="${amountClass}">
+                                        <label for="amount">Amount</label>
+                                        <div class="invalid-feedback" th:text="${amountError}"></div>
+                                    </div>
+                                    <div class="form-floating mb-3" style="margin-bottom: 20px;">
+                                        <textarea class="form-control rounded-3"  id="message" name="message" placeholder="Message" th:classappend="${messageClass}" style="height: 100px;"></textarea>
+                                        <label for="message">Message</label>
+                                        <div class="invalid-feedback" th:text="${messageError}"></div>
+                                        <p class="character-count label-alternate2">
+                                            <span id="char">0</span>/512
+                                        </p>
+                                    </div>
+                                    <hr class="my-4 border-top border-secondary">
+                                    <div class = "d-flex justify-content-center">
+                                        <button id="submit-donation" class="btn mb-2 w-25 submission-button">Send</button>
+                                    </div>
+                                </form>
                             </div>
                         </div>
-                    </a>
+                    </div>
+
+                    <!-- Modal for confirming donations -->
+                    <div class="modal fade" id="confirm-donations-modal" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content p-3">
+                                <div class="modal-header">
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="d-flex justify-content-center">
+                                    <div class="card shadow-lg m-2" style="max-width: 450px; height: 150px;">
+                                        <div class="card-body text-center">
+                                            <p class="card-text" id="confirmation-text" style="font-size: 1.5rem; line-height: 2rem;"></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class = "d-flex justify-content-around">
+                                    <button id="submit-donation-confirmation" class="btn mb-2 w-25 submission-button">Confirm</button>
+                                    <button id="cancel-donation" class="btn mb-2 w-25 secondary-button">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <ul class="nav nav-tabs d-lg-none mb-3" id="displayTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active"
+                                id="info-tab"
+                                data-bs-toggle="tab"
+                                data-bs-target="#infoContent"
+                                type="button" role="tab"
+                                aria-controls="infoContent"
+                                aria-selected="true">
+                            Stream Info
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link"
+                                id="chat-tab"
+                                data-bs-toggle="tab"
+                                data-bs-target="#chatContent"
+                                type="button" role="tab"
+                                aria-controls="chatContent"
+                                aria-selected="false">
+                            Chat
+                        </button>
+                    </li>
+                </ul>
+                <div class="tab-content" id="infoTabsContent" style="min-height:unset;">
+                    <!-- Pane 1 - Stream Info (default active) -->
+                    <div class="tab-pane fade show active" id="infoContent" role="tabpanel" aria-labelledby="info-tab">
+
+                    <div class="d-flex flex-row justify-content-between align-items-center gap-2 mb-2">
+                        <h2 style="font-size: 1.3rem">Stream Description</h2>
+                        <p class="stream-genre" th:text="${livestream.getStreamGenre()}">Genre</p>
+                    </div>
+
+
+                    <p th:text="${livestream.getStreamDescription()}"></p>
+                        <div th:if="${livestream.renovationRecord}" class="card bg-light shadow m-1 pe-5 ">
+                            <div class="d-flex flex-column justify-content-between align-items-start m-4 gap-3 w-100">
+
+                                <!-- Name (bold, single line truncate) -->
+                                <div class="mb-3 w-100 text-truncate fw-bold"
+                                     th:title="${livestream.renovationRecord.name}"
+                                     th:text="${livestream.renovationRecord.name}">
+                                    None
+                                </div>
+
+                                <!-- Description -->
+                                <div class="info-block" style="margin-right: 2%; box-sizing: border-box;">
+                                    <span style="font-weight: 500;">Description:</span>
+                                    <div class="multiline-truncate"
+                                         th:utext="${#strings.escapeXml(livestream.renovationRecord.getRenovationDescription()).replaceAll('\n','<br/>')}">
+                                    </div>
+                                </div>
+
+                                <!-- Rooms -->
+                                <div th:if="${livestream.renovationRecord.rooms}" class="info-block"
+                                     style="margin-right: 2%; box-sizing: border-box;">
+                                    <span style="font-weight: 500;">Rooms:</span>
+                                    <ul class="list mb-0">
+                                        <li th:each="room : ${livestream.renovationRecord.rooms}">
+                                            <span class="multiline-truncate" th:text="${room.name}" th:title="${room.name}"></span>
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <!-- Address -->
+                                <div th:if="${livestream.renovationRecord.address != null and livestream.renovationRecord.address.streetAddress != ''}"
+                                     class="info-block" style="box-sizing: border-box;">
+                                    <span style="font-weight: 500;">Address:</span>
+                                    <div>
+                                        <p class="mb-0 multiline-truncate"
+                                           th:text="${livestream.renovationRecord.address.streetAddress}"
+                                           th:title="${livestream.renovationRecord.address.streetAddress}"></p>
+                                        <p class="mb-0 multiline-truncate" th:text="${livestream.renovationRecord.address.suburb}"
+                                           th:title="${livestream.renovationRecord.address.suburb}"></p>
+                                        <p class="mb-0 multiline-truncate"
+                                           th:text="${livestream.renovationRecord.address.city + ' ' + livestream.renovationRecord.address.postcode}"
+                                           th:title="${livestream.renovationRecord.address.city + ' ' + livestream.renovationRecord.address.postcode}"></p>
+                                        <p class="mb-0 multiline-truncate" th:text="${livestream.renovationRecord.address.country}"
+                                           th:title="${livestream.renovationRecord.address.country}"></p>
+                                    </div>
+                                </div>
+                        </div>
+                    </div>
+
+                        <div th:if="${livestream.tasks != null and !#lists.isEmpty(livestream.tasks)}"
+                             class="card livestream-tasks p-2 bg-light shadow m-1">
+                            <div class="card shadow-sm p-3 mt-3" th:each="task : ${livestream.tasks}">
+                                <a th:href="@{/taskDetails/{id}(id=${task.id})}" style="text-decoration: none; color: inherit;"
+                                   class="task-link d-flex flex-column flex-md-row gap-3 align-items-start">
+                                    <!-- Task Icon and Name -->
+                                    <div class="task-header-container d-flex align-items-center gap-2 flex-shrink-0"
+                                         style="min-width: 200px; max-width: 300px;">
+                                        <img th:src="@{/images/task_icons/{iconFileName}(iconFileName=${task.icon})}"
+                                             alt="Task Icon"
+                                             class="task-icon"
+                                             style="width: 50px; height: 50px; object-fit: contain; flex-shrink: 0;"/>
+                                        <h5 class="task-name-truncated mb-0 text-truncate flex-grow-1"
+                                            th:text="${task.name}"
+                                            th:title="${task.name}">
+                                        </h5>
+                                    </div>
+
+                                    <!-- Task Details -->
+                                    <div class="task-details-container flex-grow-1 min-width-0">
+                                        <p class="task-description-truncated"
+                                           th:text="${task.description}"
+                                           th:title="${task.description}">
+                                        </p>
+                                        <div class="task-due-date">
+                                            <small class="text-muted text-nowrap"
+                                                   th:if="${task.date}"
+                                                   th:text="|Due: ${#temporals.format(task.date, 'dd/MM/yyyy')}|">
+                                                Due: N/A
+                                            </small>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                        <div class="tab-pane fade" id="chatContent" role="tabpanel" aria-labelledby="chat-tab">
+                            <div th:insert="~{fragments/liveChat :: liveChatMobile(${chatMessages})}" th:remove="tag"></div>
+                        </div>
                 </div>
             </div>
         </div>
-    </div>
 </div>
+    <div th:insert="~{fragments/liveChat :: liveChat(${chatMessages})}" th:remove="tag"></div>
 </div>
 </body>
 </html>
@@ -275,8 +368,89 @@
 
 
 
+
+
 <script th:if="${!livestream.isMockData}" th:src="@{/javascript/agoraViewer.js}"></script>
 <script th:src="@{/javascript/viewer.js}"></script>
+<script th:inline="javascript">
+    let donationModal;
+    let confirmDonationModal;
+    let currentAmount = '';
+    let currentMessage = '';
+    const username = document.getElementById('streamerUsername').innerText;
+
+    document.addEventListener("DOMContentLoaded", function() {
+        //logic to open donation modal
+        const donateButton = document.getElementById("donate-button");
+        if (donateButton) {
+            donateButton.addEventListener("click", function (event) {
+                event.preventDefault();
+                currentAmount = '';
+                currentMessage = '';
+                document.getElementById("amount").value = currentAmount;
+                document.getElementById("message").value = currentMessage;
+                donationModal = new bootstrap.Modal(document.getElementById("donations-modal"));
+                donationModal.show();
+            })
+        }
+    })
+
+    document.addEventListener("DOMContentLoaded", function () {
+        // logic to open confirm donation modal
+        const submitButton = document.getElementById("submit-donation")
+        if (submitButton) {
+            submitButton.addEventListener("click", function (event) {
+                event.preventDefault();
+                currentAmount = document.getElementById("amount").value;
+                currentMessage = document.getElementById("message").value;
+                //TODO: add validation here
+                confirmDonationModal = new bootstrap.Modal(document.getElementById("confirm-donations-modal"));
+                donationModal.hide();
+                document.getElementById("confirmation-text").innerText = `Confirm donation of $${currentAmount} to @` + username;
+                confirmDonationModal.show();
+            })
+        }
+    })
+
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const cancelButton = document.getElementById("cancel-donation")
+        if (cancelButton) {
+            cancelButton.addEventListener("click", function (event) {
+                event.preventDefault();
+                if (confirmDonationModal) {
+                    confirmDonationModal.hide();
+                }
+                if (donationModal) {
+                    // Pre-fill the fields with previous data
+                    document.getElementById("amount").value = currentAmount;
+                    document.getElementById("message").value = currentMessage;
+                    donationModal.show();
+                }
+            })
+        }
+    })
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const submitDonationButton = document.getElementById("submit-donation-confirmation")
+        if (submitDonationButton) {
+            submitDonationButton.addEventListener("click", function (event) {
+                event.preventDefault();
+                //TODO: add a post request here
+                currentAmount = '';
+                currentMessage = '';
+                document.getElementById("amount").value = currentAmount;
+                document.getElementById("message").value = currentMessage;
+                if (confirmDonationModal) {
+                    confirmDonationModal.hide();
+                }
+                if (donationModal) {
+                    donationModal.hide();
+                }
+            })
+        }
+    })
+</script>
 
 
 

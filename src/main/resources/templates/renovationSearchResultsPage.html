@@ -23,50 +23,91 @@
             </div>
         </div>
 
-        <div class="card p-4 shadow-sm">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <div th:if="${query != null}" style="max-width: 100%; overflow: hidden;">
-                    <h5 class="query-truncate" th:utext="'Results for: &quot;' + ${query} + '&quot;'"></h5>
-                    <div th:if="${tags != null}">
-                        <h6>Showing renovations including:</h6>
-                        <ul id="tagUL" class="d-flex flex-lg-wrap align-items-start flex-column flex-lg-row">
-                            <li th:each="tag, iterStat : ${tags}">
-                                <span class="tag-li" th:text="${tag}"></span>
-                                <input type="hidden" name="tags" th:value="${tag}" />
-                            </li>
-                        </ul>
+        <ul class="nav nav-tabs" id="displayTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active"
+                        id="renovations-tab"
+                        data-bs-toggle="tab"
+                        data-bs-target="#renovationContent"
+                        type="button" role="tab"
+                        aria-controls="renovationContent"
+                        aria-selected="true">
+                    View Renovations
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link"
+                        id="users-tab"
+                        data-bs-toggle="tab"
+                        data-bs-target="#usersContent"
+                        type="button" role="tab"
+                        aria-controls="usersContent"
+                        aria-selected="false">
+                    View Users
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="renovationTabsContent" style="min-height:unset;">
+            <!-- Pane 1 - Renovations (default active) -->
+            <div class="tab-pane fade show active" id="renovationContent" role="tabpanel" aria-labelledby="renovations-tab">
+                <div class="card p-4 shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div th:if="${query != null}" style="max-width: 100%; overflow: hidden;">
+                            <h5 class="query-truncate" th:utext="'Results for: &quot;' + ${query} + '&quot;'"></h5>
+                            <div th:if="${tags != null}">
+                                <h6>Showing renovations including:</h6>
+                                <ul id="tagUL" class="d-flex flex-lg-wrap align-items-start flex-column flex-lg-row">
+                                    <li th:each="tag, iterStat : ${tags}">
+                                        <span class="tag-li" th:text="${tag}"></span>
+                                        <input type="hidden" name="tags" th:value="${tag}" />
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(emptyCheck)}" class="text-center mt-4">
+                        <p>No renovations match your search.</p>
+                    </div>
+
+                    <div class="container">
+                        <div class="row justify-content-center align-items-stretch">
+                            <div id="renovationRecordsContainer"
+                                 th:insert="~{fragments/renovationRecords :: renovationRecordsFromSearch(${pagedRecords}, ${currentPage}, ${totalPages}, ${baseUrl})}">
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
-            <div th:if="${#lists.isEmpty(emptyCheck)}" class="text-center mt-4">
-                <p>No renovations match your search.</p>
-            </div>
 
-            <div class="container">
-                <div class="row justify-content-center align-items-stretch">
-                    <div id="renovationRecordsContainer"
-                         th:insert="~{fragments/renovationRecords :: renovationRecordsFromSearch(${pagedRecords}, ${currentPage}, ${totalPages}, ${baseUrl})}">
+            <!-- Pane 2 - Users (inactive by default) -->
+            <div class="tab-pane fade" id="usersContent" role="tabpanel" aria-labelledby="users-tab">
+                <div class="card p-4 shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div th:if="${query != null}" style="max-width: 100%; overflow: hidden;">
+                            <h5 class="query-truncate" th:utext="'Results for: &quot;' + ${query} + '&quot;'"></h5>
+                            <!-- Put user results here -->
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
-<div id="pageInfo"
-     th:data-current-page="${currentPage}"
-     th:data-total-pages="${totalPages}"
-     th:data-total-elements="${totalElements}"
-     style="display: none;">
-</div>
 
-
+    <div id="pageInfo"
+         th:data-current-page="${currentPage}"
+         th:data-total-pages="${totalPages}"
+         th:data-total-elements="${totalElements}"
+         style="display: none;">
+    </div>
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <script type="module" th:src="@{/javascript/makeTabsTabbable.js}"></script>
 </body>
 </html>
 
-
 <!-- JavaScript to toggle the search form visibility -->
 <script th:src="@{/javascript/searchBar.js}"> </script>
-<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script th:src="@{/javascript/paginationPageCalculation.js}"></script>
 <script th:inline="javascript">
     /*<![CDATA[*/

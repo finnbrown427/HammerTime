@@ -220,6 +220,8 @@ public class AppStartupConfig implements ApplicationRunner {
         stream.setThumbnailPath(thumbnailPath);
         stream.setIsMockData(true);
         stream.setIsActive(LivestreamState.ACTIVE);
+        ChatMessage message1 = new ChatMessage(stream, account, "Hello everyone, welcome to my livestream!");
+        stream.getMessages().add(message1);
         return stream;
     }
 
