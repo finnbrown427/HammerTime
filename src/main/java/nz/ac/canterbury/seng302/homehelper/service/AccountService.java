@@ -15,6 +15,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
@@ -381,5 +383,25 @@ public class AccountService {
             account.setWalletBalance(account.getWalletBalance() + amount.intValue());
             ACCOUNT_REPOSITORY.save(account);
         }
+    }
+
+    /**
+     * Search for public accounts - MOCK IMPLEMENTATION
+     * Returns all public accounts regardless of query for testing purposes
+     * @param query the search query (ignored in mock implementation)
+     * @param pageable pagination parameters
+     * @return paginated list of all public accounts
+     */
+    public Page<Account> searchPublicAccounts(String query, Pageable pageable) {
+        return ACCOUNT_REPOSITORY.findAllPublicAccounts(pageable);
+    }
+
+    /**
+     * Get all public accounts with pagination
+     * @param pageable pagination parameters
+     * @return paginated list of all public accounts
+     */
+    public Page<Account> getAllPublicAccounts(Pageable pageable) {
+        return ACCOUNT_REPOSITORY.findAllPublicAccounts(pageable);
     }
 }

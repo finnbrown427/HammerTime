@@ -426,6 +426,9 @@ public class DisplayRenovationsController {
             pageResult = new PageImpl<>(paginated, PageRequest.of(page - 1, pageSize), total);
         }
 
+        Pageable userPageable = PageRequest.of(page - 1, pageSize);
+        Page<Account> pagedUsers = accountService.searchPublicAccounts(query, userPageable);
+
         StringBuilder baseURLBuilder = new StringBuilder("renovationSearchResultsPage?query=")
                 .append(UriUtils.encode(query, StandardCharsets.UTF_8));
 
@@ -447,7 +450,7 @@ public class DisplayRenovationsController {
         model.addAttribute("tags", tags);
 
         // Add empty pagedUsers to prevent template errors - users search functionality not implemented yet
-        model.addAttribute("pagedUsers", new PageImpl<>(List.of(), PageRequest.of(0, pageSize), 0));
+        model.addAttribute("pagedUsers", pagedUsers);
 
         session.setAttribute("searchContext", Map.of(
                 "query", query,
