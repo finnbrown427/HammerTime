@@ -127,13 +127,20 @@
             </div>
 
             <div>
-                <div class="row-cols-3 streamer-info">
-                    <img th:src="@{${livestream.getAccount.getProfilePicture()}}"
-                         alt="ProfileImage" class="profile-picture mb-1">
-                    <p id="streamerUsername" th:text="${livestream.getAccount().getUsername()}"></p>
-                    <button class="btn back-button">Subscribe(No functionality)</button>
-                    <!--                    temporary donate button for testing -->
-                    <button id="donate-button" class="btn back-button">Donate</button>
+                <div class="row-cols-2 streamer-info d-flex justify-content-between align-items-center">
+                    <div class="hstack row-cols-2 streamer-info align-items-center">
+                        <div class="profile-row d-flex align-items-center gap-2">
+                            <img th:src="@{${livestream.getAccount.getProfilePicture()}}"
+                                 alt="ProfileImage" class="profile-picture mb-1">
+                            <p id="streamerUsername" th:text="${livestream.getAccount().getUsername()}" style="width: max-content; margin-bottom: 0"></p>
+                        </div>
+                        <button class="btn subscribe-button" style="max-width: 100px">Subscribe</button>
+                    </div>
+
+
+                    <button id="donate-button" type="button" class="donate-btn btn" style="max-width: 100px;" th:if="${livestream.isDonationsEnabled()}">
+                        Donate
+                    </button>
 
                     <!-- Modal for donations -->
                     <div class="modal fade" id="donations-modal" tabindex="-1" aria-hidden="true">
@@ -195,7 +202,6 @@
                             </div>
                         </div>
                     </div>
-
                 </div>
 
                 <ul class="nav nav-tabs d-lg-none mb-3" id="displayTabs" role="tablist">

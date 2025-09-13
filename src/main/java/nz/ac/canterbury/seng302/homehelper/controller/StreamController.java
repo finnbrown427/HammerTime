@@ -192,6 +192,7 @@ public class StreamController {
                                     @RequestParam(name = "genre") String selectedGenre,
                                     @RequestParam(name = "RenovationRecord", required = false) RenovationRecord renovationRecord,
                                     @RequestParam(name = "RenovationRecordTasks", required = false) List<Task> renovationRecordTasks,
+                                    @RequestParam(name = "donationsEnabled", required = false) boolean donationsEnabled,
                                     RedirectAttributes redirectAttributes,
                                     Model model) {
         String accountEmail = accountService.getCurrentUserEmail();
@@ -238,7 +239,7 @@ public class StreamController {
                 model.addAttribute("selectedTaskIds", Collections.emptyList());
             }
         } else {
-            Livestream stream = new Livestream(streamTitle, streamDescription, selectedGenre, renovationRecord, account, renovationRecordTasks, System.currentTimeMillis());
+            Livestream stream = new Livestream(streamTitle, streamDescription, selectedGenre, renovationRecord, account, renovationRecordTasks, System.currentTimeMillis(), donationsEnabled);
             long id = streamService.initialiseStream(stream);
             redirectAttributes.addAttribute("streamId", id);
             return "redirect:/stream/check";
