@@ -426,8 +426,10 @@ public class DisplayRenovationsController {
             pageResult = new PageImpl<>(paginated, PageRequest.of(page - 1, pageSize), total);
         }
 
-        Pageable userPageable = PageRequest.of(page - 1, pageSize);
-        Page<Account> pagedUsers = accountService.searchPublicAccounts(query, userPageable);
+        // Search for users with the same query - no pagination, just get all users
+        List<Account> userList = accountService.searchPublicAccounts(query, null);
+        // Create a simple Page wrapper for template compatibility
+        Page<Account> pagedUsers = new PageImpl<>(userList, PageRequest.of(0, userList.size() > 0 ? userList.size() : 1), userList.size());
 
         StringBuilder baseURLBuilder = new StringBuilder("renovationSearchResultsPage?query=")
                 .append(UriUtils.encode(query, StandardCharsets.UTF_8));
@@ -449,8 +451,8 @@ public class DisplayRenovationsController {
         model.addAttribute("parentPage", page);
         model.addAttribute("tags", tags);
 
-        // Add empty pagedUsers to prevent template errors - users search functionality not implemented yet
-        model.addAttribute("pagedUsers", new PageImpl<>(List.of(), PageRequest.of(0, pageSize), 0));
+        // Add user search results wrapped in a Page for template compatibility
+        model.addAttribute("pagedUsers", pagedUsers);
 
         session.setAttribute("searchContext", Map.of(
                 "query", query,

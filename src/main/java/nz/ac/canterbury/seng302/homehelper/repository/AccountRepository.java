@@ -11,6 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.util.List;
+
 
 /**
  * User repository accessory using Spring's @Link{CrudRepository}.
@@ -29,11 +31,10 @@ public interface AccountRepository extends CrudRepository<Account, Long> {
     Account findByResetPasswordToken(String resetPasswordToken);
 
     /**
-     * Get all public accounts with pagination
-     * @param pageable pagination parameters
-     * @return paginated list of all public accounts
+     * Get all public accounts without pagination
+     * @return list of all public accounts
      */
     @Query("SELECT a FROM Account a WHERE a.isPrivate = false AND a.confirmed = true")
-    Page<Account> findAllPublicAccounts(Pageable pageable);
+    List<Account> findAllPublicAccounts();
 
 }

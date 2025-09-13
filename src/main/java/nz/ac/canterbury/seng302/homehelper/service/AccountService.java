@@ -389,19 +389,18 @@ public class AccountService {
      * Search for public accounts - MOCK IMPLEMENTATION
      * Returns all public accounts regardless of query for testing purposes
      * @param query the search query (ignored in mock implementation)
-     * @param pageable pagination parameters
-     * @return paginated list of all public accounts
+     * @param pageable pagination parameters (ignored for now)
+     * @return list of all public accounts without pagination
      */
-    public Page<Account> searchPublicAccounts(String query, Pageable pageable) {
-        return ACCOUNT_REPOSITORY.findAllPublicAccounts(pageable);
+    public List<Account> searchPublicAccounts(String query, Pageable pageable) {
+        return (List<Account>) ACCOUNT_REPOSITORY.findAllPublicAccounts();
     }
 
     /**
-     * Get all public accounts with pagination
-     * @param pageable pagination parameters
-     * @return paginated list of all public accounts
+     * Get all public accounts without pagination
+     * @return list of all public accounts
      */
-    public Page<Account> getAllPublicAccounts(Pageable pageable) {
-        return ACCOUNT_REPOSITORY.findAllPublicAccounts(pageable);
+    public List<Account> getAllPublicAccounts() {
+        return (List<Account>) ACCOUNT_REPOSITORY.findAllPublicAccounts();
     }
 }

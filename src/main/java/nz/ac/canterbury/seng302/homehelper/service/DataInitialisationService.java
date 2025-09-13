@@ -52,7 +52,7 @@ public class DataInitialisationService {
                 new MockUserData("sophia.thomas@example.com", "Sophia", "Thomas", "teapartyqueen", "963 Chestnut Roast Dr", "Bishopdale", "Christchurch", "8051", "New Zealand"),
                 new MockUserData("alexander.jackson@example.com", "Alexander", "Jackson", "jaxxonwaxon", "159 Walnut Waffle Ln", "Northcote", "Christchurch", "8052", "New Zealand"),
                 new MockUserData("mia.white@example.com", "Mia", "White", "latteprincess", "357 Hickory Dickory Way", "Cashmere", "Christchurch", "8022", "New Zealand"),
-                new MockUserData("benjamin.harris@example.com", "Benjamin", "Harris", "benjiboi3000oioioioioiooioioioioioioiioioioioio", "468 Sycamore Scone St", "Woolston", "Christchurch", "8023", "New Zealand")
+                new MockUserData("benjamin.harris@example.com", "Benjamin", "Harris", "benjiboi3000benjiboi300012345678", "468 Sycamore Scone St", "Woolston", "Christchurch", "8023", "New Zealand")
         );
 
         for (MockUserData userData : mockUsers) {
