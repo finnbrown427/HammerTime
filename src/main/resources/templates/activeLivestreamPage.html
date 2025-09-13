@@ -47,39 +47,67 @@
                 </div>
             </div>
 
-            <div class="d-flex flex-row justify-content-between align-items-center gap-2 mb-2">
-                <h2>Stream Description</h2>
-            </div>
-            <p class="text-truncate" style="white-space: normal" th:text="${livestream.getStreamDescription()}"></p>
-            <div th:if="${livestream.renovationRecord}" class="card bg-light shadow m-1 pe-5 ">
-                <div class="d-flex flex-column justify-content-between align-items-start m-4 gap-3 w-100">
+            <ul class="nav nav-tabs d-lg-none mb-3" id="displayTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active"
+                            id="info-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#infoContent"
+                            type="button" role="tab"
+                            aria-controls="infoContent"
+                            aria-selected="true">
+                        Stream Info
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link"
+                            id="chat-tab"
+                            data-bs-toggle="tab"
+                            data-bs-target="#chatContent"
+                            type="button" role="tab"
+                            aria-controls="chatContent"
+                            aria-selected="false">
+                        Chat
+                    </button>
+                </li>
+            </ul>
 
-                    <!-- Name (bold, single line truncate) -->
-                    <div class="mb-3 w-100 text-truncate fw-bold"
-                         th:title="${livestream.renovationRecord.name}"
-                         th:text="${livestream.renovationRecord.name}">
+            <div class="tab-content" id="infoTabsContent" style="min-height:unset;">
+                <div class="tab-pane fade show active" id="infoContent" role="tabpanel" aria-labelledby="info-tab">
+
+                <div class="d-flex flex-row justify-content-between align-items-center gap-2 mb-2">
+                    <h2>Stream Description</h2>
+                </div>
+                <p class="text-truncate" style="white-space: normal" th:text="${livestream.getStreamDescription()}"></p>
+                <div th:if="${livestream.renovationRecord}" class="card bg-light shadow m-1 pe-5 ">
+                    <div class="d-flex flex-column justify-content-between align-items-start m-4 gap-3 w-100">
+
+                        <!-- Name (bold, single line truncate) -->
+                        <div class="mb-3 w-100 text-truncate fw-bold"
+                             th:title="${livestream.renovationRecord.name}"
+                             th:text="${livestream.renovationRecord.name}">
+                            None
+                        </div>
+
+                    <div class="mb-3 w-100 me-5" style="font-size: 1.1rem; color: #555; font-style: italic; white-space: pre-wrap;"
+                         th:utext="${#strings.escapeXml(livestream.renovationRecord.getRenovationDescription()).replaceAll('\n','<br/>')}">
                         None
                     </div>
-
-                <div class="mb-3 w-100 me-5" style="font-size: 1.1rem; color: #555; font-style: italic; white-space: pre-wrap;"
-                     th:utext="${#strings.escapeXml(livestream.renovationRecord.getRenovationDescription()).replaceAll('\n','<br/>')}">
-                    None
-                </div>
                     <!-- Rooms List -->
                     <div th:if="${livestream.renovationRecord.rooms}" class="mb-3 w-100">
                         <span style="font-weight: 500;">Rooms:</span>
                         <ul class=" ms-3 me-5 mb-0">
                             <li th:each="room : ${livestream.renovationRecord.rooms}" class="mb-1">
-          <span class="text-truncate w-100 me-5"
-                th:text="${room.name}"
-                th:title="${room.name}">
-            Room Name
-          </span>
-                        </li>
-                    </ul>
-                </div>
+                              <span class="text-truncate w-100 me-5"
+                                    th:text="${room.name}"
+                                    th:title="${room.name}">
+                                Room Name
+                              </span>
+                            </li>
+                        </ul>
+                    </div>
 
-                    <!-- Address -->
+                        <!-- Address -->
                     <div class="w-100 me-5"
                          th:if="${livestream.renovationRecord.address != null and livestream.renovationRecord.address.streetAddress != ''}">
                         <span style="font-weight: 500;">Address:</span>
@@ -104,43 +132,49 @@
                             None
                         </p>
                     </div>
+                    </div>
                 </div>
-            </div>
 
-            <div th:if="${livestream.tasks != null and !#lists.isEmpty(livestream.tasks)}"
-                 class="card livestream-tasks p-2 bg-light shadow m-1">
-                <div class="card shadow-sm p-3 mt-3" th:each="task : ${livestream.tasks}">
-                    <a th:href="@{/taskDetails/{id}(id=${task.id})}" style="text-decoration: none; color: inherit;"
-                       class="task-link d-flex flex-column flex-md-row gap-3 align-items-start">
-                        <div class="task-header-container d-flex align-items-center gap-2 flex-shrink-0"
-                             style="min-width: 200px; max-width: 300px;">
-                            <img th:src="@{/images/task_icons/{iconFileName}(iconFileName=${task.icon})}"
-                                 alt="Task Icon"
-                                 class="task-icon"
-                                 style="width: 50px; height: 50px; object-fit: contain; flex-shrink: 0;"/>
-                            <h5 class="task-name-truncated mb-0 text-truncate flex-grow-1"
-                                th:text="${task.name}"
-                                th:title="${task.name}">
-                            </h5>
+                <div th:if="${livestream.tasks != null and !#lists.isEmpty(livestream.tasks)}"
+                     class="card livestream-tasks p-2 bg-light shadow m-1">
+                    <div class="card shadow-sm p-3 mt-3" th:each="task : ${livestream.tasks}">
+                        <a th:href="@{/taskDetails/{id}(id=${task.id})}" style="text-decoration: none; color: inherit;"
+                           class="task-link d-flex flex-column flex-md-row gap-3 align-items-start">
+                            <div class="task-header-container d-flex align-items-center gap-2 flex-shrink-0"
+                                 style="min-width: 200px; max-width: 300px;">
+                                <img th:src="@{/images/task_icons/{iconFileName}(iconFileName=${task.icon})}"
+                                     alt="Task Icon"
+                                     class="task-icon"
+                                     style="width: 50px; height: 50px; object-fit: contain; flex-shrink: 0;"/>
+                                <h5 class="task-name-truncated mb-0 text-truncate flex-grow-1"
+                                    th:text="${task.name}"
+                                    th:title="${task.name}">
+                                </h5>
 
-                        </div>
-                        <div class="task-details-container flex-grow-1 min-width-0">
-                            <p class="task-description-truncated mb-2"
-                               th:text="${task.description}"
-                               th:title="${task.description}">
-                            </p>
-                            <div class="d-flex justify-content-end">
-                                <small class="text-muted text-nowrap"
-                                       th:if="${task.date}"
-                                       th:text="|Due: ${#temporals.format(task.date, 'dd/MM/yyyy')}|">
-                                    Due: N/A
-                                </small>
                             </div>
-                        </div>
-                    </a>
+                            <div class="task-details-container flex-grow-1 min-width-0">
+                                <p class="task-description-truncated mb-2"
+                                   th:text="${task.description}"
+                                   th:title="${task.description}">
+                                </p>
+                                <div class="d-flex justify-content-end">
+                                    <small class="text-muted text-nowrap"
+                                           th:if="${task.date}"
+                                           th:text="|Due: ${#temporals.format(task.date, 'dd/MM/yyyy')}|">
+                                        Due: N/A
+                                    </small>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
                 </div>
+
             </div>
+                <div class="tab-pane fade" id="chatContent" role="tabpanel" aria-labelledby="chat-tab">
+                    <div th:insert="~{fragments/liveChat :: liveChatMobile(${chatMessages})}" th:remove="tag"></div>
+                </div>
         </div>
+
 
         <div class="modal fade" id="stopStreamingModal" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog">
@@ -163,7 +197,9 @@
         </div>
     </div>
 </div>
-<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+    <div th:insert="~{fragments/liveChat :: liveChat(${chatMessages})}" th:remove="tag"></div>
+
+    <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script th:inline="javascript">
     /*<![CDATA[*/
     const streamStartTime = /*[[${livestream.startTime}]]*/ null;
