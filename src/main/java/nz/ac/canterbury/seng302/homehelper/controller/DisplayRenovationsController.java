@@ -446,6 +446,9 @@ public class DisplayRenovationsController {
         model.addAttribute("parentPage", page);
         model.addAttribute("tags", tags);
 
+        // Add empty pagedUsers to prevent template errors - users search functionality not implemented yet
+        model.addAttribute("pagedUsers", new PageImpl<>(List.of(), PageRequest.of(0, pageSize), 0));
+
         session.setAttribute("searchContext", Map.of(
                 "query", query,
                 "tags", tags == null ? List.of() : tags,
