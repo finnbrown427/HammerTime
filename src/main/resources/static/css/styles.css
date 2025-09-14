@@ -1040,7 +1040,7 @@ input:disabled {
     font-size: 15px;
 }
 
-.back-button:hover {
+.subscribe-button:hover {
     background: #671920;
     color: white;
 }
