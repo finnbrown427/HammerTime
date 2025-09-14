@@ -64,6 +64,9 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
                 case "stream-resumed":
                     handleStreamResumed(session, jsonNode);
                     break;
+                case "send-chat":
+                    // Future implementation for chat messages
+                    break;
                 default:
                     logger.info("Unknown message type: {}", type);
             }
@@ -493,5 +496,15 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
                 e.printStackTrace();
             }
         }
+    }
+
+    /**
+     * Placeholder for handling chat messages.
+     * Future implementation can be added to manage chat functionality.
+     * @param session The WebSocket session of the sender.
+     * @param jsonNode The JSON node containing the chat message details.
+     */
+    public void handleSendChatMessage(WebSocketSession session, JsonNode jsonNode) {
+
     }
 }

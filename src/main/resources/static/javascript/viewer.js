@@ -97,6 +97,10 @@ function handleWebSocketMessageViewer(message) {
             handleResume();
             break;
 
+        case 'send-chat':
+            console.log('Sending chat message', message.streamId)
+            break;
+
         default:
             console.log('Unknown message type:', message.type);
     }
@@ -128,7 +132,6 @@ function handlePause() {
         //
         // https://uppbeat.io/t/kevin-macleod/monkeys-spinning-monkeys
 
-            // pauseMusic.autoplay = true;
             pauseMusic.loop = true;
             pauseMusic.mute = true;
             document.body.appendChild(pauseMusic);
