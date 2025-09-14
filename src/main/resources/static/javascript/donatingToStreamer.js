@@ -9,7 +9,7 @@ function validateDonationInput(amount, message, currentUserBalance, amountInput,
     } else if (amount > currentUserBalance) {
         isErrored = true;
         amountInput.classList.add('is-invalid');
-        amountErrorMessage.innerHTML = `Insufficient funds. Please top up your account. <a href="${profileLink}">Click here to top up</a>.`;
+        amountErrorMessage.innerHTML = `Insufficient funds. Please top up your account. <a href="${profileLink}">Top Up</a>.`;
     } else {
         amountInput.classList.remove('is-invalid');
         amountErrorMessage.textContent = "";
