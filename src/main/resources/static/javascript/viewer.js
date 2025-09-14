@@ -25,6 +25,10 @@ function connectWebSocket() {
 
     websocket = new WebSocket(wsUrl);
 
+    window.websocket = websocket;
+    window.currentStreamId = currentStreamId;
+    console.log('Connecting to WebSocket at', wsUrl);
+
     websocket.onopen = function() {
         console.log('WebSocket connected');
         // join the stream
@@ -99,6 +103,12 @@ function handleWebSocketMessageViewer(message) {
 
         case 'send-chat':
             console.log('Sending chat message', message.streamId)
+            break;
+
+        case 'chat-message':
+            if (window.displayChatMessage) {
+                window.displayChatMessage(message.username, message.text, message.timestamp);
+            }
             break;
 
         default:

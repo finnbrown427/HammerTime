@@ -253,6 +253,8 @@ function connectWebSocket() {
     const wsUrl = `${protocol}//${window.location.host}${websocketPath}`;
 
     websocket = new WebSocket(wsUrl);
+    window.websocket = websocket;
+    window.currentStreamId = currentStreamId;
 
     websocket.onopen = function() {
         console.log('WebSocket connected');

@@ -65,7 +65,7 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
                     handleStreamResumed(session, jsonNode);
                     break;
                 case "send-chat":
-                    // Future implementation for chat messages
+                    handleSendChat(session, jsonNode);
                     break;
                 default:
                     logger.info("Unknown message type: {}", type);
@@ -499,12 +499,52 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
     }
 
     /**
-     * Placeholder for handling chat messages.
-     * Future implementation can be added to manage chat functionality.
+     * Handles sending chat messages in a stream.
+     * Broadcasts the chat message to all viewers and the streamer in the stream.
      * @param session The WebSocket session of the sender.
      * @param jsonNode The JSON node containing the chat message details.
+     * @throws IOException If an error occurs while sending messages.
      */
-    public void handleSendChatMessage(WebSocketSession session, JsonNode jsonNode) {
+    private void handleSendChat(WebSocketSession session, JsonNode jsonNode) throws IOException {
+        String streamId = jsonNode.get("streamId").asText();
+        String message = jsonNode.get("message").asText();
 
+        // Get the current timestamp
+        java.time.LocalTime now = java.time.LocalTime.now();
+        String timestamp = String.format("%02d:%02d", now.getHour(), now.getMinute());
+
+        String username = "User" + session.getId().substring(0, 4);
+
+        Set<WebSocketSession> viewers = streamViewers.get(streamId);
+        WebSocketSession streamer = streamers.get(streamId);
+
+        if (viewers != null || streamer != null) {
+            Map<String, Object> chatMessage = Map.of(
+                "type", "chat-message",
+                "streamId", streamId,
+                "username", username,
+                "text", message,
+                "timestamp", timestamp
+            );
+
+            String chatMessageJson = objectMapper.writeValueAsString(chatMessage);
+
+            // Send to all viewers
+            if (viewers != null) {
+                for (WebSocketSession viewer : viewers) {
+                    if (viewer.isOpen() && !viewer.equals(session)) {
+                        viewer.sendMessage(new TextMessage(chatMessageJson));
+                    }
+                }
+            }
+
+            if (streamer != null && streamer.isOpen() && !streamer.equals(session)) {
+                streamer.sendMessage(new TextMessage(chatMessageJson));
+            }
+
+            logger.info("Chat message sent in stream {}: {} - {}", streamId, username, message);
+        } else {
+            logger.warn("Attempted to send chat message to null stream: {}", streamId);
+        }
     }
 }

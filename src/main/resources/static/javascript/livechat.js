@@ -1,20 +1,65 @@
-function connectWebSocket() {
-    console.log('attempting to connect to websocket: ');
 
+function initializeChat() {
+    // Use the existing websocket from viewer.js
+    websocket = window.websocket;
+    currentStreamId = window.currentStreamId;
 
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = `${protocol}//${window.location.host}${websocketPath}`;
+    if (!websocket || websocket.readyState !== WebSocket.OPEN) {
+        console.error('WebSocket not connected or not available');
+        setTimeout(initializeChat, 1000);
+        return;
+    }
 
+    console.log('Chat connected to existing WebSocket');
+}
 
-    websocket = new WebSocket(wsUrl);
-
-    websocket.onopen = function() {
-        console.log('Chat connected to WebSocket');
+function sendChatMessage(message) {
+    if (websocket && websocket.readyState === WebSocket.OPEN) {
+        websocket.send(JSON.stringify(message));
+    } else {
+        console.error('WebSocket not connected');
     }
 }
 
+function displayChatMessage(username, message, timestamp) {
+    const container = document.getElementById('chatMessagesContainer');
+    const mobileContainer = document.getElementById('mobileChatMessagesContainer');
+
+    if (!container || !mobileContainer) {
+        console.error('Chat containers not found');
+        return;
+    }
+
+    // Create message with the correct HTML structure matching the template
+    const messageElement = document.createElement('div');
+    messageElement.className = 'chat-message';
+
+    messageElement.innerHTML = `
+        <div class="chat-bubble w-100">
+            <div class="chat-header">
+                <div class="chat-user">
+                    <img class="chat-avatar" src="/images/eye-fill.svg" alt="User"/>
+                    <span class="chat-username">${username}</span>
+                </div>
+                <span class="chat-time">${timestamp}</span>
+            </div>
+            <div class="chat-content">${message}</div>
+        </div>
+    `;
+
+    document.getElementById('chatMessages').appendChild(messageElement);
+
+    const mobileMessageElement = messageElement.cloneNode(true);
+    document.getElementById('mobileChatMessages').appendChild(mobileMessageElement);
+
+    // Auto-scroll to bottom
+    container.scrollTop = container.scrollHeight;
+    mobileContainer.scrollTop = mobileContainer.scrollHeight;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
-    connectWebSocket()
+    // Wait a moment for viewer.js to establish the WebSocket connection
+    setTimeout(initializeChat, 500);
 
     const container = document.getElementById('chatMessagesContainer');
     if (container) {
@@ -22,79 +67,105 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const chatButton = document.getElementById('chat-tab');
-    const mobileContainer = document.getElementById('mobileChatMessagesContainer');
-    chatButton.addEventListener('click', () => {
-        mobileContainer.scrollTop = mobileContainer.scrollHeight;
-    })
+    if (chatButton) {
+        const mobileContainer = document.getElementById('mobileChatMessagesContainer');
+        chatButton.addEventListener('click', () => {
+            mobileContainer.scrollTop = mobileContainer.scrollHeight;
+        });
+    }
 
+    // Desktop send button
     const sendButton = document.getElementById('sendMessageBtn');
     if (sendButton) {
-        sendButton.addEventListener('click', () => {
-            var messageInput = document.getElementById('chatMessageInput');
-            console.log('Message getting sendy: ' + messageInput.value);
-            messageInput.value = '';
+        sendButton.addEventListener('click', sendMessage);
+    }
+
+    // Mobile send button
+    const mobileSendButton = document.getElementById('mobileSendMessageBtn');
+    if (mobileSendButton) {
+        mobileSendButton.addEventListener('click', sendMessageMobile);
+    }
+
+    // Add keypress event listeners for Enter key
+    const chatInput = document.getElementById('chatMessageInput');
+    if (chatInput) {
+        chatInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    }
+
+    const mobileChatInput = document.getElementById('mobileChatMessageInput');
+    if (mobileChatInput) {
+        mobileChatInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessageMobile();
+            }
         });
     }
 });
+
+function sendMessage() {
+    const messageInput = document.getElementById('chatMessageInput');
+    const message = messageInput.value.trim();
+
+    if (message && websocket && currentStreamId) {
+        // Get current time for timestamp
+        const now = new Date();
+        const timestamp = now.getHours().toString().padStart(2, '0') + ':' +
+                         now.getMinutes().toString().padStart(2, '0');
+
+        sendChatMessage({
+            type: 'send-chat',
+            streamId: currentStreamId,
+            message: message
+        });
+
+        // Also display the message locally for immediate feedback
+        const username = "You";
+        displayChatMessage(username, message, timestamp);
+
+        console.log('Message sent: ' + message);
+        messageInput.value = '';
+    }
+}
+
+function sendMessageMobile() {
+    const messageInput = document.getElementById('mobileChatMessageInput');
+    const message = messageInput.value.trim();
+
+    if (message && websocket && currentStreamId) {
+        // Get current time for timestamp
+        const now = new Date();
+        const timestamp = now.getHours().toString().padStart(2, '0') + ':' +
+                         now.getMinutes().toString().padStart(2, '0');
+
+        sendChatMessage({
+            type: 'send-chat',
+            streamId: currentStreamId,
+            message: message
+        });
+
+        // Also display the message locally for immediate feedback
+        const username = "You";
+        displayChatMessage(username, message, timestamp);
+
+        console.log('Message sent: ' + message);
+        messageInput.value = '';
+    }
+}
 
 window.addEventListener('resize', () => {
     const tabButton = document.getElementById('info-tab');
     const width = window.innerWidth;
 
-    if (width > 992) {
+    if (width > 992 && tabButton) {
         tabButton.click();
     }
 });
 
-
-
-
-// // Connect to WebSocket server
-// function connectWebSocket() {
-//     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-//     const wsUrl = `${protocol}//${window.location.host}${websocketPath}`;
-//
-//     websocket = new WebSocket(wsUrl);
-//
-//     websocket.onopen = function() {
-//         console.log('WebSocket connected');
-//         // join the stream
-//         if (!isMockData) {
-//             console.log('Sending join-stream message for stream:', currentStreamId)
-//             sendMessage({
-//                 type: 'join-stream',
-//                 streamId: currentStreamId
-//             });
-//         } else {
-//             sendMessage({
-//                 type: 'join-mock-stream',
-//                 streamId: currentStreamId
-//             });
-//         }
-//
-//     };
-//
-//     websocket.onmessage = function(event) {
-//         console.log('WebSocket message Incoming:', event.data);
-//         const message = JSON.parse(event.data);
-//         handleWebSocketMessageViewer(message);
-//     };
-//
-//     websocket.onclose = function() {
-//         console.log('WebSocket disconnected');
-//
-//
-//         // Attempt to reconnect after a short delay
-//         setTimeout(() => {
-//             console.log('Attempting to reconnect WebSocket...');
-//             connectWebSocket();
-//         }, 2000);
-//     };
-//
-//     websocket.onerror = function(error) {
-//         console.error('WebSocket error:', error);
-//     };
-// }
-
-
-
+// Make the function accessible to viewer.js
+window.displayChatMessage = displayChatMessage;
