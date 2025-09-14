@@ -55,7 +55,7 @@ describe('Test donation input validation', () => {
         const isErrored = validateDonationInput('150', 'Great stream!', currentUserBalance, amountInput, amountErrorMessage, messageInput, messageInputMessage, profileLink);
         expect(isErrored).toBe(true);
         expect(amountInput.classList.contains('is-invalid')).toBe(true);
-        expect(amountErrorMessage.innerHTML).toBe(`Insufficient funds. Please top up your account. <a href="${profileLink}">Click here to top up</a>.`);
+        expect(amountErrorMessage.innerHTML).toBe(`Insufficient funds. Please top up your account. <a href="${profileLink}">Top Up</a>.`);
     });
 
     test('non-integer amount fails validation', () => {
