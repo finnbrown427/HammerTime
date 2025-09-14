@@ -263,5 +263,12 @@ public class Account {
     public void setId(long id) {
         this.id = id;
     }
-}
 
+    /**
+     * Returns the full name of the account (first name + last name)
+     * @return the full name as a string
+     */
+    public String getName() {
+        return fname + " " + lname;
+    }
+}

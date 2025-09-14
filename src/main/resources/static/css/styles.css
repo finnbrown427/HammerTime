@@ -1032,6 +1032,30 @@ input:disabled {
     box-shadow: 0 .5rem 1rem rgba(0,0,0,.15);
 }
 
+/* Username responsive sizing for user cards */
+.username-display {
+    word-break: break-word;
+    white-space: pre-wrap;
+    color: #7d3339;
+    font-weight: bold;
+    transition: font-size 0.2s ease;
+}
+
+/* Base font size for usernames */
+.username-display {
+    font-size: 1rem; /* Default h6 size */
+}
+
+/* Smaller font for long usernames */
+.username-display.long-username {
+    font-size: 0.8rem;
+}
+
+/* Even smaller for very long usernames */
+.username-display.very-long-username {
+    font-size: 0.7rem;
+}
+
 .subscribe-button {
     min-width: 80px;
     background: #7D1D25;

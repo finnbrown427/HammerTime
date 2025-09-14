@@ -42,10 +42,10 @@
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <div class="container mt-5 mb-5">
-    <div class="align-with-main-tile">
-        <button class="btn back-button mb-3 margin-auto" th:if="${!userOwnsAccount}">Back to search/profile</button>
-        <!--        th:text="${isSearching} ? 'Back to Search' : 'Back to Profile'<br>
-            Use above for implementation to switch text based off the flow (No functionality yet)-->
+    <div class="d-flex align-items-center justify-content-start gap-2" th:if="${!userOwnsAccount}">
+<!--        todo change searching and profile link-->
+        <a th:if="${isSearching}" href="javascript:history.back()" class="btn back-button mb-3">Back to Search</a>
+        <a th:unless="${isSearching}" href="javascript:history.back()" class="btn back-button mb-3">Back to Profile</a>
     </div>
 
     <div class="main-tile-container p-4">
