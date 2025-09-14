@@ -41,29 +41,29 @@
 <body>
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
-<div class="container mt-5 mb-5">
-    <div class="align-with-main-tile">
+<div class="container mt-5 mb-5" style="max-width: 750px">
+    <div class="align-with-profile-tile">
         <button class="btn back-button mb-3 margin-auto" th:if="${!userOwnsAccount}">Back to search/profile</button>
         <!--        th:text="${isSearching} ? 'Back to Search' : 'Back to Profile'<br>
             Use above for implementation to switch text based off the flow (No functionality yet)-->
     </div>
 
-    <div class="main-tile-container p-4">
+    <div class="profile-tile-container p-4">
 
         <ul th:if="${userOwnsAccount}" class="nav nav-tabs mb-3" id="displayTabs" role="tablist">
             <li class="nav-item" role="presentation">
-                <button class="nav-link active"
+                <button class="nav-link active profile-page-tab-header"
                         id="profile-tab"
                         data-bs-toggle="tab"
                         data-bs-target="#profileContent"
                         type="button" role="tab"
                         aria-controls="profileContent"
                         aria-selected="true">
-                    My profile
+                    My Profile
                 </button>
             </li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link"
+                <button class="nav-link profile-page-tab-header"
                         id="subscribers-tab"
                         data-bs-toggle="tab"
                         data-bs-target="#subscribersContent"
@@ -74,7 +74,7 @@
                 </button>
             </li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link"
+                <button class="nav-link profile-page-tab-header"
                         id="subscribed-tab"
                         data-bs-toggle="tab"
                         data-bs-target="#subscribedContent"
@@ -153,31 +153,40 @@
         <div class="tab-content" id="subscribersTabContent" style="min-height:unset;">
             <div class="tab-pane fade" id="subscribersContent" role="tabpanel" aria-labelledby="subscribers-tab">
                 <h3>My Subscribers:</h3>
-<!--                <div th:each="subscriber: ${account.subscribers}" class="card shadow-sm">-->
-<!--                    <div class="profile-header mb-4">-->
-<!--                        <img th:src="@{${subscriber.getProfilePicture()}}"-->
-<!--                             alt="ProfileImage" class="profile-picture mb-1">-->
-<!--                        <hr>-->
-<!--                        <h2 class="mt-1" style="color: #7d3339; font-weight: bold;"-->
-<!--                            th:text="${'@' + subscriber.getUsername()}">-->
-<!--                        </h2>-->
-<!--                    </div>-->
-<!--                </div>-->
+                <div class="row">
+                    <div th:each="subscriber : ${account.subscribers}" class="col-12 col-md-4 ">
+                        <div class="card shadow-sm g-3 mb-3">
+                            <div class="profile-header mb-4">
+                                <img th:src="@{${subscriber.getProfilePicture()}}"
+                                     alt="ProfileImage" class="profile-picture mb-1">
+                                <hr>
+                                <h4 class="mt-1" style="color: #7d3339; font-weight: bold;"
+                                    th:text="${'@' + subscriber.getUsername()}">
+                                </h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
         </div>
         <div class="tab-content" id="subscribedTabContent" style="min-height:unset;">
             <div class="tab-pane fade" id="subscribedContent" role="tabpanel" aria-labelledby="subscribed-tab">
-                <h3>People I've subscribed too:</h3>
-<!--                <div th:each="subscribed: ${account.subscribers}" class="card shadow-sm">-->
-<!--                    <div class="profile-header mb-4">-->
-<!--                        <img th:src="@{${subscribed.getProfilePicture()}}"-->
-<!--                             alt="ProfileImage" class="profile-picture mb-1">-->
-<!--                        <hr>-->
-<!--                        <h2 class="mt-1" style="color: #7d3339; font-weight: bold;"-->
-<!--                            th:text="${'@' + subscribed.getUsername()}">-->
-<!--                        </h2>-->
-<!--                    </div>-->
-<!--                </div>-->
+                <h3>I'm Subscribed To</h3>
+                <div class="row">
+                    <div th:each="subscribed : ${account.subscribedAccounts}" class="col-12 col-md-4 ">
+                        <div class="card shadow-sm g-3 mb-3">
+                            <div class="profile-header mb-4">
+                                <img th:src="@{${subscribed.getProfilePicture()}}"
+                                     alt="ProfileImage" class="profile-picture mb-1">
+                                <hr>
+                                <h4 class="mt-1" style="color: #7d3339; font-weight: bold;"
+                                    th:text="${'@' + subscribed.getUsername()}">
+                                </h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

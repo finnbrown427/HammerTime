@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDateTime;
 import java.util.*;
 
 import org.springframework.web.multipart.MultipartFile;
@@ -483,7 +484,7 @@ public class AccountController {
 
         String username = authentication.getName();
         Account account = accountService.getAccountByEmail(username);
-
+        create_mock_subscribers(account);
         model.addAttribute("account", account);
         model.addAttribute("isUserStreaming", streamService.isUserStreaming(account.getId()));
         model.addAttribute("accountBalance", account.getWalletBalance());
@@ -491,6 +492,42 @@ public class AccountController {
 
         return "profilePage";
     }
+
+
+
+    /**
+     * Create mock subscribers and subscribed users
+     * on the given account
+     * @param account account to attach users to
+     */
+    public void create_mock_subscribers(Account account) {
+        List<Account> mockSubscribers = new ArrayList<>();
+        List<Account> mockSubscribedAccounts = new ArrayList<>();
+
+        for (int i = 1; i <= 6; i++) {
+            Account mock = new Account(
+                    "user" + i + "@example.com",
+                    "User" + i,
+                    "Mock",
+                    "password" + i,
+                    "mockuser" + i
+            );
+            mock.setConfirmed(true);
+            mock.setCreatedTimestamp(LocalDateTime.now().minusDays(i));
+            mock.setWalletBalance(100 * i);
+
+            // Set default profile picture or address if needed
+            mock.setProfilePicture("/images/add_profile_image.png");
+
+            // Add to lists
+            mockSubscribers.add(mock);
+            mockSubscribedAccounts.add(mock);
+        }
+
+        account.setSubscribers(mockSubscribers);
+        account.setSubscribedAccounts(mockSubscribedAccounts);
+    }
+
 
     /**
      * Navigates to another users public profile page
