@@ -396,11 +396,4 @@ public class AccountService {
         return (List<Account>) ACCOUNT_REPOSITORY.findAllPublicAccounts();
     }
 
-    /**
-     * Get all public accounts without pagination
-     * @return list of all public accounts
-     */
-    public List<Account> getAllPublicAccounts() {
-        return (List<Account>) ACCOUNT_REPOSITORY.findAllPublicAccounts();
-    }
 }
