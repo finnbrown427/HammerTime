@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.websocket;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
+import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -492,6 +493,47 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
             } catch (IOException e) {
                 e.printStackTrace();
             }
+        }
+    }
+
+    /**
+     * Notifies all viewers of a stream about a new donation.
+     * @param streamId The ID of the stream.
+     * @param amount The amount donated.
+     * @param message The message from the donor.
+     * @param donor The Account of the donor.
+     */
+    @Override
+    public void updateViewersAndStreamerWithNewDonation(Long streamId, Long amount, String message, Account donor) {
+        Set<WebSocketSession> viewers = streamViewers.get(streamId.toString());
+        WebSocketSession streamer = streamers.get(streamId.toString());
+
+        try {
+            if (viewers != null) {
+                for (WebSocketSession viewer : viewers) {
+                    if (viewer.isOpen()) {
+                        viewer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                                "type", "new-donation",
+                                "amount", amount,
+                                "message", message,
+                                "donorUsername", donor.getUsername(),
+                                "donorProfilePic", donor.getProfilePicture()
+                        ))));
+                    }
+                }
+            }
+
+            if (streamer != null && streamer.isOpen()) {
+                streamer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                        "type", "new-donation",
+                        "amount", amount,
+                        "message", message,
+                        "donorUsername", donor.getUsername(),
+                        "donorProfilePic", donor.getProfilePicture()
+                ))));
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 }
