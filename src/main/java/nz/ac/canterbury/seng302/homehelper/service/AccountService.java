@@ -18,6 +18,7 @@ import org.springframework.ui.Model;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Arrays;
 import java.util.Objects;
@@ -382,4 +383,49 @@ public class AccountService {
             ACCOUNT_REPOSITORY.save(account);
         }
     }
+
+    /**
+     * Gets the list of subscribers for a user account
+     * @param accountId the ID of the account to get subscribers for
+     * @return list of subscriber accounts or empty list if none
+     */
+    public List<Account> getAccountSubscribers(Long accountId) {
+        Account account = getAccountById(accountId);
+        if (account != null && account.getSubscribers() != null) {
+            return account.getSubscribers();
+        }
+        return new ArrayList<>();
+    }
+
+    /**
+     * Gets the count of subscribers for a user account
+     * @param accountId the ID of the account to count subscribers for
+     * @return the number of subscribers
+     */
+    public int getSubscriberCount(Long accountId) {
+        return getAccountSubscribers(accountId).size();
+    }
+
+    /**
+     * Gets the list of accounts that the user is subscribed to
+     * @param accountId the ID of the account to get subscriptions for
+     * @return list of accounts the user is subscribed to or empty list if none
+     */
+    public List<Account> getAccountSubscriptions(Long accountId) {
+        Account account = getAccountById(accountId);
+        if (account != null && account.getSubscribedAccounts() != null) {
+            return account.getSubscribedAccounts();
+        }
+        return new ArrayList<>();
+    }
+
+    /**
+     * Gets the count of accounts the user is subscribed to
+     * @param accountId the ID of the account to count subscriptions for
+     * @return the number of subscriptions
+     */
+    public int getSubscriptionCount(Long accountId) {
+        return getAccountSubscriptions(accountId).size();
+    }
+
 }
