@@ -991,6 +991,31 @@ input:disabled {
     margin-bottom: 20px;
 }
 
+.form-check-input {
+    transform: scale(1.3);
+}
+
+.donations-switch-container {
+    padding: 6px 12px;
+}
+
+.donations-switch-label {
+    font-size: 13px;
+    color: #676767;
+}
+
+.donate-btn {
+    max-width: 100px;
+    background: #7D1D25;
+    border: none;
+    color: white;
+    font-size: 15px;
+}
+
+.donate-btn:hover {
+    background: #671920;
+    color: white;
+}
 /* Search result cards */
 .card.search-result {
     transition: box-shadow .2s ease, transform .02s ease;
@@ -1005,4 +1030,50 @@ input:disabled {
 
 .card.search-result:hover {
     box-shadow: 0 .5rem 1rem rgba(0,0,0,.15);
+}
+
+.subscribe-button {
+    min-width: 80px;
+    background: #7D1D25;
+    border: none;
+    color: white;
+    font-size: 15px;
+}
+
+.back-button:hover {
+    background: #671920;
+    color: white;
+}
+
+
+@media (max-width: 600px) {
+    .streamer-info .hstack {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .streamer-info .profile-row {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .streamer-info .subscribe-button {
+        order: 2;
+        align-self: flex-start;
+        margin-top: 4px;
+        max-width: 150px;
+        width: auto;
+    }
+
+    .streamer-info img.profile-picture {
+        width: 40px;
+        height: 40px;
+    }
+
+    .subscribe-button {
+        font-size: 12px;
+    }
 }

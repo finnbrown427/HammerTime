@@ -61,7 +61,7 @@ public class  StreamPaginationIntegrationTest {
     }
 
     private Livestream createMockStream(String title, String category, String videoPath, String thumbnailPath, Account account) {
-        Livestream stream = new Livestream(title, STREAM_DESCRIPTION, category, null, account, List.of(), null);
+        Livestream stream = new Livestream(title, STREAM_DESCRIPTION, category, null, account, List.of(), null, false);
         stream.setMockFilePath(videoPath);
         stream.setThumbnailPath(thumbnailPath);
         stream.setIsMockData(true);
