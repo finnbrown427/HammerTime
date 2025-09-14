@@ -313,6 +313,10 @@ function handleWebSocketMessageStreamer(message) {
             updateViewerCount(0);
             break;
 
+        case 'new-donation':
+            // TODO: do something with the new donation
+            break;
+
         default:
             console.log('Unknown websocket message type:', message.type);
     }
