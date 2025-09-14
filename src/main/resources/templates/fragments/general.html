@@ -52,10 +52,10 @@
                 You are currently streaming, <a th:href="@{/startLivestream}">return to stream</a>
             </div>
 
-        <div th:if="${isCurrentStreamPaused} and ${!(isOnStreamPage ?: false)} and ${!livestreamInputLoss}"
-             class="mustard-banner">
-            Your stream is paused, <a th:href="@{/startLivestream}">return to stream</a>
-        </div>
+            <div th:if="${isCurrentStreamPaused} and ${!(isOnStreamPage ?: false)} and ${!livestreamInputLoss}"
+                 class="mustard-banner">
+                Your stream is paused, <a th:href="@{/startLivestream}">return to stream</a>
+            </div>
 
 
             <div th:if="${livestreamPauseWarning} and ${!(isOnStreamPage ?: false)}"
