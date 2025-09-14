@@ -296,13 +296,13 @@ public class StreamService {
     }
 
     /**
-     * Adds a donation to the stream and notifies viewers of the new donation.
+     * Adds a donation to the stream and notifies viewers and streamer of the new donation.
      * @param streamId ID of the stream to add the donation to
      * @param amount Amount of the donation
      * @param message Message associated with the donation
      * @param donor Account of the donor
      */
     public void addDonationToStream(Long streamId, Long amount, String message, Account donor) {
-        notifier.updateViewersWithNewDonation(streamId, amount, message, donor);
+        notifier.updateViewersAndStreamerWithNewDonation(streamId, amount, message, donor);
     }
 }

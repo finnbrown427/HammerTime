@@ -264,4 +264,37 @@ public class StreamControllerTest {
         String viewname = streamController.avCheck(activeStream.getId());
         Assertions.assertEquals("redirect:/stream/" + activeStream.getId(), viewname);
     }
+
+    @Test
+    void testDonate_StreamDoesNotExist_ReturnsNotFound() {
+        long streamId = 1L;
+        long amount = 10L;
+
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(null);
+
+        ResponseEntity<Void> response = streamController.donate(streamId, amount, "Great stream!");
+
+        Assertions.assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        verify(streamServiceSpy, never()).addDonationToStream(anyLong(), anyLong(), anyString(), any(Account.class));
+    }
+
+    @Test
+    void testDonate_StreamExists_AddsDonationAndReturnsOK() {
+        long streamId = 2L;
+        long amount = 10L;
+
+        Livestream livestream = mock(Livestream.class);
+        Account donor = mock(Account.class);
+
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
+        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
+        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(donor);
+
+        doNothing().when(accountServiceSpy).updateWalletBalance(anyLong(), anyLong());
+        doNothing().when(streamServiceSpy).addDonationToStream(streamId, amount, "Great stream!", donor);
+
+        ResponseEntity<Void> response = streamController.donate(streamId, amount, "Great stream!");
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(streamServiceSpy).addDonationToStream(streamId, amount, "Great stream!", donor);
+    }
 }

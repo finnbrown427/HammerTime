@@ -6,5 +6,5 @@ public interface StreamNotifier {
     void updateStreamerWithPauseWarningBanner(Long streamId);
     void updateStreamerWithStreamEnd(Long streamId);
     void handleEndStream(Long streamId);
-    void updateViewersWithNewDonation(Long streamId, Long amount, String message, Account donor);
+    void updateViewersAndStreamerWithNewDonation(Long streamId, Long amount, String message, Account donor);
 }
