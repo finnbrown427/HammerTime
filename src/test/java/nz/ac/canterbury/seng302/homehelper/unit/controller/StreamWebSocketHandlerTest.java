@@ -414,10 +414,6 @@ class StreamWebSocketHandlerTest {
         for (WebSocketSession s : new WebSocketSession[]{streamer, viewer}) {
             List<TextMessage> msgs = capturedMessages(s);
 
-            for (TextMessage m : msgs) {
-                System.out.println("Message to " + s.getId() + ": " + m.getPayload());
-            }
-
             boolean gotDonation = msgs.stream().allMatch(m -> {
                 try {
                     JsonNode j = asJson(m);
