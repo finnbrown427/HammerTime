@@ -42,17 +42,22 @@
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <div class="container mt-5 mb-5">
+    <div class="d-flex align-items-center justify-content-start gap-2" th:if="${!userOwnsAccount}">
+<!--        todo change searching and profile link-->
+        <a th:if="${isSearching}" href="javascript:history.back()" class="btn back-button mb-3">Back to Search</a>
+        <a th:unless="${isSearching}" href="javascript:history.back()" class="btn back-button mb-3">Back to Profile</a>
+    </div>
+
     <div class="main-tile-container p-4">
 
-        <div class="d-flex align-items-center justify-content-end gap-2" style="padding: initial">
+        <div class="d-flex align-items-center justify-content-end gap-2" th:if="${userOwnsAccount}" style="padding: initial">
             <div data-bs-toggle="tooltip" data-bs-placement="bottom" id="profileVisibilityDiv" th:attr="title=${isUserStreaming} ? 'Please stop streaming to change profile visibility.' : (${account.getIsPrivate()} ? 'Mark my profile as public' : 'Mark my profile as private')">
                 <button class="btn navbar-button" type="button" th:attrappend="disabled=(${isUserStreaming} ? 'disabled' : null)" id="public-private-button" style="width: auto; border: 1px solid #841F27;">
-                    <img th:id="public-private" th:if="${account.getIsPrivate()}" th:src="@{/images/profile_public_private_icons/private.svg}" class="d-block img-fluid">
-                    <img th:id="public-private" th:if="${!account.getIsPrivate()}" th:src="@{/images/profile_public_private_icons/public.svg}" class="d-block img-fluid">
+                    <img alt="closed padlock icon" th:id="public-private" th:if="${account.getIsPrivate()}" th:src="@{/images/profile_public_private_icons/private.svg}" class="d-block img-fluid">
+                    <img alt="open padlock icon" th:id="public-private" th:if="${!account.getIsPrivate()}" th:src="@{/images/profile_public_private_icons/public.svg}" class="d-block img-fluid">
                 </button>
             </div>
         </div>
-
         <div class="profile-header mb-4">
             <img th:src="@{${account.getProfilePicture()}}"
                  alt="ProfileImage" class="profile-picture mb-1">
@@ -62,10 +67,10 @@
             <h2 id="name-display" class="mt-2"
                 th:text="${account.getFName() + ' ' + account.getLName()}">
             </h2>
-            <h4 id="email-display" th:text="${account.getEmail()}"></h4>
+            <h4 id="email-display" th:if="${userOwnsAccount}" th:text="${account.getEmail()}"></h4>
         </div>
 
-        <div th:if="${account.address != null && account.address.streetAddress != ''}">
+        <div th:if="${account.address != null && account.address.streetAddress != '' && userOwnsAccount}">
             <hr class="my-4">
             <div class="info-item">
                 <p id="street-display" th:text="${account.address.streetAddress} ?: 'N/A'"></p>
@@ -83,7 +88,11 @@
         </div>
         <hr class="my-4">
 
-        <div class="d-flex justify-content-between pt-3">
+        <div th:if="${!userOwnsAccount}" class="d-flex justify-content-center mt-1 mb-1">
+            <button class="btn back-button">Subscribe (No functionality)</button>
+        </div>
+
+        <div class="d-flex justify-content-between pt-3" th:if="${userOwnsAccount}">
             <div style="align-self: end">
                 <p>
                     Wallet Balance: $<span th:text="${#numbers.formatDecimal(accountBalance, 1, 'COMMA', 2, 'POINT')}">0.00</span>
@@ -97,7 +106,7 @@
             <div style="align-self: end">
                 <p th:text="|Member since: ${#temporals.format(account.createdTimestamp, 'dd/MM/yyyy')}|"></p>
             </div>
-            <a th:href="@{editProfile}"
+            <a th:href="@{editProfile}" th:if="${userOwnsAccount}"
                class="btn mb-2 w-25 secondary-button">Edit</a>
         </div>
     </div>

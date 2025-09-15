@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -28,7 +27,6 @@ public class StreamControllerTest {
     private static RedirectAttributes redirectAttributes;
     private static HttpServletRequest httpServletRequest;
 
-    private MockMvc mockMvc;
     private Model model;
     private static final long accountId = 1L;
     private static final long renovationRecordId = 2L;
@@ -80,19 +78,46 @@ public class StreamControllerTest {
 
     @Test
     void testStartLiveStream_allValidValues_RedirectedAVCheckPage () {
-        String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, renovationRecord, selectedTasks, redirectAttributes, model);
+        String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, renovationRecord, selectedTasks, false, redirectAttributes, model);
         Assertions.assertEquals("redirect:/stream/check", viewname);
     }
     @Test
     void testStartLiveStream_validWithNoTasks_RedirectedAVCheckPage () {
-        String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, renovationRecord, null, redirectAttributes, model);
+        String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, renovationRecord, null, false, redirectAttributes, model);
         Assertions.assertEquals("redirect:/stream/check", viewname);
     }
 
     @Test
     void testStartLiveStream_validWithNoRenovation_RedirectedAVCheckPage () {
-        String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, null, null, redirectAttributes, model);
+        String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, null, null, false, redirectAttributes, model);
         Assertions.assertEquals("redirect:/stream/check", viewname);
+    }
+
+    @Test
+    void testStartLiveStream_streamIsPending_RedirectedToAVCheckPage () {
+        Livestream pendingStream = new Livestream();
+        pendingStream.setIsActive(LivestreamState.PENDING);
+        pendingStream.setId(renovationRecordId);
+
+        when(streamServiceSpy.isUserStreamPending(accountId)).thenReturn(true);
+        when(streamServiceSpy.getStreamByAccountId(anyLong())).thenReturn(pendingStream);
+
+
+        String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, renovationRecord, selectedTasks, false, redirectAttributes, model);
+        Assertions.assertEquals("redirect:/stream/check?streamId=" + pendingStream.getId(), viewname);
+    }
+
+    @Test
+    void testStartLiveStream_streamIsActive_RedirectedToLiveStreamPage () {
+        Livestream activeStream = new Livestream();
+        activeStream.setIsActive(LivestreamState.ACTIVE);
+        activeStream.setId(renovationRecordId);
+
+        when(streamServiceSpy.isUserStreaming(accountId)).thenReturn(true);
+        when(streamServiceSpy.getStreamByAccountId(anyLong())).thenReturn(activeStream);
+
+        String viewname = streamController.submitStartStream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, renovationRecord, selectedTasks, false, redirectAttributes, model);
+        Assertions.assertEquals("redirect:/stream/" + activeStream.getId(), viewname);
     }
 
     @Test
@@ -225,5 +250,51 @@ public class StreamControllerTest {
         Assertions.assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         verify(streamServiceSpy, never()).pauseStream(any());
         verify(streamServiceSpy, never()).resumeStream(any(), anyInt());
+    }
+
+    @Test
+    void testSubmitAVCheck_UserIsAlreadyStreaming_RedirectedToLiveStreamPage() {
+        Livestream activeStream = new Livestream();
+        activeStream.setIsActive(LivestreamState.ACTIVE);
+        activeStream.setId(renovationRecordId);
+
+        when(streamServiceSpy.isUserStreaming(accountId)).thenReturn(true);
+        when(streamServiceSpy.getStreamByAccountId(anyLong())).thenReturn(activeStream);
+
+        String viewname = streamController.avCheck(activeStream.getId());
+        Assertions.assertEquals("redirect:/stream/" + activeStream.getId(), viewname);
+    }
+
+    @Test
+    void testDonate_StreamDoesNotExist_ReturnsNotFound() {
+        long streamId = 1L;
+        long amount = 10L;
+
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(null);
+
+        ResponseEntity<Void> response = streamController.donate(streamId, amount, "Great stream!");
+
+        Assertions.assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        verify(streamServiceSpy, never()).addDonationToStream(anyLong(), anyLong(), anyString(), any(Account.class));
+    }
+
+    @Test
+    void testDonate_StreamExists_AddsDonationAndReturnsOK() {
+        long streamId = 2L;
+        long amount = 10L;
+
+        Livestream livestream = mock(Livestream.class);
+        Account donor = mock(Account.class);
+
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
+        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
+        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(donor);
+
+        doNothing().when(accountServiceSpy).updateWalletBalance(anyLong(), anyLong());
+        doNothing().when(streamServiceSpy).addDonationToStream(streamId, amount, "Great stream!", donor);
+
+        ResponseEntity<Void> response = streamController.donate(streamId, amount, "Great stream!");
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(streamServiceSpy).addDonationToStream(streamId, amount, "Great stream!", donor);
     }
 }

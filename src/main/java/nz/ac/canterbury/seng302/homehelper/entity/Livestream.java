@@ -4,6 +4,7 @@ package nz.ac.canterbury.seng302.homehelper.entity;
 import jakarta.persistence.*;
 import nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -63,15 +64,22 @@ public class Livestream {
     @Column
     private Long timeOfPause;
 
+    @Column(name = "donations_enabled")
+    private  boolean donationsEnabled;
+
     @Column
     private boolean isErrored = false;
+
+    @OneToMany(mappedBy = "livestream", fetch = FetchType.LAZY,
+            cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ChatMessage> messages = new ArrayList<>();
 
     /**
      * JPA required no-args constructor
      */
     public Livestream() {}
 
-    public Livestream(String title, String description, String genre, RenovationRecord record, Account account, List<Task> tasks, Long startTime) {
+    public Livestream(String title, String description, String genre, RenovationRecord record, Account account, List<Task> tasks, Long startTime, boolean donationsEnabled) {
         this.streamTitle = title;
         this.streamDescription = description;
         this.streamGenre = genre;
@@ -82,6 +90,7 @@ public class Livestream {
         this.isMockData = false;
         this.thumbnailPath = "/images/default-thumbnail.jpeg";
         this.startTime = startTime;
+        this.donationsEnabled = donationsEnabled;
     }
 
     public void setId(Long id) {
@@ -202,5 +211,21 @@ public class Livestream {
 
     public void setErrored(boolean errored) {
         this.isErrored = errored;
+    }
+
+    public boolean isDonationsEnabled() {
+        return donationsEnabled;
+    }
+
+    public void setDonationsEnabled(boolean donationsEnabled) {
+        this.donationsEnabled = donationsEnabled;
+    }
+
+    public List<ChatMessage> getMessages() {
+        return messages;
+    }
+
+    public void setMessages(List<ChatMessage> messages) {
+        this.messages = messages;
     }
 }

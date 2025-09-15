@@ -1,0 +1,68 @@
+<div th:fragment="liveChat(messages)" th:remove="tag">
+    <div class="card d-lg-block shadow-lg p-3 ms-3 mb-5 rounded bg-white stream-chat-container justify-content-between">
+        <div class="d-flex flex-row justify-content-center align-items-center gap-2 mb-2">
+            <h1 style="font-size: 1.3rem">Live Chat</h1>
+        </div>
+        <div class="chat-panel">
+            <div id="chatMessagesContainer" class="chat-messages">
+                <div id="chatMessages">
+                    <div th:each="message : ${messages}" class="chat-message">
+                        <div class="chat-bubble w-100">
+                            <div class="chat-header">
+                                <div class="chat-user">
+                                    <img class="chat-avatar" th:src="@{/images/eye-fill.svg}" alt="User"/>
+                                    <span class="chat-username" th:text="${message.username}">User</span>
+                                </div>
+                                <span class="chat-time" th:text="${message.time}">12:00</span>
+                            </div>
+                            <div class="chat-content" th:text="${message.message}">Message content goes here</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group mt-2">
+                <textarea class="form-control" id="chatMessageInput" maxlength="300" placeholder="Send a message" rows="1" style="resize:none; font-size: small; overflow:hidden; min-height: 38px;" oninput="this.style.height='';this.style.height=this.scrollHeight+'px'"></textarea>
+                <button class="btn focus-highlight" type="button" id="sendMessageBtn" style="border: var(--bs-border-width) solid var(--bs-border-color);">
+                    <img th:src="@{/images/send.svg}" alt="Send Message">
+                </button>
+            </div>
+        </div>
+    </div>
+    <script th:src="@{/javascript/livechat.js}"></script>
+</div>
+
+<div th:fragment="liveChatMobile(messages)" th:remove="tag">
+    <div class="card shadow-lg p-3 mb-1 rounded bg-white mobile-chat-container justify-content-between">
+        <div class="d-flex flex-row justify-content-center align-items-center gap-2 mb-2">
+            <h1 style="font-size: 1.3rem">Live Chat</h1>
+        </div>
+        <div class="mobile-chat-panel">
+            <div id="mobileChatMessagesContainer" class="chat-messages">
+                <div id="mobileChatMessages">
+                    <div th:each="message : ${messages}" class="chat-message">
+                        <div class="chat-bubble w-100">
+                            <div class="chat-header">
+                                <div class="chat-user">
+                                    <img class="chat-avatar" th:src="@{/images/eye-fill.svg}" alt="User"/>
+                                    <span class="chat-username" th:text="${message.username}">User</span>
+                                </div>
+                                <span class="chat-time" th:text="${message.time}">12:00</span>
+                            </div>
+                            <div class="chat-content" th:text="${message.message}">Message content goes here</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group mt-2">
+                <textarea class="form-control" id="mobileChatMessageInput" maxlength="300" placeholder="Send a message" rows="1" style="resize:none; font-size: small; overflow:hidden; min-height: 38px;" oninput="this.style.height='';this.style.height=this.scrollHeight+'px'"></textarea>
+                <button class="btn focus-highlight" type="button" id="mobileSendMessageBtn" style="border: var(--bs-border-width) solid var(--bs-border-color);">
+                    <img th:src="@{/images/send.svg}" alt="Send Message">
+                </button>
+            </div>
+        </div>
+    </div>
+    <script th:src="@{/javascript/livechat.js}"></script>
+</div>
+
