@@ -155,11 +155,12 @@
                 <h3>My Subscribers:</h3>
                 <div class="row">
                     <div th:each="subscriber : ${account.subscribers}" class="col-12 col-md-4 ">
-                        <div class="card shadow-sm g-3 mb-3">
+                        <div class="card shadow-sm g-3 mb-3" style="position: relative">
+                            <a th:href="@{/profile/{id}(id=${subscriber.id})}" class="stretched-link"></a>
                             <div class="profile-header mb-4">
                                 <img th:src="@{${subscriber.getProfilePicture()}}"
-                                     alt="ProfileImage" class="profile-picture mb-1">
-                                <hr>
+                                     alt="ProfileImage" class="profile-picture mb-1"/>
+                                <hr/>
                                 <h4 class="mt-1" style="color: #7d3339; font-weight: bold;"
                                     th:text="${'@' + subscriber.getUsername()}">
                                 </h4>
@@ -175,11 +176,12 @@
                 <h3>I'm Subscribed To</h3>
                 <div class="row">
                     <div th:each="subscribed : ${account.subscribedAccounts}" class="col-12 col-md-4 ">
-                        <div class="card shadow-sm g-3 mb-3">
+                        <div class="card shadow-sm g-3 mb-3" style="position: relative">
+                            <a th:href="@{/profile/{id}(id=${subscribed.id})}" class="stretched-link"></a>
                             <div class="profile-header mb-4">
                                 <img th:src="@{${subscribed.getProfilePicture()}}"
-                                     alt="ProfileImage" class="profile-picture mb-1">
-                                <hr>
+                                     alt="ProfileImage" class="profile-picture mb-1"/>
+                                <hr/>
                                 <h4 class="mt-1" style="color: #7d3339; font-weight: bold;"
                                     th:text="${'@' + subscribed.getUsername()}">
                                 </h4>
@@ -194,6 +196,7 @@
 
 <script th:src="@{/javascript/searchBar.js}"></script>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script type="module" th:src="@{/javascript/makeTabsTabbable.js}"></script>
 
 <script th:inline="javascript">
     /*<![CDATA[*/

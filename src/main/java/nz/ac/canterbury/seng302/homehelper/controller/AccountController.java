@@ -484,7 +484,11 @@ public class AccountController {
 
         String username = authentication.getName();
         Account account = accountService.getAccountByEmail(username);
-        create_mock_subscribers(account);
+
+        Account testAccount = accountService.getAccountById(1L);
+        account.setSubscribers(List.of(testAccount));
+        account.setSubscribedAccounts(List.of(testAccount));
+
         model.addAttribute("account", account);
         model.addAttribute("isUserStreaming", streamService.isUserStreaming(account.getId()));
         model.addAttribute("accountBalance", account.getWalletBalance());
