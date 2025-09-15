@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.LivestreamState;
 import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
@@ -11,7 +12,6 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 
 import java.util.List;
@@ -96,6 +96,7 @@ public class StreamService {
         Livestream stream = streamRepository.findById(streamId).orElse(null);
         if (stream != null) {
             logger.info("Ending stream {}", stream.getStreamTitle());
+            notifier.handleEndStream(streamId);
             streamRepository.delete(stream);
         }
     }
@@ -278,6 +279,8 @@ public class StreamService {
         if (livestream != null && livestream.getTimeOfPause() != null) {
             if (System.currentTimeMillis() >= livestream.getTimeOfPause() + (TEN_MINUTE_TIMEOUT * MS_PER_S)) {
                 notifier.updateStreamerWithStreamEnd(livestream.getId());
+
+                endStream(livestream.getId());
             }
         }
     }
@@ -290,5 +293,16 @@ public class StreamService {
     public void setStreamErrored(Livestream livestream, boolean isErrored) {
         livestream.setErrored(isErrored);
         streamRepository.save(livestream);
+    }
+
+    /**
+     * Adds a donation to the stream and notifies viewers and streamer of the new donation.
+     * @param streamId ID of the stream to add the donation to
+     * @param amount Amount of the donation
+     * @param message Message associated with the donation
+     * @param donor Account of the donor
+     */
+    public void addDonationToStream(Long streamId, Long amount, String message, Account donor) {
+        notifier.updateViewersAndStreamerWithNewDonation(streamId, amount, message, donor);
     }
 }

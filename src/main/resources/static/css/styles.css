@@ -6,6 +6,11 @@
     max-width: 500px;
     margin: auto; /* This centres the box along with the padding */
 }
+
+.align-with-main-tile {
+    max-width: 500px;
+    margin: auto;
+}
 .modal-container {
     width: 90%;
     max-width: 600px;
@@ -986,6 +991,31 @@ input:disabled {
     margin-bottom: 20px;
 }
 
+.form-check-input {
+    transform: scale(1.3);
+}
+
+.donations-switch-container {
+    padding: 6px 12px;
+}
+
+.donations-switch-label {
+    font-size: 13px;
+    color: #676767;
+}
+
+.donate-btn {
+    max-width: 100px;
+    background: #7D1D25;
+    border: none;
+    color: white;
+    font-size: 15px;
+}
+
+.donate-btn:hover {
+    background: #671920;
+    color: white;
+}
 /* Search result cards */
 .card.search-result {
     transition: box-shadow .2s ease, transform .02s ease;
@@ -1000,4 +1030,74 @@ input:disabled {
 
 .card.search-result:hover {
     box-shadow: 0 .5rem 1rem rgba(0,0,0,.15);
+}
+
+/* Username responsive sizing for user cards */
+.username-display {
+    word-break: break-word;
+    white-space: pre-wrap;
+    color: #7d3339;
+    font-weight: bold;
+    transition: font-size 0.2s ease;
+}
+
+/* Base font size for usernames */
+.username-display {
+    font-size: 1rem; /* Default h6 size */
+}
+
+/* Smaller font for long usernames */
+.username-display.long-username {
+    font-size: 0.8rem;
+}
+
+/* Even smaller for very long usernames */
+.username-display.very-long-username {
+    font-size: 0.7rem;
+}
+
+.subscribe-button {
+    min-width: 80px;
+    background: #7D1D25;
+    border: none;
+    color: white;
+    font-size: 15px;
+}
+
+.back-button:hover {
+    background: #671920;
+    color: white;
+}
+
+
+@media (max-width: 600px) {
+    .streamer-info .hstack {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .streamer-info .profile-row {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .streamer-info .subscribe-button {
+        order: 2;
+        align-self: flex-start;
+        margin-top: 4px;
+        max-width: 150px;
+        width: auto;
+    }
+
+    .streamer-info img.profile-picture {
+        width: 40px;
+        height: 40px;
+    }
+
+    .subscribe-button {
+        font-size: 12px;
+    }
 }
