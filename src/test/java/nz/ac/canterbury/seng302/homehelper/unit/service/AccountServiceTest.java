@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -27,6 +29,7 @@ import static org.mockito.Mockito.when;
 @Import (AccountService.class)
 public class AccountServiceTest {
 
+    private static final Logger log = LoggerFactory.getLogger(AccountServiceTest.class);
     private PasswordEncoder passwordEncoder;
 
     public static final String EMAIL_1 = "Jane.Doe@example.com";
@@ -61,6 +64,7 @@ public class AccountServiceTest {
         accountService = new AccountService(accountRepositorySpy);
         passwordEncoder = new BCryptPasswordEncoder();
     }
+
     @Test
     public void addAccountTest() {
 
@@ -77,8 +81,8 @@ public class AccountServiceTest {
         Account capturedAccount = accountArgumentCaptor.getValue();
         Assertions.assertNotNull(capturedAccount);
         Assertions.assertEquals("john.doe@example.com", capturedAccount.getEmail());
-        Assertions.assertEquals("John",capturedAccount.getFName());
-        Assertions.assertEquals("Doe",capturedAccount.getLName());
+        Assertions.assertEquals("John", capturedAccount.getFName());
+        Assertions.assertEquals("Doe", capturedAccount.getLName());
         Assertions.assertNotEquals("P@ssword123", capturedAccount.getPassword());
 
         // validate timestamp is set and is recent \/
@@ -88,7 +92,7 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void getAccountTest_NullEmailGiven_NullReturned(){
+    public void getAccountTest_NullEmailGiven_NullReturned() {
         when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
         when(accountRepositorySpy.save(testAccount1)).thenReturn(testAccount1);
         when(accountRepositorySpy.save(testAccount2)).thenReturn(testAccount2);
@@ -103,7 +107,7 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void getAccountByEmailTest_EmptyEmailGiven_NullReturned(){
+    public void getAccountByEmailTest_EmptyEmailGiven_NullReturned() {
         when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
         when(accountRepositorySpy.save(testAccount1)).thenReturn(testAccount1);
         when(accountRepositorySpy.save(testAccount2)).thenReturn(testAccount2);
@@ -118,7 +122,7 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void getAccountTest_ValidEmailGiven_OneCorrectAccountReturned(){
+    public void getAccountTest_ValidEmailGiven_OneCorrectAccountReturned() {
         when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
         when(accountRepositorySpy.save(testAccount1)).thenReturn(testAccount1);
         when(accountRepositorySpy.save(testAccount2)).thenReturn(testAccount2);
@@ -135,7 +139,7 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void getAccountByEmailTest_InvalidEmailGiven_EmptyListReturned(){
+    public void getAccountByEmailTest_InvalidEmailGiven_EmptyListReturned() {
         when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
         when(accountRepositorySpy.save(testAccount1)).thenReturn(testAccount1);
         when(accountRepositorySpy.save(testAccount2)).thenReturn(testAccount2);
@@ -162,7 +166,7 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void updateAccount_validValues_AccountUpdated(){
+    public void updateAccount_validValues_AccountUpdated() {
         String newFirstName = "Sandra";
         String newLastName = "Perry";
         String newEmail = "Sandra@Perry.com";
@@ -174,7 +178,7 @@ public class AccountServiceTest {
 
         accountService.updateAccount(newFirstName, newLastName, newEmail, EMAIL_1, USERNAME, address);
 
-        Account returnedAccount = new Account(newEmail, newFirstName, newLastName, PASSWORD_1,  USERNAME);
+        Account returnedAccount = new Account(newEmail, newFirstName, newLastName, PASSWORD_1, USERNAME);
         returnedAccount.setAddress(address);
         when(accountRepositorySpy.findByEmail(newEmail)).thenReturn(returnedAccount);
 
@@ -361,17 +365,46 @@ public class AccountServiceTest {
     }
 
     @Test
-    void testFindPublicUsersByPartialUsername_UsersAreFound_ListIsReturned() {
+    void testFindPublicUsersBySearchQuery_UsersAreFound_ListIsReturned() {
 
         List<Account> accounts = List.of(testAccount1, testAccount2);
-
         when(accountRepositorySpy.findPublicUsersByQuery("test")).thenReturn(accounts);
-
         List<Account> results = accountService.getPublicUsersByQuery("test");
 
         assertTrue(results.size() == 2);
-        assertTrue(results.get(0).getUsername().equals("spikyHair")); // Alphabetical ordering
-        assertTrue(results.get(1).getUsername().equals("spikyHair1"));
+        assertTrue(results.get(0).getUsername().equals("spikyhair"));
+        assertTrue(results.get(1).getUsername().equals("spikyhair1"));
+    }
 
+    @Test
+    void testFindPublicUsersBySearchQuery_NoUsersAreFound_EmptyListIsReturned() {
+
+        List<Account> accounts = new ArrayList<>();
+        when(accountRepositorySpy.findPublicUsersByQuery("noResults")).thenReturn(accounts);
+        List<Account> results = accountService.getPublicUsersByQuery("noResults");
+
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
+    void testFindPublicUsersBySearchQuery_EmptyQuery_AllPublicAccountsAreReturned() {
+        List<Account> accounts = List.of(testAccount1, testAccount2);
+        when(accountRepositorySpy.findPublicUsersByQuery("")).thenReturn(accounts);
+        List<Account> results = accountService.getPublicUsersByQuery("");
+
+        assertTrue(results.size() == 2);
+        assertTrue(results.get(0).getUsername().equals("spikyhair"));
+        assertTrue(results.get(1).getUsername().equals("spikyhair1"));
+    }
+
+    @Test
+    void testFindPublicUsersBySearchQuery_ValidQuery_NoPrivateAccountsAreReturned() {
+        testAccount1.setIsPrivate(true); // Make one account private
+        List<Account> accounts = List.of(testAccount2); // Only the public account should be returned
+        when(accountRepositorySpy.findPublicUsersByQuery("doe")).thenReturn(accounts);
+        List<Account> results = accountService.getPublicUsersByQuery("doe");
+
+        assertTrue(results.size() == 1);
+        assertTrue(results.get(0).getIsPrivate());
     }
 }

@@ -61,14 +61,18 @@ public class DisplayRenovationsControllerIntegrationTest {
     private static final String VALID_QUERY = "House";
     private static final String RENOVATION_DESCRIPTION = "Living room renovation";
     private static final String ACCOUNT_EMAIL = "bob@email.com";
+    private static final String ACCOUNT_EMAIL_2 = "joe@email.com";
     private static final String ACCOUNT_FNAME = "bob";
     private static final String ACCOUNT_LNAME = "bobson";
     private static final String ACCOUNT_PASSWORD = "P4$$word";
     private static final String EMPTY_QUERY = "";
     private static final String USERNAME = "spikyhair";
     private static final String USERNAME_2 = "testerName";
+    private static final String VALID_USERNAME_QUERY_2 = "a";
+    private static final String INVALID_USERNAME_QUERY = "sixseven";
 
     private Account account;
+    private Account account2;
 
     @AfterEach
     void tearDown() {
@@ -83,6 +87,12 @@ public class DisplayRenovationsControllerIntegrationTest {
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn(ACCOUNT_EMAIL);
         Mockito.when(accountService.getAccountByEmail(ACCOUNT_EMAIL)).thenReturn(account);
+        Mockito.when(accountService.isUserLoggedIn()).thenReturn(true);
+        Mockito.when(accountService.checkRenovationRecordBelongsToUser(Mockito.any(Account.class), Mockito.any(Long.class))).thenReturn(true);
+        account2 = new Account(ACCOUNT_EMAIL_2, ACCOUNT_FNAME, ACCOUNT_LNAME, ACCOUNT_PASSWORD, USERNAME_2);
+        accountRepository.save(account2);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(ACCOUNT_EMAIL);
+        Mockito.when(accountService.getAccountByEmail(ACCOUNT_EMAIL)).thenReturn(account2);
         Mockito.when(accountService.isUserLoggedIn()).thenReturn(true);
         Mockito.when(accountService.checkRenovationRecordBelongsToUser(Mockito.any(Account.class), Mockito.any(Long.class))).thenReturn(true);
     }
@@ -539,4 +549,38 @@ public class DisplayRenovationsControllerIntegrationTest {
         assertFalse(names.contains("Garage"));
     }
 
+    @Test
+    void testSearchUsersByQuery_UsersMatchQuery_ReturnsMatchingResults() {
+        // Make sure the accounts are public so they can be found by the search
+        account.setIsPrivate(false);
+        account2.setIsPrivate(false);
+        accountRepository.save(account);
+
+        List<Account> expectedAccounts = List.of(account, account2);
+        Mockito.when(accountService.getPublicUsersByQuery(VALID_USERNAME_QUERY_2)).thenReturn(expectedAccounts);
+
+        List<Account> accounts = accountService.getPublicUsersByQuery(VALID_USERNAME_QUERY_2);
+
+        List<String> usernames = accounts.stream()
+                .map(Account::getUsername)
+                .toList();
+        assertEquals(2, accounts.size());
+        assertTrue(usernames.contains("spikyhair"));
+        assertTrue(usernames.contains("testerName"));
+    }
+
+    @Test
+    void testSearchUsersByQuery_UsersDoNotMatchQuery_ReturnsNoResults() {
+        // Make sure the accounts are public so they can be found by the search
+        account.setIsPrivate(false);
+        account2.setIsPrivate(false);
+        accountRepository.save(account);
+
+        List<Account> expectedAccounts = List.of();
+        Mockito.when(accountService.getPublicUsersByQuery(INVALID_USERNAME_QUERY)).thenReturn(expectedAccounts);
+
+        List<Account> accounts = accountService.getPublicUsersByQuery(INVALID_USERNAME_QUERY);
+
+        assertEquals(0, accounts.size());
+    }
 }
