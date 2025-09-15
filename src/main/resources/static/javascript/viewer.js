@@ -2,6 +2,8 @@ let websocket = null;
 let currentStreamId = streamId;
 let hasEnded = false;
 
+
+
 // Initialize viewer
 function initialiseViewer() {
     try {
@@ -99,6 +101,8 @@ function handleWebSocketMessageViewer(message) {
 
         case 'new-donation':
             // TODO: do something with the new donation
+            handleDonation(message)
+
             break;
 
         default:
@@ -238,6 +242,14 @@ function handleStreamEnded() {
     }
 
     box.appendChild(overlay);
+}
+
+function handleDonation(message) {
+    const amount = message.amount
+    const username = 'donor username didnt send' //message.donorUsername doesn't recognise donor username
+    const donationMessage = message.message
+    console.log(amount + " " + username + " " + donationMessage)
+    window.displayDonationOverlay(amount, username, donationMessage)
 }
 
 function cleanup() {

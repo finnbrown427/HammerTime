@@ -124,6 +124,7 @@
 
                 <video th:if="${livestream.isMockData}" style="width: 100%; height: auto; max-height: 80vw; object-fit: contain;" th:id="videoPreview" th:src="@{${livestream.mockFilePath}}" autoplay loop playsinline></video>
                 <video th:if="${!livestream.isMockData}" style="width: 100%; height: auto; max-height: 80vw; object-fit: contain; transform: scaleX(-1);" th:id="videoPreview" autoplay loop playsinline></video>
+                <div style="position: absolute; top: 0; right: 0; z-index: 20;" th:insert="~{fragments/donation-overlay.html :: donation-overlay}"></div>
             </div>
 
             <div>
