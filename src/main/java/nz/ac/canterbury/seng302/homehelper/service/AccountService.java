@@ -15,6 +15,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
@@ -426,6 +428,18 @@ public class AccountService {
      */
     public int getSubscriptionCount(Long accountId) {
         return getAccountSubscriptions(accountId).size();
+    }
+
+
+    /**
+     * Search for public accounts - MOCK IMPLEMENTATION
+     * Returns all public accounts regardless of query for testing purposes
+     * @param query the search query (ignored in mock implementation)
+     * @param pageable pagination parameters (ignored for now)
+     * @return list of all public accounts without pagination
+     */
+    public List<Account> searchPublicAccounts(String query, Pageable pageable) {
+        return (List<Account>) ACCOUNT_REPOSITORY.findAllPublicAccounts();
     }
 
 }
