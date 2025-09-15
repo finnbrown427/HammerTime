@@ -542,8 +542,24 @@ public class StreamController {
         return ResponseEntity.ok().build();
     }
 
+    /**
+     * Handles donations made by the streamer to themselves.
+     * Adds the donation amount to the streamer's wallet balance.
+     * @param username Username of the streamer (todo in message overlay or donation history)
+     * @param amount Amount to be added to the streamer's balance
+     * @param message Message from the streamer (todo in message overlay or donation history)
+     * @return ResponseEntity indicating success or failure
+     */
     @PostMapping("/handleStreamSideDonation")
-    public ResponseEntity<Void> handleStreamerSideDonation(@RequestParam String message){
+    public ResponseEntity<Void> handleStreamerSideDonation(@RequestParam Long streamId, @RequestParam String username, @RequestParam String amount, @RequestParam String message){
+        Livestream livestream = streamService.getStreamById(streamId);
+        Account streamer = livestream.getAccount();
+        if (streamer == null) {
+            logger.error("Account not found.");
+            return ResponseEntity.notFound().build();
+        }
+        int amountInt = Integer.parseInt(amount);
+        streamService.updateStreamerBalance(streamer, amountInt);
         return ResponseEntity.ok().build();
     }
 

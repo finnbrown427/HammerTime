@@ -314,7 +314,7 @@ function handleWebSocketMessageStreamer(message) {
             break;
 
         case 'new-donation':
-            handleDonation(message.amount);
+            handleDonation(message);
             break;
 
         default:
@@ -323,22 +323,23 @@ function handleWebSocketMessageStreamer(message) {
 }
 
 function handleDonation(message){
-    const donatePath = /*[[@{/handleStreamSideDonation}]]*/ '';
-    fetch(donatePath, {
+    console.log('Incoming donation message:', message);
+    fetch(donationStreamerPath, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
             'X-CSRF-TOKEN': csrf_token
         },
         body: new URLSearchParams({
-            streamId: streamId,
-            amount: currentAmount,
-            message: currentMessage
+            streamId: currentStreamId,
+            username: message.username,
+            amount: message.amount,
+            message: message.message
         })
     }).catch(err => {
         console.error('Error setting stream as errored:', err);
     }).then(response => {
-        //TODO handle something
+        //TODO play streamer donation side overlay here
     });
 
 }

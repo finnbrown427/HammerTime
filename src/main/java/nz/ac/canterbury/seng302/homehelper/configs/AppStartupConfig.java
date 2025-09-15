@@ -135,6 +135,7 @@ public class AppStartupConfig implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         Account account1 = addDefaultAccount("john@example.com", "john", "j", "P4$$word", "ROLE_CONFIRMED", "johnnyboy88", null);
+        account1.setWalletBalance(10000);
         Account account2 = addDefaultAccount("jane@example.com", "jane", "j", "P4$$word", "ROLE_CONFIRMED", "janesmith99", null);
         addDefaultAccount("bob@example.com", "bob", "b", "P4$$word", "ROLE_UNCONFIRMED", "bobslayer44", null);
 

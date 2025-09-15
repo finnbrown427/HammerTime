@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.LivestreamState;
+import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
 import nz.ac.canterbury.seng302.homehelper.websocket.StreamNotifier;
 import org.slf4j.Logger;
@@ -28,6 +29,8 @@ import java.util.concurrent.TimeUnit;
 @EnableScheduling
 public class StreamService {
     private final StreamRepository streamRepository;
+    private final AccountRepository accountRepository;
+
     private final Logger logger = LoggerFactory.getLogger(StreamService.class);
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
     private final int TEN_MINUTE_TIMEOUT = 600;
@@ -36,8 +39,9 @@ public class StreamService {
     private final StreamNotifier notifier;
 
     @Autowired
-    public StreamService(StreamRepository streamRepository, StreamNotifier notifier) {
+    public StreamService(StreamRepository streamRepository, AccountRepository accountRepository, StreamNotifier notifier) {
         this.streamRepository = streamRepository;
+        this.accountRepository = accountRepository;
         this.notifier = notifier;
     }
 
@@ -304,5 +308,19 @@ public class StreamService {
      */
     public void addDonationToStream(Long streamId, Long amount, String message, Account donor) {
         notifier.updateViewersAndStreamerWithNewDonation(streamId, amount, message, donor);
+    }
+
+    /**
+     * Updates the streamer's balance by adding the specified amount.
+     * @param streamer Account of the streamer
+     * @param amount Amount to add to the streamer's balance (in dollars)
+     */
+    public void updateStreamerBalance(Account streamer, int amount) {
+        if (amount <= 0){
+            throw new IllegalArgumentException("Amount to add cannot be negative or zero");
+        }
+        streamer.setWalletBalance(streamer.getWalletBalance() + amount);
+        logger.info("Updated streamer {} balance by ${}", streamer.getUsername(), amount);
+        accountRepository.save(streamer);
     }
 }
