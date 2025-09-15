@@ -542,4 +542,9 @@ public class StreamController {
         return ResponseEntity.ok().build();
     }
 
+    @PostMapping("/handleStreamSideDonation")
+    public ResponseEntity<Void> handleStreamerSideDonation(@RequestParam String message){
+        return ResponseEntity.ok().build();
+    }
+
 }

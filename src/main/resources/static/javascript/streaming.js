@@ -314,12 +314,33 @@ function handleWebSocketMessageStreamer(message) {
             break;
 
         case 'new-donation':
-            // TODO: do something with the new donation
+            handleDonation(message.amount);
             break;
 
         default:
             console.log('Unknown websocket message type:', message.type);
     }
+}
+
+function handleDonation(message){
+    const donatePath = /*[[@{/handleStreamSideDonation}]]*/ '';
+    fetch(donatePath, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-CSRF-TOKEN': csrf_token
+        },
+        body: new URLSearchParams({
+            streamId: streamId,
+            amount: currentAmount,
+            message: currentMessage
+        })
+    }).catch(err => {
+        console.error('Error setting stream as errored:', err);
+    }).then(response => {
+        //TODO handle something
+    });
+
 }
 
 function displayInputLossBanner(shouldDisplay) {
@@ -372,6 +393,7 @@ function stopStreamingWebsocket() {
         websocket = null;
     }
 }
+
 
 // Update viewer count display
 function updateViewerCount(count) {
