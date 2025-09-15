@@ -25,8 +25,6 @@ function connectWebSocket() {
 
     websocket = new WebSocket(wsUrl);
 
-    window.websocket = websocket;
-    window.currentStreamId = currentStreamId;
     console.log('Connecting to WebSocket at', wsUrl);
 
     websocket.onopen = function() {

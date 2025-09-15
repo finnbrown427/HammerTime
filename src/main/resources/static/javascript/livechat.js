@@ -1,9 +1,6 @@
 
 function initializeChat() {
     // Use the existing websocket from viewer.js
-    websocket = window.websocket;
-    currentStreamId = window.currentStreamId;
-
     if (!websocket || websocket.readyState !== WebSocket.OPEN) {
         console.error('WebSocket not connected or not available');
         setTimeout(initializeChat, 1000);
@@ -77,13 +74,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // Desktop send button
     const sendButton = document.getElementById('sendMessageBtn');
     if (sendButton) {
-        sendButton.addEventListener('click', sendMessage);
+        sendButton.addEventListener('click', sendChat);
     }
 
     // Mobile send button
     const mobileSendButton = document.getElementById('mobileSendMessageBtn');
     if (mobileSendButton) {
-        mobileSendButton.addEventListener('click', sendMessageMobile);
+        mobileSendButton.addEventListener('click', sendChatMobile);
     }
 
     // Add keypress event listeners for Enter key
@@ -92,7 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
         chatInput.addEventListener('keypress', function(e) {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
-                sendMessage();
+                sendChat();
             }
         });
     }
@@ -102,13 +99,13 @@ document.addEventListener('DOMContentLoaded', () => {
         mobileChatInput.addEventListener('keypress', function(e) {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
-                sendMessageMobile();
+                sendChatMobile();
             }
         });
     }
 });
 
-function sendMessage() {
+function sendChat() {
     const messageInput = document.getElementById('chatMessageInput');
     const message = messageInput.value.trim();
 
@@ -133,7 +130,7 @@ function sendMessage() {
     }
 }
 
-function sendMessageMobile() {
+function sendChatMobile() {
     const messageInput = document.getElementById('mobileChatMessageInput');
     const message = messageInput.value.trim();
 
