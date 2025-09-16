@@ -1,6 +1,21 @@
 <div th:fragment="donation-overlay">
     <div class="donation-overlay-container">
-        <canvas id="donationCanvas" style="position: absolute; top: 0; left: 0; z-index: 10;"></canvas>
+        <canvas id="donationCanvas" style="position: absolute; top: 0; left: 0; z-index: 9; display: None;"></canvas>
     </div>
     <script th:src="@{/javascript/donationOverlay.js}"></script>
+    <script th:inline="javascript">
+        const confettiImagePaths = [
+            /*[[@{/images/bestPOever0.png}]]*/ '',
+            /*[[@{/images/bestPOever1.png}]]*/ '',
+            /*[[@{/images/bestPOever2.png}]]*/ ''
+        ];
+
+        const confettiImages = [];
+
+        confettiImagePaths.forEach(path => {
+            const img = new Image();
+            img.src = path;
+            confettiImages.push(img);
+        });
+    </script>
 </div>

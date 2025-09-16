@@ -147,7 +147,7 @@ function handlePause() {
 
                     const interactionHandler = () => {
                         pauseMusic.muted = false;
-                        pauseMusic.play().catch(e => console.log('Already playing'));
+                        pauseMusic.play().catch(_ => console.log('Already playing'));
 
                         // Clean up event listeners
                         ['click', 'keydown', 'touchstart'].forEach(event => {
@@ -246,7 +246,7 @@ function handleStreamEnded() {
 
 function handleDonation(message) {
     const amount = message.amount
-    const username = 'donor username didnt send' //message.donorUsername doesn't recognise donor username
+    const username = message.donorUsername
     const donationMessage = message.message
     console.log(amount + " " + username + " " + donationMessage)
     window.displayDonationOverlay(amount, username, donationMessage)

@@ -361,6 +361,7 @@ function handleStreamEnd() {
     }
 }
 
+
 function stopStreamingWebsocket() {
     if (websocket) {
         sendMessage({
@@ -404,7 +405,7 @@ function monitorMediaTracks() {
 
 function handleDonation(message) {
     const amount = message.amount
-    const username = 'donor username didnt send' //message.donorUsername doesn't recognise donor username
+    const username = message.donorUsername
     const donationMessage = message.message
     console.log(amount + " " + username + " " + donationMessage)
     window.displayDonationOverlay(amount, username, donationMessage)
