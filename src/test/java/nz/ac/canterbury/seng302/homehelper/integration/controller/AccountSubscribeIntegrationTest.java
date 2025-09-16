@@ -115,7 +115,7 @@ class AccountSubscribeIntegrationTest {
         for (Account v : viewers) {
             mockMvc.perform(post("/subscribe")
                             .param("accountId", String.valueOf(streamer.getId()))
-                            .with(user(v.getEmail()).roles("CONFIRMED")) // change to .with(user(v.getUsername())) if you authenticate by username
+                            .with(user(v.getEmail()).roles("CONFIRMED"))
                             .with(csrf()))
                     .andExpect(status().isOk());
         }
