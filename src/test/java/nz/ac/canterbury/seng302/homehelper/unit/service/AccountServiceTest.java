@@ -382,21 +382,30 @@ public class AccountServiceTest {
         assertTrue(accountService.isAlreadySubscribed(mockAccount1, mockAccount2));
     }
 
-//    @Test
-//    void testSubscribedToAccountLogic_SubscribeUser_UserIsSubscribed() {
-//        Mockito.doAnswer(invocation -> invocation.getArgument(0)).when(accountRepositorySpy).save(Mockito.any(Account.class));
-//        Account mockAccount1 = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
-//        Account mockAccount2 = new Account(EMAIL_2, FIRST_NAME_2, LAST_NAME_2, PASSWORD_2, USERNAME1);
-//        when(accountRepositorySpy.save(Mockito.any(Account.class))).thenReturn(mockAccount1);
-//        assertFalse(accountService.isAlreadySubscribed(mockAccount1, mockAccount2));
-//        accountService.subscribe(mockAccount1, mockAccount2);
-//        //Get argument passed to accountRepository.save()
-//        ArgumentCaptor<Account> accountArgumentCaptor = ArgumentCaptor.forClass(Account.class);
-//        verify(accountRepositorySpy).save(accountArgumentCaptor.capture());
-//
-//        //validate argument is passed as expected
-//        Account capturedAccount = accountArgumentCaptor.getValue();
-//        Assertions.assertNotNull(capturedAccount);
-//        assertTrue(accountService.isAlreadySubscribed(capturedAccount, mockAccount2));
-//    }
-//}
+    @Test
+    void testSubscribeToAccountLogic_SubscribeToAUser_UserIsSubscribed() {
+        Account mockAccount1 = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
+        Account mockAccount2 = new Account(EMAIL_2, FIRST_NAME_2, LAST_NAME_2, PASSWORD_2, USERNAME1);
+        mockAccount1.setId(1L);
+        mockAccount2.setId(2L);
+        assertFalse(accountService.isAlreadySubscribed(mockAccount1, mockAccount2));
+        accountService.subscribe(mockAccount1, mockAccount2);
+        assertTrue(accountService.isAlreadySubscribed(mockAccount1, mockAccount2));
+        assertFalse(mockAccount1.getSubscribedAccounts().isEmpty());
+    }
+
+    @Test
+    void testSubscribeToAccountLogic_SubscribeToAUserWhenAlreadySubscribed_UserIsNotSubscribedAgain() {
+        Account mockAccount1 = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
+        Account mockAccount2 = new Account(EMAIL_2, FIRST_NAME_2, LAST_NAME_2, PASSWORD_2, USERNAME1);
+        mockAccount1.setId(1L);
+        mockAccount2.setId(2L);
+        assertFalse(accountService.isAlreadySubscribed(mockAccount1, mockAccount2));
+        accountService.subscribe(mockAccount1, mockAccount2);
+        assertTrue(accountService.isAlreadySubscribed(mockAccount1, mockAccount2));
+        assertEquals(1, mockAccount1.getSubscribedAccounts().size());
+        //subscribe again
+        accountService.subscribe(mockAccount1, mockAccount2);
+        assertEquals(1, mockAccount1.getSubscribedAccounts().size());
+    }
+}
