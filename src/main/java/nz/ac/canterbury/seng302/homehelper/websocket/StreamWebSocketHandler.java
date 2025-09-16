@@ -2,7 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.websocket;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
+import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -513,7 +513,8 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
         java.time.LocalTime now = java.time.LocalTime.now();
         String timestamp = String.format("%02d:%02d", now.getHour(), now.getMinute());
 
-        String username = "User" + session.getId().substring(0, 4);
+        String username = jsonNode.get("username").asText();
+        String profilePicture = jsonNode.get("profilePicture").asText();
 
         Set<WebSocketSession> viewers = streamViewers.get(streamId);
         WebSocketSession streamer = streamers.get(streamId);
@@ -524,7 +525,8 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
                 "streamId", streamId,
                 "username", username,
                 "text", message,
-                "timestamp", timestamp
+                "timestamp", timestamp,
+                "profilePicture", profilePicture
             );
 
             String chatMessageJson = objectMapper.writeValueAsString(chatMessage);

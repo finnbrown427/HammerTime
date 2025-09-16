@@ -18,7 +18,21 @@ function sendChatMessage(message) {
     }
 }
 
-function displayChatMessage(currentUserUsername, message, timestamp) {
+// from chatGPT to fix path joining issues
+function joinPaths(base, path) {
+    if (!base) return path;
+    if (!path) return base;
+
+    if (base.endsWith('/') && path.startsWith('/')) {
+        return base + path.substring(1);
+    } else if (!base.endsWith('/') && !path.startsWith('/')) {
+        return base + '/' + path;
+    }
+
+    return base + path;
+}
+
+function displayChatMessage(currentUserUsername, message, timestamp, profilePicture) {
     const container = document.getElementById('chatMessagesContainer');
     const mobileContainer = document.getElementById('mobileChatMessagesContainer');
 
@@ -35,7 +49,7 @@ function displayChatMessage(currentUserUsername, message, timestamp) {
         <div class="chat-bubble w-100">
             <div class="chat-header">
                 <div class="chat-user">
-                    <img class="chat-avatar" src="/test${currentProfilePic}" alt="images/eye-fill.svg"/>
+                    <img class="chat-avatar" src="${joinPaths(contextPath, profilePicture)}" alt="images/eye-fill.svg"/>
                     <span class="chat-username">${currentUserUsername}</span>
                 </div>
                 <span class="chat-time">${timestamp}</span>
@@ -110,7 +124,6 @@ function sendChat() {
     const message = messageInput.value.trim();
 
     if (message && websocket && currentStreamId) {
-        // Get current time for timestamp
         const now = new Date();
         const timestamp = now.getHours().toString().padStart(2, '0') + ':' +
                          now.getMinutes().toString().padStart(2, '0');
@@ -118,11 +131,12 @@ function sendChat() {
         sendChatMessage({
             type: 'send-chat',
             streamId: currentStreamId,
-            message: message
+            message: message,
+            profilePicture: currentProfilePic,
+            username: currentUserUsername
         });
 
-        // Also display the message locally for immediate feedback
-        displayChatMessage(currentUserUsername, message, timestamp);
+        displayChatMessage(currentUserUsername, message, timestamp, currentProfilePic);
 
         console.log('Message sent: ' + message);
         messageInput.value = '';
@@ -134,7 +148,6 @@ function sendChatMobile() {
     const message = messageInput.value.trim();
 
     if (message && websocket && currentStreamId) {
-        // Get current time for timestamp
         const now = new Date();
         const timestamp = now.getHours().toString().padStart(2, '0') + ':' +
                          now.getMinutes().toString().padStart(2, '0');
@@ -142,11 +155,12 @@ function sendChatMobile() {
         sendChatMessage({
             type: 'send-chat',
             streamId: currentStreamId,
-            message: message
+            message: message,
+            profilePicture: currentProfilePic,
+            username: currentUserUsername
         });
 
-        // Also display the message locally for immediate feedback
-        displayChatMessage(currentUserUsername, message, timestamp);
+        displayChatMessage(currentUserUsername, message, timestamp, currentProfilePic);
 
         console.log('Message sent: ' + message);
         messageInput.value = '';
