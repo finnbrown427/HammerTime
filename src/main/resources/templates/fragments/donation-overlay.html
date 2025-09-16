@@ -1,6 +1,6 @@
 <div th:fragment="donation-overlay">
     <div class="donation-overlay-container">
-        <canvas id="donationCanvas" ></canvas>
+        <canvas id="donationCanvas" style="position: absolute; top: 0; left: 0; z-index: 10;"></canvas>
     </div>
     <script th:src="@{/javascript/donationOverlay.js}"></script>
 </div>
