@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.LivestreamState;
+import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
 import nz.ac.canterbury.seng302.homehelper.service.StreamService;
 import nz.ac.canterbury.seng302.homehelper.websocket.StreamWebSocketHandler;
@@ -25,13 +26,14 @@ public class StreamServiceTest {
     private StreamRepository streamRepositorySpy;
     private StreamWebSocketHandler streamWebSocketHandlerSpy;
     private StreamService streamService;
+    private AccountRepository accountRepositorySpy;
 
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
         streamRepositorySpy = Mockito.mock(StreamRepository.class);
         streamWebSocketHandlerSpy = Mockito.mock(StreamWebSocketHandler.class);
-        streamService = spy(new StreamService(streamRepositorySpy, streamWebSocketHandlerSpy));
+        streamService = spy(new StreamService(streamRepositorySpy, accountRepositorySpy,streamWebSocketHandlerSpy));
         Mockito.doNothing().when(streamService).streamPauseTimeouts(any(Livestream.class));
     }
 
