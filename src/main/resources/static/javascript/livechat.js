@@ -18,7 +18,7 @@ function sendChatMessage(message) {
     }
 }
 
-function displayChatMessage(username, message, timestamp) {
+function displayChatMessage(currentUserUsername, message, timestamp) {
     const container = document.getElementById('chatMessagesContainer');
     const mobileContainer = document.getElementById('mobileChatMessagesContainer');
 
@@ -35,8 +35,8 @@ function displayChatMessage(username, message, timestamp) {
         <div class="chat-bubble w-100">
             <div class="chat-header">
                 <div class="chat-user">
-                    <img class="chat-avatar" src="/images/eye-fill.svg" alt="User"/>
-                    <span class="chat-username">${username}</span>
+                    <img class="chat-avatar" src="/test${currentProfilePic}" alt="images/eye-fill.svg"/>
+                    <span class="chat-username">${currentUserUsername}</span>
                 </div>
                 <span class="chat-time">${timestamp}</span>
             </div>
@@ -122,8 +122,7 @@ function sendChat() {
         });
 
         // Also display the message locally for immediate feedback
-        const username = "You";
-        displayChatMessage(username, message, timestamp);
+        displayChatMessage(currentUserUsername, message, timestamp);
 
         console.log('Message sent: ' + message);
         messageInput.value = '';
@@ -147,8 +146,7 @@ function sendChatMobile() {
         });
 
         // Also display the message locally for immediate feedback
-        const username = "You";
-        displayChatMessage(username, message, timestamp);
+        displayChatMessage(currentUserUsername, message, timestamp);
 
         console.log('Message sent: ' + message);
         messageInput.value = '';

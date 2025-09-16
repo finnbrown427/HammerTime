@@ -11,13 +11,14 @@
                             <div class="chat-header">
                                 <div class="chat-user">
                                     <img class="chat-avatar" th:src="@{/images/eye-fill.svg}" alt="User"/>
-                                    <span class="chat-username" th:text="${message.username}">User</span>
+                                    <span class="chat-username" th:text="${message.username}"></span>
                                 </div>
-                                <span class="chat-time" th:text="${message.time}">12:00</span>
+                                <span class="chat-time" th:text="${message.time}"></span>
                             </div>
-                            <div class="chat-content" th:text="${message.message}">Message content goes here</div>
+                            <div class="chat-content" th:text="${message.message}"></div>
                         </div>
                     </div>
+                    <input type="hidden" th:name = "userId" th:value="${userId}">
                 </div>
             </div>
 

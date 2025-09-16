@@ -369,7 +369,16 @@
         }
     }
 </script>
-
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const currentUserUsername = /*[[${account.username}]]*/ 'You';
+    /*]]>*/
+</script>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const currentProfilePic = /*[[${account.profilePicture}]]*/ '';
+    /*]]>*/
+</script>
 <script type="module" th:src="@{/javascript/makeTabsTabbable.js}"></script>
 
 <script th:if="${!livestream.isMockData}" th:src="@{/javascript/agoraViewer.js}"></script>
