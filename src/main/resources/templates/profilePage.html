@@ -49,8 +49,8 @@
     <div class="d-flex align-items-center justify-content-start gap-2 align-with-profile-tile"
          th:if="${!userOwnsAccount}">
         <!--        todo change searching and profile link-->
-        <a th:if="${isSearching}" href="javascript:history.back()" class="btn back-button mb-3">Back to Search</a>
-        <a th:unless="${isSearching}" href="javascript:history.back()" class="btn back-button mb-3">Back to Profile</a>
+        <a th:if="${fromPage == 'search'}" href="javascript:history.back()" class="btn back-button mb-3">Back to Search</a>
+        <a th:if="${fromPage == 'profile'}" href="javascript:history.back()" class="btn back-button mb-3">Back to Profile</a>
     </div>
 
     <div class="profile-tile-container p-4">
@@ -169,7 +169,7 @@
                 <h3>My Subscribers:</h3>
                 <div class="row">
                     <div th:each="subscriber : ${account.subscribers}" class="col-12 col-md-4 ">
-                        <a th:href="@{/profile/{id}(id=${subscriber.id})}"
+                        <a th:href="@{/profile/{id}(id=${subscriber.id}, fromPage='profile')}"
                            style="text-decoration: none; color: inherit;">
                             <div class="card shadow-sm g-3 mb-3">
                                 <div class="profile-header mb-4">
@@ -192,7 +192,7 @@
                 <h3>I'm Subscribed To</h3>
                 <div class="row">
                     <div th:each="subscribed : ${account.subscribedAccounts}" class="col-12 col-md-4 ">
-                        <a th:href="@{/profile/{id}(id=${subscribed.id})}"
+                        <a th:href="@{/profile/{id}(id=${subscribed.id}, fromPage='profile')}"
                            style="text-decoration: none; color: inherit;">
                             <div class="card shadow-sm g-3 mb-3">
                                 <div class="profile-header mb-4">

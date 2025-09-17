@@ -530,7 +530,7 @@ public class AccountController {
      * @return profile page
      */
     @GetMapping("/profile/{id}")
-    public String openOtherProfilePage(Model model, @PathVariable Long id) {
+    public String openOtherProfilePage(Model model, @PathVariable Long id, @RequestParam String fromPage) {
         logger.info("GET /profilePage/{id}");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")) {
@@ -553,6 +553,7 @@ public class AccountController {
         boolean isSubscribed = accountService.isAlreadySubscribed(loggedInAccount, viewingAccount);
         model.addAttribute("isSubscribed", isSubscribed);
 
+        model.addAttribute("fromPage", fromPage);
         model.addAttribute("account", viewingAccount);
         model.addAttribute("userOwnsAccount", false);
         return "profilePage";
