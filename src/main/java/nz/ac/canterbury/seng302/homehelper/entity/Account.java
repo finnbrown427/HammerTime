@@ -179,6 +179,15 @@ public class Account {
     public void setSubscribedAccounts(List<Account> subscribedAccounts) {
         this.subscribedAccounts = subscribedAccounts;
     }
+    public void addSubscriber(Account subscriber) {
+        this.subscribers.add(subscriber);
+    }
+
+    public void addSubscribedAccount(Account subscribedAccount) {
+        this.subscribedAccounts.add(subscribedAccount);
+    }
+
+    public int getNumberOfSubscribers() {return subscribers.size();}
 
     public List<Account> getSubscribedAccounts() {
         return subscribedAccounts;
@@ -300,4 +309,6 @@ public class Account {
     public String getName() {
         return fname + " " + lname;
     }
+
+
 }

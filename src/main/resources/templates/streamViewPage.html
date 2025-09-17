@@ -134,9 +134,14 @@
                                  alt="ProfileImage" class="profile-picture mb-1">
                             <p id="streamerUsername" th:text="${livestream.getAccount().getUsername()}" style="width: max-content; margin-bottom: 0"></p>
                         </div>
-                        <button class="btn subscribe-button" style="max-width: 100px">Subscribe</button>
+                        <button id="subscribe-button"
+                                th:if="${ownsStream == null or !ownsStream}"
+                                th:disabled="${isSubscribed}"
+                                th:text="${isSubscribed} ? 'Subscribed' : 'Subscribe'"
+                                class="btn back-button">
+                            Subscribe
+                        </button>
                     </div>
-
 
                     <button id="donate-button" type="button" class="donate-btn btn" style="max-width: 100px;" th:if="${livestream.isDonationsEnabled()}">
                         Donate
@@ -333,6 +338,34 @@
 </div>
     <div th:insert="~{fragments/liveChat :: liveChat(${chatMessages})}" th:remove="tag"></div>
 </div>
+<script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", function () {
+        const accountId = /*[[${livestream.getAccount().getId()}]]*/ null;
+        const subscribeButton = document.getElementById("subscribe-button");
+
+        subscribeButton.addEventListener("click", function () {
+            const subscribeToUser = /*[[@{/subscribe}]]*/ '';
+            fetch(subscribeToUser, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN':csrf_token
+                },
+                body: new URLSearchParams({ accountId })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.subscribed) {
+                        subscribeButton.innerText = "Subscribed";
+                        subscribeButton.disabled = true;
+                    } else {
+                        console.error("Failed to toggle subscribe.");
+                    }
+                })
+                .catch(error => console.error("Error toggling subscribe:", error));
+        })
+    })
+</script>
 </body>
 </html>
 
