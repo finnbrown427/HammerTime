@@ -257,7 +257,6 @@ public class StreamControllerTest {
         Livestream activeStream = new Livestream();
         activeStream.setIsActive(LivestreamState.ACTIVE);
         activeStream.setId(renovationRecordId);
-
         when(streamServiceSpy.isUserStreaming(accountId)).thenReturn(true);
         when(streamServiceSpy.getStreamByAccountId(anyLong())).thenReturn(activeStream);
 
