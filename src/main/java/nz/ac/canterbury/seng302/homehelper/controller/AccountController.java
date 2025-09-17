@@ -25,7 +25,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.time.LocalDateTime;
 import java.util.*;
 
 import org.springframework.web.multipart.MultipartFile;
@@ -489,7 +488,6 @@ public class AccountController {
 
         String username = authentication.getName();
         Account account = accountService.getAccountByEmail(username);
-//        create_mock_subscribers(account);
         model.addAttribute("account", account);
         model.addAttribute("isUserStreaming", streamService.isUserStreaming(account.getId()));
         model.addAttribute("accountBalance", account.getWalletBalance());

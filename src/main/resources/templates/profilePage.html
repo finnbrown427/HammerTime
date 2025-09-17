@@ -139,7 +139,10 @@
                 <hr class="my-4">
 
                 <div th:if="${!userOwnsAccount}" class="d-flex justify-content-center mt-1 mb-1">
-                    <button id="subscribe-button" th:disabled="${isSubscribed}" class="btn back-button">Subscribe
+                    <button id="subscribe-button"
+                            th:disabled="${isSubscribed}"
+                            th:text="${isSubscribed} ? 'Subscribed' : 'Subscribe'"
+                            class="btn back-button">Subscribe
                     </button>
                 </div>
 

@@ -390,6 +390,11 @@ public class StreamController {
         }
         Account account = accountService.getAccountByEmail(accountService.getCurrentUserEmail());
         Account streamerAccount = currentLivestream.getAccount();
+
+        if (account.getId() == streamerAccount.getId()){
+            model.addAttribute("ownsStream", true);
+        }
+
         boolean isAlreadySubscribed = accountService.isAlreadySubscribed(account, streamerAccount);
         model.addAttribute("isSubscribed", isAlreadySubscribed);
         model.addAttribute("account", account);
