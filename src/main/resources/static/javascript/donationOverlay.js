@@ -13,7 +13,7 @@ window.displayDonationOverlay = function (amount, username, message) {
     let startTime = null;
     let animationFrameId;
 
-    const maxMessageLength = 50
+    const maxMessageLength =  (width >= 768) ? 50 : 40;
 
     function formatMessage(message, maxLineLength) {
         const lines = [];
