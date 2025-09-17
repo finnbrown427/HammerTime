@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 
 import nz.ac.canterbury.seng302.homehelper.validation.StreamValidator;
@@ -389,7 +388,10 @@ public class StreamController {
         if (currentLivestream == null) {
             return "redirect:/discoverLivestream";
         }
-        Account account =accountService.getAccountByEmail(accountService.getCurrentUserEmail());
+        Account account = accountService.getAccountByEmail(accountService.getCurrentUserEmail());
+        Account streamerAccount = currentLivestream.getAccount();
+        boolean isAlreadySubscribed = accountService.isAlreadySubscribed(account, streamerAccount);
+        model.addAttribute("isSubscribed", isAlreadySubscribed);
         model.addAttribute("account", account);
         model.addAttribute("livestream", currentLivestream);
 
