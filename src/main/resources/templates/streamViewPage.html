@@ -410,8 +410,9 @@
 <script th:src="@{/javascript/viewer.js}"></script>
 <script th:src="@{/javascript/donatingToStreamer.js}"></script>
 <script th:inline="javascript">
-    let donationModal;
-    let confirmDonationModal;
+    const donationModal = new bootstrap.Modal(document.getElementById("donations-modal"));
+    const confirmDonationModal = new bootstrap.Modal(document.getElementById("confirm-donations-modal"))
+
     let currentAmount = '';
     let currentMessage = '';
     const username = document.getElementById('streamerUsername').innerText;
@@ -437,7 +438,6 @@
                 char.textContent = '0';
                 document.getElementById("amount").value = currentAmount;
                 document.getElementById("message").value = currentMessage;
-                donationModal = new bootstrap.Modal(document.getElementById("donations-modal"));
                 donationModal.show();
             })
         }
@@ -460,7 +460,6 @@
                     return; // Stop if there are validation errors
                 }
 
-                confirmDonationModal = new bootstrap.Modal(document.getElementById("confirm-donations-modal"));
                 donationModal.hide();
                 document.getElementById("confirmation-text").innerText = `Confirm donation of $${currentAmount} to @` + username;
                 confirmDonationModal.show();

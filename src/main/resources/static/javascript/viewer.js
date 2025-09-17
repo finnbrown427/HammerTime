@@ -176,6 +176,8 @@ function handlePause() {
         }
     }
     donateButton.disabled = true;
+    confirmDonationModal.hide();
+    donationModal.hide()
 }
 
 function handleResume() {
