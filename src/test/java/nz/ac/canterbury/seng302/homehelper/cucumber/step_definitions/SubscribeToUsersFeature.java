@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.cucumber.step_definitions;
 
+import io.cucumber.java.PendingException;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -13,6 +14,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.UnsupportedEncodingException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -111,6 +113,25 @@ public class SubscribeToUsersFeature {
     public void iShouldSeeAButtonLabelledBackToProfile() throws Exception {
         publicProfileResult.andExpect(content().string(
                 org.hamcrest.Matchers.containsString("Back to Profile")
+        ));
+    }
+
+    @When("I click the \"Back to Profile\" button")
+    public void iClickTheBackToProfileButton() throws Exception {
+        publicProfileResult.andExpect(content().string(
+                org.hamcrest.Matchers.containsString("<a href=\"/profile\" class=\"btn back-button mb-3\">Back to Profile</a>")
+        ));
+
+        publicProfileResult = mockMvc.perform(
+                get("/profile").with(user("inaya@example.com").roles("CONFIRMED"))
+        ).andExpect(status().isOk());
+    }
+
+
+    @Then("I should be on my own profile page")
+    public void iShouldBeOnMyOwnProfilePage() throws Exception {
+        publicProfileResult.andExpect(content().string(
+                org.hamcrest.Matchers.containsString("<title>Home Helper | Profile</title>")
         ));
     }
 }
