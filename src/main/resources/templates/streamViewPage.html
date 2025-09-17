@@ -422,6 +422,8 @@
     const amountInput = document.getElementById("amount");
     const messageInput = document.getElementById('message');
     const char = document.getElementById('char');
+    const amountErrorMessage = document.getElementById("amountErrorMessage");
+    const messageErrorMessage = document.getElementById("messageErrorMessage");
 
     messageInput.addEventListener('input', function () {
         char.textContent = countAdjustedLength(this.value);
@@ -436,6 +438,13 @@
                 currentAmount = null;
                 currentMessage = '';
                 char.textContent = '0';
+
+                amountInput.classList.remove('is-invalid');
+                amountErrorMessage.textContent = "";
+
+                messageInput.classList.remove('is-invalid');
+                messageErrorMessage.textContent = "";
+
                 document.getElementById("amount").value = currentAmount;
                 document.getElementById("message").value = currentMessage;
                 donationModal.show();
@@ -451,9 +460,6 @@
                 event.preventDefault();
                 currentAmount = document.getElementById("amount").value;
                 currentMessage = document.getElementById("message").value;
-
-                const amountErrorMessage = document.getElementById("amountErrorMessage");
-                const messageErrorMessage = document.getElementById("messageErrorMessage");
 
                 let isErrored = validateDonationInput(currentAmount, currentMessage, currentUserBalance, amountInput, amountErrorMessage, messageInput, messageErrorMessage, profilePagePath);
                 if (isErrored) {
