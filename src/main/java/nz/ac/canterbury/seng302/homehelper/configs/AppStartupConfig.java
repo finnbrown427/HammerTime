@@ -143,10 +143,84 @@ public class AppStartupConfig implements ApplicationRunner {
         addTestData(account1, true);
         addTestData(account2, true);
 
+        initSubscriberAccounts(account1, account2);
+
         Account bigfootAccount = addDefaultAccount("big@foot.com", "Big", "Foot", "P4$$word", "ROLE_CONFIRMED", "bigfoot123", "/images/bigfoot.png");
         addTestData(bigfootAccount, true);
         addSensicalStreamData(bigfootAccount);
     }
+
+    /**
+     * Seeds a set of demo accounts with public profiles and varied subscriber counts.
+     * Adds account1, account2, and several default accounts to a list,
+     * marks them as public, and assigns each account a deterministic number of subscribers
+     * (e.g. 0, 5, 10, 20, 25) for testing/demo purposes.
+     *
+     * @param account1 first account to include
+     * @param account2 second account to include
+     */
+    public void initSubscriberAccounts(Account account1, Account account2) {
+        List<Account> all = List.of(
+                account1, account2,
+                addDefaultAccount("alice@example.com","Alice","Brown","P4$$word","ROLE_CONFIRMED","aliceb23",null),
+                addDefaultAccount("bobbio@example.com","Bob","Miller","P4$$word","ROLE_CONFIRMED","bobmiller42",null),
+                addDefaultAccount("chris@example.com","Chris","Johnson","P4$$word","ROLE_CONFIRMED","chrisj77",null),
+                addDefaultAccount("david@example.com","David","Lee","P4$$word","ROLE_CONFIRMED","dlee33",null),
+                addDefaultAccount("ella@example.com","Ella","Taylor","P4$$word","ROLE_CONFIRMED","ellat98",null),
+                addDefaultAccount("frank@example.com","Frank","Anderson","P4$$word","ROLE_CONFIRMED","frankyA12",null),
+                addDefaultAccount("grace@example.com","Grace","Moore","P4$$word","ROLE_CONFIRMED","gracemoore9",null),
+                addDefaultAccount("harry@example.com","Harry","King","P4$$word","ROLE_CONFIRMED","hking44",null),
+                addDefaultAccount("isla@example.com","Isla","Young","P4$$word","ROLE_CONFIRMED","islayy",null),
+                addDefaultAccount("jack@example.com","Jack","Walker","P4$$word","ROLE_CONFIRMED","jackwalk88",null),
+                addDefaultAccount("kate@example.com","Kate","Hall","P4$$word","ROLE_CONFIRMED","katiehall11",null),
+                addDefaultAccount("liam@example.com","Liam","Harris","P4$$word","ROLE_CONFIRMED","liamh22",null),
+                addDefaultAccount("mia@example.com","Mia","Nelson","P4$$word","ROLE_CONFIRMED","mianelson01",null),
+                addDefaultAccount("noah@example.com","Noah","Baker","P4$$word","ROLE_CONFIRMED","noahb55",null),
+                addDefaultAccount("olivia@example.com","Olivia","Scott","P4$$word","ROLE_CONFIRMED","oliviasc99",null),
+                addDefaultAccount("paul@example.com","Paul","Adams","P4$$word","ROLE_CONFIRMED","pauladams31",null),
+                addDefaultAccount("quinn@example.com","Quinn","Mitchell","P4$$word","ROLE_CONFIRMED","quinnm8",null),
+                addDefaultAccount("ruby@example.com","Ruby","Campbell","P4$$word","ROLE_CONFIRMED","rubyc_73",null),
+                addDefaultAccount("sam@example.com","Sam","Wright","P4$$word","ROLE_CONFIRMED","samwrightx",null),
+                addDefaultAccount("tina@example.com","Tina","Stewart","P4$$word","ROLE_CONFIRMED","tinastew4",null)
+        );
+
+        all.forEach(a -> a.setIsPrivate(false));
+
+        int[] buckets = {0, 5, 10, 20, 25};
+
+        // Iterate through account list and apply varied subscriber accounts
+        for (Account target : all) {
+            int bucket = Math.floorMod(target.getUsername().hashCode(), buckets.length);
+            int desired = Math.min(buckets[bucket], all.size() - 1);
+
+            List<Account> candidates = new ArrayList<>(all);
+            candidates.remove(target);
+
+            int offset = Math.floorMod(target.getEmail().hashCode(), candidates.size());
+            Collections.rotate(candidates, offset);
+
+            for (int i = 0; i < desired; i++) {
+                Account subscriber = candidates.get(i);
+                linkSubscription(subscriber, target);
+            }
+        }
+
+    }
+
+    /**
+     * Ensure both sides of the relationship are kept in sync and avoid duplicates/self-subs.
+     * */
+    private void linkSubscription(Account subscriber, Account target) {
+        if (subscriber == null || target == null || subscriber == target) return;
+
+        if (!target.getSubscribers().contains(subscriber)) {
+            target.getSubscribers().add(subscriber);
+        }
+        if (!subscriber.getSubscribedAccounts().contains(target)) {
+            subscriber.getSubscribedAccounts().add(target);
+        }
+    }
+
 
     /**
      * Adds mock livestream data for testing purposes.
