@@ -1,8 +1,7 @@
 let websocket = null;
 let currentStreamId = streamId;
 let hasEnded = false;
-
-
+const donateButton = document.getElementById('donate-button');
 
 // Initialize viewer
 function initialiseViewer() {
@@ -176,6 +175,7 @@ function handlePause() {
             });
         }
     }
+    donateButton.disabled = true;
 }
 
 function handleResume() {
@@ -190,6 +190,8 @@ function handleResume() {
         pauseMusic.pause();
         pauseMusic.currentTime = 0; // restart song
     }
+
+    donateButton.disabled = false;
 }
 
 window.handlePause = handlePause;

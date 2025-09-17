@@ -1024,6 +1024,12 @@ input:disabled {
     font-size: 15px;
 }
 
+.donate-btn:disabled {
+    background-color: #bababa !important;
+    color: #575757;
+    cursor: not-allowed;
+}
+
 .donate-btn:hover {
     background: #671920;
     color: white;
@@ -1074,6 +1080,12 @@ input:disabled {
     border: none;
     color: white;
     font-size: 15px;
+    max-width: 110px;
+}
+
+.subscribe-button:hover {
+    background: #671920;
+    color: white;
 }
 
 .back-button:hover {
