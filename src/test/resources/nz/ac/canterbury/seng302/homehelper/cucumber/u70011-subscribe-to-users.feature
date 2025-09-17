@@ -1,6 +1,13 @@
-Feature: U22 - As Sarah, I want to be able to search for public renovation records by tags so that I can find renovations that are matching my interest.
+Feature: U70011 - As Inaya, I want to subscribe to other users, so that I can be notified when they create new content.
   Background:
     Given I create a new user with first name "Inaya", last name "Test", email "inaya@example.com" and password "P4$$WORD!" and confirm the account
+
+  Scenario: AC5 - Given I click a user's name in the “Subscribers” or “Subscribed Users” lists , when I see their profile page, then I see a button labelled “Back to Profile”.
+    Given I am logged in as "inaya@example.com" with password "P4$$WORD!"
+    And I subscribe to multiple users
+    When I am on the "Subscribed Users" tab in my profile
+    And I click on one of the users in the list
+    Then I should see a button labelled "Back to Profile"
 
   Scenario: AC7  Given I am viewing the “Subscribed Users” tab in my profile then I see a list of users that I have
   subscribed to and their profile image and username

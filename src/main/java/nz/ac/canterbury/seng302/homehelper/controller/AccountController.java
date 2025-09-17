@@ -525,6 +525,7 @@ public class AccountController {
      * If viewing current users record, redirect to detailed profile controller
      *
      * @param id id of user's profile to view
+     * @param fromPage the page the user came from (for back button functionality)
      * @return profile page
      */
     @GetMapping("/profile/{id}")

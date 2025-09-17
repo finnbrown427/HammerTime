@@ -13,6 +13,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,9 +28,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class SubscribeToUsersFeature {
     @Autowired private MockMvc mockMvc;
     @Autowired private AccountRepository accountRepository;
+//    @Autowired private Acc
 
     private Account streamer;
     private ResultActions profilePageResult;
+
+    private ResultActions publicProfileResult;
 
     @And("I subscribe to multiple users")
     @WithMockUser(username = "inaya@example.com", roles = "CONFIRMED")
@@ -88,4 +92,25 @@ public class SubscribeToUsersFeature {
         }
     }
 
+    @And("I click on one of the users in the list")
+    @WithMockUser(username = "inaya@example.com", roles = "CONFIRMED")
+    public void iClickOnOneOfTheUsersInTheList() throws Exception {
+        Account newAccount = new Account("test@test.co", "Test", "Test", "password", "test");
+        newAccount.setIsPrivate(false);
+        newAccount.setCreatedTimestamp(LocalDateTime.now());
+        Account savedAccount = accountRepository.save(newAccount);
+
+        Long accountId = savedAccount.getId();
+
+        publicProfileResult = mockMvc.perform(
+                get("/profile/" + accountId).param("fromPage", "profile").with(user("inaya@example.com").roles("CONFIRMED"))
+        ).andExpect(status().isOk());
+    }
+
+    @Then("I should see a button labelled \"Back to Profile\"")
+    public void iShouldSeeAButtonLabelledBackToProfile() throws Exception {
+        publicProfileResult.andExpect(content().string(
+                org.hamcrest.Matchers.containsString("Back to Profile")
+        ));
+    }
 }
