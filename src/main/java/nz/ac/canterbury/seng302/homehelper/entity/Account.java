@@ -187,6 +187,8 @@ public class Account {
         this.subscribedAccounts.add(subscribedAccount);
     }
 
+    public int getNumberOfSubscribers() {return subscribers.size();}
+
     public List<Account> getSubscribedAccounts() {
         return subscribedAccounts;
     }
@@ -307,4 +309,6 @@ public class Account {
     public String getName() {
         return fname + " " + lname;
     }
+
+
 }
