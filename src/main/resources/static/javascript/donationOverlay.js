@@ -13,7 +13,7 @@ window.displayDonationOverlay = function (amount, username, message) {
     let startTime = null;
     let animationFrameId;
 
-    const maxMessageLength =  (width >= 768) ? 50 : 40;
+    const maxMessageLength = (width >= 768) ? 50 : 40;
 
     function formatMessage(message, maxLineLength) {
         const lines = [];
@@ -71,8 +71,8 @@ window.displayDonationOverlay = function (amount, username, message) {
 
         // Font sizes and line height
         const donationFontSize = (width >= 768) ? 30 : 20;
-        const messageFontSize = (width >= 768) ? 20 : 15;
-        const lineHeight = 25;
+        const messageFontSize = (width >= 768) ? 20 : 14;
+        const lineHeight =  (width >= 768) ? 25 : 15;
         const topPadding = 20; // padding from top if pushed up
 
         const lines = formatMessage(message, maxMessageLength);
@@ -104,7 +104,7 @@ window.displayDonationOverlay = function (amount, username, message) {
         })
 
         canvasCtx.font = `${messageFontSize}px Arial`;
-        let messageY = startY + donationFontSize / 2 + 10;
+        let messageY = startY + donationFontSize / 2 + 5;
 
         lines.forEach(line => {
             canvasCtx.fillText(line, width / 2, messageY);
