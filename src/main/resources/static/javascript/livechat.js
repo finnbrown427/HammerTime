@@ -2,19 +2,16 @@
 function initializeChat() {
     // Use the existing websocket from viewer.js
     if (!websocket || websocket.readyState !== WebSocket.OPEN) {
-        console.error('WebSocket not connected or not available');
         setTimeout(initializeChat, 1000);
         return;
     }
 
-    console.log('Chat connected to existing WebSocket');
 }
 
 function sendChatMessage(message) {
     if (websocket && websocket.readyState === WebSocket.OPEN) {
         websocket.send(JSON.stringify(message));
     } else {
-        console.error('WebSocket not connected');
     }
 }
 
@@ -37,7 +34,6 @@ function displayChatMessage(currentUserUsername, message, timestamp, profilePict
     const mobileContainer = document.getElementById('mobileChatMessagesContainer');
 
     if (!container || !mobileContainer) {
-        console.error('Chat containers not found');
         return;
     }
 
@@ -138,7 +134,6 @@ function sendChat() {
 
         displayChatMessage(currentUserUsername, message, timestamp, currentProfilePic);
 
-        console.log('Message sent: ' + message);
         messageInput.value = '';
     }
 }
@@ -162,7 +157,6 @@ function sendChatMobile() {
 
         displayChatMessage(currentUserUsername, message, timestamp, currentProfilePic);
 
-        console.log('Message sent: ' + message);
         messageInput.value = '';
     }
 }
