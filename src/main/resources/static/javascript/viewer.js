@@ -175,9 +175,15 @@ function handlePause() {
             });
         }
     }
-    donateButton.disabled = true;
-    confirmDonationModal.hide();
-    donationModal.hide()
+    if (donateButton) {
+        donateButton.disabled = true;
+    }
+    if (typeof confirmDonationModal !== 'undefined') {
+        confirmDonationModal.hide?.();
+    }
+    if (typeof donationModal !== 'undefined') {
+        donationModal.hide?.();
+    }
 }
 
 function handleResume() {
@@ -193,7 +199,9 @@ function handleResume() {
         pauseMusic.currentTime = 0; // restart song
     }
 
-    donateButton.disabled = false;
+    if (donateButton) {
+        donateButton.disabled = false;
+    }
 }
 
 window.handlePause = handlePause;
