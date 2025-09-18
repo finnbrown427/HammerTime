@@ -545,7 +545,7 @@ public class StreamController {
         Account account = accountService.getAccountByEmail(accountService.getCurrentUserEmail());
         Livestream livestream = streamService.getStreamById(streamId);
         if (livestream == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
 
         streamService.addChatMessage(livestream, account, message);
