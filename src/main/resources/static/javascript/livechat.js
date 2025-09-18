@@ -29,7 +29,7 @@ function joinPaths(base, path) {
     return base + path;
 }
 
-function displayChatMessage(currentUserUsername, message, timestamp, profilePicture) {
+function displayChatMessage(username, message, timestamp, profilePicture) {
     const container = document.getElementById('chatMessagesContainer');
     const mobileContainer = document.getElementById('mobileChatMessagesContainer');
 
@@ -46,7 +46,7 @@ function displayChatMessage(currentUserUsername, message, timestamp, profilePict
             <div class="chat-header">
                 <div class="chat-user">
                     <img class="chat-avatar" src="${joinPaths(contextPath, profilePicture)}" alt="images/eye-fill.svg"/>
-                    <span class="chat-username">${currentUserUsername}</span>
+                    <span class="chat-username">${username}</span>
                 </div>
                 <span class="chat-time">${timestamp}</span>
             </div>

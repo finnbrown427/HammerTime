@@ -382,6 +382,16 @@
 <script th:src="@{/javascript/viewer.js}"></script>
 <script th:src="@{/javascript/livechat.js}"></script>
 <script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", function() {
+        const chatMessages = /*[[${previousChats}]]*/ [];
+
+        chatMessages.forEach(message => {
+            // Check if sender exists to avoid errors
+            displayChatMessage(message.username, message.message, message.timestamp, message.profilePic);
+        });
+    });
+</script>
+<script th:inline="javascript">
     let donationModal;
     let confirmDonationModal;
     let currentAmount = '';

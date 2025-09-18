@@ -402,7 +402,14 @@ public class StreamController {
         model.addAttribute("agoraAppId", tokenData.get("appId"));
         model.addAttribute("agoraChannel", channelName);
 
-        // todo load previous chats
+        model.addAttribute("previousChats", currentLivestream.getMessages().stream()
+                .map(msg -> Map.of(
+                        "username", msg.getSender().getUsername(),
+                        "message", msg.getContent(),
+                        "timestamp", msg.getCreatedAt(),
+                        "profilePic", msg.getSender().getProfilePicture()
+                ))
+                .collect(Collectors.toList()));
 
         return "streamViewPage";
     }
