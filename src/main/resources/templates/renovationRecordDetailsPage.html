@@ -168,7 +168,8 @@
     window.AppConfig = {
         moderation_url: /*[[@{/moderation/analyse}]]*/ '',
         csrf_token: /*[[${_csrf.token}]]*/ '',
-        allTagNames: /*[[${allTagNames}]]*/ []
+        allTagNames: /*[[${allTagNames}]]*/ [],
+        toggle_public_url: /*[[@{/toggleRenovationVisibility/{id}(id=${renovationRecord.id})}]]*/ ''
     };
     /*]]>*/
 </script>
@@ -245,3 +246,31 @@
         }
     });
 </script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const checkbox = document.getElementById('publicCheck');
+        if (!checkbox) return;
+
+        checkbox.addEventListener('change', async (e) => {
+            if (!e.target.checked) return;
+
+            try {
+                await fetch(window.AppConfig.toggle_public_url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': window.AppConfig.csrf_token
+                    },
+                    body: JSON.stringify({ isPublic: true })
+                });
+                console.log('Record marked public');
+            } catch (err) {
+                console.error('Could not make record public', err);
+                e.target.checked = false;
+            }
+        });
+    });
+</script>
+
+

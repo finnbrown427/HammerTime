@@ -755,4 +755,9 @@ public class RenovationFormController {
         model.addAttribute("rooms", rooms);
         return "taskDetailsPage";
     }
+
+//    @GetMapping("/toggleRenovationVisibility/{id}")
+//    public void sendEmailAfterToggle(@PathVariable("id") Long id){
+//        Long id = 12;
+//    }
 }
