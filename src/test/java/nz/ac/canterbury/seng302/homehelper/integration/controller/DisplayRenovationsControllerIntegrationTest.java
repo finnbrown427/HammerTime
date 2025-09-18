@@ -91,10 +91,8 @@ public class DisplayRenovationsControllerIntegrationTest {
         Mockito.when(accountService.checkRenovationRecordBelongsToUser(Mockito.any(Account.class), Mockito.any(Long.class))).thenReturn(true);
         account2 = new Account(ACCOUNT_EMAIL_2, ACCOUNT_FNAME, ACCOUNT_LNAME, ACCOUNT_PASSWORD, USERNAME_2);
         accountRepository.save(account2);
-        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(ACCOUNT_EMAIL);
-        Mockito.when(accountService.getAccountByEmail(ACCOUNT_EMAIL)).thenReturn(account2);
-        Mockito.when(accountService.isUserLoggedIn()).thenReturn(true);
-        Mockito.when(accountService.checkRenovationRecordBelongsToUser(Mockito.any(Account.class), Mockito.any(Long.class))).thenReturn(true);
+        // Fixed: Return account2 for ACCOUNT_EMAIL_2, not ACCOUNT_EMAIL
+        Mockito.when(accountService.getAccountByEmail(ACCOUNT_EMAIL_2)).thenReturn(account2);
     }
 
     @Test
@@ -288,10 +286,6 @@ public class DisplayRenovationsControllerIntegrationTest {
     @Test
     @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
     void testSearchRenovationRecords_SearchStringPresent_SearchPageShown() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME_2);
-        accountRepository.save(account);
-        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
         String searchTerm = "test";
 
         mockMvc.perform(get("/renovationSearchResultsPage")
@@ -305,10 +299,6 @@ public class DisplayRenovationsControllerIntegrationTest {
     @Test
     @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
     void testSearchRenovationRecords_SearchStringEmpty_SearchPageShown() throws Exception {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME_2);
-        accountRepository.save(account);
-        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
         String searchTerm = ""; // when the user presses enter or search with no input
 
         mockMvc.perform(get("/renovationSearchResultsPage")
@@ -322,10 +312,6 @@ public class DisplayRenovationsControllerIntegrationTest {
     @Test
     @WithMockUser(username = "bob@email.com", roles = "CONFIRMED")
     public void testSearchRenovationRecordsByQuery_RenovationsMatchQuery_ReturnsMatchingResults() {
-        Account account = new Account("bob@email.com", "bob", "bobson", "password", USERNAME_2);
-        accountRepository.save(account);
-        Mockito.when(accountService.getCurrentUserEmail()).thenReturn("bob@email.com");
-        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
         Long accountId = account.getId();
 
         RenovationRecord record1 = new RenovationRecord("Bathroom Reno", "Tile and plumbing", new ArrayList<>(), account, null);
@@ -513,19 +499,22 @@ public class DisplayRenovationsControllerIntegrationTest {
         List<Tag> existingTags = new ArrayList<>();
         for (int i = 1; i <= 5; i++) {
             Tag tag = new Tag(VALID_TAG_NAME + i);
-            tagService.saveTag(tag);
+            tag = tagService.saveTag(tag);
             existingTags.add(tag);
         }
 
         RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, List.of(), account, List.of());
-        existingTags.forEach(renovationRecord::addTag);
-        renovationRecordRepository.save(renovationRecord);
+        for (Tag tag : existingTags) {
+            renovationRecord.addTag(tag);
+        }
 
-        String tag1Name = existingTags.getFirst().getName();
+        renovationRecord = renovationRecordRepository.save(renovationRecord);
+        String tag1Name = existingTags.get(0).getName();
 
         assertEquals(5, renovationRecord.getTags().size());
-        assertEquals(tag1Name, renovationRecord.getTags().getFirst().getName());
+        assertEquals(tag1Name, renovationRecord.getTags().get(0).getName());
 
+        // This is a private renovation record owned by the user, so it should be found in search
         MvcResult result = mockMvc.perform(get("/renovationSearchResultsPage")
                         .param("query", VALID_QUERY)
                         .param("tags", tag1Name))
