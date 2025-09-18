@@ -15,7 +15,6 @@ function initializeTopUpForm(stripePublishableKey, contextPath, csrfToken, csrfH
     const form = document.getElementById('payment-form');
     const nameEl = document.getElementById('card-holder-name');
     const amountEl = document.getElementById('top-up-amount');
-    const submitBtn = document.getElementById('submit-button');
     const confirmBtn = document.getElementById('confirm-pay-btn');
 
     const errName = document.getElementById('card-name-error');
@@ -28,7 +27,7 @@ function initializeTopUpForm(stripePublishableKey, contextPath, csrfToken, csrfH
     const cardholderNameDiv = document.getElementById('card-holder-name');
     const cardCvcDiv = document.getElementById('card-cvc');
 
-    const NAME_REGEX = /^[\p{L}\p{So}\s'-]*$/u;
+    const NAME_REGEX = /^[\p{L}\s'-]*$/u;
 
     amountEl.addEventListener('input', validateAmount);
     amountEl.addEventListener('blur', validateAmount);
@@ -41,13 +40,6 @@ function initializeTopUpForm(stripePublishableKey, contextPath, csrfToken, csrfH
 
     function setError(el, msg) {
         el.textContent = msg || '';
-    }
-
-    function clearAllErrors() {
-        setError(errName, '');
-        setError(errNum, '');
-        setError(errExp, '');
-        setError(errCvc, '');
     }
 
     function getAmountErrorEl() {
@@ -165,10 +157,9 @@ function initializeTopUpForm(stripePublishableKey, contextPath, csrfToken, csrfH
         const amount = amountEl.value.trim();
         document.getElementById('confirm-amount').textContent = `$${amount}`;
 
-        const masked = (cardNumber && cardNumber._value)
+        document.getElementById('confirm-card-number').textContent = (cardNumber && cardNumber._value)
             ? ('**** **** **** ' + String(cardNumber._value).slice(-4))
             : '**** **** **** ****';
-        document.getElementById('confirm-card-number').textContent = masked;
         document.getElementById('confirm-card-name').textContent = nameEl.value || '—';
 
         const span = document.getElementById("confirm-card-name");
