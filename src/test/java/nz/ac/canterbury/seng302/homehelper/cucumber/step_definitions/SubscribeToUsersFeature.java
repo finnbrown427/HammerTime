@@ -6,6 +6,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,21 +29,24 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 @Transactional
 public class SubscribeToUsersFeature {
-    @Autowired private MockMvc mockMvc;
-    @Autowired private AccountRepository accountRepository;
+    @Autowired
+    private MockMvc mockMvc;
+    @Autowired
+    private AccountRepository accountRepository;
 //    @Autowired private Acc
 
     private Account streamer;
     private ResultActions profilePageResult;
 
     private ResultActions publicProfileResult;
+    private List<Account> viewers;
 
     @And("I subscribe to multiple users")
     @WithMockUser(username = "inaya@example.com", roles = "CONFIRMED")
     public void iSubscribeToMultipleUsers() throws Exception {
         streamer = accountRepository.findByEmail("inaya@example.com");
 
-        List<Account> viewers = new ArrayList<>();
+        viewers = new ArrayList<>();
         for (int i = 1; i <= 5; i++) {
             Account v = new Account(
                     "viewer" + i + "@example.com",
@@ -52,6 +56,7 @@ public class SubscribeToUsersFeature {
                     "viewer_" + i
             );
             v.setProfilePicture("/images/profiles/viewer_" + i + ".png");
+            v.setIsPrivate(false);
             viewers.add(accountRepository.save(v));
         }
         for (Account v : viewers) {
@@ -92,6 +97,7 @@ public class SubscribeToUsersFeature {
                     org.hamcrest.Matchers.containsString("@viewer_" + i)
             ));
         }
+
     }
 
     @And("I click on one of the users in the list")
