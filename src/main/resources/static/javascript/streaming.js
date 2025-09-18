@@ -54,8 +54,6 @@ function pauseStreamForError() {
         window.localVideoTrack.setEnabled(false);
         if (!window.isMuted) {
             toggleMute();
-        } else {
-            mutedPriorToPause = true;
         }
         muteButton.disabled = true;
     }
@@ -324,6 +322,8 @@ function handleWebSocketMessageStreamer(message) {
 
 function handleDonation(message){
     console.log('Incoming donation message:', message);
+    window.displayDonationOverlay(message.amount, message.username, message.message)
+    console.log(message.amount + " " + message.username + " " + message.message)
     fetch(donationStreamerPath, {
         method: 'POST',
         headers: {
@@ -383,6 +383,7 @@ function handleStreamEnd() {
         console.error("End stream form not found.");
     }
 }
+
 
 function stopStreamingWebsocket() {
     if (websocket) {

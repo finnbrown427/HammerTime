@@ -25,7 +25,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.time.LocalDateTime;
 import java.util.*;
 
 import org.springframework.web.multipart.MultipartFile;
@@ -38,7 +37,6 @@ import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
-
 
 
 /**
@@ -82,7 +80,8 @@ public class AccountController {
 
     /**
      * Gets register page to be displayed
-     * @param model  The Model object to pass data to the view.
+     *
+     * @param model The Model object to pass data to the view.
      * @return thymeleaf registerPage HTML
      */
     @GetMapping("/register")
@@ -90,7 +89,7 @@ public class AccountController {
         logger.info("GET /register");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/main";
         }
         model.addAttribute("address", new Address("", "", "", "", ""));
@@ -103,17 +102,17 @@ public class AccountController {
      * Validates input data, updates user account details, re-authenticates the user with the new information,
      * and determines the appropriate view to return based on success or validation errors.
      *
-     * @param request The HttpServletRequest object for accessing request details.
-     * @param firstName The user's first name.
-     * @param lastName The user's last name.
-     * @param email The user's email address.
+     * @param request            The HttpServletRequest object for accessing request details.
+     * @param firstName          The user's first name.
+     * @param lastName           The user's last name.
+     * @param email              The user's email address.
      * @param profilePicturePath The path to the user's profile picture.
-     * @param streetAddress The user's street address.
-     * @param suburb The user's suburb.
-     * @param city The user's city
-     * @param country The user's country
-     * @param postcode The user's postcode
-     * @param model The Model object to pass data to the view.
+     * @param streetAddress      The user's street address.
+     * @param suburb             The user's suburb.
+     * @param city               The user's city
+     * @param country            The user's country
+     * @param postcode           The user's postcode
+     * @param model              The Model object to pass data to the view.
      * @return The name of the Thymeleaf template to display: the profile page upon success, or the registration page with errors.
      */
     @PostMapping("/editProfile")
@@ -139,13 +138,13 @@ public class AccountController {
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean accountExists = accountService.accountExists(email);
         boolean isNotUniqueUsername = accountService.isNotUniqueUsername(username.toLowerCase(), currentUserEmail.toLowerCase());
-        errored = nameValidator.isInvalidUsername(username, model, errored,isNotUniqueUsername);
+        errored = nameValidator.isInvalidUsername(username, model, errored, isNotUniqueUsername);
         errored = emailValidator.validateEmail(email, errored, model, currentUserEmail, accountExists, true, false, false, false);
         errored = addressValidator.isInvalidAddress(streetAddress, suburb, city, country, postcode, errored, model);
 
         if (errored) {
-            Address address = new Address(streetAddress, suburb, city,country,postcode);
-            Account account =  new Account(email, firstName, lastName, "", username);
+            Address address = new Address(streetAddress, suburb, city, country, postcode);
+            Account account = new Account(email, firstName, lastName, "", username);
             account.setAddress(address);
             model.addAttribute("account", account);
             model.addAttribute("streetAddress", streetAddress);
@@ -157,7 +156,7 @@ public class AccountController {
         } else {
             Address oldAddress = accountService.getAccountByEmail(currentUserEmail).getAddress();
             Address newAddress = addressService.save(oldAddress, streetAddress, suburb, city, country, postcode);
-            Account account = accountService.updateAccount(firstName, lastName, email, currentUserEmail, username.toLowerCase() , newAddress);
+            Account account = accountService.updateAccount(firstName, lastName, email, currentUserEmail, username.toLowerCase(), newAddress);
 
             // make a new token for the new user credentials
             UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(account.getEmail(), account.getPassword(), account.getAuthorities());
@@ -172,6 +171,7 @@ public class AccountController {
 
     /**
      * Gets editProfilePage to be displayed
+     *
      * @return thymeleaf registerPage HTML
      */
     @GetMapping("/editProfile")
@@ -179,9 +179,9 @@ public class AccountController {
         logger.info("GET /editProfile");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")) {
             return "redirect:/confirmation";
-        } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+        } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
 
@@ -197,35 +197,35 @@ public class AccountController {
      * Validates user input, creates a new user account if validation passes,
      * and determines the view to display based on success or errors.
      *
-     * @param request The HttpServletRequest object for accessing request details.
-     * @param firstName The user's first name.
-     * @param lastName The user's last name.
-     * @param email The user's email address (used as username).
-     * @param password The user's chosen password.
+     * @param request         The HttpServletRequest object for accessing request details.
+     * @param firstName       The user's first name.
+     * @param lastName        The user's last name.
+     * @param email           The user's email address (used as username).
+     * @param password        The user's chosen password.
      * @param confirmPassword Confirmation of the user's password.
-     * @param streetAddress The user's street address.
-     * @param suburb The user's suburb.
-     * @param city The user's city.
-     * @param country The user's country.
-     * @param postcode The user's postcode.
-     * @param model The Model object used to pass data to the view.
+     * @param streetAddress   The user's street address.
+     * @param suburb          The user's suburb.
+     * @param city            The user's city.
+     * @param country         The user's country.
+     * @param postcode        The user's postcode.
+     * @param model           The Model object used to pass data to the view.
      * @return The name of the Thymeleaf template to render: the profile page upon successful registration,
-     *         or the registration page with error messages and pre-filled inputs if validation fails.
+     * or the registration page with error messages and pre-filled inputs if validation fails.
      */
     @PostMapping("/register")
     public String submitRegistrationForm(HttpServletRequest request,
-            @RequestParam(name = "firstName") String firstName,
-            @RequestParam(name = "lastName") String lastName,
-            @RequestParam(name = "username") String email,
-            @RequestParam(name = "password") String password,
-            @RequestParam(name = "confirmPassword") String confirmPassword,
-            @RequestParam(name = "streetAddress") String streetAddress,
-            @RequestParam(name = "suburb") String suburb,
-            @RequestParam(name = "city") String city,
-            @RequestParam(name = "country") String country,
-            @RequestParam(name = "postcode") String postcode,
-            @RequestParam(name = "accountUsername") String username,
-            Model model) {
+                                         @RequestParam(name = "firstName") String firstName,
+                                         @RequestParam(name = "lastName") String lastName,
+                                         @RequestParam(name = "username") String email,
+                                         @RequestParam(name = "password") String password,
+                                         @RequestParam(name = "confirmPassword") String confirmPassword,
+                                         @RequestParam(name = "streetAddress") String streetAddress,
+                                         @RequestParam(name = "suburb") String suburb,
+                                         @RequestParam(name = "city") String city,
+                                         @RequestParam(name = "country") String country,
+                                         @RequestParam(name = "postcode") String postcode,
+                                         @RequestParam(name = "accountUsername") String username,
+                                         Model model) {
         logger.info("POST /register");
 
         boolean errored;
@@ -234,7 +234,7 @@ public class AccountController {
 
         errored = nameValidator.validateNames(firstName, lastName, model);
         boolean isNotUniqueUsername = accountService.isNotUniqueUsername(username.toLowerCase(), email.toLowerCase());
-        errored = nameValidator.isInvalidUsername(username, model, errored,isNotUniqueUsername);
+        errored = nameValidator.isInvalidUsername(username, model, errored, isNotUniqueUsername);
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, null, accountExists, false, false, true, false);
         errored = passwordValidator.validatePassword(password, confirmPassword, model, null, errored, false, false, accountExists, false, true, false);
@@ -247,7 +247,7 @@ public class AccountController {
             model.addAttribute("username", email);
             model.addAttribute("streetAddress", streetAddress);
             model.addAttribute("suburb", suburb);
-            model.addAttribute("city",city);
+            model.addAttribute("city", city);
             model.addAttribute("country", country);
             model.addAttribute("postcode", postcode);
             model.addAttribute("address", new nz.ac.canterbury.seng302.homehelper.entity.Address(streetAddress, suburb, city, country, postcode));
@@ -287,6 +287,7 @@ public class AccountController {
 
     /**
      * Gets register page to be displayed
+     *
      * @return thymeleaf registerPage HTML
      */
     @GetMapping("/confirmation")
@@ -294,9 +295,9 @@ public class AccountController {
         logger.info("GET /confirmation");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/main";
-        } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
+        } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")) {
             return "redirect:/login";
         }
 
@@ -335,6 +336,7 @@ public class AccountController {
 
     /**
      * Gets editPassword page to be displayed
+     *
      * @return thymeleaf editPasswordPage HTML
      */
     @GetMapping("/editPassword")
@@ -343,8 +345,8 @@ public class AccountController {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED") ) {
-            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
+            if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")) {
                 return "redirect:/confirmation";
             }
             return "redirect:/login";
@@ -430,6 +432,7 @@ public class AccountController {
 
     /**
      * Submits login form and validates user input     *
+     *
      * @param email    user's email
      * @param password user's password
      * @param model    model to pass data to the view
@@ -447,7 +450,7 @@ public class AccountController {
         boolean accountExists = accountService.accountExists(email);
         errored = emailValidator.validateEmail(email, errored, model, "", accountExists, false, false, false, true);
         if (!errored && accountExists) {
-            boolean isValidPasswordForAccount = accountService.isValidPassword(email,password);
+            boolean isValidPasswordForAccount = accountService.isValidPassword(email, password);
             errored = passwordValidator.validatePassword(password, "", model, null, errored, false, true, accountExists, isValidPasswordForAccount, false, false);
         }
         if (errored) {
@@ -470,13 +473,14 @@ public class AccountController {
 
     /**
      * Navigates to profile page
+     *
      * @return profile page
      */
     @GetMapping("/profile")
     public String profilePage(Model model) {
         logger.info("GET /profilePage");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")) {
             return "redirect:/confirmation";
         } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
@@ -484,7 +488,6 @@ public class AccountController {
 
         String username = authentication.getName();
         Account account = accountService.getAccountByEmail(username);
-        create_mock_subscribers(account);
         model.addAttribute("account", account);
         model.addAttribute("isUserStreaming", streamService.isUserStreaming(account.getId()));
         model.addAttribute("accountBalance", account.getWalletBalance());
@@ -493,39 +496,26 @@ public class AccountController {
         return "profilePage";
     }
 
-
-
     /**
-     * Create mock subscribers and subscribed users
-     * on the given account
-     * @param account account to attach users to
+     * Enables users to subscribe to other users
+     *
+     * @param id the account id that we are trying to subscribe to
+     * @return Boolean subscribed wrapped in a response entity
      */
-    public void create_mock_subscribers(Account account) {
-        List<Account> mockSubscribers = new ArrayList<>();
-        List<Account> mockSubscribedAccounts = new ArrayList<>();
+    @PostMapping("/subscribe")
+    public ResponseEntity<Map<String, Object>> subscribe(@RequestParam(name = "accountId") Long id) {
+        logger.info("POST subscribing to account {}", id);
 
-        for (int i = 1; i <= 6; i++) {
-            Account mock = new Account(
-                    "user" + i + "@example.com",
-                    "User" + i,
-                    "Mock",
-                    "password" + i,
-                    "mockuser" + i
-            );
-            mock.setConfirmed(true);
-            mock.setCreatedTimestamp(LocalDateTime.now().minusDays(i));
-            mock.setWalletBalance(100 * i);
+        String email = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountById(id);
+        Account loggedInAccount = accountService.getAccountByEmail(email);
+        accountService.subscribe(loggedInAccount, account);
+        Map<String, Object> response = new HashMap<>();
+        // checks if the account is contained in the subscribed list
+        response.put("subscribed", loggedInAccount.getSubscribedAccounts().stream()
+                .filter(a -> Objects.equals(a.getId(), account.getId())).toArray().length == 1);
 
-            // Set default profile picture or address if needed
-            mock.setProfilePicture("/images/add_profile_image.png");
-
-            // Add to lists
-            mockSubscribers.add(mock);
-            mockSubscribedAccounts.add(mock);
-        }
-
-        account.setSubscribers(mockSubscribers);
-        account.setSubscribedAccounts(mockSubscribedAccounts);
+        return ResponseEntity.ok(response);
     }
 
 
@@ -533,14 +523,16 @@ public class AccountController {
      * Navigates to another users public profile page
      * If viewing a private record, throw error
      * If viewing current users record, redirect to detailed profile controller
+     *
      * @param id id of user's profile to view
+     * @param fromPage the page the user came from (for back button functionality)
      * @return profile page
      */
     @GetMapping("/profile/{id}")
-    public String openOtherProfilePage(Model model, @PathVariable Long id) {
+    public String openOtherProfilePage(Model model, @PathVariable Long id, @RequestParam String fromPage) {
         logger.info("GET /profilePage/{id}");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED") ) {
+        if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")) {
             return "redirect:/confirmation";
         } else if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
@@ -557,16 +549,19 @@ public class AccountController {
         if (viewingAccount.getIsPrivate()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "You do not have permission to view this profile");
         }
+        boolean isSubscribed = accountService.isAlreadySubscribed(loggedInAccount, viewingAccount);
+        model.addAttribute("isSubscribed", isSubscribed);
 
+        model.addAttribute("fromPage", fromPage);
         model.addAttribute("account", viewingAccount);
         model.addAttribute("userOwnsAccount", false);
         return "profilePage";
     }
 
 
-
     /**
      * Uploads profile picture to user profile
+     *
      * @param file image file to be uploaded
      * @return error to be displayed or success message with no errors
      */
@@ -655,6 +650,7 @@ public class AccountController {
 
     /**
      * Gets forgot password page to be displayed
+     *
      * @return thymeleaf forgotPasswordPage HTML
      */
     @GetMapping("/forgotPassword")
@@ -668,8 +664,8 @@ public class AccountController {
     /**
      * Submits Password reset request form and validates user input
      *
-     * @param email    user's email
-     * @param model    model to pass data to the view
+     * @param email user's email
+     * @param model model to pass data to the view
      * @return thymeleaf forgotPasswordPage HTML
      */
     @PostMapping("/forgotPassword")
@@ -706,7 +702,8 @@ public class AccountController {
 
     /**
      * Gets reset password page to be displayed
-     * @param token reset password token of the user to reset
+     *
+     * @param token              reset password token of the user to reset
      * @param redirectAttributes passes error attribute to the login page
      * @return thymeleaf resetPasswordPage HTML
      */
@@ -725,10 +722,11 @@ public class AccountController {
 
     /**
      * Submits Password reset form
-     * @param token the user's unique password reset token
-     * @param newPassword the new password
-     * @param confirmPassword the new password confirmation
-     * @param model model to pass data to the view
+     *
+     * @param token              the user's unique password reset token
+     * @param newPassword        the new password
+     * @param confirmPassword    the new password confirmation
+     * @param model              model to pass data to the view
      * @param redirectAttributes passes error attribute to the login page
      * @return thymeleaf accountPage HTML if successful, resetPasswordPage HTML if errors
      */
@@ -749,7 +747,7 @@ public class AccountController {
         boolean errored = passwordValidator.validatePassword(newPassword, confirmPassword, model, account, false, false, false, false, false, true, true);
         if (errored) {
             model.addAttribute("user", account);
-            model.addAttribute( "token", token);
+            model.addAttribute("token", token);
             return "resetPasswordPage";
         }
 
@@ -767,6 +765,7 @@ public class AccountController {
 
     /**
      * Post mapping used by profile to allow user to easily update their privacy setting
+     *
      * @param accountId the account of the user toggling their account privacy
      * @return if toggling was a success and the new privacy boolean value
      */
