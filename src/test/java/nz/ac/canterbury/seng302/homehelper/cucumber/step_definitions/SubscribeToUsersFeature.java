@@ -6,6 +6,7 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,8 +29,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
 @Transactional
 public class SubscribeToUsersFeature {
-    @Autowired private MockMvc mockMvc;
-    @Autowired private AccountRepository accountRepository;
+    @Autowired
+    private MockMvc mockMvc;
+    @Autowired
+    private AccountRepository accountRepository;
 //    @Autowired private Acc
 
     private Account streamer;
@@ -53,6 +56,7 @@ public class SubscribeToUsersFeature {
                     "viewer_" + i
             );
             v.setProfilePicture("/images/profiles/viewer_" + i + ".png");
+            v.setIsPrivate(false);
             viewers.add(accountRepository.save(v));
         }
         for (Account v : viewers) {
@@ -86,15 +90,14 @@ public class SubscribeToUsersFeature {
     @Then("I should see a list of users \\(with usernames and profile pictures) that I have subscribed to")
     public void iShouldSeeAListOfUsersThatIHaveSubscribedTo() throws Exception {
         for (int i = 1; i <= 5; i++) {
-            if (!viewers.get(i - 1).getIsPrivate()) {
-                profilePageResult.andExpect(content().string(
-                        org.hamcrest.Matchers.containsString("/images/profiles/viewer_" + i + ".png")
-                ));
-                profilePageResult.andExpect(content().string(
-                        org.hamcrest.Matchers.containsString("@viewer_" + i)
-                ));
-            }
+            profilePageResult.andExpect(content().string(
+                    org.hamcrest.Matchers.containsString("/images/profiles/viewer_" + i + ".png")
+            ));
+            profilePageResult.andExpect(content().string(
+                    org.hamcrest.Matchers.containsString("@viewer_" + i)
+            ));
         }
+
     }
 
     @And("I click on one of the users in the list")
