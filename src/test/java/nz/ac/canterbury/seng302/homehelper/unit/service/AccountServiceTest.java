@@ -81,8 +81,8 @@ public class AccountServiceTest {
         Account capturedAccount = accountArgumentCaptor.getValue();
         Assertions.assertNotNull(capturedAccount);
         Assertions.assertEquals("john.doe@example.com", capturedAccount.getEmail());
-        Assertions.assertEquals("John", capturedAccount.getFName());
-        Assertions.assertEquals("Doe", capturedAccount.getLName());
+        Assertions.assertEquals("John",capturedAccount.getFName());
+        Assertions.assertEquals("Doe",capturedAccount.getLName());
         Assertions.assertNotEquals("P@ssword123", capturedAccount.getPassword());
 
         // validate timestamp is set and is recent \/
@@ -92,7 +92,7 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void getAccountTest_NullEmailGiven_NullReturned() {
+    public void getAccountTest_NullEmailGiven_NullReturned(){
         when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
         when(accountRepositorySpy.save(testAccount1)).thenReturn(testAccount1);
         when(accountRepositorySpy.save(testAccount2)).thenReturn(testAccount2);
@@ -107,7 +107,7 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void getAccountByEmailTest_EmptyEmailGiven_NullReturned() {
+    public void getAccountByEmailTest_EmptyEmailGiven_NullReturned(){
         when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
         when(accountRepositorySpy.save(testAccount1)).thenReturn(testAccount1);
         when(accountRepositorySpy.save(testAccount2)).thenReturn(testAccount2);
@@ -122,7 +122,7 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void getAccountTest_ValidEmailGiven_OneCorrectAccountReturned() {
+    public void getAccountTest_ValidEmailGiven_OneCorrectAccountReturned(){
         when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
         when(accountRepositorySpy.save(testAccount1)).thenReturn(testAccount1);
         when(accountRepositorySpy.save(testAccount2)).thenReturn(testAccount2);
@@ -139,7 +139,7 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void getAccountByEmailTest_InvalidEmailGiven_EmptyListReturned() {
+    public void getAccountByEmailTest_InvalidEmailGiven_EmptyListReturned(){
         when(accountRepositorySpy.findByEmail(testAccount1.getEmail())).thenReturn(testAccount1);
         when(accountRepositorySpy.save(testAccount1)).thenReturn(testAccount1);
         when(accountRepositorySpy.save(testAccount2)).thenReturn(testAccount2);
@@ -166,7 +166,7 @@ public class AccountServiceTest {
     }
 
     @Test
-    public void updateAccount_validValues_AccountUpdated() {
+    public void updateAccount_validValues_AccountUpdated(){
         String newFirstName = "Sandra";
         String newLastName = "Perry";
         String newEmail = "Sandra@Perry.com";
@@ -178,7 +178,7 @@ public class AccountServiceTest {
 
         accountService.updateAccount(newFirstName, newLastName, newEmail, EMAIL_1, USERNAME, address);
 
-        Account returnedAccount = new Account(newEmail, newFirstName, newLastName, PASSWORD_1, USERNAME);
+        Account returnedAccount = new Account(newEmail, newFirstName, newLastName, PASSWORD_1,  USERNAME);
         returnedAccount.setAddress(address);
         when(accountRepositorySpy.findByEmail(newEmail)).thenReturn(returnedAccount);
 
@@ -375,6 +375,57 @@ public class AccountServiceTest {
         assertTrue(results.get(0).getUsername().equals("spikyhair"));
         assertTrue(results.get(1).getUsername().equals("spikyhair1"));
     }
+
+    @Test
+    void testSubscribedToAccountLogic_UserIsNotSubscribedToAccount_FunctionReturnsFalse() {
+        Account mockAccount1 = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
+        Account mockAccount2 = new Account(EMAIL_2, FIRST_NAME_2, LAST_NAME_2, PASSWORD_2, USERNAME1);
+        assertTrue(mockAccount1.getSubscribers().isEmpty());
+        assertTrue(mockAccount2.getSubscribers().isEmpty());
+        assertTrue(mockAccount1.getSubscribedAccounts().isEmpty());
+        assertTrue(mockAccount2.getSubscribedAccounts().isEmpty());
+        assertFalse(accountService.isAlreadySubscribed(mockAccount1, mockAccount2));
+    }
+    @Test
+    void testSubscribedToAccountLogic_UserIsSubscribedToAccount_FunctionReturnsTrue() {
+        Account mockAccount1 = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
+        Account mockAccount2 = new Account(EMAIL_2, FIRST_NAME_2, LAST_NAME_2, PASSWORD_2, USERNAME1);
+        assertTrue(mockAccount1.getSubscribers().isEmpty());
+        assertTrue(mockAccount2.getSubscribers().isEmpty());
+        assertTrue(mockAccount1.getSubscribedAccounts().isEmpty());
+        assertTrue(mockAccount2.getSubscribedAccounts().isEmpty());
+        mockAccount1.addSubscriber(mockAccount2);
+        mockAccount2.addSubscriber(mockAccount1);
+        assertTrue(accountService.isAlreadySubscribed(mockAccount1, mockAccount2));
+    }
+
+    @Test
+    void testSubscribeToAccountLogic_SubscribeToAUser_UserIsSubscribed() {
+        Account mockAccount1 = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
+        Account mockAccount2 = new Account(EMAIL_2, FIRST_NAME_2, LAST_NAME_2, PASSWORD_2, USERNAME1);
+        mockAccount1.setId(1L);
+        mockAccount2.setId(2L);
+        assertFalse(accountService.isAlreadySubscribed(mockAccount1, mockAccount2));
+        accountService.subscribe(mockAccount1, mockAccount2);
+        assertTrue(accountService.isAlreadySubscribed(mockAccount1, mockAccount2));
+        assertFalse(mockAccount1.getSubscribedAccounts().isEmpty());
+    }
+
+    @Test
+    void testSubscribeToAccountLogic_SubscribeToAUserWhenAlreadySubscribed_UserIsNotSubscribedAgain() {
+        Account mockAccount1 = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
+        Account mockAccount2 = new Account(EMAIL_2, FIRST_NAME_2, LAST_NAME_2, PASSWORD_2, USERNAME1);
+        mockAccount1.setId(1L);
+        mockAccount2.setId(2L);
+        assertFalse(accountService.isAlreadySubscribed(mockAccount1, mockAccount2));
+        accountService.subscribe(mockAccount1, mockAccount2);
+        assertTrue(accountService.isAlreadySubscribed(mockAccount1, mockAccount2));
+        assertEquals(1, mockAccount1.getSubscribedAccounts().size());
+        //subscribe again
+        accountService.subscribe(mockAccount1, mockAccount2);
+        assertEquals(1, mockAccount1.getSubscribedAccounts().size());
+    }
+
 
     @Test
     void testFindPublicUsersBySearchQuery_NoUsersAreFound_EmptyListIsReturned() {

@@ -54,8 +54,6 @@ function pauseStreamForError() {
         window.localVideoTrack.setEnabled(false);
         if (!window.isMuted) {
             toggleMute();
-        } else {
-            mutedPriorToPause = true;
         }
         muteButton.disabled = true;
     }
@@ -315,6 +313,7 @@ function handleWebSocketMessageStreamer(message) {
 
         case 'new-donation':
             // TODO: do something with the new donation
+            handleDonation(message)
             break;
 
         default:
@@ -362,6 +361,7 @@ function handleStreamEnd() {
     }
 }
 
+
 function stopStreamingWebsocket() {
     if (websocket) {
         sendMessage({
@@ -401,6 +401,14 @@ function monitorMediaTracks() {
             }
         });
     });
+}
+
+function handleDonation(message) {
+    const amount = message.amount
+    const username = message.donorUsername
+    const donationMessage = message.message
+    console.log(amount + " " + username + " " + donationMessage)
+    window.displayDonationOverlay(amount, username, donationMessage)
 }
 
 // Initialize when page loads

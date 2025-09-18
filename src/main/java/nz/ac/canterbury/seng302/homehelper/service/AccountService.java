@@ -432,6 +432,30 @@ public class AccountService {
     }
 
     /**
+     * Subscribe to a user by first checking we aren't already subscribed and then adding the subscribed user to subscribed list and subscriber to the subscribed account's list.
+     */
+    public void subscribe(Account currentUser, Account accountToSubscribeTo) {
+        boolean alreadySubscribed = isAlreadySubscribed(currentUser, accountToSubscribeTo);
+        if (!alreadySubscribed && (!Objects.equals(currentUser.getId(), accountToSubscribeTo.getId()))) {
+            accountToSubscribeTo.addSubscriber(currentUser);
+            currentUser.addSubscribedAccount(accountToSubscribeTo);
+            ACCOUNT_REPOSITORY.save(accountToSubscribeTo);
+            ACCOUNT_REPOSITORY.save(currentUser);
+        }
+    }
+
+    /**
+     * returns true if the subscriber is already on the subscribed list of the other account
+     * @param subscriber logged in user's account
+     * @param accountToSubscribeTo user to subscribe to
+     * @return true if already subscribed
+     */
+    public boolean isAlreadySubscribed(Account subscriber, Account accountToSubscribeTo) {
+        return accountToSubscribeTo.getSubscribers().stream().anyMatch(a -> Objects.equals(a.getId(), subscriber.getId()));
+    }
+
+
+    /**
      * Searches for public users whose usernames match the given query (case-insensitive).
      * @param query
      * @return list of accounts with matching usernames (alphabetically ascending by username).

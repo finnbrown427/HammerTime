@@ -35,6 +35,7 @@ import java.time.LocalDate;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -153,6 +154,8 @@ public class AccountControllerTest {
         Mockito.when(account.getEmail()).thenReturn("john.doe@example.com");
         Mockito.when(account.getCreatedTimestamp()).thenReturn(LocalDate.of(2025, 1, 1));
 
+        Mockito.when(accountService.getAccountById(1L)).thenReturn(account);
+
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
         Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
@@ -174,6 +177,8 @@ public class AccountControllerTest {
         Mockito.when(account.getLName()).thenReturn(null);
         Mockito.when(account.getEmail()).thenReturn("john.doe@example.com");
         Mockito.when(account.getCreatedTimestamp()).thenReturn(LocalDate.of(2025, 1, 1));
+
+        Mockito.when(accountService.getAccountById(1L)).thenReturn(account);
 
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
@@ -197,6 +202,8 @@ public class AccountControllerTest {
         Mockito.when(account.getEmail()).thenReturn("jòhn.doe@example.com");
         Mockito.when(account.getCreatedTimestamp()).thenReturn(LocalDate.of(2025, 1, 1));
 
+        Mockito.when(accountService.getAccountById(1L)).thenReturn(account);
+
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
         Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
@@ -214,6 +221,8 @@ public class AccountControllerTest {
 
     @Test
     void noUserProvided_profileNavigatedTo_HtmlReflectsDetails() {
+        Mockito.when(accountService.getAccountById(1L)).thenReturn(account);
+
         Mockito.when(securityContext.getAuthentication()).thenReturn(authentication);
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
         Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
@@ -301,6 +310,22 @@ public class AccountControllerTest {
     }
 
     @Test
+    void testSubmitForm_invalidEmojiInFirstName_returnRegistrationPageLoginUnsuccessful() {
+        String userDetails = accountController.submitRegistrationForm(request, "hidden😀emoji", LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, USERNAME, model);
+        verify(model).addAttribute("firstNameError", "First name must only include letters, spaces, hyphens or apostrophes");
+        verify(model).addAttribute("firstNameClass", "is-invalid");
+        verify(model).addAttribute("firstName", "hidden😀emoji");
+        verify(model).addAttribute("lastName", LAST_NAME);
+        verify(model).addAttribute("username", VALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
+        verify(model).addAttribute("country", VALID_COUNTRY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
+        assertEquals("registrationPage", userDetails);
+    }
+
+    @Test
     void testSubmitForm_firstNameTooLong_returnRegistrationPageLoginUnsuccessful() {
         String userDetails = accountController.submitRegistrationForm(request, LONG_NAME, LAST_NAME, VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, USERNAME, model);
         verify(model).addAttribute("firstNameError", "First name must be 64 characters long or less");
@@ -323,6 +348,22 @@ public class AccountControllerTest {
         verify(model).addAttribute("lastNameClass", "is-invalid");
         verify(model).addAttribute("firstName", VALID_FIRST_NAME);
         verify(model).addAttribute("lastName", INVALID_CHARACTER_NAME);
+        verify(model).addAttribute("username", VALID_EMAIL);
+        verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
+        verify(model).addAttribute("suburb", VALID_SUBURB);
+        verify(model).addAttribute("city", VALID_CITY);
+        verify(model).addAttribute("country", VALID_COUNTRY);
+        verify(model).addAttribute("postcode", VALID_POSTCODE);
+        assertEquals("registrationPage", userDetails);
+    }
+
+    @Test
+    void testSubmitForm_invalidEmojiInLastName_returnRegistrationPageLoginUnsuccessful() {
+        String userDetails = accountController.submitRegistrationForm(request, VALID_FIRST_NAME, "hidden😀emoji", VALID_EMAIL, VALID_PASSWORD, VALID_PASSWORD,VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, USERNAME, model);
+        verify(model).addAttribute("lastNameError", "Last name must only include letters spaces, hyphens or apostrophes");
+        verify(model).addAttribute("lastNameClass", "is-invalid");
+        verify(model).addAttribute("firstName", VALID_FIRST_NAME);
+        verify(model).addAttribute("lastName", "hidden😀emoji");
         verify(model).addAttribute("username", VALID_EMAIL);
         verify(model).addAttribute("streetAddress", VALID_STREET_ADDRESS);
         verify(model).addAttribute("suburb", VALID_SUBURB);
@@ -656,8 +697,15 @@ public class AccountControllerTest {
                         "firstNameError", "First name cannot be empty", "firstNameClass"
                 ),
                 Arguments.of(
+                        "hidden😀emoji", LAST_NAME, VALID_EMAIL, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, USERNAME,
+                        "firstNameError", "First name must only include letters, spaces, hyphens or apostrophes", "firstNameClass"
+                ),
+                Arguments.of(
                         INVALID_CHARACTER_NAME, LAST_NAME, VALID_EMAIL, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, USERNAME,
                         "firstNameError", "First name must only include letters, spaces, hyphens or apostrophes", "firstNameClass"
+                ),   Arguments.of(
+                        VALID_FIRST_NAME, "hidden😀emoji", VALID_EMAIL, VALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, USERNAME,
+                        "lastNameError", "Last name must only include letters spaces, hyphens or apostrophes", "lastNameClass"
                 ),
                 Arguments.of(
                         VALID_FIRST_NAME, LAST_NAME, VALID_EMAIL, INVALID_STREET_ADDRESS, VALID_SUBURB, VALID_CITY, VALID_COUNTRY, VALID_POSTCODE, USERNAME,
@@ -1009,7 +1057,7 @@ public class AccountControllerTest {
        when(request.getContextPath()).thenReturn("");
 
         ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(file, request);
-        assertEquals("Image must be of type png, jpg or svg", response.getBody().get("error"));
+        assertEquals("Image must be of type png, jpg or svg", Objects.requireNonNull(response.getBody()).get("error"));
     }
 
     @Test
@@ -1030,7 +1078,7 @@ public class AccountControllerTest {
         when(request.getContextPath()).thenReturn("");
 
         ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(file, request);
-        assertEquals("Image must be less than 10MB", response.getBody().get("error"));
+        assertEquals("Image must be less than 10MB", Objects.requireNonNull(response.getBody()).get("error"));
     }
 
     @Test
@@ -1050,7 +1098,7 @@ public class AccountControllerTest {
         when(request.getContextPath()).thenReturn("");
 
         ResponseEntity<Map<String, String>> response = accountController.uploadProfilePicture(emptyFile, request);
-        assertEquals("No file uploaded", response.getBody().get("error"));
+        assertEquals("No file uploaded", Objects.requireNonNull(response.getBody()).get("error"));
     }
 
     @Test
