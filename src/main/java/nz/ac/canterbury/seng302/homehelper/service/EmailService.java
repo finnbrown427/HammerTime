@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -82,6 +83,20 @@ public class EmailService {
         String content = "Your top up was successful" +
                 "<br><br>Top up amount: " + String.format("$%.2f", (double) topUpAmount)
                 + "<br>New Balance: " + String.format("$%.2f", (double) balance);
+        sendEmail(email, subject, content);
+    }
+
+    /**
+     * Formats and sends a notification about a public renovation record
+     * @param email users email address
+     * @param subscribedUsername user who made the renovation record public
+     * @param publicRecord the newly public renovation record
+     * @throws MessagingException exception
+     */
+    @Async
+    public void sendRenovationPublicEmail(String email, String subscribedUsername, RenovationRecord publicRecord) throws MessagingException {
+        String subject = "User " + subscribedUsername + " has made a new renovation record";
+        String content = publicRecord.getName() + "<br>" + publicRecord.getRenovationDescription();
         sendEmail(email, subject, content);
     }
 

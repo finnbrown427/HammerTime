@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import jakarta.mail.MessagingException;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validation.*;
@@ -30,6 +31,7 @@ public class RenovationFormController {
     private final AddressService addressService;
     private final RoomService roomService;
     private final TaskService taskService;
+    private final EmailService emailService;
     private final AuthenticationService authenticationService = new AuthenticationService();
 
     private final String nameValidityRegex = "[\\p{L}\\d\\s'-]*$"; //Allowed characters
@@ -47,12 +49,13 @@ public class RenovationFormController {
 
     @Autowired
     public RenovationFormController(RenovationRecordService renovationRecordService, AccountService accountService, RoomService roomService,
-                                    TaskService taskService, AddressService addressService) {
+                                    TaskService taskService, AddressService addressService, EmailService emailService) {
         this.renovationRecordService = renovationRecordService;
         this.accountService = accountService;
         this.roomService = roomService;
         this.taskService = taskService;
         this.addressService = addressService;
+        this.emailService = emailService;
     }
 
     /**
@@ -756,8 +759,19 @@ public class RenovationFormController {
         return "taskDetailsPage";
     }
 
-//    @GetMapping("/toggleRenovationVisibility/{id}")
-//    public void sendEmailAfterToggle(@PathVariable("id") Long id){
-//        Long id = 12;
-//    }
+    /**
+     * Send all subscribers of a user a notification about a renovation record
+     * @param id id of renovation record
+     */
+    @PostMapping("/toggleRenovationVisibility/{id}")
+    public void sendEmailAfterToggle(@PathVariable("id") Long id) throws MessagingException {
+        String accountEmail = accountService.getCurrentUserEmail();
+        Account account = accountService.getAccountByEmail(accountEmail);
+        RenovationRecord publicRecord = renovationRecordService.getRenovationRecordById(id);
+        List<Account> listOfSubscribers = accountService.getAccountSubscribers(account.getId());
+        for(Account subscriber : listOfSubscribers){
+            emailService.sendRenovationPublicEmail(subscriber.getEmail(),account.getUsername(),
+                    publicRecord );
+        }
+    }
 }
