@@ -12,6 +12,7 @@ import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -506,7 +507,7 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
         String messageText = message.getContent();
         String username = message.getSender().getUsername();
         String profilePicture = message.getSender().getProfilePicture();
-        String timestamp = String.format("%02d:%02d", message.getCreatedAt().getHour(), message.getCreatedAt().getMinute());
+        String timestamp = message.getCreatedAt().toString();
 
         Set<WebSocketSession> viewers = streamViewers.get(streamId.toString());
         WebSocketSession streamer = streamers.get(streamId.toString());

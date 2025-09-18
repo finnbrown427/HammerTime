@@ -33,6 +33,16 @@ function displayChatMessage(username, message, timestamp, profilePicture) {
     const container = document.getElementById('chatMessagesContainer');
     const mobileContainer = document.getElementById('mobileChatMessagesContainer');
 
+    // formatting timestamp, if same day show only time, else show date and time
+    const messageDate = new Date(timestamp);
+    const now = new Date();
+    let formattedTime = '';
+    if (messageDate.toDateString() === now.toDateString()) {
+        formattedTime = messageDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } else {
+        formattedTime = messageDate.toLocaleDateString() + ' ' + messageDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
     if (!container || !mobileContainer) {
         return;
     }
@@ -48,7 +58,7 @@ function displayChatMessage(username, message, timestamp, profilePicture) {
                     <img class="chat-avatar" src="${joinPaths(contextPath, profilePicture)}" alt="images/eye-fill.svg"/>
                     <span class="chat-username">${username}</span>
                 </div>
-                <span class="chat-time">${timestamp}</span>
+                <span class="chat-time">${formattedTime}</span>
             </div>
             <div class="chat-content">${message}</div>
         </div>

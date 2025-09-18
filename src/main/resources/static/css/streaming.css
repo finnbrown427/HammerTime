@@ -521,7 +521,6 @@
 }
 
 .mobile-chat-container {
-    width: fit-content;
     min-width: 320px;
     border: none;
     max-height: 400px;
