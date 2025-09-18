@@ -495,6 +495,12 @@ public class StreamController {
         return ResponseEntity.ok().build();
     }
 
+    /**
+     * Sends a chat message to a livestream and saves it for persistence
+     * @param streamId the ID of the livestream to which the message will be sent
+     * @param message the content of the chat message to be sent
+     * @return a {@link ResponseEntity} with a status code that indicates the result of the operation
+     */
     @PostMapping("/stream/{streamId}/chat")
     @ResponseBody
     public ResponseEntity<Void> sendMessage(@PathVariable Long streamId, @RequestParam String message) {

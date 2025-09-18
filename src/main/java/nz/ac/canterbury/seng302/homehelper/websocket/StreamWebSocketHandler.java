@@ -38,7 +38,6 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
      * It can be used to initialize resources or send a welcome message.
      * @param session The WebSocket session that was opened.
      * @param message The message sent by the client.
-     * @throws Exception If an error occurs during the connection setup.
      */
     @Override
     public void handleTextMessage(WebSocketSession session, TextMessage message) {
