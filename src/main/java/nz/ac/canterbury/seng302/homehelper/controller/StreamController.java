@@ -550,7 +550,7 @@ public class StreamController {
     }
 
     /**
-     * Handles donations made by the streamer to themselves.
+     * Handles donations made to the streamer.
      * Adds the donation amount to the streamer's wallet balance.
      * @param username Username of the streamer (todo in message overlay or donation history)
      * @param amount Amount to be added to the streamer's balance

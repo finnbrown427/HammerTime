@@ -129,13 +129,14 @@ public class StreamControllerTest {
     }
 
     @Test
-    void testEndStream_validStreamIdThatExists_RedirectedToStartLivestreamPage() {
+    void testEndStream_validStreamIdThatExists_RedirectedToMainPage() {
         long streamId = 1L;
 
+        when(streamServiceSpy.userOwnsStream(accountId, streamId)).thenReturn(true);
         doNothing().when(streamServiceSpy).endStream(streamId);
 
         String viewName = streamController.stopStream(streamId, httpServletRequest);
-        Assertions.assertEquals("redirect:/startLivestream", viewName);
+        Assertions.assertEquals("redirect:/main", viewName);
     }
 
     @Test
@@ -297,4 +298,127 @@ public class StreamControllerTest {
         Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
         verify(streamServiceSpy).addDonationToStream(streamId, amount, "Great stream!", donor);
     }
+
+    @Test
+    void testDonate_ValidAmountValidStream_WalletUpdatedAndDonationAdded() {
+        long streamId = 2L;
+        long amount = 10L;
+        String donationMessage = "Great stream!";
+
+        Livestream livestream = mock(Livestream.class);
+        Account donor = mock(Account.class);
+        when(donor.getId()).thenReturn(accountId);
+
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
+        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
+        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(donor);
+
+        doNothing().when(accountServiceSpy).updateWalletBalance(anyLong(), anyLong());
+        doNothing().when(streamServiceSpy).addDonationToStream(streamId, amount, donationMessage, donor);
+
+        ResponseEntity<Void> response = streamController.donate(streamId, amount, donationMessage);
+
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(accountServiceSpy).updateWalletBalance(accountId, -amount * 100); // negative for deduction, converted to cents
+        verify(streamServiceSpy).addDonationToStream(streamId, amount, donationMessage, donor);
+    }
+
+    @Test
+    void testHandleStreamerSideDonation_StreamDoesNotExist_ReturnsNotFound() {
+        long streamId = 99L;
+        String username = "streamer";
+        String amount = "100";
+        String message = "Thanks for donating!";
+
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(null);
+
+        ResponseEntity<Void> response = streamController.handleStreamerSideDonation(streamId, username, amount, message);
+
+        Assertions.assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        verify(streamServiceSpy, never()).updateStreamerBalance(any(Account.class), anyInt());
+    }
+
+    @Test
+    void testHandleStreamerSideDonation_StreamerAccountNull_ReturnsNotFound() {
+        long streamId = 99L;
+        String username = "streamer";
+        String amount = "100";
+        String message = "Thanks for donating!";
+
+        Livestream livestream = mock(Livestream.class);
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
+        when(livestream.getAccount()).thenReturn(null);
+
+        ResponseEntity<Void> response = streamController.handleStreamerSideDonation(streamId, username, amount, message);
+
+        Assertions.assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        verify(streamServiceSpy, never()).updateStreamerBalance(any(), anyInt());
+    }
+
+    @Test
+    void testHandleStreamerSideDonation_InvalidAmountFormat_ThrowsException() {
+        long streamId = 5L;
+        String username = "streamer";
+        String amount = "notanumber";
+        String message = "Thanks for donating!";
+
+        Livestream livestream = mock(Livestream.class);
+        Account streamer = mock(Account.class);
+
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
+        when(livestream.getAccount()).thenReturn(streamer);
+
+        Assertions.assertThrows(NumberFormatException.class, () -> {
+            streamController.handleStreamerSideDonation(streamId, username, amount, message);
+        });
+        verify(streamServiceSpy, never()).updateStreamerBalance(any(), anyInt());
+    }
+
+    @Test
+    void testHandleStreamerSideDonation_NegativeAmount_ThrowsException() {
+        long streamId = 5L;
+        String username = "streamer";
+        String amount = "-50";
+        String message = "Negative donation";
+
+        Livestream livestream = mock(Livestream.class);
+        Account streamer = mock(Account.class);
+
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
+        when(livestream.getAccount()).thenReturn(streamer);
+
+        doThrow(new IllegalArgumentException("Amount to add cannot be negative or zero"))
+                .when(streamServiceSpy).updateStreamerBalance(streamer, Integer.parseInt(amount));
+
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            streamController.handleStreamerSideDonation(streamId, username, amount, message);
+        });
+        verify(streamServiceSpy).updateStreamerBalance(streamer, Integer.parseInt(amount));
+    }
+
+    @Test
+    void testHandleStreamerSideDonation_SuccessfulDonation_WalletUpdated() {
+        long streamId = 5L;
+        String username = "streamer";
+        String amount = "100";
+        String message = "Thanks for donating!";
+
+        Livestream livestream = mock(Livestream.class);
+        Account streamer = mock(Account.class);
+        when(streamer.getWalletBalance()).thenReturn(50);
+
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
+        when(livestream.getAccount()).thenReturn(streamer);
+
+        doNothing().when(streamServiceSpy).updateStreamerBalance(streamer, Integer.parseInt(amount));
+
+        ResponseEntity<Void> response = streamController.handleStreamerSideDonation(streamId, username, amount, message);
+
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(streamServiceSpy).updateStreamerBalance(streamer, Integer.parseInt(amount));
+        verify(streamServiceSpy, times(1)).getStreamById(streamId);
+        verify(livestream, times(1)).getAccount();
+    }
+    
+
 }
