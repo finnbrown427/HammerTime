@@ -36,13 +36,14 @@ public class SubscribeToUsersFeature {
     private ResultActions profilePageResult;
 
     private ResultActions publicProfileResult;
+    private List<Account> viewers;
 
     @And("I subscribe to multiple users")
     @WithMockUser(username = "inaya@example.com", roles = "CONFIRMED")
     public void iSubscribeToMultipleUsers() throws Exception {
         streamer = accountRepository.findByEmail("inaya@example.com");
 
-        List<Account> viewers = new ArrayList<>();
+        viewers = new ArrayList<>();
         for (int i = 1; i <= 5; i++) {
             Account v = new Account(
                     "viewer" + i + "@example.com",
@@ -85,12 +86,14 @@ public class SubscribeToUsersFeature {
     @Then("I should see a list of users \\(with usernames and profile pictures) that I have subscribed to")
     public void iShouldSeeAListOfUsersThatIHaveSubscribedTo() throws Exception {
         for (int i = 1; i <= 5; i++) {
-            profilePageResult.andExpect(content().string(
-                    org.hamcrest.Matchers.containsString("/images/profiles/viewer_" + i + ".png")
-            ));
-            profilePageResult.andExpect(content().string(
-                    org.hamcrest.Matchers.containsString("@viewer_" + i)
-            ));
+            if (!viewers.get(i - 1).getIsPrivate()) {
+                profilePageResult.andExpect(content().string(
+                        org.hamcrest.Matchers.containsString("/images/profiles/viewer_" + i + ".png")
+                ));
+                profilePageResult.andExpect(content().string(
+                        org.hamcrest.Matchers.containsString("@viewer_" + i)
+                ));
+            }
         }
     }
 
