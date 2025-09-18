@@ -325,13 +325,13 @@
                         </div>
                     </div>
                         <div class="tab-pane fade" id="chatContent" role="tabpanel" aria-labelledby="chat-tab">
-                            <div th:insert="~{fragments/liveChat :: liveChatMobile(${chatMessages})}" th:remove="tag"></div>
+                            <div th:insert="~{fragments/liveChat :: liveChatMobile}" th:remove="tag"></div>
                         </div>
                 </div>
             </div>
         </div>
 </div>
-    <div th:insert="~{fragments/liveChat :: liveChat(${chatMessages})}" th:remove="tag"></div>
+    <div th:insert="~{fragments/liveChat :: liveChat}" th:remove="tag"></div>
 </div>
 </body>
 </html>

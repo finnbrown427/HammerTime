@@ -368,7 +368,15 @@ public class StreamController {
             model.addAttribute("agoraError", "Could not generate broadcasting token");
         }
 
-        // todo load previous chats
+        model.addAttribute("previousChats", currentLivestream.getMessages().stream()
+                .map(msg -> Map.of(
+                        "username", msg.getSender().getUsername(),
+                        "message", msg.getContent(),
+                        "timestamp", msg.getCreatedAt(),
+                        "profilePic", msg.getSender().getProfilePicture()
+                ))
+                .collect(Collectors.toList()));
+
         return "activeLivestreamPage";
     }
 

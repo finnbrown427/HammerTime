@@ -534,7 +534,7 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
                             "type", "chat-message",
                             "streamId", streamId,
                             "username", username,
-                            "text", message,
+                            "text", messageText,
                             "timestamp", timestamp,
                             "profilePicture", profilePicture
                     ))));

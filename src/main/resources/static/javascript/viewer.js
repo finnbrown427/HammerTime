@@ -2,6 +2,8 @@ let websocket = null;
 let currentStreamId = streamId;
 let hasEnded = false;
 
+window.streamWebSocket = null;
+
 // Initialize viewer
 function initialiseViewer() {
     try {
@@ -21,7 +23,7 @@ function connectWebSocket() {
     const wsUrl = `${protocol}//${window.location.host}${websocketPath}`;
 
     websocket = new WebSocket(wsUrl);
-
+    window.streamWebSocket = websocket;
 
     websocket.onopen = function() {
         // join the stream
@@ -45,8 +47,7 @@ function connectWebSocket() {
     };
 
     websocket.onclose = function() {
-
-
+        window.streamWebSocket = null;
         // Attempt to reconnect after a short delay
         setTimeout(() => {
             connectWebSocket();

@@ -12,6 +12,12 @@ const pausedOverlay = document.getElementById('livestream-paused');
 const videoPreview = document.getElementById('videoPreview');
 let amMuted = false;
 
+let websocket = null;
+let currentStreamId = streamId;
+
+// Expose websocket to global scope
+window.streamWebSocket = null;
+
 function updateServerStreamIsErrored(isErrored) {
     fetch(setIsErroredPath, {
         method: 'POST',
@@ -222,9 +228,6 @@ function updateStreamTimer() {
     document.querySelector('.stream-timer').textContent = formattedTime;
 }
 
-let websocket = null;
-let currentStreamId = streamId;
-
 function startStreaming() {
     if (!currentStreamId) {
         return;
@@ -240,8 +243,7 @@ function connectWebSocket() {
     const wsUrl = `${protocol}//${window.location.host}${websocketPath}`;
 
     websocket = new WebSocket(wsUrl);
-    window.websocket = websocket;
-    window.currentStreamId = currentStreamId;
+    window.streamWebSocket = websocket;
 
     websocket.onopen = function() {
 
@@ -262,6 +264,7 @@ function connectWebSocket() {
     };
 
     websocket.onclose = function() {
+        window.streamWebSocket = null;
         setTimeout(() => {
             connectWebSocket();
         }, 2000);
@@ -294,6 +297,11 @@ function handleWebSocketMessageStreamer(message) {
         case "stream-pause-end":
             handleStreamEnd();
             updateViewerCount(0);
+            break;
+        case 'chat-message':
+            if (window.displayChatMessage) {
+                window.displayChatMessage(message.username, message.text, message.timestamp, message.profilePicture);
+            }
             break;
 
         default:
@@ -345,6 +353,8 @@ function stopStreamingWebsocket() {
         });
         websocket.close();
         websocket = null;
+
+        window.streamWebSocket = null;
     }
 }
 

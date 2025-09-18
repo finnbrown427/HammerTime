@@ -1,18 +1,13 @@
+let currentWebSocket = null;
 
 function initializeChat() {
-    // Use the existing websocket from viewer.js
-    if (!websocket || websocket.readyState !== WebSocket.OPEN) {
+    currentWebSocket = window.streamWebSocket
+
+    if (!currentWebSocket || currentWebSocket.readyState !== WebSocket.OPEN) {
         setTimeout(initializeChat, 1000);
         return;
     }
 
-}
-
-function sendChatMessage(message) {
-    if (websocket && websocket.readyState === WebSocket.OPEN) {
-        websocket.send(JSON.stringify(message));
-    } else {
-    }
 }
 
 // from chatGPT to fix path joining issues
@@ -123,7 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
 function sendChat(input) {
     const message = input.value.trim();
 
-    if (message && websocket && currentStreamId) {
+    if (message && currentWebSocket && currentStreamId) {
         fetch(sendChatMessageUrl, {
             method: 'POST',
             headers: {

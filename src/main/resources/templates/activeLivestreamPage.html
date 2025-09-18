@@ -171,7 +171,7 @@
 
             </div>
                 <div class="tab-pane fade" id="chatContent" role="tabpanel" aria-labelledby="chat-tab">
-                    <div th:insert="~{fragments/liveChat :: liveChatMobile(${chatMessages})}" th:remove="tag"></div>
+                    <div th:insert="~{fragments/liveChat :: liveChatMobile}" th:remove="tag"></div>
                 </div>
         </div>
 
@@ -197,17 +197,33 @@
         </div>
     </div>
 </div>
-    <div th:insert="~{fragments/liveChat :: liveChat(${chatMessages})}" th:remove="tag"></div>
+    <div th:insert="~{fragments/liveChat :: liveChat}" th:remove="tag"></div>
 
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script th:inline="javascript">
     /*<![CDATA[*/
     const streamStartTime = /*[[${livestream.startTime}]]*/ null;
+    const sendChatMessageUrl = /*[[@{/stream/{streamId}/chat(streamId=${livestream.id})}]]*/ '';
+    const streamId = /*[[${streamId}]]*/ '';
+    const currentStreamId = streamId;
+    const contextPath = /*[[@{/}]]*/ '';
     /*]]>*/
 </script>
 <!-- JavaScript to toggle the search form visibility -->
 <script th:src="@{/javascript/searchBar.js}"> </script>
 <script type="module" th:src="@{/javascript/streaming.js}"></script>
+
+<script th:src="@{/javascript/livechat.js}"></script>
+<script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", function() {
+        const chatMessages = /*[[${previousChats}]]*/ [];
+
+        chatMessages.forEach(message => {
+            // Check if sender exists to avoid errors
+            displayChatMessage(message.username, message.message, message.timestamp, message.profilePic);
+        });
+    });
+</script>
 
 <script type="module" th:src="@{/javascript/makeTabsTabbable.js}"></script>
 
@@ -225,7 +241,6 @@
         uid: 0 // Will be auto-generated
     };
 
-    const streamId = /*[[${streamId}]]*/ '';
     const websocketPath = /*[[@{/ws/stream}]]*/ '';
     const eyeImagePath = /*[[@{/images/eye-fill.svg}]]*/ '';
 
