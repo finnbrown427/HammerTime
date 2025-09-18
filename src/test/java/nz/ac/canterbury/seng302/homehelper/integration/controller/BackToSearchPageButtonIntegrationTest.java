@@ -70,6 +70,8 @@ class BackToSearchPageButtonIntegrationTest {
         accountRepository.save(account);
         Mockito.when(accountService.getCurrentUserEmail()).thenReturn(ACCOUNT_EMAIL);
         Mockito.when(accountService.getAccountByEmail(ACCOUNT_EMAIL)).thenReturn(account);
+        Mockito.when(accountService.isUserLoggedIn()).thenReturn(true);
+        Mockito.when(accountService.checkRenovationRecordBelongsToUser(Mockito.any(Account.class), Mockito.any(Long.class))).thenReturn(false);
     }
 
     private void addTestPublicData(Account account) {

@@ -2,7 +2,6 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 
 import nz.ac.canterbury.seng302.homehelper.validation.StreamValidator;
@@ -395,7 +394,15 @@ public class StreamController {
         if (currentLivestream == null) {
             return "redirect:/discoverLivestream";
         }
-        Account account =accountService.getAccountByEmail(accountService.getCurrentUserEmail());
+        Account account = accountService.getAccountByEmail(accountService.getCurrentUserEmail());
+        Account streamerAccount = currentLivestream.getAccount();
+
+        if (account.getId() == streamerAccount.getId()){
+            model.addAttribute("ownsStream", true);
+        }
+
+        boolean isAlreadySubscribed = accountService.isAlreadySubscribed(account, streamerAccount);
+        model.addAttribute("isSubscribed", isAlreadySubscribed);
         model.addAttribute("account", account);
         model.addAttribute("livestream", currentLivestream);
 
@@ -494,6 +501,32 @@ public class StreamController {
         streamService.setStreamErrored(livestream, isErrored);
         return ResponseEntity.ok().build();
     }
+
+    /**
+     * Handles donations made by viewers to the streamer.
+     * Deducts the donation amount from the viewer's wallet balance.
+     * @param streamId ID of the stream to which the donation is made
+     * @param amount Amount to be donated
+     * @param message Message from the donor (not currently stored)
+     * @return ResponseEntity indicating success or failure
+     */
+    @PostMapping("/donate")
+    @ResponseBody
+    public ResponseEntity<Void> donate(@RequestParam Long streamId, @RequestParam Long amount, @RequestParam String message) {
+        Livestream livestream = streamService.getStreamById(streamId);
+        if (livestream == null) {
+            logger.error("Stream with ID {} not found.", streamId);
+            return ResponseEntity.notFound().build();
+        }
+
+        Account currentUser = accountService.getAccountByEmail(accountService.getCurrentUserEmail());
+        accountService.updateWalletBalance(currentUser.getId(), -amount * 100); // have to convert to cents, negative for deduction
+
+        streamService.addDonationToStream(streamId, amount, message, currentUser);
+
+        return ResponseEntity.ok().build();
+    }
+
 
     /**
      * Sends a chat message to a livestream and saves it for persistence

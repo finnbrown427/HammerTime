@@ -1,6 +1,7 @@
 let websocket = null;
 let currentStreamId = streamId;
 let hasEnded = false;
+const donateButton = document.getElementById('donate-button');
 
 window.streamWebSocket = null;
 
@@ -94,6 +95,12 @@ function handleWebSocketMessageViewer(message) {
             }
             break;
 
+        case 'new-donation':
+            // TODO: do something with the new donation
+            handleDonation(message)
+
+            break;
+
         default:
     }
 }
@@ -133,7 +140,7 @@ function handlePause() {
 
                     const interactionHandler = () => {
                         pauseMusic.muted = false;
-                        pauseMusic.play().catch();
+                        pauseMusic.play().catch(_ => console.log('Already playing'));
 
                         // Clean up event listeners
                         ['click', 'keydown', 'touchstart'].forEach(event => {
@@ -160,6 +167,15 @@ function handlePause() {
             });
         }
     }
+    if (donateButton) {
+        donateButton.disabled = true;
+    }
+    if (typeof confirmDonationModal !== 'undefined') {
+        confirmDonationModal.hide?.();
+    }
+    if (typeof donationModal !== 'undefined') {
+        donationModal.hide?.();
+    }
 }
 
 function handleResume() {
@@ -173,6 +189,10 @@ function handleResume() {
     if (pauseMusic) {
         pauseMusic.pause();
         pauseMusic.currentTime = 0; // restart song
+    }
+
+    if (donateButton) {
+        donateButton.disabled = false;
     }
 }
 
@@ -224,6 +244,14 @@ function handleStreamEnded() {
     }
 
     box.appendChild(overlay);
+}
+
+function handleDonation(message) {
+    const amount = message.amount
+    const username = message.donorUsername
+    const donationMessage = message.message
+    console.log(amount + " " + username + " " + donationMessage)
+    window.displayDonationOverlay(amount, username, donationMessage)
 }
 
 function cleanup() {

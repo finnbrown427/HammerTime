@@ -124,6 +124,7 @@
 
                 <video th:if="${livestream.isMockData}" style="width: 100%; height: auto; max-height: 80vw; object-fit: contain;" th:id="videoPreview" th:src="@{${livestream.mockFilePath}}" autoplay loop playsinline></video>
                 <video th:if="${!livestream.isMockData}" style="width: 100%; height: auto; max-height: 80vw; object-fit: contain; transform: scaleX(-1);" th:id="videoPreview" autoplay loop playsinline></video>
+                <div th:replace="~{fragments/donation-overlay.html :: donation-overlay}"></div>
             </div>
 
             <div>
@@ -134,11 +135,16 @@
                                  alt="ProfileImage" class="profile-picture mb-1">
                             <p id="streamerUsername" th:text="${livestream.getAccount().getUsername()}" style="width: max-content; margin-bottom: 0"></p>
                         </div>
-                        <button class="btn subscribe-button" style="max-width: 100px">Subscribe</button>
+                        <button id="subscribe-button"
+                                th:if="${ownsStream == null or !ownsStream}"
+                                th:disabled="${isSubscribed}"
+                                th:text="${isSubscribed} ? 'Subscribed' : 'Subscribe'"
+                                class="btn subscribe-button">
+                            Subscribe
+                        </button>
                     </div>
 
-
-                    <button id="donate-button" type="button" class="donate-btn btn" style="max-width: 100px;" th:if="${livestream.isDonationsEnabled()}">
+                    <button id="donate-button" type="button" class="donate-btn btn" style="max-width: 100px;" th:if="${livestream.isDonationsEnabled()}" th:disabled="${livestream.isActive.getValue() == 3}">
                         Donate
                     </button>
 
@@ -151,7 +157,7 @@
                                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                 </div>
                                 <div class="d-flex justify-content-center">
-                                    <div class="card shadow-lg m-2" style="max-width: 250px;">
+                                    <div class="card m-2" style="max-width: 250px;">
                                         <div class="card-body text-center">
                                             <p class="card-text" th:text="${'@' + account.username}"></p>
                                         </div>
@@ -162,19 +168,19 @@
                                     <div class="form-floating mb-3" style="margin-bottom: 20px;">
                                         <input type="number" class="form-control rounded-3" id="amount" name="amount" placeholder="Amount" th:classappend="${amountClass}">
                                         <label for="amount">Amount</label>
-                                        <div class="invalid-feedback" th:text="${amountError}"></div>
+                                        <div class="invalid-feedback" id="amountErrorMessage" th:text="${amountError}"></div>
                                     </div>
                                     <div class="form-floating mb-3" style="margin-bottom: 20px;">
                                         <textarea class="form-control rounded-3"  id="message" name="message" placeholder="Message" th:classappend="${messageClass}" style="height: 100px;"></textarea>
                                         <label for="message">Message</label>
-                                        <div class="invalid-feedback" th:text="${messageError}"></div>
+                                        <div class="invalid-feedback" id="messageErrorMessage" th:text="${messageError}"></div>
                                         <p class="character-count label-alternate2">
                                             <span id="char">0</span>/512
                                         </p>
                                     </div>
                                     <hr class="my-4 border-top border-secondary">
                                     <div class = "d-flex justify-content-center">
-                                        <button id="submit-donation" class="btn mb-2 w-25 submission-button">Send</button>
+                                        <button id="submit-donation" class="btn mb-2 submission-button">Send</button>
                                     </div>
                                 </form>
                             </div>
@@ -189,15 +195,15 @@
                                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                 </div>
                                 <div class="d-flex justify-content-center">
-                                    <div class="card shadow-lg m-2" style="max-width: 450px; height: 150px;">
+                                    <div class="card m-2" style="max-width: 450px; height: 150px;">
                                         <div class="card-body text-center">
                                             <p class="card-text" id="confirmation-text" style="font-size: 1.5rem; line-height: 2rem;"></p>
                                         </div>
                                     </div>
                                 </div>
                                 <div class = "d-flex justify-content-around">
-                                    <button id="submit-donation-confirmation" class="btn mb-2 w-25 submission-button">Confirm</button>
-                                    <button id="cancel-donation" class="btn mb-2 w-25 secondary-button">Cancel</button>
+                                    <button id="submit-donation-confirmation" class="btn mb-2 submission-button">Confirm</button>
+                                    <button id="cancel-donation" class="btn mb-2 secondary-button">Cancel</button>
                                 </div>
                             </div>
                         </div>
@@ -333,6 +339,34 @@
 </div>
     <div th:insert="~{fragments/liveChat :: liveChat}" th:remove="tag"></div>
 </div>
+<script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", function () {
+        const accountId = /*[[${livestream.getAccount().getId()}]]*/ null;
+        const subscribeButton = document.getElementById("subscribe-button");
+
+        subscribeButton.addEventListener("click", function () {
+            const subscribeToUser = /*[[@{/subscribe}]]*/ '';
+            fetch(subscribeToUser, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN':csrf_token
+                },
+                body: new URLSearchParams({ accountId })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.subscribed) {
+                        subscribeButton.innerText = "Subscribed";
+                        subscribeButton.disabled = true;
+                    } else {
+                        console.error("Failed to toggle subscribe.");
+                    }
+                })
+                .catch(error => console.error("Error toggling subscribe:", error));
+        })
+    })
+</script>
 </body>
 </html>
 
@@ -380,6 +414,7 @@
 
 <script th:if="${!livestream.isMockData}" th:src="@{/javascript/agoraViewer.js}"></script>
 <script th:src="@{/javascript/viewer.js}"></script>
+<script th:src="@{/javascript/donatingToStreamer.js}"></script>
 <script th:src="@{/javascript/livechat.js}"></script>
 <script th:inline="javascript">
     document.addEventListener("DOMContentLoaded", function() {
@@ -392,11 +427,24 @@
     });
 </script>
 <script th:inline="javascript">
-    let donationModal;
-    let confirmDonationModal;
+    const donationModal = new bootstrap.Modal(document.getElementById("donations-modal"));
+    const confirmDonationModal = new bootstrap.Modal(document.getElementById("confirm-donations-modal"))
+
     let currentAmount = '';
     let currentMessage = '';
     const username = document.getElementById('streamerUsername').innerText;
+    let currentUserBalance = /*[[${account.walletBalance}]]*/ 0;
+    const profilePagePath = /*[[@{/profile}]]*/ '';
+
+    const amountInput = document.getElementById("amount");
+    const messageInput = document.getElementById('message');
+    const char = document.getElementById('char');
+    const amountErrorMessage = document.getElementById("amountErrorMessage");
+    const messageErrorMessage = document.getElementById("messageErrorMessage");
+
+    messageInput.addEventListener('input', function () {
+        char.textContent = countAdjustedLength(this.value);
+    });
 
     document.addEventListener("DOMContentLoaded", function() {
         //logic to open donation modal
@@ -404,11 +452,18 @@
         if (donateButton) {
             donateButton.addEventListener("click", function (event) {
                 event.preventDefault();
-                currentAmount = '';
+                currentAmount = null;
                 currentMessage = '';
+                char.textContent = '0';
+
+                amountInput.classList.remove('is-invalid');
+                amountErrorMessage.textContent = "";
+
+                messageInput.classList.remove('is-invalid');
+                messageErrorMessage.textContent = "";
+
                 document.getElementById("amount").value = currentAmount;
                 document.getElementById("message").value = currentMessage;
-                donationModal = new bootstrap.Modal(document.getElementById("donations-modal"));
                 donationModal.show();
             })
         }
@@ -422,8 +477,12 @@
                 event.preventDefault();
                 currentAmount = document.getElementById("amount").value;
                 currentMessage = document.getElementById("message").value;
-                //TODO: add validation here
-                confirmDonationModal = new bootstrap.Modal(document.getElementById("confirm-donations-modal"));
+
+                let isErrored = validateDonationInput(currentAmount, currentMessage, currentUserBalance, amountInput, amountErrorMessage, messageInput, messageErrorMessage, profilePagePath);
+                if (isErrored) {
+                    return; // Stop if there are validation errors
+                }
+
                 donationModal.hide();
                 document.getElementById("confirmation-text").innerText = `Confirm donation of $${currentAmount} to @` + username;
                 confirmDonationModal.show();
@@ -455,11 +514,27 @@
         if (submitDonationButton) {
             submitDonationButton.addEventListener("click", function (event) {
                 event.preventDefault();
-                //TODO: add a post request here
-                currentAmount = '';
-                currentMessage = '';
-                document.getElementById("amount").value = currentAmount;
-                document.getElementById("message").value = currentMessage;
+
+                const donatePath = /*[[@{/donate}]]*/ '';
+                fetch(donatePath, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRF-TOKEN': csrf_token
+                    },
+                    body: new URLSearchParams({
+                        streamId: streamId,
+                        amount: currentAmount,
+                        message: currentMessage
+                    })
+                }).catch(err => {
+                    console.error('Error setting stream as errored:', err);
+                }).then(response => {
+                    if (response.ok) {
+                        currentUserBalance -= currentAmount
+                    }
+                });
+
                 if (confirmDonationModal) {
                     confirmDonationModal.hide();
                 }
@@ -470,6 +545,7 @@
         }
     })
 </script>
+
 
 
 

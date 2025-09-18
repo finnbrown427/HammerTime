@@ -15,9 +15,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Arrays;
 import java.util.Objects;
@@ -382,4 +385,84 @@ public class AccountService {
             ACCOUNT_REPOSITORY.save(account);
         }
     }
+
+    /**
+     * Gets the list of subscribers for a user account
+     * @param accountId the ID of the account to get subscribers for
+     * @return list of subscriber accounts or empty list if none
+     */
+    public List<Account> getAccountSubscribers(Long accountId) {
+        Account account = getAccountById(accountId);
+        if (account != null && account.getSubscribers() != null) {
+            return account.getSubscribers();
+        }
+        return new ArrayList<>();
+    }
+
+    /**
+     * Gets the count of subscribers for a user account
+     * @param accountId the ID of the account to count subscribers for
+     * @return the number of subscribers
+     */
+    public int getSubscriberCount(Long accountId) {
+        return getAccountSubscribers(accountId).size();
+    }
+
+    /**
+     * Gets the list of accounts that the user is subscribed to
+     * @param accountId the ID of the account to get subscriptions for
+     * @return list of accounts the user is subscribed to or empty list if none
+     */
+    public List<Account> getAccountSubscriptions(Long accountId) {
+        Account account = getAccountById(accountId);
+        if (account != null && account.getSubscribedAccounts() != null) {
+            return account.getSubscribedAccounts();
+        }
+        return new ArrayList<>();
+    }
+
+    /**
+     * Gets the count of accounts the user is subscribed to
+     * @param accountId the ID of the account to count subscriptions for
+     * @return the number of subscriptions
+     */
+    public int getSubscriptionCount(Long accountId) {
+        return getAccountSubscriptions(accountId).size();
+    }
+
+    /**
+     * Subscribe to a user by first checking we aren't already subscribed and then adding the subscribed user to subscribed list and subscriber to the subscribed account's list.
+     */
+    public void subscribe(Account currentUser, Account accountToSubscribeTo) {
+        boolean alreadySubscribed = isAlreadySubscribed(currentUser, accountToSubscribeTo);
+        if (!alreadySubscribed && (!Objects.equals(currentUser.getId(), accountToSubscribeTo.getId()))) {
+            accountToSubscribeTo.addSubscriber(currentUser);
+            currentUser.addSubscribedAccount(accountToSubscribeTo);
+            ACCOUNT_REPOSITORY.save(accountToSubscribeTo);
+            ACCOUNT_REPOSITORY.save(currentUser);
+        }
+    }
+
+    /**
+     * returns true if the subscriber is already on the subscribed list of the other account
+     * @param subscriber logged in user's account
+     * @param accountToSubscribeTo user to subscribe to
+     * @return true if already subscribed
+     */
+    public boolean isAlreadySubscribed(Account subscriber, Account accountToSubscribeTo) {
+        return accountToSubscribeTo.getSubscribers().stream().anyMatch(a -> Objects.equals(a.getId(), subscriber.getId()));
+    }
+
+
+    /**
+     * Search for public accounts - MOCK IMPLEMENTATION
+     * Returns all public accounts regardless of query for testing purposes
+     * @param query the search query (ignored in mock implementation)
+     * @param pageable pagination parameters (ignored for now)
+     * @return list of all public accounts without pagination
+     */
+    public List<Account> searchPublicAccounts(String query, Pageable pageable) {
+        return (List<Account>) ACCOUNT_REPOSITORY.findAllPublicAccounts();
+    }
+
 }

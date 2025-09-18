@@ -1,0 +1,22 @@
+<div th:fragment="usersFromSearch(pagedUsers,currentPage, totalPages, baseUrl)">
+    <!-- Wrap in a row -->
+    <div class="row">
+        <div class="col-12 col-md-6 col-lg-4 mb-4" th:each="user : ${pagedUsers}">
+            <div class="card search-result shadow text-center p-4 w-100 h-100 d-flex flex-column justify-content-center mx-auto position-relative">
+                <a th:href="@{/profile/{id}(id=${user.id}, fromPage='search')}" class="stretched-link"></a>
+                <div class="position-absolute" style="top: 10px; right: 10px; font-size: 0.8rem; color: #6c757d; z-index: 10;">
+                    <span th:text="${(user.numberOfSubscribers)}">0</span> subscribers
+                </div>
+                <div class="my-5">
+                    <img th:src="@{${user.getProfilePicture()}}"
+                         alt="Profile Picture"
+                         class="profile-picture mb-3"
+                         style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto;">
+                    <h6 class="mb-2 username-display"
+                        th:text="${'@' + user.getUsername()}">@username</h6>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div th:insert="~{fragments/pagination :: pagination(${currentPage}, ${totalPages}, ${baseUrl})}"></div>
+</div>

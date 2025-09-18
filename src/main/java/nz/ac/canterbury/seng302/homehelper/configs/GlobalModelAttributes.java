@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.configs;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
+import nz.ac.canterbury.seng302.homehelper.entity.LivestreamState;
 import nz.ac.canterbury.seng302.homehelper.entity.Tag;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.StreamService;
@@ -71,6 +72,24 @@ public class GlobalModelAttributes {
         Account account = accountService.getAccountByEmail(email);
         if (account != null) {
             return streamService.isUserStreaming(account.getId());
+        }
+        return false;
+    }
+
+    /**
+     * Any time a controller method is invoked, before it returns,
+     * the result of this method will be added to the Model under
+     * the name “isCurrentAccountStreaming”.
+     * This is used to check if the current user is streaming and if it's paused
+     */
+    @ModelAttribute("isCurrentStreamPaused")
+    public boolean isCurrentStreamPaused() {
+        if (isCurrentAccountStreaming()) {
+            String email = accountService.getCurrentUserEmail();
+            Account account = accountService.getAccountByEmail(email);
+            if (account != null) {
+                return streamService.getStreamByAccountId(account.getId()).getIsActive().equals(LivestreamState.PAUSED);
+            }
         }
         return false;
     }
