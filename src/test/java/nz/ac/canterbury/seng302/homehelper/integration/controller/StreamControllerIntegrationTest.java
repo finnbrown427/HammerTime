@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-
 import nz.ac.canterbury.seng302.homehelper.controller.AgoraTokenController;
 import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
 
@@ -628,5 +627,61 @@ public class StreamControllerIntegrationTest {
 
         verify(streamService, never()).pauseStream(any());
         verify(streamService, never()).resumeStream(any(), anyInt());
+    }
+
+    @Test
+    void testSendChatMessage_UserIsNotSignedIn_ReturnsUnauthorisedAndNoMessageSent() throws Exception {
+        long streamId = 1L;
+
+        mockMvc.perform(post("/stream/" + streamId + "/chat")
+                        .param("message", "Hello world")
+                        .with(csrf()))
+                .andExpect(status().isUnauthorized());
+
+        verify(streamService, never()).addChatMessage(any(Livestream.class), any(Account.class), anyString());
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testSendChatMessage_UserIsSignedInAndStreamDoesNotExist_ReturnsNotFoundAndNoMessageSent() throws Exception {
+        long streamId = 2L;
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(TEST_EMAIL)).thenReturn(mock(Account.class));
+        when(streamService.getStreamById(streamId)).thenReturn(null);
+
+        mockMvc.perform(post("/stream/" + streamId + "/chat")
+                        .param("message", "Hello world")
+                        .with(csrf()))
+                .andExpect(status().isNotFound());
+
+        verify(streamService, never()).addChatMessage(any(Livestream.class), any(Account.class), anyString());
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testSendChatMessage_UserIsSignedInAndStreamExists_MessageIsSentAndOKReturned() throws Exception {
+        long streamId = 3L;
+        long accountId = 1L;
+        String message = "Hello world";
+
+        Account account = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
+        account.setId(accountId);
+        account.setIsPrivate(false);
+
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(anyString())).thenReturn(account);
+        when(accountService.getAccountById(anyLong())).thenReturn(account);
+
+        Livestream livestream = new Livestream();
+        livestream.setId(streamId);
+        livestream.setIsActive(LivestreamState.ACTIVE);
+        when(streamService.getStreamById(streamId)).thenReturn(livestream);
+
+        mockMvc.perform(post("/stream/" + streamId + "/chat")
+                        .param("message", "Hello world")
+                        .with(csrf()))
+                .andExpect(status().isOk());
+
+        verify(streamService, times(1)).addChatMessage(eq(livestream), eq(account), eq(message));
     }
 }
