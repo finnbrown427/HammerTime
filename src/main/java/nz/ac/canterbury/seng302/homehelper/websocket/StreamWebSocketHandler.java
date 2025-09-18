@@ -2,7 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.websocket;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.entity.ChatMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -63,9 +63,6 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
                     break;
                 case "stream-resumed":
                     handleStreamResumed(session, jsonNode);
-                    break;
-                case "send-chat":
-                    handleSendChat(session, jsonNode);
                     break;
                 default:
                     logger.info("Unknown message type: {}", type);
@@ -499,49 +496,50 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
     }
 
     /**
-     * Handles sending chat messages in a stream.
-     * Broadcasts the chat message to all viewers and the streamer in the stream.
-     * @param session The WebSocket session of the sender.
-     * @param jsonNode The JSON node containing the chat message details.
-     * @throws IOException If an error occurs while sending messages.
+     * Sends a chat message to all viewers and the streamer of a specific stream.
+     * If the stream does not exist, a warning is logged.
+     * @param streamId The ID of the stream where the message is sent.
+     * @param message The chat message to be sent.
      */
-    private void handleSendChat(WebSocketSession session, JsonNode jsonNode) throws IOException {
-        String streamId = jsonNode.get("streamId").asText();
-        String message = jsonNode.get("message").asText();
+    @Override
+    public void sendChatMessage(Long streamId, ChatMessage message) {
+        String messageText = message.getContent();
+        String username = message.getSender().getUsername();
+        String profilePicture = message.getSender().getProfilePicture();
+        String timestamp = String.format("%02d:%02d", message.getCreatedAt().getHour(), message.getCreatedAt().getMinute());
 
-        // Get the current timestamp
-        java.time.LocalTime now = java.time.LocalTime.now();
-        String timestamp = String.format("%02d:%02d", now.getHour(), now.getMinute());
-
-        String username = jsonNode.get("username").asText();
-        String profilePicture = jsonNode.get("profilePicture").asText();
-
-        Set<WebSocketSession> viewers = streamViewers.get(streamId);
-        WebSocketSession streamer = streamers.get(streamId);
+        Set<WebSocketSession> viewers = streamViewers.get(streamId.toString());
+        WebSocketSession streamer = streamers.get(streamId.toString());
 
         if (viewers != null || streamer != null) {
-            Map<String, Object> chatMessage = Map.of(
-                "type", "chat-message",
-                "streamId", streamId,
-                "username", username,
-                "text", message,
-                "timestamp", timestamp,
-                "profilePicture", profilePicture
-            );
-
-            String chatMessageJson = objectMapper.writeValueAsString(chatMessage);
-
-            // Send to all viewers
-            if (viewers != null) {
-                for (WebSocketSession viewer : viewers) {
-                    if (viewer.isOpen() && !viewer.equals(session)) {
-                        viewer.sendMessage(new TextMessage(chatMessageJson));
+            try {
+                if (viewers != null) {
+                    for (WebSocketSession viewer : viewers) {
+                        if (viewer.isOpen()) {
+                            viewer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                                    "type", "chat-message",
+                                    "streamId", streamId,
+                                    "username", username,
+                                    "text", messageText,
+                                    "timestamp", timestamp,
+                                    "profilePicture", profilePicture
+                            ))));
+                        }
                     }
                 }
-            }
 
-            if (streamer != null && streamer.isOpen() && !streamer.equals(session)) {
-                streamer.sendMessage(new TextMessage(chatMessageJson));
+                if (streamer != null && streamer.isOpen()) {
+                    streamer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                            "type", "chat-message",
+                            "streamId", streamId,
+                            "username", username,
+                            "text", message,
+                            "timestamp", timestamp,
+                            "profilePicture", profilePicture
+                    ))));
+                }
+            } catch (IOException e) {
+                logger.error("Error sending chat message in stream {}: {}", streamId, e.getMessage());
             }
 
             logger.info("Chat message sent in stream {}: {} - {}", streamId, username, message);

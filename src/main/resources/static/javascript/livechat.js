@@ -65,6 +65,9 @@ function displayChatMessage(currentUserUsername, message, timestamp, profilePict
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    const fullscreenChatInput = document.getElementById('chatMessageInput');
+    const mobileChatInput = document.getElementById('mobileChatMessageInput');
+
     // Wait a moment for viewer.js to establish the WebSocket connection
     setTimeout(initializeChat, 500);
 
@@ -81,83 +84,49 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Desktop send button
     const sendButton = document.getElementById('sendMessageBtn');
-    if (sendButton) {
-        sendButton.addEventListener('click', sendChat);
-    }
-
-    // Mobile send button
-    const mobileSendButton = document.getElementById('mobileSendMessageBtn');
-    if (mobileSendButton) {
-        mobileSendButton.addEventListener('click', sendChatMobile);
-    }
-
     // Add keypress event listeners for Enter key
-    const chatInput = document.getElementById('chatMessageInput');
-    if (chatInput) {
-        chatInput.addEventListener('keypress', function(e) {
+    if (fullscreenChatInput && sendButton) {
+        fullscreenChatInput.addEventListener('keypress', function(e) {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
-                sendChat();
+                sendChat(fullscreenChatInput);
             }
         });
+
+        sendButton.addEventListener('click', () => {sendChat(fullscreenChatInput)});
     }
 
-    const mobileChatInput = document.getElementById('mobileChatMessageInput');
+    const mobileSendButton = document.getElementById('mobileSendMessageBtn');
     if (mobileChatInput) {
         mobileChatInput.addEventListener('keypress', function(e) {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
-                sendChatMobile();
+                sendChat(mobileChatInput);
             }
         });
+
+        mobileSendButton.addEventListener('click', () => {sendChat(mobileChatInput)});
     }
 });
 
-function sendChat() {
-    const messageInput = document.getElementById('chatMessageInput');
-    const message = messageInput.value.trim();
+function sendChat(input) {
+    const message = input.value.trim();
 
     if (message && websocket && currentStreamId) {
-        const now = new Date();
-        const timestamp = now.getHours().toString().padStart(2, '0') + ':' +
-                         now.getMinutes().toString().padStart(2, '0');
+        fetch(sendChatMessageUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRF-TOKEN': csrf_token
+            },
+            body: new URLSearchParams({
+                streamId: currentStreamId,
+                message: message
+            })
+        })
 
-        sendChatMessage({
-            type: 'send-chat',
-            streamId: currentStreamId,
-            message: message,
-            profilePicture: currentProfilePic,
-            username: currentUserUsername
-        });
-
-        displayChatMessage(currentUserUsername, message, timestamp, currentProfilePic);
-
-        messageInput.value = '';
-    }
-}
-
-function sendChatMobile() {
-    const messageInput = document.getElementById('mobileChatMessageInput');
-    const message = messageInput.value.trim();
-
-    if (message && websocket && currentStreamId) {
-        const now = new Date();
-        const timestamp = now.getHours().toString().padStart(2, '0') + ':' +
-                         now.getMinutes().toString().padStart(2, '0');
-
-        sendChatMessage({
-            type: 'send-chat',
-            streamId: currentStreamId,
-            message: message,
-            profilePicture: currentProfilePic,
-            username: currentUserUsername
-        });
-
-        displayChatMessage(currentUserUsername, message, timestamp, currentProfilePic);
-
-        messageInput.value = '';
+        input.value = '';
     }
 }
 

@@ -35,6 +35,7 @@ public class ChatMessage {
         this.livestream = livestream;
         this.sender = sender;
         this.content = content;
+        this.createdAt = LocalDateTime.now();
     }
 
     public Long getId() { return id; }
@@ -44,4 +45,5 @@ public class ChatMessage {
     public void setSender(Account sender) { this.sender = sender; }
     public String getContent() { return content; }
     public void setContent(String content) { this.content = content; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
 }

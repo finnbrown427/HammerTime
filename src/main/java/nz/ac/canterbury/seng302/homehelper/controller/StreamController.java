@@ -479,4 +479,22 @@ public class StreamController {
         streamService.setStreamErrored(livestream, isErrored);
         return ResponseEntity.ok().build();
     }
+
+    @PostMapping("/stream/{streamId}/chat")
+    @ResponseBody
+    public ResponseEntity<Void> sendMessage(@PathVariable Long streamId, @RequestParam String message) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        Account account = accountService.getAccountByEmail(accountService.getCurrentUserEmail());
+        Livestream livestream = streamService.getStreamById(streamId);
+        if (livestream == null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
+
+        streamService.addChatMessage(livestream, account, message);
+        return ResponseEntity.ok().build();
+    }
 }

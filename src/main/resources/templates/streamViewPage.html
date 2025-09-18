@@ -370,14 +370,10 @@
         }
     }
 </script>
+
 <script th:inline="javascript">
     /*<![CDATA[*/
-    const currentUserUsername = /*[[${account.username}]]*/ 'You';
-    /*]]>*/
-</script>
-<script th:inline="javascript">
-    /*<![CDATA[*/
-    const currentProfilePic = /*[[${account.profilePicture}]]*/ '';
+    const sendChatMessageUrl = /*[[@{/stream/{streamId}/chat(streamId=${livestream.id})}]]*/ '';
     /*]]>*/
 </script>
 <script type="module" th:src="@{/javascript/makeTabsTabbable.js}"></script>
