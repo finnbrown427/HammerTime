@@ -31,6 +31,7 @@
             <div id="livestreamBox" class="livestream_space mb-3">
                 <video style="width: 100%; height: auto; object-fit: contain;" id="videoPreview" autoplay muted
                        playsinline></video>
+                <div th:replace="~{fragments/donation-overlay.html :: donation-overlay}"></div>
                 <div id="livestream-paused" style="display: none" class="paused-overlay">
                     Livestream Paused
                 </div>
@@ -197,6 +198,7 @@
         </div>
     </div>
 </div>
+
     <div th:insert="~{fragments/liveChat :: liveChat(${chatMessages})}" th:remove="tag"></div>
 
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>

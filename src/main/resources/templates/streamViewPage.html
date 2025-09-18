@@ -124,6 +124,7 @@
 
                 <video th:if="${livestream.isMockData}" style="width: 100%; height: auto; max-height: 80vw; object-fit: contain;" th:id="videoPreview" th:src="@{${livestream.mockFilePath}}" autoplay loop playsinline></video>
                 <video th:if="${!livestream.isMockData}" style="width: 100%; height: auto; max-height: 80vw; object-fit: contain; transform: scaleX(-1);" th:id="videoPreview" autoplay loop playsinline></video>
+                <div th:replace="~{fragments/donation-overlay.html :: donation-overlay}"></div>
             </div>
 
             <div>
@@ -138,12 +139,12 @@
                                 th:if="${ownsStream == null or !ownsStream}"
                                 th:disabled="${isSubscribed}"
                                 th:text="${isSubscribed} ? 'Subscribed' : 'Subscribe'"
-                                class="btn back-button">
+                                class="btn subscribe-button">
                             Subscribe
                         </button>
                     </div>
 
-                    <button id="donate-button" type="button" class="donate-btn btn" style="max-width: 100px;" th:if="${livestream.isDonationsEnabled()}">
+                    <button id="donate-button" type="button" class="donate-btn btn" style="max-width: 100px;" th:if="${livestream.isDonationsEnabled()}" th:disabled="${livestream.isActive.getValue() == 3}">
                         Donate
                     </button>
 
@@ -156,7 +157,7 @@
                                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                 </div>
                                 <div class="d-flex justify-content-center">
-                                    <div class="card shadow-lg m-2" style="max-width: 250px;">
+                                    <div class="card m-2" style="max-width: 250px;">
                                         <div class="card-body text-center">
                                             <p class="card-text" th:text="${'@' + account.username}"></p>
                                         </div>
@@ -194,7 +195,7 @@
                                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                 </div>
                                 <div class="d-flex justify-content-center">
-                                    <div class="card shadow-lg m-2" style="max-width: 450px; height: 150px;">
+                                    <div class="card m-2" style="max-width: 450px; height: 150px;">
                                         <div class="card-body text-center">
                                             <p class="card-text" id="confirmation-text" style="font-size: 1.5rem; line-height: 2rem;"></p>
                                         </div>
@@ -409,8 +410,9 @@
 <script th:src="@{/javascript/viewer.js}"></script>
 <script th:src="@{/javascript/donatingToStreamer.js}"></script>
 <script th:inline="javascript">
-    let donationModal;
-    let confirmDonationModal;
+    const donationModal = new bootstrap.Modal(document.getElementById("donations-modal"));
+    const confirmDonationModal = new bootstrap.Modal(document.getElementById("confirm-donations-modal"))
+
     let currentAmount = '';
     let currentMessage = '';
     const username = document.getElementById('streamerUsername').innerText;
@@ -420,6 +422,8 @@
     const amountInput = document.getElementById("amount");
     const messageInput = document.getElementById('message');
     const char = document.getElementById('char');
+    const amountErrorMessage = document.getElementById("amountErrorMessage");
+    const messageErrorMessage = document.getElementById("messageErrorMessage");
 
     messageInput.addEventListener('input', function () {
         char.textContent = countAdjustedLength(this.value);
@@ -433,9 +437,16 @@
                 event.preventDefault();
                 currentAmount = null;
                 currentMessage = '';
+                char.textContent = '0';
+
+                amountInput.classList.remove('is-invalid');
+                amountErrorMessage.textContent = "";
+
+                messageInput.classList.remove('is-invalid');
+                messageErrorMessage.textContent = "";
+
                 document.getElementById("amount").value = currentAmount;
                 document.getElementById("message").value = currentMessage;
-                donationModal = new bootstrap.Modal(document.getElementById("donations-modal"));
                 donationModal.show();
             })
         }
@@ -450,15 +461,11 @@
                 currentAmount = document.getElementById("amount").value;
                 currentMessage = document.getElementById("message").value;
 
-                const amountErrorMessage = document.getElementById("amountErrorMessage");
-                const messageErrorMessage = document.getElementById("messageErrorMessage");
-
                 let isErrored = validateDonationInput(currentAmount, currentMessage, currentUserBalance, amountInput, amountErrorMessage, messageInput, messageErrorMessage, profilePagePath);
                 if (isErrored) {
                     return; // Stop if there are validation errors
                 }
 
-                confirmDonationModal = new bootstrap.Modal(document.getElementById("confirm-donations-modal"));
                 donationModal.hide();
                 document.getElementById("confirmation-text").innerText = `Confirm donation of $${currentAmount} to @` + username;
                 confirmDonationModal.show();
