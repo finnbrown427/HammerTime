@@ -16,6 +16,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * This class creates default test data for development and staging profiles.
@@ -160,7 +161,7 @@ public class AppStartupConfig implements ApplicationRunner {
      * @param account2 second account to include
      */
     public void initSubscriberAccounts(Account account1, Account account2) {
-        List<Account> all = List.of(
+        List<Account> all = Stream.of(
                 account1, account2,
                 addDefaultAccount("alice@example.com","Alice","Brown","P4$$word","ROLE_CONFIRMED","aliceb23",null),
                 addDefaultAccount("bobbio@example.com","Bob","Miller","P4$$word","ROLE_CONFIRMED","bobmiller42",null),
@@ -182,7 +183,7 @@ public class AppStartupConfig implements ApplicationRunner {
                 addDefaultAccount("ruby@example.com","Ruby","Campbell","P4$$word","ROLE_CONFIRMED","rubyc_73",null),
                 addDefaultAccount("sam@example.com","Sam","Wright","P4$$word","ROLE_CONFIRMED","samwrightx",null),
                 addDefaultAccount("tina@example.com","Tina","Stewart","P4$$word","ROLE_CONFIRMED","tinastew4",null)
-        );
+        ).filter(Objects::nonNull).toList();
 
         all.forEach(a -> a.setIsPrivate(false));
 
