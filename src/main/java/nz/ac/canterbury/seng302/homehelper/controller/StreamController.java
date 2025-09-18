@@ -560,6 +560,11 @@ public class StreamController {
     @PostMapping("/handleStreamSideDonation")
     public ResponseEntity<Void> handleStreamerSideDonation(@RequestParam Long streamId, @RequestParam String username, @RequestParam String amount, @RequestParam String message){
         Livestream livestream = streamService.getStreamById(streamId);
+        if (livestream == null) {
+            logger.error("Stream with ID {} not found.", streamId);
+            return ResponseEntity.notFound().build();
+        }
+
         Account streamer = livestream.getAccount();
         if (streamer == null) {
             logger.error("Account not found.");
