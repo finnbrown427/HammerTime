@@ -561,28 +561,24 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
         WebSocketSession streamer = streamers.get(streamId.toString());
 
         try {
+            TextMessage donationMessage = new TextMessage(objectMapper.writeValueAsString(Map.of(
+                    "type", "new-donation",
+                    "amount", amount,
+                    "message", message,
+                    "donorUsername", donor.getUsername(),
+                    "donorProfilePic", donor.getProfilePicture()
+            )));
+
             if (viewers != null) {
                 for (WebSocketSession viewer : viewers) {
                     if (viewer.isOpen()) {
-                        viewer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
-                                "type", "new-donation",
-                                "amount", amount,
-                                "message", message,
-                                "donorUsername", donor.getUsername(),
-                                "donorProfilePic", donor.getProfilePicture()
-                        ))));
+                        viewer.sendMessage(donationMessage);
                     }
                 }
             }
 
             if (streamer != null && streamer.isOpen()) {
-                streamer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
-                        "type", "new-donation",
-                        "amount", amount,
-                        "message", message,
-                        "donorUsername", donor.getUsername(),
-                        "donorProfilePic", donor.getProfilePicture()
-                ))));
+                streamer.sendMessage(donationMessage);
             }
         } catch (IOException e) {
             e.printStackTrace();

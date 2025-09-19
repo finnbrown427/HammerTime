@@ -91,29 +91,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const sendButton = document.getElementById('sendMessageBtn');
     // Add keypress event listeners for Enter key
-    if (fullscreenChatInput && sendButton) {
-        fullscreenChatInput.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                sendChat(fullscreenChatInput);
-            }
-        });
-
-        sendButton.addEventListener('click', () => {sendChat(fullscreenChatInput)});
-    }
+    attachSendChatListener(fullscreenChatInput, sendButton);
 
     const mobileSendButton = document.getElementById('mobileSendMessageBtn');
-    if (mobileChatInput) {
-        mobileChatInput.addEventListener('keypress', function(e) {
+    attachSendChatListener(mobileChatInput, mobileSendButton);
+});
+
+function attachSendChatListener(input, button) {
+    if (input && button) {
+        input.addEventListener('keypress', function(e) {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
-                sendChat(mobileChatInput);
+                sendChat(input);
             }
         });
 
-        mobileSendButton.addEventListener('click', () => {sendChat(mobileChatInput)});
+        button.addEventListener('click', () => {sendChat(input)});
     }
-});
+}
 
 function sendChat(input) {
     const message = input.value.trim();
