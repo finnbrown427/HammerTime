@@ -891,7 +891,7 @@ input:disabled {
 }
 
 .logo-image {
-    width: 100px;
+    width: 90px;
     height: auto;
 }
 
@@ -1194,4 +1194,9 @@ input:disabled {
     .subscribe-button {
         font-size: 12px;
     }
+}
+
+.navbar-image {
+    width: 50px;
+    height: auto;
 }
