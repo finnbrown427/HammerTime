@@ -33,6 +33,8 @@ class RenovationEmailUnitTest {
     private static final String USERNAME_2 = "spikyhair1";
     private static final String USERNAME_3 = "lalalala";
 
+    private static final String RENO_TITLE = "Mansion";
+    private static final String RENO_DESC = "Mansion";
 
     AccountService accountService = mock(AccountService.class);
     RenovationRecordService renovationRecordService = mock(RenovationRecordService.class);
@@ -55,31 +57,31 @@ class RenovationEmailUnitTest {
 
         Account current = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME_1);
         current.setId(100L);
-        current.setUsername("alice");
 
         Account sub1 = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME_1);
         Account sub2 = new Account(EMAIL_2, FIRST_NAME_2, LAST_NAME_2, PASSWORD_2, USERNAME_2);
 
-        RenovationRecord renovationRecord = new RenovationRecord("Mansion",
-                "It's completely empty", null, current, null);
+        RenovationRecord renovationRecord = new RenovationRecord(RENO_TITLE,
+                RENO_DESC, null, current, null);
         renovationRecord.setId(recordId);
 
-        when(accountService.getCurrentUserEmail()).thenReturn("alice@homehelper.test");
-        when(accountService.getAccountByEmail("alice@homehelper.test")).thenReturn(current);
+        when(accountService.getCurrentUserEmail()).thenReturn(EMAIL_1);
+        when(accountService.getAccountByEmail(EMAIL_1)).thenReturn(current);
         when(renovationRecordService.getRenovationRecordById(recordId)).thenReturn(renovationRecord);
         when(accountService.getAccountSubscribers(100L)).thenReturn(List.of(sub1, sub2));
 
         controller.sendEmailAfterToggle(recordId);
 
-        verify(emailService).sendRenovationPublicEmail(EMAIL_1, "alice", renovationRecord);
-        verify(emailService).sendRenovationPublicEmail(EMAIL_2, "alice", renovationRecord);
+        verify(emailService).sendRenovationPublicEmail(EMAIL_1, current.getUsername(), renovationRecord);
+        verify(emailService).sendRenovationPublicEmail(EMAIL_2, current.getUsername(), renovationRecord);
         verifyNoMoreInteractions(emailService);
 
         verify(accountService).getCurrentUserEmail();
-        verify(accountService).getAccountByEmail("alice@homehelper.test");
+        verify(accountService).getAccountByEmail(EMAIL_1);
         verify(accountService).getAccountSubscribers(100L);
         verify(renovationRecordService).getRenovationRecordById(recordId);
     }
+
 
     @Test
     void sendEmailAfterToggle_noSubscribers_doesNothing() throws Exception {
@@ -87,13 +89,12 @@ class RenovationEmailUnitTest {
 
         Account current = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME_1);
         current.setId(200L);
-        current.setUsername("dave");
 
-        RenovationRecord renovationRecord = new RenovationRecord("Mansion",
-                "It's completely empty", null, current, null);
+        RenovationRecord renovationRecord = new RenovationRecord(RENO_TITLE,
+                RENO_DESC, null, current, null);
 
-        when(accountService.getCurrentUserEmail()).thenReturn("dave@x.test");
-        when(accountService.getAccountByEmail("dave@x.test")).thenReturn(current);
+        when(accountService.getCurrentUserEmail()).thenReturn(EMAIL_1);
+        when(accountService.getAccountByEmail(EMAIL_1)).thenReturn(current);
         when(renovationRecordService.getRenovationRecordById(recordId)).thenReturn(renovationRecord);
         when(accountService.getAccountSubscribers(200L)).thenReturn(List.of());
 
@@ -101,6 +102,7 @@ class RenovationEmailUnitTest {
 
         verify(emailService, never()).sendRenovationPublicEmail(anyString(), anyString(), any());
     }
+
 
     @Test
     void sendEmailAfterToggle_propagatesMessagingException_andStopsLoop() throws Exception {
@@ -112,8 +114,8 @@ class RenovationEmailUnitTest {
         Account sub1 = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME_1);
         Account sub2 = new Account(EMAIL_2, FIRST_NAME_2, LAST_NAME_2, PASSWORD_2, USERNAME_2);
 
-        RenovationRecord renovationRecord = new RenovationRecord("Mansion",
-                "It's completely empty", null, current, null);
+        RenovationRecord renovationRecord = new RenovationRecord(RENO_TITLE,
+                RENO_DESC, null, current, null);
 
         when(accountService.getCurrentUserEmail()).thenReturn(EMAIL_3);
         when(accountService.getAccountByEmail(EMAIL_3)).thenReturn(current);
