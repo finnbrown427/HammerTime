@@ -11,6 +11,7 @@
 
             <div class="input-group mt-2">
                 <textarea class="form-control" id="chatMessageInput" maxlength="300" placeholder="Send a message" rows="1" style="resize:none; font-size: small; overflow:hidden; min-height: 38px;" oninput="this.style.height='';this.style.height=this.scrollHeight+'px'"></textarea>
+                <div id="chatErrorFeedback" class="invalid-feedback"></div>
                 <button class="btn focus-highlight" type="button" id="sendMessageBtn" style="border: var(--bs-border-width) solid var(--bs-border-color);">
                     <img th:src="@{/images/send.svg}" alt="Send Message">
                 </button>

@@ -1,4 +1,6 @@
 let currentWebSocket = null;
+const emptyChatErrorMessage = "Message cannot be empty"
+const longChatErrorMessage = "Message must not exceed 300 characters"
 
 function initializeChat() {
     currentWebSocket = window.streamWebSocket
@@ -111,9 +113,11 @@ function attachSendChatListener(input, button) {
 }
 
 function sendChat(input) {
-    const message = input.value.trim();
+    const errorText = document.getElementById("chatErrorFeedback")
+    const trimmed_message = input.value.trim();
+    const errored = validate_message(trimmed_message, errorText)
 
-    if (message && currentWebSocket && currentStreamId) {
+    if (!errored && currentWebSocket && currentStreamId) {
         fetch(sendChatMessageUrl, {
             method: 'POST',
             headers: {
@@ -122,13 +126,27 @@ function sendChat(input) {
             },
             body: new URLSearchParams({
                 streamId: currentStreamId,
-                message: message
+                message: trimmed_message
             })
         })
 
         input.value = '';
+        errorText.innerText = ''
     }
 }
+
+function validate_message(trimmed_message, errorText) {
+    let errored = false
+    if (trimmed_message.length <= 0) {
+        errored = true
+        errorText.value.textContent = emptyChatErrorMessage
+    } else if (trimmed_message.length > 300) {
+        errored = true
+        errorText.value.textContent = longChatErrorMessage
+    }
+    return errored
+}
+
 
 window.addEventListener('resize', () => {
     const tabButton = document.getElementById('info-tab');
