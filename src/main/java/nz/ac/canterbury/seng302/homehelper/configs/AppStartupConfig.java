@@ -304,15 +304,19 @@ public class AppStartupConfig implements ApplicationRunner {
         Random random = new Random();
         List<ChatMessage> messages = new ArrayList<>();
 
-        // get accounts with id 1-10
-        List<Account> possibleViewers = new ArrayList<>();
-        for (long i = 1; i <= 10; i++) {
-            possibleViewers.add(accountService.getAccountById(i));
-        }
+        List<String> possibleEmails = List.of(
+                "john@example.com", "jane@example.comn", "gordohomewood@gmail.com", "finnbrown427@gmail.com", "mike.oxford@example.com",
+                "alice.myglocktrim@example.com", "sophia.thomas@example.com", "alexander.jackson@example.com", "benjamin.harris@example.com",
+                "bobbio@example.com", "ella@example.com", "jack@example.com", "noah@example.com", "kate@example.com"
+        );
 
-        System.out.println("Generating chats for stream " + livestream.getId()
-                + " streamer=" + (streamer != null ? streamer.getId() : "null")
-                + " viewers=" + possibleViewers.size());
+        List<Account> possibleViewers = new ArrayList<>();
+        for (String email : possibleEmails) {
+            Account testAccount = accountService.getAccountByEmail(email);
+            if (testAccount != null) {
+                possibleViewers.add(testAccount);
+            }
+        }
 
         // Viewer messages
         List<String> viewerMessages = List.of(
