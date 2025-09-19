@@ -1,24 +1,143 @@
+let currentWebSocket = null;
+
+function initializeChat() {
+    currentWebSocket = window.streamWebSocket
+
+    if (!currentWebSocket || currentWebSocket.readyState !== WebSocket.OPEN) {
+        setTimeout(initializeChat, 1000);
+        return;
+    }
+
+}
+
+// from chatGPT to fix path joining issues
+function joinPaths(base, path) {
+    if (!base) return path;
+    if (!path) return base;
+
+    if (base.endsWith('/') && path.startsWith('/')) {
+        return base + path.substring(1);
+    } else if (!base.endsWith('/') && !path.startsWith('/')) {
+        return base + '/' + path;
+    }
+
+    return base + path;
+}
+
+function displayChatMessage(username, message, timestamp, profilePicture) {
+    const container = document.getElementById('chatMessagesContainer');
+    const mobileContainer = document.getElementById('mobileChatMessagesContainer');
+
+    // formatting timestamp, if same day show only time, else show date and time
+    const messageDate = new Date(timestamp);
+    const now = new Date();
+    let formattedTime = '';
+    if (messageDate.toDateString() === now.toDateString()) {
+        formattedTime = messageDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } else {
+        formattedTime = messageDate.toLocaleDateString() + ' ' + messageDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    if (!container || !mobileContainer) {
+        return;
+    }
+
+    // Create message with the correct HTML structure matching the template
+    const messageElement = document.createElement('div');
+    messageElement.className = 'chat-message';
+
+    messageElement.innerHTML = `
+        <div class="chat-bubble w-100">
+            <div class="chat-header">
+                <div class="chat-user">
+                    <img class="chat-avatar" src="${joinPaths(contextPath, profilePicture)}" alt="images/eye-fill.svg"/>
+                    <span class="chat-username">${username}</span>
+                </div>
+                <span class="chat-time">${formattedTime}</span>
+            </div>
+            <div class="chat-content">${message}</div>
+        </div>
+    `;
+
+    document.getElementById('chatMessages').appendChild(messageElement);
+
+    const mobileMessageElement = messageElement.cloneNode(true);
+    document.getElementById('mobileChatMessages').appendChild(mobileMessageElement);
+
+    // Auto-scroll to bottom
+    container.scrollTop = container.scrollHeight;
+    mobileContainer.scrollTop = mobileContainer.scrollHeight;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    const fullscreenChatInput = document.getElementById('chatMessageInput');
+    const mobileChatInput = document.getElementById('mobileChatMessageInput');
+
+    // Wait a moment for viewer.js to establish the WebSocket connection
+    setTimeout(initializeChat, 500);
+
     const container = document.getElementById('chatMessagesContainer');
     if (container) {
         container.scrollTop = container.scrollHeight;
     }
 
     const chatButton = document.getElementById('chat-tab');
-    const mobileContainer = document.getElementById('mobileChatMessagesContainer');
-    chatButton.addEventListener('click', () => {
-        mobileContainer.scrollTop = mobileContainer.scrollHeight;
-    })
+    if (chatButton) {
+        const mobileContainer = document.getElementById('mobileChatMessagesContainer');
+        chatButton.addEventListener('click', () => {
+            mobileContainer.scrollTop = mobileContainer.scrollHeight;
+        });
+    }
 
+    const sendButton = document.getElementById('sendMessageBtn');
+    // Add keypress event listeners for Enter key
+    attachSendChatListener(fullscreenChatInput, sendButton);
+
+    const mobileSendButton = document.getElementById('mobileSendMessageBtn');
+    attachSendChatListener(mobileChatInput, mobileSendButton);
 });
+
+function attachSendChatListener(input, button) {
+    if (input && button) {
+        input.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendChat(input);
+            }
+        });
+
+        button.addEventListener('click', () => {sendChat(input)});
+    }
+}
+
+function sendChat(input) {
+    const message = input.value.trim();
+
+    if (message && currentWebSocket && currentStreamId) {
+        fetch(sendChatMessageUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRF-TOKEN': csrf_token
+            },
+            body: new URLSearchParams({
+                streamId: currentStreamId,
+                message: message
+            })
+        })
+
+        input.value = '';
+    }
+}
 
 window.addEventListener('resize', () => {
     const tabButton = document.getElementById('info-tab');
     const width = window.innerWidth;
 
-    if (width > 992) {
+    if (width > 992 && tabButton) {
         tabButton.click();
     }
 });
 
-
+// Make the function accessible to viewer.js
+window.displayChatMessage = displayChatMessage;
