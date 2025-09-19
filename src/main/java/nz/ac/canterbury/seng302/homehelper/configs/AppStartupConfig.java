@@ -445,7 +445,7 @@ public class AppStartupConfig implements ApplicationRunner {
             }
             return account;
         }
-        return null;
+        return accountService.getAccountByEmail(email);
     }
 
     /**
