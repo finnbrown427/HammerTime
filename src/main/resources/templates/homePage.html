@@ -16,10 +16,70 @@
 
 <div class="container mt-5">
     <div class="jumbotron text-center">
-        <h4 class="display-4">
-            <img th:src="@{/images/hammer-time-logo.png}" alt="Logo" style="height: 150px; width: auto;"/>Welcome to HammerTime</h4>
-        <h5 class="display-4">Organise your Renovations</h5>
-        <h5 class="display-4">Connect with your Community</h5>
+        <div class="container">
+            <div class="row" style="align-items: center;">
+                <div class="col-3" style="text-align-last: right;">
+                    <img class="logo-image" th:src="@{/images/hammer-time-logo.png}" alt="Logo" />
+                </div>
+                <div class="col-8">
+                    <h4 class="display-4 ">Welcome to HammerTime</h4>
+                </div>
+                <div class="col-1"></div>
+            </div>
+        </div>
+
+        <hr class="m-4">
+
+        <div class="container">
+            <!-- Renovation Points Section -->
+            <div class="row" style="align-items: center;">
+                <div class="col-1"></div>
+                <div class="col-2">
+                    <img class="hammer-icon" th:src="@{/images/hammer.svg}" alt="Logo" />
+                </div>
+                <div class="col-8">
+                    <h5 class="display-5 homepage-text">Stream Your Renovation Live</h5>
+                    <p class="text-muted">Show your progress, share insights, and engage with the community in real-time.</p>
+                </div>
+                <div class="col-1"></div>
+            </div>
+
+            <div class="row" style="align-items: center;">
+                <div class="col-1"></div>
+                <div class="col-2">
+                    <img class="hammer-icon" th:src="@{/images/hammer.svg}" alt="Logo" />
+                </div>
+                <div class="col-8">
+                    <h5 class="display-5 homepage-text">Live Community Chat</h5>
+                    <p class="text-muted">Chat with other builders, ask questions, and get advice while you work on your project.</p>
+                </div>
+                <div class="col-1"></div>
+            </div>
+
+            <div class="row" style="align-items: center;">
+                <div class="col-1"></div>
+                <div class="col-2">
+                    <img class="hammer-icon" th:src="@{/images/hammer.svg}" alt="Logo" />
+                </div>
+                <div class="col-8">
+                    <h5 class="display-5 homepage-text">Organize & Track Your Progress</h5>
+                    <p class="text-muted">Stay on top of your renovation tasks with our easy-to-use tracking tools.</p>
+                </div>
+                <div class="col-1"></div>
+            </div>
+
+            <div class="row" style="align-items: center;">
+                <div class="col-1"></div>
+                <div class="col-2">
+                    <img class="hammer-icon" th:src="@{/images/hammer.svg}" alt="Logo" />
+                </div>
+                <div class="col-8">
+                    <h5 class="display-5 homepage-text">Receive & Give Donations</h5>
+                    <p class="text-muted">Get support from the community with donations or help others by contributing to their renovation projects.</p>
+                </div>
+                <div class="col-1"></div>
+            </div>
+        </div>
     </div>
 </div>
 
