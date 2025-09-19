@@ -8,8 +8,8 @@ Feature: U2 - Logging into HomeHelper
     When I see the homepage
     Then It includes a button labelled "Sign in"
 
-  Scenario: AC2 - I can log in with valid details and I'm redirected to the main page
+  Scenario: AC2 - I can log in with valid details and I'm redirected to the discoverLivestream page
     Given I am on the "/login" page
     When I log in with valid email "inaya@example.com" and password "P4$$word!"
-    Then I am taken to the "/main" page
+    Then I am taken to the "/discoverLivestream" page
 
