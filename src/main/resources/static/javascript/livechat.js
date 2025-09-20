@@ -91,15 +91,24 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    const sendButton = document.getElementById('sendMessageBtn');
+    const sendContainer = document.getElementById('chatSendMessageContainer');
     // Add keypress event listeners for Enter key
-    attachSendChatListener(fullscreenChatInput, sendButton);
+    attachSendChatListener(sendContainer)
 
-    const mobileSendButton = document.getElementById('mobileSendMessageBtn');
-    attachSendChatListener(mobileChatInput, mobileSendButton);
+    const mobileSendContainer = document.getElementById('mobileChatSendMessageContainer');
+    attachSendChatListener(mobileSendContainer);
 });
 
-function attachSendChatListener(input, button) {
+function attachSendChatListener(containerOrSelector) {
+    const container = typeof containerOrSelector === 'string'
+        ? document.querySelector(containerOrSelector)
+        : containerOrSelector;
+    if (!container) return;
+
+    const input = container.querySelector('textarea');
+    const button = container.querySelector('button');
+    const errorText = container.querySelector('.invalid-feedback');
+
     if (input && button) {
         input.addEventListener('keypress', function(e) {
             if (e.key === 'Enter' && !e.shiftKey) {
@@ -110,7 +119,6 @@ function attachSendChatListener(input, button) {
 
         button.addEventListener('click', () => {sendChat(input)});
 
-        const errorText = document.getElementById("chatErrorFeedback");
         input.addEventListener('input', () => {
             validate_message(input, errorText)
         });
