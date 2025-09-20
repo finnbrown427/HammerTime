@@ -1,9 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
+import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.StreamService;
 import org.junit.jupiter.api.Assertions;
@@ -12,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -23,6 +26,8 @@ public class StreamControllerTest {
     private static StreamController streamController;
     private static StreamService streamServiceSpy;
     private static RenovationRecordService renovationRecordServiceSpy;
+    private static EmailService emailServiceSpy;
+
     private static AccountService accountServiceSpy;
     private static RedirectAttributes redirectAttributes;
     private static HttpServletRequest httpServletRequest;
@@ -39,13 +44,15 @@ public class StreamControllerTest {
     private static final String VALID_STREAM_DESCRIPTION = "This stream is about my new house";
     private static final String VALID_STREAM_GENRE = "Other";
 
+    MockHttpServletRequest request = new MockHttpServletRequest();
+
     @BeforeEach
     public void setup () {
         renovationRecordServiceSpy = mock(RenovationRecordService.class);
         accountServiceSpy = mock(AccountService.class);
         streamServiceSpy = mock(StreamService.class);
         redirectAttributes = mock(RedirectAttributes.class);
-        streamController = new StreamController(streamServiceSpy, renovationRecordServiceSpy, accountServiceSpy);
+        streamController = new StreamController(streamServiceSpy, renovationRecordServiceSpy, accountServiceSpy, emailServiceSpy);
         model = mock(Model.class);
 
         Account mockAccount = mock(Account.class);
@@ -253,7 +260,7 @@ public class StreamControllerTest {
     }
 
     @Test
-    void testSubmitAVCheck_UserIsAlreadyStreaming_RedirectedToLiveStreamPage() {
+    void testSubmitAVCheck_UserIsAlreadyStreaming_RedirectedToLiveStreamPage() throws MessagingException {
         Livestream activeStream = new Livestream();
         activeStream.setIsActive(LivestreamState.ACTIVE);
         activeStream.setId(renovationRecordId);
@@ -261,7 +268,8 @@ public class StreamControllerTest {
         when(streamServiceSpy.isUserStreaming(accountId)).thenReturn(true);
         when(streamServiceSpy.getStreamByAccountId(anyLong())).thenReturn(activeStream);
 
-        String viewname = streamController.avCheck(activeStream.getId());
+        String viewname = streamController.avCheck(activeStream.getId(), request);
+
         Assertions.assertEquals("redirect:/stream/" + activeStream.getId(), viewname);
     }
 

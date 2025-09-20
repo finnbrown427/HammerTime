@@ -2,15 +2,14 @@ package nz.ac.canterbury.seng302.homehelper.service;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.scheduling.annotation.Async;
-import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.stereotype.Service;
 
 /**
@@ -23,6 +22,7 @@ public class EmailService {
 
     @Value("${spring.mail.username}")
     private String mailUsername;
+
 
     /**
      * Constructor for EmailService, takes in a JavaMailSender as input
@@ -86,6 +86,7 @@ public class EmailService {
         sendEmail(email, subject, content);
     }
 
+
     /**
      * Formats and sends a notification about a public renovation record
      * @param email users email address
@@ -94,11 +95,26 @@ public class EmailService {
      * @throws MessagingException exception
      */
     @Async
-    public void sendRenovationPublicEmail(String email, String subscribedUsername, RenovationRecord publicRecord) throws MessagingException {
+    public void sendRenovationPublicEmail(String email, String subscribedUsername,
+                                          RenovationRecord publicRecord) throws MessagingException {
         String subject = "User " + subscribedUsername + " has made a new renovation record";
         String content = publicRecord.getName() + "<br>" + publicRecord.getRenovationDescription();
         sendEmail(email, subject, content);
     }
+
+    /**
+     * Long streamID
+     */
+    @Async
+    public void sendStreamNotificationEmail(String email, Livestream stream,
+                                            String StreamerUsername, String streamLink) throws MessagingException {
+        String subject = "User " + StreamerUsername + " has started a new stream";
+        String content = "<p><strong>" + stream.getStreamTitle() + "</strong></p>"
+                + "<p>" + stream.getStreamDescription() + "</p>"
+                + "<p><a href=\"" + streamLink + "\">Watch the stream here</a></p>";
+        sendEmail(email, subject, content);
+    }
+
 
     /**
      * Sends an email with the provided subject and content to the specified recipient.
