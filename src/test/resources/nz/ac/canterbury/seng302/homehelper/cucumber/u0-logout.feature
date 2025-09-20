@@ -6,7 +6,7 @@ Feature: U0 - As Sarah, I want to log out of the system so I can maintain securi
     Then I can see a button called 'Log Out' on the <Page> page
     Examples:
     | First Name   | Last Name     | Email                                  | Password           | Page                      |
-    | "Jim"        | "Halpert"     | "jim.halpert@dundermail.com"           | "TheOffice1!"      | "/main"                   |
+    | "Jim"        | "Halpert"     | "jim.halpert@dundermail.com"           | "TheOffice1!"      | "/discoverLivestream"                   |
     | "Pamela"     | "Beesly"      | "pam.beesly@dundermail.com"            | "TheOffice2!"      | "/profile"                |
     | "Michael"    | "Scarn"       | "threat.level.midnight@dundermail.com" | "TheOffice3!"      | "/myRenovations"          |
     | "Creed"      | "Creepy"      | "creed@creepy.com"                     | "Greg00101923!"    | "/createRenovationRecord" |
@@ -19,7 +19,7 @@ Feature: U0 - As Sarah, I want to log out of the system so I can maintain securi
     Then I can see a button called "Log Out" on the <Page> page
     Examples:
       | Email                  | Password                               | Page                      |
-      | "bobs@email.com"       | "BobBob!321!!"                         | "/main"                   |
+      | "bobs@email.com"       | "BobBob!321!!"                         | "/discoverLivestream"                   |
       | "bobs@otheremail.com"  | "BobBob!321!!"                         | "/profile"                |
       | "greg@gregson.com"     | "Greg00101923!"                        | "/myRenovations"          |
       | "jack@gregson.com"     | "Greg00101923!"                        | "/createRenovationRecord" |

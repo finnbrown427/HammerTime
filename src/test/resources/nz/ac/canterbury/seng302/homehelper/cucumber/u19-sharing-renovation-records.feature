@@ -48,7 +48,6 @@ Feature: U19 - As Inaya, I want to be able to make my renovation record public s
     Then I can see a button called "Browse Renovations" on the <Page> page
     Examples:
       | Page                      |
-      | "/main"                   |
       | "/profile"                |
       | "/myRenovations"          |
       | "/browseRenovationsPage"  |

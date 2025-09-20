@@ -2,8 +2,8 @@ package nz.ac.canterbury.seng302.homehelper.websocket;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.ChatMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -38,7 +38,6 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
      * It can be used to initialize resources or send a welcome message.
      * @param session The WebSocket session that was opened.
      * @param message The message sent by the client.
-     * @throws Exception If an error occurs during the connection setup.
      */
     @Override
     public void handleTextMessage(WebSocketSession session, TextMessage message) {
@@ -497,6 +496,59 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
     }
 
     /**
+     * Sends a chat message to all viewers and the streamer of a specific stream.
+     * If the stream does not exist, a warning is logged.
+     * @param streamId The ID of the stream where the message is sent.
+     * @param message The chat message to be sent.
+     */
+    @Override
+    public void sendChatMessage(Long streamId, ChatMessage message) {
+        String messageText = message.getContent();
+        String username = message.getSender().getUsername();
+        String profilePicture = message.getSender().getProfilePicture();
+        String timestamp = message.getCreatedAt().toString();
+
+        Set<WebSocketSession> viewers = streamViewers.get(streamId.toString());
+        WebSocketSession streamer = streamers.get(streamId.toString());
+
+        if (viewers != null || streamer != null) {
+            try {
+                if (viewers != null) {
+                    for (WebSocketSession viewer : viewers) {
+                        if (viewer.isOpen()) {
+                            viewer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                                    "type", "chat-message",
+                                    "streamId", streamId,
+                                    "username", username,
+                                    "text", messageText,
+                                    "timestamp", timestamp,
+                                    "profilePicture", profilePicture
+                            ))));
+                        }
+                    }
+                }
+
+                if (streamer != null && streamer.isOpen()) {
+                    streamer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                            "type", "chat-message",
+                            "streamId", streamId,
+                            "username", username,
+                            "text", messageText,
+                            "timestamp", timestamp,
+                            "profilePicture", profilePicture
+                    ))));
+                }
+            } catch (IOException e) {
+                logger.error("Error sending chat message in stream {}: {}", streamId, e.getMessage());
+            }
+
+            logger.info("Chat message sent in stream {}: {} - {}", streamId, username, message);
+        } else {
+            logger.warn("Attempted to send chat message to null stream: {}", streamId);
+        }
+    }
+
+    /**
      * Notifies all viewers of a stream about a new donation.
      * @param streamId The ID of the stream.
      * @param amount The amount donated.
@@ -509,28 +561,24 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
         WebSocketSession streamer = streamers.get(streamId.toString());
 
         try {
+            TextMessage donationMessage = new TextMessage(objectMapper.writeValueAsString(Map.of(
+                    "type", "new-donation",
+                    "amount", amount,
+                    "message", message,
+                    "donorUsername", donor.getUsername(),
+                    "donorProfilePic", donor.getProfilePicture()
+            )));
+
             if (viewers != null) {
                 for (WebSocketSession viewer : viewers) {
                     if (viewer.isOpen()) {
-                        viewer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
-                                "type", "new-donation",
-                                "amount", amount,
-                                "message", message,
-                                "donorUsername", donor.getUsername(),
-                                "donorProfilePic", donor.getProfilePicture()
-                        ))));
+                        viewer.sendMessage(donationMessage);
                     }
                 }
             }
 
             if (streamer != null && streamer.isOpen()) {
-                streamer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
-                        "type", "new-donation",
-                        "amount", amount,
-                        "message", message,
-                        "donorUsername", donor.getUsername(),
-                        "donorProfilePic", donor.getProfilePicture()
-                ))));
+                streamer.sendMessage(donationMessage);
             }
         } catch (IOException e) {
             e.printStackTrace();

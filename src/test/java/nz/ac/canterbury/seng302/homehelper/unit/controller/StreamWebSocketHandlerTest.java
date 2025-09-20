@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.service.StreamService;
 import nz.ac.canterbury.seng302.homehelper.websocket.StreamWebSocketHandler;
 import org.junit.jupiter.api.BeforeEach;
@@ -12,6 +13,7 @@ import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -425,6 +427,46 @@ class StreamWebSocketHandlerTest {
                 } catch (Exception e) { return false; }
             });
             assertTrue(gotDonation, "Both streamer and viewer should receive new-donation message");
+        }
+    }
+
+    @Test
+    void testSendChatMessage_broadcastsToBothStreamerAndViewers() throws Exception {
+        String streamId = "300";
+
+        WebSocketSession streamer = mockSession("str-chat", true);
+        WebSocketSession v1 = mockSession("v1-chat", true);
+        WebSocketSession v2 = mockSession("v2-chat", true);
+
+        send(streamer, String.format("{\"type\":\"start-stream\",\"streamId\":\"%s\"}", streamId));
+        send(v1, String.format("{\"type\":\"join-stream\",\"streamId\":\"%s\"}", streamId));
+        send(v2, String.format("{\"type\":\"join-stream\",\"streamId\":\"%s\"}", streamId));
+
+        clearInvocations(streamer, v1, v2);
+
+        Account sender = mock(Account.class);
+        when(sender.getUsername()).thenReturn("chatter");
+        when(sender.getProfilePicture()).thenReturn("pic-url");
+
+        ChatMessage msg = new ChatMessage();
+        msg.setSender(sender);
+        msg.setContent("hello everyone!");
+        LocalDateTime now = LocalDateTime.now();
+        msg.setCreatedAt(now);
+
+        handler.sendChatMessage(Long.parseLong(streamId), msg);
+
+        for (WebSocketSession s : new WebSocketSession[]{streamer, v1, v2}) {
+            List<TextMessage> sent = capturedMessages(s);
+            assertEquals(1, sent.size()); // Everyone gets 1 chat message (including streamer)
+
+            JsonNode j = asJson(sent.get(0));
+            assertEquals("chat-message", j.get("type").asText());
+            assertEquals(streamId, j.get("streamId").asText());
+            assertEquals("chatter", j.get("username").asText());
+            assertEquals("hello everyone!", j.get("text").asText());
+            assertEquals("pic-url", j.get("profilePicture").asText());
+            assertEquals(now.toString(), j.get("timestamp").asText());
         }
     }
 }

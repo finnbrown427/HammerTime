@@ -5,10 +5,12 @@
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
-    <title>Home Helper | Stream View Page</title>
+    <title>Watch Stream | HammerTime</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
     <link th:href="@{/css/streaming.css}" rel="stylesheet"/>
+
+    <link rel="icon" type="image/x-icon" th:href="@{/images/simple-logo.png}"/>
     <style>
         .profile-picture {
             border-radius: 50%;
@@ -331,13 +333,13 @@
                         </div>
                     </div>
                         <div class="tab-pane fade" id="chatContent" role="tabpanel" aria-labelledby="chat-tab">
-                            <div th:insert="~{fragments/liveChat :: liveChatMobile(${chatMessages})}" th:remove="tag"></div>
+                            <div th:insert="~{fragments/liveChat :: liveChatMobile}" th:remove="tag"></div>
                         </div>
                 </div>
             </div>
         </div>
 </div>
-    <div th:insert="~{fragments/liveChat :: liveChat(${chatMessages})}" th:remove="tag"></div>
+    <div th:insert="~{fragments/liveChat :: liveChat}" th:remove="tag"></div>
 </div>
 <script th:inline="javascript">
     document.addEventListener("DOMContentLoaded", function () {
@@ -391,6 +393,7 @@
     const websocketPath = /*[[@{/ws/stream}]]*/ '';
     const eyeImagePath = /*[[@{/images/eye-fill.svg}]]*/ '';
     const isMockData = /*[[${livestream.isMockData}]]*/ false;
+    const contextPath = /*[[@{/}]]*/ '';
 </script>
 <script th:inline="javascript">
     function goBackOrStreams() {
@@ -404,11 +407,27 @@
     }
 </script>
 
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const sendChatMessageUrl = /*[[@{/stream/{streamId}/chat(streamId=${livestream.id})}]]*/ '';
+    /*]]>*/
+</script>
 <script type="module" th:src="@{/javascript/makeTabsTabbable.js}"></script>
 
 <script th:if="${!livestream.isMockData}" th:src="@{/javascript/agoraViewer.js}"></script>
 <script th:src="@{/javascript/viewer.js}"></script>
 <script th:src="@{/javascript/donatingToStreamer.js}"></script>
+<script th:src="@{/javascript/livechat.js}"></script>
+<script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", function() {
+        const chatMessages = /*[[${previousChats}]]*/ [];
+
+        chatMessages.forEach(message => {
+            // Check if sender exists to avoid errors
+            displayChatMessage(message.username, message.message, message.timestamp, message.profilePic);
+        });
+    });
+</script>
 <script th:inline="javascript">
     const donationModal = new bootstrap.Modal(document.getElementById("donations-modal"));
     const confirmDonationModal = new bootstrap.Modal(document.getElementById("confirm-donations-modal"))

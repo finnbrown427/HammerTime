@@ -16,6 +16,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * This class creates default test data for development and staging profiles.
@@ -160,7 +161,7 @@ public class AppStartupConfig implements ApplicationRunner {
      * @param account2 second account to include
      */
     public void initSubscriberAccounts(Account account1, Account account2) {
-        List<Account> all = List.of(
+        List<Account> all = Stream.of(
                 account1, account2,
                 addDefaultAccount("alice@example.com","Alice","Brown","P4$$word","ROLE_CONFIRMED","aliceb23",null),
                 addDefaultAccount("bobbio@example.com","Bob","Miller","P4$$word","ROLE_CONFIRMED","bobmiller42",null),
@@ -182,7 +183,7 @@ public class AppStartupConfig implements ApplicationRunner {
                 addDefaultAccount("ruby@example.com","Ruby","Campbell","P4$$word","ROLE_CONFIRMED","rubyc_73",null),
                 addDefaultAccount("sam@example.com","Sam","Wright","P4$$word","ROLE_CONFIRMED","samwrightx",null),
                 addDefaultAccount("tina@example.com","Tina","Stewart","P4$$word","ROLE_CONFIRMED","tinastew4",null)
-        );
+        ).filter(Objects::nonNull).toList();
 
         all.forEach(a -> a.setIsPrivate(false));
 
@@ -257,22 +258,22 @@ public class AppStartupConfig implements ApplicationRunner {
         ));
         int j = 1;
         int k = 1;
-        for (int i = 1; i <= 100; i++) {
+        for (int i = 1; i <= 30; i++) {
             streams.addAll(
                     List.of(
-                            createMockStream("Example DIY Stream" + j++, "DIY Tutorial", "/videos/Bigfoot_DIY_1.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY.png", account),
-                            createMockStream("Example DIY Stream"+ j++, "DIY Tutorial", "/videos/Bigfoot_DIY_2.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY_2.png", account, records.getFirst(), recordTasks.subList(0, 5)),
-                            createMockStream("Example DIY Stream"+ j++, "DIY Tutorial", "/videos/Bigfoot_DIY_3.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY_3.png", account),
-                            createMockStream("Example DIY Stream"+ j++, "DIY Tutorial", "/videos/Bigfoot_DIY_4.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY_4.png", account, records.getFirst(), recordTasks.subList(0, 5)),
-                            createMockStream("Example Troubleshooting Stream" + k++, "Troubleshooting Clinic", "/videos/Bigfoot_Troubleshooting.mp4", "/images/example_stream_thumbnails/Bigfoot_Troubleshooting.png", account),
-                            createMockStream("Example Troubleshooting Stream" + k++, "Troubleshooting Clinic", "/videos/Bigfoot_s_Leaky_Hallway_Rant.mp4", "/images/example_stream_thumbnails/Bigfoot_s_Leaky_Hallway_Rant.png", account),
-                            createMockStream("Example Troubleshooting Stream"+ k++, "Troubleshooting Clinic", "/videos/Bigfoot_s_Office_Prank_Revealed.mp4", "/images/example_stream_thumbnails/Bigfoot_s_Office_Prank_Revealed.png", account),
-                            createMockStream("Example Troubleshooting Stream"+ k++, "Troubleshooting Clinic", "/videos/Bigfoot_s_Shed_Renovation_Gone_Wrong.mp4", "/images/example_stream_thumbnails/Bigfoot_s_Shed_Renovation_Gone_Wrong.png", account)
+                            createMockStream("Example DIY Stream " + j++, "DIY Tutorial", "/videos/Bigfoot_DIY_1.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY.png", account),
+                            createMockStream("Example DIY Stream "+ j++, "DIY Tutorial", "/videos/Bigfoot_DIY_2.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY_2.png", account, records.getFirst(), recordTasks.subList(0, 5)),
+                            createMockStream("Example DIY Stream "+ j++, "DIY Tutorial", "/videos/Bigfoot_DIY_3.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY_3.png", account),
+                            createMockStream("Example DIY Stream "+ j++, "DIY Tutorial", "/videos/Bigfoot_DIY_4.mp4", "/images/example_stream_thumbnails/Bigfoot_DIY_4.png", account, records.getFirst(), recordTasks.subList(0, 5)),
+                            createMockStream("Example Troubleshooting Stream " + k++, "Troubleshooting Clinic", "/videos/Bigfoot_Troubleshooting.mp4", "/images/example_stream_thumbnails/Bigfoot_Troubleshooting.png", account),
+                            createMockStream("Example Troubleshooting Stream " + k++, "Troubleshooting Clinic", "/videos/Bigfoot_s_Leaky_Hallway_Rant.mp4", "/images/example_stream_thumbnails/Bigfoot_s_Leaky_Hallway_Rant.png", account),
+                            createMockStream("Example Troubleshooting Stream "+ k++, "Troubleshooting Clinic", "/videos/Bigfoot_s_Office_Prank_Revealed.mp4", "/images/example_stream_thumbnails/Bigfoot_s_Office_Prank_Revealed.png", account),
+                            createMockStream("Example Troubleshooting Stream "+ k++, "Troubleshooting Clinic", "/videos/Bigfoot_s_Shed_Renovation_Gone_Wrong.mp4", "/images/example_stream_thumbnails/Bigfoot_s_Shed_Renovation_Gone_Wrong.png", account)
 
                     )
             );
         }
-        streams.add(createMockStream("Example DIY Stream", "Troubleshooting Clinic", "/videos/Bigfoot_Troubleshooting_1.mp4", "/images/example_stream_thumbnails/Bigfoot_HeSaid.png", account));
+        streams.add(createMockStream("Example Troubleshooting Stream", "Troubleshooting Clinic", "/videos/Bigfoot_Troubleshooting_1.mp4", "/images/example_stream_thumbnails/Bigfoot_HeSaid.png", account));
         streams.add(createMockStream("Example DIY Stream", "DIY Tutorial", "/videos/Bigfoot_Livestream_Mute_Confusion.mp4", "/images/example_stream_thumbnails/Bigfoot_Livestream_Mute_Confusion.png", account));
         streams.add(createMockStream("Example DIY Stream", "DIY Tutorial", "/videos/Bigfoot_DIY_5.mp4", "/images/example_stream_thumbnails/Bigfoot_NeedSumMilk.png", account));
 
@@ -290,13 +291,79 @@ public class AppStartupConfig implements ApplicationRunner {
      */
     private Livestream createMockStream(String title, String category, String videoPath, String thumbnailPath, Account account) {
         Livestream stream = new Livestream(title, "This is a test livestream for renovation records. This video was generated by Google Veo.", category, null, account, List.of(), null, true);
-        stream.setMockFilePath(videoPath);
-        stream.setThumbnailPath(thumbnailPath);
-        stream.setIsMockData(true);
-        stream.setIsActive(LivestreamState.ACTIVE);
-        ChatMessage message1 = new ChatMessage(stream, account, "Hello everyone, welcome to my livestream!");
-        stream.getMessages().add(message1);
-        return stream;
+        return addMockStreamAttributes(videoPath, thumbnailPath, account, stream);
+    }
+
+    /**
+     * Generating mock chat messages for a given livestream and streamer. ChatGPT was used to help generate the messages.
+     * @param livestream the livestream to generate messages for
+     * @param streamer the account of the streamer
+     * @return a list of ChatMessage objects
+     */
+    private List<ChatMessage> generateMockChatMessages(Livestream livestream, Account streamer) {
+        Random random = new Random();
+        List<ChatMessage> messages = new ArrayList<>();
+
+        List<String> possibleEmails = List.of(
+                "john@example.com", "jane@example.comn", "gordohomewood@gmail.com", "finnbrown427@gmail.com", "mike.oxford@example.com",
+                "alice.myglocktrim@example.com", "sophia.thomas@example.com", "alexander.jackson@example.com", "benjamin.harris@example.com",
+                "bobbio@example.com", "ella@example.com", "jack@example.com", "noah@example.com", "kate@example.com"
+        );
+
+        List<Account> possibleViewers = new ArrayList<>();
+        for (String email : possibleEmails) {
+            Account testAccount = accountService.getAccountByEmail(email);
+            if (testAccount != null) {
+                possibleViewers.add(testAccount);
+            }
+        }
+
+        // Viewer messages
+        List<String> viewerMessages = List.of(
+                "This is looking awesome!", "Wow that tool setup tho 🔥", "Love the design choices.",
+                "How much did that cost?", "Subbed!", "Can't wait to see the finished product.",
+                "Haha that mistake had me dying 😂", "Try adding more light near the corner!",
+                "This is super helpful, thanks!", "When will the deck be done?", "That’s pro work right there.",
+                "Use clamps for that piece!", "This is inspiring!"
+        );
+
+        // Streamer messages
+        List<String> streamerMessages = List.of(
+                "Hey everyone, welcome to the stream!",
+                "We’re just getting started on the project today.",
+                "This part is always tricky, bear with me.",
+                "Good question! I’ll cover that in a sec.",
+                "Haha yeah that didn’t go as planned 😂",
+                "Thanks for all the support, y’all!",
+                "We’ll wrap up soon, appreciate you hanging out."
+        );
+
+        int totalMessages = 5 + random.nextInt(16); // 5–20 messages
+
+        // Spread timestamps evenly across ~2 days
+        LocalDateTime baseTime = LocalDateTime.now().minusDays(2);
+        long secondsStep = (2 * 24 * 60 * 60) / totalMessages;
+
+        for (int i = 0; i < totalMessages; i++) {
+            boolean fromStreamer = random.nextInt(5) == 0; // ~20% streamer messages
+            String content = fromStreamer
+                    ? streamerMessages.get(random.nextInt(streamerMessages.size()))
+                    : viewerMessages.get(random.nextInt(viewerMessages.size()));
+
+            Account sender;
+            if (fromStreamer) {
+                sender = streamer;
+            } else {
+                sender = possibleViewers.get(random.nextInt(possibleViewers.size()));
+            }
+
+            ChatMessage msg = new ChatMessage(livestream, sender, content);
+            msg.setCreatedAt(baseTime.plusSeconds(i * secondsStep));
+
+            messages.add(msg);
+        }
+
+        return messages;
     }
 
     /**
@@ -311,10 +378,24 @@ public class AppStartupConfig implements ApplicationRunner {
      */
     private Livestream createMockStream(String title, String category, String videoPath, String thumbnailPath, Account account, RenovationRecord record) {
         Livestream stream = new Livestream(title, "This is a test livestream for renovation records.", category, record, account, List.of(), null, true);
+        return addMockStreamAttributes(videoPath, thumbnailPath, account, stream);
+    }
+
+    /**
+     * Adds common mock attributes to a Livestream object.
+     * @param videoPath the path to the mock video file
+     * @param thumbnailPath the path to the thumbnail image
+     * @param account the account associated with the livestream
+     * @param stream the Livestream object to add attributes to
+     * @return the Livestream object with added attributes
+     */
+    private Livestream addMockStreamAttributes(String videoPath, String thumbnailPath, Account account, Livestream stream) {
         stream.setMockFilePath(videoPath);
         stream.setThumbnailPath(thumbnailPath);
         stream.setIsMockData(true);
         stream.setIsActive(LivestreamState.ACTIVE);
+        List<ChatMessage> messages = generateMockChatMessages(stream, account);
+        stream.getMessages().addAll(messages);
         return stream;
     }
 
@@ -364,7 +445,7 @@ public class AppStartupConfig implements ApplicationRunner {
             }
             return account;
         }
-        return null;
+        return accountService.getAccountByEmail(email);
     }
 
     /**

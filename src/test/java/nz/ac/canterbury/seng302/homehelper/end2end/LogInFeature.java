@@ -38,7 +38,7 @@ public class LogInFeature {
     @When("I see the homepage")
     public void iSeeTheHomepage() {
        String title = PlaywrightCucumberTest.page.locator("head").locator("title").innerText();
-        Assertions.assertEquals("Home Helper | Home", title);
+        Assertions.assertEquals("Home | HammerTime", title);
     }
 
     @Then("It includes a button labelled {string}")
@@ -64,9 +64,9 @@ public class LogInFeature {
 
     @Then("I am taken to the {string} page")
     public void iAmTakenToThePage(String arg0) {
-        PlaywrightCucumberTest.page.waitForURL("**/main");
+        PlaywrightCucumberTest.page.waitForURL("**/discoverLivestream");
         String currentUrl = PlaywrightCucumberTest.page.url();
-        Assertions.assertTrue(currentUrl.contains("/main"));
+        Assertions.assertTrue(currentUrl.contains("/discoverLivestream"));
     }
 
     @Given("I register a user with first name {string}, last name {string}, email {string}, password {string} and username {string} and confirm the account")
@@ -102,6 +102,8 @@ public class LogInFeature {
 
         page.locator("#password").fill(password);
         page.click("button[type='submit']");
+        page.waitForTimeout(1000);
+
 
         // sign out
         page.locator("#profileDropdown").click();
