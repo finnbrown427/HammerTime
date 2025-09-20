@@ -1,13 +1,13 @@
 let currentWebSocket = null;
 const emptyChatErrorMessage = "Message cannot be empty"
 const longChatErrorMessage = "Message must not exceed 300 characters"
+let chatMessageIsErrored = false
 
 function initializeChat() {
     currentWebSocket = window.streamWebSocket
 
     if (!currentWebSocket || currentWebSocket.readyState !== WebSocket.OPEN) {
         setTimeout(initializeChat, 1000);
-        return;
     }
 
 }
@@ -33,7 +33,7 @@ function displayChatMessage(username, message, timestamp, profilePicture) {
     // formatting timestamp, if same day show only time, else show date and time
     const messageDate = new Date(timestamp);
     const now = new Date();
-    let formattedTime = '';
+    let formattedTime
     if (messageDate.toDateString() === now.toDateString()) {
         formattedTime = messageDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     } else {
@@ -109,15 +109,19 @@ function attachSendChatListener(input, button) {
         });
 
         button.addEventListener('click', () => {sendChat(input)});
+
+        const errorText = document.getElementById("chatErrorFeedback");
+        input.addEventListener('input', () => {
+            validate_message(input, errorText)
+        });
     }
 }
 
 function sendChat(input) {
     const errorText = document.getElementById("chatErrorFeedback")
-    const trimmed_message = input.value.trim();
-    const errored = validate_message(trimmed_message, input, errorText)
-
-    if (!errored && currentWebSocket && currentStreamId) {
+    const trimmed_message = input.value.trim()
+    validate_message(input, errorText)
+    if (!chatMessageIsErrored && currentWebSocket && currentStreamId) {
         fetch(sendChatMessageUrl, {
             method: 'POST',
             headers: {
@@ -136,20 +140,25 @@ function sendChat(input) {
     }
 }
 
-function validate_message(trimmed_message, inputField, errorText) {
-    let errored = false
+function validate_message(inputField, errorText) {
+    chatMessageIsErrored = false
+    let trimmed_message = inputField.value.trim()
     if (trimmed_message.length <= 0) {
-        errored = true
+        chatMessageIsErrored = true
         errorText.textContent = emptyChatErrorMessage
     } else if (trimmed_message.length > 300) {
-        errored = true
+        chatMessageIsErrored = true
         errorText.textContent = longChatErrorMessage
     }
-    if (errored) {
+
+    if (chatMessageIsErrored) {
         inputField.classList.add('is-invalid')
         errorText.style.display = 'block'
+    } else {
+        errorText.innerText = ''
+        errorText.style.display = 'none'
+        inputField.classList.remove('is-invalid')
     }
-    return errored
 }
 
 
