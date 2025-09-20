@@ -115,7 +115,7 @@ function attachSendChatListener(input, button) {
 function sendChat(input) {
     const errorText = document.getElementById("chatErrorFeedback")
     const trimmed_message = input.value.trim();
-    const errored = validate_message(trimmed_message, errorText)
+    const errored = validate_message(trimmed_message, input, errorText)
 
     if (!errored && currentWebSocket && currentStreamId) {
         fetch(sendChatMessageUrl, {
@@ -132,17 +132,22 @@ function sendChat(input) {
 
         input.value = '';
         errorText.innerText = ''
+        input.classList.remove('is-invalid')
     }
 }
 
-function validate_message(trimmed_message, errorText) {
+function validate_message(trimmed_message, inputField, errorText) {
     let errored = false
     if (trimmed_message.length <= 0) {
         errored = true
-        errorText.value.textContent = emptyChatErrorMessage
+        errorText.textContent = emptyChatErrorMessage
     } else if (trimmed_message.length > 300) {
         errored = true
-        errorText.value.textContent = longChatErrorMessage
+        errorText.textContent = longChatErrorMessage
+    }
+    if (errored) {
+        inputField.classList.add('is-invalid')
+        errorText.style.display = 'block'
     }
     return errored
 }
