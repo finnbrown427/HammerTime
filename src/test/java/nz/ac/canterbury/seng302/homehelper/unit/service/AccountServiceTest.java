@@ -365,18 +365,6 @@ public class AccountServiceTest {
     }
 
     @Test
-    void testFindPublicUsersBySearchQuery_UsersAreFound_ListIsReturned() {
-
-        List<Account> accounts = List.of(testAccount1, testAccount2);
-        when(accountRepositorySpy.findPublicUsersByQuery("test")).thenReturn(accounts);
-        List<Account> results = accountService.getPublicUsersByQuery("test");
-
-        assertTrue(results.size() == 2);
-        assertTrue(results.get(0).getUsername().equals("spikyhair"));
-        assertTrue(results.get(1).getUsername().equals("spikyhair1"));
-    }
-
-    @Test
     void testSubscribedToAccountLogic_UserIsNotSubscribedToAccount_FunctionReturnsFalse() {
         Account mockAccount1 = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
         Account mockAccount2 = new Account(EMAIL_2, FIRST_NAME_2, LAST_NAME_2, PASSWORD_2, USERNAME1);
@@ -443,9 +431,9 @@ public class AccountServiceTest {
         when(accountRepositorySpy.findPublicUsersByQuery("")).thenReturn(accounts);
         List<Account> results = accountService.getPublicUsersByQuery("");
 
-        assertTrue(results.size() == 2);
-        assertTrue(results.get(0).getUsername().equals("spikyhair"));
-        assertTrue(results.get(1).getUsername().equals("spikyhair1"));
+        assertEquals(2, results.size());
+        assertEquals("spikyhair", results.get(0).getUsername());
+        assertEquals("spikyhair1", results.get(1).getUsername());
     }
 
     @Test
@@ -455,7 +443,7 @@ public class AccountServiceTest {
         when(accountRepositorySpy.findPublicUsersByQuery("doe")).thenReturn(accounts);
         List<Account> results = accountService.getPublicUsersByQuery("doe");
 
-        assertTrue(results.size() == 1);
+        assertEquals(1, results.size());
         assertTrue(results.get(0).getIsPrivate());
     }
 }

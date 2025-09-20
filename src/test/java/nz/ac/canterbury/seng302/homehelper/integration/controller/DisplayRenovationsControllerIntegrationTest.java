@@ -544,18 +544,19 @@ public class DisplayRenovationsControllerIntegrationTest {
         account.setIsPrivate(false);
         account2.setIsPrivate(false);
         accountRepository.save(account);
+        accountRepository.save(account2);
 
-        List<Account> expectedAccounts = List.of(account, account2);
-        Mockito.when(accountService.getPublicUsersByQuery(VALID_USERNAME_QUERY_2)).thenReturn(expectedAccounts);
+        List<Account> accounts = accountRepository.findPublicUsersByQuery(VALID_USERNAME_QUERY_2);
 
-        List<Account> accounts = accountService.getPublicUsersByQuery(VALID_USERNAME_QUERY_2);
-
-        List<String> usernames = accounts.stream()
+        List<String> usernames = new ArrayList<>(accounts.stream()
                 .map(Account::getUsername)
-                .toList();
+                .toList());
         assertEquals(2, accounts.size());
         assertTrue(usernames.contains("spikyhair"));
         assertTrue(usernames.contains("testerName"));
+        usernames.sort(String::compareTo);
+        assertEquals("spikyhair", usernames.get(0));
+        assertEquals("testerName", usernames.get(1));
     }
 
     @Test
@@ -564,11 +565,9 @@ public class DisplayRenovationsControllerIntegrationTest {
         account.setIsPrivate(false);
         account2.setIsPrivate(false);
         accountRepository.save(account);
+        accountRepository.save(account2);
 
-        List<Account> expectedAccounts = List.of();
-        Mockito.when(accountService.getPublicUsersByQuery(INVALID_USERNAME_QUERY)).thenReturn(expectedAccounts);
-
-        List<Account> accounts = accountService.getPublicUsersByQuery(INVALID_USERNAME_QUERY);
+        List<Account> accounts = accountRepository.findPublicUsersByQuery(INVALID_USERNAME_QUERY);
 
         assertEquals(0, accounts.size());
     }
