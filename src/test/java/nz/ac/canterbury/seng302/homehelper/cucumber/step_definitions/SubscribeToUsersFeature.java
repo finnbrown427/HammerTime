@@ -137,7 +137,7 @@ public class SubscribeToUsersFeature {
     @Then("I should be on my own profile page")
     public void iShouldBeOnMyOwnProfilePage() throws Exception {
         publicProfileResult.andExpect(content().string(
-                org.hamcrest.Matchers.containsString("<title>Home Helper | Profile</title>")
+                org.hamcrest.Matchers.containsString("<title>Profile | HammerTime</title>")
         ));
     }
 }
