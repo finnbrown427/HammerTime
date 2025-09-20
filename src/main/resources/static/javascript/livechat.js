@@ -72,9 +72,6 @@ function displayChatMessage(username, message, timestamp, profilePicture) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    const fullscreenChatInput = document.getElementById('chatMessageInput');
-    const mobileChatInput = document.getElementById('mobileChatMessageInput');
-
     // Wait a moment for viewer.js to establish the WebSocket connection
     setTimeout(initializeChat, 500);
 
@@ -181,3 +178,9 @@ window.addEventListener('resize', () => {
 
 // Make the function accessible to viewer.js
 window.displayChatMessage = displayChatMessage;
+
+if (typeof module !== 'undefined') {
+    module.exports = {
+        validate_message
+    };
+}
