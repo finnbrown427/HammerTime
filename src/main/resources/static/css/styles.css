@@ -932,7 +932,7 @@ input:disabled {
 
 @media (min-width: 992px) {
     .homepage-text {
-        font-size: 45px; !important
+        font-size: 45px !important;
     }
 
 }
