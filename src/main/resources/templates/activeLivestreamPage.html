@@ -288,7 +288,7 @@
 
 
     function captureThumbnail() {
-        if (video  && !video.paused && !video.ended && video.srcObject) {
+        if (window.localVideoTrack.enabled) {
             canvas.width = video.videoWidth;
             canvas.height = video.videoHeight;
             context.drawImage(video, 0, 0, canvas.width, canvas.height);
