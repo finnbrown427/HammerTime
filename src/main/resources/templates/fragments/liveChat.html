@@ -8,12 +8,14 @@
                 <div id="chatMessages">
                 </div>
             </div>
-
-            <div class="input-group mt-2">
-                <textarea class="form-control" id="chatMessageInput" maxlength="300" placeholder="Send a message" rows="1" style="resize:none; font-size: small; overflow:hidden; min-height: 38px;" oninput="this.style.height='';this.style.height=this.scrollHeight+'px'"></textarea>
-                <button class="btn focus-highlight" type="button" id="sendMessageBtn" style="border: var(--bs-border-width) solid var(--bs-border-color);">
-                    <img th:src="@{/images/send.svg}" alt="Send Message">
-                </button>
+            <div id="chatSendMessageContainer">
+                <div class="input-group mt-2">
+                    <textarea class="form-control" id="chatMessageInput" placeholder="Send a message" rows="1" style="resize:none; font-size: small; overflow:hidden; min-height: 38px;" oninput="this.style.height='';this.style.height=this.scrollHeight+'px'"></textarea>
+                    <button class="btn focus-highlight" type="button" id="sendMessageBtn" style="border: var(--bs-border-width) solid var(--bs-border-color);">
+                        <img th:src="@{/images/send.svg}" alt="Send Message">
+                    </button>
+                </div>
+                <div id="chatErrorFeedback" class="invalid-feedback">Error text</div>
             </div>
         </div>
     </div>
@@ -29,12 +31,14 @@
                 <div id="mobileChatMessages">
                 </div>
             </div>
-
-            <div class="input-group mt-2">
-                <textarea class="form-control" id="mobileChatMessageInput" maxlength="300" placeholder="Send a message" rows="1" style="resize:none; font-size: small; overflow:hidden; min-height: 38px;" oninput="this.style.height='';this.style.height=this.scrollHeight+'px'"></textarea>
-                <button class="btn focus-highlight" type="button" id="mobileSendMessageBtn" style="border: var(--bs-border-width) solid var(--bs-border-color);">
-                    <img th:src="@{/images/send.svg}" alt="Send Message">
-                </button>
+            <div id="mobileChatSendMessageContainer">
+                <div class="input-group mt-2">
+                    <textarea class="form-control" id="mobileChatMessageInput" placeholder="Send a message" rows="1" style="resize:none; font-size: small; overflow:hidden; min-height: 38px;" oninput="this.style.height='';this.style.height=this.scrollHeight+'px'"></textarea>
+                    <button class="btn focus-highlight" type="button" id="mobileSendMessageBtn" style="border: var(--bs-border-width) solid var(--bs-border-color);">
+                        <img th:src="@{/images/send.svg}" alt="Send Message">
+                    </button>
+                </div>
+                <div id="mobileChatErrorFeedback" class="invalid-feedback">Error text</div>
             </div>
         </div>
     </div>
