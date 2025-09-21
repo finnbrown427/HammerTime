@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +32,8 @@ public class LoginAuthenticationTest {
 
     @Autowired
     private AccountRepository accountRepository;
+    @Autowired
+    private EmailService emailService;
 
     //Manual setup of MockMvc
     @PostConstruct
@@ -47,7 +50,7 @@ public class LoginAuthenticationTest {
 
     @Test
     void submitFormAuthenticatesUser_ValidInputs_LoginSuccessful() throws Exception {
-        AccountService accountService = new AccountService(accountRepository);
+        AccountService accountService = new AccountService(accountRepository, emailService);
         if ( !accountService.accountExists(DEFAULT_EMAIl_1)) {
             account = new Account(DEFAULT_EMAIl_1, USER_FNAME_1, USER_LNAME_1, PASSWORD_1, USERNAME);
             accountService.addAccount(account);
@@ -65,7 +68,7 @@ public class LoginAuthenticationTest {
         account = Mockito.mock(Account.class);
         when(account.getPassword()).thenReturn(passwordEncoder.encode(PASSWORD_1));
 
-        AccountService accountService = new AccountService(accountRepository);
+        AccountService accountService = new AccountService(accountRepository, emailService);
         if ( !accountService.accountExists(DEFAULT_EMAIl_1)) {
             account = new Account(DEFAULT_EMAIl_1, USER_FNAME_1, USER_LNAME_1, PASSWORD_1, USERNAME);
             accountService.addAccount(account);
