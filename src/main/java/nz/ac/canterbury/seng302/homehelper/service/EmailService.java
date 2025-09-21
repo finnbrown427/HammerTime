@@ -102,8 +102,15 @@ public class EmailService {
         sendEmail(email, subject, content);
     }
 
+
     /**
-     * Long streamID
+     * Send an Email to notify that a stream has started. Includes the title, username description and link
+     * to the stream
+     * @param email recipient's email address
+     * @param stream stream that has been started
+     * @param StreamerUsername streamer's username
+     * @param streamLink link to the livestream
+     * @throws MessagingException exception
      */
     @Async
     public void sendStreamNotificationEmail(String email, Livestream stream,

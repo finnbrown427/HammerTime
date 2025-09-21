@@ -36,7 +36,7 @@ public class StreamController {
     @Value("${app.base-url}")
     private String appBaseUrl;
 
-    private EmailService emailService;
+    private final EmailService emailService;
     private final AuthenticationService authenticationService = new AuthenticationService();
     Logger logger = LoggerFactory.getLogger(HomePageController.class);
     private final StreamService streamService;
@@ -307,6 +307,7 @@ public class StreamController {
     /**
      * Form submission of av checks
      * @param streamId id of stream to start
+     * @param request spring handled request to build dynamic stream link
      * @return stream page
      */
     @PostMapping("/stream/check")
