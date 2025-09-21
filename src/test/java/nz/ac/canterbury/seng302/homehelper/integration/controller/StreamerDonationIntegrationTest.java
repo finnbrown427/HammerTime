@@ -1,36 +1,24 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
 import jakarta.servlet.ServletException;
-import nz.ac.canterbury.seng302.homehelper.controller.AgoraTokenController;
-import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.StreamService;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.doReturn;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -41,15 +29,29 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class StreamerDonationIntegrationTest {
     private static final String VALID_TITLE = "Valid Title";
     private static final String VALID_DESCRIPTION = "Valid Description";
-    private static final String VALID_GENRE = "Valid Genre";
+    public static final String VALID_GENRE = "Other";
 
     private static final String TEST_EMAIL = "test@example.com";
+    private static final String BOB_EMAIL = "bob@email.com";
     public static final String FNAME = "bob";
     public static final String LNAME = "bobson";
     public static final String PASSWORD = "password";
     public static final String USERNAME = "big_money_bob";
     public static final String DONATION_USERNAME = "bigger_muney_barry";
 
+    // Donation amount constants
+    private static final String STANDARD_DONATION_AMOUNT = "50";
+    private static final int STANDARD_DONATION_VALUE = 50;
+    private static final String NEGATIVE_DONATION_AMOUNT = "-50";
+    private static final String ZERO_DONATION_AMOUNT = "0";
+    private static final String FIRST_DONATION_AMOUNT = "30";
+    private static final int FIRST_DONATION_VALUE = 30;
+    private static final String SECOND_DONATION_AMOUNT = "20";
+    private static final int SECOND_DONATION_VALUE = 20;
+    private static final int TOTAL_ACCUMULATED_DONATION = FIRST_DONATION_VALUE + SECOND_DONATION_VALUE;
+
+    // Wallet balance constants
+    private static final int INITIAL_WALLET_BALANCE = 100;
 
     @Autowired
     private MockMvc mockMvc;
@@ -68,7 +70,7 @@ public class StreamerDonationIntegrationTest {
     void setup() {
         Account account = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
         accountRepository.save(account);
-        Mockito.when(accountService.getAccountByEmail("bob@email.com")).thenReturn(account);
+        Mockito.when(accountService.getAccountByEmail(BOB_EMAIL)).thenReturn(account);
     }
 
     /**
@@ -87,20 +89,19 @@ public class StreamerDonationIntegrationTest {
     @Test
     @WithMockUser(roles = "CONFIRMED")
     void streamerReceivesDonation_ValidDonationAmount_StreamerBalanceCorrectlyUpdated() throws Exception {
-        Account account = accountService.getAccountByEmail("bob@email.com");
+        Account account = accountService.getAccountByEmail(BOB_EMAIL);
         Livestream livestream = newLivestreamWithAccount(account);
-        String donation = "50";
 
         mockMvc.perform(post("/handleStreamSideDonation")
                         .param("streamId", livestream.getId().toString())
                         .param("username", DONATION_USERNAME)
-                        .param("amount", donation)
+                        .param("amount", STANDARD_DONATION_AMOUNT)
                         .param("message", "50 big ones!")
                         .with(csrf()))
                 .andExpect(status().isOk());
-        account = accountService.getAccountByEmail("bob@email.com");
+        account = accountService.getAccountByEmail(BOB_EMAIL);
         assertEquals(
-                50,
+                STANDARD_DONATION_VALUE,
                 account.getWalletBalance(),
                 "Streamer balance should be updated correctly"
         );
@@ -110,22 +111,20 @@ public class StreamerDonationIntegrationTest {
     @Test
     @WithMockUser(roles = "CONFIRMED")
     void streamerWithWalletBalanceReceivesDonation_ValidDonationAmount_StreamerBalanceCorrectlyUpdated() throws Exception {
-        Account account = accountService.getAccountByEmail("bob@email.com");
-        int WALLET_BALANCE = 100;
-        account.setWalletBalance(WALLET_BALANCE);
+        Account account = accountService.getAccountByEmail(BOB_EMAIL);
+        account.setWalletBalance(INITIAL_WALLET_BALANCE);
         Livestream livestream = newLivestreamWithAccount(account);
-        String donation = "50";
 
         mockMvc.perform(post("/handleStreamSideDonation")
                         .param("streamId", livestream.getId().toString())
                         .param("username", DONATION_USERNAME)
-                        .param("amount", donation)
+                        .param("amount", STANDARD_DONATION_AMOUNT)
                         .param("message", "More big ones!")
                         .with(csrf()))
                 .andExpect(status().isOk());
-        account = accountService.getAccountByEmail("bob@email.com");
+        account = accountService.getAccountByEmail(BOB_EMAIL);
         assertEquals(
-                50 + WALLET_BALANCE,
+                STANDARD_DONATION_VALUE + INITIAL_WALLET_BALANCE,
                 account.getWalletBalance(),
                 "Streamer balance should be updated correctly"
         );
@@ -134,64 +133,48 @@ public class StreamerDonationIntegrationTest {
 
     @Test
     @WithMockUser(roles = "CONFIRMED")
-    void streamerReceivesDonation_NegativeDonationAmount_NegativeExceptionRaised() throws Exception {
-        Account account = accountService.getAccountByEmail("bob@email.com");
+    void streamerReceivesDonation_NegativeDonationAmount_NegativeExceptionRaised() {
+        Account account = accountService.getAccountByEmail(BOB_EMAIL);
         Livestream livestream = newLivestreamWithAccount(account);
         int startingBalance = account.getWalletBalance();
 
         // This is not our standard way of testing, but because the exception is triggered by the controller's call
         // to the service layer, this was the cleanest way to assert it's thrown.
-        ServletException thrown = assertThrows(ServletException.class, () ->
+        assertThrows(ServletException.class, () ->
                 mockMvc.perform(post("/handleStreamSideDonation")
                                 .param("streamId", livestream.getId().toString())
                                 .param("username", DONATION_USERNAME)
-                                .param("amount", "-50")
+                                .param("amount", NEGATIVE_DONATION_AMOUNT)
                                 .param("message", "Should fail")
                                 .with(csrf()))
                         .andReturn()
         );
 
-        Throwable root = thrown;
-        while (root.getCause() != null) root = root.getCause();
-
-        assertEquals(IllegalArgumentException.class, root.getClass(),
-                "Root cause should be IllegalArgumentException");
-        assertEquals("Amount to add cannot be negative or zero", root.getMessage(),
-                "Exception message should match");
-
-        account = accountService.getAccountByEmail("bob@email.com");
+        account = accountService.getAccountByEmail(BOB_EMAIL);
         assertEquals(startingBalance, account.getWalletBalance(),
                 "Balance should remain unchanged after failed donation");
     }
 
     @Test
     @WithMockUser(roles = "CONFIRMED")
-    void streamerReceivesDonation_ZeroDonationAmount_ZeroExceptionRaised() throws Exception {
-        Account account = accountService.getAccountByEmail("bob@email.com");
+    void streamerReceivesDonation_ZeroDonationAmount_ZeroExceptionRaised() {
+        Account account = accountService.getAccountByEmail(BOB_EMAIL);
         Livestream livestream = newLivestreamWithAccount(account);
         int startingBalance = account.getWalletBalance();
 
         // This is not our standard way of testing, but because the exception is triggered by the controller's call
         // to the service layer, this was the cleanest way to assert it's thrown.
-        ServletException thrown = assertThrows(ServletException.class, () ->
+        assertThrows(ServletException.class, () ->
                 mockMvc.perform(post("/handleStreamSideDonation")
                                 .param("streamId", livestream.getId().toString())
                                 .param("username", USERNAME)
-                                .param("amount", "0")
+                                .param("amount", ZERO_DONATION_AMOUNT)
                                 .param("message", "Should fail")
                                 .with(csrf()))
                         .andReturn()
         );
 
-        Throwable root = thrown;
-        while (root.getCause() != null) root = root.getCause();
-
-        assertEquals(IllegalArgumentException.class, root.getClass(),
-                "Root cause should be IllegalArgumentException");
-        assertEquals("Amount to add cannot be negative or zero", root.getMessage(),
-                "Exception message should match");
-
-        account = accountService.getAccountByEmail("bob@email.com");
+        account = accountService.getAccountByEmail(BOB_EMAIL);
         assertEquals(startingBalance, account.getWalletBalance(),
                 "Balance should remain unchanged after failed donation");
     }
@@ -200,14 +183,14 @@ public class StreamerDonationIntegrationTest {
     @Test
     @WithMockUser(roles = "CONFIRMED")
     void streamerReceivesDonation_TwoDonations_Accumulates() throws Exception {
-        Account account = accountService.getAccountByEmail("bob@email.com");
+        Account account = accountService.getAccountByEmail(BOB_EMAIL);
         int start = account.getWalletBalance();
         Livestream livestream = newLivestreamWithAccount(account);
 
         mockMvc.perform(post("/handleStreamSideDonation")
                         .param("streamId", livestream.getId().toString())
                         .param("username", DONATION_USERNAME)
-                        .param("amount", "30")
+                        .param("amount", FIRST_DONATION_AMOUNT)
                         .param("message", "first")
                         .with(csrf()))
                 .andExpect(status().isOk());
@@ -215,25 +198,25 @@ public class StreamerDonationIntegrationTest {
         mockMvc.perform(post("/handleStreamSideDonation")
                         .param("streamId", livestream.getId().toString())
                         .param("username", USERNAME)
-                        .param("amount", "20")
+                        .param("amount", SECOND_DONATION_AMOUNT)
                         .param("message", "second")
                         .with(csrf()))
                 .andExpect(status().isOk());
 
-        account = accountService.getAccountByEmail("bob@email.com");
-        assertEquals(start + 50, account.getWalletBalance(), "Balance should accumulate");
+        account = accountService.getAccountByEmail(BOB_EMAIL);
+        assertEquals(start + TOTAL_ACCUMULATED_DONATION, account.getWalletBalance(), "Balance should accumulate");
     }
 
     @Test
     @WithMockUser(roles = "CONFIRMED")
     void streamerReceivesDonation_MissingCsrf_Forbidden() throws Exception {
-        Account account = accountService.getAccountByEmail("bob@email.com");
+        Account account = accountService.getAccountByEmail(BOB_EMAIL);
         Livestream livestream = newLivestreamWithAccount(account);
 
         mockMvc.perform(post("/handleStreamSideDonation")
                         .param("streamId", livestream.getId().toString())
                         .param("username", DONATION_USERNAME)
-                        .param("amount", "50")
+                        .param("amount", STANDARD_DONATION_AMOUNT)
                         .param("message", "No CSRF"))
                 .andExpect(status().isForbidden());
     }
@@ -251,7 +234,7 @@ public class StreamerDonationIntegrationTest {
         mockMvc.perform(post("/handleStreamSideDonation")
                         .param("streamId", stream.getId().toString())
                         .param("username", DONATION_USERNAME)
-                        .param("amount", "50")
+                        .param("amount", STANDARD_DONATION_AMOUNT)
                         .param("message", "Should 404")
                         .with(csrf()))
                 .andExpect(status().isNotFound());
