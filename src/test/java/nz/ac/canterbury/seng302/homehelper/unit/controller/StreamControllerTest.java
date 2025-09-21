@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -385,5 +386,32 @@ public class StreamControllerTest {
 
         Assertions.assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         verify(streamServiceSpy, never()).addChatMessage(any(), any(), anyString());
+    }
+
+    @Test
+    void testUploadStreamThumbnail_ValidThumbnail_LivestreamPathChanges() {
+        String defaultThumbnailPath = "/images/hammer-time-logo.png";
+        Long streamId = 2L;
+        Livestream livestream = new Livestream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, null, null, null, null, false);
+        livestream.setId(streamId);
+        Assertions.assertEquals(defaultThumbnailPath, livestream.getThumbnailPath());
+        String expectedFileName = "livestream_" + streamId + ".png";
+        String expectedFilePath = "/images/" + expectedFileName;
+        MockMultipartFile pngFile = new MockMultipartFile("image", expectedFileName, "image/png", "test image content".getBytes());
+
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
+
+        doAnswer(invocation -> {
+            Livestream ls = invocation.getArgument(0);
+            String path = invocation.getArgument(1);
+            ls.setThumbnailPath(path);  // simulate effect without saving
+            return null;
+        }).when(streamServiceSpy).updateStreamThumbnailPath(any(Livestream.class), anyString());
+
+        ResponseEntity<Map<String, String>> result = streamController.uploadStreamThumbnail(pngFile, streamId);
+
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertEquals(expectedFilePath, livestream.getThumbnailPath()); //after update
+
     }
 }
