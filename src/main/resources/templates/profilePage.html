@@ -51,7 +51,9 @@
     <div class="d-flex align-items-center justify-content-start gap-2 align-with-profile-tile"
          th:if="${!userOwnsAccount}">
         <!--        todo change searching link-->
-        <a th:if="${fromPage == 'search'}" href="javascript:history.back()" class="btn back-button mb-3">Back to Search</a>
+        <a th:if="${fromPage == 'search'}"
+           th:href="@{/renovationSearchResultsPage(tab='users-tab', query=${searchQuery}, tags=${searchTags})
+        }" class="btn back-button mb-3">Back to Search</a>
         <a th:if="${fromPage == 'profile'}" th:href="@{/profile}" class="btn back-button mb-3">Back to Profile</a>
     </div>
 
