@@ -39,6 +39,6 @@ public class MainPageController {
             request.setAttribute("message", bannerMessage.toString());
         }
 
-        return "mainPage";
+        return "redirect:/discoverLivestream";
     }
 }

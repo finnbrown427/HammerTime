@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.LivestreamState;
 import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
@@ -304,5 +305,19 @@ public class StreamService {
      */
     public void addDonationToStream(Long streamId, Long amount, String message, Account donor) {
         notifier.updateViewersAndStreamerWithNewDonation(streamId, amount, message, donor);
+    }
+
+    /**
+     * Adds a chat message to a livestream and notifies all viewers of the new message.
+     * @param livestream the livestream to add the message to
+     * @param account the account sending the message
+     * @param message the content of the message
+     */
+    public void addChatMessage(Livestream livestream, Account account, String message) {
+        ChatMessage chatMessage = new ChatMessage(livestream, account, message);
+        livestream.getMessages().add(chatMessage);
+        streamRepository.save(livestream);
+
+        notifier.sendChatMessage(livestream.getId(), chatMessage);
     }
 }

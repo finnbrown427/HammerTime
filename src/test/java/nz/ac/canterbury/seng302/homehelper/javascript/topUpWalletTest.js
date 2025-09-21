@@ -74,8 +74,6 @@ function setupTopUpForm() {
 }
 
 describe('Top-Up Form Validation', () => {
-    let topUp;
-    let amountInput;
     beforeEach(() => {
         setupTopUpForm();
         fetch = jest.fn().mockImplementation(() =>
@@ -126,11 +124,14 @@ describe('Top-Up Form Validation', () => {
         ['123', false, 'Please enter a valid name using letters, spaces, hyphens, or apostrophes'],
         ['John@Doe', false, 'Please enter a valid name using letters, spaces, hyphens, or apostrophes'],
         ['ALEX!!!!', false, 'Please enter a valid name using letters, spaces, hyphens, or apostrophes'],
+        ['😀', false, 'Please enter a valid name using letters, spaces, hyphens, or apostrophes'],
+        ['hiddenin😀letters', false, 'Please enter a valid name using letters, spaces, hyphens, or apostrophes'],
         [Array(130).fill('a').join(''), false, 'Name must be 128 characters or less'],
         ['John', true, ''],
         ['Anne-Marie', true, ''],
         ["O'Connor", true, ''],
-        ['Mock Tuah', true, '']
+        ['Mock Tuah', true, ''],
+        ['Šṕēćīąļ ƈḧąŕąćŧēŕś', true, '']
     ])('should validate cardholder name "%s" as %s', (inputValue, expected, expectedError) => {
         const topUp = initializeTopUpForm('pk_test_key', '/', 'token', 'X-CSRF-TOKEN');
         const nameInput = document.getElementById('card-holder-name');

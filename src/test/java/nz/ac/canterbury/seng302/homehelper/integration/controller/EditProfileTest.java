@@ -88,6 +88,7 @@ public class EditProfileTest {
     private static final String DOE_LNAME = "Doe";
     private static final String USERNAME = "spikyhair";
     private static final String DIFFERENT_USERNAME = "theboss";
+    private static final String INVALID_EMOJI_NAME = "Invalid😂Emoji";
 
 
 
@@ -240,6 +241,88 @@ public class EditProfileTest {
         mockMvc.perform(post("/editProfile")
                         .param("firstName", "")
                         .param("lastName", "Bleep")
+                        .param("username", JANE_EMAIL)
+                        .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
+                        .param("streetAddress", STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
+                .andExpect(status().is2xxSuccessful())
+                .andExpect(view().name("editProfilePage"));
+
+        // Check the account hasn't been updated
+        Account editedAccount = accountService.getAccountByEmail(JANE_EMAIL);
+        assertNull(editedAccount);
+
+        assertEquals(JOHN_EMAIL, retrievedUser.getEmail());
+        assertEquals(DOE_LNAME, retrievedUser.getLName());
+        assertEquals(JOHN_FNAME, retrievedUser.getFName());
+    }
+
+    @Test
+    @Transactional
+    void submitForm_InvalidEmojisFirstName_DoesntEditProfile() throws Exception {
+        //Form is submitted with valid data
+        mockMvc.perform(post("/register")
+                .param("firstName", JOHN_FNAME)
+                .param("lastName", DOE_LNAME)
+                .param("username", JOHN_EMAIL)
+                .param("password", TEST_PASSWORD)
+                .param("confirmPassword", TEST_PASSWORD)
+                .param("streetAddress", STREET_ADDRESS)
+                .param("suburb", SUBURB)
+                .param("city", CITY)
+                .param("country", COUNTRY)
+                .param("postcode", POSTCODE)
+                .param("accountUsername", USERNAME));
+        // Check the account has been added to persistence and has correct values
+        Account retrievedUser = accountService.getAccountByEmail(JOHN_EMAIL);
+        mockMvc.perform(post("/editProfile")
+                        .param("firstName", INVALID_EMOJI_NAME)
+                        .param("lastName", "Bleep")
+                        .param("username", JANE_EMAIL)
+                        .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
+                        .param("streetAddress", STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", COUNTRY)
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
+                .andExpect(status().is2xxSuccessful())
+                .andExpect(view().name("editProfilePage"));
+
+        // Check the account hasn't been updated
+        Account editedAccount = accountService.getAccountByEmail(JANE_EMAIL);
+        assertNull(editedAccount);
+
+        assertEquals(JOHN_EMAIL, retrievedUser.getEmail());
+        assertEquals(DOE_LNAME, retrievedUser.getLName());
+        assertEquals(JOHN_FNAME, retrievedUser.getFName());
+    }
+
+    @Test
+    @Transactional
+    void submitForm_InvalidEmojisLastName_DoesntEditProfile() throws Exception {
+        //Form is submitted with valid data
+        mockMvc.perform(post("/register")
+                .param("firstName", JOHN_FNAME)
+                .param("lastName", DOE_LNAME)
+                .param("username", JOHN_EMAIL)
+                .param("password", TEST_PASSWORD)
+                .param("confirmPassword", TEST_PASSWORD)
+                .param("streetAddress", STREET_ADDRESS)
+                .param("suburb", SUBURB)
+                .param("city", CITY)
+                .param("country", COUNTRY)
+                .param("postcode", POSTCODE)
+                .param("accountUsername", USERNAME));
+        // Check the account has been added to persistence and has correct values
+        Account retrievedUser = accountService.getAccountByEmail(JOHN_EMAIL);
+        mockMvc.perform(post("/editProfile")
+                        .param("firstName", JOHN_FNAME)
+                        .param("lastName", INVALID_EMOJI_NAME)
                         .param("username", JANE_EMAIL)
                         .param("currentProfilePicturePath", retrievedUser.getProfilePicture())
                         .param("streetAddress", STREET_ADDRESS)

@@ -15,7 +15,8 @@
             <div class="container-fluid d-flex align-items-center" style="margin-right: 0;">
                 <div class="d-flex align-items-center" style="gap: 0.5rem;">
                     <a class="navbar-brand mb-0 navbar-brand-responsive"
-                       th:href="@{${link}}">Home Helper</a>
+                       th:href="@{${link}}"><img class="navbar-image" th:src="@{/images/navbar-logo.png}" alt="Logo" />
+                        HammerTime</a>
                 </div>
                 <div class="ms-auto d-flex align-items-center" th:if="${content != null}" th:replace="${content}"></div>
             </div>
@@ -27,7 +28,7 @@
              style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%); height: 60px;">
             <div class="container-fluid d-flex align-items-center justify-content-between">
                 <a class="navbar-brand mb-0 navbar-brand-responsive" id="homeHelperLogo"
-                   th:href="@{${link}}">Home Helper</a>
+                   th:href="@{${link}}"><img class="navbar-image" th:src="@{/images/navbar-logo.png}" alt="Logo" />HammerTime</a>
 
                 <div class="d-flex align-items-center flex-grow-1 justify-content-start position-relative pe-2" style="gap: 0.5rem;">
                     <button class="btn" type="button" id="searchButton" aria-label="Search" style="outline: none;">

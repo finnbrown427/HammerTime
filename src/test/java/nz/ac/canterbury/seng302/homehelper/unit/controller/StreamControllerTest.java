@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
+import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.StreamService;
 import org.junit.jupiter.api.Assertions;
@@ -15,9 +16,13 @@ import org.mockito.Mockito;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.lang.reflect.Field;
 import java.util.*;
 
 import static org.mockito.Mockito.*;
@@ -39,6 +44,7 @@ public class StreamControllerTest {
     private static RenovationRecord renovationRecord;
     private static List<Task> renovationTasks;
     private static List<Task> selectedTasks;
+    private AuthenticationService authenticationServiceSpy;
 
     private static final String VALID_STREAM_TITLE = "My amazing renovation stream";
     private static final String VALID_STREAM_DESCRIPTION = "This stream is about my new house";
@@ -47,7 +53,7 @@ public class StreamControllerTest {
     MockHttpServletRequest request = new MockHttpServletRequest();
 
     @BeforeEach
-    public void setup () {
+    public void setup () throws Exception {
         renovationRecordServiceSpy = mock(RenovationRecordService.class);
         accountServiceSpy = mock(AccountService.class);
         streamServiceSpy = mock(StreamService.class);
@@ -79,6 +85,13 @@ public class StreamControllerTest {
 
         when(renovationRecordServiceSpy.getRenovationRecordById(renovationRecordId)).thenReturn(renovationRecord);
         Mockito.doNothing().when(streamServiceSpy).streamPauseTimeouts(any(Livestream.class));
+
+        authenticationServiceSpy = mock(AuthenticationService.class);
+
+        // Inject mock into private final field
+        Field authServiceField = StreamController.class.getDeclaredField("authenticationService");
+        authServiceField.setAccessible(true);
+        authServiceField.set(streamController, authenticationServiceSpy);
 
     }
 
@@ -260,18 +273,42 @@ public class StreamControllerTest {
     }
 
     @Test
-    void testSubmitAVCheck_UserIsAlreadyStreaming_RedirectedToLiveStreamPage() throws MessagingException {
-        Livestream activeStream = new Livestream();
-        activeStream.setIsActive(LivestreamState.ACTIVE);
-        activeStream.setId(renovationRecordId);
+    public void testAvCheck_UserAlreadyStreaming_ShouldRedirectToExistingStream() throws MessagingException {
+        // Arrange
+        long streamIdParam = 123L;
+        long existingStreamId = 999L;
 
+        // Mock authentication context
+        Authentication mockAuth = mock(Authentication.class);
+        SecurityContext mockContext = mock(SecurityContext.class);
+        SecurityContextHolder.setContext(mockContext);
+        when(mockContext.getAuthentication()).thenReturn(mockAuth);
+
+        // Mock authentication service method to allow user through
+        when(authenticationServiceSpy.checkUserAuthAndRole(any(), eq("ROLE_CONFIRMED"))).thenReturn(true);
+
+        // Mock account service to return user account
+        Account mockAccount = mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(mockAccount.getIsPrivate()).thenReturn(false);
+        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
+        when(accountServiceSpy.getAccountByEmail("test@example.com")).thenReturn(mockAccount);
+        when(accountServiceSpy.getAccountById(accountId)).thenReturn(mockAccount);
+
+        // Simulate user is already streaming
         when(streamServiceSpy.isUserStreaming(accountId)).thenReturn(true);
-        when(streamServiceSpy.getStreamByAccountId(anyLong())).thenReturn(activeStream);
+        Livestream existingStream = new Livestream();
+        existingStream.setId(existingStreamId);
+        when(streamServiceSpy.getStreamByAccountId(accountId)).thenReturn(existingStream);
 
-        String viewname = streamController.avCheck(activeStream.getId(), request);
+        // Act
+        String result = streamController.avCheck(streamIdParam, request);
 
-        Assertions.assertEquals("redirect:/stream/" + activeStream.getId(), viewname);
+        // Assert
+        Assertions.assertEquals("redirect:/stream/" + existingStreamId, result);
+        verify(streamServiceSpy, never()).startStream(anyLong());
     }
+
 
     @Test
     void testDonate_StreamDoesNotExist_ReturnsNotFound() {
@@ -304,5 +341,56 @@ public class StreamControllerTest {
         ResponseEntity<Void> response = streamController.donate(streamId, amount, "Great stream!");
         Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
         verify(streamServiceSpy).addDonationToStream(streamId, amount, "Great stream!", donor);
+    }
+
+    @Test
+    void testSendChatMessage_LiveStreamExists_MessageSentAndReturnsOK() {
+        long streamId = 5L;
+        String messageContent = "Hello, world!";
+
+        Livestream livestream = mock(Livestream.class);
+
+        // Mock authentication context
+        Authentication mockAuth = mock(Authentication.class);
+        SecurityContext mockContext = mock(SecurityContext.class);
+        SecurityContextHolder.setContext(mockContext);
+        when(mockContext.getAuthentication()).thenReturn(mockAuth);
+
+        // Mock authentication service method to allow user through
+        when(authenticationServiceSpy.checkUserAuthAndRole(any(), eq("ROLE_CONFIRMED"))).thenReturn(true);
+
+        Account mockAccount = mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("");
+        when(accountServiceSpy.getAccountByEmail("")).thenReturn(mockAccount);
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
+        when(livestream.getIsActive()).thenReturn(LivestreamState.ACTIVE);
+
+        ResponseEntity<Void> response = streamController.sendMessage(streamId, messageContent);
+
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(streamServiceSpy).addChatMessage(livestream, mockAccount, messageContent);
+    }
+
+    @Test
+    void testSendChatMessage_LiveStreamDoesNotExist_ReturnsNotFound() {
+        long streamId = 6L;
+        String messageContent = "Hello, world!";
+
+        // Mock authentication context
+        Authentication mockAuth = mock(Authentication.class);
+        SecurityContext mockContext = mock(SecurityContext.class);
+        SecurityContextHolder.setContext(mockContext);
+        when(mockContext.getAuthentication()).thenReturn(mockAuth);
+
+        // Mock authentication service method to allow user through
+        when(authenticationServiceSpy.checkUserAuthAndRole(any(), eq("ROLE_CONFIRMED"))).thenReturn(true);
+
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(null);
+
+        ResponseEntity<Void> response = streamController.sendMessage(streamId, messageContent);
+
+        Assertions.assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        verify(streamServiceSpy, never()).addChatMessage(any(), any(), anyString());
     }
 }
