@@ -86,6 +86,18 @@ public class EmailService {
     }
 
     /**
+     * Formats and sends a subscription confirmation email to specified email
+     * @param email the user's email address
+     * @param subscribedAccount the account that was subscribed to
+     */
+    @Async
+    public void sendSubscribeConfirmationEmail(String email, String subscribedAccount) throws MessagingException {
+        String subject = "Subscription Confirmation";
+        String content = "You have successfully subscribed to " + subscribedAccount + "!";
+        sendEmail(email, subject, content);
+    }
+
+    /**
      * Sends an email with the provided subject and content to the specified recipient.
      * @param to the recipient's email address
      * @param subject the subject of the email
