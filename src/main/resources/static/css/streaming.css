@@ -537,3 +537,9 @@
     outline: 0;
     box-shadow: 0 0 0 0.25rem rgba(13,110,253,0.25);
 }
+
+.donation-message {
+    background-color: #fff4b2;  /* light yellow */
+    border: 2px solid #ffcc00;  /* golden border */
+    font-weight: bold;
+}

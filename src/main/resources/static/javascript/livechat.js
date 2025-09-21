@@ -24,7 +24,7 @@ function joinPaths(base, path) {
     return base + path;
 }
 
-function displayChatMessage(username, message, timestamp, profilePicture) {
+function displayChatMessage(username, message, timestamp, profilePicture, donation) {
     const container = document.getElementById('chatMessagesContainer');
     const mobileContainer = document.getElementById('mobileChatMessagesContainer');
 
@@ -46,8 +46,10 @@ function displayChatMessage(username, message, timestamp, profilePicture) {
     const messageElement = document.createElement('div');
     messageElement.className = 'chat-message';
 
+    const highlighted = donation ? "chat-bubble w-100 donation-message" : "chat-bubble w-100";
+
     messageElement.innerHTML = `
-        <div class="chat-bubble w-100">
+        <div class="${highlighted}">
             <div class="chat-header">
                 <div class="chat-user">
                     <img class="chat-avatar" src="${joinPaths(contextPath, profilePicture)}" alt="images/eye-fill.svg"/>
