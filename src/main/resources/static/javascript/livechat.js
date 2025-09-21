@@ -110,11 +110,11 @@ function attachSendChatListener(containerOrSelector) {
         input.addEventListener('keypress', function(e) {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
-                sendChat(input);
+                sendChat(container);
             }
         });
 
-        button.addEventListener('click', () => {sendChat(input)});
+        button.addEventListener('click', () => {sendChat(container)});
 
         input.addEventListener('input', () => {
             validate_message(input, errorText)
@@ -122,9 +122,10 @@ function attachSendChatListener(containerOrSelector) {
     }
 }
 
-function sendChat(input) {
-    const errorText = document.getElementById("chatErrorFeedback")
-    const trimmed_message = input.value.trim()
+function sendChat(container) {
+    const input = container.querySelector('textarea');
+    const trimmed_message = input.value.trim();
+    const errorText = container.querySelector('.invalid-feedback');
     validate_message(input, errorText)
     if (!chatMessageIsErrored && currentWebSocket && currentStreamId) {
         fetch(sendChatMessageUrl, {
