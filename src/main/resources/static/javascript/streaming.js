@@ -29,7 +29,7 @@ function updateServerStreamIsErrored(isErrored) {
             streamId: currentStreamId,
             isErrored: isErrored
         })
-    }).catch(err => {
+    }).catch(err => {console.log(err)
     })
 }
 
@@ -130,7 +130,7 @@ function toggleServerPlayPause() {
             streamId: currentStreamId,
             timePaused: !isPaused ? totalPausedTime : 0
         })
-    }).catch(err => {
+    }).catch(err => {console.log(err)
     })
 }
 
@@ -478,7 +478,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         monitorMediaTracks();
 
-    }).then(startStreaming);
+    }).then(startStreaming).then(captureThumbnail);
     startStreamTimer();
 
 

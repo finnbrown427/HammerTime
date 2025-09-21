@@ -270,7 +270,6 @@
 
     function updateThumbnail(blob) {
         const uploadImageURL = /*[[@{/uploadThumbnail}]]*/ '';
-        document.getElementById("thumbnail").src = URL.createObjectURL(blob);
 
         const formData = new FormData();
         formData.append("imageData", blob, "thumbnail.png"); // looks like a file
@@ -295,7 +294,8 @@
             canvas.toBlob(blob => {
                 updateThumbnail(blob);
             }, "image/png");
-        }}
-
+        }
+    }
+    //Capture new thumbnail every 30 seconds continuously
     setInterval(captureThumbnail, 30000);
 </script>
