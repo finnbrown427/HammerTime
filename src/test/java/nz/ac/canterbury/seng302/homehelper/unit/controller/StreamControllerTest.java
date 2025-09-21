@@ -17,7 +17,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -462,6 +461,57 @@ public class StreamControllerTest {
         verify(streamServiceSpy, times(1)).getStreamById(streamId);
         verify(livestream, times(1)).getAccount();
     }
-    
 
+
+
+    @Test
+    void testSendChatMessage_LiveStreamExists_MessageSentAndReturnsOK() {
+        long streamId = 5L;
+        String messageContent = "Hello, world!";
+
+        Livestream livestream = mock(Livestream.class);
+
+        // Mock authentication context
+        Authentication mockAuth = mock(Authentication.class);
+        SecurityContext mockContext = mock(SecurityContext.class);
+        SecurityContextHolder.setContext(mockContext);
+        when(mockContext.getAuthentication()).thenReturn(mockAuth);
+
+        // Mock authentication service method to allow user through
+        when(authenticationServiceSpy.checkUserAuthAndRole(any(), eq("ROLE_CONFIRMED"))).thenReturn(true);
+
+        Account mockAccount = mock(Account.class);
+        when(mockAccount.getId()).thenReturn(accountId);
+        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("");
+        when(accountServiceSpy.getAccountByEmail("")).thenReturn(mockAccount);
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
+        when(livestream.getIsActive()).thenReturn(LivestreamState.ACTIVE);
+
+        ResponseEntity<Void> response = streamController.sendMessage(streamId, messageContent);
+
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(streamServiceSpy).addChatMessage(livestream, mockAccount, messageContent);
+    }
+
+    @Test
+    void testSendChatMessage_LiveStreamDoesNotExist_ReturnsNotFound() {
+        long streamId = 6L;
+        String messageContent = "Hello, world!";
+
+        // Mock authentication context
+        Authentication mockAuth = mock(Authentication.class);
+        SecurityContext mockContext = mock(SecurityContext.class);
+        SecurityContextHolder.setContext(mockContext);
+        when(mockContext.getAuthentication()).thenReturn(mockAuth);
+
+        // Mock authentication service method to allow user through
+        when(authenticationServiceSpy.checkUserAuthAndRole(any(), eq("ROLE_CONFIRMED"))).thenReturn(true);
+
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(null);
+
+        ResponseEntity<Void> response = streamController.sendMessage(streamId, messageContent);
+
+        Assertions.assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        verify(streamServiceSpy, never()).addChatMessage(any(), any(), anyString());
+    }
 }

@@ -3,19 +3,18 @@ let currentStreamId = streamId;
 let hasEnded = false;
 const donateButton = document.getElementById('donate-button');
 
+window.streamWebSocket = null;
+
 // Initialize viewer
 function initialiseViewer() {
     try {
         if (!currentStreamId) {
-            console.error('No stream ID found in URL');
             return;
         }
 
-        console.log('Joining stream:', currentStreamId);
 
         connectWebSocket();
     } catch (error) {
-        console.error('Error initializing viewer:', error);
     }
 }
 
@@ -25,12 +24,11 @@ function connectWebSocket() {
     const wsUrl = `${protocol}//${window.location.host}${websocketPath}`;
 
     websocket = new WebSocket(wsUrl);
+    window.streamWebSocket = websocket;
 
     websocket.onopen = function() {
-        console.log('WebSocket connected');
         // join the stream
         if (!isMockData) {
-            console.log('Sending join-stream message for stream:', currentStreamId)
             sendMessage({
                 type: 'join-stream',
                 streamId: currentStreamId
@@ -45,24 +43,19 @@ function connectWebSocket() {
     };
 
     websocket.onmessage = function(event) {
-        console.log('WebSocket message Incoming:', event.data);
         const message = JSON.parse(event.data);
         handleWebSocketMessageViewer(message);
     };
 
     websocket.onclose = function() {
-        console.log('WebSocket disconnected');
-
-
+        window.streamWebSocket = null;
         // Attempt to reconnect after a short delay
         setTimeout(() => {
-            console.log('Attempting to reconnect WebSocket...');
             connectWebSocket();
         }, 2000);
     };
 
     websocket.onerror = function(error) {
-        console.error('WebSocket error:', error);
     };
 }
 
@@ -70,17 +63,14 @@ function connectWebSocket() {
 function handleWebSocketMessageViewer(message) {
     switch (message.type) {
         case 'stream-joined':
-            console.log('Successfully joined stream:', message);
             updateViewerCount(message.viewerCount);
 
             if (message.isPaused) {
-                console.log("handling da pause")
                 handlePause();
             }
             break;
 
         case 'stream-ended':
-            console.log('Stream ended:', message.streamId);
             handleStreamEnded();
             break;
 
@@ -89,13 +79,20 @@ function handleWebSocketMessageViewer(message) {
             break;
 
         case 'stream-paused':
-            console.log('Stream paused:', message.streamId);
             handlePause();
             break;
 
         case 'stream-resumed':
-            console.log('Stream resumed:', message.streamId);
             handleResume();
+            break;
+
+        case 'send-chat':
+            break;
+
+        case 'chat-message':
+            if (window.displayChatMessage) {
+                window.displayChatMessage(message.username, message.text, message.timestamp, message.profilePicture);
+            }
             break;
 
         case 'new-donation':
@@ -105,13 +102,11 @@ function handleWebSocketMessageViewer(message) {
             break;
 
         default:
-            console.log('Unknown message type:', message.type);
     }
 }
 
 function handlePause() {
     if (!hasEnded) {
-        console.log('Handling pause state as stream has not ended');
         const existingOverlay = document.querySelector('.paused-overlay');
         if (existingOverlay) {
             existingOverlay.remove();
@@ -135,7 +130,6 @@ function handlePause() {
         //
         // https://uppbeat.io/t/kevin-macleod/monkeys-spinning-monkeys
 
-            // pauseMusic.autoplay = true;
             pauseMusic.loop = true;
             pauseMusic.mute = true;
             document.body.appendChild(pauseMusic);
@@ -166,12 +160,10 @@ function handlePause() {
                     pauseMusic.muted = false; // Try to unmute if play succeeds
                 })
                 .catch(error => {
-                    console.error('Error playing pause music:', error);
                     setupAudioInteraction(); // Set up interaction handler if play fails
                 });
         } else {
             pauseMusic.play().catch(error => {
-                console.error('Error playing pause music:', error);
             });
         }
     }
@@ -212,7 +204,6 @@ function sendMessage(message) {
     if (websocket && websocket.readyState === WebSocket.OPEN) {
         websocket.send(JSON.stringify(message));
     } else {
-        console.error('WebSocket not connected');
     }
 }
 
@@ -221,7 +212,6 @@ function updateViewerCount(count) {
     if (viewerCountElement) {
         viewerCountElement.innerHTML = `<img class="m-1 align-content-center" src="${eyeImagePath}" alt="viewcount">${count || 0}`;
     }
-    console.log('Viewer count:', count);
 }
 
 function handleStreamEnded() {

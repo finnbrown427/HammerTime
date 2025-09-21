@@ -18,22 +18,24 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
     };
-
-    searchButton.addEventListener("click", () => {
-        searchForm.classList.remove("d-none");
-        searchButton.classList.add("d-none");
-        const searchInput = searchForm.querySelector("input");
-        if (searchInput) {
-            searchInput.focus();
-        }
-        updateLogoVisibility();
-    });
-
-    closeSearch.addEventListener("click", () => {
-        searchForm.classList.add("d-none");
-        searchButton.classList.remove("d-none");
-        updateLogoVisibility();
-    });
+    if (searchButton) {
+        searchButton.addEventListener("click", () => {
+            searchForm.classList.remove("d-none");
+            searchButton.classList.add("d-none");
+            const searchInput = searchForm.querySelector("input");
+            if (searchInput) {
+                searchInput.focus();
+            }
+            updateLogoVisibility();
+        });
+    }
+    if (closeSearch) {
+        closeSearch.addEventListener("click", () => {
+            searchForm.classList.add("d-none");
+            searchButton.classList.remove("d-none");
+            updateLogoVisibility();
+        });
+    }
 
     window.addEventListener("resize", updateLogoVisibility);
 });
