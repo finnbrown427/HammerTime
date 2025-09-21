@@ -5,10 +5,12 @@ import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Import;
@@ -30,6 +32,8 @@ import static org.mockito.Mockito.when;
 public class AccountServiceTest {
 
     private static final Logger log = LoggerFactory.getLogger(AccountServiceTest.class);
+    private EmailService emailService;
+
     private PasswordEncoder passwordEncoder;
 
     public static final String EMAIL_1 = "Jane.Doe@example.com";
@@ -60,8 +64,9 @@ public class AccountServiceTest {
     @BeforeEach
     public void setUp() {
         MockitoAnnotations.openMocks(this);
+        emailService = Mockito.mock(EmailService.class);
         accountRepositorySpy = Mockito.mock(AccountRepository.class);
-        accountService = new AccountService(accountRepositorySpy);
+        accountService = new AccountService(accountRepositorySpy, emailService);
         passwordEncoder = new BCryptPasswordEncoder();
     }
 
@@ -98,7 +103,7 @@ public class AccountServiceTest {
         when(accountRepositorySpy.save(testAccount2)).thenReturn(testAccount2);
 
         //Add 2 accounts to the repository
-        AccountService accountService = new AccountService(accountRepositorySpy);
+        AccountService accountService = new AccountService(accountRepositorySpy, emailService);
         accountService.addAccount(testAccount1);
         accountService.addAccount(testAccount2);
 
@@ -113,7 +118,7 @@ public class AccountServiceTest {
         when(accountRepositorySpy.save(testAccount2)).thenReturn(testAccount2);
 
         //Add 2 accounts to the repository
-        AccountService accountService = new AccountService(accountRepositorySpy);
+        AccountService accountService = new AccountService(accountRepositorySpy, emailService);
         accountService.addAccount(testAccount1);
         accountService.addAccount(testAccount2);
 
@@ -128,7 +133,7 @@ public class AccountServiceTest {
         when(accountRepositorySpy.save(testAccount2)).thenReturn(testAccount2);
 
         //Add 2 accounts to the repository
-        AccountService accountService = new AccountService(accountRepositorySpy);
+        AccountService accountService = new AccountService(accountRepositorySpy, emailService);
         accountService.addAccount(testAccount1);
         accountService.addAccount(testAccount2);
 
@@ -145,7 +150,7 @@ public class AccountServiceTest {
         when(accountRepositorySpy.save(testAccount2)).thenReturn(testAccount2);
 
         //Add 2 accounts to the repository
-        AccountService accountService = new AccountService(accountRepositorySpy);
+        AccountService accountService = new AccountService(accountRepositorySpy, emailService);
         accountService.addAccount(testAccount1);
         accountService.addAccount(testAccount2);
 
@@ -158,7 +163,7 @@ public class AccountServiceTest {
     @Test
     public void userNeedsToConfirmAccount_GenerateUniqueConfirmationCode_CodeIsLength5() {
         AccountRepository accountRepositorySpy = Mockito.mock(AccountRepository.class);
-        AccountService accountService = new AccountService(accountRepositorySpy);
+        AccountService accountService = new AccountService(accountRepositorySpy, emailService);
 
         String code = accountService.getUniqueConfirmationCode();
 
@@ -208,7 +213,7 @@ public class AccountServiceTest {
     @Test
     public void userNeedsToConfirmAccount_GenerateUniqueConfirmationCode_CodeContainsCorrectChars() {
         AccountRepository accountRepositorySpy = Mockito.mock(AccountRepository.class);
-        AccountService accountService = new AccountService(accountRepositorySpy);
+        AccountService accountService = new AccountService(accountRepositorySpy, emailService);
 
         String code = accountService.getUniqueConfirmationCode();
 

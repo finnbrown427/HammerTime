@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import jakarta.mail.MessagingException;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
@@ -16,7 +17,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
-import org.springframework.data.domain.Page;
+import  nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import org.springframework.data.domain.Pageable;
 
 import java.security.SecureRandom;
@@ -39,15 +40,17 @@ import java.util.stream.StreamSupport;
 public class AccountService {
     private final AccountRepository ACCOUNT_REPOSITORY;
     private final PasswordEncoder PASSWORD_ENCODER;
+    private EmailService EMAIL_SERVICE;
     private static final String CONFIRMATION_CODE_CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789";
     private static final int CONFIRMATION_CODE_LENGTH = 5;
     private static final SecureRandom RANDOM = new SecureRandom();
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
 
     @Autowired
-    public AccountService(AccountRepository accountrepository) {
+    public AccountService(AccountRepository accountrepository, EmailService emailService) {
         this.ACCOUNT_REPOSITORY = accountrepository;
         this.PASSWORD_ENCODER = new BCryptPasswordEncoder();
+        this.EMAIL_SERVICE = emailService;
     }
 
     /**
@@ -433,6 +436,8 @@ public class AccountService {
 
     /**
      * Subscribe to a user by first checking we aren't already subscribed and then adding the subscribed user to subscribed list and subscriber to the subscribed account's list.
+     * @param currentUser logged in user's account
+     * @param accountToSubscribeTo user to subscribe to
      */
     public void subscribe(Account currentUser, Account accountToSubscribeTo) {
         boolean alreadySubscribed = isAlreadySubscribed(currentUser, accountToSubscribeTo);
@@ -441,6 +446,9 @@ public class AccountService {
             currentUser.addSubscribedAccount(accountToSubscribeTo);
             ACCOUNT_REPOSITORY.save(accountToSubscribeTo);
             ACCOUNT_REPOSITORY.save(currentUser);
+            try {
+                EMAIL_SERVICE.sendSubscribeConfirmationEmail(currentUser.getEmail(), accountToSubscribeTo.getUsername());
+            } catch (MessagingException e) {}
         }
     }
 
