@@ -18,7 +18,7 @@ public class Transaction {
     private  Account account;
 
     @Column(name = "amount", nullable = false)
-    private double amount;
+    private Long amount;
 
     @Column(name = "date", nullable = false)
     private String date;
@@ -39,13 +39,24 @@ public class Transaction {
     public  Transaction() {
     }
 
-    public Transaction(long id, Account account, double amount, String date, String time, TransactionType type) {
+    public Transaction(long id, Account account, Long amount, String date, String time, TransactionType type) {
         this.id = id;
         this.account = account;
         this.amount = amount;
         this.date = date;
         this.time = time;
         this.type = type;
+    }
+
+    public Transaction(long id, Account account, Long amount, String date, String time, TransactionType type, String username, String message) {
+        this.id = id;
+        this.account = account;
+        this.amount = amount;
+        this.date = date;
+        this.time = time;
+        this.type = type;
+        this.username = username;
+        this.message = message;
     }
 
     public long getId() {
@@ -60,10 +71,10 @@ public class Transaction {
     public void setAccount(Account account) {
         this.account = account;
     }
-    public double getAmount() {
+    public Long getAmount() {
         return amount;
     }
-    public void setAmount(double amount) {
+    public void setAmount(Long amount) {
         this.amount = amount;
     }
     public String getDate() {

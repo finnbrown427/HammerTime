@@ -42,6 +42,7 @@ public class StreamController {
     private final StreamService streamService;
     private final RenovationRecordService renovationRecordService;
     private final AccountService accountService;
+    private final TransactionService transactionService;
     private final StreamValidator streamValidator = new StreamValidator();
     boolean errored = false;
     private final List<String> genres = List.of(
@@ -58,15 +59,18 @@ public class StreamController {
             "Other"
     );
 
-
+    // TODO: fix tests probably
     @Autowired
     public StreamController(StreamService streamService,
                             RenovationRecordService renovationRecordService,
-                            AccountService accountService, EmailService emailService) {
+                            AccountService accountService,
+                            EmailService emailService,
+                            TransactionService transactionService) {
         this.streamService = streamService;
         this.renovationRecordService = renovationRecordService;
         this.accountService = accountService;
         this.emailService = emailService;
+        this.transactionService = transactionService;
     }
 
     /**
@@ -555,6 +559,7 @@ public class StreamController {
         Account currentUser = accountService.getAccountByEmail(accountService.getCurrentUserEmail());
         accountService.updateWalletBalance(currentUser.getId(), -amount * 100); // have to convert to cents, negative for deduction
 
+        transactionService.makeDonationTransaction(currentUser, streamerAccount, amount, message);
         streamService.addDonationToStream(streamId, amount, message, currentUser);
         streamService.updateStreamerBalance(streamerAccount, amount.intValue());
 
