@@ -24,7 +24,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.io.IOException;
 import java.lang.reflect.Field;
+import java.nio.file.Path;
 import java.util.*;
 
 import static org.mockito.Mockito.*;
@@ -425,9 +427,8 @@ public class StreamControllerTest {
         doThrow(new IllegalArgumentException("Amount to add cannot be negative or zero"))
                 .when(streamServiceSpy).updateStreamerBalance(streamer, (int) amount);
 
-        Assertions.assertThrows(IllegalArgumentException.class, () -> {
-            streamController.donate(streamId, amount, message);
-        });
+        Assertions.assertThrows(IllegalArgumentException.class, () ->
+            streamController.donate(streamId, amount, message));
         verify(streamServiceSpy).updateStreamerBalance(streamer, (int) amount);
     }
 
@@ -533,4 +534,56 @@ public class StreamControllerTest {
         Assertions.assertEquals(expectedFilePath, livestream.getThumbnailPath()); //after update
 
     }
+    @Test
+    void testUploadStreamThumbnail_FileSaveFails_ReturnsInternalServerError() throws Exception {
+        Long streamId = 5L;
+        Livestream livestream = new Livestream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, null, null, null, null, false);
+        livestream.setId(streamId);
+        livestream.setThumbnailPath("/images/old-thumb.png");
+
+        MockMultipartFile pngFile = new MockMultipartFile(
+                "image",
+                "livestream_" + streamId + ".png",
+                "image/png",
+                "corrupt image".getBytes()
+        );
+
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
+
+        // Simulate failure on transfer
+        MockMultipartFile failingFile = spy(pngFile);
+        doThrow(new IOException("Disk error"))
+                .when(failingFile).transferTo(any(Path.class));
+
+        ResponseEntity<Map<String, String>> result =
+                streamController.uploadStreamThumbnail(failingFile, streamId);
+
+        Assertions.assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, result.getStatusCode());
+        Assertions.assertTrue(Objects.requireNonNull(result.getBody()).containsKey("error"));
+        Assertions.assertEquals("/images/old-thumb.png", livestream.getThumbnailPath(),
+                "Thumbnail path should remain unchanged on failure");
+    }
+
+    @Test
+    void testUploadStreamThumbnail_LivestreamNotFound_ReturnsNotFound() {
+        long streamId = 999L;
+        MockMultipartFile pngFile = new MockMultipartFile(
+                "image",
+                "livestream_" + streamId + ".png",
+                "image/png",
+                "test image content".getBytes()
+        );
+
+        // Simulate streamService not finding the stream
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(null);
+
+        ResponseEntity<Map<String, String>> result =
+                streamController.uploadStreamThumbnail(pngFile, streamId);
+
+        Assertions.assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
+        Assertions.assertTrue(Objects.requireNonNull(result.getBody()).containsKey("error"));
+        Assertions.assertEquals("Livestream not found", result.getBody().get("error"));
+    }
+
+
 }

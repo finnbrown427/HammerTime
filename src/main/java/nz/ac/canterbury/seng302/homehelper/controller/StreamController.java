@@ -430,7 +430,7 @@ public class StreamController {
         Account account = accountService.getAccountByEmail(accountService.getCurrentUserEmail());
         Account streamerAccount = currentLivestream.getAccount();
 
-        if (account.getId() == streamerAccount.getId()){
+        if (Objects.equals(account.getId(), streamerAccount.getId())){
             model.addAttribute("ownsStream", true);
         }
 
@@ -598,6 +598,10 @@ public class StreamController {
         Map<String, String> response = new HashMap<>();
         String newFileName = "livestream_" + id + ".png";
         Livestream livestream = streamService.getStreamById(id);
+        if (livestream == null) {
+            response.put("error", "Livestream not found");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
 
         // Store in "uploads/images/" instead of "src/main/resources/static/images/"
         Path uploadDir = Paths.get("uploads/images/");
@@ -623,8 +627,7 @@ public class StreamController {
             response.put("success", "File uploaded successfully");
             response.put("url", fileUrl);
             return ResponseEntity.ok(response);
-        } catch (
-                IOException e) {
+        } catch (IOException e) {
             response.put("error", "Could not save file");
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
