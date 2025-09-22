@@ -519,37 +519,17 @@ public class StreamController {
             return ResponseEntity.notFound().build();
         }
 
+        Account streamerAccount = livestream.getAccount();
+        if (streamerAccount == null) {
+            logger.error("Account not found.");
+            return ResponseEntity.notFound().build();
+        }
         Account currentUser = accountService.getAccountByEmail(accountService.getCurrentUserEmail());
         accountService.updateWalletBalance(currentUser.getId(), -amount * 100); // have to convert to cents, negative for deduction
 
         streamService.addDonationToStream(streamId, amount, message, currentUser);
+        streamService.updateStreamerBalance(streamerAccount, amount.intValue());
 
-        return ResponseEntity.ok().build();
-    }
-
-    /**
-     * Handles donations made to the streamer.
-     * Adds the donation amount to the streamer's wallet balance.
-     * @param username Username of the streamer (todo in message overlay or donation history)
-     * @param amount Amount to be added to the streamer's balance
-     * @param message Message from the streamer (todo in message overlay or donation history)
-     * @return ResponseEntity indicating success or failure
-     */
-    @PostMapping("/handleStreamSideDonation")
-    public ResponseEntity<Void> handleStreamerSideDonation(@RequestParam Long streamId, @RequestParam String username, @RequestParam String amount, @RequestParam String message){
-        Livestream livestream = streamService.getStreamById(streamId);
-        if (livestream == null) {
-            logger.error("Stream with ID {} not found.", streamId);
-            return ResponseEntity.notFound().build();
-        }
-
-        Account streamer = livestream.getAccount();
-        if (streamer == null) {
-            logger.error("Account not found.");
-            return ResponseEntity.notFound().build();
-        }
-        int amountInt = Integer.parseInt(amount);
-        streamService.updateStreamerBalance(streamer, amountInt);
         return ResponseEntity.ok().build();
     }
 

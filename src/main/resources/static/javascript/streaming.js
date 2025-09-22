@@ -311,27 +311,7 @@ function handleWebSocketMessageStreamer(message) {
 }
 
 function handleDonation(message){
-    console.log('Incoming donation message:', message);
-    window.displayDonationOverlay(message.amount, message.username, message.message)
-    console.log(message.amount + " " + message.username + " " + message.message)
-    fetch(donationStreamerPath, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            'X-CSRF-TOKEN': csrf_token
-        },
-        body: new URLSearchParams({
-            streamId: currentStreamId,
-            username: message.username,
-            amount: message.amount,
-            message: message.message
-        })
-    }).catch(err => {
-        console.error('Error setting stream as errored:', err);
-    }).then(response => {
-        //TODO play streamer donation side overlay here
-    });
-
+    window.displayDonationOverlay(message.amount, message.donorUsername, message.message)
 }
 
 function displayInputLossBanner(shouldDisplay) {

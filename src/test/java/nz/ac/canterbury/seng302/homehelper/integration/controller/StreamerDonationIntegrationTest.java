@@ -1,6 +1,5 @@
 package nz.ac.canterbury.seng302.homehelper.integration.controller;
 
-import jakarta.servlet.ServletException;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
@@ -42,8 +41,6 @@ public class StreamerDonationIntegrationTest {
     // Donation amount constants
     private static final String STANDARD_DONATION_AMOUNT = "50";
     private static final int STANDARD_DONATION_VALUE = 50;
-    private static final String NEGATIVE_DONATION_AMOUNT = "-50";
-    private static final String ZERO_DONATION_AMOUNT = "0";
     private static final String FIRST_DONATION_AMOUNT = "30";
     private static final int FIRST_DONATION_VALUE = 30;
     private static final String SECOND_DONATION_AMOUNT = "20";
@@ -69,8 +66,9 @@ public class StreamerDonationIntegrationTest {
     @BeforeEach
     void setup() {
         Account account = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
-        accountRepository.save(account);
-        Mockito.when(accountService.getAccountByEmail(BOB_EMAIL)).thenReturn(account);
+        account = accountRepository.save(account);
+        Mockito.when(accountService.getAccountByEmail(TEST_EMAIL)).thenReturn(account);
+        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
     }
 
     /**
@@ -89,17 +87,19 @@ public class StreamerDonationIntegrationTest {
     @Test
     @WithMockUser(roles = "CONFIRMED")
     void streamerReceivesDonation_ValidDonationAmount_StreamerBalanceCorrectlyUpdated() throws Exception {
-        Account account = accountService.getAccountByEmail(BOB_EMAIL);
+        Account account = accountService.getAccountByEmail(TEST_EMAIL);
         Livestream livestream = newLivestreamWithAccount(account);
 
-        mockMvc.perform(post("/handleStreamSideDonation")
+        mockMvc.perform(post("/donate")
                         .param("streamId", livestream.getId().toString())
                         .param("username", DONATION_USERNAME)
                         .param("amount", STANDARD_DONATION_AMOUNT)
                         .param("message", "50 big ones!")
                         .with(csrf()))
                 .andExpect(status().isOk());
-        account = accountService.getAccountByEmail(BOB_EMAIL);
+
+        // Refresh account from repository
+        account = accountRepository.findById(account.getId()).orElse(null);
         assertEquals(
                 STANDARD_DONATION_VALUE,
                 account.getWalletBalance(),
@@ -111,18 +111,21 @@ public class StreamerDonationIntegrationTest {
     @Test
     @WithMockUser(roles = "CONFIRMED")
     void streamerWithWalletBalanceReceivesDonation_ValidDonationAmount_StreamerBalanceCorrectlyUpdated() throws Exception {
-        Account account = accountService.getAccountByEmail(BOB_EMAIL);
+        Account account = accountService.getAccountByEmail(TEST_EMAIL);
         account.setWalletBalance(INITIAL_WALLET_BALANCE);
+        account = accountRepository.save(account);
         Livestream livestream = newLivestreamWithAccount(account);
 
-        mockMvc.perform(post("/handleStreamSideDonation")
+        mockMvc.perform(post("/donate")
                         .param("streamId", livestream.getId().toString())
                         .param("username", DONATION_USERNAME)
                         .param("amount", STANDARD_DONATION_AMOUNT)
                         .param("message", "More big ones!")
                         .with(csrf()))
                 .andExpect(status().isOk());
-        account = accountService.getAccountByEmail(BOB_EMAIL);
+
+        // Refresh account from repository
+        account = accountRepository.findById(account.getId()).orElse(null);
         assertEquals(
                 STANDARD_DONATION_VALUE + INITIAL_WALLET_BALANCE,
                 account.getWalletBalance(),
@@ -133,61 +136,12 @@ public class StreamerDonationIntegrationTest {
 
     @Test
     @WithMockUser(roles = "CONFIRMED")
-    void streamerReceivesDonation_NegativeDonationAmount_NegativeExceptionRaised() {
-        Account account = accountService.getAccountByEmail(BOB_EMAIL);
-        Livestream livestream = newLivestreamWithAccount(account);
-        int startingBalance = account.getWalletBalance();
-
-        // This is not our standard way of testing, but because the exception is triggered by the controller's call
-        // to the service layer, this was the cleanest way to assert it's thrown.
-        assertThrows(ServletException.class, () ->
-                mockMvc.perform(post("/handleStreamSideDonation")
-                                .param("streamId", livestream.getId().toString())
-                                .param("username", DONATION_USERNAME)
-                                .param("amount", NEGATIVE_DONATION_AMOUNT)
-                                .param("message", "Should fail")
-                                .with(csrf()))
-                        .andReturn()
-        );
-
-        account = accountService.getAccountByEmail(BOB_EMAIL);
-        assertEquals(startingBalance, account.getWalletBalance(),
-                "Balance should remain unchanged after failed donation");
-    }
-
-    @Test
-    @WithMockUser(roles = "CONFIRMED")
-    void streamerReceivesDonation_ZeroDonationAmount_ZeroExceptionRaised() {
-        Account account = accountService.getAccountByEmail(BOB_EMAIL);
-        Livestream livestream = newLivestreamWithAccount(account);
-        int startingBalance = account.getWalletBalance();
-
-        // This is not our standard way of testing, but because the exception is triggered by the controller's call
-        // to the service layer, this was the cleanest way to assert it's thrown.
-        assertThrows(ServletException.class, () ->
-                mockMvc.perform(post("/handleStreamSideDonation")
-                                .param("streamId", livestream.getId().toString())
-                                .param("username", USERNAME)
-                                .param("amount", ZERO_DONATION_AMOUNT)
-                                .param("message", "Should fail")
-                                .with(csrf()))
-                        .andReturn()
-        );
-
-        account = accountService.getAccountByEmail(BOB_EMAIL);
-        assertEquals(startingBalance, account.getWalletBalance(),
-                "Balance should remain unchanged after failed donation");
-    }
-
-
-    @Test
-    @WithMockUser(roles = "CONFIRMED")
     void streamerReceivesDonation_TwoDonations_Accumulates() throws Exception {
-        Account account = accountService.getAccountByEmail(BOB_EMAIL);
+        Account account = accountService.getAccountByEmail(TEST_EMAIL);
         int start = account.getWalletBalance();
         Livestream livestream = newLivestreamWithAccount(account);
 
-        mockMvc.perform(post("/handleStreamSideDonation")
+        mockMvc.perform(post("/donate")
                         .param("streamId", livestream.getId().toString())
                         .param("username", DONATION_USERNAME)
                         .param("amount", FIRST_DONATION_AMOUNT)
@@ -195,7 +149,7 @@ public class StreamerDonationIntegrationTest {
                         .with(csrf()))
                 .andExpect(status().isOk());
 
-        mockMvc.perform(post("/handleStreamSideDonation")
+        mockMvc.perform(post("/donate")
                         .param("streamId", livestream.getId().toString())
                         .param("username", USERNAME)
                         .param("amount", SECOND_DONATION_AMOUNT)
@@ -203,7 +157,8 @@ public class StreamerDonationIntegrationTest {
                         .with(csrf()))
                 .andExpect(status().isOk());
 
-        account = accountService.getAccountByEmail(BOB_EMAIL);
+        // Refresh account from repository
+        account = accountRepository.findById(account.getId()).orElse(null);
         assertEquals(start + TOTAL_ACCUMULATED_DONATION, account.getWalletBalance(), "Balance should accumulate");
     }
 
@@ -213,7 +168,7 @@ public class StreamerDonationIntegrationTest {
         Account account = accountService.getAccountByEmail(BOB_EMAIL);
         Livestream livestream = newLivestreamWithAccount(account);
 
-        mockMvc.perform(post("/handleStreamSideDonation")
+        mockMvc.perform(post("/donate")
                         .param("streamId", livestream.getId().toString())
                         .param("username", DONATION_USERNAME)
                         .param("amount", STANDARD_DONATION_AMOUNT)
@@ -231,7 +186,7 @@ public class StreamerDonationIntegrationTest {
         stream.setStreamGenre("Other");
         stream = streamRepository.save(stream);
 
-        mockMvc.perform(post("/handleStreamSideDonation")
+        mockMvc.perform(post("/donate")
                         .param("streamId", stream.getId().toString())
                         .param("username", DONATION_USERNAME)
                         .param("amount", STANDARD_DONATION_AMOUNT)

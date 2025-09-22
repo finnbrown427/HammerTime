@@ -328,6 +328,10 @@ public class StreamControllerTest {
 
         Livestream livestream = mock(Livestream.class);
         Account donor = mock(Account.class);
+        Account streamer = mock(Account.class);
+        livestream.setAccount(streamer);
+
+        when(livestream.getAccount()).thenReturn(streamer);
 
         when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
         when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
@@ -349,7 +353,10 @@ public class StreamControllerTest {
 
         Livestream livestream = mock(Livestream.class);
         Account donor = mock(Account.class);
+        Account streamer = mock(Account.class);
         when(donor.getId()).thenReturn(accountId);
+
+        when(livestream.getAccount()).thenReturn(streamer);
 
         when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
         when(accountServiceSpy.getCurrentUserEmail()).thenReturn("test@example.com");
@@ -366,61 +373,39 @@ public class StreamControllerTest {
     }
 
     @Test
-    void testHandleStreamerSideDonation_StreamDoesNotExist_ReturnsNotFound() {
+    void testdonate_StreamDoesNotExist_ReturnsNotFound() {
         long streamId = 99L;
-        String username = "streamer";
-        String amount = "100";
+        Long amount = 100L;
         String message = "Thanks for donating!";
 
         when(streamServiceSpy.getStreamById(streamId)).thenReturn(null);
 
-        ResponseEntity<Void> response = streamController.handleStreamerSideDonation(streamId, username, amount, message);
+        ResponseEntity<Void> response = streamController.donate(streamId, amount , message);
 
         Assertions.assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         verify(streamServiceSpy, never()).updateStreamerBalance(any(Account.class), anyInt());
     }
 
     @Test
-    void testHandleStreamerSideDonation_StreamerAccountNull_ReturnsNotFound() {
+    void testdonate_StreamerAccountNull_ReturnsNotFound() {
         long streamId = 99L;
-        String username = "streamer";
-        String amount = "100";
+        long amount = 100L;
         String message = "Thanks for donating!";
 
         Livestream livestream = mock(Livestream.class);
         when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
         when(livestream.getAccount()).thenReturn(null);
 
-        ResponseEntity<Void> response = streamController.handleStreamerSideDonation(streamId, username, amount, message);
+        ResponseEntity<Void> response = streamController.donate(streamId, amount, message);
 
         Assertions.assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         verify(streamServiceSpy, never()).updateStreamerBalance(any(), anyInt());
     }
 
     @Test
-    void testHandleStreamerSideDonation_InvalidAmountFormat_ThrowsException() {
+    void testdonate_NegativeAmount_ThrowsException() {
         long streamId = 5L;
-        String username = "streamer";
-        String amount = "notanumber";
-        String message = "Thanks for donating!";
-
-        Livestream livestream = mock(Livestream.class);
-        Account streamer = mock(Account.class);
-
-        when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
-        when(livestream.getAccount()).thenReturn(streamer);
-
-        Assertions.assertThrows(NumberFormatException.class, () -> {
-            streamController.handleStreamerSideDonation(streamId, username, amount, message);
-        });
-        verify(streamServiceSpy, never()).updateStreamerBalance(any(), anyInt());
-    }
-
-    @Test
-    void testHandleStreamerSideDonation_NegativeAmount_ThrowsException() {
-        long streamId = 5L;
-        String username = "streamer";
-        String amount = "-50";
+        long amount = -50L;
         String message = "Negative donation";
 
         Livestream livestream = mock(Livestream.class);
@@ -430,19 +415,18 @@ public class StreamControllerTest {
         when(livestream.getAccount()).thenReturn(streamer);
 
         doThrow(new IllegalArgumentException("Amount to add cannot be negative or zero"))
-                .when(streamServiceSpy).updateStreamerBalance(streamer, Integer.parseInt(amount));
+                .when(streamServiceSpy).updateStreamerBalance(streamer, (int) amount);
 
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
-            streamController.handleStreamerSideDonation(streamId, username, amount, message);
+            streamController.donate(streamId, amount, message);
         });
-        verify(streamServiceSpy).updateStreamerBalance(streamer, Integer.parseInt(amount));
+        verify(streamServiceSpy).updateStreamerBalance(streamer, (int) amount);
     }
 
     @Test
-    void testHandleStreamerSideDonation_SuccessfulDonation_WalletUpdated() {
+    void testdonate_SuccessfulDonation_WalletUpdated() {
         long streamId = 5L;
-        String username = "streamer";
-        String amount = "100";
+        Long amount = 100L;
         String message = "Thanks for donating!";
 
         Livestream livestream = mock(Livestream.class);
@@ -452,12 +436,12 @@ public class StreamControllerTest {
         when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
         when(livestream.getAccount()).thenReturn(streamer);
 
-        doNothing().when(streamServiceSpy).updateStreamerBalance(streamer, Integer.parseInt(amount));
+        doNothing().when(streamServiceSpy).updateStreamerBalance(streamer, amount.intValue());
 
-        ResponseEntity<Void> response = streamController.handleStreamerSideDonation(streamId, username, amount, message);
+        ResponseEntity<Void> response = streamController.donate(streamId, amount, message);
 
         Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
-        verify(streamServiceSpy).updateStreamerBalance(streamer, Integer.parseInt(amount));
+        verify(streamServiceSpy).updateStreamerBalance(streamer, amount.intValue());
         verify(streamServiceSpy, times(1)).getStreamById(streamId);
         verify(livestream, times(1)).getAccount();
     }

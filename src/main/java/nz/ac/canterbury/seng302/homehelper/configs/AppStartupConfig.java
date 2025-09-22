@@ -312,12 +312,16 @@ public class AppStartupConfig implements ApplicationRunner {
         );
 
         List<Account> possibleViewers = new ArrayList<>();
-        for (String email : possibleEmails) {
-            Account testAccount = accountService.getAccountByEmail(email);
-            if (testAccount != null) {
-                possibleViewers.add(testAccount);
-            }
+        for (long i = 1; i <= 10; i++) {
+            possibleViewers.add(accountService.getAccountById(i));
         }
+//        TODO Switch before submission
+//        for (String email : possibleEmails) {
+//            Account testAccount = accountService.getAccountByEmail(email);
+//            if (testAccount != null) {
+//                possibleViewers.add(testAccount);
+//            }
+//        }
 
         // Viewer messages
         List<String> viewerMessages = List.of(
