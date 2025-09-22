@@ -371,24 +371,20 @@ public class DisplayRenovationsController {
         return ResponseEntity.ok("Tag removed successfully!");
     }
 
-    /**
-     * Processes search queries to return both private records owned by the user and public renovation records
-     * matching the search query. It combines the private and public results, and then applies pagination
-     *
-     * @param query the search query string
-     * @param page the current page number for pagination
-     * @param pageSize the number of records to display per page
-     * @param model the model to hold attributes for rendering the view
-     * @return renovationSearchResultsPage template page
-     */
     @GetMapping("/renovationSearchResultsPage")
-    public String showSearchResults(@RequestParam(value = "query", required = false, defaultValue = DEFAULT_QUERY) String query,
-                                    @RequestParam(value = "tags", required = false) List<String> tags,
-                                    @RequestParam(defaultValue = DEFAULT_FIRST_PAGE) int page,
-                                    @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) int pageSize,
-                                    HttpSession session,
-                                    Model model) {
-        logger.info("GET /renovationSearchResultsPage with query: '{}'", query);
+    public String showSearchResults(
+            @RequestParam(value = "query", required = false, defaultValue = DEFAULT_QUERY) String query,
+            @RequestParam(value = "tags", required = false) List<String> tags,
+            @RequestParam(value = "recordPage", defaultValue = DEFAULT_FIRST_PAGE) int recordPage,
+            @RequestParam(value = "recordPageSize", defaultValue = DEFAULT_PAGE_SIZE) int recordPageSize,
+            @RequestParam(value = "userPage", defaultValue = DEFAULT_FIRST_PAGE) int userPage,
+            @RequestParam(value = "userPageSize", defaultValue = "4") int userPageSize,
+            @RequestParam(value = "activeTab", defaultValue = "renovations") String activeTab,
+            HttpSession session,
+            Model model) {
+
+        logger.info("GET /renovationSearchResultsPage query='{}' tags={} recordPage={} userPage={}",
+                query, tags, recordPage, userPage);
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
@@ -400,69 +396,97 @@ public class DisplayRenovationsController {
         Long accountId = account.getId();
 
         // Page validation
-        if (page <= 0) {
-            page = 1;
-        }
-        if (pageSize <= 0) {
-            pageSize = 9;  // fallback
-        }
-
-        // Get list of records matching the search query and tags
-        List<RenovationRecord> combinedList = renovationRecordService.buildSearchResults(accountId, query, tags);
+        recordPage = Math.max(recordPage, 1);
+        userPage   = Math.max(userPage, 1);
+        if (recordPageSize <= 0) recordPageSize = 9;
+        if (userPageSize   <= 0) userPageSize   = 12;
 
         // Manual pagination
-        int total = combinedList.size();
-        int fromIndex = Math.min((page - 1) * pageSize, total);
-        int toIndex = Math.min(fromIndex + pageSize, total);
-        List<RenovationRecord> paginated = combinedList.subList(fromIndex, toIndex);
-        Page<RenovationRecord> pageResult = new PageImpl<>(paginated, PageRequest.of(page - 1, pageSize), total);
+        List<RenovationRecord> combinedList = renovationRecordService.buildSearchResults(accountId, query, tags);
+        int totalRecords = combinedList.size();
+        int recFrom = Math.min((recordPage - 1) * recordPageSize, totalRecords);
+        int recTo   = Math.min(recFrom + recordPageSize, totalRecords);
+        List<RenovationRecord> recSlice = combinedList.subList(recFrom, recTo);
+        Page<RenovationRecord> recordPageResult =
+                new PageImpl<>(recSlice, PageRequest.of(recordPage - 1, recordPageSize), totalRecords);
 
         // If page exceeds total pages, redirect to last page
-        if (page > pageResult.getTotalPages() && pageResult.getTotalPages() != 0) {
-            page = pageResult.getTotalPages();
-            fromIndex = Math.min((page - 1) * pageSize, total);
-            toIndex = Math.min(fromIndex + pageSize, total);
-            paginated = combinedList.subList(fromIndex, toIndex);
-            pageResult = new PageImpl<>(paginated, PageRequest.of(page - 1, pageSize), total);
+        if (recordPage > recordPageResult.getTotalPages() && recordPageResult.getTotalPages() != 0) {
+            recordPage = recordPageResult.getTotalPages();
+            recFrom = Math.min((recordPage - 1) * recordPageSize, totalRecords);
+            recTo   = Math.min(recFrom + recordPageSize, totalRecords);
+            recSlice = combinedList.subList(recFrom, recTo);
+            recordPageResult = new PageImpl<>(recSlice, PageRequest.of(recordPage - 1, recordPageSize), totalRecords);
         }
 
-        // Search for users with the same query - no pagination, just get all users
-        List<Account> userList = accountService.getPublicUsersByQuery(query);
-        // Create a simple Page wrapper for template compatibility
-        Page<Account> pagedUsers = new PageImpl<>(userList, PageRequest.of(0, userList.size() > 0 ? userList.size() : 1), userList.size());
+        Page<Account> usersPageResult = accountService.getPublicUsersByQueryPaged(
+                query, PageRequest.of(userPage - 1, userPageSize));
 
-        StringBuilder baseURLBuilder = new StringBuilder("renovationSearchResultsPage?query=")
-                .append(UriUtils.encode(query, StandardCharsets.UTF_8));
-
+        // Renovation SearchNTags
+        String encodedQuery = UriUtils.encode(query, StandardCharsets.UTF_8);
+        StringBuilder tagsPart = new StringBuilder();
         if (tags != null && !tags.isEmpty()) {
             for (String tag : tags) {
-                baseURLBuilder.append("&tags=").append(UriUtils.encode(tag, StandardCharsets.UTF_8));
+                tagsPart.append("&tags=").append(UriUtils.encode(tag, StandardCharsets.UTF_8));
             }
         }
 
-            baseURLBuilder.append("&page=");
-            String baseURL = baseURLBuilder.toString();
-            displayRenovationsService.calculateRenovationRecordPagination(model, pageResult, baseURL);
+        // Renovations tab links should keep userPage fixed and set activeTab=renovations
+        String recordBaseUrl = "renovationSearchResultsPage?query=" + encodedQuery
+                + tagsPart
+                + "&userPage=" + userPage
+                + "&userPageSize=" + userPageSize
+                + "&activeTab=renovations"
+                + "&recordPage=";
 
+        // Users tab links should keep recordPage fixed and set activeTab=users
+        String usersBaseUrl = "renovationSearchResultsPage?query=" + encodedQuery
+                + tagsPart
+                + "&recordPage=" + recordPage
+                + "&recordPageSize=" + recordPageSize
+                + "&activeTab=users"
+                + "&userPage=";
+
+        //
+        displayRenovationsService.calculateRenovationRecordPagination(model, recordPageResult, recordBaseUrl);
+
+        // Search
         model.addAttribute("isSearching", true);
-        model.addAttribute("records", pageResult);
-        model.addAttribute("emptyCheck", pageResult.getContent());
         model.addAttribute("query", query);
-        model.addAttribute("parentPage", page);
         model.addAttribute("tags", tags);
+        model.addAttribute("activeTab", activeTab);
 
-        // Add user search results wrapped in a Page for template compatibility
-        model.addAttribute("pagedUsers", pagedUsers);
+        // Renovations
+        model.addAttribute("records", recordPageResult);
+        model.addAttribute("recordsEmptyCheck", recordPageResult.getContent());
+        model.addAttribute("recordCurrentPage", recordPage);
+        model.addAttribute("recordTotalPages", Math.max(recordPageResult.getTotalPages(), 1));
+        model.addAttribute("recordBaseUrl", recordBaseUrl);
 
-        session.setAttribute("searchContext", Map.of(
-                "query", query,
-                "tags", tags == null ? List.of() : tags,
-                "page", page,
-                "pageSize", pageSize
-        ));
+        // Users
+        model.addAttribute("pagedUsers", usersPageResult);
+        model.addAttribute("usersCurrentPage", userPage);
+        model.addAttribute("usersTotalPages", Math.max(usersPageResult.getTotalPages(), 1));
+        model.addAttribute("usersBaseUrl", usersBaseUrl);
+
+        // Page Size
+        model.addAttribute("recordPageSize", recordPageSize);
+        model.addAttribute("userPageSize", userPageSize);
+
+        // Commented out for now, could be useful for back button
+//        session.setAttribute("searchContext", Map.of(
+//                "query", query,
+//                "tags", tags == null ? List.of() : tags,
+//                "recordPage", recordPage,
+//                "recordPageSize", recordPageSize,
+//                "userPage", userPage,
+//                "userPageSize", userPageSize,
+//                "activeTab", activeTab
+//        ));
 
         return "renovationSearchResultsPage";
     }
+
 
 
 }
