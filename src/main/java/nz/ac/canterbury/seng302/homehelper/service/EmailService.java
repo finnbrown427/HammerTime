@@ -82,7 +82,7 @@ public class EmailService {
         String subject = "Top Up Confirmation";
         String content = "Your top up was successful" +
                 "<br><br>Top up amount: " + String.format("$%.2f", (double) topUpAmount)
-                + "<br>New Balance: " + String.format("$%.2f", (double) balance);
+                + "<br>New balance: " + String.format("$%.2f", (double) balance);
         sendEmail(email, subject, content);
     }
 
