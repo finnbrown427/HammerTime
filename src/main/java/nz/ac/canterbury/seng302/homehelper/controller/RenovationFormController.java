@@ -770,7 +770,7 @@ public class RenovationFormController {
      * @param id id of renovation record
      */
     @PostMapping("/toggleRenovationVisibility/{id}")
-    public void sendEmailAfterToggle(@PathVariable("id") Long id, HttpServletRequest request) throws MessagingException {
+    public ResponseEntity<Void> sendEmailAfterToggle(@PathVariable("id") Long id, HttpServletRequest request) throws MessagingException {
         String accountEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(accountEmail);
         RenovationRecord publicRecord = renovationRecordService.getRenovationRecordById(id);
@@ -785,5 +785,6 @@ public class RenovationFormController {
             emailService.sendRenovationPublicEmail(subscriber.getEmail(),account.getUsername(),
                     publicRecord, streamLink );
         }
+        return ResponseEntity.noContent().build();
     }
 }
