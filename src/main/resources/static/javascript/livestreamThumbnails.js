@@ -3,19 +3,17 @@ const canvas = document.createElement('canvas');
 const context = canvas.getContext('2d');
 
 function updateThumbnail(blob) {
+    const formData = new FormData();
+    formData.append("imageData", blob, "thumbnail.png"); // looks like a file
+    formData.append("livestreamID", livestreamId);
 
-
-const formData = new FormData();
-formData.append("imageData", blob, "thumbnail.png"); // looks like a file
-formData.append("livestreamID", livestreamId);
-
-fetch(uploadImageURL, {
-    method: "POST",
-    body: formData
-    })
-    .then(response => response.json())
-    .then(data => console.log(data))
-    .catch(err => console.error(err));
+    fetch(uploadImageURL, {
+        method: "POST",
+        body: formData
+        })
+        .then(response => response.json())
+        .then(data => console.log(data))
+        .catch(err => console.error(err));
 }
 
 
