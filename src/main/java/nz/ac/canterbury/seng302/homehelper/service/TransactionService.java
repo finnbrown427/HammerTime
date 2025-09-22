@@ -26,6 +26,13 @@ public class TransactionService {
     }
 
 
+    /**
+     * Makes two donation transactions: one for the donor and one for the streamer.
+     * @param donor          The account of the donor.
+     * @param streamer       The account of the streamer.
+     * @param donationAmount The amount donated.
+     * @param message        The message attached to the donation.
+     */
     public void makeDonationTransaction(Account donor, Account streamer, Long donationAmount, String message) {
         String date = LocalDate.now().toString();
         String time = LocalTime.now().format(timeFormatter);
@@ -49,12 +56,24 @@ public class TransactionService {
         streamersTransaction.setUsername(donor.getUsername());
         streamersTransaction.setMessage(message);
         transactionRepository.save(streamersTransaction);
-
-        // TODO: make entity for donation_to
-        // TODO: make entity for donation_from
     }
 
-    public void makeTopUpTransaction() {
+    /**
+     * Makes a top-up transaction for the given account.
+     * @param account     The account to top up.
+     * @param topUpAmount The amount to top up.
+     */
+    public void makeTopUpTransaction(Account account, Long topUpAmount) {
+        String date = LocalDate.now().toString();
+        String time = LocalTime.now().format(timeFormatter);
+        Long dollarAmount = topUpAmount / 100;
 
+        Transaction topUpTransaction = new Transaction();
+        topUpTransaction.setAccount(account);
+        topUpTransaction.setAmount(dollarAmount);
+        topUpTransaction.setDate(date);
+        topUpTransaction.setTime(time);
+        topUpTransaction.setType(TransactionType.TOPUP);
+        transactionRepository.save(topUpTransaction);
     }
 }
