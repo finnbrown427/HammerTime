@@ -134,12 +134,9 @@ public class DisplayRenovationsControllerIUsersIntegrationTest {
     @Test
     void testSearchUsersByQuery_PrivateAndPublicAccountsExist_OnlyPublicAccountsAreReturned() {
         account.setIsPrivate(false);
-        Account publicAccount = accountRepository.save(account);
         account2.setIsPrivate(true);
-        Account privateAccount = accountRepository.save(account2);
-
-        accountRepository.save(publicAccount);
-        accountRepository.save(privateAccount);
+        accountRepository.save(account);
+        accountRepository.save(account2);
 
         List<Account> accounts = accountRepository.findPublicUsersByQuery(EMPTY_QUERY);
 
