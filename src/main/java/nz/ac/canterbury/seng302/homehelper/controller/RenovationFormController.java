@@ -1,12 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
 import jakarta.mail.MessagingException;
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -16,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -25,6 +28,9 @@ import java.util.stream.Collectors;
 
 @Controller
 public class RenovationFormController {
+    @Value("${app.base-url}")
+    private String appBaseUrl;
+
     Logger logger = LoggerFactory.getLogger(RenovationFormController.class);
 
     private final RenovationRecordService renovationRecordService;
@@ -764,14 +770,20 @@ public class RenovationFormController {
      * @param id id of renovation record
      */
     @PostMapping("/toggleRenovationVisibility/{id}")
-    public void sendEmailAfterToggle(@PathVariable("id") Long id) throws MessagingException {
+    public void sendEmailAfterToggle(@PathVariable("id") Long id, HttpServletRequest request) throws MessagingException {
         String accountEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(accountEmail);
         RenovationRecord publicRecord = renovationRecordService.getRenovationRecordById(id);
         List<Account> listOfSubscribers = accountService.getAccountSubscribers(account.getId());
+        String streamLink = UriComponentsBuilder
+                .fromHttpUrl(appBaseUrl)
+                .path(request.getContextPath() + "/{id}/browseRenovationDetails")
+                .buildAndExpand(id)
+                .toUriString();
+
         for(Account subscriber : listOfSubscribers){
             emailService.sendRenovationPublicEmail(subscriber.getEmail(),account.getUsername(),
-                    publicRecord );
+                    publicRecord, streamLink );
         }
     }
 }

@@ -89,38 +89,107 @@ public class EmailService {
 
     /**
      * Formats and sends a notification about a public renovation record
-     * @param email users email address
+     * @param email user's email address
      * @param subscribedUsername user who made the renovation record public
      * @param publicRecord the newly public renovation record
      * @throws MessagingException exception
      */
     @Async
     public void sendRenovationPublicEmail(String email, String subscribedUsername,
-                                          RenovationRecord publicRecord) throws MessagingException {
-        String subject = "User " + subscribedUsername + " has made a new renovation record";
-        String content = publicRecord.getName() + "<br>" + publicRecord.getRenovationDescription();
+                                          RenovationRecord publicRecord, String recordURL) throws MessagingException {
+
+        String subject = "🏡 " + subscribedUsername + " has made a new renovation record public";
+
+        String content = """
+        <div style="font-family: Arial, sans-serif; color: #333; background-color: #f8f9fa; padding: 20px;">
+            <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 8px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <img src="https://csse-seng302-team700.canterbury.ac.nz/prod/images/example_stream_thumbnails/Bigfoot_Style_Showcase.png" alt="Home Helper Logo" style="max-height: 60px;">
+                </div>
+                <h2 style="color: #7D1D25; text-align: center;">
+                    New Public Renovation Record
+                </h2>
+                <p style="font-size: 16px; line-height: 1.5; text-align: center;">
+                    <strong>%s</strong> has just made a new renovation record public!
+                </p>
+                <hr style="border: none; border-top: 1px solid #ddd; margin: 20px 0;">
+                <h3 style="color: #2c3e50;">%s</h3>
+                <p style="font-size: 14px; line-height: 1.5;">%s</p>
+                <div style="text-align: center; margin-top: 20px;">
+                    <a href="%s" 
+                       style="background-color: #007bff; color: white; text-decoration: none; 
+                              padding: 10px 20px; border-radius: 5px; display: inline-block;">
+                        View Renovation
+                    </a>
+                </div>
+            </div>
+        </div>
+        """.formatted(
+                subscribedUsername,
+                publicRecord.getName(),
+                publicRecord.getRenovationDescription(),
+                recordURL
+        );
+
         sendEmail(email, subject, content);
     }
+
 
 
     /**
-     * Send an Email to notify that a stream has started. Includes the title, username description and link
-     * to the stream
+     * Send an Email to notify that a stream has started. Includes the title, username, description, and link.
+     *
      * @param email recipient's email address
      * @param stream stream that has been started
-     * @param StreamerUsername streamer's username
-     * @param streamLink link to the livestream
+     * @param streamerUsername streamer's username
+     * @param streamLink absolute link to the livestream
      * @throws MessagingException exception
      */
     @Async
-    public void sendStreamNotificationEmail(String email, Livestream stream,
-                                            String StreamerUsername, String streamLink) throws MessagingException {
-        String subject = "User " + StreamerUsername + " has started a new stream";
-        String content = "<p><strong>" + stream.getStreamTitle() + "</strong></p>"
-                + "<p>" + stream.getStreamDescription() + "</p>"
-                + "<p><a href=\"" + streamLink + "\">Watch the stream here</a></p>";
+    public void sendStreamNotificationEmail(
+            String email,
+            Livestream stream,
+            String streamerUsername,
+            String streamLink
+    ) throws MessagingException {
+
+        String subject = "📺 " + streamerUsername + " has started a new stream";
+
+        String content = """
+        <div style="font-family: Arial, sans-serif; color: #333; background-color: #f8f9fa; padding: 20px;">
+          <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 8px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
+            <div style="text-align: center; margin-bottom: 20px;">
+              <img src="https://csse-seng302-team700.canterbury.ac.nz/prod/images/example_stream_thumbnails/Bigfoot_Hosts_Yeti_Podcast.png" alt="Home Helper Logo" style="max-height: 60px;">
+            </div>
+            <h2 style="color: #2c3e50; text-align: center; margin: 0 0 8px;">
+              Live Now: %s
+            </h2>
+            <p style="font-size: 15px; text-align: center; margin: 0 0 8px; color: #555;">
+              <strong>%s</strong> has just started streaming!
+            </p>
+            <hr style="border: none; border-top: 1px solid #ddd; margin: 20px 0;">
+            <p style="font-size: 14px; line-height: 1.6; margin: 0 0 16px;">
+              %s
+            </p>
+            <div style="text-align: center; margin-top: 20px;">
+              <a href="%s"
+                 style="background-color: #007bff; color: white; text-decoration: none; 
+                        padding: 10px 20px; border-radius: 6px; display: inline-block;">
+                 Watch Stream
+              </a>
+            </div>
+          </div>
+        </div>
+        """.formatted(
+                stream.getStreamTitle(),
+                streamerUsername,
+                stream.getStreamDescription(),
+                streamLink
+        );
+
         sendEmail(email, subject, content);
     }
+
 
 
     /**
