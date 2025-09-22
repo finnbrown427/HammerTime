@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.entity;
 
 import jakarta.persistence.*;
+import nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits;
 
 /**
  * Entity class reflecting a transaction made
@@ -25,15 +26,26 @@ public class Transaction {
     @Column(name = "time", nullable = false)
     private String time;
 
+    @Column(name = "type", nullable = false)
+    private TransactionType type;
+
+    // Username of streamer for DONATION_TO or username of donator DONATION_FROM
+    @Column(name = "username", length = ValidationLimits.MAX_USERNAME_LENGTH)
+    private String username;
+
+    @Column(name = "message", length = ValidationLimits.MAX_DONATION_MESSAGE_LENGTH)
+    private String message;
+
     public  Transaction() {
     }
 
-    public Transaction(long id, Account account, double amount, String date, String time) {
+    public Transaction(long id, Account account, double amount, String date, String time, TransactionType type) {
         this.id = id;
         this.account = account;
         this.amount = amount;
         this.date = date;
         this.time = time;
+        this.type = type;
     }
 
     public long getId() {
@@ -65,5 +77,23 @@ public class Transaction {
     }
     public void setTime(String time) {
         this.time = time;
+    }
+    public TransactionType getType() {
+        return type;
+    }
+    public void setType(TransactionType type) {
+        this.type = type;
+    }
+    public String getUsername() {
+        return username;
+    }
+    public void setUsername(String username) {
+        this.username = username;
+    }
+    public String getMessage() {
+        return message;
+    }
+    public void setMessage(String message) {
+        this.message = message;
     }
 }
