@@ -437,11 +437,6 @@
         padding: 0.5rem;
     }
 }
-@media (max-width: 992px) {
-    .stream-chat-container {
-        display: none;
-    }
-}
 
 .stream-chat-container {
     width: 25vw;
@@ -536,4 +531,39 @@
 .focus-highlight:focus {
     outline: 0;
     box-shadow: 0 0 0 0.25rem rgba(13,110,253,0.25);
+}
+
+@media (max-width: 992px) {
+    .stream-chat-container {
+        display: none;
+    }
+}
+
+@media (min-width: 992px) {
+    .chat-username {
+        max-width: 150px;
+    }
+
+    .chat-time {
+        text-align: end;
+    }
+}
+
+@media(max-width: 768px) {
+    .chat-username {
+        max-width: 150px;
+    }
+
+    .chat-time {
+        text-align: end;
+    }
+}
+
+textarea {
+    scrollbar-width: thin;       /* Firefox */
+    scrollbar-color: #ccc transparent;
+}
+
+textarea::-webkit-scrollbar {
+    width: 6px;
 }
