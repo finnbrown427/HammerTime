@@ -11,10 +11,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -28,6 +31,7 @@ import static org.mockito.Mockito.when;
 @Import (AccountService.class)
 public class AccountServiceTest {
 
+    private static final Logger log = LoggerFactory.getLogger(AccountServiceTest.class);
     private EmailService emailService;
 
     private PasswordEncoder passwordEncoder;
@@ -65,6 +69,7 @@ public class AccountServiceTest {
         accountService = new AccountService(accountRepositorySpy, emailService);
         passwordEncoder = new BCryptPasswordEncoder();
     }
+
     @Test
     public void addAccountTest() {
 
@@ -412,5 +417,38 @@ public class AccountServiceTest {
         //subscribe again
         accountService.subscribe(mockAccount1, mockAccount2);
         assertEquals(1, mockAccount1.getSubscribedAccounts().size());
+    }
+
+
+    @Test
+    void testFindPublicUsersBySearchQuery_NoUsersAreFound_EmptyListIsReturned() {
+
+        List<Account> accounts = new ArrayList<>();
+        when(accountRepositorySpy.findPublicUsersByQuery("noResults")).thenReturn(accounts);
+        List<Account> results = accountService.getPublicUsersByQuery("noResults");
+
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
+    void testFindPublicUsersBySearchQuery_EmptyQuery_AllPublicAccountsAreReturned() {
+        List<Account> accounts = List.of(testAccount1, testAccount2);
+        when(accountRepositorySpy.findPublicUsersByQuery("")).thenReturn(accounts);
+        List<Account> results = accountService.getPublicUsersByQuery("");
+
+        assertEquals(2, results.size());
+        assertEquals("spikyhair", results.get(0).getUsername());
+        assertEquals("spikyhair1", results.get(1).getUsername());
+    }
+
+    @Test
+    void testFindPublicUsersBySearchQuery_ValidQuery_NoPrivateAccountsAreReturned() {
+        testAccount1.setIsPrivate(true); // Make one account private
+        List<Account> accounts = List.of(testAccount2); // Only the public account should be returned
+        when(accountRepositorySpy.findPublicUsersByQuery("doe")).thenReturn(accounts);
+        List<Account> results = accountService.getPublicUsersByQuery("doe");
+
+        assertEquals(1, results.size());
+        assertTrue(results.get(0).getIsPrivate());
     }
 }
