@@ -136,6 +136,7 @@ public class AppStartupConfig implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         Account account1 = addDefaultAccount("john@example.com", "john", "j", "P4$$word", "ROLE_CONFIRMED", "johnnyboy88", null);
+        account1.setWalletBalance(10000);
         Account account2 = addDefaultAccount("jane@example.com", "jane", "j", "P4$$word", "ROLE_CONFIRMED", "janesmith99", null);
         addDefaultAccount("bob@example.com", "bob", "b", "P4$$word", "ROLE_UNCONFIRMED", "bobslayer44", null);
 
@@ -311,16 +312,16 @@ public class AppStartupConfig implements ApplicationRunner {
         );
 
         List<Account> possibleViewers = new ArrayList<>();
+        for (long i = 1; i <= 10; i++) {
+            possibleViewers.add(accountService.getAccountById(i));
+        }
+//        TODO Switch before submission
 //        for (String email : possibleEmails) {
 //            Account testAccount = accountService.getAccountByEmail(email);
 //            if (testAccount != null) {
 //                possibleViewers.add(testAccount);
 //            }
 //        }
-
-        for (long i = 1; i <= 10; i++) {
-            possibleViewers.add(accountService.getAccountById(i));
-        }
 
         // Viewer messages
         List<String> viewerMessages = List.of(

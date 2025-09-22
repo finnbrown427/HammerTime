@@ -519,10 +519,16 @@ public class StreamController {
             return ResponseEntity.notFound().build();
         }
 
+        Account streamerAccount = livestream.getAccount();
+        if (streamerAccount == null) {
+            logger.error("Account not found.");
+            return ResponseEntity.notFound().build();
+        }
         Account currentUser = accountService.getAccountByEmail(accountService.getCurrentUserEmail());
         accountService.updateWalletBalance(currentUser.getId(), -amount * 100); // have to convert to cents, negative for deduction
 
         streamService.addDonationToStream(streamId, amount, message, currentUser);
+        streamService.updateStreamerBalance(streamerAccount, amount.intValue());
 
         return ResponseEntity.ok().build();
     }
