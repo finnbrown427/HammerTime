@@ -44,7 +44,6 @@ public class EmailServiceTest {
     public static final String LAST_NAME_1 = "Doe";
     public static final String PASSWORD_1 = "P@ssword123";
 
-
     public static final String EMAIL_2 = "john.doe@example.com";
     public static final String FIRST_NAME_2 = "John";
     public static final String LAST_NAME_2 = "Doe";
@@ -118,7 +117,7 @@ public class EmailServiceTest {
 
     @Test
     public void systemSendsEmail_BadEmailProvided_ThrowsException() {
-        String recipient = ""; // Invalid email
+        String recipient = "";
         String subject = "Test Subject";
         String content = "Test Content";
 
@@ -136,9 +135,10 @@ public class EmailServiceTest {
 
         String to = "recipient@example.com";
         String subscribedUsername = "alice";
-        RenovationRecord record = new RenovationRecord("Renovation","Desc",null,testAccount1,null);
+        RenovationRecord record = new RenovationRecord("Renovation", "Desc", null, testAccount1, null);
+        String streamLink = "http://example.com/streamLink";
 
-        emailService.sendRenovationPublicEmail(to, subscribedUsername, record);
+        emailService.sendRenovationPublicEmail(to, subscribedUsername, record, streamLink);
 
         ArgumentCaptor<MimeMessage> sentCaptor = ArgumentCaptor.forClass(MimeMessage.class);
         verify(mailSender, times(1)).send(sentCaptor.capture());
@@ -148,6 +148,31 @@ public class EmailServiceTest {
         assertThat(sent.getFrom()).isNotNull();
         assertThat(sent.getFrom()[0].toString()).contains("no-reply@homehelper.test");
         assertThat(sent.getRecipients(Message.RecipientType.TO)[0].toString()).isEqualTo(to);
-        assertThat(sent.getSubject()).isEqualTo("User alice has made a new renovation record");
+        assertThat(sent.getSubject()).isEqualTo("\uD83C\uDFE1 alice has made a new renovation record public");
+    }
+
+    @Test
+    void sendRenovationPublicEmail_streamLinkIsNull_doesNotIncludeLinkInContent() throws Exception {
+        MimeMessage mimeMessage = new MimeMessage(Session.getInstance(new Properties()));
+        when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
+
+        ReflectionTestUtils.setField(emailService, "mailUsername", "no-reply@homehelper.test");
+
+        String to = "recipient@example.com";
+        String subscribedUsername = "alice";
+        RenovationRecord record = new RenovationRecord("Renovation", "Desc", null, testAccount1, null);
+
+        emailService.sendRenovationPublicEmail(to, subscribedUsername, record, null);
+
+        ArgumentCaptor<MimeMessage> sentCaptor = ArgumentCaptor.forClass(MimeMessage.class);
+        verify(mailSender, times(1)).send(sentCaptor.capture());
+
+        MimeMessage sent = sentCaptor.getValue();
+
+        assertThat(sent.getFrom()).isNotNull();
+        assertThat(sent.getFrom()[0].toString()).contains("no-reply@homehelper.test");
+        assertThat(sent.getRecipients(Message.RecipientType.TO)[0].toString()).isEqualTo(to);
+        assertThat(sent.getSubject()).isEqualTo("\uD83C\uDFE1 alice has made a new renovation record public");
+        assertThat(sent.getContent().toString()).doesNotContain("null");
     }
 }

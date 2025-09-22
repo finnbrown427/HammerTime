@@ -1,12 +1,14 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
 import jakarta.mail.MessagingException;
+import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.controller.RenovationFormController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
 
@@ -49,6 +51,7 @@ class RenovationEmailUnitTest {
     void setUp() {
         controller = new RenovationFormController(
                 renovationRecordService, accountService, roomService, taskService, addressService, emailService);
+        ReflectionTestUtils.setField(controller, "appBaseUrl", "http://localhost");
     }
 
     @Test
@@ -65,15 +68,18 @@ class RenovationEmailUnitTest {
                 RENO_DESC, null, current, null);
         renovationRecord.setId(recordId);
 
+        HttpServletRequest mockRequest = mock(HttpServletRequest.class);
+        when(mockRequest.getContextPath()).thenReturn("");
+
         when(accountService.getCurrentUserEmail()).thenReturn(EMAIL_1);
         when(accountService.getAccountByEmail(EMAIL_1)).thenReturn(current);
         when(renovationRecordService.getRenovationRecordById(recordId)).thenReturn(renovationRecord);
         when(accountService.getAccountSubscribers(100L)).thenReturn(List.of(sub1, sub2));
 
-        controller.sendEmailAfterToggle(recordId);
+        controller.sendEmailAfterToggle(recordId, mockRequest);
 
-        verify(emailService).sendRenovationPublicEmail(EMAIL_1, current.getUsername(), renovationRecord);
-        verify(emailService).sendRenovationPublicEmail(EMAIL_2, current.getUsername(), renovationRecord);
+        verify(emailService).sendRenovationPublicEmail(eq(EMAIL_1), eq(current.getUsername()), eq(renovationRecord), anyString());
+        verify(emailService).sendRenovationPublicEmail(eq(EMAIL_2), eq(current.getUsername()), eq(renovationRecord), anyString());
         verifyNoMoreInteractions(emailService);
 
         verify(accountService).getCurrentUserEmail();
@@ -81,7 +87,6 @@ class RenovationEmailUnitTest {
         verify(accountService).getAccountSubscribers(100L);
         verify(renovationRecordService).getRenovationRecordById(recordId);
     }
-
 
     @Test
     void sendEmailAfterToggle_noSubscribers_doesNothing() throws Exception {
@@ -93,16 +98,18 @@ class RenovationEmailUnitTest {
         RenovationRecord renovationRecord = new RenovationRecord(RENO_TITLE,
                 RENO_DESC, null, current, null);
 
+        HttpServletRequest mockRequest = mock(HttpServletRequest.class);
+        when(mockRequest.getContextPath()).thenReturn("");
+
         when(accountService.getCurrentUserEmail()).thenReturn(EMAIL_1);
         when(accountService.getAccountByEmail(EMAIL_1)).thenReturn(current);
         when(renovationRecordService.getRenovationRecordById(recordId)).thenReturn(renovationRecord);
         when(accountService.getAccountSubscribers(200L)).thenReturn(List.of());
 
-        controller.sendEmailAfterToggle(recordId);
+        controller.sendEmailAfterToggle(recordId, mockRequest);
 
-        verify(emailService, never()).sendRenovationPublicEmail(anyString(), anyString(), any());
+        verify(emailService, never()).sendRenovationPublicEmail(anyString(), anyString(), any(), any());
     }
-
 
     @Test
     void sendEmailAfterToggle_propagatesMessagingException_andStopsLoop() throws Exception {
@@ -117,6 +124,9 @@ class RenovationEmailUnitTest {
         RenovationRecord renovationRecord = new RenovationRecord(RENO_TITLE,
                 RENO_DESC, null, current, null);
 
+        HttpServletRequest mockRequest = mock(HttpServletRequest.class);
+        when(mockRequest.getContextPath()).thenReturn("");
+
         when(accountService.getCurrentUserEmail()).thenReturn(EMAIL_3);
         when(accountService.getAccountByEmail(EMAIL_3)).thenReturn(current);
         when(renovationRecordService.getRenovationRecordById(recordId)).thenReturn(renovationRecord);
@@ -124,15 +134,14 @@ class RenovationEmailUnitTest {
 
         doThrow(new MessagingException("boom"))
                 .when(emailService)
-                .sendRenovationPublicEmail(eq(EMAIL_1), eq(current.getUsername()), same(renovationRecord));
+                .sendRenovationPublicEmail(eq(EMAIL_1), eq(current.getUsername()), eq(renovationRecord), anyString());
 
-        assertThrows(MessagingException.class, () -> controller.sendEmailAfterToggle(recordId));
+        assertThrows(MessagingException.class, () -> controller.sendEmailAfterToggle(recordId, mockRequest));
 
         verify(emailService, times(1))
-                .sendRenovationPublicEmail(eq(EMAIL_1), eq(current.getUsername()), same(renovationRecord));
+                .sendRenovationPublicEmail(eq(EMAIL_1), eq(current.getUsername()), eq(renovationRecord), anyString());
 
         verify(emailService, never())
-                .sendRenovationPublicEmail(eq(EMAIL_2), anyString(), any());
+                .sendRenovationPublicEmail(eq(EMAIL_2), anyString(), any(), any());
     }
-
 }
