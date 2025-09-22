@@ -447,7 +447,6 @@ public class DisplayRenovationsController {
                 + "&activeTab=users"
                 + "&userPage=";
 
-        //
         displayRenovationsService.calculateRenovationRecordPagination(model, recordPageResult, recordBaseUrl);
 
         // Search
