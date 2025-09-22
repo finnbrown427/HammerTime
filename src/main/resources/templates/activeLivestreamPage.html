@@ -214,6 +214,7 @@
 </script>
 <!-- JavaScript to toggle the search form visibility -->
 <script th:src="@{/javascript/searchBar.js}"> </script>
+<script type="module" th:src="@{/javascript/livestreamThumbnails.js}"></script>
 <script type="module" th:src="@{/javascript/streaming.js}"></script>
 
 <script th:src="@{/javascript/livechat.js}"></script>
@@ -257,13 +258,15 @@
 
     const liveStreamActiveStatus = /*[[${livestream.isActive.getValue()}]]*/ 0;
     const livestreamId = /*[[${livestream.id}]]*/ 0;
+
+    const uploadImageURL = /*[[@{/uploadThumbnail}]]*/ '';
 </script>
 
 </body>
 </html>
 
 <script th:src="@{/javascript/agoraStreamer.js}"></script>
-<script th:src="@{/javascript/livestreamThumbnails.js}"></script>
+
 <!--<script th:inline="javascript">-->
 <!--    const video = document.getElementById('videoPreview');-->
 <!--    const canvas = document.createElement('canvas');-->

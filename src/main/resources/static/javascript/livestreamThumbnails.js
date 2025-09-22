@@ -3,7 +3,7 @@ const canvas = document.createElement('canvas');
 const context = canvas.getContext('2d');
 
 function updateThumbnail(blob) {
-const uploadImageURL = /*[[@{/uploadThumbnail}]]*/ '';
+
 
 const formData = new FormData();
 formData.append("imageData", blob, "thumbnail.png"); // looks like a file
@@ -34,5 +34,8 @@ function captureThumbnail() {
 //Capture new thumbnail every 30 seconds continuously
 setInterval(captureThumbnail, 30000);
 
-//for testing
-export {captureThumbnail, updateThumbnail}
+window.captureThumbnail = captureThumbnail
+
+if (typeof module !== 'undefined') {
+    module.exports = {captureThumbnail, updateThumbnail}
+}

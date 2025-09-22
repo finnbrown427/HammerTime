@@ -478,7 +478,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         monitorMediaTracks();
 
-    }).then(startStreaming).then(captureThumbnail);
+    }).then(startStreaming).then(window.captureThumbnail);
     startStreamTimer();
 
 
