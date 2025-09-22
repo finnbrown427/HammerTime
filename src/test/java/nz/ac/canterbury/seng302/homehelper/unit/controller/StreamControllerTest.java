@@ -5,11 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.service.AccountService;
-import nz.ac.canterbury.seng302.homehelper.service.EmailService;
-import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.StreamService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,6 +29,7 @@ public class StreamControllerTest {
     private static StreamService streamServiceSpy;
     private static RenovationRecordService renovationRecordServiceSpy;
     private static EmailService emailServiceSpy;
+    private static TransactionService transactionServiceSpy;
 
     private static AccountService accountServiceSpy;
     private static RedirectAttributes redirectAttributes;
@@ -59,8 +56,9 @@ public class StreamControllerTest {
         renovationRecordServiceSpy = mock(RenovationRecordService.class);
         accountServiceSpy = mock(AccountService.class);
         streamServiceSpy = mock(StreamService.class);
+        transactionServiceSpy = mock(TransactionService.class);
         redirectAttributes = mock(RedirectAttributes.class);
-        streamController = new StreamController(streamServiceSpy, renovationRecordServiceSpy, accountServiceSpy, emailServiceSpy);
+        streamController = new StreamController(streamServiceSpy, renovationRecordServiceSpy, accountServiceSpy, emailServiceSpy, transactionServiceSpy);
         model = mock(Model.class);
 
         Account mockAccount = mock(Account.class);
