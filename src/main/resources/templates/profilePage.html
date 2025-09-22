@@ -91,6 +91,17 @@
                     Subscribed Users
                 </button>
             </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link profile-page-tab-header"
+                        id="wallet-history-tab"
+                        data-bs-toggle="tab"
+                        data-bs-target="#walletHistoryContent"
+                        type="button" role="tab"
+                        aria-controls="walletHistoryContent"
+                        aria-selected="false">
+                    Wallet History
+                </button>
+            </li>
         </ul>
 
         <div class="tab-content" id="profileTabContent" style="min-height:unset;">
@@ -212,6 +223,22 @@
                         </a>
                     </div>
                 </div>
+            </div>
+        </div>
+        <div class="tab-content" id="walletHistoryTabContentTabContent" style="min-height:unset;">
+            <div class="tab-pane fade" id="walletHistoryContent" role="tabpanel" aria-labelledby="wallet-history-tab">
+                <h3>Wallet History:</h3>
+                <div class="row">
+<!--                    <div th:each="transaction : ${account.transactions}"  class="col-12 col-md-4 ">-->
+
+<!--                            <div class="card shadow-sm g-3 mb-3">-->
+<!--                                <div class="profile-header mb-4">-->
+<!--                                    -->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                    </div>-->
+                </div>
+
             </div>
         </div>
     </div>
