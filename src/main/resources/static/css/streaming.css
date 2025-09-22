@@ -549,6 +549,16 @@
     }
 }
 
+@media(max-width: 768px) {
+    .chat-username {
+        max-width: 150px;
+    }
+
+    .chat-time {
+        text-align: end;
+    }
+}
+
 textarea {
     scrollbar-width: thin;       /* Firefox */
     scrollbar-color: #ccc transparent;
