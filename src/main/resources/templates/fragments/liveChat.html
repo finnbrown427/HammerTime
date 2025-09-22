@@ -10,7 +10,7 @@
             </div>
             <div id="chatSendMessageContainer">
                 <div class="input-group mt-2">
-                    <textarea class="form-control" id="chatMessageInput" placeholder="Send a message" rows="1" style="resize:none; font-size: small; overflow:hidden; min-height: 38px;" oninput="this.style.height='';this.style.height=this.scrollHeight+'px'"></textarea>
+                    <textarea class="form-control" id="chatMessageInput" placeholder="Send a message" rows="1" style="resize:none; font-size: small; overflow:hidden; min-height: 38px; max-height: calc(1.2em * 7); overflow-y: auto;" oninput="this.style.height='';this.style.height=this.scrollHeight+'px'"></textarea>
                     <button class="btn focus-highlight" type="button" id="sendMessageBtn" style="border: var(--bs-border-width) solid var(--bs-border-color);">
                         <img th:src="@{/images/send.svg}" alt="Send Message">
                     </button>
@@ -33,7 +33,7 @@
             </div>
             <div id="mobileChatSendMessageContainer">
                 <div class="input-group mt-2">
-                    <textarea class="form-control" id="mobileChatMessageInput" placeholder="Send a message" rows="1" style="resize:none; font-size: small; overflow:hidden; min-height: 38px;" oninput="this.style.height='';this.style.height=this.scrollHeight+'px'"></textarea>
+                    <textarea class="form-control" id="mobileChatMessageInput" placeholder="Send a message" rows="1" style="resize:none; font-size: small; overflow:hidden; min-height: 38px; max-height: calc(1.2em * 7); overflow-y: auto;" oninput="this.style.height='';this.style.height=this.scrollHeight+'px'"></textarea>
                     <button class="btn focus-highlight" type="button" id="mobileSendMessageBtn" style="border: var(--bs-border-width) solid var(--bs-border-color);">
                         <img th:src="@{/images/send.svg}" alt="Send Message">
                     </button>

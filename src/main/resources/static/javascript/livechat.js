@@ -124,7 +124,6 @@ function attachSendChatListener(containerOrSelector) {
 
 function sendChat(container) {
     const input = container.querySelector('textarea');
-    const trimmed_message = input.value.trim();
     const errorText = container.querySelector('.invalid-feedback');
     validate_message(input, errorText)
     if (!chatMessageIsErrored && currentWebSocket && currentStreamId) {
@@ -136,7 +135,7 @@ function sendChat(container) {
             },
             body: new URLSearchParams({
                 streamId: currentStreamId,
-                message: trimmed_message
+                message: input.value
             })
         })
 
@@ -144,6 +143,8 @@ function sendChat(container) {
         errorText.innerText = ''
         input.classList.remove('is-invalid')
     }
+
+    input.style.height = 'auto';
 }
 
 function validate_message(inputField, errorText) {
@@ -152,7 +153,7 @@ function validate_message(inputField, errorText) {
     if (trimmed_message.length <= 0) {
         chatMessageIsErrored = true
         errorText.textContent = emptyChatErrorMessage
-    } else if (trimmed_message.length > 300) {
+    } else if (inputField.value.length > 300) {
         chatMessageIsErrored = true
         errorText.textContent = longChatErrorMessage
     }
