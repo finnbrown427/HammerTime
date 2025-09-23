@@ -8,12 +8,14 @@ import java.util.regex.Pattern;
  * ChatGPT was used to refine the regex pattern to make sure that it worked correctly for all our test edge cases.
  */
 public class AddressValidator {
-    private static final String suburbRegex1 = "^(?!.* {2})[\\p{L}\\p{N}\\-'\\s]*$";
+    private static final String streetAddressRegex = "^(?!\\s*$)(?:\\p{L}[\\p{L}0-9 ./'-]*|\\d[\\p{L}0-9 ./'-]*\\p{L}[\\p{L}0-9 ./'-]*)$"; // ChatGPT generated this regex
+    private static final String suburbRegex = "^(?!.* {2})[\\p{L}\\p{N}\\-'\\s]*$";
     private static final String cityRegex = "^(?!.* {2})[\\p{L}\\-'\\s]*$";
     private static final String countryRegex = "^(?!.* {2})[\\p{L}\\-'\\s]*$";
     private static final String postcodeRegex = "^[\\p{L}\\p{N}]*( [\\p{L}\\p{N}]*)?$";
 
-    private static final Pattern VALID_SUBURB_PATTERN = Pattern.compile(suburbRegex1);
+    private static final Pattern VALID_STREET_ADDRESS_PATTERN = Pattern.compile(streetAddressRegex);
+    private static final Pattern VALID_SUBURB_PATTERN = Pattern.compile(suburbRegex);
     private static final Pattern VALID_CITY_PATTERN = Pattern.compile(cityRegex);
     private static final Pattern VALID_COUNTRY_PATTERN = Pattern.compile(countryRegex);
     private static final Pattern VALID_POSTCODE_PATTERN = Pattern.compile(postcodeRegex);
@@ -51,24 +53,16 @@ public class AddressValidator {
      * @return true if the street address matches the pattern
      */
     public boolean isInvalidStreetAddress(String streetAddress, boolean errored, Model model) {
-        streetAddress = streetAddress.trim();
-
+        if (!VALID_STREET_ADDRESS_PATTERN.matcher(streetAddress).matches()) {
+            model.addAttribute("streetAddressError", "Street address contains invalid characters.");
+            model.addAttribute("streetAddressClass", "is-invalid");
+            errored = true;
+        }
         if (streetAddress.length() > ValidationLimits.MAX_STREET_ADDRESS_LENGTH) {
             model.addAttribute("streetAddressError", "Street address exceeds maximum length of " + ValidationLimits.MAX_STREET_ADDRESS_LENGTH + " characters.");
             model.addAttribute("streetAddressClass", "is-invalid");
             errored = true;
         }
-
-        // If the address contains a number, apply strict validation to match U18 AC6
-        boolean containsNumber = streetAddress.matches(".*\\d.*");
-        String strictRegex = "^[\\p{L}\\p{N}\\s\\-'.’/]+$";
-
-        if (streetAddress.isEmpty() || (containsNumber && !streetAddress.matches(strictRegex))) {
-            model.addAttribute("streetAddressError", "Street address contains invalid characters.");
-            model.addAttribute("streetAddressClass", "is-invalid");
-            errored = true;
-        }
-
         return errored;
     }
 
