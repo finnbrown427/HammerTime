@@ -183,8 +183,20 @@ public class AppStartupConfig implements ApplicationRunner {
                 addDefaultAccount("quinn@example.com","Quinn","Mitchell","P4$$word","ROLE_CONFIRMED","quinnm8",null),
                 addDefaultAccount("ruby@example.com","Ruby","Campbell","P4$$word","ROLE_CONFIRMED","rubyc_73",null),
                 addDefaultAccount("sam@example.com","Sam","Wright","P4$$word","ROLE_CONFIRMED","samwrightx",null),
-                addDefaultAccount("tina@example.com","Tina","Stewart","P4$$word","ROLE_CONFIRMED","tinastew4",null)
-        ).filter(Objects::nonNull).toList();
+                addDefaultAccount("tina@example.com","Tina","Stewart","P4$$word","ROLE_CONFIRMED","tinastew4",null),
+                addDefaultAccount("aaron@example.com","Aaron","Reed","P4$$word","ROLE_CONFIRMED","aaronreed7",null),
+                addDefaultAccount("brianna@example.com","Brianna","Cole","P4$$word","ROLE_CONFIRMED","briannacole",null),
+                addDefaultAccount("chloe@example.com","Chloe","Ng","P4$$word","ROLE_CONFIRMED","chloeng",null),
+                addDefaultAccount("daniel@example.com","Daniel","Turner","P4$$word","ROLE_CONFIRMED","danturner90",null),
+                addDefaultAccount("emma@example.com","Emma","Lewis","P4$$word","ROLE_CONFIRMED","emmalewis",null),
+                addDefaultAccount("frank@example.com","Frank","Young","P4$$word","ROLE_CONFIRMED","franky1",null),
+                addDefaultAccount("victor@example.com","Victor","Hayes","P4$$word","ROLE_CONFIRMED","victorhayes",null),
+                addDefaultAccount("wendy@example.com","Wendy","Park","P4$$word","ROLE_CONFIRMED","wendypark",null),
+                addDefaultAccount("xavier@example.com","Xavier","Lopez","P4$$word","ROLE_CONFIRMED","xlopez",null),
+                addDefaultAccount("yasmine@example.com","Yasmine","Khan","P4$$word","ROLE_CONFIRMED","yasminek",null),
+                addDefaultAccount("zach@example.com","Zach","Morris","P4$$word","ROLE_CONFIRMED","zachmorris",null),
+                addDefaultAccount("oliver@example.com","Oliver","Frost","P4$$word","ROLE_CONFIRMED","oliverfrost",null)
+                ).filter(Objects::nonNull).toList();
 
         all.forEach(a -> a.setIsPrivate(false));
 
