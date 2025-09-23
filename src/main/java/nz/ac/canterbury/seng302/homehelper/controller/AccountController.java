@@ -493,8 +493,6 @@ public class AccountController {
 
         String username = authentication.getName();
         Account account = accountService.getAccountByEmail(username);
-        Account mockDonorAccount = accountService.createMockAccount();
-        transactionService.createMockTransactions(account, mockDonorAccount);
         List<Transaction> transactions = transactionService.getAllTransactions(account.getId());
         logger.info("Transaction count: {}", transactions.size());
         model.addAttribute("transactions", transactions);

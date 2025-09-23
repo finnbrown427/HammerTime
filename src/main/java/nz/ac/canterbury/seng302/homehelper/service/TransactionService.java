@@ -87,29 +87,5 @@ public class TransactionService {
         return  transactionRepository.findByAccountId(accountId);
     }
 
-    /**
-     * A temporary method to create mock transactions to display on the html for visual debugging
-     * @param userAccount the current user's account
-     * @param other another account just for creating these transactions
-     */
-    public void createMockTransactions(Account userAccount, Account other) {
-        // Top-ups
-        makeTopUpTransaction(userAccount, 15000L);
-        makeTopUpTransaction(userAccount, 25000L);
 
-    // Donations from user to other
-        makeDonationTransaction(userAccount, other, 65L, "You deserve it!");
-        makeDonationTransaction(userAccount, other, 105L, "You rock!!");
-        // Donations from other to user
-        makeDonationTransaction(other, userAccount, 1000L, "You love it!");
-        makeDonationTransaction(other, userAccount, 45L, "Keep it up!");
-        makeDonationTransaction(other, userAccount, 75L, "Amazing!");
-
-        makeTopUpTransaction(userAccount, 40L);
-        makeTopUpTransaction(other, 60L);
-
-        makeDonationTransaction(userAccount, other, 85L, "Thank you for your generous support and contribution. Your donation helps us continue our mission to make a positive impact in the community and support those in need. We truly appreciate your kindness and commitment to our cause. Together, we can accomplish great things and bring hope to many.");
-        makeDonationTransaction(other, userAccount, 55L, "Much appreciated!");
-
-    }
 }
