@@ -372,7 +372,8 @@ public class StreamController {
                         "username", msg.getSender().getUsername(),
                         "message", msg.getContent(),
                         "timestamp", msg.getCreatedAt(),
-                        "profilePic", msg.getSender().getProfilePicture()
+                        "profilePic", msg.getSender().getProfilePicture(),
+                        "donation", msg.isDonation()
                 ))
                 .collect(Collectors.toList()));
 
@@ -422,7 +423,8 @@ public class StreamController {
                         "username", msg.getSender().getUsername(),
                         "message", msg.getContent(),
                         "timestamp", msg.getCreatedAt(),
-                        "profilePic", msg.getSender().getProfilePicture()
+                        "profilePic", msg.getSender().getProfilePicture(),
+                        "donation", msg.isDonation()
                 ))
                 .collect(Collectors.toList()));
 
