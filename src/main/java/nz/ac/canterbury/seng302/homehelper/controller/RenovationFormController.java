@@ -780,7 +780,9 @@ public class RenovationFormController {
                 .path(request.getContextPath() + "/{id}/browseRenovationDetails")
                 .buildAndExpand(id)
                 .toUriString();
-        if (account.getIsPrivate()) {
+
+        logger.info("Account is private: {}", account.getIsPrivate());
+        if (!account.getIsPrivate()) {
             for(Account subscriber : listOfSubscribers){
                 emailService.sendRenovationPublicEmail(subscriber.getEmail(),account.getUsername(),
                         publicRecord, streamLink );
