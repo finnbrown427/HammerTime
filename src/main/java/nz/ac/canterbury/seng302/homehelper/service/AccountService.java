@@ -39,6 +39,7 @@ import java.util.stream.StreamSupport;
 public class AccountService {
     private final AccountRepository ACCOUNT_REPOSITORY;
     private final PasswordEncoder PASSWORD_ENCODER;
+    private final AccountRepository accountRepository;
     private EmailService EMAIL_SERVICE;
     private static final String CONFIRMATION_CODE_CHARACTERS = "abcdefghijklmnopqrstuvwxyz0123456789";
     private static final int CONFIRMATION_CODE_LENGTH = 5;
@@ -46,10 +47,11 @@ public class AccountService {
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
 
     @Autowired
-    public AccountService(AccountRepository accountrepository, EmailService emailService) {
+    public AccountService(AccountRepository accountrepository, EmailService emailService, AccountRepository accountRepository) {
         this.ACCOUNT_REPOSITORY = accountrepository;
         this.PASSWORD_ENCODER = new BCryptPasswordEncoder();
         this.EMAIL_SERVICE = emailService;
+        this.accountRepository = accountRepository;
     }
 
     /**
@@ -77,6 +79,11 @@ public class AccountService {
         }
         return null;
     }
+
+   public Account createMockAccount() {
+       Account donorAccount =  new Account("donor@donor.com", "johnthegoat", "", "aA1!1111", "@john_the_goat");
+       return accountRepository.save(donorAccount);
+   }
 
     /**
      * Gets user with inputted id from persistence

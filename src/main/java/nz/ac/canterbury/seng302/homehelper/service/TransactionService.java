@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 /**
  * Service class for Transactions.
@@ -75,5 +76,34 @@ public class TransactionService {
         topUpTransaction.setTime(time);
         topUpTransaction.setType(TransactionType.TOPUP);
         transactionRepository.save(topUpTransaction);
+    }
+
+    public List<Transaction> getAllTransactions(Long accountId) {
+        return  transactionRepository.findByAccountId(accountId);
+    }
+
+    public void createMockTransactions(Account userAccount, Account other) {
+        // Top-ups
+        makeTopUpTransaction(userAccount, 15L);
+        makeTopUpTransaction(userAccount, 25L);
+        makeTopUpTransaction(other, 30L);
+        makeTopUpTransaction(other, 50L);
+
+// Donations from user to other
+        makeDonationTransaction(userAccount, other, 65L, "You deserve it!");
+        makeDonationTransaction(userAccount, other, 105L, "You rock!!");
+
+// Donations from other to user
+        makeDonationTransaction(other, userAccount, 15L, "You love it!");
+        makeDonationTransaction(other, userAccount, 45L, "Keep it up!");
+        makeDonationTransaction(other, userAccount, 75L, "Amazing!");
+
+// Additional transactions for variety
+        makeTopUpTransaction(userAccount, 40L);
+        makeTopUpTransaction(other, 60L);
+
+        makeDonationTransaction(userAccount, other, 85L, "Thanks for everything!");
+        makeDonationTransaction(other, userAccount, 55L, "Much appreciated!");
+
     }
 }
