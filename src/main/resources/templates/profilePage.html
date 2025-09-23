@@ -284,8 +284,10 @@
         const amount = parseInt(donationAmount, 10);
         if (amount < 0) {
             element.style.color = "#7d3339";
+            element.innerText = '-$' + (-amount);
         } else {
             element.style.color = 'green';
+            element.innerText = '+$' + amount;
         }
     })
 
