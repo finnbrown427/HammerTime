@@ -264,11 +264,17 @@ function cleanup() {
         websocket = null;
     }
 }
+const videoElement = document.getElementById("videoPreview");
 
 // Initialize when page loads
 document.addEventListener('DOMContentLoaded', () => {
     initialiseViewer();
     window.addEventListener('beforeunload', cleanup);
+
+    videoElement.addEventListener('click', () => {
+        videoElement.play();
+    })
+
 });
 
 if (typeof module !== 'undefined') {
