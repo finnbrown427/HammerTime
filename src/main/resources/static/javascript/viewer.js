@@ -2,6 +2,7 @@ let websocket = null;
 let currentStreamId = streamId;
 let hasEnded = false;
 const donateButton = document.getElementById('donate-button');
+let isPaused = false;
 
 window.streamWebSocket = null;
 
@@ -108,7 +109,9 @@ function handleWebSocketMessageViewer(message) {
 
 function handlePause() {
     if (!hasEnded) {
+        isPaused = true;
         console.log("Handling pause");
+
         const existingOverlay = document.querySelector('.paused-overlay');
         if (existingOverlay) {
             existingOverlay.remove();
@@ -120,7 +123,6 @@ function handlePause() {
         document.getElementById('livestreamBox').appendChild(pausedOverlay);
 
         let pauseMusic = document.getElementById('pause-music')
-        console.log("Pause music element:", pauseMusic);
         if (!pauseMusic) {
             pauseMusic = document.createElement('audio');
             pauseMusic.id = 'pause-music';
@@ -142,8 +144,10 @@ function handlePause() {
                     window.audioInteractionHandled = true;
 
                     const interactionHandler = () => {
-                        pauseMusic.muted = false;
-                        pauseMusic.play().catch(_ => console.log('Already playing'));
+                        if (isPaused) {
+                            pauseMusic.muted = false;
+                            pauseMusic.play().catch(_ => console.log('Already playing'));
+                        }
 
                         // Clean up event listeners
                         ['click', 'keydown', 'touchstart'].forEach(event => {
@@ -160,14 +164,13 @@ function handlePause() {
 
             pauseMusic.play()
                 .then(() => {
-                    pauseMusic.muted = false; // Try to unmute if play succeeds
+                    if (isPaused) pauseMusic.muted = false; // Try to unmute if play succeeds
                 })
                 .catch(error => {
                     setupAudioInteraction(); // Set up interaction handler if play fails
                 });
-        } else {
-            pauseMusic.play().catch(error => {
-            });
+        } else if (isPaused) {
+            pauseMusic.play().catch(() => {});
         }
     }
     if (donateButton) {
@@ -183,6 +186,8 @@ function handlePause() {
 
 function handleResume() {
     console.log("Handling resume");
+    isPaused = false;
+
     const pausedOverlay = document.querySelector('.paused-overlay');
     if (pausedOverlay) {
         pausedOverlay.style.display = 'none';
