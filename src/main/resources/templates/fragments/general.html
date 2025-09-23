@@ -50,7 +50,7 @@
         </nav>
             <div th:if="${isCurrentAccountStreaming} and ${!isCurrentStreamPaused} and ${!(isOnStreamPage ?: false)} and ${!livestreamInputLoss}"
                  class="mustard-banner">
-                You are currently streaming, <a th:href="@{/startLivestream}">return to stream</a>
+                You are currently streaming
             </div>
 
             <div th:if="${isCurrentStreamPaused} and ${!(isOnStreamPage ?: false)} and ${!livestreamInputLoss}"
