@@ -80,9 +80,18 @@ public class AccountService {
         return null;
     }
 
+    /**
+     * Temporary method to create a mock donor account to make mock transactions
+     * @return donor account
+     */
    public Account createMockAccount() {
-       Account donorAccount =  new Account("donor@donor.com", "johnthegoat", "", "aA1!1111", "@john_the_goat");
-       return accountRepository.save(donorAccount);
+        Account donorAccount = null;
+        donorAccount = getAccountByEmail("donor@donor.com");
+        if (donorAccount == null) {
+            donorAccount =  new Account("donor@donor.com", "johnthegoat", "", "aA1!1111", "@john_the_goat");
+            return accountRepository.save(donorAccount);
+        }
+        return donorAccount;
    }
 
     /**

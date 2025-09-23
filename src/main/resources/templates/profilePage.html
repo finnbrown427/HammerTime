@@ -227,18 +227,49 @@
         </div>
         <div class="tab-content" id="walletHistoryTabContentTabContent" style="min-height:unset;">
             <div class="tab-pane fade" id="walletHistoryContent" role="tabpanel" aria-labelledby="wallet-history-tab">
-                <h3>Wallet History:</h3>
-                <div class="row">
-<!--                    <div th:each="transaction : ${account.transactions}"  class="col-12 col-md-4 ">-->
-
-<!--                            <div class="card shadow-sm g-3 mb-3">-->
-<!--                                <div class="profile-header mb-4">-->
-<!--                                    -->
-<!--                                </div>-->
-<!--                            </div>-->
-<!--                    </div>-->
+                <div class="row m-3">
+                    <div class="col-10 text-center">
+                        <h3>Wallet History</h3>
+                    </div>
+                    <div class="col-2">
+                        <div tabindex="0" class="dropdown">
+                            <button tabindex="0" class="btn btn-default btn-sm dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                <img style="height:25px" th:src="@{/images/filter.svg}" alt="filterIcon">
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="filterDropdown">
+                                <li><a class="dropdown-item" href="#">Filter by Date</a></li>
+                                <li><a class="dropdown-item" href="#">Filter by Transactions</a></li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
-
+                <hr>
+                <div class="row">
+                    <div th:each="transaction : ${transactions}">
+                        <div class="card shadow-sm g-3 mb-3 p-2">
+                            <div class="row mb-2">
+                                <div class="col-4">
+                                    <div style="color: #7d3339; font-weight: bold;" class="wallet-history-text" th:text="${transaction.date}"></div>
+                                    <div style="color: #7d3339; font-weight: bold;" class="wallet-history-text" th:text="${transaction.time}"></div>
+                                </div>
+                                <div class="col-5">
+                                    <div class="transaction-type wallet-history-text" th:text="${transaction.type}"></div>
+                                    <div class="wallet-history-text" th:text="${transaction.username}"></div>
+                                </div>
+                                <div class="col-3 d-flex align-items-center justify-content-end"
+                                     style="height: 100%;">
+                                    <h4 class="donation-amount wallet-history-text" th:text="'$ ' + ${transaction.amount}"></h4>
+                                </div>
+                            </div>
+                            <hr/>
+                            <div class="row">
+                                <div class="col-12 wallet-history-text" style="font-style: italic; color: #888888"
+                                     th:text="${transaction.message}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -247,6 +278,22 @@
 <script th:src="@{/javascript/searchBar.js}"></script>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script type="module" th:src="@{/javascript/makeTabsTabbable.js}"></script>
+<script>
+    document.querySelectorAll('.donation-amount').forEach(function (element) {
+        const donationAmount = element.textContent.replace('$', ' ').trim();
+        const amount = parseInt(donationAmount, 10);
+        if (amount < 0) {
+            element.style.color = "#7d3339";
+        } else {
+            element.style.color = 'green';
+        }
+    })
+
+    document.querySelectorAll('.transaction-type').forEach(function (element) {
+        element.textContent = element.textContent.replace('_', ' ');
+        element.style.fontWeight = 'bold';
+    })
+</script>
 
 <script th:inline="javascript">
     /*<![CDATA[*/
