@@ -14,6 +14,8 @@ let amMuted = false;
 let websocket = null;
 let currentStreamId = streamId;
 
+let isLivestreamErrored = window.isLivestreamErrored
+
 // Expose websocket to global scope
 window.streamWebSocket = null;
 
@@ -189,6 +191,7 @@ function resetStreamingState() {
     window.isMuted = false;
     timerInterval = null;
     isPaused = false;
+    isLivestreamErrored = false;
 }
 
 function startStreamTimer() {
