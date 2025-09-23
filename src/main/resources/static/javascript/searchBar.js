@@ -41,6 +41,9 @@ document.addEventListener("DOMContentLoaded", () => {
             navbar.parentNode.insertBefore(errorDiv, navbar.nextSibling);
         }
 
+        const searchInput = document.getElementById("search")
+        searchInput.classList.add("is-invalid")
+
     };
 
     const hideErrorMessage = () => {
@@ -48,6 +51,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (existingError) {
             existingError.remove();
         }
+        const searchInput = document.getElementById("search")
+        searchInput.classList.remove("is-invalid")
     };
 
     // Add form submission validation
