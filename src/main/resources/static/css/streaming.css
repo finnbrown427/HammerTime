@@ -567,3 +567,13 @@ textarea {
 textarea::-webkit-scrollbar {
     width: 6px;
 }
+
+.donationPopup {
+    z-index: 1000;
+    display: none;
+    position: fixed;
+    left: 1.5%;
+    right: 1.5%;
+    top: 65px;
+    width: auto;
+}
