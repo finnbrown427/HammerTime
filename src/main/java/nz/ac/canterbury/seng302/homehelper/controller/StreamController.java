@@ -21,9 +21,14 @@ import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -429,7 +434,7 @@ public class StreamController {
         Account account = accountService.getAccountByEmail(accountService.getCurrentUserEmail());
         Account streamerAccount = currentLivestream.getAccount();
 
-        if (account.getId() == streamerAccount.getId()){
+        if (Objects.equals(account.getId(), streamerAccount.getId())){
             model.addAttribute("ownsStream", true);
         }
 
@@ -589,5 +594,47 @@ public class StreamController {
 
         streamService.addChatMessage(livestream, account, message);
         return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/uploadThumbnail")
+    public ResponseEntity<Map<String, String>> uploadStreamThumbnail (@RequestParam("imageData") MultipartFile file, @RequestParam("livestreamID") Long id) {
+
+        logger.info("{}",file);
+        Map<String, String> response = new HashMap<>();
+        String newFileName = "livestream_" + id + ".png";
+        Livestream livestream = streamService.getStreamById(id);
+        if (livestream == null) {
+            response.put("error", "Livestream not found");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+
+        // Store in "uploads/images/" instead of "src/main/resources/static/images/"
+        Path uploadDir = Paths.get("uploads/images/");
+        Path targetLocation = uploadDir.resolve(newFileName);
+
+        try {
+            Files.createDirectories(uploadDir);
+
+            String oldFilePath = livestream.getThumbnailPath();
+            oldFilePath = oldFilePath.substring(oldFilePath.lastIndexOf('/') + 1);
+            oldFilePath = "uploads/images/" + oldFilePath;
+
+            Path oldFile = Paths.get(oldFilePath);
+            if (Files.exists(oldFile)) {
+                Files.delete(oldFile);
+            }
+
+            file.transferTo(targetLocation);
+
+            String fileUrl = "/images/" + newFileName;  // Context path set in app properties
+            streamService.updateStreamThumbnailPath(livestream, fileUrl);
+
+            response.put("success", "File uploaded successfully");
+            response.put("url", fileUrl);
+            return ResponseEntity.ok(response);
+        } catch (IOException e) {
+            response.put("error", "Could not save file");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
     }
 }

@@ -70,7 +70,8 @@ public class SecurityConfiguration {
                 .headers(headers -> headers.frameOptions(Customizer.withDefaults()).disable())
                 .csrf(csrf -> csrf.ignoringRequestMatchers(
                         AntPathRequestMatcher.antMatcher("/h2/**"),
-                        AntPathRequestMatcher.antMatcher("/image")))
+                        AntPathRequestMatcher.antMatcher("/image"),
+                        AntPathRequestMatcher.antMatcher("/uploadThumbnail")))
                 .authorizeHttpRequests(auth -> auth
                         .anyRequest().permitAll()
                 )
