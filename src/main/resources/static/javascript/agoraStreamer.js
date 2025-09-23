@@ -33,36 +33,16 @@ async function startStreaming() {
 
         await agoraClient.publish([localVideoTrack, localAudioTrack]);
 
+        displayInputLossBanner(false);
+        updateServerStreamIsErrored(false);
+
+        if (isLivestreamErrored) {
+            window.location.reload();
+        }
+
         console.log("Started streaming successfully");
     } catch (error) {
         console.error("Error starting stream:", error);
         alert("Failed to start streaming. Please check your camera and microphone permissions.");
     }
 }
-
-async function stopStreaming() {
-    try {
-        if (localVideoTrack) {
-            localVideoTrack.stop();
-            localVideoTrack.close();
-        }
-
-        if (localAudioTrack) {
-            localAudioTrack.stop();
-            localAudioTrack.close();
-        }
-
-        if (agoraClient) {
-            await agoraClient.leave();
-        }
-
-        console.log("Stopped streaming successfully");
-    } catch (error) {
-        console.error("Error stopping stream:", error);
-    }
-}
-
-window.addEventListener('beforeunload', function() {
-    stopStreaming();
-    stopStreamingWebsocket();
-});

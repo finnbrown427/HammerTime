@@ -1,7 +1,6 @@
 let localStream = null;
 let isMuted = false;
 let startTime;
-let pauseStartTime = null;
 let totalPausedTime = 0;
 let timerInterval = null;
 let isPaused = false;
@@ -27,7 +26,8 @@ function updateServerStreamIsErrored(isErrored) {
         },
         body: new URLSearchParams({
             streamId: currentStreamId,
-            isErrored: isErrored
+            isErrored: isErrored,
+            shouldPauseStream: isErrored
         })
     }).catch(err => {
     })
@@ -81,12 +81,14 @@ function togglePlayPause() {
         pausedOverlay.style.display = 'flex';
         videoPreview.style.display = 'none';
 
-        if (window.localVideoTrack && window.localAudioTrack) {
+        muteButton.disabled = true;
+
+        if (window.localVideoTrack) {
             window.localVideoTrack.setEnabled(false);
-            if (!window.isMuted) {
-                toggleMute();
-            }
-            muteButton.disabled = true;
+        }
+
+        if (!isMuted || isLivestreamErrored) {
+            toggleMute();
         }
     } else {
         if (websocket && websocket.readyState === WebSocket.OPEN) {
@@ -163,7 +165,7 @@ function toggleMute() {
         } else {
             window.localAudioTrack.setEnabled(false);
         }
-        isMuted = !isMuted;
+        isMuted = isLivestreamErrored? true : !isMuted;
     }
 
     window.isMuted = isMuted;
@@ -187,10 +189,6 @@ function resetStreamingState() {
     window.isMuted = false;
     timerInterval = null;
     isPaused = false;
-}
-
-function getPauseState() {
-    return isPaused;
 }
 
 function startStreamTimer() {
@@ -245,7 +243,9 @@ function connectWebSocket() {
 
     websocket.onopen = function() {
 
-        playPauseButton.disabled = false;
+        if (!isLivestreamErrored) {
+            playPauseButton.disabled = false;
+        }
         if (!amMuted) {
             muteButton.disabled = false;
         }
@@ -326,6 +326,9 @@ function displayInputLossBanner(shouldDisplay) {
     }
 }
 
+window.displayInputLossBanner = displayInputLossBanner;
+window.updateServerStreamIsErrored = updateServerStreamIsErrored;
+
 function displayWarningBanner (shouldDisplay = true) {
     const warningBanner = document.getElementById("livestream-ending-warning-banner")
     if (shouldDisplay) {
@@ -347,24 +350,8 @@ function handleStreamEnd() {
     const endStreamForm = document.getElementById("endStreamForm");
     if (endStreamForm) {
         endStreamForm.submit();
-    } else {
     }
 }
-
-
-function stopStreamingWebsocket() {
-    if (websocket) {
-        sendMessage({
-            type: 'end-stream',
-            streamId: currentStreamId
-        });
-        websocket.close();
-        websocket = null;
-
-        window.streamWebSocket = null;
-    }
-}
-
 
 // Update viewer count display
 function updateViewerCount(count) {
@@ -465,10 +452,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (liveStreamActiveStatus === 3) {
             const isAlreadyPaused = playPauseButtonIcon.alt === "Play";
             if (!isAlreadyPaused) {
-                if (!isLivestreamErrored) {
-                    togglePlayPause();
-                    amMuted = true;
+                if (isLivestreamErrored) {
+                    isMuted = true;
                 }
+
+                togglePlayPause();
+                amMuted = true;
             }
         }
 
@@ -477,24 +466,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }).then(startStreaming);
     startStreamTimer();
 
-
-    if (isLivestreamErrored) {
-        isMuted = true;
-        window.isMuted = true;
-
-        togglePlayPause();
-
-        monitorMediaTracks();
-    }
-
     playPauseButton.addEventListener("click", () => {
         togglePlayPause()
         toggleServerPlayPause()
     });
 
     document.getElementById("mute-button").addEventListener("click", toggleMute);
-
-
 
     // Handle page unload
     window.addEventListener("beforeunload", () => {
@@ -508,10 +485,14 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener("pagehide", () => {
         if (websocket) {
             websocket.close();
-        }});
+        }
+    });
+
     window.addEventListener("beforeunload", () => { // cleanup on page unload
-        navigator.sendBeacon(toggleStreamOpenPath, new URLSearchParams({ // beacons are sent even if page is closed!! :fire emoji:
+        navigator.sendBeacon(setIsErroredPath, new URLSearchParams({ // beacons are sent even if page is closed!! :fire emoji:
             streamId: currentStreamId,
+            isErrored: true,
+            shouldPauseStream: true,
             _csrf: csrf_token
         }));
     });
@@ -520,5 +501,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Only export the function if being used by Jest
 if (typeof module !== 'undefined') {
-    module.exports = { initializeMediaDevices, startStreamTimer, updateStreamTimer, toggleMute, resetStreamingState, handleWebSocketMessageStreamer};
+    module.exports = { startStreamTimer, updateStreamTimer, toggleMute, resetStreamingState, handleWebSocketMessageStreamer};
 }

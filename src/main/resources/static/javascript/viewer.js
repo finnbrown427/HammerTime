@@ -61,6 +61,7 @@ function connectWebSocket() {
 
 // Handle WebSocket messages
 function handleWebSocketMessageViewer(message) {
+    console.log("Received WebSocket message:", message);
     switch (message.type) {
         case 'stream-joined':
             updateViewerCount(message.viewerCount);
@@ -107,6 +108,7 @@ function handleWebSocketMessageViewer(message) {
 
 function handlePause() {
     if (!hasEnded) {
+        console.log("Handling pause");
         const existingOverlay = document.querySelector('.paused-overlay');
         if (existingOverlay) {
             existingOverlay.remove();
@@ -118,6 +120,7 @@ function handlePause() {
         document.getElementById('livestreamBox').appendChild(pausedOverlay);
 
         let pauseMusic = document.getElementById('pause-music')
+        console.log("Pause music element:", pauseMusic);
         if (!pauseMusic) {
             pauseMusic = document.createElement('audio');
             pauseMusic.id = 'pause-music';
@@ -179,6 +182,7 @@ function handlePause() {
 }
 
 function handleResume() {
+    console.log("Handling resume");
     const pausedOverlay = document.querySelector('.paused-overlay');
     if (pausedOverlay) {
         pausedOverlay.style.display = 'none';
