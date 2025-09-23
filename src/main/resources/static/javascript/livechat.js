@@ -1,11 +1,13 @@
 let currentWebSocket = null;
+const emptyChatErrorMessage = "Message cannot be empty"
+const longChatErrorMessage = "Message must not exceed 300 characters"
+let chatMessageIsErrored = false
 
 function initializeChat() {
     currentWebSocket = window.streamWebSocket
 
     if (!currentWebSocket || currentWebSocket.readyState !== WebSocket.OPEN) {
         setTimeout(initializeChat, 1000);
-        return;
     }
 
 }
@@ -31,7 +33,7 @@ function displayChatMessage(username, message, timestamp, profilePicture, donati
     // formatting timestamp, if same day show only time, else show date and time
     const messageDate = new Date(timestamp);
     const now = new Date();
-    let formattedTime = '';
+    let formattedTime
     if (messageDate.toDateString() === now.toDateString()) {
         formattedTime = messageDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     } else {
@@ -72,9 +74,6 @@ function displayChatMessage(username, message, timestamp, profilePicture, donati
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    const fullscreenChatInput = document.getElementById('chatMessageInput');
-    const mobileChatInput = document.getElementById('mobileChatMessageInput');
-
     // Wait a moment for viewer.js to establish the WebSocket connection
     setTimeout(initializeChat, 500);
 
@@ -91,31 +90,45 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    const sendButton = document.getElementById('sendMessageBtn');
+    const sendContainer = document.getElementById('chatSendMessageContainer');
     // Add keypress event listeners for Enter key
-    attachSendChatListener(fullscreenChatInput, sendButton);
+    attachSendChatListener(sendContainer)
 
-    const mobileSendButton = document.getElementById('mobileSendMessageBtn');
-    attachSendChatListener(mobileChatInput, mobileSendButton);
+    const mobileSendContainer = document.getElementById('mobileChatSendMessageContainer');
+    attachSendChatListener(mobileSendContainer);
 });
 
-function attachSendChatListener(input, button) {
+function attachSendChatListener(containerOrSelector) {
+    const container = typeof containerOrSelector === 'string'
+        ? document.querySelector(containerOrSelector)
+        : containerOrSelector;
+    if (!container) return;
+
+    const input = container.querySelector('textarea');
+    const button = container.querySelector('button');
+    const errorText = container.querySelector('.invalid-feedback');
+
     if (input && button) {
         input.addEventListener('keypress', function(e) {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
-                sendChat(input);
+                sendChat(container);
             }
         });
 
-        button.addEventListener('click', () => {sendChat(input)});
+        button.addEventListener('click', () => {sendChat(container)});
+
+        input.addEventListener('input', () => {
+            validate_message(input, errorText)
+        });
     }
 }
 
-function sendChat(input) {
-    const message = input.value.trim();
-
-    if (message && currentWebSocket && currentStreamId) {
+function sendChat(container) {
+    const input = container.querySelector('textarea');
+    const errorText = container.querySelector('.invalid-feedback');
+    validate_message(input, errorText)
+    if (!chatMessageIsErrored && currentWebSocket && currentStreamId) {
         fetch(sendChatMessageUrl, {
             method: 'POST',
             headers: {
@@ -124,13 +137,39 @@ function sendChat(input) {
             },
             body: new URLSearchParams({
                 streamId: currentStreamId,
-                message: message
+                message: input.value
             })
         })
 
         input.value = '';
+        errorText.innerText = ''
+        input.classList.remove('is-invalid')
+    }
+
+    input.style.height = 'auto';
+}
+
+function validate_message(inputField, errorText) {
+    chatMessageIsErrored = false
+    let trimmed_message = inputField.value.trim()
+    if (trimmed_message.length <= 0) {
+        chatMessageIsErrored = true
+        errorText.textContent = emptyChatErrorMessage
+    } else if (inputField.value.length > 300) {
+        chatMessageIsErrored = true
+        errorText.textContent = longChatErrorMessage
+    }
+
+    if (chatMessageIsErrored) {
+        inputField.classList.add('is-invalid')
+        errorText.style.display = 'block'
+    } else {
+        errorText.innerText = ''
+        errorText.style.display = 'none'
+        inputField.classList.remove('is-invalid')
     }
 }
+
 
 window.addEventListener('resize', () => {
     const tabButton = document.getElementById('info-tab');
@@ -145,5 +184,7 @@ window.addEventListener('resize', () => {
 window.displayChatMessage = displayChatMessage;
 
 if (typeof module !== 'undefined') {
-    module.exports = { displayChatMessage };
+    module.exports = {
+        validate_message, displayChatMessage
+    };
 }

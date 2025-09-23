@@ -29,7 +29,7 @@ function updateServerStreamIsErrored(isErrored) {
             streamId: currentStreamId,
             isErrored: isErrored
         })
-    }).catch(err => {
+    }).catch(err => {console.log(err)
     })
 }
 
@@ -130,7 +130,7 @@ function toggleServerPlayPause() {
             streamId: currentStreamId,
             timePaused: !isPaused ? totalPausedTime : 0
         })
-    }).catch(err => {
+    }).catch(err => {console.log(err)
     })
 }
 
@@ -303,12 +303,15 @@ function handleWebSocketMessageStreamer(message) {
             break;
 
         case 'new-donation':
-            // TODO: do something with the new donation
-            handleDonation(message)
+            handleDonation(message);
             break;
 
         default:
     }
+}
+
+function handleDonation(message){
+    window.displayDonationOverlay(message.amount, message.donorUsername, message.message)
 }
 
 function displayInputLossBanner(shouldDisplay) {
@@ -362,6 +365,7 @@ function stopStreamingWebsocket() {
     }
 }
 
+
 // Update viewer count display
 function updateViewerCount(count) {
     const viewerCountElement = document.getElementById('viewerCount');
@@ -386,14 +390,6 @@ function monitorMediaTracks() {
             }
         });
     });
-}
-
-function handleDonation(message) {
-    const amount = message.amount
-    const username = message.donorUsername
-    const donationMessage = message.message
-    console.log(amount + " " + username + " " + donationMessage)
-    window.displayDonationOverlay(amount, username, donationMessage)
 }
 
 // Initialize when page loads
@@ -478,7 +474,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         monitorMediaTracks();
 
-    }).then(startStreaming);
+    }).then(startStreaming).then(window.captureThumbnail);
     startStreamTimer();
 
 

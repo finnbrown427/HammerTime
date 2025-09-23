@@ -905,6 +905,11 @@ input:disabled {
 
 }
 
+.logo-thumb {
+    object-fit: contain !important; /*Make logo full sized in thumbnail*/
+    background-color: #f8f9fa;
+}
+
 .homepage-text {
     font-size: 30px !important;
 }

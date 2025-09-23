@@ -437,11 +437,6 @@
         padding: 0.5rem;
     }
 }
-@media (max-width: 992px) {
-    .stream-chat-container {
-        display: none;
-    }
-}
 
 .stream-chat-container {
     width: 25vw;
@@ -539,7 +534,52 @@
 }
 
 .donation-message {
-    background-color: #fff4b2;  /* light yellow */
-    border: 2px solid #ffcc00;  /* golden border */
+    background-color: #fff4b2;
+    border: 2px solid #ffcc00;
     font-weight: bold;
+}
+
+@media (max-width: 992px) {
+    .stream-chat-container {
+        display: none;
+    }
+}
+
+@media (min-width: 992px) {
+    .chat-username {
+        max-width: 150px;
+    }
+
+    .chat-time {
+        text-align: end;
+    }
+}
+
+@media(max-width: 768px) {
+    .chat-username {
+        max-width: 150px;
+    }
+
+    .chat-time {
+        text-align: end;
+    }
+}
+
+textarea {
+    scrollbar-width: thin;       /* Firefox */
+    scrollbar-color: #ccc transparent;
+}
+
+textarea::-webkit-scrollbar {
+    width: 6px;
+}
+
+.donationPopup {
+    z-index: 1000;
+    display: none;
+    position: fixed;
+    left: 1.5%;
+    right: 1.5%;
+    top: 65px;
+    width: auto;
 }

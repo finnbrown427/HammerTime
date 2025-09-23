@@ -427,7 +427,7 @@ public class DisplayRenovationsController {
         }
 
         // Search for users with the same query - no pagination, just get all users
-        List<Account> userList = accountService.searchPublicAccounts(query, null);
+        List<Account> userList = accountService.getPublicUsersByQuery(query);
         // Create a simple Page wrapper for template compatibility
         Page<Account> pagedUsers = new PageImpl<>(userList, PageRequest.of(0, userList.size() > 0 ? userList.size() : 1), userList.size());
 
