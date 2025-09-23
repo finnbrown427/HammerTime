@@ -5,6 +5,7 @@ import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Address;
+import nz.ac.canterbury.seng302.homehelper.entity.Transaction;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validation.*;
 import org.slf4j.Logger;
@@ -45,6 +46,7 @@ import java.util.UUID;
 @Controller
 public class AccountController {
     private final StreamService streamService;
+    private final TransactionService transactionService;
     Logger logger = LoggerFactory.getLogger(AccountController.class);
     AuthenticationService authenticationService = new AuthenticationService();
     private final AccountService accountService;
@@ -65,7 +67,7 @@ public class AccountController {
     private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpg", "image/jpeg", "image/png", "image/svg", "image/svg+xml");
 
     @Autowired
-    public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService, AddressService addressService, StreamService streamService) {
+    public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService, AddressService addressService, StreamService streamService, TransactionService transactionService) {
 
         this.accountService = accountService;
         this.addressService = addressService;
@@ -76,6 +78,7 @@ public class AccountController {
         this.nameValidator = new NameValidator();
         this.addressValidator = new AddressValidator();
         this.streamService = streamService;
+        this.transactionService = transactionService;
     }
 
     /**
@@ -471,6 +474,8 @@ public class AccountController {
         return "loginPage";
     }
 
+
+
     /**
      * Navigates to profile page
      *
@@ -488,6 +493,11 @@ public class AccountController {
 
         String username = authentication.getName();
         Account account = accountService.getAccountByEmail(username);
+        Account mockDonorAccount = accountService.createMockAccount();
+        transactionService.createMockTransactions(account, mockDonorAccount);
+        List<Transaction> transactions = transactionService.getAllTransactions(account.getId());
+        logger.info("Transaction count: {}", transactions.size());
+        model.addAttribute("transactions", transactions);
         model.addAttribute("account", account);
         model.addAttribute("isUserStreaming", streamService.isUserStreaming(account.getId()));
         model.addAttribute("accountBalance", account.getWalletBalance());
