@@ -109,17 +109,10 @@
 <body>
 
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
-
-<!--Toast adapted from bootstrap documentation-->
-<div id="donationSuccessPopup" role="alert" aria-live="assertive" aria-atomic="true" class="toast" data-autohide="true" style="background: forestgreen">
-        <button type="button" class="ml-2 mb-1 close" data-dismiss="toast" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    <div class="toast-body">
-        Donation Successful.
-    </div>
+<div class="alert alert-success alert-dismissible fade show text-center m-3" role="alert" id="donation-success-popup" style="display: none">
+    <span>Donation made successfully.</span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 </div>
-
 <div class="main-content-wrapper">
     <div class="card shadow-lg p-3 mb-5 bg-white rounded main-card" style="height: max-content">
         <div class="stream-content">
@@ -544,12 +537,14 @@
                 }).then(response => {
                     if (response.ok) {
                         currentUserBalance -= currentAmount
-                        const toastElm = document.getElementById('donationSuccessPopup');
-                        const toast = new bootstrap.Toast(toastElm, {
-                            autohide: true,
-                            delay: 3000
-                        });
-                        toast.show();
+
+                        const donationSuccessPopup = document.getElementById("donation-success-popup")
+                        donationSuccessPopup.classList.add("show")
+                        donationSuccessPopup.style.display = "block"
+                        setTimeout(() => {
+                            const alert = bootstrap.Alert.getOrCreateInstance(donationSuccessPopup);
+                            alert.close();
+                        }, 30000);
                     }
                 });
 
