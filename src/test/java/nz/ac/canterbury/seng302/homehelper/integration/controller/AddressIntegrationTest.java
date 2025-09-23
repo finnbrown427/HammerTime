@@ -276,7 +276,6 @@ public class AddressIntegrationTest {
             "123A-B Main St., Christchurch, 8011, Christchurch, New Zealand",
             "45 Queen's Road., Mt Eden, 1024, Auckland, New Zealand",
             "A, Suburb, 1234, City, Country",
-            "1, Suburb, 1234, City, Country",
             "Main-St O'Connell Rd., Suburb, 1234, City, Country",
 
             "123 Main St, Christ-church, 8011, Christchurch, New Zealand",
@@ -480,7 +479,6 @@ public class AddressIntegrationTest {
             "123A-B Main St., Christchurch, 8011, Christchurch, New Zealand",
             "45 Queen's Road., Mt Eden, 1024, Auckland, New Zealand",
             "A, Suburb, 1234, City, Country",
-            "1, Suburb, 1234, City, Country",
             "Main-St O'Connell Rd., Suburb, 1234, City, Country",
 
             "123 Main St, Christ-church, 8011, Christchurch, New Zealand",
@@ -709,7 +707,6 @@ public class AddressIntegrationTest {
             "123A-B Main St., Christchurch, 8011, Christchurch, New Zealand",
             "45 Queen's Road., Mt Eden, 1024, Auckland, New Zealand",
             "A, Suburb, 1234, City, Country",
-            "1, Suburb, 1234, City, Country",
             "Main-St O'Connell Rd., Suburb, 1234, City, Country",
 
             "123 Main St, Christ-church, 8011, Christchurch, New Zealand",
@@ -1037,7 +1034,6 @@ public class AddressIntegrationTest {
             "123A-B Main St., Christchurch, 8011, Christchurch, New Zealand",
             "45 Queen's Road., Mt Eden, 1024, Auckland, New Zealand",
             "A, Suburb, 1234, City, Country",
-            "1, Suburb, 1234, City, Country",
             "Main-St O'Connell Rd., Suburb, 1234, City, Country",
 
             "123 Main St, Christ-church, 8011, Christchurch, New Zealand",

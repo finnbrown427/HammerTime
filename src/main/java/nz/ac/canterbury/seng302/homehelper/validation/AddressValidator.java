@@ -8,7 +8,7 @@ import java.util.regex.Pattern;
  * ChatGPT was used to refine the regex pattern to make sure that it worked correctly for all our test edge cases.
  */
 public class AddressValidator {
-    private static final String streetAddressRegex = "^(?!\\s*$)(?:\\p{L}[\\p{L}0-9 ./'-]*|\\d[\\p{L}0-9 ./'-]*\\p{L}[\\p{L}0-9 ./'-]*)$"; // ChatGPT generated this regex
+    private static final String streetAddressRegex = "^(?!\\s*$)(?:\\p{L}[\\p{L}0-9 ./’'-]*|\\d[\\p{L}0-9 ./’'-]*\\p{L}[\\p{L}0-9 ./’'-]*)$"; // ChatGPT generated this regex
     private static final String suburbRegex = "^(?!.* {2})[\\p{L}\\p{N}\\-'\\s]*$";
     private static final String cityRegex = "^(?!.* {2})[\\p{L}\\-'\\s]*$";
     private static final String countryRegex = "^(?!.* {2})[\\p{L}\\-'\\s]*$";
