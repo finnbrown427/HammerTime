@@ -143,3 +143,7 @@ window.addEventListener('resize', () => {
 
 // Make the function accessible to viewer.js
 window.displayChatMessage = displayChatMessage;
+
+if (typeof module !== 'undefined') {
+    module.exports = { displayChatMessage };
+}
