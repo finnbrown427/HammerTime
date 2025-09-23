@@ -194,7 +194,7 @@
         </div>
         <div class="tab-content" id="subscribedTabContent" style="min-height:unset;">
             <div class="tab-pane fade" id="subscribedContent" role="tabpanel" aria-labelledby="subscribed-tab">
-                <h3>I'm Subscribed To</h3>
+                <h3>I'm Subscribed To:</h3>
                 <div class="row">
                     <div th:each="subscribed : ${account.subscribedAccounts}" th:if="${!subscribed.isPrivate}"  class="col-12 col-md-4 ">
                         <a th:href="@{/profile/{id}(id=${subscribed.id}, fromPage='profile')}"

@@ -780,10 +780,11 @@ public class RenovationFormController {
                 .path(request.getContextPath() + "/{id}/browseRenovationDetails")
                 .buildAndExpand(id)
                 .toUriString();
-
-        for(Account subscriber : listOfSubscribers){
-            emailService.sendRenovationPublicEmail(subscriber.getEmail(),account.getUsername(),
-                    publicRecord, streamLink );
+        if (account.getIsPrivate()) {
+            for(Account subscriber : listOfSubscribers){
+                emailService.sendRenovationPublicEmail(subscriber.getEmail(),account.getUsername(),
+                        publicRecord, streamLink );
+            }
         }
         return ResponseEntity.noContent().build();
     }
