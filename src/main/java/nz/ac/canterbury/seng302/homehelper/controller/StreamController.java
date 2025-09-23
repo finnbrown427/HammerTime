@@ -101,9 +101,10 @@ public class StreamController {
      * Redirects to discoverLivestream
      * Shows the discover livestreams page with all available streams organized by subbed and genre
      * @param model To pass variables through to the view
+     * @param request To get session attributes
      */
     @GetMapping("/discoverLivestream")
-    public String discoverLivestream(Model model) {
+    public String discoverLivestream(Model model, HttpServletRequest request) {
         logger.info("GET /discoverLivestream");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -122,6 +123,12 @@ public class StreamController {
                     .collect(Collectors.toList());
 
             genreStreams.put(genre, genreSpecificStreams);
+        }
+
+        Object bannerMessage = request.getSession().getAttribute("mainBannerMessage");
+        if (bannerMessage != null) {
+            request.getSession().removeAttribute("mainBannerMessage");
+            request.setAttribute("message", bannerMessage.toString());
         }
 
         model.addAttribute("genres", genres);
