@@ -46,10 +46,12 @@ public class StreamControllerIntegrationTest {
     private static final String EMPTY_INPUT = "";
 
     private static final String TEST_EMAIL = "test@example.com";
+    private static final String STREAMER_EMAIL = "streamer@example.com";
     public static final String FNAME = "bob";
     public static final String LNAME = "bobson";
     public static final String PASSWORD = "password";
     public static final String USERNAME = "test";
+    public static final String KAICENAT = "kai";
     public static final String TITLE = "Test";
     public static final String DESCRIPTION = "This is a test livestream for renovation records.";
     public static final String GENRE = "Other";
@@ -696,11 +698,13 @@ public class StreamControllerIntegrationTest {
         long donationAmount = 10;
         String donationMessage = "Great stream!";
 
+        Account streamerAccount = new Account(STREAMER_EMAIL, FNAME, LNAME, PASSWORD, KAICENAT);
         Account mockAccount = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
         mockAccount.setId(1L);
 
         Livestream livestream = new Livestream();
         livestream.setId(streamId);
+        livestream.setAccount(streamerAccount);
         livestream.setIsActive(LivestreamState.ACTIVE);
 
         when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
