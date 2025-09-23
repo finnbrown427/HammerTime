@@ -1,15 +1,11 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
-import nz.ac.canterbury.seng302.homehelper.entity.Address;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+
 
 import java.util.List;
 
@@ -30,11 +26,6 @@ public interface AccountRepository extends CrudRepository<Account, Long> {
     @Query("SELECT a FROM Account a where a.resetPasswordToken = :resetPasswordToken")
     Account findByResetPasswordToken(String resetPasswordToken);
 
-    /**
-     * Get all public accounts without pagination
-     * @return list of all public accounts
-     */
-    @Query("SELECT a FROM Account a WHERE a.isPrivate = false AND a.confirmed = true")
-    List<Account> findAllPublicAccounts();
-
+    @Query("SELECT a FROM Account a WHERE a.isPrivate = false AND LOWER(a.username) LIKE LOWER(CONCAT('%', :query, '%')) ORDER BY a.username ASC")
+    List<Account> findPublicUsersByQuery(@Param("query") String query);
 }
