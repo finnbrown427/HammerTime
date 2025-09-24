@@ -3,12 +3,14 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.TransactionType;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.TransactionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -115,7 +117,17 @@ public class WalletController {
         }
     }
 
-
-
+    /**
+     * endPoint for the filtering wallet history
+     * @param tType type of transaction to filter by
+     * @param dateRange dateRange to filter by   //TODO Change this from string to proper datatype
+     * @return response
+     */
+    @PostMapping("/filterWalletHistory")
+    public ResponseEntity<String> filterWalletHistory (TransactionType tType, String dateRange) {
+        logger.info("POST /filterWalletHistory");
+        ResponseEntity<String> response = new ResponseEntity<>(HttpStatus.OK);
+        return response;
+    }
 
 }

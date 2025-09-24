@@ -231,14 +231,15 @@
                     <div class="col text-center">
                         <h3 class="mb-0 wallet-history-title">Wallet History</h3>
                     </div>
-                    <div class="col-auto d-flex justify-content-end wallet-history-filter">
+                    <div class="col-auto d-flex justify-content-end wallet-history-filter" style="z-index:10000;">
                         <div tabindex="0" class="dropdown">
                             <button tabindex="0" class="btn btn-default btn-sm dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                                 <img style="height:25px" th:src="@{/images/filter.svg}" alt="filterIcon">
                             </button>
                             <ul class="dropdown-menu" aria-labelledby="filterDropdown">
                                 <li><a class="dropdown-item" href="#">Filter by Date</a></li>
-                                <li><a class="dropdown-item" href="#">Filter by Transactions</a></li>
+                                <li><a class="dropdown-item" href="#">Filter by Transactions </a></li>
+                                <li><button id="filterWalletHistoryBtn" class="btn-primary" onclick="filterWalletHistory()">Filter</button></li>
                             </ul>
                         </div>
                     </div>
@@ -387,7 +388,7 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]')); // code snippet taken from https://getbootstrap.com/docs/5.0/components/tooltips/
+        let tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]')); // code snippet taken from https://getbootstrap.com/docs/5.0/components/tooltips/
         tooltipTriggerList.map(function (tooltipTriggerEl) {
             return new bootstrap.Tooltip(tooltipTriggerEl);
         });
@@ -440,31 +441,58 @@
     document.addEventListener("DOMContentLoaded", function () {
         const accountId = /*[[${account.getId()}]]*/ null;
         const subscribeButton = document.getElementById("subscribe-button");
-
-        subscribeButton.addEventListener("click", function () {
-            // calls post method in accountController class
-            const subscribeToUser = /*[[@{/subscribe}]]*/ '';
-            fetch(subscribeToUser, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRF-TOKEN': csrf_token
-                },
-                body: new URLSearchParams({accountId})
-            })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.subscribed) {
-                        //disable the button if successful
-                        subscribeButton.innerText = "Subscribed";
-                        subscribeButton.disabled = true;
-                    } else {
-                        console.error("Failed to toggle subscribe.");
-                    }
+        if (subscribeButton) {
+            subscribeButton.addEventListener("click", function () {
+                // calls post method in accountController class
+                const subscribeToUser = /*[[@{/subscribe}]]*/ '';
+                fetch(subscribeToUser, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRF-TOKEN': csrf_token
+                    },
+                    body: new URLSearchParams({accountId})
                 })
-                .catch(error => console.error("Error toggling subscribe:", error));
-        })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.subscribed) {
+                            //disable the button if successful
+                            subscribeButton.innerText = "Subscribed";
+                            subscribeButton.disabled = true;
+                        } else {
+                            console.error("Failed to toggle subscribe.");
+                        }
+                    })
+                    .catch(error => console.error("Error toggling subscribe:", error));
+            })
+        }
     })
+</script>
+
+<script th:inline="javascript">
+    const filterHistoryURL = /*[[@{/filterWalletHistory}]]*/ '';
+
+    function filterWalletHistory() {
+        const transactionType = "hello"//document.getElementById("").value
+
+        fetch(filterHistoryURL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRF-TOKEN':csrf_token
+            },
+            body: new URLSearchParams({
+                tType: transactionType,
+                dateRange: "TODO"
+            })
+        }).then(response => {
+            console.log(response)
+        }).catch(e => {
+            console.log(e)
+        })
+    }
+
+
 </script>
 
 
