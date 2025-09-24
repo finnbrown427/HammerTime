@@ -200,7 +200,7 @@
         </div>
     </div>
 </div>
-    <div th:insert="~{fragments/liveChat :: liveChat}" th:remove="tag"></div>
+<div th:insert="~{fragments/liveChat :: liveChat}" th:remove="tag"></div>
 
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script th:inline="javascript">
@@ -214,6 +214,7 @@
 </script>
 <!-- JavaScript to toggle the search form visibility -->
 <script th:src="@{/javascript/searchBar.js}"> </script>
+<script type="module" th:src="@{/javascript/livestreamThumbnails.js}"></script>
 <script type="module" th:src="@{/javascript/streaming.js}"></script>
 
 <script th:src="@{/javascript/livechat.js}"></script>
@@ -256,8 +257,10 @@
     let getLivestreamStatusPath = /*[[@{/stream}]]*/ '';
     getLivestreamStatusPath += "/" + streamId + "/status";
 
+    const livestreamId = /*[[${livestream.id}]]*/ 0;
+    const uploadImageURL = /*[[@{/uploadThumbnail}]]*/ '';
+    
     window.isLivestreamErrored = /*[[${livestream.isErrored}]]*/ false;
-
 </script>
 
 </body>

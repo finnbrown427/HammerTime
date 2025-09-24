@@ -388,4 +388,16 @@ public class StreamService {
         logger.info("Updated streamer {} balance by ${}", streamer.getUsername(), amount);
         accountRepository.save(streamer);
     }
+
+    /**
+     *
+     * Updates the thumbnail to the given path
+     * @param livestream livestream to update
+     * @param path path of image to update
+     */
+    public void updateStreamThumbnailPath (Livestream livestream, String path) {
+        livestream.setThumbnailPath(path);
+        streamRepository.save(livestream);
+    }
+
 }

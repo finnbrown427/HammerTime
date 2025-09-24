@@ -4,6 +4,7 @@ import jakarta.mail.MessagingException;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
+import org.checkerframework.checker.units.qual.A;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -463,14 +464,11 @@ public class AccountService {
 
 
     /**
-     * Search for public accounts - MOCK IMPLEMENTATION
-     * Returns all public accounts regardless of query for testing purposes
-     * @param query the search query (ignored in mock implementation)
-     * @param pageable pagination parameters (ignored for now)
-     * @return list of all public accounts without pagination
+     * Searches for public users whose usernames match the given query (case-insensitive).
+     * @param query
+     * @return list of accounts with matching usernames (alphabetically ascending by username).
      */
-    public List<Account> searchPublicAccounts(String query, Pageable pageable) {
-        return (List<Account>) ACCOUNT_REPOSITORY.findAllPublicAccounts();
+    public List<Account> getPublicUsersByQuery(String query) {
+        return ACCOUNT_REPOSITORY.findPublicUsersByQuery(query);
     }
-
 }

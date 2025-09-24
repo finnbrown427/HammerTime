@@ -109,7 +109,10 @@
 <body>
 
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
-
+<div class="alert alert-success alert-dismissible fade show text-center donationPopup" role="alert" id="donation-success-popup">
+    <span>Donation Sent</span>
+    <button type="button" class="btn-close" aria-label="Close" onclick="hideDonationPopup()"></button>
+</div>
 <div class="main-content-wrapper">
     <div class="card shadow-lg p-3 mb-5 bg-white rounded main-card" style="height: max-content">
         <div class="stream-content">
@@ -536,6 +539,13 @@
                 }).then(response => {
                     if (response.ok) {
                         currentUserBalance -= currentAmount
+
+                        const donationSuccessPopup = document.getElementById("donation-success-popup")
+                        donationSuccessPopup.classList.add("show")
+                        donationSuccessPopup.style.display = "block"
+                        setTimeout(() => {
+                            donationSuccessPopup.style.display = "none"
+                        }, 3000);
                     }
                 });
 
@@ -548,6 +558,11 @@
             })
         }
     })
+    function hideDonationPopup() {
+        const popup = document.getElementById("donation-success-popup");
+        popup.classList.remove("show");
+        popup.style.display = "none";
+    }
 </script>
 
 

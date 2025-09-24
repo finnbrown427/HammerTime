@@ -27,6 +27,8 @@ class RoomLengthValidationTest {
     TaskService taskService;
     @Mock
     AddressService addressService;
+    @Mock
+    EmailService emailService;
 
     private RenovationFormController controller;
 
@@ -37,7 +39,8 @@ class RoomLengthValidationTest {
                 accountService,
                 roomService,
                 taskService,
-                addressService
+                addressService,
+                emailService
         );
     }
 

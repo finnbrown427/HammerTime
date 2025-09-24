@@ -88,7 +88,7 @@ public class Livestream {
         this.tasks = tasks;
         this.isActive = LivestreamState.PENDING;
         this.isMockData = false;
-        this.thumbnailPath = "/images/default-thumbnail.jpeg";
+        this.thumbnailPath = "/images/hammer-time-logo.png";
         this.startTime = startTime;
         this.donationsEnabled = donationsEnabled;
     }

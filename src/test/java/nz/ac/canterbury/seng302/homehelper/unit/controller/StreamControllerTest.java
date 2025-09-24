@@ -1,10 +1,12 @@
 package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
+import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import nz.ac.canterbury.seng302.homehelper.service.StreamService;
@@ -14,13 +16,17 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.ui.Model;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.io.IOException;
 import java.lang.reflect.Field;
+import java.nio.file.Path;
 import java.util.*;
 
 import static org.mockito.Mockito.*;
@@ -29,6 +35,8 @@ public class StreamControllerTest {
     private static StreamController streamController;
     private static StreamService streamServiceSpy;
     private static RenovationRecordService renovationRecordServiceSpy;
+    private static EmailService emailServiceSpy;
+
     private static AccountService accountServiceSpy;
     private static RedirectAttributes redirectAttributes;
     private static HttpServletRequest httpServletRequest;
@@ -47,13 +55,15 @@ public class StreamControllerTest {
     private static final String VALID_STREAM_DESCRIPTION = "This stream is about my new house";
     private static final String VALID_STREAM_GENRE = "Other";
 
+    MockHttpServletRequest request = new MockHttpServletRequest();
+
     @BeforeEach
     public void setup () throws Exception {
         renovationRecordServiceSpy = mock(RenovationRecordService.class);
         accountServiceSpy = mock(AccountService.class);
         streamServiceSpy = mock(StreamService.class);
         redirectAttributes = mock(RedirectAttributes.class);
-        streamController = new StreamController(streamServiceSpy, renovationRecordServiceSpy, accountServiceSpy);
+        streamController = new StreamController(streamServiceSpy, renovationRecordServiceSpy, accountServiceSpy, emailServiceSpy);
         model = mock(Model.class);
 
         Account mockAccount = mock(Account.class);
@@ -271,7 +281,7 @@ public class StreamControllerTest {
     }
 
     @Test
-    public void testAvCheck_UserAlreadyStreaming_ShouldRedirectToExistingStream() {
+    public void testAvCheck_UserAlreadyStreaming_ShouldRedirectToExistingStream() throws MessagingException {
         // Arrange
         long streamIdParam = 123L;
         long existingStreamId = 999L;
@@ -300,7 +310,7 @@ public class StreamControllerTest {
         when(streamServiceSpy.getStreamByAccountId(accountId)).thenReturn(existingStream);
 
         // Act
-        String result = streamController.avCheck(streamIdParam);
+        String result = streamController.avCheck(streamIdParam, request);
 
         // Assert
         Assertions.assertEquals("redirect:/stream/" + existingStreamId, result);
@@ -417,9 +427,8 @@ public class StreamControllerTest {
         doThrow(new IllegalArgumentException("Amount to add cannot be negative or zero"))
                 .when(streamServiceSpy).updateStreamerBalance(streamer, (int) amount);
 
-        Assertions.assertThrows(IllegalArgumentException.class, () -> {
-            streamController.donate(streamId, amount, message);
-        });
+        Assertions.assertThrows(IllegalArgumentException.class, () ->
+            streamController.donate(streamId, amount, message));
         verify(streamServiceSpy).updateStreamerBalance(streamer, (int) amount);
     }
 
@@ -498,4 +507,83 @@ public class StreamControllerTest {
         Assertions.assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         verify(streamServiceSpy, never()).addChatMessage(any(), any(), anyString());
     }
+
+    @Test
+    void testUploadStreamThumbnail_ValidThumbnail_LivestreamPathChanges() {
+        String defaultThumbnailPath = "/images/hammer-time-logo.png";
+        Long streamId = 2L;
+        Livestream livestream = new Livestream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, null, null, null, null, false);
+        livestream.setId(streamId);
+        Assertions.assertEquals(defaultThumbnailPath, livestream.getThumbnailPath());
+        String expectedFileName = "livestream_" + streamId + ".png";
+        String expectedFilePath = "/images/" + expectedFileName;
+        MockMultipartFile pngFile = new MockMultipartFile("image", expectedFileName, "image/png", "test image content".getBytes());
+
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
+
+        doAnswer(invocation -> {
+            Livestream ls = invocation.getArgument(0);
+            String path = invocation.getArgument(1);
+            ls.setThumbnailPath(path);  // simulate effect without saving
+            return null;
+        }).when(streamServiceSpy).updateStreamThumbnailPath(any(Livestream.class), anyString());
+
+        ResponseEntity<Map<String, String>> result = streamController.uploadStreamThumbnail(pngFile, streamId);
+
+        Assertions.assertEquals(HttpStatus.OK, result.getStatusCode());
+        Assertions.assertEquals(expectedFilePath, livestream.getThumbnailPath()); //after update
+
+    }
+    @Test
+    void testUploadStreamThumbnail_FileSaveFails_ReturnsInternalServerError() throws Exception {
+        Long streamId = 5L;
+        Livestream livestream = new Livestream(VALID_STREAM_TITLE, VALID_STREAM_DESCRIPTION, VALID_STREAM_GENRE, null, null, null, null, false);
+        livestream.setId(streamId);
+        livestream.setThumbnailPath("/images/old-thumb.png");
+
+        MockMultipartFile pngFile = new MockMultipartFile(
+                "image",
+                "livestream_" + streamId + ".png",
+                "image/png",
+                "corrupt image".getBytes()
+        );
+
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
+
+        // Simulate failure on transfer
+        MockMultipartFile failingFile = spy(pngFile);
+        doThrow(new IOException("Disk error"))
+                .when(failingFile).transferTo(any(Path.class));
+
+        ResponseEntity<Map<String, String>> result =
+                streamController.uploadStreamThumbnail(failingFile, streamId);
+
+        Assertions.assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, result.getStatusCode());
+        Assertions.assertTrue(Objects.requireNonNull(result.getBody()).containsKey("error"));
+        Assertions.assertEquals("/images/old-thumb.png", livestream.getThumbnailPath(),
+                "Thumbnail path should remain unchanged on failure");
+    }
+
+    @Test
+    void testUploadStreamThumbnail_LivestreamNotFound_ReturnsNotFound() {
+        long streamId = 999L;
+        MockMultipartFile pngFile = new MockMultipartFile(
+                "image",
+                "livestream_" + streamId + ".png",
+                "image/png",
+                "test image content".getBytes()
+        );
+
+        // Simulate streamService not finding the stream
+        when(streamServiceSpy.getStreamById(streamId)).thenReturn(null);
+
+        ResponseEntity<Map<String, String>> result =
+                streamController.uploadStreamThumbnail(pngFile, streamId);
+
+        Assertions.assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
+        Assertions.assertTrue(Objects.requireNonNull(result.getBody()).containsKey("error"));
+        Assertions.assertEquals("Livestream not found", result.getBody().get("error"));
+    }
+
+
 }

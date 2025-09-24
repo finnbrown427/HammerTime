@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.controller;
 
+import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
@@ -9,6 +10,7 @@ import org.hibernate.StaleObjectStateException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -21,8 +23,14 @@ import org.springframework.stereotype.Controller;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.util.UriComponentsBuilder;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -32,6 +40,10 @@ public class StreamController {
     @Autowired
     private AgoraTokenController agoraTokenController;
 
+    @Value("${app.base-url}")
+    private String appBaseUrl;
+
+    private final EmailService emailService;
     private final AuthenticationService authenticationService = new AuthenticationService();
     Logger logger = LoggerFactory.getLogger(HomePageController.class);
     private final StreamService streamService;
@@ -55,10 +67,13 @@ public class StreamController {
 
 
     @Autowired
-    public StreamController(StreamService streamService, RenovationRecordService renovationRecordService, AccountService accountService) {
+    public StreamController(StreamService streamService,
+                            RenovationRecordService renovationRecordService,
+                            AccountService accountService, EmailService emailService) {
         this.streamService = streamService;
         this.renovationRecordService = renovationRecordService;
         this.accountService = accountService;
+        this.emailService = emailService;
     }
 
     /**
@@ -95,7 +110,6 @@ public class StreamController {
         model.addAttribute("publicRecords", renovationRecordService.getPublicRecordsByAccountId(accountId));
         model.addAttribute("selectedTaskIds", Collections.emptyList());
         model.addAttribute("genres", genres);
-
         return "startLivestreamPage";
     }
 
@@ -307,10 +321,11 @@ public class StreamController {
     /**
      * Form submission of av checks
      * @param streamId id of stream to start
+     * @param request spring handled request to build dynamic stream link
      * @return stream page
      */
     @PostMapping("/stream/check")
-    public String avCheck(@RequestParam(name = "streamId") long streamId) {
+    public String avCheck(@RequestParam(name = "streamId") long streamId, HttpServletRequest request) throws MessagingException {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
@@ -327,8 +342,26 @@ public class StreamController {
             Livestream livestream = streamService.getStreamByAccountId(accountId);
             return "redirect:/stream/" + livestream.getId();
         }
-
         streamService.startStream(streamId);
+        Account account = accountService.getAccountById(accountId);
+
+        // Note the link builder has to be in the controller. Putting it inside the async service
+        // would break it
+        String streamLink = UriComponentsBuilder
+                .fromHttpUrl(appBaseUrl)
+                .path(request.getContextPath() + "/stream/watch/{id}")
+                .buildAndExpand(streamId)
+                .toUriString();
+
+        List<Account> listOfSubscribers = accountService.getAccountSubscribers(account.getId());
+        for(Account subscriber : listOfSubscribers){
+            emailService.sendStreamNotificationEmail(
+                    subscriber.getEmail(),
+                    streamService.getStreamById(streamId),
+                    account.getUsername(),
+                    streamLink);
+        }
+
         return "redirect:/stream/" + streamId;
     }
 
@@ -406,7 +439,7 @@ public class StreamController {
         Account account = accountService.getAccountByEmail(accountService.getCurrentUserEmail());
         Account streamerAccount = currentLivestream.getAccount();
 
-        if (account.getId() == streamerAccount.getId()){
+        if (Objects.equals(account.getId(), streamerAccount.getId())){
             model.addAttribute("ownsStream", true);
         }
 
@@ -576,6 +609,48 @@ public class StreamController {
 
         streamService.addChatMessage(livestream, account, message);
         return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/uploadThumbnail")
+    public ResponseEntity<Map<String, String>> uploadStreamThumbnail (@RequestParam("imageData") MultipartFile file, @RequestParam("livestreamID") Long id) {
+
+        logger.info("{}",file);
+        Map<String, String> response = new HashMap<>();
+        String newFileName = "livestream_" + id + ".png";
+        Livestream livestream = streamService.getStreamById(id);
+        if (livestream == null) {
+            response.put("error", "Livestream not found");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+        }
+
+        // Store in "uploads/images/" instead of "src/main/resources/static/images/"
+        Path uploadDir = Paths.get("uploads/images/");
+        Path targetLocation = uploadDir.resolve(newFileName);
+
+        try {
+            Files.createDirectories(uploadDir);
+
+            String oldFilePath = livestream.getThumbnailPath();
+            oldFilePath = oldFilePath.substring(oldFilePath.lastIndexOf('/') + 1);
+            oldFilePath = "uploads/images/" + oldFilePath;
+
+            Path oldFile = Paths.get(oldFilePath);
+            if (Files.exists(oldFile)) {
+                Files.delete(oldFile);
+            }
+
+            file.transferTo(targetLocation);
+
+            String fileUrl = "/images/" + newFileName;  // Context path set in app properties
+            streamService.updateStreamThumbnailPath(livestream, fileUrl);
+
+            response.put("success", "File uploaded successfully");
+            response.put("url", fileUrl);
+            return ResponseEntity.ok(response);
+        } catch (IOException e) {
+            response.put("error", "Could not save file");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        }
     }
 
     /**
