@@ -331,6 +331,9 @@ function displayInputLossBanner(shouldDisplay) {
     }
 }
 
+window.displayInputLossBanner = displayInputLossBanner;
+window.updateServerStreamIsErrored = updateServerStreamIsErrored;
+
 function displayWarningBanner (shouldDisplay = true) {
     const warningBanner = document.getElementById("livestream-ending-warning-banner")
     if (shouldDisplay) {
