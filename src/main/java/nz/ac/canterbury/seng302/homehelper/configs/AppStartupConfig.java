@@ -133,6 +133,9 @@ public class AppStartupConfig implements ApplicationRunner {
     @Autowired
     private StreamService streamService;
 
+    @Autowired
+    private TransactionService transactionService;
+
     @Override
     public void run(ApplicationArguments args) {
         Account account1 = addDefaultAccount("john@example.com", "john", "j", "P4$$word", "ROLE_CONFIRMED", "johnnyboy88", null);
@@ -146,6 +149,7 @@ public class AppStartupConfig implements ApplicationRunner {
         addTestData(account2, true);
 
         initSubscriberAccounts(account1, account2);
+        initMockTransactions(account1, account2);
 
         Account bigfootAccount = addDefaultAccount("big@foot.com", "Big", "Foot", "P4$$word", "ROLE_CONFIRMED", "bigfoot123", "/images/bigfoot.png");
         addTestData(bigfootAccount, true);
@@ -223,6 +227,39 @@ public class AppStartupConfig implements ApplicationRunner {
         }
     }
 
+    public void initMockTransactions(Account account1, Account account2) {
+        Account user = account1 != null ? account1 : accountService.getAccountByEmail("john@example.com");
+        Account other = account2 != null ? account2 : accountService.getAccountByEmail("jane@example.com");
+
+        if (user == null || other == null) {
+            logger.warn("Default accounts not available, skipping mock transactions");
+            return;
+        }
+
+        createMockTransactions(user, other);
+    }
+
+    /**
+     * A temporary method to create mock transactions to display on the html for visual debugging
+     * @param userAccount the current user's account
+     * @param other another account just for creating these transactions
+     */
+    public void createMockTransactions(Account userAccount, Account other) {
+        transactionService.makeTopUpTransaction(userAccount, 15000L);
+        transactionService.makeTopUpTransaction(userAccount, 25000L);
+
+        transactionService.makeDonationTransaction(userAccount, other, 65L, "You deserve it!");
+        transactionService.makeDonationTransaction(userAccount, other, 105L, "You rock!!");
+        transactionService.makeDonationTransaction(other, userAccount, 1000L, "You love it!");
+        transactionService.makeDonationTransaction(other, userAccount, 45L, "Keep it up!");
+        transactionService.makeDonationTransaction(other, userAccount, 75L, "Amazing!");
+
+        transactionService.makeTopUpTransaction(userAccount, 40L);
+        transactionService.makeTopUpTransaction(other, 60L);
+
+        transactionService.makeDonationTransaction(userAccount, other, 85L, "Thank you for your generous support and contribution. Your donation helps us continue our mission to make a positive impact in the community and support those in need. We truly appreciate your kindness and commitment to our cause. Together, we can accomplish great things and bring hope to many.");
+        transactionService.makeDonationTransaction(other, userAccount, 55L, "Much appreciated!");
+    }
 
     /**
      * Adds mock livestream data for testing purposes.

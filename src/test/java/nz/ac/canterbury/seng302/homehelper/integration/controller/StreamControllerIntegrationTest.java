@@ -74,6 +74,8 @@ public class StreamControllerIntegrationTest {
 
     @MockBean private EmailService emailService;
 
+    @MockBean private TransactionService transactionService;
+
     @Autowired
     private StreamController streamController;
 

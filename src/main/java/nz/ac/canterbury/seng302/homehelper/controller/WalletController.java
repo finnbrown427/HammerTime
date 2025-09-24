@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
 import nz.ac.canterbury.seng302.homehelper.service.EmailService;
+import nz.ac.canterbury.seng302.homehelper.service.TransactionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
@@ -21,14 +22,16 @@ import org.springframework.http.ResponseEntity;
  */
 @Controller
 public class WalletController {
+    private final TransactionService transactionService;
     Logger logger = LoggerFactory.getLogger(WalletController.class);
     private final AuthenticationService authenticationService = new AuthenticationService();
     private final AccountService accountService;
     private final EmailService emailService;
 
-    public WalletController(AccountService accountService, EmailService emailService){
+    public WalletController(AccountService accountService, EmailService emailService, TransactionService transactionService){
         this.accountService = accountService;
         this.emailService = emailService;
+        this.transactionService = transactionService;
     }
 
     /**
@@ -86,6 +89,8 @@ public class WalletController {
 
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             accountService.updateWalletBalance(account.getId(), amount);
+
+            transactionService.makeTopUpTransaction(account, amount);
             sendTopUpEmail(amount, (long) account.getWalletBalance());
         } else {
             logger.warn("Unauthorized access attempt to update wallet balance");
