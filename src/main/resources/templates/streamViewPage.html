@@ -346,6 +346,8 @@
         const accountId = /*[[${livestream.getAccount().getId()}]]*/ null;
         const subscribeButton = document.getElementById("subscribe-button");
 
+        if (!subscribeButton) return;
+
         subscribeButton.addEventListener("click", function () {
             const subscribeToUser = /*[[@{/subscribe}]]*/ '';
             fetch(subscribeToUser, {

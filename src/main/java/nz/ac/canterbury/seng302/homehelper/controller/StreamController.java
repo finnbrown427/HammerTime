@@ -577,4 +577,26 @@ public class StreamController {
         streamService.addChatMessage(livestream, account, message);
         return ResponseEntity.ok().build();
     }
+
+    /**
+     * Gets the current status of a livestream.
+     * @param streamId ID of the stream to check pause status
+     * @return ResponseEntity with the current status of the stream
+     */
+    @GetMapping("/stream/{streamId}/status")
+    @ResponseBody
+    public ResponseEntity<Integer> getStreamStatus(@PathVariable Long streamId) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        Livestream livestream = streamService.getStreamById(streamId);
+        if (livestream == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        Integer status = livestream.getIsActive().getValue();
+        return ResponseEntity.ok(status);
+    }
 }

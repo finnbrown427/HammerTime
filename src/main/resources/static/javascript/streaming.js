@@ -10,6 +10,8 @@ const muteButton = document.getElementById('mute-button');
 const pausedOverlay = document.getElementById('livestream-paused');
 const videoPreview = document.getElementById('videoPreview');
 let amMuted = false;
+let liveStreamActiveStatus = 1; // Default to active
+let shouldDisplayStream = true;
 
 let websocket = null;
 let currentStreamId = streamId;
@@ -382,6 +384,21 @@ function monitorMediaTracks() {
     });
 }
 
+async function getLivestreamActiveStatus() {
+    fetch(getLivestreamStatusPath, {
+        method : 'GET',
+        headers: {
+            'Accept': 'application/json'
+        }
+    }).then(
+        response => response.json()
+    ).then(data => {
+        console.log("Fetched livestream active status:", data);
+        liveStreamActiveStatus = data;
+        shouldDisplayStream = data !== 3;
+    })
+}
+
 // Initialize when page loads
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -444,30 +461,28 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
     document.head.appendChild(style);
 
-    let shouldDisplayStream = true
-    if (liveStreamActiveStatus === 3) {
-        shouldDisplayStream = false
-    }
+    new Promise(resolve => setTimeout(resolve, 2000))
+        .then(() => getLivestreamActiveStatus())
+        .then(() => initializeMediaDevices(shouldDisplayStream))
+        .then(() => initializeAgora())
+        .then(() => {
+            // Check if the livestream was paused (status 3 = PAUSED)
+            if (liveStreamActiveStatus === 3) {
+                const isAlreadyPaused = playPauseButtonIcon.alt === "Play";
+                if (!isAlreadyPaused) {
+                    if (isLivestreamErrored) {
+                        isMuted = true;
+                    }
 
-    initializeMediaDevices(shouldDisplayStream)
-        .then(initializeAgora).then(() => {
-        // Check if the livestream was paused (status 3 = PAUSED)
-        if (liveStreamActiveStatus === 3) {
-            const isAlreadyPaused = playPauseButtonIcon.alt === "Play";
-            if (!isAlreadyPaused) {
-                if (isLivestreamErrored) {
-                    isMuted = true;
+                    togglePlayPause();
+                    amMuted = true;
                 }
-
-                togglePlayPause();
-                amMuted = true;
             }
-        }
 
-        monitorMediaTracks();
-
-    }).then(startStreaming);
-    startStreamTimer();
+            monitorMediaTracks();
+    
+        }).then(startStreaming);
+        startStreamTimer();
 
     playPauseButton.addEventListener("click", () => {
         togglePlayPause()

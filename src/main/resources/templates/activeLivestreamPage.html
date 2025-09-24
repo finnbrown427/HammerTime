@@ -253,9 +253,11 @@
     let streamInputLossPath = /*[[@{/stream}]]*/ '';
     streamInputLossPath += "/" + streamId;
 
+    let getLivestreamStatusPath = /*[[@{/stream}]]*/ '';
+    getLivestreamStatusPath += "/" + streamId + "/status";
+
     window.isLivestreamErrored = /*[[${livestream.isErrored}]]*/ false;
 
-    const liveStreamActiveStatus = /*[[${livestream.isActive.getValue()}]]*/ 0;
 </script>
 
 </body>
