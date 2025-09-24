@@ -559,6 +559,10 @@ public class StreamController {
             logger.error("Account not found.");
             return ResponseEntity.notFound().build();
         }
+        if(!livestream.isDonationsEnabled()) {
+            logger.error("Donations are disabled.");
+            return ResponseEntity.notFound().build();
+        }
         Account currentUser = accountService.getAccountByEmail(accountService.getCurrentUserEmail());
         accountService.updateWalletBalance(currentUser.getId(), -amount * 100); // have to convert to cents, negative for deduction
 
