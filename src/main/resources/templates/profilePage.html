@@ -243,7 +243,6 @@
                         </div>
                     </div>
                 </div>
-                </div>
                 <hr>
                 <div class="row">
                     <div th:if="${transactions == null or #lists.isEmpty(transactions)}" class="col-12 text-center text-muted p-3">
@@ -251,13 +250,13 @@
                     </div>
                     <div th:each="transaction : ${transactions}">
                         <div class="card shadow-sm g-3 mb-3 p-2">
-                            <div class="row mb-2">
+                            <div class="row">
                                 <div class="col-4">
-                                    <div style="color: #7d3339; font-weight: bold;" class="wallet-history-text" th:text="${transaction.date}"></div>
+                                    <div style="margin-bottom: 5px; color: #7d3339; font-weight: bold;" class="wallet-history-text" th:text="${transaction.date}"></div>
                                     <div style="color: #7d3339; font-weight: bold;" class="wallet-history-text" th:text="${transaction.time}"></div>
                                 </div>
                                 <div class="col-5">
-                                    <div class="transaction-type wallet-history-text" th:text="${transaction.type}"></div>
+                                    <div style="margin-bottom: 5px;" class="transaction-type wallet-history-text" th:text="${transaction.type}"></div>
                                     <div class="wallet-history-text" th:text="${transaction.username}"></div>
                                 </div>
                                 <div class="col-3 d-flex align-items-center justify-content-end"
@@ -265,7 +264,7 @@
                                     <h4 class="donation-amount wallet-history-text" th:text="'$ ' + ${transaction.amount}"></h4>
                                 </div>
                             </div>
-                            <hr/>
+                            <hr th:if="${!#strings.isEmpty(transaction.message)}"/>
                             <div class="row">
                                 <div class="col-12 wallet-history-text" style="font-style: italic; color: #888888"
                                      th:text="${transaction.message}">
