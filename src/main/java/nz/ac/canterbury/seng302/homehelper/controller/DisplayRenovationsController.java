@@ -333,19 +333,19 @@ public class DisplayRenovationsController {
      */
     @PostMapping("/addTag")
     public ResponseEntity<String> addTag(@RequestParam String tagName, @RequestParam Long renovationId) {
-        // ✅ Fetch the renovation record
+        // Fetch the renovation record
         RenovationRecord renovationRecord = renovationRecordService.getRenovationRecordById(renovationId);
 
-        // ✅ Validate the tag using tagValidator
+        // Validate the tag using tagValidator
         Map<String, String> errored = tagValidator.validateTag(tagName, renovationRecord.getTags());
         if (Objects.equals(errored.get("errored"), "true")) {
             return ResponseEntity.badRequest().body(errored.get("message")); // 400 Bad Request
         }
 
-        // ✅ Create or retrieve the tag
+        // Create or retrieve the tag
         Tag tag = tagService.getTag(tagName);
 
-        // ✅ Add tag to renovation
+        // Add tag to renovation
         boolean isCreated = renovationRecordService.addTagToRenovationRecord(renovationId, tag);
         HttpHeaders responseHeaders = new HttpHeaders();
 
@@ -378,7 +378,7 @@ public class DisplayRenovationsController {
             @RequestParam(value = "recordPage", defaultValue = DEFAULT_FIRST_PAGE) int recordPage,
             @RequestParam(value = "recordPageSize", defaultValue = DEFAULT_PAGE_SIZE) int recordPageSize,
             @RequestParam(value = "userPage", defaultValue = DEFAULT_FIRST_PAGE) int userPage,
-            @RequestParam(value = "userPageSize", defaultValue = "4") int userPageSize,
+            @RequestParam(value = "userPageSize", defaultValue = "12") int userPageSize,
             @RequestParam(value = "activeTab", defaultValue = "renovations") String activeTab,
             HttpSession session,
             Model model) {
@@ -422,7 +422,7 @@ public class DisplayRenovationsController {
         Page<Account> usersPageResult = accountService.getPublicUsersByQueryPaged(
                 query, PageRequest.of(userPage - 1, userPageSize));
 
-        // Renovation SearchNTags
+        // Renovation Search Tags
         String encodedQuery = UriUtils.encode(query, StandardCharsets.UTF_8);
         StringBuilder tagsPart = new StringBuilder();
         if (tags != null && !tags.isEmpty()) {
@@ -431,7 +431,7 @@ public class DisplayRenovationsController {
             }
         }
 
-        // Renovations tab links should keep userPage fixed and set activeTab=renovations
+        // Renovations tab to keep userPage fixed and set activeTab=renovations
         String recordBaseUrl = "renovationSearchResultsPage?query=" + encodedQuery
                 + tagsPart
                 + "&userPage=" + userPage
@@ -439,7 +439,7 @@ public class DisplayRenovationsController {
                 + "&activeTab=renovations"
                 + "&recordPage=";
 
-        // Users tab links should keep recordPage fixed and set activeTab=users
+        // Users tab links to keep recordPage fixed and set activeTab=users
         String usersBaseUrl = "renovationSearchResultsPage?query=" + encodedQuery
                 + tagsPart
                 + "&recordPage=" + recordPage
@@ -471,17 +471,6 @@ public class DisplayRenovationsController {
         // Page Size
         model.addAttribute("recordPageSize", recordPageSize);
         model.addAttribute("userPageSize", userPageSize);
-
-        // Commented out for now, could be useful for back button
-//        session.setAttribute("searchContext", Map.of(
-//                "query", query,
-//                "tags", tags == null ? List.of() : tags,
-//                "recordPage", recordPage,
-//                "recordPageSize", recordPageSize,
-//                "userPage", userPage,
-//                "userPageSize", userPageSize,
-//                "activeTab", activeTab
-//        ));
 
         return "renovationSearchResultsPage";
     }

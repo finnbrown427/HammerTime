@@ -196,7 +196,6 @@
             const url = new URL(window.location.href);
             const width = window.innerWidth;
 
-            // Must have these globals defined (you set them server-side)
             if (typeof baseCount === 'undefined' ||
                 typeof mediumWindowCount === 'undefined' ||
                 typeof smallWindowCount === 'undefined') {
@@ -210,6 +209,7 @@
             const pageSizeParam = isUsers ? 'userPageSize'  : 'recordPageSize';
             const pageInfoId    = isUsers ? 'usersPageInfo' : 'recordsPageInfo';
 
+            // Determine page size based on window
             let newPageSize = baseCount;
             if (width < 990 && width >= 750) {
                 newPageSize = mediumWindowCount;
@@ -250,6 +250,29 @@
         window.addEventListener('resize', onResizeDebounced(updatePageSize));
     })();
 </script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const tabsEl = document.getElementById('displayTabs');
+        if (!tabsEl) return;
+
+        // When a tab becomes active, refresh the page
+        tabsEl.addEventListener('shown.bs.tab', (evt) => {
+            const id = evt.target?.id || '';
+            const activeTab = id === 'users-tab' ? 'users' : 'renovations';
+
+            const url = new URL(window.location.href);
+            url.searchParams.set('activeTab', activeTab);
+
+            if (url.toString() !== window.location.href) {
+                window.location.replace(url.toString());
+            } else {
+                window.location.reload();
+            }
+        }, { passive: true });
+    });
+</script>
+
 
 
 </body>
