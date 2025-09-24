@@ -1215,3 +1215,39 @@ input:disabled {
     width: 50px;
     height: auto;
 }
+
+.wallet-history-row {
+    position: relative;
+    min-height: 56px;
+}
+
+.wallet-history-title {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    white-space: nowrap;
+}
+
+.wallet-history-filter {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+@media (max-width: 576px) {
+
+    .wallet-history-title {
+        position: static;
+        transform: none;
+        text-align: center;
+        margin-bottom: .5rem; }
+
+    .wallet-history-filter {
+        position: static;
+        transform: none;
+        display:flex;
+        justify-content:center; }
+}

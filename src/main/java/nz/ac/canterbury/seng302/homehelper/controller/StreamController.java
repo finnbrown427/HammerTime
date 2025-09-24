@@ -64,7 +64,6 @@ public class StreamController {
             "Other"
     );
 
-    // TODO: fix tests probably
     @Autowired
     public StreamController(StreamService streamService,
                             RenovationRecordService renovationRecordService,
