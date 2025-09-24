@@ -335,6 +335,7 @@ public class StreamControllerTest {
         long amount = 10L;
 
         Livestream livestream = mock(Livestream.class);
+        when(livestream.isDonationsEnabled()).thenReturn(true);
         Account donor = mock(Account.class);
         Account streamer = mock(Account.class);
         livestream.setAccount(streamer);
@@ -360,6 +361,7 @@ public class StreamControllerTest {
         String donationMessage = "Great stream!";
 
         Livestream livestream = mock(Livestream.class);
+        when(livestream.isDonationsEnabled()).thenReturn(true);
         Account donor = mock(Account.class);
         Account streamer = mock(Account.class);
         when(donor.getId()).thenReturn(accountId);
@@ -417,6 +419,7 @@ public class StreamControllerTest {
         String message = "Negative donation";
 
         Livestream livestream = mock(Livestream.class);
+        when(livestream.isDonationsEnabled()).thenReturn(true);
         Account streamer = mock(Account.class);
 
         when(streamServiceSpy.getStreamById(streamId)).thenReturn(livestream);
@@ -437,6 +440,7 @@ public class StreamControllerTest {
         String message = "Thanks for donating!";
 
         Livestream livestream = mock(Livestream.class);
+        when(livestream.isDonationsEnabled()).thenReturn(true);
         Account streamer = mock(Account.class);
         when(streamer.getWalletBalance()).thenReturn(50);
 

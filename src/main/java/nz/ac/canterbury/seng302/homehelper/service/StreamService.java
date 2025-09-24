@@ -316,13 +316,24 @@ public class StreamService {
      * @param livestream the livestream to add the message to
      * @param account the account sending the message
      * @param message the content of the message
+     * @param donation boolean indicating whether the message should be highlighted
      */
-    public void addChatMessage(Livestream livestream, Account account, String message) {
-        ChatMessage chatMessage = new ChatMessage(livestream, account, message);
+    public void addChatMessage(Livestream livestream, Account account, String message, boolean donation) {
+        ChatMessage chatMessage = new ChatMessage(livestream, account, message, donation);
         livestream.getMessages().add(chatMessage);
         streamRepository.save(livestream);
 
         notifier.sendChatMessage(livestream.getId(), chatMessage);
+    }
+
+    /**
+     * Adds a chat message (not for a donation) to a livestream and notifies all viewers of the new message.
+     * @param livestream the livestream to add the message to
+     * @param account the account sending the message
+     * @param message the content of the message
+     */
+    public void addChatMessage(Livestream livestream, Account account, String message) {
+        addChatMessage(livestream, account, message, false);
     }
 
     /**
