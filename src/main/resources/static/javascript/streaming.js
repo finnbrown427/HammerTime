@@ -400,6 +400,12 @@ async function getLivestreamActiveStatus() {
     })
 }
 
+function showLoadingOverlay(show = true) {
+    const overlay = document.getElementById("loading-overlay");
+    if (!overlay) return;
+    overlay.style.display = show ? "flex" : "none";
+}
+
 // Initialize when page loads
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -462,6 +468,8 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
     document.head.appendChild(style);
 
+    showLoadingOverlay(true)
+
     new Promise(resolve => setTimeout(resolve, 2000))
         .then(() => getLivestreamActiveStatus())
         .then(() => initializeMediaDevices(shouldDisplayStream))
@@ -480,7 +488,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
-        monitorMediaTracks();
+            showLoadingOverlay(false)
+            startVisualizer()
+            monitorMediaTracks();
 
     }).then(startWebsocketStreaming).then(window.captureThumbnail);
     startStreamTimer();
