@@ -282,11 +282,17 @@ function handleStreamEnded() {
     const chatInputMobile = document.getElementById('mobileChatMessageInput');
     const chatInputMobileButton = document.getElementById('mobileSendMessageBtn');
 
-    chatInput.value = "";
-    chatInput.disabled = true;
-    chatInputMobile.disabled = true;
-    chatInputButton.disabled = true;
-    chatInputMobileButton.disabled = true;
+    if (chatInput && chatInputMobile) {
+        chatInput.value = "";
+        chatInput.disabled = true;
+        chatInputMobile.value = "";
+        chatInputMobile.disabled = true;
+    }
+
+    if (chatInputButton && chatInputMobileButton) {
+        chatInputButton.disabled = true;
+        chatInputMobileButton.disabled = true;
+    }
 
     box.appendChild(overlay);
 }
