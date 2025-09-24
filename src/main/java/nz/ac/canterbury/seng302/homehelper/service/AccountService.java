@@ -80,20 +80,6 @@ public class AccountService {
     }
 
     /**
-     * Temporary method to create a mock donor account to make mock transactions
-     * @return donor account
-     */
-   public Account createMockAccount() {
-        Account donorAccount = null;
-        donorAccount = getAccountByEmail("donor@donor.com");
-        if (donorAccount == null) {
-            donorAccount =  new Account("donor@donor.com", "johnthegoat", "", "aA1!1111", "@john_the_goat");
-            return ACCOUNT_REPOSITORY.save(donorAccount);
-        }
-        return donorAccount;
-   }
-
-    /**
      * Gets user with inputted id from persistence
      * @param id email of user to retrieve
      * @return an account or null if no account exists
