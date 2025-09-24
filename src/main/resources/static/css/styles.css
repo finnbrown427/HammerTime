@@ -156,6 +156,7 @@ label {
 @media (max-width: 575px) {
     .profile-page-tab-header {
         font-size: 13px;
+        padding: 10px 10px 10px 10px; /*Manual padding to fit tabs on one line*/
     }
     .stream-row .stream-card {
         width: calc(100% - 1rem);

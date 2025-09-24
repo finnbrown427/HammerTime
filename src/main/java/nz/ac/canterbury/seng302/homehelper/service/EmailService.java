@@ -39,7 +39,7 @@ public class EmailService {
     @Async
     public void sendConfirmationEmail(String to, String confirmationCode) throws MessagingException {
         String subject = "Email Verification";
-        String content = "A new account has been created on HomeHelper. Please verify your email.<br><br>"
+        String content = "A new account has been created on HammerTime. Please verify your email.<br><br>"
                 + "Your confirmation code is:<br><br>"
                 + "<div style=\"padding:20px;\"><b>" + confirmationCode + "</b></div>"
                 + "<br><br><small>If you didn’t register, ignore this email, and your account will be deleted in 10 minutes.</small>";
@@ -104,7 +104,7 @@ public class EmailService {
         <div style="font-family: Arial, sans-serif; color: #333; background-color: #f8f9fa; padding: 20px;">
             <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 8px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
                 <div style="text-align: center; margin-bottom: 20px;">
-                    <img src="https://csse-seng302-team700.canterbury.ac.nz/prod/images/example_stream_thumbnails/Bigfoot_Style_Showcase.png" alt="Home Helper Logo" style="max-height: 60px;">
+                    <img src="https://csse-seng302-team700.canterbury.ac.nz/prod/images/example_stream_thumbnails/Bigfoot_Style_Showcase.png" alt="New Renovation Record Image" style="max-height: 60px;">
                 </div>
                 <h2 style="color: #7D1D25; text-align: center;">
                     New Public Renovation Record
@@ -159,7 +159,7 @@ public class EmailService {
         <div style="font-family: Arial, sans-serif; color: #333; background-color: #f8f9fa; padding: 20px;">
           <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 8px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);">
             <div style="text-align: center; margin-bottom: 20px;">
-              <img src="https://csse-seng302-team700.canterbury.ac.nz/prod/images/example_stream_thumbnails/Bigfoot_Hosts_Yeti_Podcast.png" alt="Home Helper Logo" style="max-height: 60px;">
+              <img src="https://csse-seng302-team700.canterbury.ac.nz/prod/images/example_stream_thumbnails/Bigfoot_Hosts_Yeti_Podcast.png" alt="New HammerTime Livestream Image" style="max-height: 60px;">
             </div>
             <h2 style="color: #2c3e50; text-align: center; margin: 0 0 8px;">
               Live Now: %s
