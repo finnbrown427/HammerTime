@@ -706,6 +706,7 @@ public class StreamControllerIntegrationTest {
         livestream.setId(streamId);
         livestream.setAccount(streamerAccount);
         livestream.setIsActive(LivestreamState.ACTIVE);
+        livestream.setDonationsEnabled(true);
 
         when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
         when(accountService.getAccountByEmail(TEST_EMAIL)).thenReturn(mockAccount);
