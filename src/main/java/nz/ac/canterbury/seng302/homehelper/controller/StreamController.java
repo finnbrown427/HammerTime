@@ -405,7 +405,8 @@ public class StreamController {
                         "username", msg.getSender().getUsername(),
                         "message", msg.getContent(),
                         "timestamp", msg.getCreatedAt(),
-                        "profilePic", msg.getSender().getProfilePicture()
+                        "profilePic", msg.getSender().getProfilePicture(),
+                        "donation", msg.isDonation()
                 ))
                 .collect(Collectors.toList()));
 
@@ -455,7 +456,8 @@ public class StreamController {
                         "username", msg.getSender().getUsername(),
                         "message", msg.getContent(),
                         "timestamp", msg.getCreatedAt(),
-                        "profilePic", msg.getSender().getProfilePicture()
+                        "profilePic", msg.getSender().getProfilePicture(),
+                        "donation", msg.isDonation()
                 ))
                 .collect(Collectors.toList()));
 
@@ -557,10 +559,18 @@ public class StreamController {
             logger.error("Account not found.");
             return ResponseEntity.notFound().build();
         }
+        if(!livestream.isDonationsEnabled()) {
+            logger.error("Donations are disabled.");
+            return ResponseEntity.notFound().build();
+        }
         Account currentUser = accountService.getAccountByEmail(accountService.getCurrentUserEmail());
         accountService.updateWalletBalance(currentUser.getId(), -amount * 100); // have to convert to cents, negative for deduction
 
+        String donationMessage = currentUser.getUsername() + " donated $" + amount + " to streamer! \n\"" + message + "\"";
+        boolean donation = true;
+
         streamService.addDonationToStream(streamId, amount, message, currentUser);
+        streamService.addChatMessage(livestream, currentUser, donationMessage, donation);
         streamService.updateStreamerBalance(streamerAccount, amount.intValue());
 
         return ResponseEntity.ok().build();
