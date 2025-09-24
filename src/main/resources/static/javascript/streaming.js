@@ -492,7 +492,20 @@ document.addEventListener('DOMContentLoaded', () => {
             startVisualizer()
             monitorMediaTracks();
 
-    }).then(startWebsocketStreaming).then(window.captureThumbnail);
+    }).then(startWebsocketStreaming).then(window.captureThumbnail)
+        .then(() => {
+            return new Promise(resolve => setTimeout(resolve, 2000))
+        })
+        .then(() => {
+            window.addEventListener("beforeunload", () => { // cleanup on page unload
+                navigator.sendBeacon(setIsErroredPath, new URLSearchParams({ // beacons are sent even if page is closed!! :fire emoji:
+                    streamId: currentStreamId,
+                    isErrored: true,
+                    shouldPauseStream: true,
+                    _csrf: csrf_token
+                }));
+            });
+    });
     startStreamTimer();
 
     playPauseButton.addEventListener("click", () => {
@@ -515,15 +528,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (websocket) {
             websocket.close();
         }
-    });
-
-    window.addEventListener("beforeunload", () => { // cleanup on page unload
-        navigator.sendBeacon(setIsErroredPath, new URLSearchParams({ // beacons are sent even if page is closed!! :fire emoji:
-            streamId: currentStreamId,
-            isErrored: true,
-            shouldPauseStream: true,
-            _csrf: csrf_token
-        }));
     });
 });
 
