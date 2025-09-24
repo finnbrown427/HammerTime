@@ -60,10 +60,28 @@ function connectWebSocket() {
     };
 }
 
+function retryConnection() {
+    if (websocket) {
+        websocket.close();
+        websocket = null;
+        window.streamWebSocket = null;
+    }
+
+    // retry to connect after 2 seconds
+    setTimeout(() => {
+        if (!hasEnded) {
+            connectWebSocket();
+        }
+    }, 2000);
+}
+
 // Handle WebSocket messages
 function handleWebSocketMessageViewer(message) {
     console.log("Received WebSocket message:", message);
     switch (message.type) {
+        case 'stream-not-found':
+            retryConnection();
+            break;
         case 'stream-joined':
             updateViewerCount(message.viewerCount);
 
@@ -173,6 +191,11 @@ function handlePause() {
             pauseMusic.play().catch(() => {});
         }
     }
+
+    disableAndHideDonations();
+}
+
+function disableAndHideDonations() {
     if (donateButton) {
         donateButton.disabled = true;
     }
@@ -251,6 +274,19 @@ function handleStreamEnded() {
     if (pauseMusic) {
         pauseMusic.parentNode.removeChild(pauseMusic);
     }
+
+    disableAndHideDonations();
+
+    const chatInput = document.getElementById('chatMessageInput');
+    const chatInputButton = document.getElementById('sendMessageBtn');
+    const chatInputMobile = document.getElementById('mobileChatMessageInput');
+    const chatInputMobileButton = document.getElementById('mobileSendMessageBtn');
+
+    chatInput.value = "";
+    chatInput.disabled = true;
+    chatInputMobile.disabled = true;
+    chatInputButton.disabled = true;
+    chatInputMobileButton.disabled = true;
 
     box.appendChild(overlay);
 }
