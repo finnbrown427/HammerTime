@@ -8,11 +8,23 @@ import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.ui.ConcurrentModel;
+import org.springframework.ui.Model;
+
 import java.util.ArrayList;
 import java.util.List;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.when;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 public class DisplayRenovationControllerTest {
     private static RenovationRecordService renovationRecordServiceSpy;
@@ -41,19 +53,26 @@ public class DisplayRenovationControllerTest {
 
     @BeforeAll
     static void initMockControllers() {
-        renovationRecordServiceSpy = Mockito.mock(RenovationRecordService.class);
-        accountServiceSpy = Mockito.mock(AccountService.class);
-        tagServiceSpy = Mockito.mock(TagService.class);
-        taskServiceSpy = Mockito.mock(TaskService.class);
+        renovationRecordServiceSpy   = Mockito.mock(RenovationRecordService.class);
+        accountServiceSpy            = Mockito.mock(AccountService.class);
+        tagServiceSpy                = Mockito.mock(TagService.class);
+        taskServiceSpy               = Mockito.mock(TaskService.class);
+        displayRenovationsServiceSpy = Mockito.mock(DisplayRenovationsService.class);
 
-        displayRenovationsController = new DisplayRenovationsController(renovationRecordServiceSpy, accountServiceSpy, displayRenovationsServiceSpy, tagServiceSpy, taskServiceSpy);
+        displayRenovationsController = new DisplayRenovationsController(
+                renovationRecordServiceSpy,
+                accountServiceSpy,
+                displayRenovationsServiceSpy,
+                tagServiceSpy,
+                taskServiceSpy
+        );
     }
 
 
     @Test
     void testAddTag_ValidNameAndLessThan5TagsExist_TagAdded() {
         Long id = 2L;
-        Account mockAccount = Mockito.mock(Account.class);
+        Account mockAccount = mock(Account.class);
         when(mockAccount.getId()).thenReturn(accountId);
         when(mockAccount.getRenovationRecords()).thenReturn(new ArrayList<>());
         RenovationRecord renoRecord = new RenovationRecord(RENOVATION_NAME, OLD_DESCRIPTION, new ArrayList<>(), mockAccount, null);
@@ -82,7 +101,7 @@ public class DisplayRenovationControllerTest {
         tagArray.add(new Tag(TAG_NAME3));
         tagArray.add(new Tag(TAG_NAME4));
 
-        Account mockAccount = Mockito.mock(Account.class);
+        Account mockAccount = mock(Account.class);
         when(mockAccount.getId()).thenReturn(accountId);
         when(mockAccount.getRenovationRecords()).thenReturn(new ArrayList<>());
         RenovationRecord renoRecord = new RenovationRecord(RENOVATION_NAME, OLD_DESCRIPTION, new ArrayList<>(), mockAccount, null);
@@ -111,7 +130,7 @@ public class DisplayRenovationControllerTest {
         tagArray.add(new Tag(TAG_NAME2));
         tagArray.add(new Tag(TAG_NAME3));
 
-        Account mockAccount = Mockito.mock(Account.class);
+        Account mockAccount = mock(Account.class);
         when(mockAccount.getId()).thenReturn(accountId);
         when(mockAccount.getRenovationRecords()).thenReturn(new ArrayList<>());
         RenovationRecord renoRecord = new RenovationRecord(RENOVATION_NAME, OLD_DESCRIPTION, new ArrayList<>(), mockAccount, null);
@@ -139,7 +158,7 @@ public class DisplayRenovationControllerTest {
         tagArray.add(new Tag(TAG_NAME2));
         tagArray.add(new Tag(TAG_NAME3));
 
-        Account mockAccount = Mockito.mock(Account.class);
+        Account mockAccount = mock(Account.class);
         when(mockAccount.getId()).thenReturn(accountId);
         when(mockAccount.getRenovationRecords()).thenReturn(new ArrayList<>());
         RenovationRecord renoRecord = new RenovationRecord(RENOVATION_NAME, OLD_DESCRIPTION, new ArrayList<>(), mockAccount, null);
@@ -157,4 +176,128 @@ public class DisplayRenovationControllerTest {
         assertEquals(400, response.getStatusCode().value());
         assertEquals(NON_SUCCESS_RESPONSE_MESSAGE, response.getBody());
     }
+
+
+    @Test
+    void showSearchResults_happyPath_populatesModelAndSessionAndRendersTemplate() {
+        // Authenticated user with ROLE_CONFIRMED
+        var auth = new UsernamePasswordAuthenticationToken(
+                "user@example.com",
+                "pw",
+                List.of(new SimpleGrantedAuthority("ROLE_CONFIRMED"))
+        );
+        SecurityContextHolder.getContext().setAuthentication(auth);
+
+        // User inputs
+        String query = "kitchen";
+        List<String> tags = List.of("modern", "2024");
+        int recordPage = 2, recordPageSize = 9, userPage = 3, userPageSize = 12, parentPage = 5;
+        String activeTab = "users";
+
+        Account acc = mock(Account.class);
+        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("user@example.com");
+        when(accountServiceSpy.getAccountByEmail("user@example.com")).thenReturn(acc);
+        when(acc.getId()).thenReturn(accountId);
+
+        Account renoOwner = new Account("bob@example.com","bob","example","P$$$word","bobbio");
+
+        // Make some fake data
+        var recordList = List.of(
+                new RenovationRecord("Mansion","wdwd",null, renoOwner, null),
+                new RenovationRecord("Mansion","wdwd",null, renoOwner, null));
+        Page<RenovationRecord> recordPageResult = new PageImpl<>(recordList, PageRequest.of(recordPage - 1, recordPageSize), 22);
+
+        var paginationResult = new DisplayRenovationsService.PaginationResult(
+                recordPage, userPage, recordPageSize, userPageSize, recordPageResult
+        );
+        when(displayRenovationsServiceSpy.paginateRenovations(
+                accountId, query, tags, recordPage, recordPageSize, userPage, userPageSize
+        )).thenReturn(paginationResult);
+
+        Page<Account> usersPage = new PageImpl<>(List.of(new Account("bob@example.com","bob","example","P$$$word","bobbio")
+                , new Account("jane@example.com","jane","bingo","P$$$word","bingolingo")), PageRequest.of(userPage - 1, userPageSize), 37);
+        when(displayRenovationsServiceSpy.getUsersPageResult(query, userPage, userPageSize))
+                .thenReturn(usersPage);
+
+        // Mock service building urls
+        var enc = new DisplayRenovationsService.EncodedQueryAndTags("kitchen", "&tags=modern&tags=2024");
+        when(displayRenovationsServiceSpy.encodeQueryAndBuildTagsPart(query, tags)).thenReturn(enc);
+
+        when(displayRenovationsServiceSpy.buildRecordBaseUrl(
+                enc.encodedQuery(), enc.tagsPart(), userPage, userPageSize, parentPage
+        )).thenReturn("/renovationSearchResultsPage?record=base");
+
+        when(displayRenovationsServiceSpy.buildUsersBaseUrl(
+                enc.encodedQuery(), enc.tagsPart(), recordPage, recordPageSize, parentPage
+        )).thenReturn("/renovationSearchResultsPage?users=base");
+
+        Model model = new ConcurrentModel();
+        MockHttpSession session = new MockHttpSession();
+
+        String view = displayRenovationsController.showSearchResults(
+                query, tags,
+                recordPage, recordPageSize,
+                userPage, userPageSize,
+                activeTab, parentPage,
+                session, model
+        );
+
+        assertEquals("renovationSearchResultsPage", view);
+
+        verify(displayRenovationsServiceSpy).calculateRenovationRecordPagination(
+                eq(model), eq(recordPageResult), eq("/renovationSearchResultsPage?record=base")
+        );
+
+        // Assert all model attributes are as expected
+
+        assertEquals(true, model.getAttribute("isSearching"));
+        assertEquals(query, model.getAttribute("query"));
+        assertEquals(tags, model.getAttribute("tags"));
+        assertEquals(activeTab, model.getAttribute("activeTab"));
+
+        assertSame(recordPageResult, model.getAttribute("records"));
+        assertEquals(recordPage, model.getAttribute("recordCurrentPage"));
+        assertEquals(Math.max(recordPageResult.getTotalPages(), 1), model.getAttribute("recordTotalPages"));
+        assertEquals("/renovationSearchResultsPage?record=base", model.getAttribute("recordBaseUrl"));
+
+        assertSame(usersPage, model.getAttribute("pagedUsers"));
+        assertEquals(userPage, model.getAttribute("usersCurrentPage"));
+        assertEquals(Math.max(usersPage.getTotalPages(), 1), model.getAttribute("usersTotalPages"));
+        assertEquals("/renovationSearchResultsPage?users=base", model.getAttribute("usersBaseUrl"));
+
+        assertEquals(recordPageSize, model.getAttribute("recordPageSize"));
+        assertEquals(userPageSize, model.getAttribute("userPageSize"));
+        assertEquals(parentPage, model.getAttribute("parentPage"));
+
+        @SuppressWarnings("unchecked")
+        Map<String, Object> ctx = (Map<String, Object>) session.getAttribute("searchContext");
+        assertNotNull(ctx);
+        assertEquals(query, ctx.get("query"));
+        assertEquals(tags, ctx.get("tags"));
+        assertEquals("users", ctx.get("activeTab"));
+        assertEquals(parentPage, ctx.get("parentPage"));
+        assertEquals(recordPage, ctx.get("recordPage"));
+        assertEquals(recordPageSize, ctx.get("recordPageSize"));
+        assertEquals(userPage, ctx.get("userPage"));
+        assertEquals(userPageSize, ctx.get("userPageSize"));
+    }
+
+    @Test
+    void showSearchResults_unauthenticated_redirectsToLogin() {
+        var auth = new UsernamePasswordAuthenticationToken("anon", "pw");
+        SecurityContextHolder.getContext().setAuthentication(auth);
+
+        Model model = new ConcurrentModel();
+        MockHttpSession session = new MockHttpSession();
+
+        String view = displayRenovationsController.showSearchResults(
+                "", null, 1, 9, 1, 12, "renovations", 1, session, model
+        );
+
+        assertEquals("redirect:/login", view);
+        verifyNoInteractions(displayRenovationsServiceSpy);
+        verifyNoInteractions(accountServiceSpy);
+    }
+
+
 }

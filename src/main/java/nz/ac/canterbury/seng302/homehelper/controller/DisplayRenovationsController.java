@@ -392,63 +392,34 @@ public class DisplayRenovationsController {
             return "redirect:/login";
         }
 
+        // Get account
         String accountEmail = accountService.getCurrentUserEmail();
         Account account = accountService.getAccountByEmail(accountEmail);
         Long accountId = account.getId();
 
-        // Page validation
-        recordPage = Math.max(recordPage, 1);
-        userPage   = Math.max(userPage, 1);
-        if (recordPageSize <= 0) recordPageSize = 9;
-        if (userPageSize   <= 0) userPageSize   = 12;
+        // Call service to handle pagination
+        var paged = displayRenovationsService.paginateRenovations(
+                accountId, query, tags, recordPage, recordPageSize, userPage, userPageSize
+        );
+        recordPage     = paged.recordPage();
+        userPage       = paged.userPage();
+        recordPageSize = paged.recordPageSize();
+        userPageSize   = paged.userPageSize();
 
-        // Manual pagination
-        List<RenovationRecord> combinedList = renovationRecordService.buildSearchResults(accountId, query, tags);
-        int totalRecords = combinedList.size();
-        int recFrom = Math.min((recordPage - 1) * recordPageSize, totalRecords);
-        int recTo   = Math.min(recFrom + recordPageSize, totalRecords);
-        List<RenovationRecord> recSlice = combinedList.subList(recFrom, recTo);
-        Page<RenovationRecord> recordPageResult =
-                new PageImpl<>(recSlice, PageRequest.of(recordPage - 1, recordPageSize), totalRecords);
+        // Get a representation of pagination from the service
+        Page<RenovationRecord> recordPageResult = paged.recordPageResult();
 
-        // If page exceeds total pages, redirect to last page
-        if (recordPage > recordPageResult.getTotalPages() && recordPageResult.getTotalPages() != 0) {
-            recordPage = recordPageResult.getTotalPages();
-            recFrom = Math.min((recordPage - 1) * recordPageSize, totalRecords);
-            recTo   = Math.min(recFrom + recordPageSize, totalRecords);
-            recSlice = combinedList.subList(recFrom, recTo);
-            recordPageResult = new PageImpl<>(recSlice, PageRequest.of(recordPage - 1, recordPageSize), totalRecords);
-        }
+        Page<Account> usersPageResult =
+                displayRenovationsService.getUsersPageResult(query, userPage, userPageSize);
 
-        Page<Account> usersPageResult = accountService.getPublicUsersByQueryPaged(
-                query, PageRequest.of(userPage - 1, userPageSize));
-
-        // Renovation Search Tags
-        String encodedQuery = UriUtils.encode(query, StandardCharsets.UTF_8);
-        StringBuilder tagsPart = new StringBuilder();
-        if (tags != null && !tags.isEmpty()) {
-            for (String tag : tags) {
-                tagsPart.append("&tags=").append(UriUtils.encode(tag, StandardCharsets.UTF_8));
-            }
-        }
-
-        // Renovations tab to keep userPage fixed and set activeTab=renovations
-        String recordBaseUrl = "renovationSearchResultsPage?query=" + encodedQuery
-                + tagsPart
-                + "&userPage=" + userPage
-                + "&userPageSize=" + userPageSize
-                + "&activeTab=renovations"
-                + "&parentPage=" + parentPage
-                + "&recordPage=";
-
-        // Users tab links to keep recordPage fixed and set activeTab=users
-        String usersBaseUrl = "renovationSearchResultsPage?query=" + encodedQuery
-                + tagsPart
-                + "&recordPage=" + recordPage
-                + "&recordPageSize=" + recordPageSize
-                + "&activeTab=users"
-                + "&parentPage=" + parentPage
-                + "&userPage=";
+        // Handle urls for pagination support
+        var q = displayRenovationsService.encodeQueryAndBuildTagsPart(query, tags);
+        String encodedQuery = q.encodedQuery();
+        String tagsPart     = q.tagsPart();
+        String recordBaseUrl = displayRenovationsService.buildRecordBaseUrl(
+                encodedQuery, tagsPart.toString(), userPage, userPageSize, parentPage);
+        String usersBaseUrl = displayRenovationsService.buildUsersBaseUrl(
+                encodedQuery, tagsPart.toString(), recordPage, recordPageSize, parentPage);
 
         displayRenovationsService.calculateRenovationRecordPagination(model, recordPageResult, recordBaseUrl);
 
@@ -490,7 +461,6 @@ public class DisplayRenovationsController {
                 "userPage", userPage,
                 "userPageSize", userPageSize
         ));
-
 
         return "renovationSearchResultsPage";
     }
