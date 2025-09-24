@@ -156,6 +156,7 @@ label {
 @media (max-width: 575px) {
     .profile-page-tab-header {
         font-size: 13px;
+        padding: 10px 10px 10px 10px; /*Manual padding to fit tabs on one line*/
     }
     .stream-row .stream-card {
         width: calc(100% - 1rem);
@@ -706,6 +707,9 @@ label {
         font-size: 0.8em;;
     }
 }
+.btn.dropdown-toggle::after {
+    display: none;
+}
 
 .public-checkbox:hover {
     border-color: #08509e;
@@ -931,6 +935,22 @@ input:disabled {
         font-size: 45px !important;
     }
 
+}
+
+.wallet-history-text {
+    font-size: 15px !important;
+}
+
+@media (min-width: 576px) {
+    .wallet-history-text {
+        font-size: 18px !important;
+    }
+}
+
+@media (min-width: 768px) {
+    .wallet-history-text {
+        font-size: 21px !important;
+    }
 }
 
 .suggestion-items {
@@ -1201,4 +1221,40 @@ input:disabled {
     .navbar-image {
         width: 40px
     }
+}
+
+.wallet-history-row {
+    position: relative;
+    min-height: 56px;
+}
+
+.wallet-history-title {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    white-space: nowrap;
+}
+
+.wallet-history-filter {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+@media (max-width: 576px) {
+
+    .wallet-history-title {
+        position: static;
+        transform: none;
+        text-align: center;
+        margin-bottom: .5rem; }
+
+    .wallet-history-filter {
+        position: static;
+        transform: none;
+        display:flex;
+        justify-content:center; }
 }

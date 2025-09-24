@@ -111,7 +111,7 @@ function handleWebSocketMessageViewer(message) {
 
         case 'chat-message':
             if (window.displayChatMessage) {
-                window.displayChatMessage(message.username, message.text, message.timestamp, message.profilePicture);
+                window.displayChatMessage(message.username, message.text, message.timestamp, message.profilePicture, message.donation);
             }
             break;
 

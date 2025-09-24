@@ -511,6 +511,7 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
         String username = message.getSender().getUsername();
         String profilePicture = message.getSender().getProfilePicture();
         String timestamp = message.getCreatedAt().toString();
+        boolean donation = message.isDonation();
 
         Set<WebSocketSession> viewers = streamViewers.get(streamId.toString());
         WebSocketSession streamer = streamers.get(streamId.toString());
@@ -526,7 +527,8 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
                                     "username", username,
                                     "text", messageText,
                                     "timestamp", timestamp,
-                                    "profilePicture", profilePicture
+                                    "profilePicture", profilePicture,
+                                    "donation", donation
                             ))));
                         }
                     }
@@ -539,7 +541,8 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
                             "username", username,
                             "text", messageText,
                             "timestamp", timestamp,
-                            "profilePicture", profilePicture
+                            "profilePicture", profilePicture,
+                            "donation", donation
                     ))));
                 }
             } catch (IOException e) {

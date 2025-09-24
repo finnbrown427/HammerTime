@@ -59,6 +59,7 @@ class RenovationEmailUnitTest {
         Long recordId = 42L;
 
         Account current = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME_1);
+        current.setIsPrivate(false);
         current.setId(100L);
 
         Account sub1 = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME_1);
@@ -116,6 +117,7 @@ class RenovationEmailUnitTest {
         Long recordId = 5L;
 
         Account current = new Account(EMAIL_3, FIRST_NAME_3, LAST_NAME_3, PASSWORD_3, USERNAME_3); // username "lalalala"
+        current.setIsPrivate(false);
         current.setId(300L);
 
         Account sub1 = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME_1);

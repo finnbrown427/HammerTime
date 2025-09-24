@@ -96,6 +96,9 @@ public class Account {
     @Column(nullable = true)
     private int walletBalance = 0;
 
+    @OneToMany(mappedBy = "account", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<Transaction> transactions = new ArrayList<>();
+
     protected Account() {
         // JPA empty constructor
     }

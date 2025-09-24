@@ -49,6 +49,7 @@ public class StreamController {
     private final StreamService streamService;
     private final RenovationRecordService renovationRecordService;
     private final AccountService accountService;
+    private final TransactionService transactionService;
     private final StreamValidator streamValidator = new StreamValidator();
     boolean errored = false;
     private final List<String> genres = List.of(
@@ -69,11 +70,14 @@ public class StreamController {
     @Autowired
     public StreamController(StreamService streamService,
                             RenovationRecordService renovationRecordService,
-                            AccountService accountService, EmailService emailService) {
+                            AccountService accountService,
+                            EmailService emailService,
+                            TransactionService transactionService) {
         this.streamService = streamService;
         this.renovationRecordService = renovationRecordService;
         this.accountService = accountService;
         this.emailService = emailService;
+        this.transactionService = transactionService;
     }
 
     /**
@@ -414,7 +418,8 @@ public class StreamController {
                         "username", msg.getSender().getUsername(),
                         "message", msg.getContent(),
                         "timestamp", msg.getCreatedAt(),
-                        "profilePic", msg.getSender().getProfilePicture()
+                        "profilePic", msg.getSender().getProfilePicture(),
+                        "donation", msg.isDonation()
                 ))
                 .collect(Collectors.toList()));
 
@@ -464,7 +469,8 @@ public class StreamController {
                         "username", msg.getSender().getUsername(),
                         "message", msg.getContent(),
                         "timestamp", msg.getCreatedAt(),
-                        "profilePic", msg.getSender().getProfilePicture()
+                        "profilePic", msg.getSender().getProfilePicture(),
+                        "donation", msg.isDonation()
                 ))
                 .collect(Collectors.toList()));
 
@@ -577,10 +583,19 @@ public class StreamController {
             logger.error("Account not found.");
             return ResponseEntity.notFound().build();
         }
+        if(!livestream.isDonationsEnabled()) {
+            logger.error("Donations are disabled.");
+            return ResponseEntity.notFound().build();
+        }
         Account currentUser = accountService.getAccountByEmail(accountService.getCurrentUserEmail());
         accountService.updateWalletBalance(currentUser.getId(), -amount * 100); // have to convert to cents, negative for deduction
 
+        String donationMessage = currentUser.getUsername() + " donated $" + amount + " to streamer! \n\"" + message + "\"";
+        boolean donation = true;
+
+        transactionService.makeDonationTransaction(currentUser, streamerAccount, amount, message);
         streamService.addDonationToStream(streamId, amount, message, currentUser);
+        streamService.addChatMessage(livestream, currentUser, donationMessage, donation);
         streamService.updateStreamerBalance(streamerAccount, amount.intValue());
 
         return ResponseEntity.ok().build();
