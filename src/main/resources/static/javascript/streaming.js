@@ -152,11 +152,12 @@ async function initializeMediaDevices(shouldDisplayStream = true) {
 
         // Display video preview
         const videoPreview = document.getElementById('videoPreview');
-        if (!shouldDisplayStream) {
+        if (!shouldDisplayStream || liveStreamActiveStatus === 3) {
             videoPreview.style.display = "none"
+        } else {
+            videoPreview.srcObject = localStream;
+            videoPreview.style.transform = 'scaleX(-1)';
         }
-        videoPreview.srcObject = localStream;
-        videoPreview.style.transform = 'scaleX(-1)'; // Mirror effect
     } catch (error) {
         alert('Error accessing camera or microphone. Please ensure you have granted the necessary permissions.');
     }
@@ -229,7 +230,7 @@ function updateStreamTimer() {
     document.querySelector('.stream-timer').textContent = formattedTime;
 }
 
-function startStreaming() {
+async function startWebsocketStreaming() {
     if (!currentStreamId) {
         return;
     }
@@ -481,7 +482,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         monitorMediaTracks();
 
-    }).then(startStreaming).then(window.captureThumbnail);
+    }).then(startWebsocketStreaming).then(window.captureThumbnail);
     startStreamTimer();
 
     playPauseButton.addEventListener("click", () => {

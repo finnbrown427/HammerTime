@@ -21,7 +21,13 @@ function captureThumbnail() {
     if (window.localVideoTrack.enabled) {
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
+
+        // this flips the image and then draws it so that it is displayed consistently
+        context.save();
+        context.translate(canvas.width, 0);
+        context.scale(-1, 1);
         context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        context.restore();
 
         canvas.toBlob(blob => {
             updateThumbnail(blob);

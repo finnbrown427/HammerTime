@@ -11,7 +11,6 @@ async function initializeAgora() {
 
     } catch (error) {
         console.error("Error initializing Agora:", error);
-        alert("Failed to initialize streaming. Please check your configuration.");
     }
 }
 
