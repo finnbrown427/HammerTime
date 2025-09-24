@@ -378,8 +378,9 @@ public class DisplayRenovationsController {
             @RequestParam(value = "recordPage", defaultValue = DEFAULT_FIRST_PAGE) int recordPage,
             @RequestParam(value = "recordPageSize", defaultValue = DEFAULT_PAGE_SIZE) int recordPageSize,
             @RequestParam(value = "userPage", defaultValue = DEFAULT_FIRST_PAGE) int userPage,
-            @RequestParam(value = "userPageSize", defaultValue = "12") int userPageSize,
+            @RequestParam(value = "userPageSize", defaultValue = DEFAULT_PAGE_SIZE) int userPageSize,
             @RequestParam(value = "activeTab", defaultValue = "renovations") String activeTab,
+            @RequestParam(value = "parentPage", required = false, defaultValue = "1") int parentPage,
             HttpSession session,
             Model model) {
 
@@ -437,6 +438,7 @@ public class DisplayRenovationsController {
                 + "&userPage=" + userPage
                 + "&userPageSize=" + userPageSize
                 + "&activeTab=renovations"
+                + "&parentPage=" + parentPage
                 + "&recordPage=";
 
         // Users tab links to keep recordPage fixed and set activeTab=users
@@ -445,6 +447,7 @@ public class DisplayRenovationsController {
                 + "&recordPage=" + recordPage
                 + "&recordPageSize=" + recordPageSize
                 + "&activeTab=users"
+                + "&parentPage=" + parentPage
                 + "&userPage=";
 
         displayRenovationsService.calculateRenovationRecordPagination(model, recordPageResult, recordBaseUrl);
@@ -471,6 +474,23 @@ public class DisplayRenovationsController {
         // Page Size
         model.addAttribute("recordPageSize", recordPageSize);
         model.addAttribute("userPageSize", userPageSize);
+        model.addAttribute("parentPage", parentPage);
+
+        boolean isRenovations = "renovations".equalsIgnoreCase(activeTab);
+
+        session.setAttribute("searchContext", Map.of(
+                "query", query,
+                "tags", tags == null ? List.of() : tags,
+                "activeTab", isRenovations ? "renovations" : "users",
+                "parentPage", parentPage,
+
+                "recordPage", recordPage,
+                "recordPageSize", recordPageSize,
+
+                "userPage", userPage,
+                "userPageSize", userPageSize
+        ));
+
 
         return "renovationSearchResultsPage";
     }

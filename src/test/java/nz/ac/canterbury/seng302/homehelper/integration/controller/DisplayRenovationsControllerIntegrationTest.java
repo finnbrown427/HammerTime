@@ -15,6 +15,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -24,6 +25,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -93,6 +97,10 @@ public class DisplayRenovationsControllerIntegrationTest {
         accountRepository.save(account2);
         // Fixed: Return account2 for ACCOUNT_EMAIL_2, not ACCOUNT_EMAIL
         Mockito.when(accountService.getAccountByEmail(ACCOUNT_EMAIL_2)).thenReturn(account2);
+
+        when(accountService.getPublicUsersByQueryPaged(any(String.class), any(Pageable.class)))
+                .thenReturn(Page.empty());
+
     }
 
     @Test
