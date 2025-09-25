@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org"
+      lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Profile | HammerTime</title>
+    <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"
+          rel="stylesheet"/>
+    <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+
+    <link rel="icon" type="image/x-icon" th:href="@{/images/simple-logo.png}"/>
+    <style>
+        /* Custom Styles */
+        .profile-header h2, .profile-header h4, .profile-header h6 {
+            color: #686565;
+        }
+
+        .profile-header {
+            text-align: center;
+        }
+
+        .profile-picture {
+            border-radius: 50%;
+            max-width: 150px;
+        }
+
+        .info-item {
+            margin-bottom: 1rem;
+            padding-left: 1rem;
+        }
+
+        #name-display {
+            max-height: none;
+            line-height: 1.2em;
+            display: block;
+            word-break: break-word;
+            word-wrap: break-word;
+            white-space: break-spaces;
+        }
+
+    </style>
+</head>
+
+
+<body>
+<nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
+
+
+<div class="container mt-5 mb-5">
+    <div class="d-flex align-items-center justify-content-start gap-2 align-with-profile-tile">
+        <a th:if="${fromPage == 'search'}"
+           th:href="@{/renovationSearchResultsPage(
+                          query=${session.searchContext['query']},
+                          tags=${session.searchContext['tags']},
+                          activeTab=${session.searchContext['activeTab']},
+                          parentPage=${session.searchContext['parentPage']},
+                          recordPage=${session.searchContext['recordPage']},
+                          recordPageSize=${session.searchContext['recordPageSize']},
+                          userPage=${session.searchContext['userPage']},
+                          userPageSize=${session.searchContext['userPageSize']}
+                      )}" class="btn back-button mb-3">Back to Search</a>
+        <a th:if="${fromPage == 'profile'}" th:href="@{/profile}" class="btn back-button mb-3">Back to Profile</a>
+    </div>
+    <div class="profile-tile-container p-4">
+
+        <div class="profile-header mb-4">
+            <img th:src="@{${account.getProfilePicture()}}"
+                 alt="ProfileImage" class="profile-picture mb-1">
+            <h2 id="username-display" class="mt-1" style="color: #7d3339; font-weight: bold;"
+                th:text="${'@' + account.getUsername()}">
+            </h2>
+            <h2 id="name-display" class="mt-2"
+                th:text="${account.getFName() + ' ' + account.getLName()}">
+            </h2>
+        </div>
+        <hr class="mb-4">
+        <div class="d-flex justify-content-center mt-1 mb-1">
+            <button id="subscribe-button"
+                    th:disabled="${(isSubscribed ?: false) or (userOwnsAccount ?: false)}"
+                    th:text="${isSubscribed} ? 'Subscribed' : 'Subscribe'"
+                    class="btn back-button">Subscribe
+            </button>
+        </div>
+        <div class="d-flex justify-content-between pt-3">
+            <div style="align-self: end">
+                <p th:text="|Member since: ${#temporals.format(account.createdTimestamp, 'dd/MM/yyyy')}|"></p>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+
+
+<script th:src="@{/javascript/searchBar.js}"></script>
+<script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
+<script>
+    function resizeUsernameText() {
+        // Function to dynamically scale username text as it is resized
+        const el = document.getElementById("username-display");
+        if (!el) return;
+
+        const username = el.textContent.trim();
+        const containerWidth = window.innerWidth;
+
+        // Base font size for responsive resizing
+        const baseSize = 24;
+        const newSize = Math.max(14, Math.min(baseSize, containerWidth / 30));
+
+        // If username is short (less than 10 char), force base size
+        if (username.length < 10) {
+            el.style.fontSize = baseSize + "px";
+        } else {
+            el.style.fontSize = newSize + "px";
+        }
+    }
+
+    // Initial resize
+    window.addEventListener("DOMContentLoaded", resizeUsernameText);
+    window.addEventListener("resize", resizeUsernameText);
+</script>
+
+<script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", function () {
+        const accountId = /*[[${account.getId()}]]*/ null;
+        const subscribeButton = document.getElementById("subscribe-button");
+
+        if (!subscribeButton) return;
+
+        subscribeButton.addEventListener("click", function () {
+            // calls post method in accountController class
+            const subscribeToUser = /*[[@{/subscribe}]]*/ '';
+            fetch(subscribeToUser, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN': csrf_token
+                },
+                body: new URLSearchParams({accountId})
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.subscribed) {
+                        //disable the button if successful
+                        subscribeButton.innerText = "Subscribed";
+                        subscribeButton.disabled = true;
+                    } else {
+                        console.error("Failed to toggle subscribe.");
+                    }
+                })
+                .catch(error => console.error("Error toggling subscribe:", error));
+        })
+    })
+</script>

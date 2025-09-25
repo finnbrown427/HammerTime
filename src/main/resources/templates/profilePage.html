@@ -50,10 +50,17 @@
 <div class="container mt-5 mb-5">
     <div class="d-flex align-items-center justify-content-start gap-2 align-with-profile-tile"
          th:if="${!userOwnsAccount}">
-        <!--        todo change searching link-->
         <a th:if="${fromPage == 'search'}"
-           th:href="@{/renovationSearchResultsPage(tab='users-tab', query=${searchQuery}, tags=${searchTags})
-        }" class="btn back-button mb-3">Back to Search</a>
+         th:href="@{/renovationSearchResultsPage(
+                          query=${session.searchContext['query']},
+                          tags=${session.searchContext['tags']},
+                          activeTab=${session.searchContext['activeTab']},
+                          parentPage=${session.searchContext['parentPage']},
+                          recordPage=${session.searchContext['recordPage']},
+                          recordPageSize=${session.searchContext['recordPageSize']},
+                          userPage=${session.searchContext['userPage']},
+                          userPageSize=${session.searchContext['userPageSize']}
+                      )}" class="btn back-button mb-3">Back to Search</a>
         <a th:if="${fromPage == 'profile'}" th:href="@{/profile}" class="btn back-button mb-3">Back to Profile</a>
     </div>
 
