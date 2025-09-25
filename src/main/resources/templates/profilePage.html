@@ -129,14 +129,14 @@
 
         <ul th:if="${userOwnsAccount}" class="nav nav-tabs mb-3" id="displayTabs" role="tablist">
             <li class="nav-item" role="presentation">
-                <button class="nav-link active profile-page-tab-header"
+                <button class="nav-link profile-page-tab-header"
                         id="profile-tab"
                         data-bs-toggle="tab"
                         data-bs-target="#profileContent"
                         type="button" role="tab"
                         aria-controls="profileContent"
-                    th:classappend="${activeTab} == 'profile' ? ' active' : ''"
-                    th:aria-selected="${activeTab} == 'profile' ? true : false">
+                        th:classappend="${activeTab} == 'profile' ? ' active' : ''"
+                        th:aria-selected="${activeTab} == 'profile' ? true : false">
                     My Profile
                 </button>
             </li>
@@ -147,7 +147,8 @@
                         data-bs-target="#subscribersContent"
                         type="button" role="tab"
                         aria-controls="subscribersContent"
-                        aria-selected="false">
+                        th:classappend="${activeTab} == 'subscribers' ? ' active' : ''"
+                        th:aria-selected="${activeTab} == 'subscribers' ? true : false">
                     Subscribers
                 </button>
             </li>
@@ -158,7 +159,8 @@
                         data-bs-target="#subscribedContent"
                         type="button" role="tab"
                         aria-controls="subscribedContent"
-                        aria-selected="false">
+                        th:classappend="${activeTab} == 'subscribed' ? ' active' : ''"
+                        th:aria-selected="${activeTab} == 'subscribed' ? true : false">
                     Subscribed Users
                 </button>
             </li>
@@ -169,15 +171,15 @@
                         data-bs-target="#walletHistoryContent"
                         type="button" role="tab"
                         aria-controls="walletHistoryContent"
-                        th:classappend="${activeTab} == 'walletHistory' ? ' active' : ''"
-                        th:aria-selected="${activeTab} == 'walletHistory' ? true : false">
+                        th:classappend="${activeTab} == 'wallet' ? ' active' : ''"
+                        th:aria-selected="${activeTab} == 'wallet' ? true : false">
                     Wallet History
                 </button>
             </li>
         </ul>
 
         <div class="tab-content" id="profileTabContent" style="min-height:unset;">
-            <div class="tab-pane fade show active" id="profileContent" role="tabpanel" th:classappend="${activeTab} == 'profile' ? ' show active' : ''" aria-labelledby="profile-tab">
+            <div class="tab-pane fade" id="profileContent" role="tabpanel" aria-labelledby="profile-tab" th:classappend="${activeTab} == 'profile' ? ' show active' : ''">
                 <div class="d-flex align-items-center justify-content-end gap-2" th:if="${userOwnsAccount}"
                      style="padding: initial">
                     <div data-bs-toggle="tooltip" data-bs-placement="bottom" id="profileVisibilityDiv"
@@ -250,10 +252,8 @@
                        class="btn mb-2 w-25 secondary-button">Edit</a>
                 </div>
             </div>
-        </div>
 
-        <div th:if="${userOwnsAccount}" class="tab-content" id="subscribersTabContent" style="min-height:unset;">
-            <div class="tab-pane fade" id="subscribersContent" role="tabpanel" aria-labelledby="subscribers-tab">
+            <div th:if="${userOwnsAccount}" class="tab-pane fade" id="subscribersContent" role="tabpanel" aria-labelledby="subscribers-tab" th:classappend="${activeTab} == 'subscribers' ? ' show active' : ''">
                 <h3>My Subscribers:</h3>
                 <div class="row">
                     <div th:each="subscriber : ${account.subscribers}" th:if="${!subscriber.isPrivate}" class="col-12 col-md-4 ">
@@ -274,9 +274,8 @@
                 </div>
 
             </div>
-        </div>
-        <div th:if="${userOwnsAccount}" class="tab-content" id="subscribedTabContent" style="min-height:unset;">
-            <div class="tab-pane fade" id="subscribedContent" role="tabpanel" aria-labelledby="subscribed-tab">
+
+            <div th:if="${userOwnsAccount}" class="tab-pane fade" id="subscribedContent" role="tabpanel" aria-labelledby="subscribed-tab" th:classappend="${activeTab} == 'subscribed' ? ' show active' : ''">
                 <h3>I'm Subscribed To:</h3>
                 <div class="row">
                     <div th:each="subscribed : ${account.subscribedAccounts}" th:if="${!subscribed.isPrivate}"  class="col-12 col-md-4 ">
@@ -296,9 +295,8 @@
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="tab-content" id="walletHistoryTabContentTabContent" style="min-height:unset;">
-            <div class="tab-pane fade" id="walletHistoryContent" role="tabpanel" th:classappend="${activeTab} == 'walletHistory' ? ' show active' : ''" aria-labelledby="wallet-history-tab">
+
+            <div class="tab-pane fade" id="walletHistoryContent" role="tabpanel" aria-labelledby="wallet-history-tab" th:classappend="${activeTab} == 'wallet' ? ' show active' : ''">
                 <div class="row m-3 align-items-center wallet-history-row">
                     <div class="col text-center">
                         <h3 class="mb-0 wallet-history-title">Wallet History</h3>
@@ -370,22 +368,15 @@
                             </div>
                         </div>
                     </div>
-                    <div id="pageInfo"
-                         th:data-current-page="${currentPage}"
-                         th:data-total-pages="${totalPages}"
-                         th:data-total-elements="${totalElements}"
-                         style="display: none;">
-                    </div>
-                    <div th:insert="~{fragments/pagination :: pagination(${currentPage}, ${totalPages}, ${baseUrl})}"></div>
-                    <script th:inline="javascript">
-                        /*<![CDATA[*/
-                        const baseCount = 6;
-                        const mediumWindowCount = 4;
-                        const smallWindowCount = 2;
-                        /*]]>*/
-                    </script>
-                    <script th:src="@{/javascript/paginationPageCalculation.js}"></script>
                 </div>
+
+                <div id="pageInfo"
+                     th:data-current-page="${currentPage}"
+                     th:data-total-pages="${totalPages}"
+                     th:data-total-elements="${totalElements}"
+                     style="display: none;">
+                </div>
+                <div th:insert="~{fragments/pagination :: pagination(${currentPage}, ${totalPages}, ${baseUrl})}"></div>
             </div>
         </div>
     </div>
@@ -739,6 +730,67 @@
 
 </script>
 
+<script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", function () {
+        const tabsEl = document.getElementById('displayTabs');
+        if (!tabsEl) return;
+
+        // When a tab becomes active, refresh the page
+        tabsEl.addEventListener('shown.bs.tab', (evt) => {
+            const id = evt.target?.id || '';
+            let activeTab = id;
+
+            switch (id) {
+                case 'profile-tab':
+                    activeTab = 'profile';
+                    break;
+                case 'subscribers-tab':
+                    activeTab = 'subscribers';
+                    break;
+                case 'subscribed-tab':
+                    activeTab = 'subscribed';
+                    break;
+                case 'wallet-history-tab':
+                    activeTab = 'wallet';
+                    break;
+            }
+
+            if (activeTab) {
+                const url = new URL(window.location.href);
+                url.searchParams.set('activeTab', activeTab);
+
+                if (url.toString() !== window.location.href) {
+                    window.location.replace(url.toString());
+                } else {
+                    window.location.reload();
+                }
+            }
+        }, { passive: true });
+
+        // Restore the active tab from Thymeleaf (falls back to profile)
+        const activeTab = /*[[${activeTab}]]*/ 'profile';
+        const tabId = {
+            'profile': '#profile-tab',
+            'subscribers': '#subscribers-tab',
+            'subscribed': '#subscribed-tab',
+            'wallet': '#wallet-history-tab'
+        }[activeTab] || '#profile-tab';
+
+        const trigger = document.querySelector(tabId);
+        if (trigger && !trigger.classList.contains('active')) {
+            new bootstrap.Tab(trigger).show();
+        }
+    })
+</script>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const baseCount = 10;
+    const mediumWindowCount = 8;
+    const smallWindowCount = 4;
+    /*]]>*/
+</script>
+<script th:src="@{/javascript/paginationPageCalculation.js}"></script>
 
 </body>
 </html>

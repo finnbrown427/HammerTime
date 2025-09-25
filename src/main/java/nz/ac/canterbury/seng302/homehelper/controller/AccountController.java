@@ -505,12 +505,12 @@ public class AccountController {
             return "redirect:/login";
         }
 
-        Pageable pageable = paginationService.getPageable(page, pageSize);
-        Page<Transaction> pagedTransactions;
+
         String username = authentication.getName();
         Account account = accountService.getAccountByEmail(username);
         List<Transaction> transactions = transactionService.getAllTransactions(account.getId());
-        pagedTransactions = paginationService.getPagedList(transactions, page, pageSize, pageable);
+        Pageable pageable = paginationService.getPageable(page, pageSize);
+        Page<Transaction> pagedTransactions = paginationService.getPagedList(transactions, page, pageSize, pageable);
 
         if (pagedTransactions != null) {
             page = paginationService.restrictPages(page, pagedTransactions.getTotalPages());
@@ -518,7 +518,7 @@ public class AccountController {
             pagedTransactions = paginationService.getPagedList(transactions, page, pageSize, pageable);
         }
 
-        String baseURL = "profile" + "&page=";
+        String baseURL = "profile" + "?activeTab=wallet&page=";
         if (pagedTransactions != null) {
             paginationService.calculatePagination(model, pagedTransactions, baseURL);
         }
@@ -528,17 +528,21 @@ public class AccountController {
                 "parentPage", parentPage
         ));
         model.addAttribute("activeTab", activeTab);
-        model.addAttribute("transactions", pagedTransactions);
-//        logger.info("Transaction count: {}", transactions.size());
-//                model.addAttribute("transactions", transactions.stream().map(
-//                transaction -> Map.of(
-//                        "username", transaction.getUsername() == null ? "" : transaction.getUsername(),
-//                        "amount", transaction.getAmount(),
-//                        "date", transaction.getDate(),
-//                        "time", transaction.getTime(),
-//                        "type", transaction.getType(),
-//                        "message", transaction.getMessage() == null ? "" : transaction.getMessage()))
-//                .collect(Collectors.toList()));
+
+        if (pagedTransactions == null) {
+            model.addAttribute("transactions", new ArrayList<>());
+        } else {
+            model.addAttribute("transactions", pagedTransactions.stream().map(
+                            transaction -> Map.of(
+                                    "username", transaction.getUsername() == null ? "" : transaction.getUsername(),
+                                    "amount", transaction.getAmount(),
+                                    "date", transaction.getDate(),
+                                    "time", transaction.getTime(),
+                                    "type", transaction.getType(),
+                                    "message", transaction.getMessage() == null ? "" : transaction.getMessage()))
+                    .collect(Collectors.toList()));
+        }
+
         model.addAttribute("transactionTypes", TransactionType.values());
         model.addAttribute("account", account);
         model.addAttribute("isUserStreaming", streamService.isUserStreaming(account.getId()));
