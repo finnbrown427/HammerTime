@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.entity.Transaction;
+import nz.ac.canterbury.seng302.homehelper.entity.TransactionType;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validation.*;
 import org.slf4j.Logger;
@@ -38,6 +39,7 @@ import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 
 /**
@@ -495,7 +497,16 @@ public class AccountController {
         Account account = accountService.getAccountByEmail(username);
         List<Transaction> transactions = transactionService.getAllTransactions(account.getId());
         logger.info("Transaction count: {}", transactions.size());
-        model.addAttribute("transactions", transactions);
+                model.addAttribute("transactions", transactions.stream().map(
+                transaction -> Map.of(
+                        "username", transaction.getUsername() == null ? "" : transaction.getUsername(),
+                        "amount", transaction.getAmount(),
+                        "date", transaction.getDate(),
+                        "time", transaction.getTime(),
+                        "type", transaction.getType(),
+                        "message", transaction.getMessage() == null ? "" : transaction.getMessage()))
+                .collect(Collectors.toList()));
+        model.addAttribute("transactionTypes", TransactionType.values());
         model.addAttribute("account", account);
         model.addAttribute("isUserStreaming", streamService.isUserStreaming(account.getId()));
         model.addAttribute("accountBalance", account.getWalletBalance());
