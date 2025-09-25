@@ -96,7 +96,7 @@ public class TransactionService {
      * @return List of matching transactions
      */
     public List<Transaction> getFilteredTransactions (Long accountId, TransactionType transactionType, String dateRange) {
-        return transactionRepository.findByAccountAndTypeAndDate(accountId, transactionType); //TODO Add dates here
+        return transactionRepository.findByAccountAndTransactionTypeAndDateRange(accountId, transactionType); //TODO Add dates here
     }
 
 }

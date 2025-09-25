@@ -149,7 +149,7 @@ public class WalletController {
 
         List<Transaction> transactionList = transactionService.getFilteredTransactions(accountID, selectedTransactionType, dateRange); //TODO Change date range here and in method
         ResponseEntity<String> response = new ResponseEntity<>(HttpStatus.OK);
-
+        logger.info("{},", transactionList);
         // TODO Still need to do something with the list of transactions
         return response;
     }
