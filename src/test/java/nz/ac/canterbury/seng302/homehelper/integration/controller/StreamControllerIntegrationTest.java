@@ -9,10 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.LivestreamState;
-import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.StreamService;
-import nz.ac.canterbury.seng302.homehelper.service.AccountService;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,10 +46,12 @@ public class StreamControllerIntegrationTest {
     private static final String EMPTY_INPUT = "";
 
     private static final String TEST_EMAIL = "test@example.com";
+    private static final String STREAMER_EMAIL = "streamer@example.com";
     public static final String FNAME = "bob";
     public static final String LNAME = "bobson";
     public static final String PASSWORD = "password";
     public static final String USERNAME = "test";
+    public static final String KAICENAT = "kai";
     public static final String TITLE = "Test";
     public static final String DESCRIPTION = "This is a test livestream for renovation records.";
     public static final String GENRE = "Other";
@@ -70,6 +69,12 @@ public class StreamControllerIntegrationTest {
 
     @MockBean
     private TagService tagService;
+
+    @MockBean private AuthenticationService authenticationService;
+
+    @MockBean private EmailService emailService;
+
+    @MockBean private TransactionService transactionService;
 
     @Autowired
     private StreamController streamController;
@@ -93,6 +98,9 @@ public class StreamControllerIntegrationTest {
         doReturn(ResponseEntity.ok(mockResponseBody))
                 .when(agoraTokenController)
                 .generateTokenGet(anyString(), anyInt(), anyString(), anyInt());
+
+        org.springframework.test.util.ReflectionTestUtils
+                .setField(streamController, "appBaseUrl", "http://localhost:8080");
     }
 
     @Test
@@ -303,7 +311,7 @@ public class StreamControllerIntegrationTest {
                         .param("streamId", String.valueOf(streamId))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/main"));
+                .andExpect(redirectedUrl("/discoverLivestream"));
     }
 
     @Test
@@ -321,7 +329,7 @@ public class StreamControllerIntegrationTest {
                         .session(session)
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/main"));
+                .andExpect(redirectedUrl("/discoverLivestream"));
 
         assertEquals("Recording stopped successfully.", session.getAttribute("mainBannerMessage"));
 
@@ -683,5 +691,145 @@ public class StreamControllerIntegrationTest {
                 .andExpect(status().isOk());
 
         verify(streamService, times(1)).addChatMessage(eq(livestream), eq(account), eq(message));
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testDonateMessage_ValidDonation_SuccessfullySentAndHighlightedInChat() throws Exception {
+        long streamId = 1L;
+        long donationAmount = 10;
+        String donationMessage = "Great stream!";
+
+        Account streamerAccount = new Account(STREAMER_EMAIL, FNAME, LNAME, PASSWORD, KAICENAT);
+        Account mockAccount = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
+        mockAccount.setId(1L);
+
+        Livestream livestream = new Livestream();
+        livestream.setId(streamId);
+        livestream.setAccount(streamerAccount);
+        livestream.setIsActive(LivestreamState.ACTIVE);
+        livestream.setDonationsEnabled(true);
+
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(TEST_EMAIL)).thenReturn(mockAccount);
+        when(streamService.getStreamById(streamId)).thenReturn(livestream);
+
+        mockMvc.perform(post("/donate")
+                        .param("streamId", String.valueOf(streamId))
+                        .param("amount", String.valueOf(donationAmount))
+                        .param("message", donationMessage)
+                        .with(csrf()))
+                .andExpect(status().isOk());
+
+        verify(accountService).updateWalletBalance(mockAccount.getId(), -donationAmount * 100);
+        verify(streamService).addDonationToStream(streamId, donationAmount, donationMessage, mockAccount);
+
+        String expectedChatMessage = mockAccount.getUsername() + " donated $" + donationAmount + " to streamer! \n\"" + donationMessage + "\"";
+        verify(streamService).addChatMessage(livestream, mockAccount, expectedChatMessage, true);
+    }
+
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void avCheck_happyPath_sendsEmailsAndRedirects() throws Exception {
+        long streamId = 33L;
+        long accountId = 100L;
+
+        when(authenticationService.checkUserAuthAndRole(any(), eq("ROLE_CONFIRMED"))).thenReturn(true);
+
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        Account acc = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
+        acc.setId(accountId);
+        acc.setIsPrivate(false);
+        when(accountService.getAccountByEmail(TEST_EMAIL)).thenReturn(acc);
+        when(accountService.getAccountById(accountId)).thenReturn(acc);
+
+        when(streamService.isUserStreaming(accountId)).thenReturn(false);
+
+        Livestream stream = new Livestream();
+        stream.setId(streamId);
+        stream.setIsActive(LivestreamState.ACTIVE);
+        when(streamService.getStreamById(streamId)).thenReturn(stream);
+
+        Account sub1 = new Account("bob@example.com", "Bob", "M", "P4$$", "bob");
+        Account sub2 = new Account("chris@example.com", "Chris", "J", "P4$$", "chris");
+        when(accountService.getAccountSubscribers(accountId)).thenReturn(List.of(sub1, sub2));
+
+        mockMvc.perform(post("/stream/check")
+                        .param("streamId", String.valueOf(streamId))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/stream/" + streamId));
+
+
+        verify(streamService).startStream(streamId);
+
+        String expectedLink = "http://localhost:8080/stream/watch/" + streamId;
+        verify(emailService).sendStreamNotificationEmail("bob@example.com", stream, USERNAME, expectedLink);
+        verify(emailService).sendStreamNotificationEmail("chris@example.com", stream, USERNAME, expectedLink);
+        verifyNoMoreInteractions(emailService);
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void avCheck_noSubscribers_noEmails_StillRedirects() throws Exception {
+        long streamId = 44L;
+        long accountId = 200L;
+
+        when(authenticationService.checkUserAuthAndRole(any(), eq("ROLE_CONFIRMED"))).thenReturn(true);
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+
+        Account acc = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
+        acc.setId(accountId);
+        acc.setIsPrivate(false);
+        when(accountService.getAccountByEmail(TEST_EMAIL)).thenReturn(acc);
+        when(accountService.getAccountById(accountId)).thenReturn(acc);
+
+        when(streamService.isUserStreaming(accountId)).thenReturn(false);
+        when(accountService.getAccountSubscribers(accountId)).thenReturn(List.of());
+
+        Livestream stream = new Livestream();
+        stream.setId(streamId);
+        stream.setIsActive(LivestreamState.ACTIVE);
+        when(streamService.getStreamById(streamId)).thenReturn(stream);
+
+        mockMvc.perform(post("/stream/check")
+                        .param("streamId", String.valueOf(streamId))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/stream/" + streamId));
+
+        verify(emailService, never()).sendStreamNotificationEmail(anyString(), any(), anyString(), anyString());
+    }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void avCheck_userAlreadyStreaming_redirectsToActiveStream_skipsEmails() throws Exception {
+        long streamId = 22L;
+        long accountId = 100L;
+
+        when(authenticationService.checkUserAuthAndRole(any(), eq("ROLE_CONFIRMED"))).thenReturn(true);
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+
+        Account acc = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
+        acc.setId(accountId);
+        acc.setIsPrivate(false);
+        when(accountService.getAccountByEmail(TEST_EMAIL)).thenReturn(acc);
+        when(accountService.getAccountById(accountId)).thenReturn(acc);
+
+        when(streamService.isUserStreaming(accountId)).thenReturn(true);
+        Livestream active = new Livestream();
+        active.setId(777L);
+        active.setIsActive(LivestreamState.ACTIVE);
+        when(streamService.getStreamByAccountId(accountId)).thenReturn(active);
+
+        mockMvc.perform(post("/stream/check")
+                        .param("streamId", String.valueOf(streamId))
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/stream/777"));
+
+        verify(emailService, never()).sendStreamNotificationEmail(anyString(), any(), anyString(), anyString());
+        verify(streamService, never()).startStream(anyLong());
     }
 }

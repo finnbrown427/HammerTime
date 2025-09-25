@@ -33,6 +33,17 @@
             <div id="livestreamBox" class="livestream_space mb-3">
                 <video style="width: 100%; height: auto; object-fit: contain;" id="videoPreview" autoplay muted
                        playsinline></video>
+                <div id="loading-overlay" style="
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                    position:absolute;
+                    top:0; left:0; right:0; bottom:0;
+                    background:rgba(0,0,0,0.6);
+                    z-index:20;
+                ">
+                    <div class="spinner"></div>
+                </div>
                 <div th:replace="~{fragments/donation-overlay.html :: donation-overlay}"></div>
                 <div id="livestream-paused" style="display: none" class="paused-overlay">
                     Livestream Paused
@@ -190,7 +201,7 @@
                     </div>
                     <div class="modal-footer justify-content-between">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <form id="endStreamForm" th:action="@{/stream/stop}" onclick="stopStreaming()" method="post" style="display: inline;">
+                        <form id="endStreamForm" th:action="@{/stream/stop}" method="post" style="display: inline;">
                             <input type="hidden" name="streamId" th:value="${streamId}"/>
                             <button type="submit" class="btn btn-danger">Stop Recording</button>
                         </form>
@@ -200,7 +211,7 @@
         </div>
     </div>
 </div>
-    <div th:insert="~{fragments/liveChat :: liveChat}" th:remove="tag"></div>
+<div th:insert="~{fragments/liveChat :: liveChat}" th:remove="tag"></div>
 
     <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script th:inline="javascript">
@@ -214,6 +225,7 @@
 </script>
 <!-- JavaScript to toggle the search form visibility -->
 <script th:src="@{/javascript/searchBar.js}"> </script>
+<script type="module" th:src="@{/javascript/livestreamThumbnails.js}"></script>
 <script type="module" th:src="@{/javascript/streaming.js}"></script>
 
 <script th:src="@{/javascript/livechat.js}"></script>
@@ -223,7 +235,7 @@
 
         chatMessages.forEach(message => {
             // Check if sender exists to avoid errors
-            displayChatMessage(message.username, message.message, message.timestamp, message.profilePic);
+            displayChatMessage(message.username, message.message, message.timestamp, message.profilePic, message.donation);
         });
     });
 </script>
@@ -253,9 +265,13 @@
     let streamInputLossPath = /*[[@{/stream}]]*/ '';
     streamInputLossPath += "/" + streamId;
 
-    const isLivestreamErrored = /*[[${livestream.isErrored}]]*/ false;
+    let getLivestreamStatusPath = /*[[@{/stream}]]*/ '';
+    getLivestreamStatusPath += "/" + streamId + "/status";
 
-    const liveStreamActiveStatus = /*[[${livestream.isActive.getValue()}]]*/ 0;
+    const livestreamId = /*[[${livestream.id}]]*/ 0;
+    const uploadImageURL = /*[[@{/uploadThumbnail}]]*/ '';
+    
+    window.isLivestreamErrored = /*[[${livestream.isErrored}]]*/ false;
 </script>
 
 </body>

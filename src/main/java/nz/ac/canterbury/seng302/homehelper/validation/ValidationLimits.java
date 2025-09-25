@@ -26,4 +26,6 @@ public class ValidationLimits {
     public static final int MAX_USERNAME_LENGTH = 32;
 
     public static final int MAX_CHAT_MESSAGE_LENGTH = 300;
+
+    public static final int MAX_DONATION_MESSAGE_LENGTH = 512;
 }
