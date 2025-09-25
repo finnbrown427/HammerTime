@@ -8,15 +8,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const searchButton = document.getElementById("searchButton");
     const closeSearch = document.getElementById("closeSearch");
     const searchForm = document.getElementById("searchForm");
-    const homeHelperLogo = document.getElementById("homeHelperLogo");
+    const hammerTimeLogo = document.getElementById("hammerTimeLogo");
     const searchInput = searchForm ? searchForm.querySelector("input") : null;
 
     const updateLogoVisibility = () => {
-        if (homeHelperLogo) {
+        if (hammerTimeLogo) {
             if (window.innerWidth < LARGE_SCREEN_SIZE && !searchForm.classList.contains("d-none")) {
-                homeHelperLogo.classList.add("d-none");
+                hammerTimeLogo.classList.add("d-none");
             } else {
-                homeHelperLogo.classList.remove("d-none");
+                hammerTimeLogo.classList.remove("d-none");
             }
         }
     };

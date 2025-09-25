@@ -1,7 +1,7 @@
 {
   "name": "team-700",
   "version": "1.0.0",
-  "description": "Welcome to Home Helper! This is a basic project using ```gradle```, ```Spring Boot```, ```Thymeleaf```, and ```GitLab CI```.",
+  "description": "Welcome to HammerTime! This is a basic project using ```gradle```, ```Spring Boot```, ```Thymeleaf```, and ```GitLab CI```.",
   "main": "index.js",
   "scripts": {
     "test": "jest",
