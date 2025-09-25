@@ -460,8 +460,9 @@
 
 </script>
 <script th:inline="javascript">
+    const accountId = /*[[${account.getId()}]]*/ null;
+
     document.addEventListener("DOMContentLoaded", function () {
-        const accountId = /*[[${account.getId()}]]*/ null;
         const subscribeButton = document.getElementById("subscribe-button");
         if (subscribeButton) {
             subscribeButton.addEventListener("click", function () {
@@ -489,10 +490,9 @@
             })
         }
     })
-</script>
 
-<script th:inline="javascript">
     const filterHistoryURL = /*[[@{/filterWalletHistory}]]*/ '';
+
 
     function filterWalletHistory() {
         const transactionType = document.getElementById("transactionTypeFilter").value
@@ -504,6 +504,7 @@
                 'X-CSRF-TOKEN':csrf_token
             },
             body: new URLSearchParams({
+                accountId: accountId,
                 tType: transactionType,
                 dateRange: "TODO"
             })

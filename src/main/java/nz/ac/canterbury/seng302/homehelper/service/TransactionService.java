@@ -87,5 +87,16 @@ public class TransactionService {
         return  transactionRepository.findByAccountId(accountId);
     }
 
+    /**
+     * Call the repository to get all transactions associated with account only matching the
+     * given transaction type and given date range
+     * @param accountId id of account's transactions to retrieve
+     * @param transactionType enum value of transaction
+     * @param dateRange startDate to endDate to filter by
+     * @return List of matching transactions
+     */
+    public List<Transaction> getFilteredTransactions (Long accountId, TransactionType transactionType, String dateRange) {
+        return transactionRepository.findByAccountAndTypeAndDate(accountId, transactionType); //TODO Add dates here
+    }
 
 }

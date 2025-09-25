@@ -14,4 +14,14 @@ public enum TransactionType {
     public int getValue() {
         return value;
     }
+
+    public static TransactionType fromInt(int value) {
+        for (TransactionType type : TransactionType.values()) {
+            if (type.getValue() == value) {
+                return type;
+            }
+        }
+        throw new IllegalArgumentException("Invalid TransactionType value: " + value);
+    }
+
 }

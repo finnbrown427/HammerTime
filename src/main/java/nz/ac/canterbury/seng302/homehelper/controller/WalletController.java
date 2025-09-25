@@ -3,6 +3,7 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.Transaction;
 import nz.ac.canterbury.seng302.homehelper.entity.TransactionType;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.AuthenticationService;
@@ -17,6 +18,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
+
+import java.util.List;
+import java.util.Objects;
 
 
 /** * Controller for handling wallet-related requests.
@@ -119,14 +123,34 @@ public class WalletController {
 
     /**
      * endPoint for the filtering wallet history
-     * @param tType type of transaction to filter by
+     * @param accountID id of account to search for
+     * @param tType int representing transaction to filter by in range [-1, 2] inclusive
      * @param dateRange dateRange to filter by   //TODO Change this from string to proper datatype
      * @return response
      */
     @PostMapping("/filterWalletHistory")
-    public ResponseEntity<String> filterWalletHistory (@RequestParam("tType") TransactionType tType, @RequestParam("dateRange") String dateRange) {
+    public ResponseEntity<String> filterWalletHistory (@RequestParam("accountId") Long accountID,
+                                                       @RequestParam("tType") int tType,
+                                                       @RequestParam("dateRange") String dateRange) {
         logger.info("POST /filterWalletHistory");
+
+        TransactionType selectedTransactionType;
+        try {
+             selectedTransactionType = TransactionType.fromInt(tType);
+        } catch (IllegalArgumentException e) {
+            selectedTransactionType = null;
+        }
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        Account account = accountService.getAccountByEmail(username);
+        if (!Objects.equals(account.getId(), accountID)) {
+            return ResponseEntity.status(403).build();
+        }
+
+        List<Transaction> transactionList = transactionService.getFilteredTransactions(accountID, selectedTransactionType, dateRange); //TODO Change date range here and in method
         ResponseEntity<String> response = new ResponseEntity<>(HttpStatus.OK);
+
+        // TODO Still need to do something with the list of transactions
         return response;
     }
 
