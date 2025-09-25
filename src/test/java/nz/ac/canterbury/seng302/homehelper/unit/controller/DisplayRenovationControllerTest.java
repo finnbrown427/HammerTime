@@ -38,7 +38,69 @@ public class DisplayRenovationControllerTest {
     private static TaskService taskServiceSpy;
     private static final long accountId = 1L;
 
+    private static final String ROLE_CONFIRMED = "ROLE_CONFIRMED";
 
+    private static final String EMAIL_USER = "user@example.com";
+    private static final String USER_PASSWORD = "pw";
+
+    private static final String QUERY = "kitchen";
+    private static final String TAG_1 = "modern";
+    private static final String TAG_2 = "2024";
+    private static final List<String> TAGS = List.of(TAG_1, TAG_2);
+
+    private static final String ACTIVE_TAB_USERS = "users";
+
+    private static final String VIEW_RENOVATION_RESULTS = "renovationSearchResultsPage";
+
+    private static final String RENO_OWNER_EMAIL = "bob@example.com";
+    private static final String RENO_OWNER_FIRST = "bob";
+    private static final String RENO_OWNER_LAST = "example";
+    private static final String RENO_OWNER_PASSWORD = "P$$$word";
+    private static final String RENO_OWNER_USERNAME = "bobbio";
+
+    private static final String JANE_EMAIL = "jane@example.com";
+    private static final String JANE_FIRST = "jane";
+    private static final String JANE_LAST = "bingo";
+    private static final String JANE_PASSWORD = "P$$$word";
+    private static final String JANE_USERNAME = "bingolingo";
+
+    private static final int TOTAL_RECORDS = 22;
+    private static final int TOTAL_USERS = 37;
+
+    private static final String ENCODED_QUERY = "kitchen";
+    private static final String ENCODED_TAGS_PART = "&tags=" + TAG_1 + "&tags=" + TAG_2;
+
+    private static final String RECORD_BASE_URL = "/renovationSearchResultsPage?record=base";
+    private static final String USERS_BASE_URL  = "/renovationSearchResultsPage?users=base";
+
+    private static final String ATTR_IS_SEARCHING = "isSearching";
+    private static final String ATTR_QUERY = "query";
+    private static final String ATTR_TAGS = "tags";
+    private static final String ATTR_ACTIVE_TAB = "activeTab";
+
+    private static final String ATTR_RECORDS = "records";
+    private static final String ATTR_RECORD_CURRENT_PAGE = "recordCurrentPage";
+    private static final String ATTR_RECORD_TOTAL_PAGES = "recordTotalPages";
+    private static final String ATTR_RECORD_BASE_URL = "recordBaseUrl";
+
+    private static final String ATTR_PAGED_USERS = "pagedUsers";
+    private static final String ATTR_USERS_CURRENT_PAGE = "usersCurrentPage";
+    private static final String ATTR_USERS_TOTAL_PAGES = "usersTotalPages";
+    private static final String ATTR_USERS_BASE_URL = "usersBaseUrl";
+
+    private static final String ATTR_RECORD_PAGE_SIZE = "recordPageSize";
+    private static final String ATTR_USER_PAGE_SIZE = "userPageSize";
+    private static final String ATTR_PARENT_PAGE = "parentPage";
+
+    private static final String SESSION_SEARCH_CONTEXT = "searchContext";
+    private static final String CTX_QUERY = "query";
+    private static final String CTX_TAGS = "tags";
+    private static final String CTX_ACTIVE_TAB = "activeTab";
+    private static final String CTX_PARENT_PAGE = "parentPage";
+    private static final String CTX_RECORD_PAGE = "recordPage";
+    private static final String CTX_RECORD_PAGE_SIZE = "recordPageSize";
+    private static final String CTX_USER_PAGE = "userPage";
+    private static final String CTX_USER_PAGE_SIZE = "userPageSize";
 
     private static final String RENOVATION_NAME = "House 2";
     private static final String OLD_DESCRIPTION = "Old description";
@@ -194,109 +256,116 @@ public class DisplayRenovationControllerTest {
     void showSearchResults_happyPath_populatesModelAndSessionAndRendersTemplate() {
         when(authenticationServiceMock.checkUserAuthAndRole(
                 any(Authentication.class),
-                eq("ROLE_CONFIRMED")
+                eq(ROLE_CONFIRMED)
         )).thenReturn(true);
 
         // Authenticated user with ROLE_CONFIRMED
         var auth = new UsernamePasswordAuthenticationToken(
-                "user@example.com",
-                "pw",
-                List.of(new SimpleGrantedAuthority("ROLE_CONFIRMED"))
+                EMAIL_USER,
+                USER_PASSWORD,
+                List.of(new SimpleGrantedAuthority(ROLE_CONFIRMED))
         );
         SecurityContextHolder.getContext().setAuthentication(auth);
 
         // User inputs
-        String query = "kitchen";
-        List<String> tags = List.of("modern", "2024");
         int recordPage = 2, recordPageSize = 9, userPage = 3, userPageSize = 12, parentPage = 5;
-        String activeTab = "users";
+        String activeTab = ACTIVE_TAB_USERS;
 
         Account acc = mock(Account.class);
-        when(accountServiceSpy.getCurrentUserEmail()).thenReturn("user@example.com");
-        when(accountServiceSpy.getAccountByEmail("user@example.com")).thenReturn(acc);
+        when(accountServiceSpy.getCurrentUserEmail()).thenReturn(EMAIL_USER);
+        when(accountServiceSpy.getAccountByEmail(EMAIL_USER)).thenReturn(acc);
         when(acc.getId()).thenReturn(accountId);
 
-        Account renoOwner = new Account("bob@example.com","bob","example","P$$$word","bobbio");
+        Account renoOwner = new Account(
+                RENO_OWNER_EMAIL, RENO_OWNER_FIRST, RENO_OWNER_LAST, RENO_OWNER_PASSWORD, RENO_OWNER_USERNAME
+        );
 
-        // Make some fake data
+        // Fake data
         var recordList = List.of(
                 new RenovationRecord("Mansion","wdwd",null, renoOwner, null),
-                new RenovationRecord("Mansion","wdwd",null, renoOwner, null));
-        Page<RenovationRecord> recordPageResult = new PageImpl<>(recordList, PageRequest.of(recordPage - 1, recordPageSize), 22);
+                new RenovationRecord("Mansion","wdwd",null, renoOwner, null)
+        );
+        Page<RenovationRecord> recordPageResult =
+                new PageImpl<>(recordList, PageRequest.of(recordPage - 1, recordPageSize), TOTAL_RECORDS);
 
         var paginationResult = new DisplayRenovationsService.PaginationResult(
                 recordPage, userPage, recordPageSize, userPageSize, recordPageResult
         );
         when(displayRenovationsServiceSpy.paginateRenovations(
-                accountId, query, tags, recordPage, recordPageSize, userPage, userPageSize
+                accountId, QUERY, TAGS, recordPage, recordPageSize, userPage, userPageSize
         )).thenReturn(paginationResult);
 
-        Page<Account> usersPage = new PageImpl<>(List.of(new Account("bob@example.com","bob","example","P$$$word","bobbio")
-                , new Account("jane@example.com","jane","bingo","P$$$word","bingolingo")), PageRequest.of(userPage - 1, userPageSize), 37);
-        when(displayRenovationsServiceSpy.getUsersPageResult(query, userPage, userPageSize))
+        Page<Account> usersPage = new PageImpl<>(
+                List.of(
+                        new Account(RENO_OWNER_EMAIL, RENO_OWNER_FIRST, RENO_OWNER_LAST, RENO_OWNER_PASSWORD, RENO_OWNER_USERNAME),
+                        new Account(JANE_EMAIL, JANE_FIRST, JANE_LAST, JANE_PASSWORD, JANE_USERNAME)
+                ),
+                PageRequest.of(userPage - 1, userPageSize),
+                TOTAL_USERS
+        );
+        when(displayRenovationsServiceSpy.getUsersPageResult(QUERY, userPage, userPageSize))
                 .thenReturn(usersPage);
 
-        // Mock service building urls
-        var enc = new DisplayRenovationsService.EncodedQueryAndTags("kitchen", "&tags=modern&tags=2024");
-        when(displayRenovationsServiceSpy.encodeQueryAndBuildTagsPart(query, tags)).thenReturn(enc);
+        // Mock service building URLs
+        var enc = new DisplayRenovationsService.EncodedQueryAndTags(ENCODED_QUERY, ENCODED_TAGS_PART);
+        when(displayRenovationsServiceSpy.encodeQueryAndBuildTagsPart(QUERY, TAGS)).thenReturn(enc);
 
         when(displayRenovationsServiceSpy.buildRecordBaseUrl(
                 enc.encodedQuery(), enc.tagsPart(), userPage, userPageSize, parentPage
-        )).thenReturn("/renovationSearchResultsPage?record=base");
+        )).thenReturn(RECORD_BASE_URL);
 
         when(displayRenovationsServiceSpy.buildUsersBaseUrl(
                 enc.encodedQuery(), enc.tagsPart(), recordPage, recordPageSize, parentPage
-        )).thenReturn("/renovationSearchResultsPage?users=base");
+        )).thenReturn(USERS_BASE_URL);
 
         Model model = new ConcurrentModel();
         MockHttpSession session = new MockHttpSession();
 
         String view = displayRenovationsController.showSearchResults(
-                query, tags,
+                QUERY, TAGS,
                 recordPage, recordPageSize,
                 userPage, userPageSize,
                 activeTab, parentPage,
                 session, model
         );
 
-        assertEquals("renovationSearchResultsPage", view);
+        assertEquals(VIEW_RENOVATION_RESULTS, view);
 
         verify(displayRenovationsServiceSpy).calculateRenovationRecordPagination(
-                eq(model), eq(recordPageResult), eq("/renovationSearchResultsPage?record=base")
+                eq(model), eq(recordPageResult), eq(RECORD_BASE_URL)
         );
 
-        // Assert all model attributes are as expected
+        // Model assertions
+        assertTrue((Boolean) model.getAttribute(ATTR_IS_SEARCHING));
+        assertEquals(QUERY, model.getAttribute(ATTR_QUERY));
+        assertEquals(TAGS, model.getAttribute(ATTR_TAGS));
+        assertEquals(activeTab, model.getAttribute(ATTR_ACTIVE_TAB));
 
-        assertEquals(true, model.getAttribute("isSearching"));
-        assertEquals(query, model.getAttribute("query"));
-        assertEquals(tags, model.getAttribute("tags"));
-        assertEquals(activeTab, model.getAttribute("activeTab"));
+        assertSame(recordPageResult, model.getAttribute(ATTR_RECORDS));
+        assertEquals(recordPage, model.getAttribute(ATTR_RECORD_CURRENT_PAGE));
+        assertEquals(Math.max(recordPageResult.getTotalPages(), 1), model.getAttribute(ATTR_RECORD_TOTAL_PAGES));
+        assertEquals(RECORD_BASE_URL, model.getAttribute(ATTR_RECORD_BASE_URL));
 
-        assertSame(recordPageResult, model.getAttribute("records"));
-        assertEquals(recordPage, model.getAttribute("recordCurrentPage"));
-        assertEquals(Math.max(recordPageResult.getTotalPages(), 1), model.getAttribute("recordTotalPages"));
-        assertEquals("/renovationSearchResultsPage?record=base", model.getAttribute("recordBaseUrl"));
+        assertSame(usersPage, model.getAttribute(ATTR_PAGED_USERS));
+        assertEquals(userPage, model.getAttribute(ATTR_USERS_CURRENT_PAGE));
+        assertEquals(Math.max(usersPage.getTotalPages(), 1), model.getAttribute(ATTR_USERS_TOTAL_PAGES));
+        assertEquals(USERS_BASE_URL, model.getAttribute(ATTR_USERS_BASE_URL));
 
-        assertSame(usersPage, model.getAttribute("pagedUsers"));
-        assertEquals(userPage, model.getAttribute("usersCurrentPage"));
-        assertEquals(Math.max(usersPage.getTotalPages(), 1), model.getAttribute("usersTotalPages"));
-        assertEquals("/renovationSearchResultsPage?users=base", model.getAttribute("usersBaseUrl"));
-
-        assertEquals(recordPageSize, model.getAttribute("recordPageSize"));
-        assertEquals(userPageSize, model.getAttribute("userPageSize"));
-        assertEquals(parentPage, model.getAttribute("parentPage"));
+        assertEquals(recordPageSize, model.getAttribute(ATTR_RECORD_PAGE_SIZE));
+        assertEquals(userPageSize, model.getAttribute(ATTR_USER_PAGE_SIZE));
+        assertEquals(parentPage, model.getAttribute(ATTR_PARENT_PAGE));
 
         @SuppressWarnings("unchecked")
-        Map<String, Object> ctx = (Map<String, Object>) session.getAttribute("searchContext");
+        Map<String, Object> ctx = (Map<String, Object>) session.getAttribute(SESSION_SEARCH_CONTEXT);
         assertNotNull(ctx);
-        assertEquals(query, ctx.get("query"));
-        assertEquals(tags, ctx.get("tags"));
-        assertEquals("users", ctx.get("activeTab"));
-        assertEquals(parentPage, ctx.get("parentPage"));
-        assertEquals(recordPage, ctx.get("recordPage"));
-        assertEquals(recordPageSize, ctx.get("recordPageSize"));
-        assertEquals(userPage, ctx.get("userPage"));
-        assertEquals(userPageSize, ctx.get("userPageSize"));
+        assertEquals(QUERY, ctx.get(CTX_QUERY));
+        assertEquals(TAGS, ctx.get(CTX_TAGS));
+        assertEquals(ACTIVE_TAB_USERS, ctx.get(CTX_ACTIVE_TAB));
+        assertEquals(parentPage, ctx.get(CTX_PARENT_PAGE));
+        assertEquals(recordPage, ctx.get(CTX_RECORD_PAGE));
+        assertEquals(recordPageSize, ctx.get(CTX_RECORD_PAGE_SIZE));
+        assertEquals(userPage, ctx.get(CTX_USER_PAGE));
+        assertEquals(userPageSize, ctx.get(CTX_USER_PAGE_SIZE));
     }
 
     @Test

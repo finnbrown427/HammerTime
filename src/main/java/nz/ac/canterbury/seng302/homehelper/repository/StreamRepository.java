@@ -31,6 +31,4 @@ public interface StreamRepository extends CrudRepository<Livestream, Long> {
 
     boolean existsByIdAndIsActive(long id, LivestreamState isActive);
 
-
-
 }

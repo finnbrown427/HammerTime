@@ -11,6 +11,9 @@ import org.springframework.web.util.UriUtils;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+/**
+ * Service to assist display renovations and their details
+ */
 @Service
 public class DisplayRenovationsService {
     private final int DEFAULT_PAGE_SIZE = 9;
