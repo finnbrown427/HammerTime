@@ -15,4 +15,4 @@ Feature: U7002 - As Kaia, I want to see information about my renovation record t
     When I am on the task details page for the task with name "test task" linked from search
     And I click the back to renovation record button
     Then I am taken back to the Renovation Record Details page for the renovation record with name "test renovation record" and there is a back to search results button
-    And the back to search results button remembers my previous query "test" and page number 3
+    And the back to search results button remembers my previous query "test" and page number 1

@@ -14,8 +14,10 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.ui.ConcurrentModel;
 import org.springframework.ui.Model;
 
@@ -31,6 +33,7 @@ public class DisplayRenovationControllerTest {
     private static DisplayRenovationsController displayRenovationsController;
     private static AccountService accountServiceSpy;
     private static DisplayRenovationsService displayRenovationsServiceSpy;
+    private static AuthenticationService authenticationServiceMock;
     private static TagService tagServiceSpy;
     private static TaskService taskServiceSpy;
     private static final long accountId = 1L;
@@ -58,6 +61,8 @@ public class DisplayRenovationControllerTest {
         tagServiceSpy                = Mockito.mock(TagService.class);
         taskServiceSpy               = Mockito.mock(TaskService.class);
         displayRenovationsServiceSpy = Mockito.mock(DisplayRenovationsService.class);
+        authenticationServiceMock    = Mockito.mock(AuthenticationService.class);   // ✅ create mock
+
 
         displayRenovationsController = new DisplayRenovationsController(
                 renovationRecordServiceSpy,
@@ -66,6 +71,13 @@ public class DisplayRenovationControllerTest {
                 tagServiceSpy,
                 taskServiceSpy
         );
+        ReflectionTestUtils.setField(
+                displayRenovationsController, "authenticationService", authenticationServiceMock);
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void clearContext() {
+        SecurityContextHolder.clearContext();
     }
 
 
@@ -180,6 +192,11 @@ public class DisplayRenovationControllerTest {
 
     @Test
     void showSearchResults_happyPath_populatesModelAndSessionAndRendersTemplate() {
+        when(authenticationServiceMock.checkUserAuthAndRole(
+                any(Authentication.class),
+                eq("ROLE_CONFIRMED")
+        )).thenReturn(true);
+
         // Authenticated user with ROLE_CONFIRMED
         var auth = new UsernamePasswordAuthenticationToken(
                 "user@example.com",

@@ -371,6 +371,31 @@ public class DisplayRenovationsController {
         return ResponseEntity.ok("Tag removed successfully!");
     }
 
+    /**
+     * Handles GET requests for the renovation search results page.
+     * <p>
+     * This controller method retrieves and displays renovation records and user results
+     * based on the provided search parameters, including query text, tags, pagination
+     * settings for both records and users, and the currently active results tab.
+     * </p>
+     *
+     * @param query        Optional search query string to filter renovation records by title,
+     *                     description, or other searchable fields.
+     * @param tags         Optional list of tags used to filter renovation records.
+     * @param recordPage   The current page number for renovation record results. Defaults to the first page.
+     * @param recordPageSize The number of renovation records to display per page.
+     * @param userPage     The current page number for user results (if the "users" tab is active).
+     *                     Defaults to the first page.
+     * @param userPageSize The number of users to display per page. Defaults to
+     * @param activeTab    The currently active tab in the UI (e.g., "renovations" or "users").
+     *                     Determines which type of results to prioritize for display.
+     * @param parentPage   The page number of the parent view that navigated to this results page.
+     *                     Useful for returning back to the correct context. Defaults to 1.
+     * @param session      The HTTP session, used to store or retrieve user-specific state
+     * @param model        The Spring used to pass attributes to the Thymeleaf view.
+     *
+     * @return The name of the Thymeleaf template to render (typically "renovationSearchResultsPage").
+     */
     @GetMapping("/renovationSearchResultsPage")
     public String showSearchResults(
             @RequestParam(value = "query", required = false, defaultValue = DEFAULT_QUERY) String query,
