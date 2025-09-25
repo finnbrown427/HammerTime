@@ -65,7 +65,8 @@
                         data-bs-target="#profileContent"
                         type="button" role="tab"
                         aria-controls="profileContent"
-                        aria-selected="true">
+                    th:classappend="${activeTab} == 'profile' ? ' active' : ''"
+                    th:aria-selected="${activeTab} == 'profile' ? true : false">
                     My Profile
                 </button>
             </li>
@@ -98,14 +99,15 @@
                         data-bs-target="#walletHistoryContent"
                         type="button" role="tab"
                         aria-controls="walletHistoryContent"
-                        aria-selected="false">
+                        th:classappend="${activeTab} == 'walletHistory' ? ' active' : ''"
+                        th:aria-selected="${activeTab} == 'walletHistory' ? true : false">
                     Wallet History
                 </button>
             </li>
         </ul>
 
         <div class="tab-content" id="profileTabContent" style="min-height:unset;">
-            <div class="tab-pane fade show active" id="profileContent" role="tabpanel" aria-labelledby="profile-tab">
+            <div class="tab-pane fade show active" id="profileContent" role="tabpanel" th:classappend="${activeTab} == 'profile' ? ' show active' : ''" aria-labelledby="profile-tab">
                 <div class="d-flex align-items-center justify-content-end gap-2" th:if="${userOwnsAccount}"
                      style="padding: initial">
                     <div data-bs-toggle="tooltip" data-bs-placement="bottom" id="profileVisibilityDiv"
@@ -226,7 +228,7 @@
             </div>
         </div>
         <div class="tab-content" id="walletHistoryTabContentTabContent" style="min-height:unset;">
-            <div class="tab-pane fade" id="walletHistoryContent" role="tabpanel" aria-labelledby="wallet-history-tab">
+            <div class="tab-pane fade" id="walletHistoryContent" role="tabpanel" th:classappend="${activeTab} == 'walletHistory' ? ' show active' : ''" aria-labelledby="wallet-history-tab">
                 <div class="row m-3 align-items-center wallet-history-row">
                     <div class="col text-center">
                         <h3 class="mb-0 wallet-history-title">Wallet History</h3>
@@ -272,6 +274,21 @@
                             </div>
                         </div>
                     </div>
+                    <div id="pageInfo"
+                         th:data-current-page="${currentPage}"
+                         th:data-total-pages="${totalPages}"
+                         th:data-total-elements="${totalElements}"
+                         style="display: none;">
+                    </div>
+                    <div th:insert="~{fragments/pagination :: pagination(${currentPage}, ${totalPages}, ${baseUrl})}"></div>
+                    <script th:inline="javascript">
+                        /*<![CDATA[*/
+                        const baseCount = 6;
+                        const mediumWindowCount = 4;
+                        const smallWindowCount = 2;
+                        /*]]>*/
+                    </script>
+                    <script th:src="@{/javascript/paginationPageCalculation.js}"></script>
                 </div>
             </div>
         </div>
@@ -280,6 +297,7 @@
 
 <script th:src="@{/javascript/searchBar.js}"></script>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
 <script type="module" th:src="@{/javascript/makeTabsTabbable.js}"></script>
 <script>
     document.querySelectorAll('.donation-amount').forEach(function (element) {

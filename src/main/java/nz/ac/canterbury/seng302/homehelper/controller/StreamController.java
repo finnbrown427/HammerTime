@@ -68,6 +68,7 @@ public class StreamController {
             "Just Chatting",
             "Other"
     );
+    private final PaginationService  paginationService;
     private static final String SUBSCRIBED_GENRE = "Subscribed";
 
 
@@ -77,12 +78,13 @@ public class StreamController {
                             RenovationRecordService renovationRecordService,
                             AccountService accountService,
                             EmailService emailService,
-                            TransactionService transactionService) {
+                            TransactionService transactionService, PaginationService paginationService) {
         this.streamService = streamService;
         this.renovationRecordService = renovationRecordService;
         this.accountService = accountService;
         this.emailService = emailService;
         this.transactionService = transactionService;
+        this.paginationService = paginationService;
     }
 
     /**
@@ -202,14 +204,8 @@ public class StreamController {
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
-
-        // Page validation
-        if (page <= 0) page = 1;
-        if (pageSize <= 0) pageSize = 10;
-
-        Pageable pageable = PageRequest.of(page - 1, pageSize);
-
         Page<Livestream> pagedStreams;
+        Pageable pageable = paginationService.getPageable (page, pageSize);
 
         if (SUBSCRIBED_GENRE.equalsIgnoreCase(genre)) {
             // --- "Subscribed" behaves like a genre ---
@@ -224,18 +220,14 @@ public class StreamController {
                     .sorted(Comparator.comparing(Livestream::getId).reversed())
                     .toList();
 
-            int start = Math.min((page - 1) * pageSize, Math.max(0, allSubscribed.size()));
-            int end   = Math.min(start + pageSize, allSubscribed.size());
-            List<Livestream> slice = start < end ? allSubscribed.subList(start, end) : Collections.emptyList();
-
-            pagedStreams = new PageImpl<>(slice, pageable, allSubscribed.size());
+            pagedStreams = paginationService.getPagedList(allSubscribed, page, pageSize,pageable);
         } else {
             pagedStreams = streamService.getGenreSpecificLivestreams(genre, pageable);
         }
 
         // Clamp page if user asked beyond total pages
-        if (pagedStreams != null && page > pagedStreams.getTotalPages() && pagedStreams.getTotalPages() != 0) {
-            page = pagedStreams.getTotalPages();
+        if (pagedStreams != null) {
+            page = paginationService.restrictPages(page, pagedStreams.getTotalPages());
             pageable = PageRequest.of(page - 1, pageSize);
 
             if (SUBSCRIBED_GENRE.equalsIgnoreCase(genre)) {
@@ -249,10 +241,7 @@ public class StreamController {
                         .filter(s -> s.getIsActive() == LivestreamState.ACTIVE)
                         .sorted(Comparator.comparing(Livestream::getId).reversed())
                         .toList();
-                int start = Math.min((page - 1) * pageSize, Math.max(0, allSubscribed.size()));
-                int end   = Math.min(start + pageSize, allSubscribed.size());
-                List<Livestream> slice = start < end ? allSubscribed.subList(start, end) : Collections.emptyList();
-                pagedStreams = new PageImpl<>(slice, pageable, allSubscribed.size());
+                pagedStreams = paginationService.getPagedList(allSubscribed, page, pageSize,pageable);
             } else {
                 pagedStreams = streamService.getGenreSpecificLivestreams(genre, pageable);
             }
@@ -263,7 +252,7 @@ public class StreamController {
         String baseURL = "discoverLivestreamGenreSpecific?genre=" + encoded + "&page=";
 
         if (pagedStreams != null) {
-            streamService.calculateStreamPagination(model, pagedStreams, baseURL);
+            paginationService.calculatePagination(model, pagedStreams, baseURL);
         }
 
         model.addAttribute("genre", genre);            // e.g., "Subscribed" or real genre

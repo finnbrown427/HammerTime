@@ -3,8 +3,10 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import jakarta.mail.AuthenticationFailedException;
 import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Address;
+import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.Transaction;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validation.*;
@@ -12,6 +14,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -26,6 +31,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 import org.springframework.web.multipart.MultipartFile;
@@ -53,7 +60,7 @@ public class AccountController {
     private final AddressService addressService;
     private final AuthenticationManager authenticationManager;
     private final EmailService emailService;
-
+    private final PaginationService paginationService;
     private final PasswordValidator passwordValidator;
     private final EmailValidator emailValidator;
     private final NameValidator nameValidator;
@@ -67,7 +74,7 @@ public class AccountController {
     private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpg", "image/jpeg", "image/png", "image/svg", "image/svg+xml");
 
     @Autowired
-    public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService, AddressService addressService, StreamService streamService, TransactionService transactionService) {
+    public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService, AddressService addressService, StreamService streamService, TransactionService transactionService, PaginationService paginationService) {
 
         this.accountService = accountService;
         this.addressService = addressService;
@@ -79,6 +86,7 @@ public class AccountController {
         this.addressValidator = new AddressValidator();
         this.streamService = streamService;
         this.transactionService = transactionService;
+        this.paginationService = paginationService;
     }
 
     /**
@@ -475,14 +483,18 @@ public class AccountController {
     }
 
 
-
     /**
      * Navigates to profile page
      *
      * @return profile page
      */
     @GetMapping("/profile")
-    public String profilePage(Model model) {
+    public String profilePage(@RequestParam(defaultValue = "1") int page,
+                              @RequestParam(defaultValue = "9") int pageSize,
+                              @RequestParam(value = "activeTab", defaultValue = "profile") String activeTab,
+                              @RequestParam(value = "parentPage", required = false, defaultValue = "1") int parentPage,
+                              HttpSession session,
+                              Model model) {
         logger.info("GET /profilePage");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")) {
@@ -491,11 +503,30 @@ public class AccountController {
             return "redirect:/login";
         }
 
+        Pageable pageable = paginationService.getPageable(page, pageSize);
+        Page<Transaction> pagedTransactions;
         String username = authentication.getName();
         Account account = accountService.getAccountByEmail(username);
         List<Transaction> transactions = transactionService.getAllTransactions(account.getId());
-        logger.info("Transaction count: {}", transactions.size());
-        model.addAttribute("transactions", transactions);
+        pagedTransactions = paginationService.getPagedList(transactions, page, pageSize, pageable);
+
+        if (pagedTransactions != null) {
+            page = paginationService.restrictPages(page, pagedTransactions.getTotalPages());
+            pageable = PageRequest.of(page - 1, pageSize);
+            pagedTransactions = paginationService.getPagedList(transactions, page, pageSize, pageable);
+        }
+
+        String baseURL = "profile" + "&page=";
+        if (pagedTransactions != null) {
+            paginationService.calculatePagination(model, pagedTransactions, baseURL);
+        }
+        boolean isWalletHistory = activeTab.equalsIgnoreCase("walletHistory");
+        session.setAttribute("tabActive", Map.of(
+                "activeTab", isWalletHistory ? "walletHistory" : "profile",
+                "parentPage", parentPage
+        ));
+        model.addAttribute("activeTab", activeTab);
+        model.addAttribute("transactions", pagedTransactions);
         model.addAttribute("account", account);
         model.addAttribute("isUserStreaming", streamService.isUserStreaming(account.getId()));
         model.addAttribute("accountBalance", account.getWalletBalance());
@@ -532,7 +563,7 @@ public class AccountController {
      * If viewing a private record, throw error
      * If viewing current users record, redirect to detailed profile controller
      *
-     * @param id id of user's profile to view
+     * @param id       id of user's profile to view
      * @param fromPage the page the user came from (for back button functionality)
      * @return profile page
      */

@@ -1,0 +1,16 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="HomeHelperApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+    <option name="FRAME_DEACTIVATION_UPDATE_POLICY" value="UpdateClassesAndResources" />
+    <module name="hammer-time.main" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="nz.ac.canterbury.seng302.homehelper.HomeHelperApplication" />
+    <extension name="coverage">
+      <pattern>
+        <option name="PATTERN" value="nz.ac.canterbury.seng302.homehelper.*" />
+        <option name="ENABLED" value="true" />
+      </pattern>
+    </extension>
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
