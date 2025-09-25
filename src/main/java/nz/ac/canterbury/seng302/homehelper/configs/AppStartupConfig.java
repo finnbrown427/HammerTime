@@ -138,10 +138,10 @@ public class AppStartupConfig implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        Account account1 = addDefaultAccount("john@example.com", "john", "j", "P4$$word", "ROLE_CONFIRMED", "johnnyboy88", null);
+        Account account1 = addDefaultAccount("john@example.com", "john", "j", "P4$$word", "ROLE_CONFIRMED", "johnnyboy88", null, false);
         account1.setWalletBalance(10000);
-        Account account2 = addDefaultAccount("jane@example.com", "jane", "j", "P4$$word", "ROLE_CONFIRMED", "janesmith99", null);
-        addDefaultAccount("bob@example.com", "bob", "b", "P4$$word", "ROLE_UNCONFIRMED", "bobslayer44", null);
+        Account account2 = addDefaultAccount("jane@example.com", "jane", "j", "P4$$word", "ROLE_CONFIRMED", "janesmith99", null, false);
+        addDefaultAccount("bob@example.com", "bob", "b", "P4$$word", "ROLE_UNCONFIRMED", "bobslayer44", null, false);
 
         addTestData(account1, false);
         addTestData(account2, false);
@@ -151,7 +151,7 @@ public class AppStartupConfig implements ApplicationRunner {
         initSubscriberAccounts(account1, account2);
         initMockTransactions(account1, account2);
 
-        Account bigfootAccount = addDefaultAccount("big@foot.com", "Big", "Foot", "P4$$word", "ROLE_CONFIRMED", "bigfoot123", "/images/bigfoot.png");
+        Account bigfootAccount = addDefaultAccount("big@foot.com", "Big", "Foot", "P4$$word", "ROLE_CONFIRMED", "bigfoot123", "/images/bigfoot.png", true);
         addTestData(bigfootAccount, true);
         addSensicalStreamData(bigfootAccount);
     }
@@ -168,26 +168,26 @@ public class AppStartupConfig implements ApplicationRunner {
     public void initSubscriberAccounts(Account account1, Account account2) {
         List<Account> all = Stream.of(
                 account1, account2,
-                addDefaultAccount("alice@example.com","Alice","Brown","P4$$word","ROLE_CONFIRMED","aliceb23",null),
-                addDefaultAccount("bobbio@example.com","Bob","Miller","P4$$word","ROLE_CONFIRMED","bobmiller42",null),
-                addDefaultAccount("chris@example.com","Chris","Johnson","P4$$word","ROLE_CONFIRMED","chrisj77",null),
-                addDefaultAccount("david@example.com","David","Lee","P4$$word","ROLE_CONFIRMED","dlee33",null),
-                addDefaultAccount("ella@example.com","Ella","Taylor","P4$$word","ROLE_CONFIRMED","ellat98",null),
-                addDefaultAccount("frank@example.com","Frank","Anderson","P4$$word","ROLE_CONFIRMED","frankyA12",null),
-                addDefaultAccount("grace@example.com","Grace","Moore","P4$$word","ROLE_CONFIRMED","gracemoore9",null),
-                addDefaultAccount("harry@example.com","Harry","King","P4$$word","ROLE_CONFIRMED","hking44",null),
-                addDefaultAccount("isla@example.com","Isla","Young","P4$$word","ROLE_CONFIRMED","islayy",null),
-                addDefaultAccount("jack@example.com","Jack","Walker","P4$$word","ROLE_CONFIRMED","jackwalk88",null),
-                addDefaultAccount("kate@example.com","Kate","Hall","P4$$word","ROLE_CONFIRMED","katiehall11",null),
-                addDefaultAccount("liam@example.com","Liam","Harris","P4$$word","ROLE_CONFIRMED","liamh22",null),
-                addDefaultAccount("mia@example.com","Mia","Nelson","P4$$word","ROLE_CONFIRMED","mianelson01",null),
-                addDefaultAccount("noah@example.com","Noah","Baker","P4$$word","ROLE_CONFIRMED","noahb55",null),
-                addDefaultAccount("olivia@example.com","Olivia","Scott","P4$$word","ROLE_CONFIRMED","oliviasc99",null),
-                addDefaultAccount("paul@example.com","Paul","Adams","P4$$word","ROLE_CONFIRMED","pauladams31",null),
-                addDefaultAccount("quinn@example.com","Quinn","Mitchell","P4$$word","ROLE_CONFIRMED","quinnm8",null),
-                addDefaultAccount("ruby@example.com","Ruby","Campbell","P4$$word","ROLE_CONFIRMED","rubyc_73",null),
-                addDefaultAccount("sam@example.com","Sam","Wright","P4$$word","ROLE_CONFIRMED","samwrightx",null),
-                addDefaultAccount("tina@example.com","Tina","Stewart","P4$$word","ROLE_CONFIRMED","tinastew4",null)
+                addDefaultAccount("alice@example.com","Alice","Brown","P4$$word","ROLE_CONFIRMED","aliceb23",null, true),
+                addDefaultAccount("bobbio@example.com","Bob","Miller","P4$$word","ROLE_CONFIRMED","bobmiller42",null, true),
+                addDefaultAccount("chris@example.com","Chris","Johnson","P4$$word","ROLE_CONFIRMED","chrisj77",null, true),
+                addDefaultAccount("david@example.com","David","Lee","P4$$word","ROLE_CONFIRMED","dlee33",null, true),
+                addDefaultAccount("ella@example.com","Ella","Taylor","P4$$word","ROLE_CONFIRMED","ellat98",null, true),
+                addDefaultAccount("frank@example.com","Frank","Anderson","P4$$word","ROLE_CONFIRMED","frankyA12",null, true),
+                addDefaultAccount("grace@example.com","Grace","Moore","P4$$word","ROLE_CONFIRMED","gracemoore9",null, true),
+                addDefaultAccount("harry@example.com","Harry","King","P4$$word","ROLE_CONFIRMED","hking44",null, true),
+                addDefaultAccount("isla@example.com","Isla","Young","P4$$word","ROLE_CONFIRMED","islayy",null, true),
+                addDefaultAccount("jack@example.com","Jack","Walker","P4$$word","ROLE_CONFIRMED","jackwalk88",null, true),
+                addDefaultAccount("kate@example.com","Kate","Hall","P4$$word","ROLE_CONFIRMED","katiehall11",null, true),
+                addDefaultAccount("liam@example.com","Liam","Harris","P4$$word","ROLE_CONFIRMED","liamh22",null, true),
+                addDefaultAccount("mia@example.com","Mia","Nelson","P4$$word","ROLE_CONFIRMED","mianelson01",null, true),
+                addDefaultAccount("noah@example.com","Noah","Baker","P4$$word","ROLE_CONFIRMED","noahb55",null, true),
+                addDefaultAccount("olivia@example.com","Olivia","Scott","P4$$word","ROLE_CONFIRMED","oliviasc99",null, true),
+                addDefaultAccount("paul@example.com","Paul","Adams","P4$$word","ROLE_CONFIRMED","pauladams31",null, true),
+                addDefaultAccount("quinn@example.com","Quinn","Mitchell","P4$$word","ROLE_CONFIRMED","quinnm8",null, true),
+                addDefaultAccount("ruby@example.com","Ruby","Campbell","P4$$word","ROLE_CONFIRMED","rubyc_73",null, true),
+                addDefaultAccount("sam@example.com","Sam","Wright","P4$$word","ROLE_CONFIRMED","samwrightx",null, true),
+                addDefaultAccount("tina@example.com","Tina","Stewart","P4$$word","ROLE_CONFIRMED","tinastew4",null, true)
         ).filter(Objects::nonNull).toList();
 
         all.forEach(a -> a.setIsPrivate(false));
@@ -471,11 +471,12 @@ public class AppStartupConfig implements ApplicationRunner {
      * @param role role to assign to the account
      * @param username username to use
      * @param profilePictureUrl profile picture URL to use, can be null
+     * @param shouldBeMock whether this account is a mock account for demo purposes
      * @return the created Account object, or null if the account already exists
      */
-    private Account addDefaultAccount(String email, String firstName, String lastName, String password, String role, String username, String profilePictureUrl) {
+    private Account addDefaultAccount(String email, String firstName, String lastName, String password, String role, String username, String profilePictureUrl, boolean shouldBeMock) {
         if (!accountService.accountExists(email)) {
-            Account account = new Account(email, firstName, lastName, password, username);
+            Account account = new Account(email, firstName, lastName, password, username, shouldBeMock);
             account.grantAuthority(role);
             account.setIsPrivate(false);
             if (profilePictureUrl != null) {
