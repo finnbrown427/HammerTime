@@ -120,29 +120,41 @@ public class StreamController {
     public String discoverLivestream(Model model) {
         logger.info("GET /discoverLivestream");
 
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(auth, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
 
-        HashMap<String, List<Livestream>> genreStreams = new HashMap<>();
-        for (String genre : genres) {
-            List<Livestream> genreSpecificStreams = streamService.getStreamsByGenre(genre);
+        Map<String, List<Livestream>> genreStreams = new HashMap<>();
 
-            // Filter out streams that are pending
-            genreSpecificStreams = genreSpecificStreams.stream()
-                    .filter(stream -> stream.getIsActive() != LivestreamState.PENDING)
+        // Subscribed streams
+        Account me = accountService.getAccountByEmail(auth.getName());
+        List<Account> subscribedAccounts =
+                Optional.ofNullable(accountService.getAccountSubscriptions(me.getId()))
+                        .orElseGet(Collections::emptyList);
+
+        List<Livestream> subscribedStreams = streamService.getSubscribedStreams(subscribedAccounts)
+                .stream()
+                .filter(s -> s.getIsActive() == LivestreamState.ACTIVE)
+                .sorted(Comparator.comparing(Livestream::getId).reversed())
+                .collect(Collectors.toList());
+        genreStreams.put("Subscribed", subscribedStreams);
+
+        // Genre sections
+        for (String genre : genres) {
+            List<Livestream> byGenre = streamService.getStreamsByGenre(genre)
+                    .stream()
+                    .filter(s -> s.getIsActive() == LivestreamState.ACTIVE)
                     .sorted(Comparator.comparing(Livestream::getId).reversed())
                     .collect(Collectors.toList());
-
-            genreStreams.put(genre, genreSpecificStreams);
+            genreStreams.put(genre, byGenre);
         }
 
         model.addAttribute("genres", genres);
         model.addAttribute("genreStreams", genreStreams);
-
         return "discoverLivestream";
     }
+
 
     /**
      * Redirects to discoverLivestreamGenreSpecific

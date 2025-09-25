@@ -1,5 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
@@ -16,9 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.ui.Model;
 
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -348,6 +347,23 @@ public class StreamService {
     public void updateStreamThumbnailPath (Livestream livestream, String path) {
         livestream.setThumbnailPath(path);
         streamRepository.save(livestream);
+    }
+
+    /**
+     *
+     */
+    public List<Livestream> getSubscribedStreams(List<Account> subscribedAccounts) {
+        List<Livestream> result = new ArrayList<>();
+
+        for (Account acc : subscribedAccounts) {
+            List<Livestream> streams = streamRepository.findAllByAccount_Id(acc.getId());
+            if (streams != null) result.addAll(streams);
+        }
+
+        return result.stream()
+                .filter(ls -> ls.getIsActive() != LivestreamState.PENDING)
+                .sorted(Comparator.comparing(Livestream::getId).reversed())
+                .toList();
     }
 
 }
