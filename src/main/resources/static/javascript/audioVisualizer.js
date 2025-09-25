@@ -64,8 +64,7 @@
     });
 }
 
-    window.addEventListener("DOMContentLoaded", startVisualizer);
-
+window.startVisualizer = startVisualizer;
 
     if (typeof module !== 'undefined') {
         module.exports = { startVisualizer };

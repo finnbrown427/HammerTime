@@ -784,8 +784,10 @@ public class RenovationFormController {
         logger.info("Account is private: {}", account.getIsPrivate());
         if (!account.getIsPrivate()) {
             for(Account subscriber : listOfSubscribers){
-                emailService.sendRenovationPublicEmail(subscriber.getEmail(),account.getUsername(),
-                        publicRecord, streamLink );
+                if (!subscriber.isMock()) {
+                    emailService.sendRenovationPublicEmail(subscriber.getEmail(),account.getUsername(),
+                            publicRecord, streamLink );
+                }
             }
         }
         return ResponseEntity.noContent().build();

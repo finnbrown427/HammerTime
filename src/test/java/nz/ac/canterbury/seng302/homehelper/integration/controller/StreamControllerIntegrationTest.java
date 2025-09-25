@@ -311,7 +311,7 @@ public class StreamControllerIntegrationTest {
                         .param("streamId", String.valueOf(streamId))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/main"));
+                .andExpect(redirectedUrl("/discoverLivestream"));
     }
 
     @Test
@@ -329,7 +329,7 @@ public class StreamControllerIntegrationTest {
                         .session(session)
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/main"));
+                .andExpect(redirectedUrl("/discoverLivestream"));
 
         assertEquals("Recording stopped successfully.", session.getAttribute("mainBannerMessage"));
 
@@ -411,7 +411,7 @@ public class StreamControllerIntegrationTest {
 
         Map<String, List<Livestream>> genreStreams = (Map<String, List<Livestream>>) result.getModelAndView().getModel().get("genreStreams");
 
-        assertEquals(11, genreStreams.size());
+        assertEquals(12, genreStreams.size());
         assertTrue(genreStreams.values().stream().allMatch(List::isEmpty));
     }
 
@@ -440,7 +440,7 @@ public class StreamControllerIntegrationTest {
 
         Map<String, List<Livestream>> genreStreams = (Map<String, List<Livestream>>) result.getModelAndView().getModel().get("genreStreams");
 
-        assertEquals(11, genreStreams.size());
+        assertEquals(12, genreStreams.size());
         assertTrue(genreStreams.values().stream().anyMatch(list -> list.size() == 1));
     }
 

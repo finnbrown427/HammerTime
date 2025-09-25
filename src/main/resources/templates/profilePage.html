@@ -317,7 +317,7 @@
             </div>
         </div>
 
-        <div class="tab-content" id="subscribersTabContent" style="min-height:unset;">
+        <div th:if="${userOwnsAccount}" class="tab-content" id="subscribersTabContent" style="min-height:unset;">
             <div class="tab-pane fade" id="subscribersContent" role="tabpanel" aria-labelledby="subscribers-tab">
                 <h3>My Subscribers:</h3>
                 <div class="row">
@@ -340,7 +340,7 @@
 
             </div>
         </div>
-        <div class="tab-content" id="subscribedTabContent" style="min-height:unset;">
+        <div th:if="${userOwnsAccount}" class="tab-content" id="subscribedTabContent" style="min-height:unset;">
             <div class="tab-pane fade" id="subscribedContent" role="tabpanel" aria-labelledby="subscribed-tab">
                 <h3>I'm Subscribed To:</h3>
                 <div class="row">
@@ -625,31 +625,32 @@
 
     document.addEventListener("DOMContentLoaded", function () {
         const subscribeButton = document.getElementById("subscribe-button");
-        if (subscribeButton) {
-            subscribeButton.addEventListener("click", function () {
-                // calls post method in accountController class
-                const subscribeToUser = /*[[@{/subscribe}]]*/ '';
-                fetch(subscribeToUser, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/x-www-form-urlencoded',
-                        'X-CSRF-TOKEN': csrf_token
-                    },
-                    body: new URLSearchParams({accountId})
-                })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.subscribed) {
-                            //disable the button if successful
-                            subscribeButton.innerText = "Subscribed";
-                            subscribeButton.disabled = true;
-                        } else {
-                            console.error("Failed to toggle subscribe.");
-                        }
-                    })
-                    .catch(error => console.error("Error toggling subscribe:", error));
+
+        if (!subscribeButton) return;
+
+        subscribeButton.addEventListener("click", function () {
+            // calls post method in accountController class
+            const subscribeToUser = /*[[@{/subscribe}]]*/ '';
+            fetch(subscribeToUser, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN': csrf_token
+                },
+                body: new URLSearchParams({accountId})
             })
-        }
+                .then(response => response.json())
+                .then(data => {
+                    if (data.subscribed) {
+                        //disable the button if successful
+                        subscribeButton.innerText = "Subscribed";
+                        subscribeButton.disabled = true;
+                    } else {
+                        console.error("Failed to toggle subscribe.");
+                    }
+                })
+                .catch(error => console.error("Error toggling subscribe:", error));
+        })
     })
 
     const transactions = /*[[${transactions}]]*/ null;
