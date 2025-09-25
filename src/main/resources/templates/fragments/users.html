@@ -18,5 +18,5 @@
             </div>
         </div>
     </div>
-    <div th:insert="~{fragments/pagination :: pagination(${currentPage}, ${totalPages}, ${baseUrl})}"></div>
+    <div th:insert="~{fragments/paginationSearch :: paginationSearch('users', ${currentPage}, ${totalPages}, ${baseUrl})}"></div>
 </div>

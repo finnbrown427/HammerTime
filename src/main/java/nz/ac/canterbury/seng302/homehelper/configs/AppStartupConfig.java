@@ -265,7 +265,26 @@ public class AppStartupConfig implements ApplicationRunner {
                 addDefaultAccount("ryan@example.com","Ryan","Stevens","P4$$word","ROLE_CONFIRMED","ryanstevens",null),
                 addDefaultAccount("scarlett@example.com","Scarlett","Dean","P4$$word","ROLE_CONFIRMED","scarlettdean",null),
                 addDefaultAccount("tyler@example.com","Tyler","Poole","P4$$word","ROLE_CONFIRMED","tylerpoole",null),
-                addDefaultAccount("violet@example.com","Violet","Banks","P4$$word","ROLE_CONFIRMED","violetbanks",null)
+                addDefaultAccount("violet@example.com","Violet","Banks","P4$$word","ROLE_CONFIRMED","violetbanks",null),
+                addDefaultAccount("alfie@example.com","Alfie","Parker","P4$$word","ROLE_CONFIRMED","alfieparker",null),
+                addDefaultAccount("beatrice@example.com","Beatrice","Reed","P4$$word","ROLE_CONFIRMED","beareed",null),
+                addDefaultAccount("caleb@example.com","Caleb","Knight","P4$$word","ROLE_CONFIRMED","calebk",null),
+                addDefaultAccount("delilah@example.com","Delilah","Foster","P4$$word","ROLE_CONFIRMED","delilahf",null),
+                addDefaultAccount("edward@example.com","Edward","Moss","P4$$word","ROLE_CONFIRMED","edmoss",null),
+                addDefaultAccount("frida@example.com","Frida","Quinn","P4$$word","ROLE_CONFIRMED","fridaq",null),
+                addDefaultAccount("gabriel@example.com","Gabriel","Snow","P4$$word","ROLE_CONFIRMED","gabesnow",null),
+                addDefaultAccount("harriet@example.com","Harriet","Coleman","P4$$word","ROLE_CONFIRMED","harrietc",null),
+                addDefaultAccount("isaac@example.com","Isaac","Barrett","P4$$word","ROLE_CONFIRMED","isaacb",null),
+                addDefaultAccount("josh@example.com","Josh","Nolan","P4$$word","ROLE_CONFIRMED","joshnolan",null),
+                addDefaultAccount("katie@example.com","Katie","Sharp","P4$$word","ROLE_CONFIRMED","katiesharp",null),
+                addDefaultAccount("louis@example.com","Louis","Bennett","P4$$word","ROLE_CONFIRMED","louisb",null),
+                addDefaultAccount("maggie@example.com","Maggie","Pearce","P4$$word","ROLE_CONFIRMED","maggiep",null),
+                addDefaultAccount("niko@example.com","Niko","Fraser","P4$$word","ROLE_CONFIRMED","nikof",null),
+                addDefaultAccount("opal@example.com","Opal","Vaughn","P4$$word","ROLE_CONFIRMED","opalv",null),
+                addDefaultAccount("phoebe@example.com","Phoebe","Blake","P4$$word","ROLE_CONFIRMED","phoebeb",null),
+                addDefaultAccount("quentin@example.com","Quentin","Rhodes","P4$$word","ROLE_CONFIRMED","quentinr",null),
+                addDefaultAccount("rosie@example.com","Rosie","Ellis","P4$$word","ROLE_CONFIRMED","rosiee",null),
+                addDefaultAccount("sebastian@example.com","Sebastian","Long","P4$$word","ROLE_CONFIRMED","seblong",null)
         ).filter(Objects::nonNull).toList();
 
         all.forEach(a -> a.setIsPrivate(false));
