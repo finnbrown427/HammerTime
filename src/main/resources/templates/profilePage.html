@@ -237,34 +237,24 @@
                             <button tabindex="0" class="btn btn-default btn-sm dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                                 <img style="height:25px" th:src="@{/images/filter.svg}" alt="filterIcon">
                             </button>
-                            <ul class="dropdown-menu" id="filter-dropdown-menu" aria-labelledby="filterDropdown" style="width: auto">
+                            <ul class="dropdown-menu m-1" id="filter-dropdown-menu" aria-labelledby="filterDropdown">
                                 <li><a class="dropdown-item" href="#">Filter by Date</a></li>
-                                <li>
-                                    <h4>Filter by Transaction Type</h4>
-                                    <select id="transactionTypeFilter" class="form-select" aria-label="Filter by transaction type">
+                                <li class="d-inline">
+                                    <h6 class="ms-2 me-2">Filter by Transaction Type</h6>
+                                    <select id="transactionTypeFilter" class="form-select ps-2 pe-2" aria-label="Filter by transaction type">
                                         <option selected value="-1">All Types</option>
                                         <option value="0">Top up</option>
                                         <option value="1">Donation To</option>
                                         <option value="2">Donation From</option>
                                     </select>
                                 </li>
-                                <li><button id="filterWalletHistoryBtn" class="btn-primary" onclick="filterWalletHistory()">Search</button></li>
+                                <li class="d-flex justify-content-between">
+                                    <a id="filterWalletHistoryBtn" class="btn btn-primary mt-1 mb-0 ms-2" onclick="filterWalletHistory()">Search</a>
+                                    <a id="clearAllFiltersBtn" class="btn btn-primary  mt-1 mb-0 me-2" onclick="clearTransactionFilters()">Clear</a>
+                                </li>
                             </ul>
                         </div>
                     </div>
-
-<!--                    <div class="col-auto d-flex justify-content-end wallet-history-filter" style="z-index:10000;">-->
-<!--                        <div tabindex="0" class="dropdown">-->
-<!--                            <button tabindex="0" class="btn btn-default btn-sm dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">-->
-<!--                                <img style="height:25px" th:src="@{/images/filter.svg}" alt="filterIcon">-->
-<!--                            </button>-->
-<!--                            <ul class="dropdown-menu" aria-labelledby="filterDropdown">-->
-<!--                                <li><a class="dropdown-item" href="#">Filter by Date</a></li>-->
-<!--                                <li><a class="dropdown-item" href="#">Filter by Transactions </a></li>-->
-<!--                                <li><button id="filterWalletHistoryBtn" class="btn-primary" onclick="filterWalletHistory()">Filter</button></li>-->
-<!--                            </ul>-->
-<!--                        </div>-->
-<!--                    </div>-->
                 </div>
                 <hr>
                 <div id="transactionList" >
@@ -502,6 +492,14 @@
             return parseInt(type) === -1 || t.type === transactionTypes[parseInt(type)];
         });
         renderTransactions(filtered);
+    }
+
+    function clearTransactionFilters() {
+        const typeFilter = document.getElementById("transactionTypeFilter");
+        typeFilter.value = "-1"
+
+        renderTransactions(transactions)
+
     }
 
     function renderTransactions(data) {

@@ -212,6 +212,11 @@ label {
     left: auto !important;
 }
 
+#filter-dropdown-menu.show {
+    white-space: nowrap;
+    min-width: max-content;
+}
+
 /* Hover for dropdown menu items */
 .dropdown-item:hover {
     background-color: #dcdcdc;
