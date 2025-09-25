@@ -48,22 +48,6 @@
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <div class="container mt-5 mb-5">
-    <div class="d-flex align-items-center justify-content-start gap-2 align-with-profile-tile"
-         th:if="${!userOwnsAccount}">
-        <a th:if="${fromPage == 'search'}"
-         th:href="@{/renovationSearchResultsPage(
-                          query=${session.searchContext['query']},
-                          tags=${session.searchContext['tags']},
-                          activeTab=${session.searchContext['activeTab']},
-                          parentPage=${session.searchContext['parentPage']},
-                          recordPage=${session.searchContext['recordPage']},
-                          recordPageSize=${session.searchContext['recordPageSize']},
-                          userPage=${session.searchContext['userPage']},
-                          userPageSize=${session.searchContext['userPageSize']}
-                      )}" class="btn back-button mb-3">Back to Search</a>
-        <a th:if="${fromPage == 'profile'}" th:href="@{/profile}" class="btn back-button mb-3">Back to Profile</a>
-    </div>
-
     <div class="profile-tile-container p-4">
 
         <ul th:if="${userOwnsAccount}" class="nav nav-tabs mb-3" id="displayTabs" role="tablist">
@@ -159,14 +143,6 @@
                     <hr class="my-4">
                 </div>
                 <hr class="my-4">
-
-                <div th:if="${!userOwnsAccount}" class="d-flex justify-content-center mt-1 mb-1">
-                    <button id="subscribe-button"
-                            th:disabled="${isSubscribed}"
-                            th:text="${isSubscribed} ? 'Subscribed' : 'Subscribe'"
-                            class="btn back-button">Subscribe
-                    </button>
-                </div>
 
                 <div class="d-flex justify-content-between pt-3" th:if="${userOwnsAccount}">
                     <div style="align-self: end">
