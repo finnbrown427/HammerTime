@@ -159,7 +159,7 @@ label {
         padding: 10px 10px 10px 10px; /*Manual padding to fit tabs on one line*/
     }
     .stream-row .stream-card {
-        margin: 0 auto; /* center within the row */
+        margin: 0 auto;
         width: calc(100% - 1rem);
     }
     .stream-row .stream-card:nth-child(n+2) {
@@ -177,7 +177,12 @@ label {
         font-size: 1.3rem;
         margin-right: 8px;
     }
-)
+    .stream-grid {
+        grid-template-columns: 1fr !important;
+        justify-items: center;
+        gap: 0.75rem;
+        padding-bottom: 0.5rem;
+    }
 }
 
 /*  Small: 2 streams visible */
