@@ -120,38 +120,4 @@ public class WalletController {
             logger.error("Unable to send top up email", e);
         }
     }
-
-    /**
-     * endPoint for the filtering wallet history
-     * @param accountID id of account to search for
-     * @param tType int representing transaction to filter by in range [-1, 2] inclusive
-     * @param dateRange dateRange to filter by   //TODO Change this from string to proper datatype
-     * @return response
-     */
-    @PostMapping("/filterWalletHistory")
-    public ResponseEntity<String> filterWalletHistory (@RequestParam("accountId") Long accountID,
-                                                       @RequestParam("tType") int tType,
-                                                       @RequestParam("dateRange") String dateRange) {
-        logger.info("POST /filterWalletHistory");
-
-        TransactionType selectedTransactionType;
-        try {
-             selectedTransactionType = TransactionType.fromInt(tType);
-        } catch (IllegalArgumentException e) {
-            selectedTransactionType = null;
-        }
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String username = authentication.getName();
-        Account account = accountService.getAccountByEmail(username);
-        if (!Objects.equals(account.getId(), accountID)) {
-            return ResponseEntity.status(403).build();
-        }
-
-        List<Transaction> transactionList = transactionService.getFilteredTransactions(accountID, selectedTransactionType, dateRange); //TODO Change date range here and in method
-        ResponseEntity<String> response = new ResponseEntity<>(HttpStatus.OK);
-        logger.info("{},", transactionList);
-        // TODO Still need to do something with the list of transactions
-        return response;
-    }
-
 }

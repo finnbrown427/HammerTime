@@ -15,6 +15,4 @@ public interface TransactionRepository extends CrudRepository<Transaction, Long>
     @Query("SELECT a FROM Transaction a WHERE a.account.id = :id ORDER BY a.date DESC, a.time DESC")
     List<Transaction> findByAccountId(@Param("id") Long id);
 
-    @Query("SELECT a FROM Transaction a WHERE a.account.id = :id AND a.type = :tType ORDER BY a.date DESC, a.time DESC")
-    List<Transaction> findByAccountAndTransactionTypeAndDateRange(@Param("id") Long accountId, @Param("tType") TransactionType tType);
 }
