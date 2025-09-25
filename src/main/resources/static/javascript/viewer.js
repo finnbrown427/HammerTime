@@ -3,6 +3,7 @@ let currentStreamId = streamId;
 let hasEnded = false;
 const donateButton = document.getElementById('donate-button');
 let isPaused = false;
+const twoSecondDelay = 2000; // 2 seconds in ms
 
 window.streamWebSocket = null;
 
@@ -12,8 +13,6 @@ function initialiseViewer() {
         if (!currentStreamId) {
             return;
         }
-
-
         connectWebSocket();
     } catch (error) {
     }
@@ -53,7 +52,7 @@ function connectWebSocket() {
         // Attempt to reconnect after a short delay
         setTimeout(() => {
             connectWebSocket();
-        }, 2000);
+        }, twoSecondDelay);
     };
 
     websocket.onerror = function(error) {
@@ -72,7 +71,7 @@ function retryConnection() {
         if (!hasEnded) {
             connectWebSocket();
         }
-    }, 2000);
+    }, twoSecondDelay);
 }
 
 // Handle WebSocket messages

@@ -12,6 +12,8 @@ const videoPreview = document.getElementById('videoPreview');
 let amMuted = false;
 let liveStreamActiveStatus = 1; // Default to active
 let shouldDisplayStream = true;
+const twoSecondDelay = 2000; // 2 seconds in ms
+const streamPausedStatus = 3; // Status code for a paused stream
 
 let websocket = null;
 let currentStreamId = streamId;
@@ -152,7 +154,7 @@ async function initializeMediaDevices(shouldDisplayStream = true) {
 
         // Display video preview
         const videoPreview = document.getElementById('videoPreview');
-        if (!shouldDisplayStream || liveStreamActiveStatus === 3) {
+        if (!shouldDisplayStream || liveStreamActiveStatus === streamPausedStatus) {
             videoPreview.style.display = "none"
         } else {
             videoPreview.srcObject = localStream;
@@ -271,7 +273,7 @@ function connectWebSocket() {
         window.streamWebSocket = null;
         setTimeout(() => {
             connectWebSocket();
-        }, 2000);
+        }, twoSecondDelay);
     };
 
     websocket.onerror = function(error) {
@@ -396,7 +398,7 @@ async function getLivestreamActiveStatus() {
     ).then(data => {
         console.log("Fetched livestream active status:", data);
         liveStreamActiveStatus = data;
-        shouldDisplayStream = data !== 3;
+        shouldDisplayStream = data !== streamPausedStatus;
     })
 }
 
@@ -470,13 +472,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     showLoadingOverlay(true)
 
-    new Promise(resolve => setTimeout(resolve, 2000))
+    new Promise(resolve => setTimeout(resolve, twoSecondDelay))
         .then(() => getLivestreamActiveStatus())
         .then(() => initializeMediaDevices(shouldDisplayStream))
         .then(() => initializeAgora())
         .then(() => {
-            // Check if the livestream was paused (status 3 = PAUSED)
-            if (liveStreamActiveStatus === 3) {
+            if (liveStreamActiveStatus === streamPausedStatus) {
                 const isAlreadyPaused = playPauseButtonIcon.alt === "Play";
                 if (!isAlreadyPaused) {
                     if (isLivestreamErrored) {
@@ -494,7 +495,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     }).then(startWebsocketStreaming).then(window.captureThumbnail)
         .then(() => {
-            return new Promise(resolve => setTimeout(resolve, 2000))
+            return new Promise(resolve => setTimeout(resolve, twoSecondDelay))
         })
         .then(() => {
             window.addEventListener("beforeunload", () => { // cleanup on page unload
