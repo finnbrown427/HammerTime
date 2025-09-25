@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 
 import nz.ac.canterbury.seng302.homehelper.validation.StreamValidator;
+import org.hibernate.StaleObjectStateException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
@@ -119,9 +121,10 @@ public class StreamController {
      * Redirects to discoverLivestream
      * Shows the discover livestreams page with all available streams organized by subbed and genre
      * @param model To pass variables through to the view
+     * @param request To get session attributes
      */
     @GetMapping("/discoverLivestream")
-    public String discoverLivestream(Model model) {
+    public String discoverLivestream(Model model, HttpServletRequest request) {
         logger.info("GET /discoverLivestream");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -140,6 +143,12 @@ public class StreamController {
                     .collect(Collectors.toList());
 
             genreStreams.put(genre, genreSpecificStreams);
+        }
+
+        Object bannerMessage = request.getSession().getAttribute("mainBannerMessage");
+        if (bannerMessage != null) {
+            request.getSession().removeAttribute("mainBannerMessage");
+            request.setAttribute("message", bannerMessage.toString());
         }
 
         model.addAttribute("genres", genres);
@@ -484,11 +493,15 @@ public class StreamController {
             return "redirect:/startLivestream";
         }
 
-        streamService.endStream(streamId);
+        try {
+            streamService.endStream(streamId);
+        } catch (ObjectOptimisticLockingFailureException | StaleObjectStateException e) {
+            logger.info("stopStream: Stream {} was already deleted or stale (caught in controller)", streamId);
+        }
 
         request.getSession().setAttribute("mainBannerMessage", "Recording stopped successfully.");
 
-        return "redirect:/main";
+        return "redirect:/discoverLivestream";
     }
 
     /**
@@ -524,22 +537,29 @@ public class StreamController {
      * Sets the isErrored state of a livestream.
      * @param streamId ID of the stream to set isErrored
      * @param isErrored boolean indicating whether the stream is errored or not
+     * @param shouldPauseStream boolean indicating whether the stream should be paused or not
      * @return ResponseEntity indicating success or failure
      */
     @PostMapping("/stream/set-is-errored")
     @ResponseBody
     @Transactional
-    public ResponseEntity<Void> setIsErrored(@RequestParam(name = "streamId") Long streamId, @RequestParam boolean isErrored) {
+    public ResponseEntity<Void> setIsErrored(@RequestParam(name = "streamId") Long streamId, @RequestParam boolean isErrored, @RequestParam boolean shouldPauseStream) {
         Long accountId = accountService.getAccountByEmail(accountService.getCurrentUserEmail()).getId();
         if (!streamService.userOwnsStream(accountId, streamId)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
+
         Livestream livestream = streamService.getStreamById(streamId);
         if (livestream == null) {
             logger.error("Stream with ID {} not found.", streamId);
             return ResponseEntity.notFound().build();
         }
+
         streamService.setStreamErrored(livestream, isErrored);
+        if (shouldPauseStream) {
+            streamService.pauseStream(livestream);
+        }
+
         return ResponseEntity.ok().build();
     }
 
@@ -648,5 +668,27 @@ public class StreamController {
             response.put("error", "Could not save file");
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
+    }
+
+    /**
+     * Gets the current status of a livestream.
+     * @param streamId ID of the stream to check pause status
+     * @return ResponseEntity with the current status of the stream
+     */
+    @GetMapping("/stream/{streamId}/status")
+    @ResponseBody
+    public ResponseEntity<Integer> getStreamStatus(@PathVariable Long streamId) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        Livestream livestream = streamService.getStreamById(streamId);
+        if (livestream == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
+
+        Integer status = livestream.getIsActive().getValue();
+        return ResponseEntity.ok(status);
     }
 }

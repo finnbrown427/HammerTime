@@ -159,10 +159,29 @@ label {
         padding: 10px 10px 10px 10px; /*Manual padding to fit tabs on one line*/
     }
     .stream-row .stream-card {
+        margin: 0 auto;
         width: calc(100% - 1rem);
     }
     .stream-row .stream-card:nth-child(n+2) {
         display: none;
+    }
+    .btn.btn-outline-secondary.btn-sm.d-block.d-lg-none,
+    .btn.btn-outline-secondary.btn-sm.d-block.d-xl-none {
+        padding: 4px 8px;
+        font-size: 0.8rem;
+        min-width: 0;
+        width: auto;
+        line-height: 1.1;
+    }
+    .genre-title.card-title {
+        font-size: 1.3rem;
+        margin-right: 8px;
+    }
+    .stream-grid {
+        grid-template-columns: 1fr !important;
+        justify-items: center;
+        gap: 0.75rem;
+        padding-bottom: 0.5rem;
     }
 }
 
@@ -1215,6 +1234,12 @@ input:disabled {
 .navbar-image {
     width: 50px;
     height: auto;
+}
+
+@media (max-width: 500px) {
+    .navbar-image {
+        width: 40px
+    }
 }
 
 .wallet-history-row {

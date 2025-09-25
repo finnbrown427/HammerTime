@@ -311,7 +311,7 @@ public class StreamControllerIntegrationTest {
                         .param("streamId", String.valueOf(streamId))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/main"));
+                .andExpect(redirectedUrl("/discoverLivestream"));
     }
 
     @Test
@@ -329,7 +329,7 @@ public class StreamControllerIntegrationTest {
                         .session(session)
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/main"));
+                .andExpect(redirectedUrl("/discoverLivestream"));
 
         assertEquals("Recording stopped successfully.", session.getAttribute("mainBannerMessage"));
 

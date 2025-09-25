@@ -2,6 +2,8 @@ let websocket = null;
 let currentStreamId = streamId;
 let hasEnded = false;
 const donateButton = document.getElementById('donate-button');
+let isPaused = false;
+const twoSecondDelay = 2000; // 2 seconds in ms
 
 window.streamWebSocket = null;
 
@@ -11,8 +13,6 @@ function initialiseViewer() {
         if (!currentStreamId) {
             return;
         }
-
-
         connectWebSocket();
     } catch (error) {
     }
@@ -52,16 +52,35 @@ function connectWebSocket() {
         // Attempt to reconnect after a short delay
         setTimeout(() => {
             connectWebSocket();
-        }, 2000);
+        }, twoSecondDelay);
     };
 
     websocket.onerror = function(error) {
     };
 }
 
+function retryConnection() {
+    if (websocket) {
+        websocket.close();
+        websocket = null;
+        window.streamWebSocket = null;
+    }
+
+    // retry to connect after 2 seconds
+    setTimeout(() => {
+        if (!hasEnded) {
+            connectWebSocket();
+        }
+    }, twoSecondDelay);
+}
+
 // Handle WebSocket messages
 function handleWebSocketMessageViewer(message) {
+    console.log("Received WebSocket message:", message);
     switch (message.type) {
+        case 'stream-not-found':
+            retryConnection();
+            break;
         case 'stream-joined':
             updateViewerCount(message.viewerCount);
 
@@ -107,6 +126,9 @@ function handleWebSocketMessageViewer(message) {
 
 function handlePause() {
     if (!hasEnded) {
+        isPaused = true;
+        console.log("Handling pause");
+
         const existingOverlay = document.querySelector('.paused-overlay');
         if (existingOverlay) {
             existingOverlay.remove();
@@ -139,8 +161,10 @@ function handlePause() {
                     window.audioInteractionHandled = true;
 
                     const interactionHandler = () => {
-                        pauseMusic.muted = false;
-                        pauseMusic.play().catch(_ => console.log('Already playing'));
+                        if (isPaused) {
+                            pauseMusic.muted = false;
+                            pauseMusic.play().catch(_ => console.log('Already playing'));
+                        }
 
                         // Clean up event listeners
                         ['click', 'keydown', 'touchstart'].forEach(event => {
@@ -157,16 +181,20 @@ function handlePause() {
 
             pauseMusic.play()
                 .then(() => {
-                    pauseMusic.muted = false; // Try to unmute if play succeeds
+                    if (isPaused) pauseMusic.muted = false; // Try to unmute if play succeeds
                 })
                 .catch(error => {
                     setupAudioInteraction(); // Set up interaction handler if play fails
                 });
-        } else {
-            pauseMusic.play().catch(error => {
-            });
+        } else if (isPaused) {
+            pauseMusic.play().catch(() => {});
         }
     }
+
+    disableAndHideDonations();
+}
+
+function disableAndHideDonations() {
     if (donateButton) {
         donateButton.disabled = true;
     }
@@ -179,6 +207,9 @@ function handlePause() {
 }
 
 function handleResume() {
+    console.log("Handling resume");
+    isPaused = false;
+
     const pausedOverlay = document.querySelector('.paused-overlay');
     if (pausedOverlay) {
         pausedOverlay.style.display = 'none';
@@ -243,6 +274,25 @@ function handleStreamEnded() {
         pauseMusic.parentNode.removeChild(pauseMusic);
     }
 
+    disableAndHideDonations();
+
+    const chatInput = document.getElementById('chatMessageInput');
+    const chatInputButton = document.getElementById('sendMessageBtn');
+    const chatInputMobile = document.getElementById('mobileChatMessageInput');
+    const chatInputMobileButton = document.getElementById('mobileSendMessageBtn');
+
+    if (chatInput && chatInputMobile) {
+        chatInput.value = "";
+        chatInput.disabled = true;
+        chatInputMobile.value = "";
+        chatInputMobile.disabled = true;
+    }
+
+    if (chatInputButton && chatInputMobileButton) {
+        chatInputButton.disabled = true;
+        chatInputMobileButton.disabled = true;
+    }
+
     box.appendChild(overlay);
 }
 
@@ -260,11 +310,17 @@ function cleanup() {
         websocket = null;
     }
 }
+const videoElement = document.getElementById("videoPreview");
 
 // Initialize when page loads
 document.addEventListener('DOMContentLoaded', () => {
     initialiseViewer();
     window.addEventListener('beforeunload', cleanup);
+
+    videoElement.addEventListener('click', () => {
+        videoElement.play();
+    })
+
 });
 
 if (typeof module !== 'undefined') {

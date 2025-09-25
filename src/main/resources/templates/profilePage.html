@@ -441,6 +441,8 @@
         const accountId = /*[[${account.getId()}]]*/ null;
         const subscribeButton = document.getElementById("subscribe-button");
 
+        if (!subscribeButton) return;
+
         subscribeButton.addEventListener("click", function () {
             // calls post method in accountController class
             const subscribeToUser = /*[[@{/subscribe}]]*/ '';

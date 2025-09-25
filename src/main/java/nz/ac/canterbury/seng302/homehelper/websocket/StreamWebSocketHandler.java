@@ -111,7 +111,9 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
 
         streamers.put(streamId, session);
         streamViewers.put(streamId, existingViewers);
-        streamPauseStates.put(streamId, false); // Initialize pause state
+        if (!streamPauseStates.containsKey(streamId)) {
+            streamPauseStates.put(streamId, false); // Reset pause state if streamer restarts
+        }
 
         // Send confirmation to streamer with current viewer count
         session.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
@@ -358,6 +360,8 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
             if (entry.getValue() == session) {
                 String streamId = entry.getKey();
                 logger.info("Streamer disconnected temporarily: {}, preserving viewers", streamId);
+
+                streamPauseStates.put(streamId, true);
                 return true;
             }
             return false;
