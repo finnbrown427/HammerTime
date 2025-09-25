@@ -159,11 +159,25 @@ label {
         padding: 10px 10px 10px 10px; /*Manual padding to fit tabs on one line*/
     }
     .stream-row .stream-card {
+        margin: 0 auto; /* center within the row */
         width: calc(100% - 1rem);
     }
     .stream-row .stream-card:nth-child(n+2) {
         display: none;
     }
+    .btn.btn-outline-secondary.btn-sm.d-block.d-lg-none,
+    .btn.btn-outline-secondary.btn-sm.d-block.d-xl-none {
+        padding: 4px 8px;
+        font-size: 0.8rem;
+        min-width: 0;
+        width: auto;
+        line-height: 1.1;
+    }
+    .genre-title.card-title {
+        font-size: 1.3rem;
+        margin-right: 8px;
+    }
+)
 }
 
 /*  Small: 2 streams visible */
