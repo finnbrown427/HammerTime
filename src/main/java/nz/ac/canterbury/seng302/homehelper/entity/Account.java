@@ -99,6 +99,9 @@ public class Account {
     @OneToMany(mappedBy = "account", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<Transaction> transactions = new ArrayList<>();
 
+    @Column(nullable = false)
+    private boolean isMock;
+
     protected Account() {
         // JPA empty constructor
     }
@@ -113,6 +116,20 @@ public class Account {
         this.isPrivate = true;
         this.subscribers = new ArrayList<>();
         this.subscribedAccounts = new ArrayList<>();
+        this.isMock = false;
+    }
+
+    public Account(String email, String fname, String lname, String password, String username, boolean isMock) {
+        this.email = email;
+        this.fname = fname;
+        this.lname = lname;
+        this.password = password;
+        this.username = username;
+        this.profilePicture = "/images/add_profile_image.png";
+        this.isPrivate = true;
+        this.subscribers = new ArrayList<>();
+        this.subscribedAccounts = new ArrayList<>();
+        this.isMock = isMock;
     }
 
     public Address getAddress() {
@@ -311,6 +328,10 @@ public class Account {
      */
     public String getName() {
         return fname + " " + lname;
+    }
+
+    public boolean isMock() {
+        return isMock;
     }
 
 

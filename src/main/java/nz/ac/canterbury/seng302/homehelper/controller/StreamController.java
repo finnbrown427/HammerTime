@@ -350,11 +350,13 @@ public class StreamController {
 
         List<Account> listOfSubscribers = accountService.getAccountSubscribers(account.getId());
         for(Account subscriber : listOfSubscribers){
-            emailService.sendStreamNotificationEmail(
-                    subscriber.getEmail(),
-                    streamService.getStreamById(streamId),
-                    account.getUsername(),
-                    streamLink);
+            if (!subscriber.isMock()) {
+                emailService.sendStreamNotificationEmail(
+                        subscriber.getEmail(),
+                        streamService.getStreamById(streamId),
+                        account.getUsername(),
+                        streamLink);
+            }
         }
 
         return "redirect:/stream/" + streamId;
