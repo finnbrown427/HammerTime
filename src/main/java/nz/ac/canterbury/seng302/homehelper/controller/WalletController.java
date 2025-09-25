@@ -16,7 +16,6 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 
-
 /** * Controller for handling wallet-related requests.
  * This controller provides endpoints for managing the user's wallet, such as topping up the wallet.
  */
@@ -114,8 +113,4 @@ public class WalletController {
             logger.error("Unable to send top up email", e);
         }
     }
-
-
-
-
 }
