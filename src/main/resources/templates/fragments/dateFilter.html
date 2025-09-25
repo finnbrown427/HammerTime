@@ -1,0 +1,223 @@
+<div th:fragment="dateFilter" id="calendar" style="width: 100%;">
+<style>
+    .calendar {
+      display: inline-block;
+      border: 1px solid #dee2e6;
+      border-radius: 6px;
+      padding: 8px;
+      margin: 0;
+      width: 100%;
+      background: white;
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .calendar h3 {
+      text-align: center;
+      margin: 0;
+      font-size: 1rem;
+      color: #7d3339;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .nav-button {
+      background: #7d3339;
+      color: white;
+      border: none;
+      border-radius: 3px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: background-color 0.2s;
+    }
+
+    .nav-button:hover {
+      background: #9d4449;
+    }
+
+    .nav-button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .calendar table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 0.85rem;
+    }
+
+    .calendar th, .calendar td {
+      text-align: center;
+      padding: 3px;
+      cursor: pointer;
+      border-radius: 3px;
+    }
+
+    .calendar th {
+      font-weight: 600;
+      color: #6c757d;
+      background: #f8f9fa;
+    }
+
+    .calendar td:hover:not(.disabled) {
+      background: #e9ecef;
+    }
+
+    .calendar td.disabled {
+      color: #ccc;
+      cursor: not-allowed;
+    }
+
+    .selected {
+      background: #7d3339 !important;
+      color: #fff !important;
+    }
+
+    .in-range {
+      background: #f8d7da;
+      color: #7d3339;
+    }
+</style>
+
+<div id="calendar-container"></div>
+
+<script>
+  const container = document.getElementById("calendar-container");
+
+  let startDate = null;
+  let endDate = null;
+  let currentYear = new Date().getFullYear();
+  let currentMonth = new Date().getMonth();
+  const today = new Date();
+
+  function buildCalendar(year, month) {
+    const calendar = document.createElement("div");
+    calendar.className = "calendar";
+
+    const header = document.createElement("div");
+    header.className = "calendar-header";
+
+    const prevButton = document.createElement("button");
+    prevButton.className = "nav-button";
+    prevButton.textContent = "‹";
+    prevButton.onclick = () => navigateMonth(-1);
+
+    const title = document.createElement("h3");
+    const monthNames = ["January", "February", "March", "April", "May", "June",
+                       "July", "August", "September", "October", "November", "December"];
+    title.textContent = `${monthNames[month]} ${year}`;
+
+    const nextButton = document.createElement("button");
+    nextButton.className = "nav-button";
+    nextButton.textContent = "›";
+    nextButton.onclick = () => navigateMonth(1);
+
+    // disables the next button if were at current month
+    if (year === today.getFullYear() && month === today.getMonth()) {
+      nextButton.disabled = true;
+    }
+
+    header.appendChild(prevButton);
+    header.appendChild(title);
+    header.appendChild(nextButton);
+    calendar.appendChild(header);
+
+    const table = document.createElement("table");
+    const headerRow = document.createElement("tr");
+    ["Su","Mo","Tu","We","Th","Fr","Sa"].forEach(d => {
+      const th = document.createElement("th");
+      th.textContent = d;
+      headerRow.appendChild(th);
+    });
+    table.appendChild(headerRow);
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month+1, 0).getDate();
+
+    let row = document.createElement("tr");
+
+    for (let i=0; i<firstDay; i++) {
+      row.appendChild(document.createElement("td"));
+    }
+
+    for (let d=1; d<=daysInMonth; d++) {
+      const cell = document.createElement("td");
+      cell.textContent = d;
+
+      const current = new Date(year, month, d);
+      const isFutureDate = current > today;
+
+      if (isFutureDate) {
+        cell.classList.add("disabled");
+      } else {
+        cell.addEventListener("click", () => selectDate(current));
+
+        if (isSelected(current)) cell.classList.add("selected");
+        if (isInRange(current)) cell.classList.add("in-range");
+      }
+
+      row.appendChild(cell);
+
+      if ((firstDay + d) % 7 === 0) {
+        table.appendChild(row);
+        row = document.createElement("tr");
+      }
+    }
+    table.appendChild(row);
+    calendar.appendChild(table);
+    return calendar;
+  }
+
+  function navigateMonth(direction) {
+    currentMonth += direction;
+    if (currentMonth > 11) {
+      currentMonth = 0;
+      currentYear++;
+    } else if (currentMonth < 0) {
+      currentMonth = 11;
+      currentYear--;
+    }
+    updateDisplay();
+  }
+
+  function isSelected(date) {
+    return (startDate && sameDay(date, startDate)) || (endDate && sameDay(date, endDate));
+  }
+
+  function isInRange(date) {
+    return startDate && endDate && date > startDate && date < endDate;
+  }
+
+  function sameDay(a, b) {
+    return a.getFullYear() === b.getFullYear() &&
+            a.getMonth() === b.getMonth() &&
+            a.getDate() === b.getDate();
+  }
+
+  function selectDate(date) {
+    if (!startDate || (startDate && endDate)) {
+      startDate = date;
+      endDate = null;
+    } else if (date < startDate) {
+      endDate = startDate;
+      startDate = date;
+    } else {
+      endDate = date;
+    }
+    updateDisplay();
+  }
+
+  function updateDisplay() {
+    container.innerHTML = "";
+    container.appendChild(buildCalendar(currentYear, currentMonth));
+  }
+
+  updateDisplay();
+</script>
+</div>

@@ -40,6 +40,76 @@
             white-space: break-spaces;
         }
 
+        /* filter dropdown styling */
+        .filter-dropdown {
+            min-width: 320px;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .filter-section {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .filter-section:last-child {
+            border-bottom: none;
+            margin-bottom: 10px;
+        }
+
+        .filter-section h6 {
+            color: #7d3339;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .filter-button {
+            background: linear-gradient(135deg, #7d3339, #9d4449);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .filter-button:hover {
+            background: linear-gradient(135deg, #9d4449, #7d3339);
+            transform: translateY(-1px);
+        }
+
+        .filter-clear-btn {
+            background: #6c757d;
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .filter-clear-btn:hover {
+            background: #5a6268;
+            color: white;
+        }
+
+        .date-display {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 8px 12px;
+            font-size: 0.9em;
+            color: #495057;
+            margin-bottom: 10px;
+        }
+
+        #calendar-container .calendar {
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            background: white;
+        }
     </style>
 </head>
 
@@ -234,23 +304,36 @@
 
                     <div class="col-auto d-flex justify-content-end wallet-history-filter" style="z-index:10000;">
                         <div tabindex="0" class="dropdown">
-                            <button tabindex="0" class="btn btn-default btn-sm dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                                <img style="height:25px" th:src="@{/images/filter.svg}" alt="filterIcon">
+                            <button tabindex="0" class="btn filter-button dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                <img style="height:20px; margin-right: 5px;" th:src="@{/images/filter.svg}" alt="filterIcon">
+                                Filter
                             </button>
-                            <ul class="dropdown-menu m-1" id="filter-dropdown-menu" aria-labelledby="filterDropdown">
-                                <li><a class="dropdown-item" href="#">Filter by Date</a></li>
-                                <li class="d-inline">
-                                    <h6 class="ms-2 me-2">Filter by Transaction Type</h6>
-                                    <select id="transactionTypeFilter" class="form-select ps-2 pe-2" aria-label="Filter by transaction type">
+                            <ul class="dropdown-menu filter-dropdown" id="filter-dropdown-menu" aria-labelledby="filterDropdown">
+                                <!-- Date Filter  -->
+                                <li class="filter-section">
+                                    <h6>Filter by Date Range</h6>
+                                    <div class="date-display">
+                                        <small><strong>Start:</strong> <span id="filter-start-date">None</span></small><br>
+                                        <small><strong>End:</strong> <span id="filter-end-date">None</span></small>
+                                    </div>
+                                    <div th:insert="~{fragments/dateFilter.html :: dateFilter}" th:remove="tag"></div>
+                                </li>
+
+                                <!-- Transaction Filter  -->
+                                <li class="filter-section">
+                                    <h6>Filter by Transaction Type</h6>
+                                    <select id="transactionTypeFilter" class="form-select" aria-label="Filter by transaction type">
                                         <option selected value="-1">All Types</option>
                                         <option value="0">Top up</option>
                                         <option value="1">Donation To</option>
                                         <option value="2">Donation From</option>
                                     </select>
                                 </li>
-                                <li class="d-flex justify-content-between">
-                                    <a id="filterWalletHistoryBtn" class="btn btn-primary mt-1 mb-0 ms-2" onclick="filterWalletHistory()">Search</a>
-                                    <a id="clearAllFiltersBtn" class="btn btn-primary  mt-1 mb-0 me-2" onclick="clearTransactionFilters()">Clear</a>
+
+                                <!-- Filter and Clear Buttons -->
+                                <li class="filter-section d-flex justify-content-between gap-2">
+                                    <button id="filterWalletHistoryBtn" class="btn filter-button flex-fill" onclick="filterWalletHistory()">Apply Filters</button>
+                                    <button id="clearAllFiltersBtn" class="btn filter-clear-btn flex-fill" onclick="clearTransactionFilters()">Clear All</button>
                                 </li>
                             </ul>
                         </div>
@@ -485,21 +568,66 @@
     const transactions = /*[[${transactions}]]*/ null;
     const transactionTypes = /*[[${transactionTypes}]]*/ null;
 
+    let selectedStartDate = null;
+    let selectedEndDate = null;
+
     function filterWalletHistory() {
         const type = document.getElementById("transactionTypeFilter").value;
-        console.log(type)
+
         let filtered = transactions.filter(t => {
-            return parseInt(type) === -1 || t.type === transactionTypes[parseInt(type)];
+            // Type filter
+            const matchesType = parseInt(type) === -1 || t.type === transactionTypes[parseInt(type)];
+
+            // Date filter
+            let matchesDate = true;
+            if (selectedStartDate && selectedEndDate) {
+                const dateParts = t.date.split('/');
+                const transactionDate = new Date(dateParts[2], dateParts[1] - 1, dateParts[0]);
+
+                // set times to start/end of day for proper comparison
+                const startOfDay = new Date(selectedStartDate);
+                startOfDay.setHours(0, 0, 0, 0);
+                const endOfDay = new Date(selectedEndDate);
+                endOfDay.setHours(23, 59, 59, 999);
+
+                matchesDate = transactionDate >= startOfDay && transactionDate <= endOfDay;
+            } else if (selectedStartDate) {
+                // only start date selected
+                const dateParts = t.date.split('/');
+                const transactionDate = new Date(dateParts[2], dateParts[1] - 1, dateParts[0]);
+                const startOfDay = new Date(selectedStartDate);
+                startOfDay.setHours(0, 0, 0, 0);
+                matchesDate = transactionDate >= startOfDay;
+            }
+
+            return matchesType && matchesDate;
         });
+
         renderTransactions(filtered);
     }
 
     function clearTransactionFilters() {
         const typeFilter = document.getElementById("transactionTypeFilter");
-        typeFilter.value = "-1"
+        typeFilter.value = "-1";
 
-        renderTransactions(transactions)
+        // clear date selection
+        selectedStartDate = null;
+        selectedEndDate = null;
 
+        // reset date display
+        document.getElementById("filter-start-date").textContent = "None";
+        document.getElementById("filter-end-date").textContent = "None";
+
+        // clear calendar if exists
+        if (typeof startDate !== 'undefined') {
+            startDate = null;
+            endDate = null;
+            if (typeof updateDisplay === 'function') {
+                updateDisplay();
+            }
+        }
+
+        renderTransactions(transactions);
     }
 
     function renderTransactions(data) {
@@ -513,7 +641,22 @@
             return;
         }
 
-        for (const t of data) {
+        // Sort transactions by date
+        const sortedData = [...data].sort((a, b) => {
+            const dateA = parseDateString(a.date);
+            const dateB = parseDateString(b.date);
+
+            if (dateA.getTime() !== dateB.getTime()) {
+                return dateB.getTime() - dateA.getTime();
+            }
+
+            // compare times
+            const timeA = parseTimeString(a.time);
+            const timeB = parseTimeString(b.time);
+            return timeB - timeA;
+        });
+
+        for (const t of sortedData) {
             const html = `
             <div class="card shadow-sm g-3 mb-3 p-2">
                 <div class="row">
@@ -537,14 +680,43 @@
         }
     }
 
+    function parseDateString(dateStr) {
+        const parts = dateStr.split('/');
+        return new Date(parts[2], parts[1] - 1, parts[0]);
+    }
+
+    function parseTimeString(timeStr) {
+        const parts = timeStr.split(':');
+        return parseInt(parts[0]) * 3600 + parseInt(parts[1]) * 60 + parseInt(parts[2]);
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         const dropdownMenu = document.getElementById('filter-dropdown-menu');
         if (dropdownMenu) {
             dropdownMenu.addEventListener('click', function (e) {
-                e.stopPropagation(); // Prevent dropdown from closing when clicking inside
+                e.stopPropagation();
             });
         }
+
+        setupDateFilterIntegration();
     });
+
+    function setupDateFilterIntegration() {
+        if (typeof updateDisplay === 'function') {
+            const originalUpdateDisplay = updateDisplay;
+            updateDisplay = function() {
+                originalUpdateDisplay();
+
+                selectedStartDate = startDate;
+                selectedEndDate = endDate;
+
+                document.getElementById("filter-start-date").textContent =
+                    startDate ? startDate.toLocaleDateString('en-GB') : "None";
+                document.getElementById("filter-end-date").textContent =
+                    endDate ? endDate.toLocaleDateString('en-GB') : "None";
+            };
+        }
+    }
 
 </script>
 
