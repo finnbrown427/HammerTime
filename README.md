@@ -9,10 +9,10 @@ We are a passionate team of developers that are dedicated to making home improve
 
 With HammerTime, you can:
 
-- **<span style="color: #7D1D25">Stream your renovation journey and share progress in real time.</span>**
-- **<span style="color: #7D1D25">Connect through live chat to ask questions, give advice, or cheer others on.</span>**
-- **<span style="color: #7D1D25">Support and be supported with community donations.</span>**
-- **<span style="color: #7D1D25">Stay organised using a collection of renovation and task tracking features.</span>**
+- **Stream your renovation journey and share progress in real time.**
+- **Connect through live chat to ask questions, give advice, or cheer others on.**
+- **Support and be supported with community donations.**
+- **Stay organised using a collection of renovation and task tracking features.**
 
 Whether you’re here to learn, teach, share, or simply be inspired, HammerTime turns renovations into collaborative adventures.
 
