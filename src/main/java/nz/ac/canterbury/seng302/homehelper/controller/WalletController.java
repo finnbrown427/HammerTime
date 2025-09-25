@@ -124,7 +124,7 @@ public class WalletController {
      * @return response
      */
     @PostMapping("/filterWalletHistory")
-    public ResponseEntity<String> filterWalletHistory (TransactionType tType, String dateRange) {
+    public ResponseEntity<String> filterWalletHistory (@RequestParam("tType") TransactionType tType, @RequestParam("dateRange") String dateRange) {
         logger.info("POST /filterWalletHistory");
         ResponseEntity<String> response = new ResponseEntity<>(HttpStatus.OK);
         return response;
