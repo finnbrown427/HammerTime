@@ -1,6 +1,8 @@
 package nz.ac.canterbury.seng302.homehelper.repository;
 
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
@@ -28,4 +30,13 @@ public interface AccountRepository extends CrudRepository<Account, Long> {
 
     @Query("SELECT a FROM Account a WHERE a.isPrivate = false AND LOWER(a.username) LIKE LOWER(CONCAT('%', :query, '%')) ORDER BY a.username ASC")
     List<Account> findPublicUsersByQuery(@Param("query") String query);
+
+    @Query("""
+    SELECT a FROM Account a
+    WHERE a.isPrivate = false
+      AND LOWER(a.username) LIKE LOWER(CONCAT('%', :query, '%'))
+    ORDER BY a.username ASC
+""")
+    Page<Account> searchPublicUsersPageable(@Param("query") String query, Pageable pageable);
 }
+

@@ -28,58 +28,8 @@
             </div>
         </div>
 
-        <!-- Subscribed Streams Section -->
-        <div class="card p-4 shadow-sm mb-4">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h4 class="card-title mb-0">Subscribed Streams</h4>
-                <a class="btn btn-outline-secondary btn-sm d-none d-lg-block"
-                       th:class="${genreStreams['Subscribed'] != null and #lists.size(genreStreams['Subscribed']) > 5} ? 'btn btn-outline-secondary btn-sm d-none d-xl-block' : 'd-none'"
-                       th:href="@{/discoverLivestreamGenreSpecific(genre=${'Subscribed'})}"
-                       id="viewMoreSubscribed">
-                    View More Subscribed Streams
-                </a>
-                <a class="btn btn-outline-secondary btn-sm d-block d-lg-none"
-                       th:class="${genreStreams['Subscribed'] != null and #lists.size(genreStreams['Subscribed']) > 1} ? 'btn btn-outline-secondary btn-sm d-block d-xl-none' : 'd-none'"
-                       th:href="@{/discoverLivestreamGenreSpecific(genre=${'Subscribed'})}"
-                       id="viewMoreSubscribedMobile">
-                    View More Subscribed Streams
-                </a>
-            </div>
-
-            <div class="container">
-                <!-- Show streams if they exist -->
-                <div th:if="${genreStreams['Subscribed'] != null and !#lists.isEmpty(genreStreams['Subscribed'])}"
-                     class="stream-row">
-                    <div th:each="stream : ${genreStreams['Subscribed']}" class="stream-card">
-                        <a th:href="@{/stream/watch/{streamId}(streamId=${stream.id})}" class="text-decoration-none">
-                            <div class="card h-100 shadow-sm">
-                                <img th:src="@{${stream.thumbnailPath}}" class="card-img-top" alt="Stream thumbnail" loading="lazy"
-                                     style="height: 150px; object-fit: cover;"
-                                     th:classappend="${#strings.contains(stream.thumbnailPath, 'hammer-time-logo') ? 'logo-thumb' : ''}">
-                                <div class="card-body p-2">
-                                    <h6 class="card-title mb-1" th:text="${stream.title}"
-                                        style="font-size: 0.9rem; line-height: 1.2; color: black;">Stream Title</h6>
-                                    <div class="d-flex align-items-center mt-2">
-                                        <img th:src="@{${stream.account.profilePicture}}" class="rounded-circle me-2" alt="Avatar"
-                                             style="width: 24px; height: 24px;">
-                                        <small class="text-muted" th:text="${stream.account.username}">Username</small>
-                                    </div>
-                                </div>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-                <!-- Show no streams message if empty -->
-                <div th:if="${genreStreams['Subscribed'] == null or #lists.isEmpty(genreStreams['Subscribed'])}"
-                     class="text-center text-muted py-4">
-                    <p>There are no active Subscribed streams</p>
-                </div>
-            </div>
-        </div>
-
         <!-- Dynamic Genre Sections -->
         <div th:each="entry : ${genreStreams}"
-             th:if="${entry.key != 'Subscribed'}"
              class="card p-4 shadow-sm mb-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h4 class="genre-title card-title mb-0" th:text="${entry.key}">Genre Name</h4>

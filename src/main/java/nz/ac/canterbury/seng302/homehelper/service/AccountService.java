@@ -6,6 +6,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import org.checkerframework.checker.units.qual.A;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -471,4 +472,10 @@ public class AccountService {
     public List<Account> getPublicUsersByQuery(String query) {
         return ACCOUNT_REPOSITORY.findPublicUsersByQuery(query);
     }
+
+    public Page<Account> getPublicUsersByQueryPaged(String q, Pageable pageable){
+        q = (q == null) ? "" : q.trim();
+        return(ACCOUNT_REPOSITORY.searchPublicUsersPageable(q,pageable));
+    }
+
 }
