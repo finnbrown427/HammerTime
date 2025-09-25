@@ -8,15 +8,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const searchButton = document.getElementById("searchButton");
     const closeSearch = document.getElementById("closeSearch");
     const searchForm = document.getElementById("searchForm");
-    const homeHelperLogo = document.getElementById("homeHelperLogo");
+    const hammerTimeLogo = document.getElementById("hammerTimeLogo");
     const searchInput = searchForm ? searchForm.querySelector("input") : null;
 
     const updateLogoVisibility = () => {
-        if (homeHelperLogo) {
+        if (hammerTimeLogo) {
             if (window.innerWidth < LARGE_SCREEN_SIZE && !searchForm.classList.contains("d-none")) {
-                homeHelperLogo.classList.add("d-none");
+                hammerTimeLogo.classList.add("d-none");
             } else {
-                homeHelperLogo.classList.remove("d-none");
+                hammerTimeLogo.classList.remove("d-none");
             }
         }
     };
@@ -41,6 +41,9 @@ document.addEventListener("DOMContentLoaded", () => {
             navbar.parentNode.insertBefore(errorDiv, navbar.nextSibling);
         }
 
+        const searchInput = document.getElementById("search")
+        searchInput.classList.add("is-invalid")
+
     };
 
     const hideErrorMessage = () => {
@@ -48,6 +51,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (existingError) {
             existingError.remove();
         }
+        const searchInput = document.getElementById("search")
+        searchInput.classList.remove("is-invalid")
     };
 
     // Add form submission validation

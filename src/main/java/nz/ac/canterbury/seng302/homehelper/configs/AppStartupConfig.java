@@ -133,12 +133,15 @@ public class AppStartupConfig implements ApplicationRunner {
     @Autowired
     private StreamService streamService;
 
+    @Autowired
+    private TransactionService transactionService;
+
     @Override
     public void run(ApplicationArguments args) {
-        Account account1 = addDefaultAccount("john@example.com", "john", "j", "P4$$word", "ROLE_CONFIRMED", "johnnyboy88", null);
+        Account account1 = addDefaultAccount("john@example.com", "john", "j", "P4$$word", "ROLE_CONFIRMED", "johnnyboy88", null, false);
         account1.setWalletBalance(10000);
-        Account account2 = addDefaultAccount("jane@example.com", "jane", "j", "P4$$word", "ROLE_CONFIRMED", "janesmith99", null);
-        addDefaultAccount("bob@example.com", "bob", "b", "P4$$word", "ROLE_UNCONFIRMED", "bobslayer44", null);
+        Account account2 = addDefaultAccount("jane@example.com", "jane", "j", "P4$$word", "ROLE_CONFIRMED", "janesmith99", null, false);
+        addDefaultAccount("bob@example.com", "bob", "b", "P4$$word", "ROLE_UNCONFIRMED", "bobslayer44", null, false);
 
         addTestData(account1, false);
         addTestData(account2, false);
@@ -146,8 +149,9 @@ public class AppStartupConfig implements ApplicationRunner {
         addTestData(account2, true);
 
         initSubscriberAccounts(account1, account2);
+        initMockTransactions(account1, account2);
 
-        Account bigfootAccount = addDefaultAccount("big@foot.com", "Big", "Foot", "P4$$word", "ROLE_CONFIRMED", "bigfoot123", "/images/bigfoot.png");
+        Account bigfootAccount = addDefaultAccount("big@foot.com", "Big", "Foot", "P4$$word", "ROLE_CONFIRMED", "bigfoot123", "/images/bigfoot.png", true);
         addTestData(bigfootAccount, true);
         addSensicalStreamData(bigfootAccount);
     }
@@ -324,6 +328,39 @@ public class AppStartupConfig implements ApplicationRunner {
         }
     }
 
+    public void initMockTransactions(Account account1, Account account2) {
+        Account user = account1 != null ? account1 : accountService.getAccountByEmail("john@example.com");
+        Account other = account2 != null ? account2 : accountService.getAccountByEmail("jane@example.com");
+
+        if (user == null || other == null) {
+            logger.warn("Default accounts not available, skipping mock transactions");
+            return;
+        }
+
+        createMockTransactions(user, other);
+    }
+
+    /**
+     * A temporary method to create mock transactions to display on the html for visual debugging
+     * @param userAccount the current user's account
+     * @param other another account just for creating these transactions
+     */
+    public void createMockTransactions(Account userAccount, Account other) {
+        transactionService.makeTopUpTransaction(userAccount, 15000L);
+        transactionService.makeTopUpTransaction(userAccount, 25000L);
+
+        transactionService.makeDonationTransaction(userAccount, other, 65L, "You deserve it!");
+        transactionService.makeDonationTransaction(userAccount, other, 105L, "You rock!!");
+        transactionService.makeDonationTransaction(other, userAccount, 1000L, "You love it!");
+        transactionService.makeDonationTransaction(other, userAccount, 45L, "Keep it up!");
+        transactionService.makeDonationTransaction(other, userAccount, 75L, "Amazing!");
+
+        transactionService.makeTopUpTransaction(userAccount, 40L);
+        transactionService.makeTopUpTransaction(other, 60L);
+
+        transactionService.makeDonationTransaction(userAccount, other, 85L, "Thank you for your generous support and contribution. Your donation helps us continue our mission to make a positive impact in the community and support those in need. We truly appreciate your kindness and commitment to our cause. Together, we can accomplish great things and bring hope to many.");
+        transactionService.makeDonationTransaction(other, userAccount, 55L, "Much appreciated!");
+    }
 
     /**
      * Adds mock livestream data for testing purposes.
@@ -535,11 +572,12 @@ public class AppStartupConfig implements ApplicationRunner {
      * @param role role to assign to the account
      * @param username username to use
      * @param profilePictureUrl profile picture URL to use, can be null
+     * @param shouldBeMock whether this account is a mock account for demo purposes
      * @return the created Account object, or null if the account already exists
      */
-    private Account addDefaultAccount(String email, String firstName, String lastName, String password, String role, String username, String profilePictureUrl) {
+    private Account addDefaultAccount(String email, String firstName, String lastName, String password, String role, String username, String profilePictureUrl, boolean shouldBeMock) {
         if (!accountService.accountExists(email)) {
-            Account account = new Account(email, firstName, lastName, password, username);
+            Account account = new Account(email, firstName, lastName, password, username, shouldBeMock);
             account.grantAuthority(role);
             account.setIsPrivate(false);
             if (profilePictureUrl != null) {

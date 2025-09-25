@@ -27,7 +27,7 @@
         <nav class="navbar navbar-expand-xxl navbar-light flex-nowrap"
              style="background: linear-gradient(90deg, rgba(125,29,37,1) 0%, rgba(125,73,78,1) 100%); height: 60px;">
             <div class="container-fluid d-flex align-items-center justify-content-between">
-                <a class="navbar-brand mb-0 navbar-brand-responsive" id="homeHelperLogo"
+                <a class="navbar-brand mb-0 navbar-brand-responsive" id="hammerTimeLogo"
                    th:href="@{${link}}"><img class="navbar-image" th:src="@{/images/navbar-logo.png}" alt="Logo" />HammerTime</a>
 
                 <div class="d-flex align-items-center flex-grow-1 justify-content-start position-relative pe-2" style="gap: 0.5rem;">
@@ -50,7 +50,7 @@
         </nav>
             <div th:if="${isCurrentAccountStreaming} and ${!isCurrentStreamPaused} and ${!(isOnStreamPage ?: false)} and ${!livestreamInputLoss}"
                  class="mustard-banner">
-                You are currently streaming, <a th:href="@{/startLivestream}">return to stream</a>
+                You are currently streaming
             </div>
 
             <div th:if="${isCurrentStreamPaused} and ${!(isOnStreamPage ?: false)} and ${!livestreamInputLoss}"

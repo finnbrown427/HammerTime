@@ -5,10 +5,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
-import nz.ac.canterbury.seng302.homehelper.service.AccountService;
-import nz.ac.canterbury.seng302.homehelper.service.AddressService;
-import nz.ac.canterbury.seng302.homehelper.service.EmailService;
-import nz.ac.canterbury.seng302.homehelper.service.StreamService;
+import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validation.EmailValidator;
 import nz.ac.canterbury.seng302.homehelper.validation.PasswordValidator;
 import nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits;
@@ -50,6 +47,7 @@ public class AccountControllerTest {
     private AccountController accountController;
     private AuthenticationManager authenticationManager;
     private AccountService accountService;
+    private TransactionService transactionService;
     private Model model;
     private Authentication authentication;
     private RedirectAttributes redirectAttributes;
@@ -87,11 +85,12 @@ public class AccountControllerTest {
         AddressService addressService = Mockito.mock(AddressService.class);
         StreamService streamService = Mockito.mock(StreamService.class);
         authenticationManager = Mockito.mock(AuthenticationManager.class);
+        transactionService = Mockito.mock(TransactionService.class);
         emailService = Mockito.mock(EmailService.class);
         model = Mockito.mock(Model.class);
         redirectAttributes = Mockito.mock(RedirectAttributes.class);
         passwordValidator = Mockito.mock(PasswordValidator.class);
-        accountController = new AccountController(accountService, authenticationManager, emailService, addressService, streamService);
+        accountController = new AccountController(accountService, authenticationManager, emailService, addressService, streamService, transactionService);
         ReflectionTestUtils.setField(accountController, "appBaseUrl", "http://localhost:8080"); // As we aren't running the controller as @autowired, spring doesn't inject variable from app.properties, we have to inject the appBaseUrl manually
 
         request = Mockito.mock(HttpServletRequest.class);

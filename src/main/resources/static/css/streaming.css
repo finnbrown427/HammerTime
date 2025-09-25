@@ -533,6 +533,12 @@
     box-shadow: 0 0 0 0.25rem rgba(13,110,253,0.25);
 }
 
+.donation-message {
+    background-color: #fff4b2;
+    border: 2px solid #ffcc00;
+    font-weight: bold;
+}
+
 @media (max-width: 992px) {
     .stream-chat-container {
         display: none;
@@ -566,4 +572,26 @@ textarea {
 
 textarea::-webkit-scrollbar {
     width: 6px;
+}
+
+.donationPopup {
+    z-index: 1000;
+    display: none;
+    position: fixed;
+    left: 1.5%;
+    right: 1.5%;
+    top: 65px;
+    width: auto;
+}
+
+.spinner {
+    border: 6px solid #f3f3f3;
+    border-top: 6px solid #841F27;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+}
+@keyframes spin {
+    100% { transform: rotate(360deg); }
 }

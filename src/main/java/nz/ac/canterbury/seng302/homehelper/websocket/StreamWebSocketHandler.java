@@ -111,7 +111,9 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
 
         streamers.put(streamId, session);
         streamViewers.put(streamId, existingViewers);
-        streamPauseStates.put(streamId, false); // Initialize pause state
+        if (!streamPauseStates.containsKey(streamId)) {
+            streamPauseStates.put(streamId, false); // Reset pause state if streamer restarts
+        }
 
         // Send confirmation to streamer with current viewer count
         session.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
@@ -358,6 +360,8 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
             if (entry.getValue() == session) {
                 String streamId = entry.getKey();
                 logger.info("Streamer disconnected temporarily: {}, preserving viewers", streamId);
+
+                streamPauseStates.put(streamId, true);
                 return true;
             }
             return false;
@@ -507,6 +511,7 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
         String username = message.getSender().getUsername();
         String profilePicture = message.getSender().getProfilePicture();
         String timestamp = message.getCreatedAt().toString();
+        boolean donation = message.isDonation();
 
         Set<WebSocketSession> viewers = streamViewers.get(streamId.toString());
         WebSocketSession streamer = streamers.get(streamId.toString());
@@ -522,7 +527,8 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
                                     "username", username,
                                     "text", messageText,
                                     "timestamp", timestamp,
-                                    "profilePicture", profilePicture
+                                    "profilePicture", profilePicture,
+                                    "donation", donation
                             ))));
                         }
                     }
@@ -535,7 +541,8 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
                             "username", username,
                             "text", messageText,
                             "timestamp", timestamp,
-                            "profilePicture", profilePicture
+                            "profilePicture", profilePicture,
+                            "donation", donation
                     ))));
                 }
             } catch (IOException e) {

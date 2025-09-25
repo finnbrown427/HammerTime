@@ -89,6 +89,7 @@ public class StreamerDonationIntegrationTest {
     void streamerReceivesDonation_ValidDonationAmount_StreamerBalanceCorrectlyUpdated() throws Exception {
         Account account = accountService.getAccountByEmail(TEST_EMAIL);
         Livestream livestream = newLivestreamWithAccount(account);
+        livestream.setDonationsEnabled(true);
 
         mockMvc.perform(post("/donate")
                         .param("streamId", livestream.getId().toString())
@@ -115,6 +116,7 @@ public class StreamerDonationIntegrationTest {
         account.setWalletBalance(INITIAL_WALLET_BALANCE);
         account = accountRepository.save(account);
         Livestream livestream = newLivestreamWithAccount(account);
+        livestream.setDonationsEnabled(true);
 
         mockMvc.perform(post("/donate")
                         .param("streamId", livestream.getId().toString())
@@ -140,6 +142,7 @@ public class StreamerDonationIntegrationTest {
         Account account = accountService.getAccountByEmail(TEST_EMAIL);
         int start = account.getWalletBalance();
         Livestream livestream = newLivestreamWithAccount(account);
+        livestream.setDonationsEnabled(true);
 
         mockMvc.perform(post("/donate")
                         .param("streamId", livestream.getId().toString())
@@ -167,6 +170,7 @@ public class StreamerDonationIntegrationTest {
     void streamerReceivesDonation_MissingCsrf_Forbidden() throws Exception {
         Account account = accountService.getAccountByEmail(BOB_EMAIL);
         Livestream livestream = newLivestreamWithAccount(account);
+        livestream.setDonationsEnabled(true);
 
         mockMvc.perform(post("/donate")
                         .param("streamId", livestream.getId().toString())
@@ -184,6 +188,7 @@ public class StreamerDonationIntegrationTest {
         stream.setStreamTitle("No owner");
         stream.setStreamDescription("No owner");
         stream.setStreamGenre("Other");
+        stream.setDonationsEnabled(true);
         stream = streamRepository.save(stream);
 
         mockMvc.perform(post("/donate")

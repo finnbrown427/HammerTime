@@ -2,7 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.validation;
 
 
 /**
- * Class to validate user input from a form in Home Helper.
+ * Class to validate user input from a form in HammerTime.
  */
 public class FormValidation {
 

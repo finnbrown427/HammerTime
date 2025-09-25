@@ -91,6 +91,17 @@
                     Subscribed Users
                 </button>
             </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link profile-page-tab-header"
+                        id="wallet-history-tab"
+                        data-bs-toggle="tab"
+                        data-bs-target="#walletHistoryContent"
+                        type="button" role="tab"
+                        aria-controls="walletHistoryContent"
+                        aria-selected="false">
+                    Wallet History
+                </button>
+            </li>
         </ul>
 
         <div class="tab-content" id="profileTabContent" style="min-height:unset;">
@@ -194,7 +205,7 @@
         </div>
         <div th:if="${userOwnsAccount}" class="tab-content" id="subscribedTabContent" style="min-height:unset;">
             <div class="tab-pane fade" id="subscribedContent" role="tabpanel" aria-labelledby="subscribed-tab">
-                <h3>I'm Subscribed To</h3>
+                <h3>I'm Subscribed To:</h3>
                 <div class="row">
                     <div th:each="subscribed : ${account.subscribedAccounts}" th:if="${!subscribed.isPrivate}"  class="col-12 col-md-4 ">
                         <a th:href="@{/profile/{id}(id=${subscribed.id}, fromPage='profile')}"
@@ -214,12 +225,80 @@
                 </div>
             </div>
         </div>
+        <div class="tab-content" id="walletHistoryTabContentTabContent" style="min-height:unset;">
+            <div class="tab-pane fade" id="walletHistoryContent" role="tabpanel" aria-labelledby="wallet-history-tab">
+                <div class="row m-3 align-items-center wallet-history-row">
+                    <div class="col text-center">
+                        <h3 class="mb-0 wallet-history-title">Wallet History</h3>
+                    </div>
+                    <div class="col-auto d-flex justify-content-end wallet-history-filter">
+                        <div tabindex="0" class="dropdown">
+                            <button tabindex="0" class="btn btn-default btn-sm dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                <img style="height:25px" th:src="@{/images/filter.svg}" alt="filterIcon">
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="filterDropdown">
+                                <li><a class="dropdown-item" href="#">Filter by Date</a></li>
+                                <li><a class="dropdown-item" href="#">Filter by Transactions</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div th:if="${transactions == null or #lists.isEmpty(transactions)}" class="col-12 text-center text-muted p-3">
+                        No transactions to display
+                    </div>
+                    <div th:each="transaction : ${transactions}">
+                        <div class="card shadow-sm g-3 mb-3 p-2">
+                            <div class="row">
+                                <div class="col-4">
+                                    <div style="margin-bottom: 5px; color: #7d3339; font-weight: bold;" class="wallet-history-text" th:text="${transaction.date}"></div>
+                                    <div style="color: #7d3339; font-weight: bold;" class="wallet-history-text" th:text="${transaction.time}"></div>
+                                </div>
+                                <div class="col-5">
+                                    <div style="margin-bottom: 5px;" class="transaction-type wallet-history-text" th:text="${transaction.type}"></div>
+                                    <div class="wallet-history-text" th:text="${transaction.username}"></div>
+                                </div>
+                                <div class="col-3 d-flex align-items-center justify-content-end"
+                                     style="height: 100%;">
+                                    <h4 class="donation-amount wallet-history-text" th:text="'$ ' + ${transaction.amount}"></h4>
+                                </div>
+                            </div>
+                            <hr th:if="${!#strings.isEmpty(transaction.message)}"/>
+                            <div class="row">
+                                <div class="col-12 wallet-history-text" style="font-style: italic; color: #888888"
+                                     th:text="${transaction.message}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
 <script th:src="@{/javascript/searchBar.js}"></script>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script type="module" th:src="@{/javascript/makeTabsTabbable.js}"></script>
+<script>
+    document.querySelectorAll('.donation-amount').forEach(function (element) {
+        const donationAmount = element.textContent.replace('$', ' ').trim();
+        const amount = parseInt(donationAmount, 10);
+        if (amount < 0) {
+            element.style.color = "#7d3339";
+            element.innerText = '-$' + (-amount);
+        } else {
+            element.style.color = 'green';
+            element.innerText = '+$' + amount;
+        }
+    })
+
+    document.querySelectorAll('.transaction-type').forEach(function (element) {
+        element.textContent = element.textContent.replace('_', ' ');
+        element.style.fontWeight = 'bold';
+    })
+</script>
 
 <script th:inline="javascript">
     /*<![CDATA[*/
@@ -361,6 +440,8 @@
     document.addEventListener("DOMContentLoaded", function () {
         const accountId = /*[[${account.getId()}]]*/ null;
         const subscribeButton = document.getElementById("subscribe-button");
+
+        if (!subscribeButton) return;
 
         subscribeButton.addEventListener("click", function () {
             // calls post method in accountController class

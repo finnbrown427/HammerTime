@@ -13,7 +13,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
-import nz.ac.canterbury.seng302.homehelper.HomeHelperApplication;
+import nz.ac.canterbury.seng302.homehelper.HammerTimeApplication;
 
 @Suite
 @IncludeEngines("cucumber")
@@ -23,7 +23,7 @@ import nz.ac.canterbury.seng302.homehelper.HomeHelperApplication;
         @ConfigurationParameter(key = Constants.PLUGIN_PROPERTY_NAME,value = "pretty, html:target/cucumber-report/cucumber.html"),
         @ConfigurationParameter(key = Constants.PLUGIN_PUBLISH_QUIET_PROPERTY_NAME, value = "true")
 })
-@ContextConfiguration(classes = HomeHelperApplication.class)
+@ContextConfiguration(classes = HammerTimeApplication.class)
 @CucumberContextConfiguration
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("end2end")
