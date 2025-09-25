@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.http.HttpStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -28,6 +29,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -65,6 +68,8 @@ public class StreamController {
             "Just Chatting",
             "Other"
     );
+    private static final String SUBSCRIBED_GENRE = "Subscribed";
+
 
 
     @Autowired
@@ -127,22 +132,38 @@ public class StreamController {
     public String discoverLivestream(Model model, HttpServletRequest request) {
         logger.info("GET /discoverLivestream");
 
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (!authenticationService.checkUserAuthAndRole(auth, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
 
-        HashMap<String, List<Livestream>> genreStreams = new HashMap<>();
+        // Use linked hashmap to put subscribed first
+        Map<String, List<Livestream>> genreStreams = new LinkedHashMap<>();
+
+        // Subscribed streams
+        Account account = accountService.getAccountByEmail(auth.getName());
+        List<Account> subscribedAccounts =
+                Optional.ofNullable(accountService.getAccountSubscriptions(account.getId()))
+                        .orElseGet(Collections::emptyList);
+
+        // Genre streams
+        List<Livestream> subscribedStreams = streamService.getSubscribedStreams(subscribedAccounts)
+                .stream()
+                .filter(s -> s.getIsActive() == LivestreamState.ACTIVE)
+                .sorted(Comparator.comparing(Livestream::getId).reversed())
+                .limit(10)
+                .collect(Collectors.toList());
+
+        genreStreams.put("Subscribed", subscribedStreams);
+
         for (String genre : genres) {
-            List<Livestream> genreSpecificStreams = streamService.getStreamsByGenre(genre);
-
-            // Filter out streams that are pending
-            genreSpecificStreams = genreSpecificStreams.stream()
-                    .filter(stream -> stream.getIsActive() != LivestreamState.PENDING)
+            List<Livestream> byGenre = streamService.getStreamsByGenre(genre)
+                    .stream()
+                    .filter(s -> s.getIsActive() == LivestreamState.ACTIVE)
                     .sorted(Comparator.comparing(Livestream::getId).reversed())
+                    .limit(10)
                     .collect(Collectors.toList());
-
-            genreStreams.put(genre, genreSpecificStreams);
+            genreStreams.put(genre, byGenre);
         }
 
         Object bannerMessage = request.getSession().getAttribute("mainBannerMessage");
@@ -153,9 +174,11 @@ public class StreamController {
 
         model.addAttribute("genres", genres);
         model.addAttribute("genreStreams", genreStreams);
-
         return "discoverLivestream";
     }
+
+
+
 
     /**
      * Redirects to discoverLivestreamGenreSpecific
@@ -163,13 +186,17 @@ public class StreamController {
      * @param model To pass variables through to the view
      * @param genre Specifies which genre the user is selecting to view more of
      */
+
+
+
     @GetMapping("/discoverLivestreamGenreSpecific")
     public String discoverLivestreamGenreSpecific(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "9") int pageSize,
             Model model,
             @RequestParam String genre) {
-        logger.info("GET /discoverLivestreamGenreSpecific");
+
+        logger.info("GET /discoverLivestreamGenreSpecific genre='{}' page={} size={}", genre, page, pageSize);
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
@@ -177,28 +204,74 @@ public class StreamController {
         }
 
         // Page validation
-        if (page <= 0) {
-            page = 1;
-        }
-        if (pageSize <= 0) {
-            pageSize = 10;  // default fallback until JS loads
-        }
+        if (page <= 0) page = 1;
+        if (pageSize <= 0) pageSize = 10;
+
         Pageable pageable = PageRequest.of(page - 1, pageSize);
-        Page<Livestream> pagedStreams = streamService.getGenreSpecificLivestreams(genre, pageable);
-        String baseURL = "discoverLivestreamGenreSpecific?genre=" + genre + "&page=";
+
+        Page<Livestream> pagedStreams;
+
+        if (SUBSCRIBED_GENRE.equalsIgnoreCase(genre)) {
+            // --- "Subscribed" behaves like a genre ---
+            Account me = accountService.getAccountByEmail(authentication.getName());
+            List<Account> subscribedAccounts = Optional
+                    .ofNullable(accountService.getAccountSubscriptions(me.getId()))
+                    .orElseGet(Collections::emptyList);
+
+            List<Livestream> allSubscribed = streamService.getSubscribedStreams(subscribedAccounts)
+                    .stream()
+                    .filter(s -> s.getIsActive() == LivestreamState.ACTIVE)
+                    .sorted(Comparator.comparing(Livestream::getId).reversed())
+                    .toList();
+
+            int start = Math.min((page - 1) * pageSize, Math.max(0, allSubscribed.size()));
+            int end   = Math.min(start + pageSize, allSubscribed.size());
+            List<Livestream> slice = start < end ? allSubscribed.subList(start, end) : Collections.emptyList();
+
+            pagedStreams = new PageImpl<>(slice, pageable, allSubscribed.size());
+        } else {
+            pagedStreams = streamService.getGenreSpecificLivestreams(genre, pageable);
+        }
+
+        // Clamp page if user asked beyond total pages
+        if (pagedStreams != null && page > pagedStreams.getTotalPages() && pagedStreams.getTotalPages() != 0) {
+            page = pagedStreams.getTotalPages();
+            pageable = PageRequest.of(page - 1, pageSize);
+
+            if (SUBSCRIBED_GENRE.equalsIgnoreCase(genre)) {
+                // rebuild page slice for subscribed
+                Account me = accountService.getAccountByEmail(authentication.getName());
+                List<Account> subscribedAccounts = Optional
+                        .ofNullable(accountService.getAccountSubscriptions(me.getId()))
+                        .orElseGet(Collections::emptyList);
+                List<Livestream> allSubscribed = streamService.getSubscribedStreams(subscribedAccounts)
+                        .stream()
+                        .filter(s -> s.getIsActive() == LivestreamState.ACTIVE)
+                        .sorted(Comparator.comparing(Livestream::getId).reversed())
+                        .toList();
+                int start = Math.min((page - 1) * pageSize, Math.max(0, allSubscribed.size()));
+                int end   = Math.min(start + pageSize, allSubscribed.size());
+                List<Livestream> slice = start < end ? allSubscribed.subList(start, end) : Collections.emptyList();
+                pagedStreams = new PageImpl<>(slice, pageable, allSubscribed.size());
+            } else {
+                pagedStreams = streamService.getGenreSpecificLivestreams(genre, pageable);
+            }
+        }
+
+        // Build base URL safely
+        String encoded = URLEncoder.encode(genre, StandardCharsets.UTF_8);
+        String baseURL = "discoverLivestreamGenreSpecific?genre=" + encoded + "&page=";
 
         if (pagedStreams != null) {
-            if (page > pagedStreams.getTotalPages() && pagedStreams.getTotalPages() != 0) {
-                page = pagedStreams.getTotalPages();
-                pagedStreams = streamService.getGenreSpecificLivestreams(genre, PageRequest.of(page - 1, pageSize));
-            }
             streamService.calculateStreamPagination(model, pagedStreams, baseURL);
         }
-        model.addAttribute("genre", genre);
+
+        model.addAttribute("genre", genre);            // e.g., "Subscribed" or real genre
         model.addAttribute("genreStreams", pagedStreams);
 
         return "discoverLivestreamGenreSpecific";
     }
+
 
     /**
      * Form submission of the start stream form

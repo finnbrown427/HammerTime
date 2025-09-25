@@ -411,7 +411,7 @@ public class StreamControllerIntegrationTest {
 
         Map<String, List<Livestream>> genreStreams = (Map<String, List<Livestream>>) result.getModelAndView().getModel().get("genreStreams");
 
-        assertEquals(11, genreStreams.size());
+        assertEquals(12, genreStreams.size());
         assertTrue(genreStreams.values().stream().allMatch(List::isEmpty));
     }
 
@@ -440,7 +440,7 @@ public class StreamControllerIntegrationTest {
 
         Map<String, List<Livestream>> genreStreams = (Map<String, List<Livestream>>) result.getModelAndView().getModel().get("genreStreams");
 
-        assertEquals(11, genreStreams.size());
+        assertEquals(12, genreStreams.size());
         assertTrue(genreStreams.values().stream().anyMatch(list -> list.size() == 1));
     }
 
