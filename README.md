@@ -1,8 +1,20 @@
 # SENG302 Home Helper Project - Team 700
-Welcome to Home Helper! This is a basic project using ```gradle```, ```Spring Boot```, ```Thymeleaf```, and ```GitLab CI```.
 
-The Home Helper team is committed to creating the ideal interface for renovators, designers, builders and anyone else intrested in home improvements.
+<img src="/src/main/resources/static/images/hammer-time-logo.png" alt="HammerTime Logo" width="200"/>
+
+Welcome to HammerTime! This is a basic project using ```gradle```, ```Spring Boot```, ```Thymeleaf```, and ```GitLab CI```.
+
+The HammerTime team is committed to creating the ideal interface for renovators, designers, builders, and anyone else intrested in home improvements.
 We are a passionate team of developers that are dedicated to making home improvement projects more efficient and stress-free.
+
+With HammerTime, you can:
+
+- **<span style="color: #7D1D25">Stream your renovation journey and share progress in real time.</span>**
+- **<span style="color: #7D1D25">Connect through live chat to ask questions, give advice, or cheer others on.</span>**
+- **<span style="color: #7D1D25">Support and be supported with community donations.</span>**
+- **<span style="color: #7D1D25">Stay organised using a collection of renovation and task tracking features.</span>**
+
+Whether you’re here to learn, teach, share, or simply be inspired, HammerTime turns renovations into collaborative adventures.
 
 ## Contributors
 
@@ -47,7 +59,7 @@ Our Production environment is at [https://csse-seng302-team700.canterbury.ac.nz/
 
 
 #### Link to Home Page
-To access the Home Helper home page, visit either [http://localhost:8080/test/home](http://localhost:8080/test/home) or [http://localhost:8080/test/](http://localhost:8080//test). From there you can log in or register to start making use of the app!
+To access the HammerTime home page, visit either [http://localhost:8080/test/home](http://localhost:8080/test/home) or [http://localhost:8080/test/](http://localhost:8080/test). From there you can log in or register to start making use of the app!
 
 If you'd rather not run the application locally, you can access the production environment at [https://csse-seng302-team700.canterbury.ac.nz/prod/home](https://csse-seng302-team700.canterbury.ac.nz/prod/home).
 
