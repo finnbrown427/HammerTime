@@ -5,6 +5,9 @@ import nz.ac.canterbury.seng302.homehelper.validation.ValidationLimits;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
 /**
  * Entity class reflecting a transaction made
  */
@@ -38,6 +41,9 @@ public class Transaction {
 
     @Column(name = "message", length = ValidationLimits.MAX_DONATION_MESSAGE_LENGTH)
     private String message;
+
+    @Column(name = "transaction_date_time")
+    private LocalDateTime transactionDateTime;
 
     public  Transaction() {
     }
@@ -109,5 +115,25 @@ public class Transaction {
     }
     public void setMessage(String message) {
         this.message = message;
+    }
+
+    /**
+     * Gets the full transaction date and time
+     * @return LocalDateTime of the transaction
+     */
+    public LocalDateTime getTransactionDateTime() {
+        return transactionDateTime;
+    }
+
+    /**
+     * Sets the transaction date and time, and updates the date/time string fields
+     * @param transactionDateTime the LocalDateTime to set
+     */
+    public void setTransactionDateTime(LocalDateTime transactionDateTime) {
+        this.transactionDateTime = transactionDateTime;
+        if (transactionDateTime != null) {
+            this.date = transactionDateTime.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+            this.time = transactionDateTime.format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+        }
     }
 }

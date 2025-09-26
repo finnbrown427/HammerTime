@@ -33,9 +33,10 @@ public class TransactionService {
      * @param streamer       The account of the streamer.
      * @param donationAmount The amount donated.
      * @param message        The message attached to the donation.
+     * @return The donor's transaction (negative amount)
      */
-    public void makeDonationTransaction(Account donor, Account streamer, Long donationAmount, String message) {
-        String date = LocalDate.now().toString();
+    public Transaction makeDonationTransaction(Account donor, Account streamer, Long donationAmount, String message) {
+        String date = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
         String time = LocalTime.now().format(timeFormatter);
 
         Transaction donorsTransaction = new Transaction();
@@ -57,15 +58,18 @@ public class TransactionService {
         streamersTransaction.setUsername(donor.getUsername());
         streamersTransaction.setMessage(message);
         transactionRepository.save(streamersTransaction);
+
+        return donorsTransaction;
     }
 
     /**
      * Makes a top-up transaction for the given account.
      * @param account     The account to top up.
      * @param topUpAmount The amount to top up.
+     * @return The created transaction
      */
-    public void makeTopUpTransaction(Account account, Long topUpAmount) {
-        String date = LocalDate.now().toString();
+    public Transaction makeTopUpTransaction(Account account, Long topUpAmount) {
+        String date = LocalDate.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
         String time = LocalTime.now().format(timeFormatter);
         Long dollarAmount = topUpAmount / 100;
 
@@ -76,16 +80,59 @@ public class TransactionService {
         topUpTransaction.setTime(time);
         topUpTransaction.setType(TransactionType.TOPUP);
         transactionRepository.save(topUpTransaction);
+
+        return topUpTransaction;
     }
 
     /**
-     * This calls the repository to get all transactions associated with this account sorted by date and time ascending
-     * @param accountId the account we are searching for
-     * @return List of transactions
+     * Saves a transaction to the database.
+     * @param transaction The transaction to save
+     * @return The saved transaction
      */
-    public List<Transaction> getAllTransactions(Long accountId) {
-        return  transactionRepository.findByAccountId(accountId);
+    public Transaction saveTransaction(Transaction transaction) {
+        return transactionRepository.save(transaction);
     }
 
+    /**
+     * This calls the repository to get all transactions associated with this account sorted by date and time descending (latest first)
+     * @param accountId the account we are searching for
+     * @return List of transactions sorted from newest to oldest
+     */
+    public List<Transaction> getAllTransactions(Long accountId) {
+        List<Transaction> transactions = transactionRepository.findByAccountId(accountId);
 
+        // sort by transactionDateTime if available otherwise by parsed date and time strings
+        transactions.sort((t1, t2) -> {
+            if (t1.getTransactionDateTime() != null && t2.getTransactionDateTime() != null) {
+                return t2.getTransactionDateTime().compareTo(t1.getTransactionDateTime());
+            }
+
+            // parse date strings "dd/MM/yyyy" for proper chronological comparison
+            try {
+                DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+                LocalDate date1 = LocalDate.parse(t1.getDate(), dateFormatter);
+                LocalDate date2 = LocalDate.parse(t2.getDate(), dateFormatter);
+
+                int dateCompare = date2.compareTo(date1); // Newest first
+                if (dateCompare != 0) {
+                    return dateCompare;
+                }
+
+                // If dates are equal compare times
+                LocalTime time1 = LocalTime.parse(t1.getTime(), timeFormatter);
+                LocalTime time2 = LocalTime.parse(t2.getTime(), timeFormatter);
+                return time2.compareTo(time1); // Newest first
+
+            } catch (Exception e) {
+                // Fallback to string comparison if parsing fails
+                int dateCompare = t2.getDate().compareTo(t1.getDate());
+                if (dateCompare != 0) {
+                    return dateCompare;
+                }
+                return t2.getTime().compareTo(t1.getTime());
+            }
+        });
+
+        return transactions;
+    }
 }
