@@ -374,14 +374,14 @@
 
                     <div class="col-12 col-md-4 d-flex justify-content-center justify-content-md-end wallet-history-filter mt-3 mt-md-0" style="z-index:10000;">
                         <form action="#" th:action="@{/profile}" method="get" id="filterForm">
-                        <div tabindex="0" class="dropdown">
+                        <div class="dropdown">
                             <button tabindex="0" class="btn btn-default btn-sm dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                                 <img style="height:25px" th:src="@{/images/filter.svg}" alt="filterIcon">
                             </button>
                             <ul class="dropdown-menu filter-dropdown" id="filter-dropdown-menu" aria-labelledby="filterDropdown">
                                 <!-- Date Filter  -->
                                 <li class="filter-section">
-                                    <div class="d-flex justify-content-between align-items-center collapse-header" data-bs-toggle="collapse" data-bs-target="#dateFilterCollapse" aria-expanded="false" style="cursor: pointer;">
+                                    <div tabindex="0" id="date-filter-menu" class="d-flex justify-content-between align-items-center collapse-header" data-bs-toggle="collapse" data-bs-target="#dateFilterCollapse" aria-expanded="false" style="cursor: pointer;">
                                         <h6 class="mb-0">Filter by Date Range</h6>
                                         <i class="fas fa-chevron-down" style="transition: transform 0.3s;"></i>
                                     </div>
@@ -403,7 +403,7 @@
 
                                 <!-- Transaction Filter  -->
                                 <li class="filter-section">
-                                    <div class="d-flex justify-content-between align-items-center collapse-header" data-bs-toggle="collapse" data-bs-target="#transactionFilterCollapse" aria-expanded="false" style="cursor: pointer;">
+                                    <div tabindex="0" id="transaction-filter-menu" class="d-flex justify-content-between align-items-center collapse-header" data-bs-toggle="collapse" data-bs-target="#transactionFilterCollapse" aria-expanded="false" style="cursor: pointer;">
                                         <h6 class="mb-0">Filter by Transaction Type</h6>
                                         <i class="fas fa-chevron-down" style="transition: transform 0.3s;"></i>
                                     </div>
@@ -908,6 +908,36 @@
         if (trigger && !trigger.classList.contains('active')) {
             new bootstrap.Tab(trigger).show();
         }
+    })
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const filterButton = document.getElementById("filterDropdown");
+        const transactionFilterMenu = document.getElementById("transaction-filter-menu");
+        const dateFilterMenu = document.getElementById("date-filter-menu");
+
+        filterButton.addEventListener("keydown", function (event) {
+            console.log("help")
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                filterButton.click();
+            }
+        });
+
+        transactionFilterMenu.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                transactionFilterMenu.click();
+            }
+        });
+
+        dateFilterMenu.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                dateFilterMenu.click();
+            }
+        });
     })
 </script>
 
