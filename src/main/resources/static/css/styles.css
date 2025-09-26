@@ -1282,3 +1282,6 @@ input:disabled {
         display:flex;
         justify-content:center; }
 }
+
+.chat-content { white-space: pre-wrap; }
+

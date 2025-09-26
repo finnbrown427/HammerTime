@@ -206,13 +206,14 @@
 
         <ul th:if="${userOwnsAccount}" class="nav nav-tabs mb-3" id="displayTabs" role="tablist">
             <li class="nav-item" role="presentation">
-                <button class="nav-link active profile-page-tab-header"
+                <button class="nav-link profile-page-tab-header"
                         id="profile-tab"
                         data-bs-toggle="tab"
                         data-bs-target="#profileContent"
                         type="button" role="tab"
                         aria-controls="profileContent"
-                        aria-selected="true">
+                        th:classappend="${activeTab} == 'profile' ? ' active' : ''"
+                        th:aria-selected="${activeTab} == 'profile' ? true : false">
                     My Profile
                 </button>
             </li>
@@ -223,7 +224,8 @@
                         data-bs-target="#subscribersContent"
                         type="button" role="tab"
                         aria-controls="subscribersContent"
-                        aria-selected="false">
+                        th:classappend="${activeTab} == 'subscribers' ? ' active' : ''"
+                        th:aria-selected="${activeTab} == 'subscribers' ? true : false">
                     Subscribers
                 </button>
             </li>
@@ -234,7 +236,8 @@
                         data-bs-target="#subscribedContent"
                         type="button" role="tab"
                         aria-controls="subscribedContent"
-                        aria-selected="false">
+                        th:classappend="${activeTab} == 'subscribed' ? ' active' : ''"
+                        th:aria-selected="${activeTab} == 'subscribed' ? true : false">
                     Subscribed Users
                 </button>
             </li>
@@ -245,14 +248,15 @@
                         data-bs-target="#walletHistoryContent"
                         type="button" role="tab"
                         aria-controls="walletHistoryContent"
-                        aria-selected="false">
+                        th:classappend="${activeTab} == 'wallet' ? ' active' : ''"
+                        th:aria-selected="${activeTab} == 'wallet' ? true : false">
                     Wallet History
                 </button>
             </li>
         </ul>
 
         <div class="tab-content" id="profileTabContent" style="min-height:unset;">
-            <div class="tab-pane fade show active" id="profileContent" role="tabpanel" aria-labelledby="profile-tab">
+            <div class="tab-pane fade" id="profileContent" role="tabpanel" aria-labelledby="profile-tab" th:classappend="${activeTab} == 'profile' ? ' show active' : ''">
                 <div class="d-flex align-items-center justify-content-end gap-2" th:if="${userOwnsAccount}"
                      style="padding: initial">
                     <div data-bs-toggle="tooltip" data-bs-placement="bottom" id="profileVisibilityDiv"
@@ -318,14 +322,12 @@
                        class="btn mb-2 w-25 secondary-button">Edit</a>
                 </div>
             </div>
-        </div>
 
-        <div th:if="${userOwnsAccount}" class="tab-content" id="subscribersTabContent" style="min-height:unset;">
-            <div class="tab-pane fade" id="subscribersContent" role="tabpanel" aria-labelledby="subscribers-tab">
+            <div th:if="${userOwnsAccount}" class="tab-pane fade" id="subscribersContent" role="tabpanel" aria-labelledby="subscribers-tab" th:classappend="${activeTab} == 'subscribers' ? ' show active' : ''">
                 <h3>My Subscribers:</h3>
                 <div class="row">
                     <div th:each="subscriber : ${account.subscribers}" th:if="${!subscriber.isPrivate}" class="col-12 col-md-4 ">
-                        <a  th:href="@{/publicProfile/{id}(id=${subscriber.id}, fromPage='profile')}"
+                        <a th:href="@{/publicProfile/{id}(id=${subscriber.id}, fromPage='profile', activeTab='subscribers')}"
                            style="text-decoration: none; color: inherit;">
                             <div class="card shadow-sm g-3 mb-3">
                                 <div class="profile-header mb-4">
@@ -342,13 +344,12 @@
                 </div>
 
             </div>
-        </div>
-        <div th:if="${userOwnsAccount}" class="tab-content" id="subscribedTabContent" style="min-height:unset;">
-            <div class="tab-pane fade" id="subscribedContent" role="tabpanel" aria-labelledby="subscribed-tab">
+
+            <div th:if="${userOwnsAccount}" class="tab-pane fade" id="subscribedContent" role="tabpanel" aria-labelledby="subscribed-tab" th:classappend="${activeTab} == 'subscribed' ? ' show active' : ''">
                 <h3>I'm Subscribed To:</h3>
                 <div class="row">
                     <div th:each="subscribed : ${account.subscribedAccounts}" th:if="${!subscribed.isPrivate}"  class="col-12 col-md-4 ">
-                        <a th:href="@{/publicProfile/{id}(id=${subscribed.id}, fromPage='profile')}"
+                        <a th:href="@{/publicProfile/{id}(id=${subscribed.id}, fromPage='profile', activeTab='subscribed')}"
                            style="text-decoration: none; color: inherit;">
                             <div class="card shadow-sm g-3 mb-3">
                                 <div class="profile-header mb-4">
@@ -364,15 +365,15 @@
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="tab-content" id="walletHistoryTabContentTabContent" style="min-height:unset;">
-            <div class="tab-pane fade" id="walletHistoryContent" role="tabpanel" aria-labelledby="wallet-history-tab">
+
+            <div class="tab-pane fade" id="walletHistoryContent" role="tabpanel" aria-labelledby="wallet-history-tab" th:classappend="${activeTab} == 'wallet' ? ' show active' : ''">
                 <div class="row m-3 align-items-center wallet-history-row">
                     <div class="col-12 col-md-8 text-center text-md-start">
                         <h3 class="mb-0 wallet-history-title">Wallet History</h3>
                     </div>
 
                     <div class="col-12 col-md-4 d-flex justify-content-center justify-content-md-end wallet-history-filter mt-3 mt-md-0" style="z-index:10000;">
+                        <form action="#" th:action="@{/profile}" method="get" id="filterForm">
                         <div tabindex="0" class="dropdown">
                             <button tabindex="0" class="btn btn-default btn-sm dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
                                 <img style="height:25px" th:src="@{/images/filter.svg}" alt="filterIcon">
@@ -393,6 +394,11 @@
                                             <div th:insert="~{fragments/dateFilter.html :: dateFilter}" th:remove="tag"></div>
                                         </div>
                                     </div>
+
+                                    <input type="hidden" id="fromDate" name="fromDate" th:value="${fromDate}"/>
+                                    <input type="hidden" id="toDate" name="toDate" th:value="${toDate}"/>
+
+                                    <input type="hidden" id="activeTab" name="activeTab" value="wallet"/>
                                 </li>
 
                                 <!-- Transaction Filter  -->
@@ -404,31 +410,40 @@
                                     <div class="collapse" id="transactionFilterCollapse">
                                         <div class="mt-2">
                                             <select id="transactionTypeFilter" class="form-select" aria-label="Filter by transaction type">
-                                                <option selected value="-1">All Types</option>
-                                                <option value="0">Top up</option>
-                                                <option value="1">Donation To</option>
-                                                <option value="2">Donation From</option>
+                                                <option th:selected="${transactionType == null or transactionType == '-1'}" selected value="-1">All Types</option>
+                                                <option th:selected="${transactionType == '0'}" value="0">Top up</option>
+                                                <option th:selected="${transactionType == '1'}" value="1">Donation To</option>
+                                                <option th:selected="${transactionType == '2'}" value="2">Donation From</option>
                                             </select>
+                                            <input type="hidden" id="transactionType" name="transactionType" th:value="${transactionType}"/>
                                         </div>
                                     </div>
                                 </li>
 
                                 <!-- Filter and Clear Buttons -->
                                 <li class="filter-section d-flex justify-content-between gap-2">
-                                    <button id="filterWalletHistoryBtn" class="btn filter-button flex-fill" onclick="filterWalletHistory()">
-                                        <i class="fas fa-search me-1"></i>Apply Filters
-                                    </button>
-                                    <button id="clearAllFiltersBtn" class="btn filter-clear-btn flex-fill" onclick="clearTransactionFilters()">
+                                    <button type="submit" id="filterWalletHistoryBtn" class="btn filter-button flex-fill"><i class="fas fa-search me-1"></i>Search</button>
+
+                                    <button type="button" id="clearAllFiltersBtn" class="btn filter-clear-btn flex-fill" onclick="clearTransactionFilters()">
                                         <i class="fas fa-times me-1"></i>Clear All
                                     </button>
                                 </li>
                             </ul>
                         </div>
+                        </form>
                     </div>
                 </div>
                 <hr>
                 <div id="transactionList">
                 </div>
+
+                <div id="pageInfo"
+                     th:data-current-page="${currentPage}"
+                     th:data-total-pages="${totalPages}"
+                     th:data-total-elements="${totalElements}"
+                     style="display: none;">
+                </div>
+                <div th:insert="~{fragments/pagination :: pagination(${currentPage}, ${totalPages}, ${baseUrl})}"></div>
             </div>
         </div>
     </div>
@@ -436,6 +451,7 @@
 
 <script th:src="@{/javascript/searchBar.js}"></script>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
 <script type="module" th:src="@{/javascript/makeTabsTabbable.js}"></script>
 <script>
     document.querySelectorAll('.donation-amount').forEach(function (element) {
@@ -594,10 +610,25 @@
     })
 
 </script>
-<script th:inline="javascript">
+
+<script>
     document.addEventListener("DOMContentLoaded", function () {
         renderTransactions(transactions);
     })
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const transactionTypeSelector = document.getElementById("transactionTypeFilter")
+        let type = transactionTypeSelector.value
+        const transactionType = document.getElementById("transactionType")
+
+        transactionTypeSelector.addEventListener("change", function () {
+            type = transactionTypeSelector.value
+            transactionType.value = parseInt(type);
+        })
+    })
+</script>
+
+<script th:inline="javascript">
     const accountId = /*[[${account.getId()}]]*/ null;
 
     const transactions = /*[[${transactions}]]*/ null;
@@ -605,41 +636,6 @@
 
     let selectedStartDate = null;
     let selectedEndDate = null;
-
-    function filterWalletHistory() {
-        const type = document.getElementById("transactionTypeFilter").value;
-
-        let filtered = transactions.filter(t => {
-            // Type filter
-            const matchesType = parseInt(type) === -1 || t.type === transactionTypes[parseInt(type)];
-
-            // Date filter
-            let matchesDate = true;
-            if (selectedStartDate && selectedEndDate) {
-                const dateParts = t.date.split('/');
-                const transactionDate = new Date(dateParts[2], dateParts[1] - 1, dateParts[0]);
-
-                // set times to start/end of day for proper comparison
-                const startOfDay = new Date(selectedStartDate);
-                startOfDay.setHours(0, 0, 0, 0);
-                const endOfDay = new Date(selectedEndDate);
-                endOfDay.setHours(23, 59, 59, 999);
-
-                matchesDate = transactionDate >= startOfDay && transactionDate <= endOfDay;
-            } else if (selectedStartDate) {
-                // only start date selected
-                const dateParts = t.date.split('/');
-                const transactionDate = new Date(dateParts[2], dateParts[1] - 1, dateParts[0]);
-                const startOfDay = new Date(selectedStartDate);
-                startOfDay.setHours(0, 0, 0, 0);
-                matchesDate = transactionDate >= startOfDay;
-            }
-
-            return matchesType && matchesDate;
-        });
-
-        renderTransactions(filtered);
-    }
 
     function clearTransactionFilters() {
         const typeFilter = document.getElementById("transactionTypeFilter");
@@ -652,6 +648,8 @@
         // reset date display
         document.getElementById("filter-start-date").textContent = "None";
         document.getElementById("filter-end-date").textContent = "None";
+
+        document.getElementById("transactionType").value = "-1";
 
         // clear calendar if exists
         if (typeof startDate !== 'undefined') {
@@ -810,7 +808,68 @@
     }
 
 </script>
+<script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", function () {
+        const tabsEl = document.getElementById('displayTabs');
+        if (!tabsEl) return;
 
+        // When a tab becomes active, refresh the page
+        tabsEl.addEventListener('shown.bs.tab', (evt) => {
+            const id = evt.target?.id || '';
+            let activeTab = id;
+
+            switch (id) {
+                case 'profile-tab':
+                    activeTab = 'profile';
+                    break;
+                case 'subscribers-tab':
+                    activeTab = 'subscribers';
+                    break;
+                case 'subscribed-tab':
+                    activeTab = 'subscribed';
+                    break;
+                case 'wallet-history-tab':
+                    activeTab = 'wallet';
+                    break;
+            }
+
+            if (activeTab) {
+                const url = new URL(window.location.href);
+                url.searchParams.set('activeTab', activeTab);
+
+                if (url.toString() !== window.location.href) {
+                    window.location.replace(url.toString());
+                } else {
+                    window.location.reload();
+                }
+            }
+        }, { passive: true });
+
+        // Restore the active tab from Thymeleaf (falls back to profile)
+        const activeTab = /*[[${activeTab}]]*/ 'profile';
+        const tabId = {
+            'profile': '#profile-tab',
+            'subscribers': '#subscribers-tab',
+            'subscribed': '#subscribed-tab',
+            'wallet': '#wallet-history-tab'
+        }[activeTab] || '#profile-tab';
+
+        const trigger = document.querySelector(tabId);
+        if (trigger && !trigger.classList.contains('active')) {
+            new bootstrap.Tab(trigger).show();
+        }
+    })
+</script>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const baseCount = 6;
+    const mediumWindowCount = 4;
+    const smallWindowCount = 2;
+    /*]]>*/
+</script>
+
+<script th:src="@{/javascript/paginationPageCalculation.js}"></script>
 
 </body>
 </html>

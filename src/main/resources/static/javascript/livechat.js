@@ -26,49 +26,82 @@ function joinPaths(base, path) {
     return base + path;
 }
 
+function safeImageSrc(url, contextPath) {
+    try {
+        if (!url) return joinPaths(contextPath, "/images/default-avatar.png");
+        const u = new URL(joinPaths(contextPath || "", url), window.location.origin);
+        if (u.protocol === "http:" || u.protocol === "https:") {
+            return u.pathname.startsWith("/") ? u.href : "/" + u.href; // normalized
+        }
+    } catch (e) { /* fall through */ }
+    return joinPaths(contextPath, "/images/default-avatar.png");
+}
+
+function textToFragment(text) {
+    const frag = document.createDocumentFragment();
+    const parts = String(text).split(/\n/);
+    parts.forEach((part, i) => {
+        frag.appendChild(document.createTextNode(part));
+        if (i < parts.length - 1) frag.appendChild(document.createElement('br'));
+    });
+    return frag;
+}
+
 function displayChatMessage(username, message, timestamp, profilePicture, donation) {
     const container = document.getElementById('chatMessagesContainer');
     const mobileContainer = document.getElementById('mobileChatMessagesContainer');
+    if (!container || !mobileContainer) return;
 
-    // formatting timestamp, if same day show only time, else show date and time
     const messageDate = new Date(timestamp);
     const now = new Date();
-    let formattedTime
-    if (messageDate.toDateString() === now.toDateString()) {
-        formattedTime = messageDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    } else {
-        formattedTime = messageDate.toLocaleDateString() + ' ' + messageDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    }
+    const sameDay = messageDate.toDateString() === now.toDateString();
+    const formattedTime = sameDay
+        ? messageDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        : messageDate.toLocaleDateString() + ' ' + messageDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-    if (!container || !mobileContainer) {
-        return;
-    }
-
-    // Create message with the correct HTML structure matching the template
     const messageElement = document.createElement('div');
     messageElement.className = 'chat-message';
 
-    const highlighted = donation ? "chat-bubble w-100 donation-message" : "chat-bubble w-100";
+    const bubble = document.createElement('div');
+    bubble.className = 'chat-bubble w-100' + (donation ? ' donation-message' : '');
+    messageElement.appendChild(bubble);
 
-    messageElement.innerHTML = `
-        <div class="${highlighted}">
-            <div class="chat-header">
-                <div class="chat-user">
-                    <img class="chat-avatar" src="${joinPaths(contextPath, profilePicture)}" alt="images/eye-fill.svg"/>
-                    <span class="chat-username">${username}</span>
-                </div>
-                <span class="chat-time">${formattedTime}</span>
-            </div>
-            <div class="chat-content">${message}</div>
-        </div>
-    `;
+    const header = document.createElement('div');
+    header.className = 'chat-header';
+    bubble.appendChild(header);
+
+    const userWrap = document.createElement('div');
+    userWrap.className = 'chat-user';
+    header.appendChild(userWrap);
+
+    const avatar = document.createElement('img');
+    avatar.className = 'chat-avatar';
+    avatar.alt = 'user avatar';
+    avatar.src = safeImageSrc(profilePicture, contextPath);
+    avatar.referrerPolicy = 'no-referrer'; // belt-and-braces
+    userWrap.appendChild(avatar);
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'chat-username';
+    nameSpan.textContent = String(username || 'Unknown'); // safe
+    userWrap.appendChild(nameSpan);
+
+    const timeSpan = document.createElement('span');
+    timeSpan.className = 'chat-time';
+    timeSpan.textContent = formattedTime;
+    header.appendChild(timeSpan);
+
+    const content = document.createElement('div');
+    content.className = 'chat-content';
+
+    content.appendChild(textToFragment(message == null ? '' : message));
+    bubble.appendChild(content);
 
     document.getElementById('chatMessages').appendChild(messageElement);
 
     const mobileMessageElement = messageElement.cloneNode(true);
     document.getElementById('mobileChatMessages').appendChild(mobileMessageElement);
 
-    // Auto-scroll to bottom
     container.scrollTop = container.scrollHeight;
     mobileContainer.scrollTop = mobileContainer.scrollHeight;
 }
