@@ -38,26 +38,25 @@ public class TransactionService {
      * @param transactionType type of transactions
      * @return a list of filtered transactions
      */
-    public List<Transaction> filter(List<Transaction> transactions, String fromDate, String toDate, Integer transactionType) {
+    public List<Transaction> filter(List<Transaction> transactions, String fromDate, String toDate, String transactionType) {
         List<Transaction> result = transactions;
 
-        DateTimeFormatter urlDateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
-        DateTimeFormatter databaseDateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
         if ((fromDate != null && !fromDate.isEmpty()) || (toDate != null && !toDate.isEmpty())) {
             result = result.stream().filter(t -> {
-                LocalDate transactionDate = LocalDate.parse(t.getDate(), databaseDateFormatter);
+                LocalDate transactionDate = LocalDate.parse(t.getDate(), formatter);
 
                 boolean matchesFromDate = true;
                 boolean matchesToDate = true;
 
                 if (fromDate != null && !fromDate.isEmpty()) {
-                    LocalDate from = LocalDate.parse(fromDate, urlDateFormatter);
+                    LocalDate from = LocalDate.parse(fromDate, formatter);
                     matchesFromDate = !transactionDate.isBefore(from);
                 }
 
                 if (toDate != null && !toDate.isEmpty()) {
-                    LocalDate to = LocalDate.parse(toDate, urlDateFormatter);
+                    LocalDate to = LocalDate.parse(toDate, formatter);
                     matchesToDate = !transactionDate.isAfter(to);
                 }
 
@@ -65,7 +64,7 @@ public class TransactionService {
             }).collect(Collectors.toList());
         }
         if (transactionType != null) {
-            result = result.stream().filter(t -> t.getType().getValue() == transactionType).collect(Collectors.toList());
+            result = result.stream().filter(t -> t.getType().getValue() == Integer.parseInt(transactionType)).collect(Collectors.toList());
         }
         return result;
     }

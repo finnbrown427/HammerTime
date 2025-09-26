@@ -129,8 +129,8 @@
 
 <div id="calendar-container"></div>
 <div class="calendar-footer">
-    <button class="confirm-btn" id="calendar-confirm-btn" disabled>Confirm</button>
-    <button class="reset-btn" id="calendar-reset-btn">Reset</button>
+    <button type="button" class="confirm-btn" id="calendar-confirm-btn" disabled>Confirm</button>
+    <button type="button" class="reset-btn" id="calendar-reset-btn">Reset</button>
 </div>
 
 <script>
@@ -257,9 +257,9 @@
       endDate = date;
     }
 
-    // Format dates as ISO strings for backend processing
-    document.getElementById('fromDate').value = startDate ? startDate.toISOString().split('T')[0] : '';
-    document.getElementById('toDate').value = endDate ? endDate.toISOString().split('T')[0] : '';
+    document.getElementById('fromDate').value = startDate ? startDate.toLocaleString().split(',')[0] : '';
+    document.getElementById('toDate').value = endDate ? endDate.toLocaleString().split(',')[0]: '';
+
     updateDisplay();
   }
 

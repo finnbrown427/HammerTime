@@ -495,8 +495,8 @@ public class AccountController {
                               @RequestParam(defaultValue = "6") int pageSize,
                               @RequestParam(value = "activeTab", defaultValue = "profile") String activeTab,
                               @RequestParam(value = "parentPage", required = false, defaultValue = "1") int parentPage,
-                              @RequestParam(value="fromDate",required = false) Date fromDate,
-                              @RequestParam(value="toDate", required = false) Date toDate,
+                              @RequestParam(value="fromDate",required = false) String fromDate,
+                              @RequestParam(value="toDate", required = false) String toDate,
                               @RequestParam(value="transactionType", required = false) String transactionType,
                               HttpSession session,
                               Model model) {
@@ -508,16 +508,13 @@ public class AccountController {
             return "redirect:/login";
         }
 
-
         String username = authentication.getName();
         Account account = accountService.getAccountByEmail(username);
         List<Transaction> transactions = transactionService.getAllTransactions(account.getId());
-        logger.info(String.valueOf(transactions.size()));
-        if (transactionType == "-1" || transactionType == "") {
+        if (Objects.equals(transactionType, "-1") || Objects.equals(transactionType, "")) {
             transactionType = null;
         }
-        transactions = transactionService.filter(transactions, fromDate, toDate, (transactionType != null) ? Integer.parseInt(transactionType) : null);
-        logger.info(String.valueOf(transactions.size()));
+        transactions = transactionService.filter(transactions, fromDate, toDate,  transactionType);
 
         Pageable pageable = paginationService.getPageable(page, pageSize);
         Page<Transaction> pagedTransactions = paginationService.getPagedList(transactions, page, pageSize, pageable);
@@ -526,6 +523,18 @@ public class AccountController {
             page = paginationService.restrictPages(page, pagedTransactions.getTotalPages());
             pageable = PageRequest.of(page - 1, pageSize);
             pagedTransactions = paginationService.getPagedList(transactions, page, pageSize, pageable);
+        }
+
+        if (fromDate == null) {
+            fromDate = "";
+        }
+
+        if (toDate == null) {
+            toDate = "";
+        }
+
+        if (transactionType == null) {
+            transactionType = "-1";
         }
 
         String baseURL = "profile" + "?activeTab=wallet&transactionType=" + transactionType + "&fromDate=" + fromDate + "&toDate=" + toDate + "&page=";

@@ -436,9 +436,9 @@
 
                                 <!-- Filter and Clear Buttons -->
                                 <li class="filter-section d-flex justify-content-between gap-2">
-                                    <button type="submit" id="filterWalletHistoryBtn" class="btn filter-button flex-fill">                                        <i class="fas fa-search me-1"></i>Apply Filters</button>
+                                    <button type="submit" id="filterWalletHistoryBtn" class="btn filter-button flex-fill"><i class="fas fa-search me-1"></i>Search</button>
 
-                                    <button id="clearAllFiltersBtn" class="btn filter-clear-btn flex-fill" onclick="clearTransactionFilters()">
+                                    <button type="button" id="clearAllFiltersBtn" class="btn filter-clear-btn flex-fill" onclick="clearTransactionFilters()">
                                         <i class="fas fa-times me-1"></i>Clear All
                                     </button>
                                 </li>
@@ -629,7 +629,6 @@
     document.addEventListener("DOMContentLoaded", function () {
         renderTransactions(transactions);
     })
-    const accountId = /*[[${account.getId()}]]*/ null;
 
     document.addEventListener("DOMContentLoaded", function () {
         const transactionTypeSelector = document.getElementById("transactionTypeFilter")
@@ -638,8 +637,6 @@
 
         transactionTypeSelector.addEventListener("change", function () {
             type = transactionTypeSelector.value
-            console.log(transactionType.value);
-            console.log(parseInt(type))
             transactionType.value = parseInt(type);
         })
     })
@@ -695,6 +692,8 @@
         // reset date display
         document.getElementById("filter-start-date").textContent = "None";
         document.getElementById("filter-end-date").textContent = "None";
+
+        document.getElementById("transactionType").value = "-1";
 
         // clear calendar if exists
         if (typeof startDate !== 'undefined') {
@@ -853,6 +852,67 @@
     }
 
 </script>
+<script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", function () {
+        const tabsEl = document.getElementById('displayTabs');
+        if (!tabsEl) return;
+
+        // When a tab becomes active, refresh the page
+        tabsEl.addEventListener('shown.bs.tab', (evt) => {
+            const id = evt.target?.id || '';
+            let activeTab = id;
+
+            switch (id) {
+                case 'profile-tab':
+                    activeTab = 'profile';
+                    break;
+                case 'subscribers-tab':
+                    activeTab = 'subscribers';
+                    break;
+                case 'subscribed-tab':
+                    activeTab = 'subscribed';
+                    break;
+                case 'wallet-history-tab':
+                    activeTab = 'wallet';
+                    break;
+            }
+
+            if (activeTab) {
+                const url = new URL(window.location.href);
+                url.searchParams.set('activeTab', activeTab);
+
+                if (url.toString() !== window.location.href) {
+                    window.location.replace(url.toString());
+                } else {
+                    window.location.reload();
+                }
+            }
+        }, { passive: true });
+
+        // Restore the active tab from Thymeleaf (falls back to profile)
+        const activeTab = /*[[${activeTab}]]*/ 'profile';
+        const tabId = {
+            'profile': '#profile-tab',
+            'subscribers': '#subscribers-tab',
+            'subscribed': '#subscribed-tab',
+            'wallet': '#wallet-history-tab'
+        }[activeTab] || '#profile-tab';
+
+        const trigger = document.querySelector(tabId);
+        if (trigger && !trigger.classList.contains('active')) {
+            new bootstrap.Tab(trigger).show();
+        }
+    })
+</script>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const baseCount = 6;
+    const mediumWindowCount = 4;
+    const smallWindowCount = 2;
+    /*]]>*/
+</script>
+
 <script th:src="@{/javascript/paginationPageCalculation.js}"></script>
 
 </body>
