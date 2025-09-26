@@ -697,7 +697,7 @@ public class StreamControllerIntegrationTest {
         verify(accountService).updateWalletBalance(mockAccount.getId(), -donationAmount * 100);
         verify(streamService).addDonationToStream(streamId, donationAmount, donationMessage, mockAccount);
 
-        String expectedChatMessage = mockAccount.getUsername() + " donated $" + donationAmount + " to streamer! \n\"" + donationMessage + "\"";
+        String expectedChatMessage = mockAccount.getUsername() + " donated $" + donationAmount + " to streamer!\n\"" + donationMessage + "\"";
         verify(streamService).addChatMessage(livestream, mockAccount, expectedChatMessage, true);
     }
 
