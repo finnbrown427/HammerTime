@@ -599,36 +599,6 @@
     })
     const accountId = /*[[${account.getId()}]]*/ null;
 
-    document.addEventListener("DOMContentLoaded", function () {
-        const subscribeButton = document.getElementById("subscribe-button");
-
-        if (!subscribeButton) return;
-
-        subscribeButton.addEventListener("click", function () {
-            // calls post method in accountController class
-            const subscribeToUser = /*[[@{/subscribe}]]*/ '';
-            fetch(subscribeToUser, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRF-TOKEN': csrf_token
-                },
-                body: new URLSearchParams({accountId})
-            })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.subscribed) {
-                        //disable the button if successful
-                        subscribeButton.innerText = "Subscribed";
-                        subscribeButton.disabled = true;
-                    } else {
-                        console.error("Failed to toggle subscribe.");
-                    }
-                })
-                .catch(error => console.error("Error toggling subscribe:", error));
-        })
-    })
-
     const transactions = /*[[${transactions}]]*/ null;
     const transactionTypes = /*[[${transactionTypes}]]*/ null;
 
