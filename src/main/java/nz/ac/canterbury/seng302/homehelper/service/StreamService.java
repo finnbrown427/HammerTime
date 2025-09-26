@@ -290,7 +290,13 @@ public class StreamService {
     public void streamPauseTimeouts(Livestream livestream) {
         scheduler.schedule(() -> checkStreamPauseBannerWarning(livestream.getId()), NINE_MINUTE_TIMEOUT, TimeUnit.SECONDS);
 
-        scheduler.schedule(() -> checkStreamPauseTimeout(livestream.getId()), TEN_MINUTE_TIMEOUT, TimeUnit.SECONDS);
+        scheduler.schedule(() -> {
+            try {
+                checkStreamPauseTimeout(livestream.getId());
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        }, TEN_MINUTE_TIMEOUT, TimeUnit.SECONDS);
     }
 
     /**
@@ -312,12 +318,14 @@ public class StreamService {
      * If so, tells the streamer to end stream
      * @param streamId Livestream to check
      */
-    public void checkStreamPauseTimeout(Long streamId) {
+    public void checkStreamPauseTimeout(Long streamId) throws InterruptedException {
         Livestream livestream = streamRepository.findById(streamId).orElse(null);
         if (livestream != null && livestream.getTimeOfPause() != null) {
             if (System.currentTimeMillis() >= livestream.getTimeOfPause() + (TEN_MINUTE_TIMEOUT * MS_PER_S)) {
                 notifier.updateStreamerWithStreamEnd(livestream.getId());
 
+                int twoSecondTimeout = 2;
+                Thread.sleep(twoSecondTimeout * MS_PER_S);
                 endStream(livestream.getId());
             }
         }

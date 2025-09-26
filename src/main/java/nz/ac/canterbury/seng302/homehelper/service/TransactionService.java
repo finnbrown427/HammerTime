@@ -32,7 +32,7 @@ public class TransactionService {
      * @param date the date string in "d/M/yyyy" or "dd/MM/yyyy" format
      * @return the padded date string in "dd/MM/yyyy" format
      */
-    private String padDateString(String date) {
+    public String padDateString(String date) {
         if (date == null || date.isEmpty()) {
             return date;
         }

@@ -218,14 +218,14 @@ public class StreamServiceTest {
     }
 
     @Test
-    void testCheckStreamPauseTimeout_streamDoesNotExist_handlerNotInvoked(){
+    void testCheckStreamPauseTimeout_streamDoesNotExist_handlerNotInvoked() throws InterruptedException {
         when(streamRepositorySpy.findById(1L)).thenReturn(Optional.empty());
         streamService.checkStreamPauseTimeout(2L);
         Mockito.verify(notifierSpy, Mockito.times(0)).updateStreamerWithStreamEnd(any(Long.class));
     }
 
     @Test
-    void checkStreamPauseTimeout_streamPausedLongEnough_sendsWarningBanner() {
+    void checkStreamPauseTimeout_streamPausedLongEnough_sendsWarningBanner() throws InterruptedException {
         Livestream stream = new Livestream();
         stream.setId(1L);
 
@@ -257,7 +257,7 @@ public class StreamServiceTest {
     }
 
     @Test
-    void checkStreamPauseTimeout_streamNotPausedLongEnough_sendsWarningBanner() {
+    void checkStreamPauseTimeout_streamNotPausedLongEnough_sendsWarningBanner() throws InterruptedException {
         Livestream stream = new Livestream();
         stream.setId(1L);
 

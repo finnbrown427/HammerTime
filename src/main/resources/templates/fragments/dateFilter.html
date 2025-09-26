@@ -1,4 +1,4 @@
-<div th:fragment="dateFilter" id="calendar" style="width: 100%;">
+<div th:fragment="dateFilter(dateFrom, dateTo)" id="calendar" style="width: 100%;">
 <style>
     .calendar {
       display: inline-block;
@@ -133,7 +133,7 @@
     <button type="button" class="reset-btn" id="calendar-reset-btn">Reset</button>
 </div>
 
-<script>
+<script th:inline="javascript">
   const container = document.getElementById("calendar-container");
 
   let startDate = null;
@@ -141,6 +141,48 @@
   let currentYear = new Date().getFullYear();
   let currentMonth = new Date().getMonth();
   const today = new Date();
+
+  // Prefer values already in the page's inputs (ids: fromDate, toDate)
+  let initialFrom = /*[[${dateFrom}]]*/ null;
+  let initialTo   = /*[[${dateTo}]]*/ null;
+
+  console.log("Initial from/to:", initialFrom, initialTo);
+
+  startDate = parseToDate(initialFrom);
+  endDate   = parseToDate(initialTo);
+
+  // If only one side is provided, treat it as single-day selection
+  if (startDate && !endDate) endDate = startDate;
+  if (endDate && !startDate) startDate = endDate;
+
+  // Clamp to today (future days are disabled)
+  const clampToToday = d => (d && d > today) ? new Date(today.getFullYear(), today.getMonth(), today.getDate()) : d;
+  startDate = clampToToday(startDate);
+  endDate   = clampToToday(endDate);
+
+  // Set the calendar to show the start date’s month if given
+  if (startDate) {
+      currentYear = startDate.getFullYear();
+      currentMonth = startDate.getMonth();
+  }
+
+  // Accepts "dd/mm/yyyy" and "yyyy-mm-dd"
+  function parseToDate(s){
+      if(!s) return null;
+      s = s.trim();
+      let d;
+      if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) {
+          const [dd, mm, yyyy] = s.split('/').map(Number);
+          d = new Date(yyyy, mm-1, dd);
+      } else if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+          const [yyyy, mm, dd] = s.split('-').map(Number);
+          d = new Date(yyyy, mm-1, dd);
+      } else {
+          return null;
+      }
+      // Guard against invalid Date
+      return isNaN(d.getTime()) ? null : d;
+  }
 
   function buildCalendar(year, month) {
     const calendar = document.createElement("div");
@@ -299,6 +341,10 @@
         }
       };
     }
+
+    selectedStartDate = startDate;
+    selectedEndDate = endDate;
+    updateDateDisplay();
   });
 
   updateDisplay();
