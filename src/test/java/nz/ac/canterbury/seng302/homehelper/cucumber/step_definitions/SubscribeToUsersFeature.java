@@ -111,7 +111,7 @@ public class SubscribeToUsersFeature {
         Long accountId = savedAccount.getId();
 
         publicProfileResult = mockMvc.perform(
-                get("/profile/" + accountId).param("fromPage", "profile").with(user("inaya@example.com").roles("CONFIRMED"))
+                get("/publicProfile/" + accountId).param("fromPage", "profile").with(user("inaya@example.com").roles("CONFIRMED"))
         ).andExpect(status().isOk());
     }
 
@@ -125,7 +125,7 @@ public class SubscribeToUsersFeature {
     @When("I click the \"Back to Profile\" button")
     public void iClickTheBackToProfileButton() throws Exception {
         publicProfileResult.andExpect(content().string(
-                org.hamcrest.Matchers.containsString("<a href=\"/profile\" class=\"btn back-button mb-3\">Back to Profile</a>")
+                org.hamcrest.Matchers.containsString("<a href=\"/profile?activeTab=\" class=\"btn back-button mb-3\">Back to Profile</a>")
         ));
 
         publicProfileResult = mockMvc.perform(

@@ -45,22 +45,22 @@ class AddressValidationTest {
             "'123 Élysée Ave.', true",
             "'1-3 Clyde Road', true",
             "'12 Sir William Pickering Drive', true",
-            "'123 King's Rd.', true",
-            "'123 O’Connell Street', true", // Unicode apostrophe
+            "123 King's Rd., true",
+            "123 O’Connell Street, true", // Unicode apostrophe
             "'PO Box 17999', true", // Contains number + letters
             "'1/133 Clyde Road', true", // Slash is not invalid
             "'1-2/3-4 Complex Blvd', true", // Slash not invalid
             "'1 . Main Street', true", // space+dot allowed
-            "'1', true", // Just a number is okay
+            "'1', false", // Just a number is NOT okay
             "'1  Main  Street', true", // double spaces allowed (new rule doesn't restrict spaces)
 
-            // Valid: No number → anything allowed
-            "'Main@Street', true",
-            "'Invalid#Address', true",
-            "'!@#$%^&*()', true",
+            // Invalid: Invalid chars
+            "'Main@Street', false",
+            "'Invalid#Address', false",
+            "'!@#$%^&*()', false",
             "'', false",
-            "'.. 1 main street', true",
-            "'emoji \uD83D\uDE01', true",
+            "'.. 1 main street', false",
+            "'emoji \uD83D\uDE01', false",
 
             // Invalid: Has number & invalid char
             "'1 Main Street @@@', false",
@@ -487,14 +487,6 @@ class AddressValidationTest {
     }
 
     @Test
-    void testIsInvalidStreetAddress_noNumber_allowsAnything() {
-        boolean errored = false;
-        boolean result = addressValidator.isInvalidStreetAddress("!!!@@@", errored, model);
-        Assertions.assertFalse(result);
-        Assertions.assertNull(model.getAttribute("streetAddressError"));
-    }
-
-    @Test
     void testIsInvalidStreetAddress_withNumber_validCharacters() {
         boolean errored = false;
         boolean result = addressValidator.isInvalidStreetAddress("123 Main St.", errored, model);
@@ -525,16 +517,16 @@ class AddressValidationTest {
     }
 
     @Test
-    void testIsInvalidPostcode_singleSpace_allowedAndNotTrimmed() {
+    void testIsInvalidPostcode_singleSpace_notAllowedAndNotTrimmed() {
         boolean errored = false;
         boolean result = addressValidator.isInvalidPostcode(" ", errored, model);
-        Assertions.assertFalse(result);
+        Assertions.assertTrue(result);
     }
 
     @Test
-    void testIsInvalidCountry_singleSpace_allowedAndNotTrimmed() {
+    void testIsInvalidCountry_spaces_notAllowedAndNotTrimmed() {
         boolean errored = false;
-        boolean result = addressValidator.isInvalidCountry(" ", errored, model);
-        Assertions.assertFalse(result);
+        boolean result = addressValidator.isInvalidCountry("        ", errored, model);
+        Assertions.assertTrue(result);
     }
 }

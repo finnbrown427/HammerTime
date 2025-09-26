@@ -68,6 +68,7 @@ public class StreamController {
             "Just Chatting",
             "Other"
     );
+    private final PaginationService  paginationService;
     private static final String SUBSCRIBED_GENRE = "Subscribed";
 
 
@@ -77,12 +78,13 @@ public class StreamController {
                             RenovationRecordService renovationRecordService,
                             AccountService accountService,
                             EmailService emailService,
-                            TransactionService transactionService) {
+                            TransactionService transactionService, PaginationService paginationService) {
         this.streamService = streamService;
         this.renovationRecordService = renovationRecordService;
         this.accountService = accountService;
         this.emailService = emailService;
         this.transactionService = transactionService;
+        this.paginationService = paginationService;
     }
 
     /**
@@ -142,24 +144,25 @@ public class StreamController {
 
         // Subscribed streams
         Account account = accountService.getAccountByEmail(auth.getName());
-        List<Account> subscribedAccounts =
-                Optional.ofNullable(accountService.getAccountSubscriptions(account.getId()))
-                        .orElseGet(Collections::emptyList);
-
-        // Genre streams
+        if (account != null) {
+            List<Account> subscribedAccounts =
+                    Optional.ofNullable(accountService.getAccountSubscriptions(account.getId()))
+                            .orElseGet(Collections::emptyList);
         List<Livestream> subscribedStreams = streamService.getSubscribedStreams(subscribedAccounts)
                 .stream()
-                .filter(s -> s.getIsActive() == LivestreamState.ACTIVE)
+                .filter(s -> s.getIsActive() == LivestreamState.ACTIVE || s.getIsActive() == LivestreamState.PAUSED)
                 .sorted(Comparator.comparing(Livestream::getId).reversed())
                 .limit(10)
                 .collect(Collectors.toList());
 
         genreStreams.put("Subscribed", subscribedStreams);
+        }
 
+        // Genre streams
         for (String genre : genres) {
             List<Livestream> byGenre = streamService.getStreamsByGenre(genre)
                     .stream()
-                    .filter(s -> s.getIsActive() == LivestreamState.ACTIVE)
+                    .filter(s -> s.getIsActive() == LivestreamState.ACTIVE || s.getIsActive() == LivestreamState.PAUSED)
                     .sorted(Comparator.comparing(Livestream::getId).reversed())
                     .limit(10)
                     .collect(Collectors.toList());
@@ -178,17 +181,12 @@ public class StreamController {
     }
 
 
-
-
     /**
      * Redirects to discoverLivestreamGenreSpecific
      * Shows the discover livestreams page with only the chosen genre of streams displayed
      * @param model To pass variables through to the view
      * @param genre Specifies which genre the user is selecting to view more of
      */
-
-
-
     @GetMapping("/discoverLivestreamGenreSpecific")
     public String discoverLivestreamGenreSpecific(
             @RequestParam(defaultValue = "1") int page,
@@ -202,14 +200,8 @@ public class StreamController {
         if (!authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/login";
         }
-
-        // Page validation
-        if (page <= 0) page = 1;
-        if (pageSize <= 0) pageSize = 10;
-
-        Pageable pageable = PageRequest.of(page - 1, pageSize);
-
         Page<Livestream> pagedStreams;
+        Pageable pageable = paginationService.getPageable (page, pageSize);
 
         if (SUBSCRIBED_GENRE.equalsIgnoreCase(genre)) {
             // --- "Subscribed" behaves like a genre ---
@@ -220,23 +212,19 @@ public class StreamController {
 
             List<Livestream> allSubscribed = streamService.getSubscribedStreams(subscribedAccounts)
                     .stream()
-                    .filter(s -> s.getIsActive() == LivestreamState.ACTIVE)
+                    .filter(s -> s.getIsActive() == LivestreamState.ACTIVE || s.getIsActive() == LivestreamState.PAUSED)
                     .sorted(Comparator.comparing(Livestream::getId).reversed())
                     .toList();
 
-            int start = Math.min((page - 1) * pageSize, Math.max(0, allSubscribed.size()));
-            int end   = Math.min(start + pageSize, allSubscribed.size());
-            List<Livestream> slice = start < end ? allSubscribed.subList(start, end) : Collections.emptyList();
-
-            pagedStreams = new PageImpl<>(slice, pageable, allSubscribed.size());
+            pagedStreams = paginationService.getPagedList(allSubscribed, page, pageSize,pageable);
         } else {
             pagedStreams = streamService.getGenreSpecificLivestreams(genre, pageable);
         }
 
         // Clamp page if user asked beyond total pages
-        if (pagedStreams != null && page > pagedStreams.getTotalPages() && pagedStreams.getTotalPages() != 0) {
-            page = pagedStreams.getTotalPages();
-            pageable = PageRequest.of(page - 1, pageSize);
+        if (pagedStreams != null) {
+            page = paginationService.restrictPages(page, pagedStreams.getTotalPages());
+            pageable = paginationService.getPageable(page, pageSize);
 
             if (SUBSCRIBED_GENRE.equalsIgnoreCase(genre)) {
                 // rebuild page slice for subscribed
@@ -246,13 +234,10 @@ public class StreamController {
                         .orElseGet(Collections::emptyList);
                 List<Livestream> allSubscribed = streamService.getSubscribedStreams(subscribedAccounts)
                         .stream()
-                        .filter(s -> s.getIsActive() == LivestreamState.ACTIVE)
+                        .filter(s -> s.getIsActive() == LivestreamState.ACTIVE || s.getIsActive() == LivestreamState.PAUSED)
                         .sorted(Comparator.comparing(Livestream::getId).reversed())
                         .toList();
-                int start = Math.min((page - 1) * pageSize, Math.max(0, allSubscribed.size()));
-                int end   = Math.min(start + pageSize, allSubscribed.size());
-                List<Livestream> slice = start < end ? allSubscribed.subList(start, end) : Collections.emptyList();
-                pagedStreams = new PageImpl<>(slice, pageable, allSubscribed.size());
+                pagedStreams = paginationService.getPagedList(allSubscribed, page, pageSize,pageable);
             } else {
                 pagedStreams = streamService.getGenreSpecificLivestreams(genre, pageable);
             }
@@ -263,7 +248,7 @@ public class StreamController {
         String baseURL = "discoverLivestreamGenreSpecific?genre=" + encoded + "&page=";
 
         if (pagedStreams != null) {
-            streamService.calculateStreamPagination(model, pagedStreams, baseURL);
+            paginationService.calculatePagination(model, pagedStreams, baseURL);
         }
 
         model.addAttribute("genre", genre);            // e.g., "Subscribed" or real genre
@@ -665,7 +650,11 @@ public class StreamController {
         Account currentUser = accountService.getAccountByEmail(accountService.getCurrentUserEmail());
         accountService.updateWalletBalance(currentUser.getId(), -amount * 100); // have to convert to cents, negative for deduction
 
-        String donationMessage = currentUser.getUsername() + " donated $" + amount + " to streamer! \n\"" + message + "\"";
+        String donationMessage = currentUser.getUsername() + " donated $" + amount + " to streamer!";
+        if (!message.isEmpty()) {
+            donationMessage += "\n\"" + message + "\"";
+        }
+
         boolean donation = true;
 
         transactionService.makeDonationTransaction(currentUser, streamerAccount, amount, message);

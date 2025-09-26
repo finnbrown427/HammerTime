@@ -267,7 +267,7 @@ function handleStreamEnded() {
 
     const overlay = document.createElement("div");
     overlay.className = "end-overlay";
-    overlay.textContent = `${username}'s livestream has concluded, thanks for watching!`;
+    overlay.textContent = `${username}'s livestream has concluded, thanks for watching.`;
 
     const pauseMusic = document.getElementById('pause-music');
     if (pauseMusic) {

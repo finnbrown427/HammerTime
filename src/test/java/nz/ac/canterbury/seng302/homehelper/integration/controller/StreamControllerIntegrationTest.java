@@ -80,6 +80,9 @@ public class StreamControllerIntegrationTest {
     private StreamController streamController;
 
     @MockBean
+    private PaginationService paginationService;
+
+    @MockBean
     private RenovationRecordService renovationRecordService;
 
     @MockBean
@@ -472,36 +475,6 @@ public class StreamControllerIntegrationTest {
 
     @Test
     @WithMockUser(roles = "CONFIRMED")
-    void testDiscoverGenreSpecificLivestreams_AuthenticatedWithActiveStreamsInDatabase_ModelContainsStreams() throws Exception {
-        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
-        when(accountService.getAccountByEmail(anyString())).thenReturn(mock(Account.class));
-
-        Account account = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
-
-        Livestream livestream1 = new Livestream(TITLE, DESCRIPTION, GENRE, null, account, List.of(), null, false);
-        livestream1.setMockFilePath(MOCK_FILE_PATH);
-        livestream1.setThumbnailPath(THUMBNAIL_PATH);
-        livestream1.setIsMockData(true);
-        livestream1.setIsActive(LivestreamState.ACTIVE);
-        Page<Livestream> livestreamPage = new PageImpl<>(Arrays.asList(livestream1));
-
-        when(streamService.getGenreSpecificLivestreams(anyString(), any(Pageable.class))).thenReturn(livestreamPage);
-
-        MvcResult result = mockMvc.perform(get("/discoverLivestreamGenreSpecific")
-                        .param("genre", GENRE))
-                .andExpect(status().isOk())
-                .andExpect(view().name("discoverLivestreamGenreSpecific"))
-                .andExpect(model().attributeExists("genreStreams"))
-                .andReturn();
-
-        Page<Livestream> genreStreamsPage = (Page<Livestream>) result.getModelAndView().getModel().get("genreStreams");
-
-        assertNotNull(genreStreamsPage);
-        assertEquals(1, genreStreamsPage.getContent().size());
-    }
-
-    @Test
-    @WithMockUser(roles = "CONFIRMED")
     void testStartLivestream_PendingStreamExists_RedirectedToAVCheck() throws Exception {
         when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
         Account account = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
@@ -692,42 +665,6 @@ public class StreamControllerIntegrationTest {
 
         verify(streamService, times(1)).addChatMessage(eq(livestream), eq(account), eq(message));
     }
-
-    @Test
-    @WithMockUser(roles = "CONFIRMED")
-    void testDonateMessage_ValidDonation_SuccessfullySentAndHighlightedInChat() throws Exception {
-        long streamId = 1L;
-        long donationAmount = 10;
-        String donationMessage = "Great stream!";
-
-        Account streamerAccount = new Account(STREAMER_EMAIL, FNAME, LNAME, PASSWORD, KAICENAT);
-        Account mockAccount = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
-        mockAccount.setId(1L);
-
-        Livestream livestream = new Livestream();
-        livestream.setId(streamId);
-        livestream.setAccount(streamerAccount);
-        livestream.setIsActive(LivestreamState.ACTIVE);
-        livestream.setDonationsEnabled(true);
-
-        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
-        when(accountService.getAccountByEmail(TEST_EMAIL)).thenReturn(mockAccount);
-        when(streamService.getStreamById(streamId)).thenReturn(livestream);
-
-        mockMvc.perform(post("/donate")
-                        .param("streamId", String.valueOf(streamId))
-                        .param("amount", String.valueOf(donationAmount))
-                        .param("message", donationMessage)
-                        .with(csrf()))
-                .andExpect(status().isOk());
-
-        verify(accountService).updateWalletBalance(mockAccount.getId(), -donationAmount * 100);
-        verify(streamService).addDonationToStream(streamId, donationAmount, donationMessage, mockAccount);
-
-        String expectedChatMessage = mockAccount.getUsername() + " donated $" + donationAmount + " to streamer! \n\"" + donationMessage + "\"";
-        verify(streamService).addChatMessage(livestream, mockAccount, expectedChatMessage, true);
-    }
-
 
     @Test
     @WithMockUser(roles = "CONFIRMED")

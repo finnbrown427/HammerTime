@@ -40,6 +40,160 @@
             white-space: break-spaces;
         }
 
+        /* filter dropdown styling */
+        .filter-dropdown {
+            min-width: 320px;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .filter-section {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .filter-section:last-child {
+            border-bottom: none;
+            margin-bottom: 10px;
+        }
+
+        .filter-section h6 {
+            color: #7d3339;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .filter-button {
+            background: linear-gradient(135deg, #7d3339, #9d4449);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .filter-button:hover {
+            background: linear-gradient(135deg, #9d4449, #7d3339);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .filter-clear-btn {
+            background: #6c757d;
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .filter-clear-btn:hover {
+            background: #5a6268;
+            color: white;
+        }
+
+        .date-display {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 8px 12px;
+            font-size: 0.9em;
+            color: #495057;
+            margin-bottom: 10px;
+        }
+
+        #calendar-container .calendar {
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            background: white;
+        }
+
+        /* Dropdown icon styling */
+        .filter-section .collapse-header {
+            padding: 8px 0;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .filter-section .collapse-header:hover {
+            background-color: #f8f9fa;
+        }
+
+        .filter-section .collapse-header i {
+            color: #7d3339;
+            font-size: 0.9rem;
+        }
+
+        /* Mobile responsiveness for filter tab */
+        @media (max-width: 768px) {
+            .wallet-history-row {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .wallet-history-filter {
+                justify-content: center !important;
+            }
+
+            .filter-dropdown {
+                min-width: 300px;
+                max-width: 90vw;
+                left: 50% !important;
+                right: auto !important;
+                transform: translateX(-50%) !important;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .filter-dropdown {
+                min-width: 280px;
+                padding: 12px;
+                left: 50% !important;
+                right: auto !important;
+                transform: translateX(-50%) !important;
+            }
+
+            .filter-section h6 {
+                font-size: 0.95rem;
+            }
+
+            .calendar {
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Desktop positioning */
+        @media (min-width: 769px) {
+            .filter-dropdown {
+                right: 0 !important;
+                left: auto !important;
+                transform: none !important;
+            }
+        }
+
+        /* Transaction styling */
+        .transaction-type-label {
+            font-weight: bold !important;
+            text-transform: uppercase !important;
+        }
+
+        .transaction-date,
+        .transaction-time {
+            color: #7d3339 !important;
+            font-weight: bold !important;
+        }
+
+        .transaction-message {
+            color: #6c757d !important;
+            font-style: italic !important;
+        }
     </style>
 </head>
 
@@ -48,24 +202,18 @@
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <div class="container mt-5 mb-5">
-    <div class="d-flex align-items-center justify-content-start gap-2 align-with-profile-tile"
-         th:if="${!userOwnsAccount}">
-        <!--        todo change searching link-->
-        <a th:if="${fromPage == 'search'}" href="javascript:history.back()" class="btn back-button mb-3">Back to Search</a>
-        <a th:if="${fromPage == 'profile'}" th:href="@{/profile}" class="btn back-button mb-3">Back to Profile</a>
-    </div>
-
     <div class="profile-tile-container p-4">
 
         <ul th:if="${userOwnsAccount}" class="nav nav-tabs mb-3" id="displayTabs" role="tablist">
             <li class="nav-item" role="presentation">
-                <button class="nav-link active profile-page-tab-header"
+                <button class="nav-link profile-page-tab-header"
                         id="profile-tab"
                         data-bs-toggle="tab"
                         data-bs-target="#profileContent"
                         type="button" role="tab"
                         aria-controls="profileContent"
-                        aria-selected="true">
+                        th:classappend="${activeTab} == 'profile' ? ' active' : ''"
+                        th:aria-selected="${activeTab} == 'profile' ? true : false">
                     My Profile
                 </button>
             </li>
@@ -76,7 +224,8 @@
                         data-bs-target="#subscribersContent"
                         type="button" role="tab"
                         aria-controls="subscribersContent"
-                        aria-selected="false">
+                        th:classappend="${activeTab} == 'subscribers' ? ' active' : ''"
+                        th:aria-selected="${activeTab} == 'subscribers' ? true : false">
                     Subscribers
                 </button>
             </li>
@@ -87,7 +236,8 @@
                         data-bs-target="#subscribedContent"
                         type="button" role="tab"
                         aria-controls="subscribedContent"
-                        aria-selected="false">
+                        th:classappend="${activeTab} == 'subscribed' ? ' active' : ''"
+                        th:aria-selected="${activeTab} == 'subscribed' ? true : false">
                     Subscribed Users
                 </button>
             </li>
@@ -98,14 +248,15 @@
                         data-bs-target="#walletHistoryContent"
                         type="button" role="tab"
                         aria-controls="walletHistoryContent"
-                        aria-selected="false">
+                        th:classappend="${activeTab} == 'wallet' ? ' active' : ''"
+                        th:aria-selected="${activeTab} == 'wallet' ? true : false">
                     Wallet History
                 </button>
             </li>
         </ul>
 
         <div class="tab-content" id="profileTabContent" style="min-height:unset;">
-            <div class="tab-pane fade show active" id="profileContent" role="tabpanel" aria-labelledby="profile-tab">
+            <div class="tab-pane fade" id="profileContent" role="tabpanel" aria-labelledby="profile-tab" th:classappend="${activeTab} == 'profile' ? ' show active' : ''">
                 <div class="d-flex align-items-center justify-content-end gap-2" th:if="${userOwnsAccount}"
                      style="padding: initial">
                     <div data-bs-toggle="tooltip" data-bs-placement="bottom" id="profileVisibilityDiv"
@@ -147,16 +298,9 @@
                     <div class="info-item">
                         <p id="country-display" th:text="${account.address.country}"></p>
                     </div>
-                    <hr class="my-4">
-                </div>
-                <hr class="my-4">
 
-                <div th:if="${!userOwnsAccount}" class="d-flex justify-content-center mt-1 mb-1">
-                    <button id="subscribe-button"
-                            th:disabled="${isSubscribed}"
-                            th:text="${isSubscribed} ? 'Subscribed' : 'Subscribe'"
-                            class="btn back-button">Subscribe
-                    </button>
+                    <hr class="my-4">
+
                 </div>
 
                 <div class="d-flex justify-content-between pt-3" th:if="${userOwnsAccount}">
@@ -178,14 +322,12 @@
                        class="btn mb-2 w-25 secondary-button">Edit</a>
                 </div>
             </div>
-        </div>
 
-        <div th:if="${userOwnsAccount}" class="tab-content" id="subscribersTabContent" style="min-height:unset;">
-            <div class="tab-pane fade" id="subscribersContent" role="tabpanel" aria-labelledby="subscribers-tab">
+            <div th:if="${userOwnsAccount}" class="tab-pane fade" id="subscribersContent" role="tabpanel" aria-labelledby="subscribers-tab" th:classappend="${activeTab} == 'subscribers' ? ' show active' : ''">
                 <h3>My Subscribers:</h3>
                 <div class="row">
                     <div th:each="subscriber : ${account.subscribers}" th:if="${!subscriber.isPrivate}" class="col-12 col-md-4 ">
-                        <a  th:href="@{/profile/{id}(id=${subscriber.id}, fromPage='profile')}"
+                        <a th:href="@{/publicProfile/{id}(id=${subscriber.id}, fromPage='profile', activeTab='subscribers')}"
                            style="text-decoration: none; color: inherit;">
                             <div class="card shadow-sm g-3 mb-3">
                                 <div class="profile-header mb-4">
@@ -202,13 +344,12 @@
                 </div>
 
             </div>
-        </div>
-        <div th:if="${userOwnsAccount}" class="tab-content" id="subscribedTabContent" style="min-height:unset;">
-            <div class="tab-pane fade" id="subscribedContent" role="tabpanel" aria-labelledby="subscribed-tab">
+
+            <div th:if="${userOwnsAccount}" class="tab-pane fade" id="subscribedContent" role="tabpanel" aria-labelledby="subscribed-tab" th:classappend="${activeTab} == 'subscribed' ? ' show active' : ''">
                 <h3>I'm Subscribed To:</h3>
                 <div class="row">
                     <div th:each="subscribed : ${account.subscribedAccounts}" th:if="${!subscribed.isPrivate}"  class="col-12 col-md-4 ">
-                        <a th:href="@{/profile/{id}(id=${subscribed.id}, fromPage='profile')}"
+                        <a th:href="@{/publicProfile/{id}(id=${subscribed.id}, fromPage='profile', activeTab='subscribed')}"
                            style="text-decoration: none; color: inherit;">
                             <div class="card shadow-sm g-3 mb-3">
                                 <div class="profile-header mb-4">
@@ -224,55 +365,85 @@
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="tab-content" id="walletHistoryTabContentTabContent" style="min-height:unset;">
-            <div class="tab-pane fade" id="walletHistoryContent" role="tabpanel" aria-labelledby="wallet-history-tab">
+
+            <div class="tab-pane fade" id="walletHistoryContent" role="tabpanel" aria-labelledby="wallet-history-tab" th:classappend="${activeTab} == 'wallet' ? ' show active' : ''">
                 <div class="row m-3 align-items-center wallet-history-row">
-                    <div class="col text-center">
+                    <div class="col-12 col-md-8 text-center text-md-start">
                         <h3 class="mb-0 wallet-history-title">Wallet History</h3>
                     </div>
-                    <div class="col-auto d-flex justify-content-end wallet-history-filter">
-                        <div tabindex="0" class="dropdown">
-                            <button tabindex="0" class="btn btn-default btn-sm dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+
+                    <div class="col-12 col-md-4 d-flex justify-content-center justify-content-md-end wallet-history-filter mt-3 mt-md-0" style="z-index:10000;">
+                        <form action="#" th:action="@{/profile}" method="get" id="filterForm">
+                        <div class="dropdown">
+                            <button tabindex="0" class="btn btn-default btn-sm dropdown-toggle" type="button" id="filterDropdown" style="padding-top: 18px" data-bs-toggle="dropdown" aria-expanded="false">
                                 <img style="height:25px" th:src="@{/images/filter.svg}" alt="filterIcon">
                             </button>
-                            <ul class="dropdown-menu" aria-labelledby="filterDropdown">
-                                <li><a class="dropdown-item" href="#">Filter by Date</a></li>
-                                <li><a class="dropdown-item" href="#">Filter by Transactions</a></li>
+                            <ul class="dropdown-menu filter-dropdown" id="filter-dropdown-menu" aria-labelledby="filterDropdown">
+                                <!-- Date Filter  -->
+                                <li class="filter-section">
+                                    <div tabindex="0" id="date-filter-menu" class="d-flex justify-content-between align-items-center collapse-header" data-bs-toggle="collapse" data-bs-target="#dateFilterCollapse" aria-expanded="false" style="cursor: pointer;">
+                                        <h6 class="mb-0">Filter by Date Range</h6>
+                                        <i class="fas fa-chevron-down" style="transition: transform 0.3s;"></i>
+                                    </div>
+                                    <div class="collapse" id="dateFilterCollapse">
+                                        <div class="mt-2">
+                                            <div class="date-display">
+                                                <small><strong>Start:</strong> <span id="filter-start-date">None</span></small><br>
+                                                <small><strong>End:</strong> <span id="filter-end-date">None</span></small>
+                                            </div>
+                                            <div th:insert="~{fragments/dateFilter.html :: dateFilter}" th:remove="tag"></div>
+                                        </div>
+                                    </div>
+
+                                    <input type="hidden" id="fromDate" name="fromDate" th:value="${fromDate}"/>
+                                    <input type="hidden" id="toDate" name="toDate" th:value="${toDate}"/>
+
+                                    <input type="hidden" id="activeTab" name="activeTab" value="wallet"/>
+                                </li>
+
+                                <!-- Transaction Filter  -->
+                                <li class="filter-section">
+                                    <div tabindex="0" id="transaction-filter-menu" class="d-flex justify-content-between align-items-center collapse-header" data-bs-toggle="collapse" data-bs-target="#transactionFilterCollapse" aria-expanded="false" style="cursor: pointer;">
+                                        <h6 class="mb-0">Filter by Transaction Type</h6>
+                                        <i class="fas fa-chevron-down" style="transition: transform 0.3s;"></i>
+                                    </div>
+                                    <div class="collapse" id="transactionFilterCollapse">
+                                        <div class="mt-2">
+                                            <select id="transactionTypeFilter" class="form-select" aria-label="Filter by transaction type">
+                                                <option th:selected="${transactionType == null or transactionType == '-1'}" selected value="-1">All Types</option>
+                                                <option th:selected="${transactionType == '0'}" value="0">Top up</option>
+                                                <option th:selected="${transactionType == '1'}" value="1">Donation To</option>
+                                                <option th:selected="${transactionType == '2'}" value="2">Donation From</option>
+                                            </select>
+                                            <input type="hidden" id="transactionType" name="transactionType" th:value="${transactionType}"/>
+                                        </div>
+                                    </div>
+                                </li>
+
+                                <!-- Filter and Clear Buttons -->
+                                <li class="filter-section d-flex justify-content-between gap-2">
+                                    <button type="submit" id="filterWalletHistoryBtn" class="btn filter-button flex-fill"><i class="fas fa-search me-1"></i>Search</button>
+
+                                    <button type="button" id="clearAllFiltersBtn" class="btn filter-clear-btn flex-fill" onclick="clearTransactionFilters()">
+                                        <i class="fas fa-times me-1"></i>Clear All
+                                    </button>
+                                </li>
                             </ul>
                         </div>
+                        </form>
                     </div>
                 </div>
                 <hr>
-                <div class="row">
-                    <div th:if="${transactions == null or #lists.isEmpty(transactions)}" class="col-12 text-center text-muted p-3">
-                        No transactions to display
-                    </div>
-                    <div th:each="transaction : ${transactions}">
-                        <div class="card shadow-sm g-3 mb-3 p-2">
-                            <div class="row">
-                                <div class="col-4">
-                                    <div style="margin-bottom: 5px; color: #7d3339; font-weight: bold;" class="wallet-history-text" th:text="${transaction.date}"></div>
-                                    <div style="color: #7d3339; font-weight: bold;" class="wallet-history-text" th:text="${transaction.time}"></div>
-                                </div>
-                                <div class="col-5">
-                                    <div style="margin-bottom: 5px;" class="transaction-type wallet-history-text" th:text="${transaction.type}"></div>
-                                    <div class="wallet-history-text" th:text="${transaction.username}"></div>
-                                </div>
-                                <div class="col-3 d-flex align-items-center justify-content-end"
-                                     style="height: 100%;">
-                                    <h4 class="donation-amount wallet-history-text" th:text="'$ ' + ${transaction.amount}"></h4>
-                                </div>
-                            </div>
-                            <hr th:if="${!#strings.isEmpty(transaction.message)}"/>
-                            <div class="row">
-                                <div class="col-12 wallet-history-text" style="font-style: italic; color: #888888"
-                                     th:text="${transaction.message}">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div id="transactionList">
                 </div>
+
+                <div id="pageInfo"
+                     th:data-current-page="${currentPage}"
+                     th:data-total-pages="${totalPages}"
+                     th:data-total-elements="${totalElements}"
+                     style="display: none;">
+                </div>
+                <div th:insert="~{fragments/pagination :: pagination(${currentPage}, ${totalPages}, ${baseUrl})}"></div>
             </div>
         </div>
     </div>
@@ -280,14 +451,17 @@
 
 <script th:src="@{/javascript/searchBar.js}"></script>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+
 <script type="module" th:src="@{/javascript/makeTabsTabbable.js}"></script>
 <script>
     document.querySelectorAll('.donation-amount').forEach(function (element) {
-        const donationAmount = element.textContent.replace('$', ' ').trim();
+        const donationAmount = element.textContent.replace(/[+\-$\s]/g, '').trim();
         const amount = parseInt(donationAmount, 10);
-        if (amount < 0) {
+        const isNegative = element.textContent.includes('-');
+
+        if (isNegative) {
             element.style.color = "#7d3339";
-            element.innerText = '-$' + (-amount);
+            element.innerText = '-$' + amount;
         } else {
             element.style.color = 'green';
             element.innerText = '+$' + amount;
@@ -387,7 +561,7 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]')); // code snippet taken from https://getbootstrap.com/docs/5.0/components/tooltips/
+        let tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]')); // code snippet taken from https://getbootstrap.com/docs/5.0/components/tooltips/
         tooltipTriggerList.map(function (tooltipTriggerEl) {
             return new bootstrap.Tooltip(tooltipTriggerEl);
         });
@@ -436,39 +610,346 @@
     })
 
 </script>
-<script th:inline="javascript">
+
+<script>
     document.addEventListener("DOMContentLoaded", function () {
-        const accountId = /*[[${account.getId()}]]*/ null;
-        const subscribeButton = document.getElementById("subscribe-button");
+        renderTransactions(transactions);
+    })
 
-        if (!subscribeButton) return;
+    document.addEventListener("DOMContentLoaded", function () {
+        const transactionTypeSelector = document.getElementById("transactionTypeFilter")
+        let type = transactionTypeSelector.value
+        const transactionType = document.getElementById("transactionType")
 
-        subscribeButton.addEventListener("click", function () {
-            // calls post method in accountController class
-            const subscribeToUser = /*[[@{/subscribe}]]*/ '';
-            fetch(subscribeToUser, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRF-TOKEN': csrf_token
-                },
-                body: new URLSearchParams({accountId})
-            })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.subscribed) {
-                        //disable the button if successful
-                        subscribeButton.innerText = "Subscribed";
-                        subscribeButton.disabled = true;
-                    } else {
-                        console.error("Failed to toggle subscribe.");
-                    }
-                })
-                .catch(error => console.error("Error toggling subscribe:", error));
+        transactionTypeSelector.addEventListener("change", function () {
+            type = transactionTypeSelector.value
+            transactionType.value = parseInt(type);
         })
     })
 </script>
 
+<script th:inline="javascript">
+    const accountId = /*[[${account.getId()}]]*/ null;
+
+    const transactions = /*[[${transactions}]]*/ null;
+    const transactionTypes = /*[[${transactionTypes}]]*/ null;
+
+    let selectedStartDate = null;
+    let selectedEndDate = null;
+
+    function clearTransactionFilters() {
+        const typeFilter = document.getElementById("transactionTypeFilter");
+        typeFilter.value = "-1";
+
+        // clear date selection
+        selectedStartDate = null;
+        selectedEndDate = null;
+
+        // reset date display
+        document.getElementById("filter-start-date").textContent = "None";
+        document.getElementById("filter-end-date").textContent = "None";
+
+        document.getElementById("transactionType").value = "-1";
+
+        // clear calendar if exists
+        if (typeof startDate !== 'undefined') {
+            startDate = null;
+            endDate = null;
+            if (typeof updateDisplay === 'function') {
+                updateDisplay();
+            }
+        }
+
+        renderTransactions(transactions);
+    }
+
+    function renderTransactions(data) {
+        const container = document.getElementById("transactionList");
+
+        // Clear old entries
+        container.innerHTML = "";
+
+        if (!data || data.length === 0) {
+            const noTransactionsDiv = document.createElement('div');
+            noTransactionsDiv.className = 'no-transactions-message';
+            noTransactionsDiv.textContent = 'No transactions to display';
+            container.appendChild(noTransactionsDiv);
+            return;
+        }
+
+        // Sort transactions by date
+        const sortedData = [...data].sort((a, b) => {
+            const dateA = parseDateString(a.date);
+            const dateB = parseDateString(b.date);
+
+            if (dateA.getTime() !== dateB.getTime()) {
+                return dateB.getTime() - dateA.getTime();
+            }
+
+            // compare times
+            const timeA = parseTimeString(a.time);
+            const timeB = parseTimeString(b.time);
+            return timeB - timeA;
+        });
+
+        const transactionTypeLabels = {
+            'TOPUP': 'Topup',
+            'DONATION_FROM': 'Donation from',
+            'DONATION_TO': 'Donation to'
+        };
+
+        for (const t of sortedData) {
+            const typeLabel = transactionTypeLabels[t.type] || t.type;
+
+            const amountClass = t.type === 'DONATION_TO' ? 'text-danger' : 'text-success';
+            const amountPrefix = t.type === 'DONATION_TO' ? '-$' : '+$';
+            const amountValue = t.type === 'DONATION_TO' ? -t.amount : t.amount;
+
+            // Create card container
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'card shadow-sm g-3 mb-3 p-2';
+
+            // Create main row
+            const mainRow = document.createElement('div');
+            mainRow.className = 'row';
+
+            // Create date/time column
+            const dateTimeCol = document.createElement('div');
+            dateTimeCol.className = 'col-4';
+
+            const dateDiv = document.createElement('div');
+            dateDiv.className = 'wallet-history-text transaction-date';
+            dateDiv.textContent = t.date;
+
+            const timeDiv = document.createElement('div');
+            timeDiv.className = 'wallet-history-text transaction-time';
+            timeDiv.textContent = t.time;
+
+            dateTimeCol.appendChild(dateDiv);
+            dateTimeCol.appendChild(timeDiv);
+
+            // Create transaction type column
+            const typeCol = document.createElement('div');
+            typeCol.className = 'col-5';
+
+            const typeDiv = document.createElement('div');
+            typeDiv.className = 'transaction-type wallet-history-text transaction-type-label';
+            typeDiv.textContent = typeLabel;
+            typeCol.appendChild(typeDiv);
+
+            // Add username if it exists (safely)
+            if ((t.type === 'DONATION_FROM' || t.type === 'DONATION_TO') && t.username) {
+                const userDiv = document.createElement('div');
+                userDiv.className = 'wallet-history-text';
+                userDiv.textContent = t.username; // Safe - uses textContent
+                typeCol.appendChild(userDiv);
+            }
+
+            // Create amount column
+            const amountCol = document.createElement('div');
+            amountCol.className = 'col-3 d-flex align-items-center justify-content-end';
+
+            const amountH4 = document.createElement('h4');
+            amountH4.className = `donation-amount wallet-history-text ${amountClass}`;
+            amountH4.textContent = `${amountPrefix}${amountValue}`;
+            amountCol.appendChild(amountH4);
+
+            // Assemble main row
+            mainRow.appendChild(dateTimeCol);
+            mainRow.appendChild(typeCol);
+            mainRow.appendChild(amountCol);
+            cardDiv.appendChild(mainRow);
+
+            // Add message if it exists (safely)
+            if (t.message) {
+                const hr = document.createElement('hr');
+                cardDiv.appendChild(hr);
+
+                const messageRow = document.createElement('div');
+                messageRow.className = 'row';
+
+                const messageCol = document.createElement('div');
+                messageCol.className = 'col-12 wallet-history-text transaction-message';
+                messageCol.textContent = t.message; // Safe - uses textContent
+
+                messageRow.appendChild(messageCol);
+                cardDiv.appendChild(messageRow);
+            }
+
+            container.appendChild(cardDiv);
+        }
+    }
+
+    function parseDateString(dateStr) {
+        const parts = dateStr.split('/');
+        return new Date(parts[2], parts[1] - 1, parts[0]);
+    }
+
+    function parseTimeString(timeStr) {
+        const parts = timeStr.split(':');
+        return parseInt(parts[0]) * 3600 + parseInt(parts[1]) * 60 + parseInt(parts[2]);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const dropdownMenu = document.getElementById('filter-dropdown-menu');
+        if (dropdownMenu) {
+            dropdownMenu.addEventListener('click', function (e) {
+                e.stopPropagation();
+            });
+        }
+
+        // Add chevron rotation for collapsible sections
+        document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(function(element) {
+            element.addEventListener('click', function() {
+                const chevron = this.querySelector('i');
+                const isExpanded = this.getAttribute('aria-expanded') === 'true';
+
+                // Toggle chevron rotation
+                if (chevron) {
+                    chevron.style.transform = isExpanded ? 'rotate(0deg)' : 'rotate(180deg)';
+                }
+            });
+        });
+
+        // Listen for Bootstrap collapse events to update aria-expanded
+        document.querySelectorAll('.collapse').forEach(function(collapseElement) {
+            collapseElement.addEventListener('shown.bs.collapse', function() {
+                const trigger = document.querySelector(`[data-bs-target="#${this.id}"]`);
+                if (trigger) {
+                    trigger.setAttribute('aria-expanded', 'true');
+                    const chevron = trigger.querySelector('i');
+                    if (chevron) chevron.style.transform = 'rotate(180deg)';
+                }
+            });
+
+            collapseElement.addEventListener('hidden.bs.collapse', function() {
+                const trigger = document.querySelector(`[data-bs-target="#${this.id}"]`);
+                if (trigger) {
+                    trigger.setAttribute('aria-expanded', 'false');
+                    const chevron = trigger.querySelector('i');
+                    if (chevron) chevron.style.transform = 'rotate(0deg)';
+                }
+            });
+        });
+
+        setupDateFilterIntegration();
+    });
+
+    function setupDateFilterIntegration() {
+        // Listen for confirm/reset from dateFilter fragment
+        window.onDateRangeSelected = function(start, end) {
+            selectedStartDate = start;
+            selectedEndDate = end;
+            updateDateDisplay();
+        };
+
+        window.onDateRangeReset = function() {
+            selectedStartDate = null;
+            selectedEndDate = null;
+            updateDateDisplay();
+        };
+    }
+
+    function updateDateDisplay() {
+        document.getElementById("filter-start-date").textContent =
+            selectedStartDate ? selectedStartDate.toLocaleDateString('en-GB') : "None";
+        document.getElementById("filter-end-date").textContent =
+            selectedEndDate ? selectedEndDate.toLocaleDateString('en-GB') : "None";
+    }
+
+</script>
+<script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", function () {
+        const tabsEl = document.getElementById('displayTabs');
+        if (!tabsEl) return;
+
+        // When a tab becomes active, refresh the page
+        tabsEl.addEventListener('shown.bs.tab', (evt) => {
+            const id = evt.target?.id || '';
+            let activeTab = id;
+
+            switch (id) {
+                case 'profile-tab':
+                    activeTab = 'profile';
+                    break;
+                case 'subscribers-tab':
+                    activeTab = 'subscribers';
+                    break;
+                case 'subscribed-tab':
+                    activeTab = 'subscribed';
+                    break;
+                case 'wallet-history-tab':
+                    activeTab = 'wallet';
+                    break;
+            }
+
+            if (activeTab) {
+                const url = new URL(window.location.href);
+                url.searchParams.set('activeTab', activeTab);
+
+                if (url.toString() !== window.location.href) {
+                    window.location.replace(url.toString());
+                } else {
+                    window.location.reload();
+                }
+            }
+        }, { passive: true });
+
+        // Restore the active tab from Thymeleaf (falls back to profile)
+        const activeTab = /*[[${activeTab}]]*/ 'profile';
+        const tabId = {
+            'profile': '#profile-tab',
+            'subscribers': '#subscribers-tab',
+            'subscribed': '#subscribed-tab',
+            'wallet': '#wallet-history-tab'
+        }[activeTab] || '#profile-tab';
+
+        const trigger = document.querySelector(tabId);
+        if (trigger && !trigger.classList.contains('active')) {
+            new bootstrap.Tab(trigger).show();
+        }
+    })
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const filterButton = document.getElementById("filterDropdown");
+        const transactionFilterMenu = document.getElementById("transaction-filter-menu");
+        const dateFilterMenu = document.getElementById("date-filter-menu");
+
+        filterButton.addEventListener("keydown", function (event) {
+            console.log("help")
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                filterButton.click();
+            }
+        });
+
+        transactionFilterMenu.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                transactionFilterMenu.click();
+            }
+        });
+
+        dateFilterMenu.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                dateFilterMenu.click();
+            }
+        });
+    })
+</script>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const baseCount = 6;
+    const mediumWindowCount = 4;
+    const smallWindowCount = 2;
+    /*]]>*/
+</script>
+
+<script th:src="@{/javascript/paginationPageCalculation.js}"></script>
 
 </body>
 </html>

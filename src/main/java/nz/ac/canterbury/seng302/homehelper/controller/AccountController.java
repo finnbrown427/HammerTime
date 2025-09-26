@@ -3,15 +3,21 @@ package nz.ac.canterbury.seng302.homehelper.controller;
 import jakarta.mail.AuthenticationFailedException;
 import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Address;
+import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.Transaction;
+import nz.ac.canterbury.seng302.homehelper.entity.TransactionType;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import nz.ac.canterbury.seng302.homehelper.validation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -26,6 +32,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 import org.springframework.web.multipart.MultipartFile;
@@ -38,6 +46,7 @@ import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 
 /**
@@ -53,7 +62,7 @@ public class AccountController {
     private final AddressService addressService;
     private final AuthenticationManager authenticationManager;
     private final EmailService emailService;
-
+    private final PaginationService paginationService;
     private final PasswordValidator passwordValidator;
     private final EmailValidator emailValidator;
     private final NameValidator nameValidator;
@@ -67,7 +76,7 @@ public class AccountController {
     private static final List<String> ALLOWED_TYPES = Arrays.asList("image/jpg", "image/jpeg", "image/png", "image/svg", "image/svg+xml");
 
     @Autowired
-    public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService, AddressService addressService, StreamService streamService, TransactionService transactionService) {
+    public AccountController(AccountService accountService, AuthenticationManager authenticationManager, EmailService emailService, AddressService addressService, StreamService streamService, TransactionService transactionService, PaginationService paginationService) {
 
         this.accountService = accountService;
         this.addressService = addressService;
@@ -79,6 +88,7 @@ public class AccountController {
         this.addressValidator = new AddressValidator();
         this.streamService = streamService;
         this.transactionService = transactionService;
+        this.paginationService = paginationService;
     }
 
     /**
@@ -475,14 +485,21 @@ public class AccountController {
     }
 
 
-
     /**
      * Navigates to profile page
      *
      * @return profile page
      */
     @GetMapping("/profile")
-    public String profilePage(Model model) {
+    public String profilePage(@RequestParam(defaultValue = "1") int page,
+                              @RequestParam(defaultValue = "6") int pageSize,
+                              @RequestParam(value = "activeTab", defaultValue = "profile") String activeTab,
+                              @RequestParam(value = "parentPage", required = false, defaultValue = "1") int parentPage,
+                              @RequestParam(value="fromDate",required = false) String fromDate,
+                              @RequestParam(value="toDate", required = false) String toDate,
+                              @RequestParam(value="transactionType", required = false) String transactionType,
+                              HttpSession session,
+                              Model model) {
         logger.info("GET /profilePage");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")) {
@@ -494,8 +511,59 @@ public class AccountController {
         String username = authentication.getName();
         Account account = accountService.getAccountByEmail(username);
         List<Transaction> transactions = transactionService.getAllTransactions(account.getId());
-        logger.info("Transaction count: {}", transactions.size());
-        model.addAttribute("transactions", transactions);
+        if (Objects.equals(transactionType, "-1") || Objects.equals(transactionType, "")) {
+            transactionType = null;
+        }
+        transactions = transactionService.filter(transactions, fromDate, toDate,  transactionType);
+
+        Pageable pageable = paginationService.getPageable(page, pageSize);
+        Page<Transaction> pagedTransactions = paginationService.getPagedList(transactions, page, pageSize, pageable);
+
+        if (pagedTransactions != null) {
+            page = paginationService.restrictPages(page, pagedTransactions.getTotalPages());
+            pageable = PageRequest.of(page - 1, pageSize);
+            pagedTransactions = paginationService.getPagedList(transactions, page, pageSize, pageable);
+        }
+
+        if (fromDate == null) {
+            fromDate = "";
+        }
+
+        if (toDate == null) {
+            toDate = "";
+        }
+
+        if (transactionType == null) {
+            transactionType = "-1";
+        }
+
+        String baseURL = "profile" + "?activeTab=wallet&transactionType=" + transactionType + "&fromDate=" + fromDate + "&toDate=" + toDate + "&page=";
+        if (pagedTransactions != null) {
+            paginationService.calculatePagination(model, pagedTransactions, baseURL);
+        }
+        boolean isWalletHistory = activeTab.equalsIgnoreCase("walletHistory");
+        session.setAttribute("tabActive", Map.of(
+                "activeTab", isWalletHistory ? "walletHistory" : "profile",
+                "parentPage", parentPage
+        ));
+        model.addAttribute("activeTab", activeTab);
+
+        if (pagedTransactions == null) {
+            model.addAttribute("transactions", new ArrayList<>());
+        } else {
+            model.addAttribute("transactions", pagedTransactions.stream().map(
+                            transaction -> Map.of(
+                                    "username", transaction.getUsername() == null ? "" : transaction.getUsername(),
+                                    "amount", transaction.getAmount(),
+                                    "date", transaction.getDate(),
+                                    "time", transaction.getTime(),
+                                    "type", transaction.getType(),
+                                    "message", transaction.getMessage() == null ? "" : transaction.getMessage()))
+                    .collect(Collectors.toList()));
+        }
+
+        model.addAttribute("transactionTypes", TransactionType.values());
+        model.addAttribute("transactionType", transactionType);
         model.addAttribute("account", account);
         model.addAttribute("isUserStreaming", streamService.isUserStreaming(account.getId()));
         model.addAttribute("accountBalance", account.getWalletBalance());
@@ -528,17 +596,18 @@ public class AccountController {
 
 
     /**
-     * Navigates to another users public profile page
-     * If viewing a private record, throw error
-     * If viewing current users record, redirect to detailed profile controller
+     * Navigates to a public profile page
+     * If viewing a private user, throw error
+     * If viewing current users profile, disable subscribe button
      *
-     * @param id id of user's profile to view
+     * @param id       id of user's profile to view
      * @param fromPage the page the user came from (for back button functionality)
+     * @param activeTab the tab to be active when the page loads (for profile)
      * @return profile page
      */
-    @GetMapping("/profile/{id}")
-    public String openOtherProfilePage(Model model, @PathVariable Long id, @RequestParam String fromPage) {
-        logger.info("GET /profilePage/{id}");
+    @GetMapping("/publicProfile/{id}")
+    public String openPublicProfilePage(Model model, @PathVariable Long id, @RequestParam String fromPage, @RequestParam(required = false) String activeTab) {
+        logger.info("GET /publicProfilePage/{id}");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")) {
             return "redirect:/confirmation";
@@ -552,18 +621,25 @@ public class AccountController {
         Account viewingAccount = accountService.getAccountById(id);
         boolean userOwnsAccount = Objects.equals(loggedInAccount.getId(), id);
         if (userOwnsAccount) {
-            return "redirect:/profile"; //Go to default profile mapping
+            model.addAttribute("userOwnsAccount", true);
+        } else {
+            boolean isSubscribed = accountService.isAlreadySubscribed(loggedInAccount, viewingAccount);
+            model.addAttribute("isSubscribed", isSubscribed);
+            model.addAttribute("userOwnsAccount", false);
         }
         if (viewingAccount.getIsPrivate()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "You do not have permission to view this profile");
         }
-        boolean isSubscribed = accountService.isAlreadySubscribed(loggedInAccount, viewingAccount);
-        model.addAttribute("isSubscribed", isSubscribed);
+
+        if (activeTab != null) {
+            model.addAttribute("activeTab", activeTab);
+        } else {
+            model.addAttribute("activeTab", "");
+        }
 
         model.addAttribute("fromPage", fromPage);
         model.addAttribute("account", viewingAccount);
-        model.addAttribute("userOwnsAccount", false);
-        return "profilePage";
+        return "publicProfilePage";
     }
 
 
