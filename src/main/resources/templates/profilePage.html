@@ -391,7 +391,7 @@
                                                 <small><strong>Start:</strong> <span id="filter-start-date">None</span></small><br>
                                                 <small><strong>End:</strong> <span id="filter-end-date">None</span></small>
                                             </div>
-                                            <div th:insert="~{fragments/dateFilter.html :: dateFilter}" th:remove="tag"></div>
+                                            <div th:insert="~{fragments/dateFilter.html :: dateFilter(${fromDate}, ${toDate})}" th:remove="tag"></div>
                                         </div>
                                     </div>
 
