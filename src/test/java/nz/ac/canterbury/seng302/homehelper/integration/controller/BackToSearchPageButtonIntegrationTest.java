@@ -15,6 +15,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
@@ -26,6 +28,9 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -68,8 +73,10 @@ class BackToSearchPageButtonIntegrationTest {
     void setUp() {
         account = new Account(ACCOUNT_EMAIL, ACCOUNT_FNAME, ACCOUNT_LNAME, ACCOUNT_PASSWORD, USERNAME);
         accountRepository.save(account);
-        Mockito.when(accountService.getCurrentUserEmail()).thenReturn(ACCOUNT_EMAIL);
-        Mockito.when(accountService.getAccountByEmail(ACCOUNT_EMAIL)).thenReturn(account);
+        when(accountService.getCurrentUserEmail()).thenReturn(ACCOUNT_EMAIL);
+        when(accountService.getAccountByEmail(ACCOUNT_EMAIL)).thenReturn(account);
+        when(accountService.isUserLoggedIn()).thenReturn(true);
+        when(accountService.checkRenovationRecordBelongsToUser(any(Account.class), any(Long.class))).thenReturn(false);
     }
 
     private void addTestPublicData(Account account) {
@@ -105,6 +112,10 @@ class BackToSearchPageButtonIntegrationTest {
         addTestPublicData(account);
 
         String query = "kitchen";
+
+        when(accountService.getPublicUsersByQueryPaged(eq(query), any(Pageable.class)))
+                .thenReturn(Page.empty());
+
         String tags = "[carpentry]";
         int parentPage = 1;
 
@@ -122,7 +133,11 @@ class BackToSearchPageButtonIntegrationTest {
                 .andReturn();
 
         mockMvc.perform(get("/renovationSearchResultsPage")
-                        .param("query", query))
+                        .param("query", query)
+                        .param("recordPage", "1")
+                        .param("recordPageSize", "1")
+                        .param("userPage", "1")
+                        .param("userPageSize", "1"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("query", query))
                 .andExpect(model().attribute("parentPage", parentPage));

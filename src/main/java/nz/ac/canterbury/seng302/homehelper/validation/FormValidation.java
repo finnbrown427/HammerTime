@@ -2,11 +2,11 @@ package nz.ac.canterbury.seng302.homehelper.validation;
 
 
 /**
- * Class to validate user input from a form in Home Helper.
+ * Class to validate user input from a form in HammerTime.
  */
 public class FormValidation {
 
-    private static final String NAME_REQUIREMENTS = "[\\p{L}\\p{So}\\s'-]*$";
+    private static final String NAME_REQUIREMENTS = "[\\p{L}\\s'-]*$";
     private static final String EMAIL_REQUIREMENTS = "^[\\p{Ll}0-9_+&*-]+(?:\\.[\\p{Ll}0-9_+&*-]+)*@" +
                     "(?:[\\p{Ll}0-9-]+\\.)+[a-zA-Z]{2,7}$";
     private static final String PASSWORD_REQUIREMENTS = "^(?=.*\\p{Ll})(?=.*\\p{Lu})(?=.*\\d)(?=.*[~`!@#$%^&*()_\\-+=\\[\\]{}|\\\\:;\"'<,>.?/]).{8,}$";

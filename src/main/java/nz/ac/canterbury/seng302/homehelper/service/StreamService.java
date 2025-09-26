@@ -1,22 +1,24 @@
 package nz.ac.canterbury.seng302.homehelper.service;
 
+import nz.ac.canterbury.seng302.homehelper.controller.StreamController;
+import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.ChatMessage;
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.LivestreamState;
+import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
 import nz.ac.canterbury.seng302.homehelper.websocket.StreamNotifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -28,6 +30,8 @@ import java.util.concurrent.TimeUnit;
 @EnableScheduling
 public class StreamService {
     private final StreamRepository streamRepository;
+    private final AccountRepository accountRepository;
+
     private final Logger logger = LoggerFactory.getLogger(StreamService.class);
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
     private final int TEN_MINUTE_TIMEOUT = 600;
@@ -36,8 +40,9 @@ public class StreamService {
     private final StreamNotifier notifier;
 
     @Autowired
-    public StreamService(StreamRepository streamRepository, StreamNotifier notifier) {
+    public StreamService(StreamRepository streamRepository, AccountRepository accountRepository, StreamNotifier notifier) {
         this.streamRepository = streamRepository;
+        this.accountRepository = accountRepository;
         this.notifier = notifier;
     }
 
@@ -93,10 +98,12 @@ public class StreamService {
      * @param streamId ID of stream to update
      */
     public void endStream(long streamId) {
-        Livestream stream = streamRepository.findById(streamId).orElse(null);
-        if (stream != null) {
-            logger.info("Ending stream {}", stream.getStreamTitle());
-            streamRepository.delete(stream);
+        notifier.handleEndStream(streamId);
+        try {
+            streamRepository.deleteById(streamId);
+            logger.info("Deleted stream {}", streamId);
+        } catch (EmptyResultDataAccessException | org.hibernate.StaleObjectStateException e) {
+            logger.info("endStream: Stream {} was already deleted or stale", streamId);
         }
     }
 
@@ -211,11 +218,29 @@ public class StreamService {
      * @param livestream the livestream to pause
      */
     public void pauseStream(Livestream livestream) {
-        livestream.setIsActive(LivestreamState.PAUSED);
-        livestream.setTimeOfPause(System.currentTimeMillis());
-        streamRepository.save(livestream);
-        streamPauseTimeouts(livestream);
-        logger.info("Paused stream {}", livestream.getStreamTitle());
+        Optional<Livestream> fresh = streamRepository.findById(livestream.getId());
+        if (fresh.isEmpty()) {
+            logger.info("pauseStream: Stream {} already deleted", livestream.getId());
+            return;
+        }
+        Livestream existing = fresh.get();
+
+        if (!streamRepository.existsById(existing.getId())) {
+            logger.info("pauseStream: Stream {} was deleted before pause could be saved", existing.getId());
+            return;
+        }
+
+        existing.setIsActive(LivestreamState.PAUSED);
+        existing.setTimeOfPause(System.currentTimeMillis());
+
+        try {
+            streamRepository.save(existing);
+            logger.info("Paused stream {}", livestream.getStreamTitle());
+        } catch (EmptyResultDataAccessException | org.hibernate.StaleObjectStateException e) {
+            logger.info("pauseStream: Stream {} was already deleted or stale during pause", livestream.getId());
+        }
+
+        streamPauseTimeouts(existing);
     }
 
     /**
@@ -223,11 +248,25 @@ public class StreamService {
      * @param livestream the livestream to resume
      */
     public void resumeStream(Livestream livestream, int timePaused) {
-        livestream.setIsActive(LivestreamState.ACTIVE);
-        livestream.setTimeOfPause(null);
-        livestream.setStartTime(livestream.getStartTime() + timePaused);
-        streamRepository.save(livestream);
-        logger.info("Resumed stream {}", livestream.getStreamTitle());
+        Optional<Livestream> fresh = streamRepository.findById(livestream.getId());
+        if (fresh.isEmpty()) {
+            logger.info("resumeStream: Stream {} already deleted", livestream.getId());
+            return;
+        }
+        Livestream existing = fresh.get();
+        if (!streamRepository.existsById(existing.getId())) {
+            logger.info("resumeStream: Stream {} was deleted before resume could be saved", existing.getId());
+            return;
+        }
+        existing.setIsActive(LivestreamState.ACTIVE);
+        existing.setTimeOfPause(null);
+        existing.setStartTime(existing.getStartTime() + timePaused);
+        try {
+            streamRepository.save(existing);
+            logger.info("Resumed stream {}", livestream.getStreamTitle());
+        } catch (EmptyResultDataAccessException | org.hibernate.StaleObjectStateException e) {
+            logger.info("resumeStream: Stream {} was already deleted or stale during resume", livestream.getId());
+        }
     }
 
     /**
@@ -278,6 +317,8 @@ public class StreamService {
         if (livestream != null && livestream.getTimeOfPause() != null) {
             if (System.currentTimeMillis() >= livestream.getTimeOfPause() + (TEN_MINUTE_TIMEOUT * MS_PER_S)) {
                 notifier.updateStreamerWithStreamEnd(livestream.getId());
+
+                endStream(livestream.getId());
             }
         }
     }
@@ -288,7 +329,102 @@ public class StreamService {
      * @param isErrored true if the stream is errored, false otherwise
      */
     public void setStreamErrored(Livestream livestream, boolean isErrored) {
-        livestream.setErrored(isErrored);
+        Optional<Livestream> fresh = streamRepository.findById(livestream.getId());
+        if (fresh.isEmpty()) {
+            logger.info("setStreamErrored: Stream {} already deleted", livestream.getId());
+            return;
+        }
+        Livestream existing = fresh.get();
+
+        if (!streamRepository.existsById(existing.getId())) {
+            logger.info("setStreamErrored: Stream {} was deleted before errored could be saved", existing.getId());
+            return;
+        }
+
+        existing.setErrored(isErrored);
+        try {
+            streamRepository.save(existing);
+        } catch (EmptyResultDataAccessException | org.hibernate.StaleObjectStateException e) {
+            logger.info("setStreamErrored: Stream {} was already deleted or stale during setErrored", livestream.getId());
+        }
+    }
+
+    /**
+     * Adds a donation to the stream and notifies viewers and streamer of the new donation.
+     * @param streamId ID of the stream to add the donation to
+     * @param amount Amount of the donation
+     * @param message Message associated with the donation
+     * @param donor Account of the donor
+     */
+    public void addDonationToStream(Long streamId, Long amount, String message, Account donor) {
+        notifier.updateViewersAndStreamerWithNewDonation(streamId, amount, message, donor);
+    }
+
+    /**
+     * Adds a chat message to a livestream and notifies all viewers of the new message.
+     * @param livestream the livestream to add the message to
+     * @param account the account sending the message
+     * @param message the content of the message
+     * @param donation boolean indicating whether the message should be highlighted
+     */
+    public void addChatMessage(Livestream livestream, Account account, String message, boolean donation) {
+        ChatMessage chatMessage = new ChatMessage(livestream, account, message, donation);
+        livestream.getMessages().add(chatMessage);
+        streamRepository.save(livestream);
+
+        notifier.sendChatMessage(livestream.getId(), chatMessage);
+    }
+
+    /**
+     * Adds a chat message (not for a donation) to a livestream and notifies all viewers of the new message.
+     * @param livestream the livestream to add the message to
+     * @param account the account sending the message
+     * @param message the content of the message
+     */
+    public void addChatMessage(Livestream livestream, Account account, String message) {
+        addChatMessage(livestream, account, message, false);
+    }
+
+    /**
+     * Updates the streamer's balance by adding the specified amount.
+     * @param streamer Account of the streamer
+     * @param amount Amount to add to the streamer's balance (in dollars)
+     */
+    public void updateStreamerBalance(Account streamer, int amount) {
+        if (amount <= 0){
+            throw new IllegalArgumentException("Amount to add cannot be negative or zero");
+        }
+        streamer.setWalletBalance(streamer.getWalletBalance() + amount);
+        logger.info("Updated streamer {} balance by ${}", streamer.getUsername(), amount);
+        accountRepository.save(streamer);
+    }
+
+    /**
+     *
+     * Updates the thumbnail to the given path
+     * @param livestream livestream to update
+     * @param path path of image to update
+     */
+    public void updateStreamThumbnailPath (Livestream livestream, String path) {
+        livestream.setThumbnailPath(path);
         streamRepository.save(livestream);
     }
+
+    /**
+     *
+     */
+    public List<Livestream> getSubscribedStreams(List<Account> subscribedAccounts) {
+        List<Livestream> result = new ArrayList<>();
+
+        for (Account acc : subscribedAccounts) {
+            List<Livestream> streams = streamRepository.findAllByAccount_Id(acc.getId());
+            if (streams != null) result.addAll(streams);
+        }
+
+        return result.stream()
+                .filter(ls -> ls.getIsActive() != LivestreamState.PENDING)
+                .sorted(Comparator.comparing(Livestream::getId).reversed())
+                .toList();
+    }
+
 }

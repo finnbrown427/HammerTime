@@ -26,6 +26,9 @@ public class RenovationFormControllerTest {
     private static AccountService accountServiceSpy;
     private static RoomService roomService;
     private static TaskService taskService;
+    private static EmailService emailService;
+
+
 
     private static final long accountId = 1L;
 
@@ -63,7 +66,8 @@ public class RenovationFormControllerTest {
         roomService = Mockito.mock(RoomService.class);
         taskService = Mockito.mock(TaskService.class);
 
-        renovationFormController = new RenovationFormController(renovationRecordServiceSpy, accountServiceSpy, roomService, taskService, addressService);
+        renovationFormController = new RenovationFormController(renovationRecordServiceSpy, accountServiceSpy,
+                roomService, taskService, addressService, emailService);
     }
 
     @BeforeEach

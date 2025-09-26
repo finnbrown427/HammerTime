@@ -2,6 +2,10 @@ package nz.ac.canterbury.seng302.homehelper.websocket;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import nz.ac.canterbury.seng302.homehelper.entity.Account;
+import nz.ac.canterbury.seng302.homehelper.entity.ChatMessage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
@@ -27,12 +31,13 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
     private final Set<String> mockStreams = ConcurrentHashMap.newKeySet();
     private final Map<String, Boolean> streamPauseStates = new ConcurrentHashMap<>();
 
+    Logger logger = LoggerFactory.getLogger(StreamWebSocketHandler.class);
+
     /**
      * This method is called when a new WebSocket connection is established.
      * It can be used to initialize resources or send a welcome message.
      * @param session The WebSocket session that was opened.
      * @param message The message sent by the client.
-     * @throws Exception If an error occurs during the connection setup.
      */
     @Override
     public void handleTextMessage(WebSocketSession session, TextMessage message) {
@@ -60,10 +65,10 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
                     handleStreamResumed(session, jsonNode);
                     break;
                 default:
-                    System.out.println("Unknown message type: " + type);
+                    logger.info("Unknown message type: {}", type);
             }
         } catch (Exception e) {
-            System.err.println("Error handling WebSocket message: " + e.getMessage());
+            logger.error("Error handling WebSocket message: {}", e.getMessage());
         }
     }
 
@@ -85,7 +90,7 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
                 "type", "stream-already-active",
                 "streamId", streamId
             ))));
-            System.out.println("Stream already active, rejecting new streamer: " + streamId);
+            logger.info("Stream already active, rejecting new streamer: {}", streamId);
             return;
         }
 
@@ -94,7 +99,7 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
             try {
                 existingStreamer.close();
             } catch (IOException e) {
-                System.out.println("Error closing existing streamer connection: " + e.getMessage());
+                logger.info("Error closing existing streamer connection: {}", e.getMessage());
             }
         }
 
@@ -106,7 +111,9 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
 
         streamers.put(streamId, session);
         streamViewers.put(streamId, existingViewers);
-        streamPauseStates.put(streamId, false); // Initialize pause state
+        if (!streamPauseStates.containsKey(streamId)) {
+            streamPauseStates.put(streamId, false); // Reset pause state if streamer restarts
+        }
 
         // Send confirmation to streamer with current viewer count
         session.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
@@ -120,7 +127,7 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
             updateViewerCount(streamId);
         }
 
-        System.out.println("Stream started: " + streamId + " with " + existingViewers.size() + " existing viewers");
+        logger.info("Stream started: {} with {} existing viewers", streamId, existingViewers.size());
     }
 
     /**
@@ -162,7 +169,7 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
                 updateViewerCountForAllViewers(streamId);
             }
 
-            System.out.println("Viewer joined stream: " + streamId + " (Total: " + viewers.size() + ")");
+            logger.info("Viewer joined stream: {} (Total: {})", streamId, viewers.size());
         } else {
             // Stream not found
             session.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
@@ -186,7 +193,7 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
         if (!streamViewers.containsKey(streamId)) {
             streamViewers.put(streamId, ConcurrentHashMap.newKeySet());
             mockStreams.add(streamId);
-            System.out.println("Mock stream initialized: " + streamId);
+            logger.info("Mock stream initialized: {}", streamId);
         }
 
         Set<WebSocketSession> viewers = streamViewers.get(streamId);
@@ -205,7 +212,7 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
         // Update viewer count for all viewers (no streamer to notify)
         updateMockStreamViewerCount(streamId);
 
-        System.out.println("Viewer joined mock stream: " + streamId + " (Total: " + viewers.size() + ")");
+        logger.info("Viewer joined mock stream: {} (Total: {})", streamId, viewers.size());
     }
 
     /**
@@ -240,9 +247,45 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
             streamViewers.remove(streamId);
             streamPauseStates.remove(streamId);
 
-            System.out.println("Stream ended: " + streamId);
+            logger.info("Stream ended: {}", streamId);
         }
     }
+
+    /**
+     * Handles the end of a stream, notifying all viewers and cleaning up resources.
+     * This method is called externally when a stream ends.
+     * @param streamId The ID of the stream that has ended.
+     */
+    @Override
+    public void handleEndStream(Long streamId) {
+        Set<WebSocketSession> viewers = streamViewers.get(streamId.toString());
+
+        if (viewers != null) {
+            // Notify all viewers that stream has ended
+            viewers.forEach(viewer -> {
+                try {
+                    if (viewer.isOpen()) {
+                        viewer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                                "type", "stream-ended",
+                                "streamId", streamId
+                        ))));
+                    }
+                    viewerToStream.remove(viewer.getId());
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            });
+
+            // finish off cleanup
+            streamers.remove(streamId.toString());
+            streamViewers.remove(streamId.toString());
+            streamPauseStates.remove(streamId.toString());
+
+            logger.info("Stream ended: {}", streamId);
+        }
+    }
+
+
 
     /**
      * Handles when a streamer pauses their stream.
@@ -269,7 +312,7 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
                     }
                 }
             }
-            System.out.println("Stream paused: " + streamId);
+            logger.info("Stream paused: {}", streamId);
         }
     }
 
@@ -298,7 +341,7 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
                     }
                 }
             }
-            System.out.println("Stream resumed: " + streamId);
+            logger.info("Stream resumed: {}", streamId);
         }
     }
 
@@ -316,7 +359,9 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
         streamers.entrySet().removeIf(entry -> {
             if (entry.getValue() == session) {
                 String streamId = entry.getKey();
-                System.out.println("Streamer disconnected temporarily: " + streamId + ", preserving viewers");
+                logger.info("Streamer disconnected temporarily: {}, preserving viewers", streamId);
+
+                streamPauseStates.put(streamId, true);
                 return true;
             }
             return false;
@@ -332,7 +377,7 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
                 // Update viewer count for all viewers (and streamer if active)
                 updateViewerCount(streamId);
 
-                System.out.println("Viewer left stream: " + streamId + " (Remaining: " + viewers.size() + ")");
+                logger.info("Viewer left stream: {} (Remaining: {})", streamId, viewers.size());
             }
             viewerToStream.remove(sessionId);
         }
@@ -451,6 +496,99 @@ public class StreamWebSocketHandler extends TextWebSocketHandler implements Stre
             } catch (IOException e) {
                 e.printStackTrace();
             }
+        }
+    }
+
+    /**
+     * Sends a chat message to all viewers and the streamer of a specific stream.
+     * If the stream does not exist, a warning is logged.
+     * @param streamId The ID of the stream where the message is sent.
+     * @param message The chat message to be sent.
+     */
+    @Override
+    public void sendChatMessage(Long streamId, ChatMessage message) {
+        String messageText = message.getContent();
+        String username = message.getSender().getUsername();
+        String profilePicture = message.getSender().getProfilePicture();
+        String timestamp = message.getCreatedAt().toString();
+        boolean donation = message.isDonation();
+
+        Set<WebSocketSession> viewers = streamViewers.get(streamId.toString());
+        WebSocketSession streamer = streamers.get(streamId.toString());
+
+        if (viewers != null || streamer != null) {
+            try {
+                if (viewers != null) {
+                    for (WebSocketSession viewer : viewers) {
+                        if (viewer.isOpen()) {
+                            viewer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                                    "type", "chat-message",
+                                    "streamId", streamId,
+                                    "username", username,
+                                    "text", messageText,
+                                    "timestamp", timestamp,
+                                    "profilePicture", profilePicture,
+                                    "donation", donation
+                            ))));
+                        }
+                    }
+                }
+
+                if (streamer != null && streamer.isOpen()) {
+                    streamer.sendMessage(new TextMessage(objectMapper.writeValueAsString(Map.of(
+                            "type", "chat-message",
+                            "streamId", streamId,
+                            "username", username,
+                            "text", messageText,
+                            "timestamp", timestamp,
+                            "profilePicture", profilePicture,
+                            "donation", donation
+                    ))));
+                }
+            } catch (IOException e) {
+                logger.error("Error sending chat message in stream {}: {}", streamId, e.getMessage());
+            }
+
+            logger.info("Chat message sent in stream {}: {} - {}", streamId, username, message);
+        } else {
+            logger.warn("Attempted to send chat message to null stream: {}", streamId);
+        }
+    }
+
+    /**
+     * Notifies all viewers of a stream about a new donation.
+     * @param streamId The ID of the stream.
+     * @param amount The amount donated.
+     * @param message The message from the donor.
+     * @param donor The Account of the donor.
+     */
+    @Override
+    public void updateViewersAndStreamerWithNewDonation(Long streamId, Long amount, String message, Account donor) {
+        Set<WebSocketSession> viewers = streamViewers.get(streamId.toString());
+        WebSocketSession streamer = streamers.get(streamId.toString());
+
+        try {
+            TextMessage donationMessage = new TextMessage(objectMapper.writeValueAsString(Map.of(
+                    "type", "new-donation",
+                    "amount", amount,
+                    "message", message,
+                    "donorUsername", donor.getUsername(),
+                    "donorProfilePic", donor.getProfilePicture()
+            )));
+
+            if (viewers != null) {
+                for (WebSocketSession viewer : viewers) {
+                    if (viewer.isOpen()) {
+                        viewer.sendMessage(donationMessage);
+                    }
+                }
+            }
+
+            if (streamer != null && streamer.isOpen()) {
+                streamer.sendMessage(donationMessage);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 }

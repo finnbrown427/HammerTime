@@ -5,6 +5,7 @@ import nz.ac.canterbury.seng302.homehelper.entity.Address;
 import nz.ac.canterbury.seng302.homehelper.entity.RenovationRecord;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
+import nz.ac.canterbury.seng302.homehelper.service.EmailService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -25,6 +27,8 @@ import static org.mockito.Mockito.when;
 //Account service test code, adapted from formService test
 @Import (AccountService.class)
 public class AccountServiceTest {
+
+    private EmailService emailService;
 
     private PasswordEncoder passwordEncoder;
 
@@ -56,10 +60,12 @@ public class AccountServiceTest {
     @BeforeEach
     public void setUp() {
         MockitoAnnotations.openMocks(this);
+        emailService = Mockito.mock(EmailService.class);
         accountRepositorySpy = Mockito.mock(AccountRepository.class);
-        accountService = new AccountService(accountRepositorySpy);
+        accountService = new AccountService(accountRepositorySpy, emailService);
         passwordEncoder = new BCryptPasswordEncoder();
     }
+
     @Test
     public void addAccountTest() {
 
@@ -93,7 +99,7 @@ public class AccountServiceTest {
         when(accountRepositorySpy.save(testAccount2)).thenReturn(testAccount2);
 
         //Add 2 accounts to the repository
-        AccountService accountService = new AccountService(accountRepositorySpy);
+        AccountService accountService = new AccountService(accountRepositorySpy, emailService);
         accountService.addAccount(testAccount1);
         accountService.addAccount(testAccount2);
 
@@ -108,7 +114,7 @@ public class AccountServiceTest {
         when(accountRepositorySpy.save(testAccount2)).thenReturn(testAccount2);
 
         //Add 2 accounts to the repository
-        AccountService accountService = new AccountService(accountRepositorySpy);
+        AccountService accountService = new AccountService(accountRepositorySpy, emailService);
         accountService.addAccount(testAccount1);
         accountService.addAccount(testAccount2);
 
@@ -123,7 +129,7 @@ public class AccountServiceTest {
         when(accountRepositorySpy.save(testAccount2)).thenReturn(testAccount2);
 
         //Add 2 accounts to the repository
-        AccountService accountService = new AccountService(accountRepositorySpy);
+        AccountService accountService = new AccountService(accountRepositorySpy, emailService);
         accountService.addAccount(testAccount1);
         accountService.addAccount(testAccount2);
 
@@ -140,7 +146,7 @@ public class AccountServiceTest {
         when(accountRepositorySpy.save(testAccount2)).thenReturn(testAccount2);
 
         //Add 2 accounts to the repository
-        AccountService accountService = new AccountService(accountRepositorySpy);
+        AccountService accountService = new AccountService(accountRepositorySpy, emailService);
         accountService.addAccount(testAccount1);
         accountService.addAccount(testAccount2);
 
@@ -153,7 +159,7 @@ public class AccountServiceTest {
     @Test
     public void userNeedsToConfirmAccount_GenerateUniqueConfirmationCode_CodeIsLength5() {
         AccountRepository accountRepositorySpy = Mockito.mock(AccountRepository.class);
-        AccountService accountService = new AccountService(accountRepositorySpy);
+        AccountService accountService = new AccountService(accountRepositorySpy, emailService);
 
         String code = accountService.getUniqueConfirmationCode();
 
@@ -203,7 +209,7 @@ public class AccountServiceTest {
     @Test
     public void userNeedsToConfirmAccount_GenerateUniqueConfirmationCode_CodeContainsCorrectChars() {
         AccountRepository accountRepositorySpy = Mockito.mock(AccountRepository.class);
-        AccountService accountService = new AccountService(accountRepositorySpy);
+        AccountService accountService = new AccountService(accountRepositorySpy, emailService);
 
         String code = accountService.getUniqueConfirmationCode();
 
@@ -357,5 +363,88 @@ public class AccountServiceTest {
         boolean toggledPrivacy = accountService.togglePrivacy(mockAccount);
         assertTrue(toggledPrivacy); // asserting that the privacy is private after toggling
         assertTrue(mockAccount.getIsPrivate());
+    }
+
+    @Test
+    void testSubscribedToAccountLogic_UserIsNotSubscribedToAccount_FunctionReturnsFalse() {
+        Account mockAccount1 = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
+        Account mockAccount2 = new Account(EMAIL_2, FIRST_NAME_2, LAST_NAME_2, PASSWORD_2, USERNAME1);
+        assertTrue(mockAccount1.getSubscribers().isEmpty());
+        assertTrue(mockAccount2.getSubscribers().isEmpty());
+        assertTrue(mockAccount1.getSubscribedAccounts().isEmpty());
+        assertTrue(mockAccount2.getSubscribedAccounts().isEmpty());
+        assertFalse(accountService.isAlreadySubscribed(mockAccount1, mockAccount2));
+    }
+    @Test
+    void testSubscribedToAccountLogic_UserIsSubscribedToAccount_FunctionReturnsTrue() {
+        Account mockAccount1 = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
+        Account mockAccount2 = new Account(EMAIL_2, FIRST_NAME_2, LAST_NAME_2, PASSWORD_2, USERNAME1);
+        assertTrue(mockAccount1.getSubscribers().isEmpty());
+        assertTrue(mockAccount2.getSubscribers().isEmpty());
+        assertTrue(mockAccount1.getSubscribedAccounts().isEmpty());
+        assertTrue(mockAccount2.getSubscribedAccounts().isEmpty());
+        mockAccount1.addSubscriber(mockAccount2);
+        mockAccount2.addSubscriber(mockAccount1);
+        assertTrue(accountService.isAlreadySubscribed(mockAccount1, mockAccount2));
+    }
+
+    @Test
+    void testSubscribeToAccountLogic_SubscribeToAUser_UserIsSubscribed() {
+        Account mockAccount1 = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
+        Account mockAccount2 = new Account(EMAIL_2, FIRST_NAME_2, LAST_NAME_2, PASSWORD_2, USERNAME1);
+        mockAccount1.setId(1L);
+        mockAccount2.setId(2L);
+        assertFalse(accountService.isAlreadySubscribed(mockAccount1, mockAccount2));
+        accountService.subscribe(mockAccount1, mockAccount2);
+        assertTrue(accountService.isAlreadySubscribed(mockAccount1, mockAccount2));
+        assertFalse(mockAccount1.getSubscribedAccounts().isEmpty());
+    }
+
+    @Test
+    void testSubscribeToAccountLogic_SubscribeToAUserWhenAlreadySubscribed_UserIsNotSubscribedAgain() {
+        Account mockAccount1 = new Account(EMAIL_1, FIRST_NAME_1, LAST_NAME_1, PASSWORD_1, USERNAME);
+        Account mockAccount2 = new Account(EMAIL_2, FIRST_NAME_2, LAST_NAME_2, PASSWORD_2, USERNAME1);
+        mockAccount1.setId(1L);
+        mockAccount2.setId(2L);
+        assertFalse(accountService.isAlreadySubscribed(mockAccount1, mockAccount2));
+        accountService.subscribe(mockAccount1, mockAccount2);
+        assertTrue(accountService.isAlreadySubscribed(mockAccount1, mockAccount2));
+        assertEquals(1, mockAccount1.getSubscribedAccounts().size());
+        //subscribe again
+        accountService.subscribe(mockAccount1, mockAccount2);
+        assertEquals(1, mockAccount1.getSubscribedAccounts().size());
+    }
+
+
+    @Test
+    void testFindPublicUsersBySearchQuery_NoUsersAreFound_EmptyListIsReturned() {
+
+        List<Account> accounts = new ArrayList<>();
+        when(accountRepositorySpy.findPublicUsersByQuery("noResults")).thenReturn(accounts);
+        List<Account> results = accountService.getPublicUsersByQuery("noResults");
+
+        assertTrue(results.isEmpty());
+    }
+
+    @Test
+    void testFindPublicUsersBySearchQuery_EmptyQuery_AllPublicAccountsAreReturned() {
+        List<Account> accounts = List.of(testAccount1, testAccount2);
+        when(accountRepositorySpy.findPublicUsersByQuery("")).thenReturn(accounts);
+        List<Account> results = accountService.getPublicUsersByQuery("");
+
+        assertEquals(2, results.size());
+        assertEquals("spikyhair", results.get(0).getUsername());
+        assertEquals("spikyhair1", results.get(1).getUsername());
+    }
+
+    @Test
+    void testFindPublicUsersBySearchQuery_ValidQuery_NoPrivateAccountsAreReturned() {
+        testAccount1.setIsPrivate(true); // Make one account private
+        List<Account> accounts = List.of(testAccount2); // Only the public account should be returned
+        when(accountRepositorySpy.findPublicUsersByQuery("doe")).thenReturn(accounts);
+        List<Account> results = accountService.getPublicUsersByQuery("doe");
+
+        assertEquals(1, results.size());
+        assertTrue(results.get(0).getIsPrivate());
     }
 }

@@ -103,6 +103,7 @@
     font-size: 14px;
     display: flex;
     align-items: center;
+    z-index: 12;
 }
 
 .stream-timer {
@@ -117,6 +118,7 @@
     font-size: 14px;
     display: flex;
     align-items: center;
+    z-index: 12;
 }
 
 .stream-title {
@@ -141,7 +143,7 @@
     left: 15px;
     display: flex;
     gap: 10px;
-    z-index: 10;
+    z-index: 12;
 }
 
 /* Pause and mute button styling */
@@ -199,7 +201,8 @@
     color: white;
     font-size: 3em;
     font-weight: bold;
-    z-index: 10;
+    z-index: 11;
+    background: black;
 }
 
 @media (max-width: 768px) {
@@ -433,4 +436,162 @@
     .main-content-wrapper {
         padding: 0.5rem;
     }
+}
+
+.stream-chat-container {
+    width: 25vw;
+    max-width: 500px;
+    min-width: 320px;
+    border: none;
+    max-height: 600px;
+}
+
+.chat-panel {
+    display: flex;
+    flex-direction: column;
+    height: 520px;
+}
+
+.chat-messages {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.chat-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.chat-avatar {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #e9ecef;
+    color: #495057;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.chat-bubble {
+    background: #f8f9fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 8px 10px;
+    max-width: 100%;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.chat-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 2px;
+}
+
+.chat-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.chat-username {
+    font-weight: 600;
+}
+
+.chat-time {
+    align-self: center;
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.chat-content {
+    font-size: smaller;
+    white-space: pre-wrap;
+    line-height: 1.35;
+}
+
+.mobile-chat-container {
+    min-width: 320px;
+    border: none;
+    max-height: 400px;
+}
+.mobile-chat-panel {
+    display: flex;
+    flex-direction: column;
+    height: 320px;
+}
+.focus-highlight:focus {
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(13,110,253,0.25);
+}
+
+.donation-message {
+    background-color: #fff4b2;
+    border: 2px solid #ffcc00;
+    font-weight: bold;
+}
+
+@media (max-width: 992px) {
+    .stream-chat-container {
+        display: none;
+    }
+}
+
+@media (min-width: 992px) {
+    .chat-username {
+        max-width: 150px;
+    }
+
+    .chat-time {
+        text-align: end;
+    }
+}
+
+@media(max-width: 768px) {
+    .chat-username {
+        max-width: 150px;
+    }
+
+    .chat-time {
+        text-align: end;
+    }
+}
+
+textarea {
+    scrollbar-width: thin;       /* Firefox */
+    scrollbar-color: #ccc transparent;
+}
+
+textarea::-webkit-scrollbar {
+    width: 6px;
+}
+
+.donationPopup {
+    z-index: 1000;
+    display: none;
+    position: fixed;
+    left: 1.5%;
+    right: 1.5%;
+    top: 65px;
+    width: auto;
+}
+
+.spinner {
+    border: 6px solid #f3f3f3;
+    border-top: 6px solid #841F27;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+}
+@keyframes spin {
+    100% { transform: rotate(360deg); }
 }

@@ -6,9 +6,11 @@
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <meta name="robots" content="noindex,nofollow"/>
-    <title>Home Helper | Payment</title>
+    <title>Top Up Wallet | HammerTime</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+
+    <link rel="icon" type="image/x-icon" th:href="@{/images/simple-logo.png}"/>
 </head>
 <body>
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
@@ -28,7 +30,7 @@
                         <label class="form-label mb-1">Top Up Amount</label>
                         <div class="form-text">Please enter a whole number value between $5 and $1000.</div>
                     </div>
-                    <div class="input-group" style="width: 150px;">
+                    <div class="input-group" style="width: 200px;">
                         <span class="input-group-text">$</span>
                         <input id="top-up-amount"
                                name="top-up-amount"
@@ -51,7 +53,7 @@
                 <div class="row mb-3">
                     <div class="col-md-6">
                         <label class="form-label">Cardholder Name</label>
-                        <input id="card-holder-name" name="card-holder-name" class="form-control" placeholder="Name" maxlength="128" autocomplete="cc-name">
+                        <input id="card-holder-name" name="card-holder-name" class="form-control" placeholder="Name" autocomplete="cc-name">
                         <div id="card-name-error" class="text-danger mt-2 small" role="alert" aria-live="polite"></div>
                     </div>
                     <div class="col-md-3">
@@ -69,7 +71,7 @@
                 <div class="d-flex justify-content-between align-items-center mt-4">
                     <div>
                         <button type="submit" id="submit-button" class="btn submission-button">Submit</button>
-                        <a th:href="@{/profile}" class="btn secondary-button ms-2">Cancel</a>
+                        <a th:href="@{/profile}" class="btn secondary-button ms-0 mt-2 ms-md-2 mt-md-0">Cancel</a>
                     </div>
                     <button type="button"
                             class="btn btn-dark"

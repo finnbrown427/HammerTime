@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" lang="en">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
-    <title>Discover Livestreams</title>
+    <title th:text="'Discover ' + ${genre} + ' streams | HammerTime'">Discover ${genre} | HammerTime</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+
+    <link rel="icon" type="image/x-icon" th:href="@{/images/simple-logo.png}"/>
 </head>
 
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search( ~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
@@ -32,7 +34,8 @@
                     <div class="card h-100 shadow-sm">
                         <a th:href="@{/stream/watch/{streamId}(streamId=${stream.id})}" class="text-decoration-none">
                             <img th:src="@{${stream.thumbnailPath}}" class="card-img-top" alt="Stream thumbnail" loading="lazy"
-                                 style="height: 150px; object-fit: cover;">
+                                 style="height: 150px; object-fit: cover;"
+                                 th:classappend="${#strings.contains(stream.thumbnailPath, 'hammer-time-logo') ? 'logo-thumb' : ''}">
                             <div class="card-body p-2">
                                 <h6 class="card-title mb-1" th:text="${stream.streamTitle}"
                                     style="font-size: 0.9rem; line-height: 1.2; color: black;">Stream Title</h6>

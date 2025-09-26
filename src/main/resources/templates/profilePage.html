@@ -5,26 +5,32 @@
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
-    <title>Home Helper | Profile</title>
+    <title>Profile | HammerTime</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"
           rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
+
+    <link rel="icon" type="image/x-icon" th:href="@{/images/simple-logo.png}"/>
     <style>
         /* Custom Styles */
         .profile-header h2, .profile-header h4, .profile-header h6 {
             color: #686565;
         }
+
         .profile-header {
             text-align: center;
         }
+
         .profile-picture {
             border-radius: 50%;
             max-width: 150px;
         }
+
         .info-item {
             margin-bottom: 1rem;
             padding-left: 1rem;
         }
+
         #name-display {
             max-height: none;
             line-height: 1.2em;
@@ -42,69 +48,257 @@
 <nav th:insert="~{fragments/general.html :: navbar_general_with_search(~{fragments/general.html :: navbar-buttons-loggedin}, '/main')}"></nav>
 
 <div class="container mt-5 mb-5">
-    <div class="main-tile-container p-4">
+    <div class="d-flex align-items-center justify-content-start gap-2 align-with-profile-tile"
+         th:if="${!userOwnsAccount}">
+        <!--        todo change searching link-->
+        <a th:if="${fromPage == 'search'}" href="javascript:history.back()" class="btn back-button mb-3">Back to Search</a>
+        <a th:if="${fromPage == 'profile'}" th:href="@{/profile}" class="btn back-button mb-3">Back to Profile</a>
+    </div>
 
-        <div class="d-flex align-items-center justify-content-end gap-2" style="padding: initial">
-            <div data-bs-toggle="tooltip" data-bs-placement="bottom" id="profileVisibilityDiv" th:attr="title=${isUserStreaming} ? 'Please stop streaming to change profile visibility.' : (${account.getIsPrivate()} ? 'Mark my profile as public' : 'Mark my profile as private')">
-                <button class="btn navbar-button" type="button" th:attrappend="disabled=(${isUserStreaming} ? 'disabled' : null)" id="public-private-button" style="width: auto; border: 1px solid #841F27;">
-                    <img th:id="public-private" th:if="${account.getIsPrivate()}" th:src="@{/images/profile_public_private_icons/private.svg}" class="d-block img-fluid">
-                    <img th:id="public-private" th:if="${!account.getIsPrivate()}" th:src="@{/images/profile_public_private_icons/public.svg}" class="d-block img-fluid">
+    <div class="profile-tile-container p-4">
+
+        <ul th:if="${userOwnsAccount}" class="nav nav-tabs mb-3" id="displayTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active profile-page-tab-header"
+                        id="profile-tab"
+                        data-bs-toggle="tab"
+                        data-bs-target="#profileContent"
+                        type="button" role="tab"
+                        aria-controls="profileContent"
+                        aria-selected="true">
+                    My Profile
                 </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link profile-page-tab-header"
+                        id="subscribers-tab"
+                        data-bs-toggle="tab"
+                        data-bs-target="#subscribersContent"
+                        type="button" role="tab"
+                        aria-controls="subscribersContent"
+                        aria-selected="false">
+                    Subscribers
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link profile-page-tab-header"
+                        id="subscribed-tab"
+                        data-bs-toggle="tab"
+                        data-bs-target="#subscribedContent"
+                        type="button" role="tab"
+                        aria-controls="subscribedContent"
+                        aria-selected="false">
+                    Subscribed Users
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link profile-page-tab-header"
+                        id="wallet-history-tab"
+                        data-bs-toggle="tab"
+                        data-bs-target="#walletHistoryContent"
+                        type="button" role="tab"
+                        aria-controls="walletHistoryContent"
+                        aria-selected="false">
+                    Wallet History
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="profileTabContent" style="min-height:unset;">
+            <div class="tab-pane fade show active" id="profileContent" role="tabpanel" aria-labelledby="profile-tab">
+                <div class="d-flex align-items-center justify-content-end gap-2" th:if="${userOwnsAccount}"
+                     style="padding: initial">
+                    <div data-bs-toggle="tooltip" data-bs-placement="bottom" id="profileVisibilityDiv"
+                         th:attr="title=${isUserStreaming} ? 'Please stop streaming to change profile visibility.' : (${account.getIsPrivate()} ? 'Mark my profile as public' : 'Mark my profile as private')">
+                        <button class="btn navbar-button" type="button"
+                                th:attrappend="disabled=(${isUserStreaming} ? 'disabled' : null)"
+                                id="public-private-button" style="width: auto; border: 1px solid #841F27;">
+                            <img alt="closed padlock icon" th:id="public-private" th:if="${account.getIsPrivate()}"
+                                 th:src="@{/images/profile_public_private_icons/private.svg}" class="d-block img-fluid">
+                            <img alt="open padlock icon" th:id="public-private" th:if="${!account.getIsPrivate()}"
+                                 th:src="@{/images/profile_public_private_icons/public.svg}" class="d-block img-fluid">
+                        </button>
+                    </div>
+                </div>
+                <div class="profile-header mb-4">
+                    <img th:src="@{${account.getProfilePicture()}}"
+                         alt="ProfileImage" class="profile-picture mb-1">
+                    <h2 id="username-display" class="mt-1" style="color: #7d3339; font-weight: bold;"
+                        th:text="${'@' + account.getUsername()}">
+                    </h2>
+                    <h2 id="name-display" class="mt-2"
+                        th:text="${account.getFName() + ' ' + account.getLName()}">
+                    </h2>
+                    <h4 id="email-display" th:if="${userOwnsAccount}" th:text="${account.getEmail()}"></h4>
+                </div>
+
+                <div th:if="${account.address != null && account.address.streetAddress != '' && userOwnsAccount}">
+                    <hr class="my-4">
+                    <div class="info-item">
+                        <p id="street-display" th:text="${account.address.streetAddress} ?: 'N/A'"></p>
+                    </div>
+                    <div class="info-item">
+                        <p id="suburb-display" th:text="${account.address.suburb} ?: 'N/A'"></p>
+                    </div>
+                    <div class="info-item">
+                        <p id="city-postcode-display"
+                           th:text="${account.address.city} + ' ' + ${account.address.postcode}"></p>
+                    </div>
+                    <div class="info-item">
+                        <p id="country-display" th:text="${account.address.country}"></p>
+                    </div>
+                    <hr class="my-4">
+                </div>
+                <hr class="my-4">
+
+                <div th:if="${!userOwnsAccount}" class="d-flex justify-content-center mt-1 mb-1">
+                    <button id="subscribe-button"
+                            th:disabled="${isSubscribed}"
+                            th:text="${isSubscribed} ? 'Subscribed' : 'Subscribe'"
+                            class="btn back-button">Subscribe
+                    </button>
+                </div>
+
+                <div class="d-flex justify-content-between pt-3" th:if="${userOwnsAccount}">
+                    <div style="align-self: end">
+                        <p>
+                            Wallet Balance: $<span
+                                th:text="${#numbers.formatDecimal(accountBalance, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                        </p>
+                    </div>
+                    <a th:href="@{topUp}"
+                       class="btn mb-2 w-25 secondary-button">Top Up</a>
+                </div>
+
+                <div class="d-flex justify-content-between pt-3">
+                    <div style="align-self: end">
+                        <p th:text="|Member since: ${#temporals.format(account.createdTimestamp, 'dd/MM/yyyy')}|"></p>
+                    </div>
+                    <a th:href="@{editProfile}" th:if="${userOwnsAccount}"
+                       class="btn mb-2 w-25 secondary-button">Edit</a>
+                </div>
             </div>
         </div>
 
-        <div class="profile-header mb-4">
-            <img th:src="@{${account.getProfilePicture()}}"
-                 alt="ProfileImage" class="profile-picture mb-1">
-            <h2 id="username-display" class="mt-1" style="color: #7d3339; font-weight: bold;"
-                th:text="${'@' + account.getUsername()}">
-            </h2>
-            <h2 id="name-display" class="mt-2"
-                th:text="${account.getFName() + ' ' + account.getLName()}">
-            </h2>
-            <h4 id="email-display" th:text="${account.getEmail()}"></h4>
-        </div>
+        <div th:if="${userOwnsAccount}" class="tab-content" id="subscribersTabContent" style="min-height:unset;">
+            <div class="tab-pane fade" id="subscribersContent" role="tabpanel" aria-labelledby="subscribers-tab">
+                <h3>My Subscribers:</h3>
+                <div class="row">
+                    <div th:each="subscriber : ${account.subscribers}" th:if="${!subscriber.isPrivate}" class="col-12 col-md-4 ">
+                        <a  th:href="@{/profile/{id}(id=${subscriber.id}, fromPage='profile')}"
+                           style="text-decoration: none; color: inherit;">
+                            <div class="card shadow-sm g-3 mb-3">
+                                <div class="profile-header mb-4">
+                                    <img th:src="@{${subscriber.getProfilePicture()}}"
+                                         alt="ProfileImage" class="profile-picture mb-1">
+                                    <hr>
+                                    <h4 class="mt-1" style="color: #7d3339; font-weight: bold;"
+                                        th:text="${'@' + subscriber.getUsername()}">
+                                    </h4>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
 
-        <div th:if="${account.address != null && account.address.streetAddress != ''}">
-            <hr class="my-4">
-            <div class="info-item">
-                <p id="street-display" th:text="${account.address.streetAddress} ?: 'N/A'"></p>
             </div>
-            <div class="info-item">
-                <p  id="suburb-display" th:text="${account.address.suburb} ?: 'N/A'"></p>
-            </div>
-            <div class="info-item">
-                <p id="city-postcode-display" th:text="${account.address.city} + ' ' + ${account.address.postcode}"></p>
-            </div>
-            <div class="info-item">
-                <p id="country-display" th:text="${account.address.country}"></p>
-            </div>
-            <hr class="my-4">
         </div>
-        <hr class="my-4">
-
-        <div class="d-flex justify-content-between pt-3">
-            <div style="align-self: end">
-                <p>
-                    Wallet Balance: $<span th:text="${#numbers.formatDecimal(accountBalance, 1, 'COMMA', 2, 'POINT')}">0.00</span>
-                </p>
+        <div th:if="${userOwnsAccount}" class="tab-content" id="subscribedTabContent" style="min-height:unset;">
+            <div class="tab-pane fade" id="subscribedContent" role="tabpanel" aria-labelledby="subscribed-tab">
+                <h3>I'm Subscribed To:</h3>
+                <div class="row">
+                    <div th:each="subscribed : ${account.subscribedAccounts}" th:if="${!subscribed.isPrivate}"  class="col-12 col-md-4 ">
+                        <a th:href="@{/profile/{id}(id=${subscribed.id}, fromPage='profile')}"
+                           style="text-decoration: none; color: inherit;">
+                            <div class="card shadow-sm g-3 mb-3">
+                                <div class="profile-header mb-4">
+                                    <img th:src="@{${subscribed.getProfilePicture()}}"
+                                         alt="ProfileImage" class="profile-picture mb-1">
+                                    <hr>
+                                    <h4 class="mt-1" style="color: #7d3339; font-weight: bold;"
+                                        th:text="${'@' + subscribed.getUsername()}">
+                                    </h4>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
             </div>
-            <a th:href="@{topUp}"
-               class="btn mb-2 w-25 secondary-button">Top Up</a>
         </div>
-
-        <div class="d-flex justify-content-between pt-3">
-            <div style="align-self: end">
-                <p th:text="|Member since: ${#temporals.format(account.createdTimestamp, 'dd/MM/yyyy')}|"></p>
+        <div class="tab-content" id="walletHistoryTabContentTabContent" style="min-height:unset;">
+            <div class="tab-pane fade" id="walletHistoryContent" role="tabpanel" aria-labelledby="wallet-history-tab">
+                <div class="row m-3 align-items-center wallet-history-row">
+                    <div class="col text-center">
+                        <h3 class="mb-0 wallet-history-title">Wallet History</h3>
+                    </div>
+                    <div class="col-auto d-flex justify-content-end wallet-history-filter">
+                        <div tabindex="0" class="dropdown">
+                            <button tabindex="0" class="btn btn-default btn-sm dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                <img style="height:25px" th:src="@{/images/filter.svg}" alt="filterIcon">
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="filterDropdown">
+                                <li><a class="dropdown-item" href="#">Filter by Date</a></li>
+                                <li><a class="dropdown-item" href="#">Filter by Transactions</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div th:if="${transactions == null or #lists.isEmpty(transactions)}" class="col-12 text-center text-muted p-3">
+                        No transactions to display
+                    </div>
+                    <div th:each="transaction : ${transactions}">
+                        <div class="card shadow-sm g-3 mb-3 p-2">
+                            <div class="row">
+                                <div class="col-4">
+                                    <div style="margin-bottom: 5px; color: #7d3339; font-weight: bold;" class="wallet-history-text" th:text="${transaction.date}"></div>
+                                    <div style="color: #7d3339; font-weight: bold;" class="wallet-history-text" th:text="${transaction.time}"></div>
+                                </div>
+                                <div class="col-5">
+                                    <div style="margin-bottom: 5px;" class="transaction-type wallet-history-text" th:text="${transaction.type}"></div>
+                                    <div class="wallet-history-text" th:text="${transaction.username}"></div>
+                                </div>
+                                <div class="col-3 d-flex align-items-center justify-content-end"
+                                     style="height: 100%;">
+                                    <h4 class="donation-amount wallet-history-text" th:text="'$ ' + ${transaction.amount}"></h4>
+                                </div>
+                            </div>
+                            <hr th:if="${!#strings.isEmpty(transaction.message)}"/>
+                            <div class="row">
+                                <div class="col-12 wallet-history-text" style="font-style: italic; color: #888888"
+                                     th:text="${transaction.message}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <a th:href="@{editProfile}"
-               class="btn mb-2 w-25 secondary-button">Edit</a>
         </div>
     </div>
 </div>
 
 <script th:src="@{/javascript/searchBar.js}"></script>
 <script th:src="@{/webjars/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script type="module" th:src="@{/javascript/makeTabsTabbable.js}"></script>
+<script>
+    document.querySelectorAll('.donation-amount').forEach(function (element) {
+        const donationAmount = element.textContent.replace('$', ' ').trim();
+        const amount = parseInt(donationAmount, 10);
+        if (amount < 0) {
+            element.style.color = "#7d3339";
+            element.innerText = '-$' + (-amount);
+        } else {
+            element.style.color = 'green';
+            element.innerText = '+$' + amount;
+        }
+    })
+
+    document.querySelectorAll('.transaction-type').forEach(function (element) {
+        element.textContent = element.textContent.replace('_', ' ');
+        element.style.fontWeight = 'bold';
+    })
+</script>
 
 <script th:inline="javascript">
     /*<![CDATA[*/
@@ -132,6 +326,7 @@
             // Set font size
             element.style.fontSize = `${scale.toFixed(2)}rem`;
         }
+
         resizeText(nameElement);
         resizeText(emailElement);
 
@@ -156,7 +351,7 @@
                 cityPostcodeElement.textContent = cityPostcodeElement.textContent.substring(0, maxStringLength) + '...';
             }
             if (countryElementLength > maxStringLength) {
-                countryElement.textContent = countryElement.textContent.substring(0,maxStringLength) + '...';
+                countryElement.textContent = countryElement.textContent.substring(0, maxStringLength) + '...';
             }
         }
     });
@@ -200,13 +395,13 @@
 </script>
 
 <script th:src="@{/javascript/profile.js}"></script>
+<script th:src="@{/javascript/makeTabsTabbable.js}"></script>
 
 <script th:inline="javascript">
     document.addEventListener("DOMContentLoaded", function () {
         const privatePublicButton = document.getElementById("public-private-button");
         const accountId = /*[[${account.getId()}]]*/ null;
-
-        if (privatePublicButton.getAttribute("title") !== "Please stop streaming to change profile visibility.") {
+        if (privatePublicButton && privatePublicButton.getAttribute("title") !== "Please stop streaming to change profile visibility.") {
             privatePublicButton.addEventListener("click", function () {
 
                 const updateProfileVisibilityURL = /*[[@{/togglePrivacy}]]*/ '';
@@ -214,9 +409,9 @@
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded',
-                        'X-CSRF-TOKEN':csrf_token
+                        'X-CSRF-TOKEN': csrf_token
                     },
-                    body: new URLSearchParams({ accountId })
+                    body: new URLSearchParams({accountId})
                 })
                     .then(response => response.json())
                     .then(data => {
@@ -228,7 +423,7 @@
 
                             togglePrivatePublicButtonIcon(profileVisibilityDiv, privateImgPath, publicImgPath, image, data.isPrivate);
 
-                            bootstrap.Tooltip.getInstance(profileVisibilityDiv).setContent({ '.tooltip-inner': profileVisibilityDiv.getAttribute('title') });
+                            bootstrap.Tooltip.getInstance(profileVisibilityDiv).setContent({'.tooltip-inner': profileVisibilityDiv.getAttribute('title')});
 
                             window.location.reload();
                         } else {
@@ -238,6 +433,39 @@
                     .catch(error => console.error("Error toggling privacy:", error));
             })
         }
+    })
+
+</script>
+<script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", function () {
+        const accountId = /*[[${account.getId()}]]*/ null;
+        const subscribeButton = document.getElementById("subscribe-button");
+
+        if (!subscribeButton) return;
+
+        subscribeButton.addEventListener("click", function () {
+            // calls post method in accountController class
+            const subscribeToUser = /*[[@{/subscribe}]]*/ '';
+            fetch(subscribeToUser, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRF-TOKEN': csrf_token
+                },
+                body: new URLSearchParams({accountId})
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.subscribed) {
+                        //disable the button if successful
+                        subscribeButton.innerText = "Subscribed";
+                        subscribeButton.disabled = true;
+                    } else {
+                        console.error("Failed to toggle subscribe.");
+                    }
+                })
+                .catch(error => console.error("Error toggling subscribe:", error));
+        })
     })
 </script>
 

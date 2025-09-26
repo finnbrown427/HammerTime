@@ -167,7 +167,7 @@ public class LogoutFeature {
         assertEquals(302, status);
     }
 
-    @Then("I am redirected to the Home Helper landing page")
+    @Then("I am redirected to the HammerTime landing page")
     public void i_am_redirected_to_the_home_helper_landing_page() {
         assertEquals("/home", context.getMvcResult().getResponse().getRedirectedUrl());
     }

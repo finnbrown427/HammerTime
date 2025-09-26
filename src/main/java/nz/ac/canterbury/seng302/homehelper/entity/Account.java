@@ -67,6 +67,17 @@ public class Account {
     @JoinColumn(name = "account_id")
     private List<RenovationRecord> renovationRecords;
 
+    @ManyToMany(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinTable(
+            name = "account_subscribers",
+            joinColumns = @JoinColumn(name = "account_id"),
+            inverseJoinColumns = @JoinColumn(name = "subscriber_id")
+    )
+    private List<Account> subscribers = new ArrayList<>();
+
+    @ManyToMany(mappedBy = "subscribers", fetch = FetchType.LAZY)
+    private List<Account> subscribedAccounts = new ArrayList<>();
+
     public String getUsername() {
         return username;
     }
@@ -85,6 +96,12 @@ public class Account {
     @Column(nullable = true)
     private int walletBalance = 0;
 
+    @OneToMany(mappedBy = "account", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    private List<Transaction> transactions = new ArrayList<>();
+
+    @Column(nullable = false)
+    private boolean isMock;
+
     protected Account() {
         // JPA empty constructor
     }
@@ -97,6 +114,22 @@ public class Account {
         this.username = username;
         this.profilePicture = "/images/add_profile_image.png";
         this.isPrivate = true;
+        this.subscribers = new ArrayList<>();
+        this.subscribedAccounts = new ArrayList<>();
+        this.isMock = false;
+    }
+
+    public Account(String email, String fname, String lname, String password, String username, boolean isMock) {
+        this.email = email;
+        this.fname = fname;
+        this.lname = lname;
+        this.password = password;
+        this.username = username;
+        this.profilePicture = "/images/add_profile_image.png";
+        this.isPrivate = true;
+        this.subscribers = new ArrayList<>();
+        this.subscribedAccounts = new ArrayList<>();
+        this.isMock = isMock;
     }
 
     public Address getAddress() {
@@ -153,6 +186,31 @@ public class Account {
 
     public void setRenovationRecords(List<RenovationRecord> renovationRecords) {
         this.renovationRecords = renovationRecords;
+    }
+
+    public void setSubscribers(List<Account> subscribers) {
+        this.subscribers = subscribers;
+    }
+
+    public List<Account> getSubscribers() {
+        return subscribers;
+    }
+
+    public void setSubscribedAccounts(List<Account> subscribedAccounts) {
+        this.subscribedAccounts = subscribedAccounts;
+    }
+    public void addSubscriber(Account subscriber) {
+        this.subscribers.add(subscriber);
+    }
+
+    public void addSubscribedAccount(Account subscribedAccount) {
+        this.subscribedAccounts.add(subscribedAccount);
+    }
+
+    public int getNumberOfSubscribers() {return subscribers.size();}
+
+    public List<Account> getSubscribedAccounts() {
+        return subscribedAccounts;
     }
 
     public LocalDateTime getCreatedTimestampAsLocalDateTime() {
@@ -263,5 +321,18 @@ public class Account {
     public void setId(long id) {
         this.id = id;
     }
-}
 
+    /**
+     * Returns the full name of the account (first name + last name)
+     * @return the full name as a string
+     */
+    public String getName() {
+        return fname + " " + lname;
+    }
+
+    public boolean isMock() {
+        return isMock;
+    }
+
+
+}

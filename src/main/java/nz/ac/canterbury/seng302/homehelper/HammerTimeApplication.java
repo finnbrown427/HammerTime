@@ -6,19 +6,19 @@ import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfi
 import org.springframework.scheduling.annotation.EnableAsync;
 
 /**
- * Home Helper web app entry-point
+ * HammerTime web app entry-point
  * Note @link{SpringBootApplication} annotation
  */
 @SpringBootApplication(exclude = { SecurityAutoConfiguration.class })
 @EnableAsync
-public class HomeHelperApplication {
+public class HammerTimeApplication {
 
 	/**
 	 * Main entry point, runs the Spring application
 	 * @param args command line arguments
 	 */
 	public static void main(String[] args) {
-		SpringApplication.run(HomeHelperApplication.class, args);
+		SpringApplication.run(HammerTimeApplication.class, args);
 	}
 
 }

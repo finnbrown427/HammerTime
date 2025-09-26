@@ -4,10 +4,12 @@
     <meta http-equiv="Content-Type" context="text/html; charset=UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta name="robots" content="noindex,nofollow">
-    <title>My Renovations</title>
+    <title>Renovation Details | HammerTime</title>
     <link th:href="@{/webjars/bootstrap/css/bootstrap.min.css}" rel="stylesheet"/>
     <link th:href="@{/css/styles.css}" rel="stylesheet"/>
     <link th:href="@{/css/calendar.css}" rel="stylesheet"/>
+
+    <link rel="icon" type="image/x-icon" th:href="@{/images/simple-logo.png}"/>
 </head>
 
 <!-- If logged in, insert navbar_general_with_search -->
@@ -34,14 +36,19 @@
         </div>
         <div class="mb-3" th:if="${session.searchContext != null and isSearching}">
             <a th:href="@{/renovationSearchResultsPage(
-            query=${session.searchContext['query']},
-            tags=${session.searchContext['tags']},
-            page=${session.searchContext['page']},
-            pageSize=${session.searchContext['pageSize']}
-            )}" class="btn back-button">
+                          query=${session.searchContext['query']},
+                          tags=${session.searchContext['tags']},
+                          activeTab=${session.searchContext['activeTab']},
+                          parentPage=${session.searchContext['parentPage']},
+                          recordPage=${session.searchContext['recordPage']},
+                          recordPageSize=${session.searchContext['recordPageSize']},
+                          userPage=${session.searchContext['userPage']},
+                          userPageSize=${session.searchContext['userPageSize']}
+                      )}" class="btn back-button">
                 Back to search results
             </a>
         </div>
+
         <div class="card p-4 shadow-sm mb-2">
             <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-2">
                 <div>
@@ -168,7 +175,8 @@
     window.AppConfig = {
         moderation_url: /*[[@{/moderation/analyse}]]*/ '',
         csrf_token: /*[[${_csrf.token}]]*/ '',
-        allTagNames: /*[[${allTagNames}]]*/ []
+        allTagNames: /*[[${allTagNames}]]*/ [],
+        toggle_public_url: /*[[@{/toggleRenovationVisibility/{id}(id=${renovationRecord.id})}]]*/ ''
     };
     /*]]>*/
 </script>
@@ -245,3 +253,31 @@
         }
     });
 </script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const checkbox = document.getElementById('publicCheck');
+        if (!checkbox) return;
+
+        checkbox.addEventListener('change', async (e) => {
+            if (!e.target.checked) return;
+
+            try {
+                await fetch(window.AppConfig.toggle_public_url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': window.AppConfig.csrf_token
+                    },
+                    body: JSON.stringify({ isPublic: true })
+                });
+                console.log('Record marked public');
+            } catch (err) {
+                console.error('Could not make record public', err);
+                e.target.checked = false;
+            }
+        });
+    });
+</script>
+
+

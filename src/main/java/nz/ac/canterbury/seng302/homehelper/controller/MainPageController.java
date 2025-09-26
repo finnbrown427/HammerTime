@@ -15,17 +15,15 @@ import org.springframework.web.bind.annotation.GetMapping;
  */
 @Controller
 public class MainPageController {
-
     Logger logger = LoggerFactory.getLogger(MainPageController.class);
     AuthenticationService authenticationService = new AuthenticationService();
 
     /**
      * Gets the thymeleaf page representing the /main page
-     * @param request HTTP request to get session attributes
      * @return thymeleaf mainPage template
      */
     @GetMapping("/main")
-    public String getMainPage (HttpServletRequest request) {
+    public String getMainPage () {
         logger.info("GET /main");
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -33,12 +31,6 @@ public class MainPageController {
             return "redirect:/login";
         }
 
-        Object bannerMessage = request.getSession().getAttribute("mainBannerMessage");
-        if (bannerMessage != null) {
-            request.getSession().removeAttribute("mainBannerMessage");
-            request.setAttribute("message", bannerMessage.toString());
-        }
-
-        return "mainPage";
+        return "redirect:/discoverLivestream";
     }
 }

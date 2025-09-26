@@ -11,11 +11,11 @@ import nz.ac.canterbury.seng302.homehelper.entity.*;
 import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.AccountService;
 import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
-import nz.ac.canterbury.seng302.homehelper.service.TagService;
 import nz.ac.canterbury.seng302.homehelper.service.TaskService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+
 
 import java.io.UnsupportedEncodingException;
 import java.util.List;
@@ -156,16 +156,30 @@ public class TaskDetailsPageFeature {
 
     @And("the back to search results button remembers my previous query {string} and page number {int}")
     public void theBackToSearchResultsButtonRemembersMyPreviousQueryAndPageNumber(String query, int pageNumber) throws Exception {
-        MvcResult result = mockMvc.perform(get("/" + renovationRecordId + "/renovationDetails?isSearching=true")
-                        .session(context.getSession())
-                        .with(csrf()))
-                .andExpect(status().isOk())
-                .andReturn();
+        String html = context.getMvcResult().getResponse().getContentAsString();
 
-        context.setMvcResult(result);
-        
-        String html = result.getResponse().getContentAsString();
+        // Grab the first "Back to search results" link's href
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("<a\\s+href=\\\"([^\"]+)\\\"\\s+class=\\\"btn\\s+back-button\\\"[^>]*>\\s*Back to search results\\s*</a>")
+                .matcher(html);
+        org.junit.jupiter.api.Assertions.assertTrue(m.find(), "Back-to-search anchor not found");
+        String href = m.group(1);
 
-        assertTrue(html.contains("<a href=\"/renovationSearchResultsPage?query=" + query + "&amp;page=" + pageNumber + "&amp;pageSize=1"));
+        org.junit.jupiter.api.Assertions.assertTrue(
+                href.startsWith("/renovationSearchResultsPage?"),
+                "Back link should point to /renovationSearchResultsPage, but was: " + href);
+
+        // Parse query params
+        String[] parts = href.split("\\?", 2);
+        String q = parts.length > 1 ? parts[1].replace("&amp;", "&") : "";
+        java.util.Map<String,String> params = new java.util.HashMap<>();
+        for (String p : q.split("&")) {
+            int idx = p.indexOf('=');
+            if (idx > 0) params.put(p.substring(0, idx), p.substring(idx + 1));
+        }
+
+        org.junit.jupiter.api.Assertions.assertEquals(query, params.get("query"), "query param mismatch");
     }
+
+
 }

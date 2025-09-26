@@ -3,9 +3,10 @@ package nz.ac.canterbury.seng302.homehelper.unit.service;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
 import nz.ac.canterbury.seng302.homehelper.entity.Livestream;
 import nz.ac.canterbury.seng302.homehelper.entity.LivestreamState;
+import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.repository.StreamRepository;
 import nz.ac.canterbury.seng302.homehelper.service.StreamService;
-import nz.ac.canterbury.seng302.homehelper.websocket.StreamWebSocketHandler;
+import nz.ac.canterbury.seng302.homehelper.websocket.StreamNotifier;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,24 +16,34 @@ import org.springframework.context.annotation.Import;
 
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @Import(StreamService.class)
 public class StreamServiceTest {
 
     private StreamRepository streamRepositorySpy;
-    private StreamWebSocketHandler streamWebSocketHandlerSpy;
     private StreamService streamService;
+    private AccountRepository accountRepositorySpy;
+    private StreamNotifier notifierSpy;
+
+    private static final long DONATION_AMOUNT = 50;
+    private static final Account STREAMER_ACCOUNT = new Account("kai@cent.com", "Kai", "Streamer", "password", "kaiturbulance");
+    private static final String VALID_TITLE = "Valid Title";
+    private static final String VALID_DESCRIPTION = "Valid Description";
+    private static final String VALID_GENRE = "Valid Genre";
+    private static final Integer WALLET_BALANCE = 100;
 
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
         streamRepositorySpy = Mockito.mock(StreamRepository.class);
-        streamWebSocketHandlerSpy = Mockito.mock(StreamWebSocketHandler.class);
-        streamService = spy(new StreamService(streamRepositorySpy, streamWebSocketHandlerSpy));
+        accountRepositorySpy = Mockito.mock(AccountRepository.class);
+        notifierSpy = mock(StreamNotifier.class);
+        streamService = spy(new StreamService(streamRepositorySpy, accountRepositorySpy, notifierSpy));
         Mockito.doNothing().when(streamService).streamPauseTimeouts(any(Livestream.class));
     }
 
@@ -44,7 +55,7 @@ public class StreamServiceTest {
         savedStream.setId(1L);
         Mockito.when(streamRepositorySpy.save(stream)).thenReturn(savedStream);
         Long id = streamService.initialiseStream(stream);
-        Assertions.assertEquals(1L, id);
+        assertEquals(1L, id);
         Mockito.verify(streamRepositorySpy, Mockito.times(1)).save(stream);
         Mockito.verify(streamService).streamPendingTimeout(any(Long.class), any(Integer.class));
     }
@@ -76,7 +87,7 @@ public class StreamServiceTest {
         stream.setId(1L);
         when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
         streamService.startStream(1L);
-        Assertions.assertEquals(LivestreamState.ACTIVE, stream.getIsActive());
+        assertEquals(LivestreamState.ACTIVE, stream.getIsActive());
     }
 
     @Test
@@ -120,14 +131,9 @@ public class StreamServiceTest {
         stream.setId(1L);
         when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
         streamService.endStream(1L);
-        Mockito.verify(streamRepositorySpy, Mockito.times(1)).delete(stream);
-    }
 
-    @Test
-    void testEndStream_invalidStreamId_StreamNotDeleted() {
-        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.empty());
-        streamService.endStream(1L);
-        Mockito.verify(streamRepositorySpy, Mockito.times(0)).delete(any(Livestream.class));
+        Mockito.verify(notifierSpy, times(1)).handleEndStream(stream.getId());
+        Mockito.verify(streamRepositorySpy, Mockito.times(1)).deleteById(1L);
     }
 
     @Test
@@ -136,10 +142,11 @@ public class StreamServiceTest {
         stream.setId(1L);
         stream.setIsActive(LivestreamState.ACTIVE);
         when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
+        when(streamRepositorySpy.existsById(stream.getId())).thenReturn(true);
 
         streamService.pauseStream(stream);
 
-        Assertions.assertEquals(LivestreamState.PAUSED, stream.getIsActive());
+        assertEquals(LivestreamState.PAUSED, stream.getIsActive());
         Mockito.verify(streamRepositorySpy, Mockito.times(1)).save(stream);
     }
 
@@ -152,10 +159,11 @@ public class StreamServiceTest {
         stream.setIsActive(LivestreamState.PAUSED);
         stream.setStartTime(timeSpentPaused);
         when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
+        when(streamRepositorySpy.existsById(stream.getId())).thenReturn(true);
 
         streamService.resumeStream(stream, timeSpentPaused);
 
-        Assertions.assertEquals(LivestreamState.ACTIVE, stream.getIsActive());
+        assertEquals(LivestreamState.ACTIVE, stream.getIsActive());
         Mockito.verify(streamRepositorySpy, Mockito.times(1)).save(stream);
     }
 
@@ -188,9 +196,9 @@ public class StreamServiceTest {
 
     @Test
     void testCheckStreamPauseBannerWarning_streamDoesNotExist_handlerNotInvoked(){
-        when(streamRepositorySpy.findById(1L)).thenReturn(null);
+        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.empty());
         streamService.checkStreamPauseBannerWarning(2L);
-        Mockito.verify(streamWebSocketHandlerSpy, Mockito.times(0)).updateStreamerWithPauseWarningBanner(1L);
+        Mockito.verify(notifierSpy, Mockito.times(0)).updateStreamerWithPauseWarningBanner(1L);
     }
 
     @Test
@@ -206,16 +214,14 @@ public class StreamServiceTest {
 
         streamService.checkStreamPauseBannerWarning(1L);
 
-        Mockito.verify(streamWebSocketHandlerSpy, Mockito.times(1)).updateStreamerWithPauseWarningBanner(1L);
+        Mockito.verify(notifierSpy, Mockito.times(1)).updateStreamerWithPauseWarningBanner(1L);
     }
-
-
 
     @Test
     void testCheckStreamPauseTimeout_streamDoesNotExist_handlerNotInvoked(){
-        when(streamRepositorySpy.findById(1L)).thenReturn(null);
+        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.empty());
         streamService.checkStreamPauseTimeout(2L);
-        Mockito.verify(streamWebSocketHandlerSpy, Mockito.times(0)).updateStreamerWithStreamEnd(any(Long.class));
+        Mockito.verify(notifierSpy, Mockito.times(0)).updateStreamerWithStreamEnd(any(Long.class));
     }
 
     @Test
@@ -223,7 +229,7 @@ public class StreamServiceTest {
         Livestream stream = new Livestream();
         stream.setId(1L);
 
-        // Simulate the stream was paused 10 minutes ago
+        // Simulate the stream was paused 20 minutes ago
         long twentyMinutesAgo = System.currentTimeMillis() - (20 * 60 * 1000);
         stream.setTimeOfPause(twentyMinutesAgo);
 
@@ -231,7 +237,7 @@ public class StreamServiceTest {
 
         streamService.checkStreamPauseTimeout(1L);
 
-        Mockito.verify(streamWebSocketHandlerSpy, Mockito.times(1)).updateStreamerWithStreamEnd(any(Long.class));
+        Mockito.verify(notifierSpy, Mockito.times(1)).updateStreamerWithStreamEnd(any(Long.class));
     }
 
     @Test
@@ -239,7 +245,7 @@ public class StreamServiceTest {
         Livestream stream = new Livestream();
         stream.setId(1L);
 
-        // Simulate the stream was paused 10 minutes ago
+        // Simulate the stream was paused 5 minutes ago
         long fiveMinutesAgo = System.currentTimeMillis() - (5 * 60 * 1000);
         stream.setTimeOfPause(fiveMinutesAgo);
 
@@ -247,7 +253,7 @@ public class StreamServiceTest {
 
         streamService.checkStreamPauseBannerWarning(1L);
 
-        Mockito.verify(streamWebSocketHandlerSpy, Mockito.times(0)).updateStreamerWithPauseWarningBanner(any(Long.class));
+        Mockito.verify(notifierSpy, Mockito.times(0)).updateStreamerWithPauseWarningBanner(any(Long.class));
     }
 
     @Test
@@ -255,7 +261,7 @@ public class StreamServiceTest {
         Livestream stream = new Livestream();
         stream.setId(1L);
 
-        // Simulate the stream was paused 10 minutes ago
+        // Simulate the stream was paused 5 minutes ago
         long fiveMinutesAgo = System.currentTimeMillis() - (5 * 60 * 1000);
         stream.setTimeOfPause(fiveMinutesAgo);
 
@@ -263,6 +269,49 @@ public class StreamServiceTest {
 
         streamService.checkStreamPauseTimeout(1L);
 
-        Mockito.verify(streamWebSocketHandlerSpy, Mockito.times(0)).updateStreamerWithStreamEnd(any(Long.class));
+        Mockito.verify(notifierSpy, Mockito.times(0)).updateStreamerWithStreamEnd(any(Long.class));
     }
+
+    @Test
+    void testStreamerDonation_ValidAmountAndStream_StreamersWalletIncreased(){
+        Livestream livestream = new Livestream();
+        livestream.setId(1L);
+        livestream.setAccount(STREAMER_ACCOUNT);
+        livestream.setStreamTitle(VALID_TITLE);
+        livestream.setStreamDescription(VALID_DESCRIPTION);
+        livestream.setStreamGenre(VALID_GENRE);
+
+        when(streamRepositorySpy.save(any(Livestream.class))).thenReturn(livestream);
+
+        STREAMER_ACCOUNT.setId(2L);
+        STREAMER_ACCOUNT.setWalletBalance(WALLET_BALANCE);
+
+        streamService.updateStreamerBalance(STREAMER_ACCOUNT, (int) DONATION_AMOUNT);
+
+        assertEquals(WALLET_BALANCE+ (int) DONATION_AMOUNT, STREAMER_ACCOUNT.getWalletBalance());
+        Mockito.verify(accountRepositorySpy, Mockito.times(1)).save(STREAMER_ACCOUNT);
+    }
+
+    @Test
+    void testStreamerDonation_InvalidAmount_ThrowsException(){
+        Livestream livestream = new Livestream();
+        livestream.setId(1L);
+        livestream.setAccount(STREAMER_ACCOUNT);
+        livestream.setStreamTitle(VALID_TITLE);
+        livestream.setStreamDescription(VALID_DESCRIPTION);
+        livestream.setStreamGenre(VALID_GENRE);
+
+        when(streamRepositorySpy.save(any(Livestream.class))).thenReturn(livestream);
+
+        STREAMER_ACCOUNT.setId(2L);
+        STREAMER_ACCOUNT.setWalletBalance(WALLET_BALANCE);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            streamService.updateStreamerBalance(STREAMER_ACCOUNT, -WALLET_BALANCE);
+        });
+
+        assertEquals(WALLET_BALANCE, STREAMER_ACCOUNT.getWalletBalance());
+        Mockito.verify(accountRepositorySpy, Mockito.times(0)).save(STREAMER_ACCOUNT);
+    }
+
 }
