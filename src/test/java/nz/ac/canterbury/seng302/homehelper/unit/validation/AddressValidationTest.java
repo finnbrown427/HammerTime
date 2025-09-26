@@ -517,16 +517,16 @@ class AddressValidationTest {
     }
 
     @Test
-    void testIsInvalidPostcode_singleSpace_allowedAndNotTrimmed() {
+    void testIsInvalidPostcode_singleSpace_notAllowedAndNotTrimmed() {
         boolean errored = false;
         boolean result = addressValidator.isInvalidPostcode(" ", errored, model);
-        Assertions.assertFalse(result);
+        Assertions.assertTrue(result);
     }
 
     @Test
-    void testIsInvalidCountry_singleSpace_allowedAndNotTrimmed() {
+    void testIsInvalidCountry_spaces_notAllowedAndNotTrimmed() {
         boolean errored = false;
-        boolean result = addressValidator.isInvalidCountry(" ", errored, model);
-        Assertions.assertFalse(result);
+        boolean result = addressValidator.isInvalidCountry("        ", errored, model);
+        Assertions.assertTrue(result);
     }
 }
