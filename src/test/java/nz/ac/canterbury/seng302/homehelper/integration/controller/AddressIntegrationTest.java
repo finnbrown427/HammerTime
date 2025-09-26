@@ -72,6 +72,7 @@ public class AddressIntegrationTest {
     private static final String JOHNNY_EMAIL = "johnny@gmail.com";
     private static final String USERNAME = "MyNameJohn";
     private static final String STREET_ADDRESS = "12 Ilam road";
+    private static final String INVALID_STREET_ADDRESS = "1234";
     private static final String SUBURB = "Redwood";
     private static final String CITY = "Christchurch";
     private static final String COUNTRY = "USA";
@@ -276,7 +277,6 @@ public class AddressIntegrationTest {
             "123A-B Main St., Christchurch, 8011, Christchurch, New Zealand",
             "45 Queen's Road., Mt Eden, 1024, Auckland, New Zealand",
             "A, Suburb, 1234, City, Country",
-            "1, Suburb, 1234, City, Country",
             "Main-St O'Connell Rd., Suburb, 1234, City, Country",
 
             "123 Main St, Christ-church, 8011, Christchurch, New Zealand",
@@ -480,7 +480,6 @@ public class AddressIntegrationTest {
             "123A-B Main St., Christchurch, 8011, Christchurch, New Zealand",
             "45 Queen's Road., Mt Eden, 1024, Auckland, New Zealand",
             "A, Suburb, 1234, City, Country",
-            "1, Suburb, 1234, City, Country",
             "Main-St O'Connell Rd., Suburb, 1234, City, Country",
 
             "123 Main St, Christ-church, 8011, Christchurch, New Zealand",
@@ -709,7 +708,6 @@ public class AddressIntegrationTest {
             "123A-B Main St., Christchurch, 8011, Christchurch, New Zealand",
             "45 Queen's Road., Mt Eden, 1024, Auckland, New Zealand",
             "A, Suburb, 1234, City, Country",
-            "1, Suburb, 1234, City, Country",
             "Main-St O'Connell Rd., Suburb, 1234, City, Country",
 
             "123 Main St, Christ-church, 8011, Christchurch, New Zealand",
@@ -1037,7 +1035,6 @@ public class AddressIntegrationTest {
             "123A-B Main St., Christchurch, 8011, Christchurch, New Zealand",
             "45 Queen's Road., Mt Eden, 1024, Auckland, New Zealand",
             "A, Suburb, 1234, City, Country",
-            "1, Suburb, 1234, City, Country",
             "Main-St O'Connell Rd., Suburb, 1234, City, Country",
 
             "123 Main St, Christ-church, 8011, Christchurch, New Zealand",
@@ -1108,5 +1105,47 @@ public class AddressIntegrationTest {
         assertEquals(updatedRenovationRecord.getAddress().getCity(), city);
         assertEquals(updatedRenovationRecord.getAddress().getCountry(), country);
         assertEquals(updatedRenovationRecord.getAddress().getPostcode(), postcode);
+    }
+
+    void attemptToEditRenovationRecord_AllLocationFieldsProvidedWithStreetJustNumbers_Rejected(String streetAddress, String suburb, String postcode, String city, String country) throws Exception {
+        Account retrievedUser = new Account(JACK_EMAIL, VALID_FIRST_NAME, LAST_NAME, VALID_PASSWORD, USERNAME);
+        accountRepository.save(retrievedUser);
+
+        RenovationRecord renovationRecord = new RenovationRecord(RENOVATION_NAME, RENOVATION_DESCRIPTION, List.of(), retrievedUser, List.of());
+        renovationRecordRepository.save(renovationRecord);
+
+        Room room1 = new Room();
+        room1.setName("Living Room");
+        room1.setRenovationRecord(renovationRecord);
+        Room room2 = new Room();
+        room2.setName("Bedroom");
+        room2.setRenovationRecord(renovationRecord);
+        List<Room> roomList = List.of(room1, room2);
+        roomService.saveRoomList(roomList);
+
+        List<Room> rooms = (List<Room>) roomRepository.findAll();
+        List<String> roomParams = rooms.stream()
+                .map(room -> room.getName() + ":" + room.getId())
+                .toList();
+
+        Long existingRenovationRecordId = renovationRecord.getId();
+        String previousStreet = renovationRecord.getAddress().getStreetAddress();
+
+        mockMvc.perform(post("/editRenovationRecord/{id}/update", existingRenovationRecordId)
+                        .param("id", renovationRecord.getId().toString())
+                        .param("name", RENOVATION_NAME)
+                        .param("renovationDescription", RENOVATION_DESCRIPTION)
+                        .param("rooms", roomParams.get(0), roomParams.get(1))
+                        .param("originalName", "John")
+                        .param("streetAddress", INVALID_STREET_ADDRESS)
+                        .param("suburb", SUBURB)
+                        .param("city", CITY)
+                        .param("country", "")
+                        .param("postcode", POSTCODE)
+                        .param("accountUsername", USERNAME))
+                .andExpect(status().is2xxSuccessful());
+
+        assertEquals(previousStreet, renovationRecord.getAddress().getStreetAddress());
+        assertNotEquals(renovationRecord.getAddress().getSuburb(), INVALID_STREET_ADDRESS);
     }
 }
