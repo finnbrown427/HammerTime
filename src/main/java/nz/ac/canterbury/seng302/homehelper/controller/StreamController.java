@@ -144,11 +144,10 @@ public class StreamController {
 
         // Subscribed streams
         Account account = accountService.getAccountByEmail(auth.getName());
-        List<Account> subscribedAccounts =
-                Optional.ofNullable(accountService.getAccountSubscriptions(account.getId()))
-                        .orElseGet(Collections::emptyList);
-
-        // Genre streams
+        if (account != null) {
+            List<Account> subscribedAccounts =
+                    Optional.ofNullable(accountService.getAccountSubscriptions(account.getId()))
+                            .orElseGet(Collections::emptyList);
         List<Livestream> subscribedStreams = streamService.getSubscribedStreams(subscribedAccounts)
                 .stream()
                 .filter(s -> s.getIsActive() == LivestreamState.ACTIVE)
@@ -157,7 +156,9 @@ public class StreamController {
                 .collect(Collectors.toList());
 
         genreStreams.put("Subscribed", subscribedStreams);
+        }
 
+        // Genre streams
         for (String genre : genres) {
             List<Livestream> byGenre = streamService.getStreamsByGenre(genre)
                     .stream()

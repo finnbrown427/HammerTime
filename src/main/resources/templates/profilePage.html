@@ -642,6 +642,9 @@
 
     function renderTransactions(data) {
         const container = document.getElementById("transactionList");
+        currentPage = 1;
+        totalPages = data.totalPages;
+
 
         // Clear old entries
         container.innerHTML = "";
@@ -785,9 +788,9 @@
 
 <script th:inline="javascript">
     /*<![CDATA[*/
-    const baseCount = 10;
-    const mediumWindowCount = 8;
-    const smallWindowCount = 4;
+    const baseCount = 6;
+    const mediumWindowCount = 4;
+    const smallWindowCount = 2;
     /*]]>*/
 </script>
 <script th:src="@{/javascript/paginationPageCalculation.js}"></script>

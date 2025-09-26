@@ -492,7 +492,7 @@ public class AccountController {
      */
     @GetMapping("/profile")
     public String profilePage(@RequestParam(defaultValue = "1") int page,
-                              @RequestParam(defaultValue = "9") int pageSize,
+                              @RequestParam(defaultValue = "6") int pageSize,
                               @RequestParam(value = "activeTab", defaultValue = "profile") String activeTab,
                               @RequestParam(value = "parentPage", required = false, defaultValue = "1") int parentPage,
                               HttpSession session,
