@@ -346,20 +346,105 @@ public class AppStartupConfig implements ApplicationRunner {
      * @param other another account just for creating these transactions
      */
     public void createMockTransactions(Account userAccount, Account other) {
-        transactionService.makeTopUpTransaction(userAccount, 15000L);
-        transactionService.makeTopUpTransaction(userAccount, 25000L);
+        // Makes transactions across a period of time to check date filter
+        Transaction t1 = transactionService.makeTopUpTransaction(userAccount, 15000L);
+        t1.setTransactionDateTime(LocalDateTime.now().minusHours(1));
+        transactionService.saveTransaction(t1);
 
-        transactionService.makeDonationTransaction(userAccount, other, 65L, "You deserve it!");
-        transactionService.makeDonationTransaction(userAccount, other, 105L, "You rock!!");
-        transactionService.makeDonationTransaction(other, userAccount, 1000L, "You love it!");
-        transactionService.makeDonationTransaction(other, userAccount, 45L, "Keep it up!");
-        transactionService.makeDonationTransaction(other, userAccount, 75L, "Amazing!");
+        Transaction t2 = transactionService.makeTopUpTransaction(userAccount, 25000L);
+        t2.setTransactionDateTime(LocalDateTime.now().minusHours(2));
+        transactionService.saveTransaction(t2);
 
-        transactionService.makeTopUpTransaction(userAccount, 40L);
-        transactionService.makeTopUpTransaction(other, 60L);
+        Transaction t3 = transactionService.makeDonationTransaction(userAccount, other, 65L, "You deserve it!");
+        t3.setTransactionDateTime(LocalDateTime.now().minusHours(3));
+        transactionService.saveTransaction(t3);
 
-        transactionService.makeDonationTransaction(userAccount, other, 85L, "Thank you for your generous support and contribution. Your donation helps us continue our mission to make a positive impact in the community and support those in need. We truly appreciate your kindness and commitment to our cause. Together, we can accomplish great things and bring hope to many.");
-        transactionService.makeDonationTransaction(other, userAccount, 55L, "Much appreciated!");
+        Transaction t4 = transactionService.makeDonationTransaction(userAccount, other, 105L, "You rock!!");
+        t4.setTransactionDateTime(LocalDateTime.now().minusHours(4));
+        transactionService.saveTransaction(t4);
+
+        Transaction t5 = transactionService.makeDonationTransaction(other, userAccount, 1000L, "You love it!");
+        t5.setTransactionDateTime(LocalDateTime.now().minusHours(5));
+        transactionService.saveTransaction(t5);
+
+        createTransactionWithDate(userAccount, other, 75L, "Amazing work!", -2);
+        createTransactionWithDate(userAccount, other, 125L, "Keep it up!", -5);
+        createTopUpWithDate(userAccount, 5000L, -7);
+
+        createTransactionWithDate(other, userAccount, 200L, "Great content!", -10);
+        createTransactionWithDate(userAccount, other, 50L, "Thanks for the tips", -14);
+        createTopUpWithDate(other, 3000L, -16);
+        createTransactionWithDate(other, userAccount, 300L, "Awesome tutorial!", -20);
+        createTransactionWithDate(userAccount, other, 80L, "Well deserved", -25);
+
+        createTransactionWithDate(other, userAccount, 150L, "Fantastic stream!", -35);
+        createTopUpWithDate(userAccount, 8000L, -40);
+        createTransactionWithDate(userAccount, other, 90L, "Love your work", -45);
+        createTransactionWithDate(other, userAccount, 250L, "Best renovation tips!", -50);
+        createTopUpWithDate(other, 4500L, -55);
+
+        createTransactionWithDate(userAccount, other, 110L, "Inspiring content", -65);
+        createTransactionWithDate(other, userAccount, 180L, "Helped me so much!", -70);
+        createTopUpWithDate(userAccount, 6000L, -75);
+        createTransactionWithDate(userAccount, other, 95L, "Quality stream", -80);
+        createTransactionWithDate(other, userAccount, 220L, "Amazing DIY tips!", -85);
+
+        createTopUpWithDate(other, 7500L, -95);
+        createTransactionWithDate(userAccount, other, 85L, "Thank you for your generous support and contribution. Your donation helps us continue our mission to make a positive impact in the community and support those in need. We truly appreciate your kindness and commitment to our cause. Together, we can accomplish great things and bring hope to many.", -100);
+        createTransactionWithDate(other, userAccount, 160L, "Your tutorials are the best!", -110);
+        createTopUpWithDate(userAccount, 12000L, -120);
+        createTransactionWithDate(userAccount, other, 70L, "Keep creating!", -130);
+        createTransactionWithDate(other, userAccount, 280L, "Learned so much from you", -140);
+
+        createTopUpWithDate(userAccount, 9500L, -180);
+        createTransactionWithDate(userAccount, other, 120L, "Early supporter here!", -190);
+        createTransactionWithDate(other, userAccount, 190L, "Been following since the start", -200);
+
+        Transaction recent1 = transactionService.makeTopUpTransaction(userAccount, 40L);
+        recent1.setTransactionDateTime(LocalDateTime.now().minusMinutes(30));
+        transactionService.saveTransaction(recent1);
+
+        Transaction recent2 = transactionService.makeTopUpTransaction(other, 60L);
+        recent2.setTransactionDateTime(LocalDateTime.now().minusMinutes(15));
+        transactionService.saveTransaction(recent2);
+
+        Transaction recent3 = transactionService.makeDonationTransaction(other, userAccount, 55L, "Much appreciated!");
+        recent3.setTransactionDateTime(LocalDateTime.now().minusMinutes(5));
+        transactionService.saveTransaction(recent3);
+    }
+
+    /**
+     * Creates a donation transaction with a specific date offset from today
+     * @param from the account making the donation
+     * @param to the account receiving the donation
+     * @param amount the donation amount in cents
+     * @param message the donation message
+     * @param daysOffset negative number representing days in the past
+     */
+    private void createTransactionWithDate(Account from, Account to, long amount, String message, int daysOffset) {
+        Transaction transaction = transactionService.makeDonationTransaction(from, to, amount, message);
+        if (transaction != null) {
+            // set the transaction date to specified offset
+            LocalDateTime targetDate = LocalDateTime.now().plusDays(daysOffset);
+            transaction.setTransactionDateTime(targetDate);
+            transactionService.saveTransaction(transaction);
+        }
+    }
+
+    /**
+     * Creates a top-up transaction with a specific date offset from today
+     * @param account the account to top up
+     * @param amount the top-up amount in cents
+     * @param daysOffset negative number representing days in the past
+     */
+    private void createTopUpWithDate(Account account, long amount, int daysOffset) {
+        Transaction transaction = transactionService.makeTopUpTransaction(account, amount);
+        if (transaction != null) {
+            // set the transaction date to specified offset
+            LocalDateTime targetDate = LocalDateTime.now().plusDays(daysOffset);
+            transaction.setTransactionDateTime(targetDate);
+            transactionService.saveTransaction(transaction);
+        }
     }
 
     /**
