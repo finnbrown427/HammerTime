@@ -1355,7 +1355,7 @@ public class AccountControllerTest {
         SecurityContextHolder.setContext(securityContext);
 
         ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-                () -> accountController.openPublicProfilePage(model, 4L, "feed"));
+                () -> accountController.openPublicProfilePage(model, 4L, "feed", "profile"));
 
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
     }
@@ -1369,7 +1369,7 @@ public class AccountControllerTest {
         when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")).thenReturn(true);
         when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")).thenReturn(false);
 
-        String view = accountController.openPublicProfilePage(model, 4L, "feed");
+        String view = accountController.openPublicProfilePage(model, 4L, "feed", "profile");
 
         assertEquals("redirect:/confirmation", view);
     }
@@ -1383,7 +1383,7 @@ public class AccountControllerTest {
         when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")).thenReturn(false);
         when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")).thenReturn(false);
 
-        String view = accountController.openPublicProfilePage(model, 4L, "feed");
+        String view = accountController.openPublicProfilePage(model, 4L, "feed", "profile");
 
         assertEquals("redirect:/login", view);
     }
@@ -1408,7 +1408,7 @@ public class AccountControllerTest {
         when(accountService.getAccountByEmail("viewer@example.com")).thenReturn(target);
         when(accountService.getAccountById(4L)).thenReturn(target);
 
-        String view = accountController.openPublicProfilePage(model, 4L, "feed");
+        String view = accountController.openPublicProfilePage(model, 4L, "feed", "profile");
         assertEquals("publicProfilePage", view);
         model.addAttribute("userOwnsAccount", false);
 
@@ -1432,7 +1432,7 @@ public class AccountControllerTest {
 
         ResponseStatusException ex = assertThrows(
                 ResponseStatusException.class,
-                () -> accountController.openPublicProfilePage(model, 4L, "feed")
+                () -> accountController.openPublicProfilePage(model, 4L, "feed", "profile")
         );
 
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
@@ -1458,7 +1458,7 @@ public class AccountControllerTest {
         when(accountService.getAccountByEmail("viewer@example.com")).thenReturn(account1);
         when(accountService.getAccountById(4L)).thenReturn(account1);
 
-        String view = accountController.openPublicProfilePage(model, 4L, "feed");
+        String view = accountController.openPublicProfilePage(model, 4L, "feed", "profile");
         assertEquals("publicProfilePage", view);
         verify(model).addAttribute("userOwnsAccount", true);
     }
