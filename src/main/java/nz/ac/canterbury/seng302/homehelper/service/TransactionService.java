@@ -10,7 +10,11 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * Service class for Transactions.
@@ -24,6 +28,25 @@ public class TransactionService {
     @Autowired
     public TransactionService(TransactionRepository transactionRepository) {
         this.transactionRepository = transactionRepository;
+    }
+
+    /**
+     * A helper function to filter transactions by daterange and type
+     * @param transactions list of all transactions
+     * @param fromDate from date
+     * @param toDate to date
+     * @param transactionType type of transactions
+     * @return a list of filtered transactions
+     */
+    public List<Transaction> filter(List<Transaction> transactions, String fromDate, String toDate, TransactionType transactionType) {
+        List<Transaction> result = transactions;
+        if ((Objects.equals(fromDate, "") && Objects.equals(toDate, "")) || (fromDate != null && toDate != null)) {
+            result = result.stream().filter(t -> new Date(t.getDate()).after(new Date(fromDate)) && new Date(t.getDate()).before(new Date(toDate))).collect(Collectors.toList());
+        }
+        if (transactionType != null) {
+            result = result.stream().filter(t -> t.getType().equals(transactionType)).collect(Collectors.toList());
+        }
+        return result;
     }
 
 

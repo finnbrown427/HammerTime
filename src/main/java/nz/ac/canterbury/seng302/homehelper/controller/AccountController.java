@@ -495,6 +495,9 @@ public class AccountController {
                               @RequestParam(defaultValue = "6") int pageSize,
                               @RequestParam(value = "activeTab", defaultValue = "profile") String activeTab,
                               @RequestParam(value = "parentPage", required = false, defaultValue = "1") int parentPage,
+                              @RequestParam(value="fromDate",required = false) String fromDate,
+                              @RequestParam(value="toDate", required = false) String toDate,
+                              @RequestParam(value="transactionType", required = false) String transactionType,
                               HttpSession session,
                               Model model) {
         logger.info("GET /profilePage");
@@ -509,6 +512,13 @@ public class AccountController {
         String username = authentication.getName();
         Account account = accountService.getAccountByEmail(username);
         List<Transaction> transactions = transactionService.getAllTransactions(account.getId());
+        logger.info(String.valueOf(transactions.size()));
+        if (transactionType == "-1") {
+            transactionType = null;
+        }
+        transactions = transactionService.filter(transactions, fromDate, toDate, (transactionType != null)  ? TransactionType.valueOf(transactionType) : null);
+        logger.info(String.valueOf(transactions.size()));
+
         Pageable pageable = paginationService.getPageable(page, pageSize);
         Page<Transaction> pagedTransactions = paginationService.getPagedList(transactions, page, pageSize, pageable);
 
@@ -544,6 +554,7 @@ public class AccountController {
         }
 
         model.addAttribute("transactionTypes", TransactionType.values());
+        model.addAttribute("transactionType", transactionType);
         model.addAttribute("account", account);
         model.addAttribute("isUserStreaming", streamService.isUserStreaming(account.getId()));
         model.addAttribute("accountBalance", account.getWalletBalance());

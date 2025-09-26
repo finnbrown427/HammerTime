@@ -303,40 +303,46 @@
                     </div>
 
                     <div class="col-auto d-flex justify-content-end wallet-history-filter" style="z-index:10000;">
-                        <div tabindex="0" class="dropdown">
-                            <button tabindex="0" class="btn filter-button dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                                <img style="height:20px; margin-right: 5px;" th:src="@{/images/filter.svg}" alt="filterIcon">
-                                Filter
-                            </button>
-                            <ul class="dropdown-menu filter-dropdown" id="filter-dropdown-menu" aria-labelledby="filterDropdown">
-                                <!-- Date Filter  -->
-                                <li class="filter-section">
-                                    <h6>Filter by Date Range</h6>
-                                    <div class="date-display">
-                                        <small><strong>Start:</strong> <span id="filter-start-date">None</span></small><br>
-                                        <small><strong>End:</strong> <span id="filter-end-date">None</span></small>
-                                    </div>
-                                    <div th:insert="~{fragments/dateFilter.html :: dateFilter}" th:remove="tag"></div>
-                                </li>
+                        <form action="#" th:action="@{/profile}" method="get" id="filterForm">
+                            <div tabindex="0" class="dropdown">
+                                <button tabindex="0" class="btn filter-button dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <img style="height:20px; margin-right: 5px;" th:src="@{/images/filter.svg}" alt="filterIcon">
+                                    Filter
+                                </button>
+                                <ul class="dropdown-menu filter-dropdown" id="filter-dropdown-menu" aria-labelledby="filterDropdown">
+                                    <!-- Date Filter  -->
+                                    <li class="filter-section">
+                                        <h6>Filter by Date Range</h6>
+                                        <div class="date-display">
+                                            <small><strong>Start:</strong> <span id="filter-start-date">None</span></small><br>
+                                            <small><strong>End:</strong> <span id="filter-end-date">None</span></small>
+                                        </div>
+                                        <div th:insert="~{fragments/dateFilter.html :: dateFilter}" th:remove="tag"></div>
 
-                                <!-- Transaction Filter  -->
-                                <li class="filter-section">
-                                    <h6>Filter by Transaction Type</h6>
-                                    <select id="transactionTypeFilter" class="form-select" aria-label="Filter by transaction type">
-                                        <option selected value="-1">All Types</option>
-                                        <option value="0">Top up</option>
-                                        <option value="1">Donation To</option>
-                                        <option value="2">Donation From</option>
-                                    </select>
-                                </li>
+                                        <input type="hidden" id="fromDate" name="fromDate" th:value="${fromDate}"/>
+                                        <input type="hidden" id="toDate" name="toDate" th:value="${toDate}"/>
+                                    </li>
 
-                                <!-- Filter and Clear Buttons -->
-                                <li class="filter-section d-flex justify-content-between gap-2">
-                                    <button id="filterWalletHistoryBtn" class="btn filter-button flex-fill" onclick="filterWalletHistory()">Apply Filters</button>
-                                    <button id="clearAllFiltersBtn" class="btn filter-clear-btn flex-fill" onclick="clearTransactionFilters()">Clear All</button>
-                                </li>
-                            </ul>
-                        </div>
+                                    <!-- Transaction Filter  -->
+                                    <li class="filter-section">
+                                        <h6>Filter by Transaction Type</h6>
+                                        <select id="transactionTypeFilter" class="form-select" aria-label="Filter by transaction type">
+                                            <option th:selected="${transactionType == null or transactionType == '-1'}" selected value="-1">All Types</option>
+                                            <option th:selected="${transactionType == '0'}" value="0">Top up</option>
+                                            <option th:selected="${transactionType == '1'}" value="1">Donation To</option>
+                                            <option th:selected="${transactionType == '2'}" value="2">Donation From</option>
+                                        </select>
+                                        <input type="hidden" id="transactionType" name="transactionType" th:value="${transactionType}"/>
+                                    </li>
+
+                                    <!-- Filter and Clear Buttons -->
+                                    <li class="filter-section d-flex justify-content-between gap-2">
+                                        <button type="submit" id="filterWalletHistoryBtn" class="btn filter-button flex-fill">Apply Filters</button>
+                                        <button id="clearAllFiltersBtn" class="btn filter-clear-btn flex-fill" onclick="clearTransactionFilters()">Clear All</button>
+                                    </li>
+                                </ul>
+                            </div>
+                        </form>
                     </div>
                 </div>
                 <hr>
@@ -542,6 +548,20 @@
 
 </script>
 
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const transactionTypeSelector = document.getElementById("transactionTypeFilter")
+        const type = transactionTypeSelector.value
+        const transactionType = document.getElementById("transactionType")
+
+        transactionTypeSelector.addEventListener("change", function () {
+            console.log(transactionType.value);
+            console.log(parseInt(type))
+            transactionType.value = parseInt(type);
+        })
+    })
+</script>
+
 <script th:inline="javascript">
     const accountId = /*[[${account.getId()}]]*/ null;
 
@@ -582,38 +602,53 @@
     let selectedEndDate = null;
 
     function filterWalletHistory() {
-        const type = document.getElementById("transactionTypeFilter").value;
+        // const type = document.getElementById("transactionTypeFilter").value;
+        //
+        // let filtered = transactions.filter(t => {
+        //     // Type filter
+        //     const matchesType = parseInt(type) === -1 || t.type === transactionTypes[parseInt(type)];
+        //
+        //     // Date filter
+        //     let matchesDate = true;
+        //     if (selectedStartDate && selectedEndDate) {
+        //         const dateParts = t.date.split('/');
+        //         const transactionDate = new Date(dateParts[2], dateParts[1] - 1, dateParts[0]);
+        //
+        //         // set times to start/end of day for proper comparison
+        //         const startOfDay = new Date(selectedStartDate);
+        //         startOfDay.setHours(0, 0, 0, 0);
+        //         const endOfDay = new Date(selectedEndDate);
+        //         endOfDay.setHours(23, 59, 59, 999);
+        //
+        //         matchesDate = transactionDate >= startOfDay && transactionDate <= endOfDay;
+        //     } else if (selectedStartDate) {
+        //         // only start date selected
+        //         const dateParts = t.date.split('/');
+        //         const transactionDate = new Date(dateParts[2], dateParts[1] - 1, dateParts[0]);
+        //         const startOfDay = new Date(selectedStartDate);
+        //         startOfDay.setHours(0, 0, 0, 0);
+        //         matchesDate = transactionDate >= startOfDay;
+        //     }
+        //
+        //     return matchesType && matchesDate;
+        // });
+        //
+        // renderTransactions(filtered);
 
-        let filtered = transactions.filter(t => {
-            // Type filter
-            const matchesType = parseInt(type) === -1 || t.type === transactionTypes[parseInt(type)];
-
-            // Date filter
-            let matchesDate = true;
-            if (selectedStartDate && selectedEndDate) {
-                const dateParts = t.date.split('/');
-                const transactionDate = new Date(dateParts[2], dateParts[1] - 1, dateParts[0]);
-
-                // set times to start/end of day for proper comparison
-                const startOfDay = new Date(selectedStartDate);
-                startOfDay.setHours(0, 0, 0, 0);
-                const endOfDay = new Date(selectedEndDate);
-                endOfDay.setHours(23, 59, 59, 999);
-
-                matchesDate = transactionDate >= startOfDay && transactionDate <= endOfDay;
-            } else if (selectedStartDate) {
-                // only start date selected
-                const dateParts = t.date.split('/');
-                const transactionDate = new Date(dateParts[2], dateParts[1] - 1, dateParts[0]);
-                const startOfDay = new Date(selectedStartDate);
-                startOfDay.setHours(0, 0, 0, 0);
-                matchesDate = transactionDate >= startOfDay;
-            }
-
-            return matchesType && matchesDate;
-        });
-
-        renderTransactions(filtered);
+        // const type = document.getElementById("transactionTypeFilter").value;
+        //
+        // const baseUrl = /*[[@{/profile}]]*/ "";
+        //
+        // const url = new URL(baseUrl);
+        // url.searchParams.set("activeTab", "wallet");
+        //
+        // if (selectedStartDate) url.searchParams.set("fromDate", selectedStartDate);
+        // if (selectedEndDate) url.searchParams.set("toDate", selectedEndDate);
+        //
+        //
+        // if (type && type !== "-1") url.searchParams.set("transactionType", type);
+        //
+        // window.location.href = url;
     }
 
     function clearTransactionFilters() {
