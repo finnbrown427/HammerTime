@@ -170,7 +170,7 @@
                 <h3>My Subscribers:</h3>
                 <div class="row">
                     <div th:each="subscriber : ${account.subscribers}" th:if="${!subscriber.isPrivate}" class="col-12 col-md-4 ">
-                        <a  th:href="@{/profile/{id}(id=${subscriber.id}, fromPage='profile')}"
+                        <a  th:href="@{/publicProfile/{id}(id=${subscriber.id}, fromPage='profile')}"
                            style="text-decoration: none; color: inherit;">
                             <div class="card shadow-sm g-3 mb-3">
                                 <div class="profile-header mb-4">
@@ -193,7 +193,7 @@
                 <h3>I'm Subscribed To:</h3>
                 <div class="row">
                     <div th:each="subscribed : ${account.subscribedAccounts}" th:if="${!subscribed.isPrivate}"  class="col-12 col-md-4 ">
-                        <a th:href="@{/profile/{id}(id=${subscribed.id}, fromPage='profile')}"
+                        <a th:href="@{/publicProfile/{id}(id=${subscribed.id}, fromPage='profile')}"
                            style="text-decoration: none; color: inherit;">
                             <div class="card shadow-sm g-3 mb-3">
                                 <div class="profile-header mb-4">
