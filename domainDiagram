@@ -2,81 +2,164 @@
 
 hide empty methods
 
-class Account{
--id
--email
--fname
--lname
--createdTimestamp
--password
--confirmationCode
--resetPasswordToken
--confirmed
--accountRoles
--profilePicture
--renovationRecords
--address
+class Account {
+  - id : Long
+  - email : String
+  - fname : String
+  - lname : String
+  - createdTimestamp : LocalDateTime
+  - password : String
+  - confirmationCode : String
+  - resetPasswordToken : String
+  - confirmed : boolean
+  - username : String
+  - profilePicture : String
+  - isPrivate : boolean
+  - walletBalance : int
+  - isMock : boolean
+
+  -- Relationships --
+  - accountRoles : List<Authority>
+  - renovationRecords : List<RenovationRecord>
+  - subscribers : List<Account>
+  - subscribedAccounts : List<Account>
+  - streams : List<Livestream>
+  - transactions : List<Transaction>
+  - address : Address
 }
 
 class Address {
--id
--streetAddress
--suburb
--city
--postcode
--country
--account
--renovationRecord
+  - id : Long
+  - streetAddress : String
+  - suburb : String
+  - city : String
+  - postcode : String
+  - country : String
+
+  -- Relationships --
+  - account : Account
+  - renovationRecord : RenovationRecord
 }
 
-class Authority{
--id
--account
--role
+class Authority {
+  - id : Long
+  - role : String
+
+  -- Relationships --
+  - account : Account
 }
 
-class Tag{
--id
--name
--List: RenovationRecord
+class Tag {
+  - id : Long
+  - name : String
+
+  -- Relationships --
+  - renovationRecords : List<RenovationRecord>
 }
 
-class RenovationRecord{
--id
--name
--renovationDescription
--List: Room
--createdTimestamp
--account
--List: Task
--address
+class RenovationRecord {
+  - id : Long
+  - name : String
+  - renovationDescription : String
+  - createdTimestamp : LocalDateTime
+  - isPublic : Boolean
+
+  -- Relationships --
+  - rooms : List<Room>
+  - tasks : List<Task>
+  - tags : List<Tag>
+  - streams : List<Livestream>
+  - account : Account
+  - address : Address
 }
 
-class Room{
--id
--name
--renovationRecord
--tasks
+class Room {
+  - id : Long
+  - name : String
+
+  -- Relationships --
+  - renovationRecord : RenovationRecord
+  - tasks : List<Task>
 }
 
-class Task{
--id
--name
--description
--date
--rooms
--renovationRecord
+class Task {
+  - id : Long
+  - name : String
+  - description : String
+  - date : LocalDate
+  - icon : String
+  - isDefaultIcon : boolean
+
+  -- Relationships --
+  - rooms : List<Room>
+  - renovationRecord : RenovationRecord
+  - livestreams : List<Livestream>
 }
 
-'Task -[hidden] Room
+class ChatMessage {
+  - id : Long
+  - content : String
+  - createdAt : LocalDateTime
+  - donation : boolean
 
-RenovationRecord "1...*" ---"0...5    " Tag
-Account "1   "---"0...1" Address
-Account "1"---"0...*" Authority
-Account "1"---"0...*"RenovationRecord
-RenovationRecord "1"---"0...*" Room
-RenovationRecord "1"---"0...1" Address
-RenovationRecord "1"---"0..." Task
-Task "1..."--right-- "0.." Room
+  -- Relationships --
+  - livestream : Livestream
+  - sender : Account
+}
+
+class Livestream {
+  - id : Long
+  - streamTitle : String
+  - streamDescription : String
+  - streamGenre : String
+  - startTime : Long
+  - isActive : LivestreamState
+  - mockFilePath : String
+  - thumbnailPath : String
+  - isMockData : boolean
+  - streamTabOpen : boolean
+  - timeOfPause : Long
+  - donationsEnabled : boolean
+  - isErrored : boolean
+
+  -- Relationships --
+  - renovationRecord : RenovationRecord
+  - account : Account
+  - tasks : List<Task>
+  - messages : List<ChatMessage>
+}
+
+class Transaction {
+  - id : long
+  - amount : Long
+  - date : String
+  - time : String
+  - type : TransactionType
+  - username : String
+  - message : String
+  - transactionDateTime : LocalDateTime
+
+  -- Relationships --
+  - account : Account
+}
+
+Account "1" --- "0..1" Address : has >
+Account "1" --- "0..*" Authority : has >
+Account "1" --- "0..*" RenovationRecord : owns >
+Account "1" --- "0..*" Transaction : has >
+Account "1" --- "0..*" Livestream : creates >
+Account "1" --- "0..*" ChatMessage : sends >
+Account "0..*" --- "0..*" Account : subscribers/subscribedAccounts
+
+RenovationRecord "1" --- "0..*" Room : contains >
+RenovationRecord "1" --- "0..*" Task : has >
+RenovationRecord "0..*" --- "0..5" Tag : tagged with >
+RenovationRecord "1" --- "0..1" Address : located at >
+RenovationRecord "1" --- "0..*" Livestream : featured in >
+
+Task "0..*" --- "0..*" Room : assigned to >
+Task "0..*" --- "0..*" Livestream : featured in >
+
+Livestream "1" --- "0..*" ChatMessage : contains >
 
 @enduml
