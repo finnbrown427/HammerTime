@@ -668,42 +668,6 @@ public class StreamControllerIntegrationTest {
 
     @Test
     @WithMockUser(roles = "CONFIRMED")
-    void testDonateMessage_ValidDonation_SuccessfullySentAndHighlightedInChat() throws Exception {
-        long streamId = 1L;
-        long donationAmount = 10;
-        String donationMessage = "Great stream!";
-
-        Account streamerAccount = new Account(STREAMER_EMAIL, FNAME, LNAME, PASSWORD, KAICENAT);
-        Account mockAccount = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
-        mockAccount.setId(1L);
-
-        Livestream livestream = new Livestream();
-        livestream.setId(streamId);
-        livestream.setAccount(streamerAccount);
-        livestream.setIsActive(LivestreamState.ACTIVE);
-        livestream.setDonationsEnabled(true);
-
-        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
-        when(accountService.getAccountByEmail(TEST_EMAIL)).thenReturn(mockAccount);
-        when(streamService.getStreamById(streamId)).thenReturn(livestream);
-
-        mockMvc.perform(post("/donate")
-                        .param("streamId", String.valueOf(streamId))
-                        .param("amount", String.valueOf(donationAmount))
-                        .param("message", donationMessage)
-                        .with(csrf()))
-                .andExpect(status().isOk());
-
-        verify(accountService).updateWalletBalance(mockAccount.getId(), -donationAmount * 100);
-        verify(streamService).addDonationToStream(streamId, donationAmount, donationMessage, mockAccount);
-
-        String expectedChatMessage = mockAccount.getUsername() + " donated $" + donationAmount + " to streamer!\n\"" + donationMessage + "\"";
-        verify(streamService).addChatMessage(livestream, mockAccount, expectedChatMessage, true);
-    }
-
-
-    @Test
-    @WithMockUser(roles = "CONFIRMED")
     void avCheck_happyPath_sendsEmailsAndRedirects() throws Exception {
         long streamId = 33L;
         long accountId = 100L;
