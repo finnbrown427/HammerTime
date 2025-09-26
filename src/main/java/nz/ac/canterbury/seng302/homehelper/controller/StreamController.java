@@ -117,7 +117,7 @@ public class StreamController {
         }
 
         model.addAttribute("publicRecords", renovationRecordService.getPublicRecordsByAccountId(accountId));
-
+        model.addAttribute("selectedTaskIds", Collections.emptyList());
         model.addAttribute("genres", genres);
         return "startLivestreamPage";
     }
