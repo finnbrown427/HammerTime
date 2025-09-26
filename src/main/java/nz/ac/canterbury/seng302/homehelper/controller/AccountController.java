@@ -562,6 +562,8 @@ public class AccountController {
                     .collect(Collectors.toList()));
         }
 
+        model.addAttribute("fromDate", transactionService.padDateString(fromDate));
+        model.addAttribute("toDate", transactionService.padDateString(toDate));
         model.addAttribute("transactionTypes", TransactionType.values());
         model.addAttribute("transactionType", transactionType);
         model.addAttribute("account", account);
