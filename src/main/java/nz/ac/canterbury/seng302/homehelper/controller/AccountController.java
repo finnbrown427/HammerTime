@@ -605,7 +605,7 @@ public class AccountController {
      * @return profile page
      */
     @GetMapping("/publicProfile/{id}")
-    public String openPublicProfilePage(Model model, @PathVariable Long id, @RequestParam String fromPage) {
+    public String openPublicProfilePage(Model model, @PathVariable Long id, @RequestParam String fromPage, @RequestParam(required = false) String activeTab) {
         logger.info("GET /publicProfilePage/{id}");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")) {
@@ -628,6 +628,12 @@ public class AccountController {
         }
         if (viewingAccount.getIsPrivate()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "You do not have permission to view this profile");
+        }
+
+        if (activeTab != null) {
+            model.addAttribute("activeTab", activeTab);
+        } else {
+            model.addAttribute("activeTab", "");
         }
 
         model.addAttribute("fromPage", fromPage);
