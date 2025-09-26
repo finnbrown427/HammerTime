@@ -21,6 +21,8 @@ public interface StreamRepository extends CrudRepository<Livestream, Long> {
 
     Optional<Livestream> findByAccount_Id(long accountId);
 
+    List<Livestream> findAllByAccount_Id(long accountId);
+
     int countByIsMockData(boolean isMockData);
 
     @Query("SELECT l from Livestream l WHERE l.streamGenre = :genre AND l.isActive != " +
@@ -28,4 +30,5 @@ public interface StreamRepository extends CrudRepository<Livestream, Long> {
     Page<Livestream> findAllGenreSpecificStreams(@Param("genre") String genre, Pageable pageable);
 
     boolean existsByIdAndIsActive(long id, LivestreamState isActive);
+
 }

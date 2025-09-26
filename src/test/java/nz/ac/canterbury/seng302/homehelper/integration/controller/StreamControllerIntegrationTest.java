@@ -46,10 +46,12 @@ public class StreamControllerIntegrationTest {
     private static final String EMPTY_INPUT = "";
 
     private static final String TEST_EMAIL = "test@example.com";
+    private static final String STREAMER_EMAIL = "streamer@example.com";
     public static final String FNAME = "bob";
     public static final String LNAME = "bobson";
     public static final String PASSWORD = "password";
     public static final String USERNAME = "test";
+    public static final String KAICENAT = "kai";
     public static final String TITLE = "Test";
     public static final String DESCRIPTION = "This is a test livestream for renovation records.";
     public static final String GENRE = "Other";
@@ -71,6 +73,8 @@ public class StreamControllerIntegrationTest {
     @MockBean private AuthenticationService authenticationService;
 
     @MockBean private EmailService emailService;
+
+    @MockBean private TransactionService transactionService;
 
     @Autowired
     private StreamController streamController;
@@ -307,7 +311,7 @@ public class StreamControllerIntegrationTest {
                         .param("streamId", String.valueOf(streamId))
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/main"));
+                .andExpect(redirectedUrl("/discoverLivestream"));
     }
 
     @Test
@@ -325,7 +329,7 @@ public class StreamControllerIntegrationTest {
                         .session(session)
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/main"));
+                .andExpect(redirectedUrl("/discoverLivestream"));
 
         assertEquals("Recording stopped successfully.", session.getAttribute("mainBannerMessage"));
 
@@ -407,7 +411,7 @@ public class StreamControllerIntegrationTest {
 
         Map<String, List<Livestream>> genreStreams = (Map<String, List<Livestream>>) result.getModelAndView().getModel().get("genreStreams");
 
-        assertEquals(11, genreStreams.size());
+        assertEquals(12, genreStreams.size());
         assertTrue(genreStreams.values().stream().allMatch(List::isEmpty));
     }
 
@@ -436,7 +440,7 @@ public class StreamControllerIntegrationTest {
 
         Map<String, List<Livestream>> genreStreams = (Map<String, List<Livestream>>) result.getModelAndView().getModel().get("genreStreams");
 
-        assertEquals(11, genreStreams.size());
+        assertEquals(12, genreStreams.size());
         assertTrue(genreStreams.values().stream().anyMatch(list -> list.size() == 1));
     }
 
@@ -688,6 +692,42 @@ public class StreamControllerIntegrationTest {
 
         verify(streamService, times(1)).addChatMessage(eq(livestream), eq(account), eq(message));
     }
+
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
+    void testDonateMessage_ValidDonation_SuccessfullySentAndHighlightedInChat() throws Exception {
+        long streamId = 1L;
+        long donationAmount = 10;
+        String donationMessage = "Great stream!";
+
+        Account streamerAccount = new Account(STREAMER_EMAIL, FNAME, LNAME, PASSWORD, KAICENAT);
+        Account mockAccount = new Account(TEST_EMAIL, FNAME, LNAME, PASSWORD, USERNAME);
+        mockAccount.setId(1L);
+
+        Livestream livestream = new Livestream();
+        livestream.setId(streamId);
+        livestream.setAccount(streamerAccount);
+        livestream.setIsActive(LivestreamState.ACTIVE);
+        livestream.setDonationsEnabled(true);
+
+        when(accountService.getCurrentUserEmail()).thenReturn(TEST_EMAIL);
+        when(accountService.getAccountByEmail(TEST_EMAIL)).thenReturn(mockAccount);
+        when(streamService.getStreamById(streamId)).thenReturn(livestream);
+
+        mockMvc.perform(post("/donate")
+                        .param("streamId", String.valueOf(streamId))
+                        .param("amount", String.valueOf(donationAmount))
+                        .param("message", donationMessage)
+                        .with(csrf()))
+                .andExpect(status().isOk());
+
+        verify(accountService).updateWalletBalance(mockAccount.getId(), -donationAmount * 100);
+        verify(streamService).addDonationToStream(streamId, donationAmount, donationMessage, mockAccount);
+
+        String expectedChatMessage = mockAccount.getUsername() + " donated $" + donationAmount + " to streamer! \n\"" + donationMessage + "\"";
+        verify(streamService).addChatMessage(livestream, mockAccount, expectedChatMessage, true);
+    }
+
 
     @Test
     @WithMockUser(roles = "CONFIRMED")

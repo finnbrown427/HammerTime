@@ -781,9 +781,14 @@ public class RenovationFormController {
                 .buildAndExpand(id)
                 .toUriString();
 
-        for(Account subscriber : listOfSubscribers){
-            emailService.sendRenovationPublicEmail(subscriber.getEmail(),account.getUsername(),
-                    publicRecord, streamLink );
+        logger.info("Account is private: {}", account.getIsPrivate());
+        if (!account.getIsPrivate()) {
+            for(Account subscriber : listOfSubscribers){
+                if (!subscriber.isMock()) {
+                    emailService.sendRenovationPublicEmail(subscriber.getEmail(),account.getUsername(),
+                            publicRecord, streamLink );
+                }
+            }
         }
         return ResponseEntity.noContent().build();
     }

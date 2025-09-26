@@ -133,12 +133,15 @@ public class AppStartupConfig implements ApplicationRunner {
     @Autowired
     private StreamService streamService;
 
+    @Autowired
+    private TransactionService transactionService;
+
     @Override
     public void run(ApplicationArguments args) {
-        Account account1 = addDefaultAccount("john@example.com", "john", "j", "P4$$word", "ROLE_CONFIRMED", "johnnyboy88", null);
+        Account account1 = addDefaultAccount("john@example.com", "john", "j", "P4$$word", "ROLE_CONFIRMED", "johnnyboy88", null, false);
         account1.setWalletBalance(10000);
-        Account account2 = addDefaultAccount("jane@example.com", "jane", "j", "P4$$word", "ROLE_CONFIRMED", "janesmith99", null);
-        addDefaultAccount("bob@example.com", "bob", "b", "P4$$word", "ROLE_UNCONFIRMED", "bobslayer44", null);
+        Account account2 = addDefaultAccount("jane@example.com", "jane", "j", "P4$$word", "ROLE_CONFIRMED", "janesmith99", null, false);
+        addDefaultAccount("bob@example.com", "bob", "b", "P4$$word", "ROLE_UNCONFIRMED", "bobslayer44", null, false);
 
         addTestData(account1, false);
         addTestData(account2, false);
@@ -146,8 +149,9 @@ public class AppStartupConfig implements ApplicationRunner {
         addTestData(account2, true);
 
         initSubscriberAccounts(account1, account2);
+        initMockTransactions(account1, account2);
 
-        Account bigfootAccount = addDefaultAccount("big@foot.com", "Big", "Foot", "P4$$word", "ROLE_CONFIRMED", "bigfoot123", "/images/bigfoot.png");
+        Account bigfootAccount = addDefaultAccount("big@foot.com", "Big", "Foot", "P4$$word", "ROLE_CONFIRMED", "bigfoot123", "/images/bigfoot.png", true);
         addTestData(bigfootAccount, true);
         addSensicalStreamData(bigfootAccount);
     }
@@ -164,26 +168,127 @@ public class AppStartupConfig implements ApplicationRunner {
     public void initSubscriberAccounts(Account account1, Account account2) {
         List<Account> all = Stream.of(
                 account1, account2,
-                addDefaultAccount("alice@example.com","Alice","Brown","P4$$word","ROLE_CONFIRMED","aliceb23",null),
-                addDefaultAccount("bobbio@example.com","Bob","Miller","P4$$word","ROLE_CONFIRMED","bobmiller42",null),
-                addDefaultAccount("chris@example.com","Chris","Johnson","P4$$word","ROLE_CONFIRMED","chrisj77",null),
-                addDefaultAccount("david@example.com","David","Lee","P4$$word","ROLE_CONFIRMED","dlee33",null),
-                addDefaultAccount("ella@example.com","Ella","Taylor","P4$$word","ROLE_CONFIRMED","ellat98",null),
-                addDefaultAccount("frank@example.com","Frank","Anderson","P4$$word","ROLE_CONFIRMED","frankyA12",null),
-                addDefaultAccount("grace@example.com","Grace","Moore","P4$$word","ROLE_CONFIRMED","gracemoore9",null),
-                addDefaultAccount("harry@example.com","Harry","King","P4$$word","ROLE_CONFIRMED","hking44",null),
-                addDefaultAccount("isla@example.com","Isla","Young","P4$$word","ROLE_CONFIRMED","islayy",null),
-                addDefaultAccount("jack@example.com","Jack","Walker","P4$$word","ROLE_CONFIRMED","jackwalk88",null),
-                addDefaultAccount("kate@example.com","Kate","Hall","P4$$word","ROLE_CONFIRMED","katiehall11",null),
-                addDefaultAccount("liam@example.com","Liam","Harris","P4$$word","ROLE_CONFIRMED","liamh22",null),
-                addDefaultAccount("mia@example.com","Mia","Nelson","P4$$word","ROLE_CONFIRMED","mianelson01",null),
-                addDefaultAccount("noah@example.com","Noah","Baker","P4$$word","ROLE_CONFIRMED","noahb55",null),
-                addDefaultAccount("olivia@example.com","Olivia","Scott","P4$$word","ROLE_CONFIRMED","oliviasc99",null),
-                addDefaultAccount("paul@example.com","Paul","Adams","P4$$word","ROLE_CONFIRMED","pauladams31",null),
-                addDefaultAccount("quinn@example.com","Quinn","Mitchell","P4$$word","ROLE_CONFIRMED","quinnm8",null),
-                addDefaultAccount("ruby@example.com","Ruby","Campbell","P4$$word","ROLE_CONFIRMED","rubyc_73",null),
-                addDefaultAccount("sam@example.com","Sam","Wright","P4$$word","ROLE_CONFIRMED","samwrightx",null),
-                addDefaultAccount("tina@example.com","Tina","Stewart","P4$$word","ROLE_CONFIRMED","tinastew4",null)
+                addDefaultAccount("alice@example.com","Alice","Brown","P4$$word","ROLE_CONFIRMED","aliceb23",
+                        "/images/example_stream_thumbnails/Bigfoot_Arrested_at_Airport_Sings.png", true),
+                addDefaultAccount("bobbio@example.com","Bob","Miller","P4$$word","ROLE_CONFIRMED","bobmiller42",
+                        "/images/example_stream_thumbnails/Bigfoot_Clocking.png", true),
+                addDefaultAccount("chris@example.com","Chris","Johnson","P4$$word","ROLE_CONFIRMED","chrisj77",
+                        "/images/example_stream_thumbnails/Bigfoot_Coders_Only_Plans_Spike.png", true),
+                addDefaultAccount("david@example.com","David","Lee","P4$$word","ROLE_CONFIRMED","dlee33",
+                        "/images/example_stream_thumbnails/Bigfoot_Budget.png", true),
+                addDefaultAccount("ella@example.com","Ella","Taylor","P4$$word","ROLE_CONFIRMED","ellat98",
+                        "/images/example_stream_thumbnails/Bigfoot_DIY.png", true),
+                addDefaultAccount("frank@example.com","Frank","Anderson","P4$$word","ROLE_CONFIRMED","frankyA12",
+                        "/images/example_stream_thumbnails/Bigfoot_Chatting.png", true),
+                addDefaultAccount("grace@example.com","Grace","Moore","P4$$word","ROLE_CONFIRMED","gracemoore9",
+                        "/images/example_stream_thumbnails/Bigfoot_DIY_2.png", true),
+                addDefaultAccount("harry@example.com","Harry","King","P4$$word","ROLE_CONFIRMED","hking44",
+                        "/images/example_stream_thumbnails/Bigfoot_DIY_3.png", true),
+                addDefaultAccount("isla@example.com","Isla","Young","P4$$word","ROLE_CONFIRMED","islayy",
+                        "/images/example_stream_thumbnails/Bigfoot_DIY_4.png", true),
+                addDefaultAccount("jack@example.com","Jack","Walker","P4$$word","ROLE_CONFIRMED","jackwalk88",
+                        "/images/example_stream_thumbnails/Bigfoot_EEFFOC.png", true),
+                addDefaultAccount("kate@example.com","Kate","Hall","P4$$word","ROLE_CONFIRMED","katiehall11",
+                        "/images/example_stream_thumbnails/Bigfoot_HeSaid.png", true),
+                addDefaultAccount("liam@example.com","Liam","Harris","P4$$word","ROLE_CONFIRMED","liamh22",
+                        "/images/example_stream_thumbnails/Bigfoot_Hosts_Podcast_Roasts_Guest.png", true),
+                addDefaultAccount("mia@example.com","Mia","Nelson","P4$$word","ROLE_CONFIRMED","mianelson01",
+                        "/images/example_stream_thumbnails/Bigfoot_Material_Spotlight.png", true),
+                addDefaultAccount("noah@example.com","Noah","Baker","P4$$word","ROLE_CONFIRMED","noahb55",
+                        "/images/example_stream_thumbnails/Bigfoot_Hosts_Yeti_Podcast.png", true),
+                addDefaultAccount("olivia@example.com","Olivia","Scott","P4$$word","ROLE_CONFIRMED","oliviasc99",
+                        "/images/example_stream_thumbnails/Bigfoot_Livestream_Mute_Confusion.png", true),
+                addDefaultAccount("paul@example.com","Paul","Adams","P4$$word","ROLE_CONFIRMED","pauladams31",
+                        "/images/example_stream_thumbnails/Bigfoot_NeedSumMilk.png", true),
+                addDefaultAccount("quinn@example.com","Quinn","Mitchell","P4$$word","ROLE_CONFIRMED","quinnm8",
+                        "/images/example_stream_thumbnails/Bigfoot_Prefers_Claude_Over_Gemini.png", true),
+                addDefaultAccount("ruby@example.com","Ruby","Campbell","P4$$word","ROLE_CONFIRMED","rubyc_73",
+                        "/images/example_stream_thumbnails/Bigfoot_RightBehindMe.png", true),
+                addDefaultAccount("sam@example.com","Sam","Wright","P4$$word","ROLE_CONFIRMED","samwrightx",
+                        "/images/example_stream_thumbnails/Bigfoot_s_HTML_Frustration.png", true),
+                addDefaultAccount("tina@example.com","Tina","Stewart","P4$$word","ROLE_CONFIRMED","tinastew4",
+                        "/images/example_stream_thumbnails/Bigfoot_s_Leaky_Hallway_Rant.png", true),
+                addDefaultAccount("aaron@example.com","Aaron","Reed","P4$$word","ROLE_CONFIRMED","aaronreed7", null, true),
+                addDefaultAccount("brianna@example.com","Brianna","Cole","P4$$word","ROLE_CONFIRMED","briannacole", null, true),
+                addDefaultAccount("chloe@example.com","Chloe","Ng","P4$$word","ROLE_CONFIRMED","chloeng", null, true),
+                addDefaultAccount("daniel@example.com","Daniel","Turner","P4$$word","ROLE_CONFIRMED","danturner90", null, true),
+                addDefaultAccount("emma@example.com","Emma","Lewis","P4$$word","ROLE_CONFIRMED","emmalewis", null, true),
+                addDefaultAccount("frank@example.com","Frank","Young","P4$$word","ROLE_CONFIRMED","franky1", null, true),
+                addDefaultAccount("victor@example.com","Victor","Hayes","P4$$word","ROLE_CONFIRMED","victorhayes", null, true),
+                addDefaultAccount("wendy@example.com","Wendy","Park","P4$$word","ROLE_CONFIRMED","wendypark", null, true),
+                addDefaultAccount("xavier@example.com","Xavier","Lopez","P4$$word","ROLE_CONFIRMED","xlopez", null, true),
+                addDefaultAccount("yasmine@example.com","Yasmine","Khan","P4$$word","ROLE_CONFIRMED","yasminek", null, true),
+                addDefaultAccount("zach@example.com","Zach","Morris","P4$$word","ROLE_CONFIRMED","zachmorris", null, true),
+                addDefaultAccount("oliver@example.com","Oliver","Frost","P4$$word","ROLE_CONFIRMED","oliverfrost", null, true),
+                addDefaultAccount("peter@example.com","Peter","Griffin","P4$$word","ROLE_CONFIRMED","petergriff77", null, true),
+                addDefaultAccount("sophie@example.com","Sophie","Evans","P4$$word","ROLE_CONFIRMED","sophieev99", null, true),
+                addDefaultAccount("lucas@example.com","Lucas","Nguyen","P4$$word","ROLE_CONFIRMED","lucasng13", null, true),
+                addDefaultAccount("hannah@example.com","Hannah","Bell","P4$$word","ROLE_CONFIRMED","hannahbell", null, true),
+                addDefaultAccount("ethan@example.com","Ethan","Clark","P4$$word","ROLE_CONFIRMED","ethanclark8", null, true),
+                addDefaultAccount("zoe@example.com","Zoe","Murray","P4$$word","ROLE_CONFIRMED","zoemurray", null, true),
+                addDefaultAccount("mark@example.com","Mark","Gray","P4$$word","ROLE_CONFIRMED","markgrayx", null, true),
+                addDefaultAccount("nina@example.com","Nina","Hunt","P4$$word","ROLE_CONFIRMED","ninahunt9", null, true),
+                addDefaultAccount("brad@example.com","Brad","Hill","P4$$word","ROLE_CONFIRMED","bradhill23", null, true),
+                addDefaultAccount("claire@example.com","Claire","Wood","P4$$word","ROLE_CONFIRMED","clairewood", null, true),
+                addDefaultAccount("george@example.com","George","Ward","P4$$word","ROLE_CONFIRMED","georgeward1", null, true),
+                addDefaultAccount("ivy@example.com","Ivy","Stone","P4$$word","ROLE_CONFIRMED","ivystone88", null, true),
+                addDefaultAccount("kevin@example.com","Kevin","Fox","P4$$word","ROLE_CONFIRMED","kevinfox3", null, true),
+                addDefaultAccount("laura@example.com","Laura","Shaw","P4$$word","ROLE_CONFIRMED","laurashaw", null, true),
+                addDefaultAccount("max@example.com","Max","Coleman","P4$$word","ROLE_CONFIRMED","maxcoleman", null, true),
+                addDefaultAccount("nathan@example.com","Nathan","Price","P4$$word","ROLE_CONFIRMED","nateprice", null, true),
+                addDefaultAccount("olga@example.com","Olga","Diaz","P4$$word","ROLE_CONFIRMED","olgadiaz", null, true),
+                addDefaultAccount("paige@example.com","Paige","Fisher","P4$$word","ROLE_CONFIRMED","paigefish", null, true),
+                addDefaultAccount("rachel@example.com","Rachel","Lawson","P4$$word","ROLE_CONFIRMED","rachellaw", null, true),
+                addDefaultAccount("steve@example.com","Steve","Knight","P4$$word","ROLE_CONFIRMED","steveknight", null, true),
+                addDefaultAccount("terry@example.com","Terry","Bishop","P4$$word","ROLE_CONFIRMED","terryb99", null, true),
+                addDefaultAccount("ursula@example.com","Ursula","Sharp","P4$$word","ROLE_CONFIRMED","ursulasharp", null, true),
+                addDefaultAccount("victoria@example.com","Victoria","Lane","P4$$word","ROLE_CONFIRMED","victorial", null, true),
+                addDefaultAccount("will@example.com","Will","Dixon","P4$$word","ROLE_CONFIRMED","willdixon", null, true),
+                addDefaultAccount("xena@example.com","Xena","Abbott","P4$$word","ROLE_CONFIRMED","xenaabbott", null, true),
+                addDefaultAccount("yasmin@example.com","Yasmin","Craig","P4$$word","ROLE_CONFIRMED","yasminc", null, true),
+                addDefaultAccount("zeke@example.com","Zeke","Baldwin","P4$$word","ROLE_CONFIRMED","zekebald", null, true),
+                addDefaultAccount("mason@example.com","Mason","Knight","P4$$word","ROLE_CONFIRMED","masonk", null, true),
+                addDefaultAccount("julia@example.com","Julia","Dawson","P4$$word","ROLE_CONFIRMED","juliadawson", null, true),
+                addDefaultAccount("felix@example.com","Felix","Sims","P4$$word","ROLE_CONFIRMED","felixsims", null, true),
+                addDefaultAccount("adrian@example.com","Adrian","Ford","P4$$word","ROLE_CONFIRMED","adrianford", null, true),
+                addDefaultAccount("bella@example.com","Bella","Hart","P4$$word","ROLE_CONFIRMED","bellahart", null, true),
+                addDefaultAccount("carter@example.com","Carter","Reeves","P4$$word","ROLE_CONFIRMED","carterreeves", null, true),
+                addDefaultAccount("daisy@example.com","Daisy","Sutton","P4$$word","ROLE_CONFIRMED","daisysutton", null, true),
+                addDefaultAccount("elliot@example.com","Elliot","West","P4$$word","ROLE_CONFIRMED","elliotwest", null, true),
+                addDefaultAccount("faith@example.com","Faith","Owen","P4$$word","ROLE_CONFIRMED","faithowen", null, true),
+                addDefaultAccount("gavin@example.com","Gavin","Burke","P4$$word","ROLE_CONFIRMED","gavinburke", null, true),
+                addDefaultAccount("hazel@example.com","Hazel","Rhodes","P4$$word","ROLE_CONFIRMED","hazelrhodes", null, true),
+                addDefaultAccount("ian@example.com","Ian","Walsh","P4$$word","ROLE_CONFIRMED","ianwalsh", null, true),
+                addDefaultAccount("jasmine@example.com","Jasmine","Perry","P4$$word","ROLE_CONFIRMED","jasmineperry", null, true),
+                addDefaultAccount("kyle@example.com","Kyle","Douglas","P4$$word","ROLE_CONFIRMED","kyledouglas", null, true),
+                addDefaultAccount("leah@example.com","Leah","Fleming","P4$$word","ROLE_CONFIRMED","leahfleming", null, true),
+                addDefaultAccount("maria@example.com","Maria","Chapman","P4$$word","ROLE_CONFIRMED","mariachap", null, true),
+                addDefaultAccount("nora@example.com","Nora","Sanders","P4$$word","ROLE_CONFIRMED","norasanders", null, true),
+                addDefaultAccount("oscar@example.com","Oscar","Reid","P4$$word","ROLE_CONFIRMED","oscarreid", null, true),
+                addDefaultAccount("piper@example.com","Piper","Austin","P4$$word","ROLE_CONFIRMED","piperaustin", null, true),
+                addDefaultAccount("ryan@example.com","Ryan","Stevens","P4$$word","ROLE_CONFIRMED","ryanstevens", null, true),
+                addDefaultAccount("scarlett@example.com","Scarlett","Dean","P4$$word","ROLE_CONFIRMED","scarlettdean", null, true),
+                addDefaultAccount("tyler@example.com","Tyler","Poole","P4$$word","ROLE_CONFIRMED","tylerpoole", null, true),
+                addDefaultAccount("violet@example.com","Violet","Banks","P4$$word","ROLE_CONFIRMED","violetbanks", null, true),
+                addDefaultAccount("alfie@example.com","Alfie","Parker","P4$$word","ROLE_CONFIRMED","alfieparker", null, true),
+                addDefaultAccount("beatrice@example.com","Beatrice","Reed","P4$$word","ROLE_CONFIRMED","beareed", null, true),
+                addDefaultAccount("caleb@example.com","Caleb","Knight","P4$$word","ROLE_CONFIRMED","calebk", null, true),
+                addDefaultAccount("delilah@example.com","Delilah","Foster","P4$$word","ROLE_CONFIRMED","delilahf", null, true),
+                addDefaultAccount("edward@example.com","Edward","Moss","P4$$word","ROLE_CONFIRMED","edmoss", null, true),
+                addDefaultAccount("frida@example.com","Frida","Quinn","P4$$word","ROLE_CONFIRMED","fridaq", null, true),
+                addDefaultAccount("gabriel@example.com","Gabriel","Snow","P4$$word","ROLE_CONFIRMED","gabesnow", null, true),
+                addDefaultAccount("harriet@example.com","Harriet","Coleman","P4$$word","ROLE_CONFIRMED","harrietc", null, true),
+                addDefaultAccount("isaac@example.com","Isaac","Barrett","P4$$word","ROLE_CONFIRMED","isaacb", null, true),
+                addDefaultAccount("josh@example.com","Josh","Nolan","P4$$word","ROLE_CONFIRMED","joshnolan", null, true),
+                addDefaultAccount("katie@example.com","Katie","Sharp","P4$$word","ROLE_CONFIRMED","katiesharp", null, true),
+                addDefaultAccount("louis@example.com","Louis","Bennett","P4$$word","ROLE_CONFIRMED","louisb", null, true),
+                addDefaultAccount("maggie@example.com","Maggie","Pearce","P4$$word","ROLE_CONFIRMED","maggiep", null, true),
+                addDefaultAccount("niko@example.com","Niko","Fraser","P4$$word","ROLE_CONFIRMED","nikof", null, true),
+                addDefaultAccount("opal@example.com","Opal","Vaughn","P4$$word","ROLE_CONFIRMED","opalv", null, true),
+                addDefaultAccount("phoebe@example.com","Phoebe","Blake","P4$$word","ROLE_CONFIRMED","phoebeb", null, true),
+                addDefaultAccount("quentin@example.com","Quentin","Rhodes","P4$$word","ROLE_CONFIRMED","quentinr", null, true),
+                addDefaultAccount("rosie@example.com","Rosie","Ellis","P4$$word","ROLE_CONFIRMED","rosiee", null, true),
+                addDefaultAccount("sebastian@example.com","Sebastian","Long","P4$$word","ROLE_CONFIRMED","seblong", null, true)
         ).filter(Objects::nonNull).toList();
 
         all.forEach(a -> a.setIsPrivate(false));
@@ -223,6 +328,39 @@ public class AppStartupConfig implements ApplicationRunner {
         }
     }
 
+    public void initMockTransactions(Account account1, Account account2) {
+        Account user = account1 != null ? account1 : accountService.getAccountByEmail("john@example.com");
+        Account other = account2 != null ? account2 : accountService.getAccountByEmail("jane@example.com");
+
+        if (user == null || other == null) {
+            logger.warn("Default accounts not available, skipping mock transactions");
+            return;
+        }
+
+        createMockTransactions(user, other);
+    }
+
+    /**
+     * A temporary method to create mock transactions to display on the html for visual debugging
+     * @param userAccount the current user's account
+     * @param other another account just for creating these transactions
+     */
+    public void createMockTransactions(Account userAccount, Account other) {
+        transactionService.makeTopUpTransaction(userAccount, 15000L);
+        transactionService.makeTopUpTransaction(userAccount, 25000L);
+
+        transactionService.makeDonationTransaction(userAccount, other, 65L, "You deserve it!");
+        transactionService.makeDonationTransaction(userAccount, other, 105L, "You rock!!");
+        transactionService.makeDonationTransaction(other, userAccount, 1000L, "You love it!");
+        transactionService.makeDonationTransaction(other, userAccount, 45L, "Keep it up!");
+        transactionService.makeDonationTransaction(other, userAccount, 75L, "Amazing!");
+
+        transactionService.makeTopUpTransaction(userAccount, 40L);
+        transactionService.makeTopUpTransaction(other, 60L);
+
+        transactionService.makeDonationTransaction(userAccount, other, 85L, "Thank you for your generous support and contribution. Your donation helps us continue our mission to make a positive impact in the community and support those in need. We truly appreciate your kindness and commitment to our cause. Together, we can accomplish great things and bring hope to many.");
+        transactionService.makeDonationTransaction(other, userAccount, 55L, "Much appreciated!");
+    }
 
     /**
      * Adds mock livestream data for testing purposes.
@@ -434,11 +572,12 @@ public class AppStartupConfig implements ApplicationRunner {
      * @param role role to assign to the account
      * @param username username to use
      * @param profilePictureUrl profile picture URL to use, can be null
+     * @param shouldBeMock whether this account is a mock account for demo purposes
      * @return the created Account object, or null if the account already exists
      */
-    private Account addDefaultAccount(String email, String firstName, String lastName, String password, String role, String username, String profilePictureUrl) {
+    private Account addDefaultAccount(String email, String firstName, String lastName, String password, String role, String username, String profilePictureUrl, boolean shouldBeMock) {
         if (!accountService.accountExists(email)) {
-            Account account = new Account(email, firstName, lastName, password, username);
+            Account account = new Account(email, firstName, lastName, password, username, shouldBeMock);
             account.grantAuthority(role);
             account.setIsPrivate(false);
             if (profilePictureUrl != null) {

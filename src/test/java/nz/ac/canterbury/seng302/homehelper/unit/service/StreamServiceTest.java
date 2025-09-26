@@ -133,15 +133,7 @@ public class StreamServiceTest {
         streamService.endStream(1L);
 
         Mockito.verify(notifierSpy, times(1)).handleEndStream(stream.getId());
-        Mockito.verify(streamRepositorySpy, Mockito.times(1)).delete(stream);
-    }
-
-    @Test
-    void testEndStream_invalidStreamId_StreamNotDeleted() {
-        when(streamRepositorySpy.findById(1L)).thenReturn(Optional.empty());
-        streamService.endStream(1L);
-        Mockito.verify(notifierSpy, times(0)).handleEndStream(anyLong());
-        Mockito.verify(streamRepositorySpy, Mockito.times(0)).delete(any(Livestream.class));
+        Mockito.verify(streamRepositorySpy, Mockito.times(1)).deleteById(1L);
     }
 
     @Test
@@ -150,6 +142,7 @@ public class StreamServiceTest {
         stream.setId(1L);
         stream.setIsActive(LivestreamState.ACTIVE);
         when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
+        when(streamRepositorySpy.existsById(stream.getId())).thenReturn(true);
 
         streamService.pauseStream(stream);
 
@@ -166,6 +159,7 @@ public class StreamServiceTest {
         stream.setIsActive(LivestreamState.PAUSED);
         stream.setStartTime(timeSpentPaused);
         when(streamRepositorySpy.findById(1L)).thenReturn(Optional.of(stream));
+        when(streamRepositorySpy.existsById(stream.getId())).thenReturn(true);
 
         streamService.resumeStream(stream, timeSpentPaused);
 

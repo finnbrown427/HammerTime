@@ -29,13 +29,20 @@ public class ChatMessage {
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "donation")
+    private boolean donation;
+
     public ChatMessage() {}
 
     public ChatMessage(Livestream livestream, Account sender, String content) {
+        this(livestream, sender, content, false);
+    }
+    public ChatMessage(Livestream livestream, Account sender, String content, boolean donation) {
         this.livestream = livestream;
         this.sender = sender;
         this.content = content;
         this.createdAt = LocalDateTime.now();
+        this.donation = donation;
     }
 
     public Long getId() { return id; }
@@ -47,4 +54,6 @@ public class ChatMessage {
     public void setContent(String content) { this.content = content; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public boolean isDonation() { return donation; }
+    public void setDonation(boolean donation) { this.donation = donation; }
 }
