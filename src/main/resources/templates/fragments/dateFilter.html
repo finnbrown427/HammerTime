@@ -211,9 +211,9 @@
       endDate = date;
     }
 
-      document.getElementById('fromDate').value = startDate;
-      document.getElementById('toDate').value = endDate;
-
+    // Format dates as ISO strings for backend processing
+    document.getElementById('fromDate').value = startDate ? startDate.toISOString().split('T')[0] : '';
+    document.getElementById('toDate').value = endDate ? endDate.toISOString().split('T')[0] : '';
     updateDisplay();
   }
 

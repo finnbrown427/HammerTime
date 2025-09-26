@@ -7,8 +7,6 @@ import nz.ac.canterbury.seng302.homehelper.repository.TransactionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -32,17 +30,6 @@ public class TransactionService {
         this.transactionRepository = transactionRepository;
     }
 
-    public Date transformDate(String dateString) {
-        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
-        try {
-            Date date = dateFormat.parse(dateString);
-            return date;
-        }
-        catch (Exception ignored) {
-
-        }
-        return null;
-    }
     /**
      * A helper function to filter transactions by daterange and type
      * @param transactions list of all transactions
@@ -51,10 +38,31 @@ public class TransactionService {
      * @param transactionType type of transactions
      * @return a list of filtered transactions
      */
-    public List<Transaction> filter(List<Transaction> transactions, Date fromDate, Date toDate, Integer transactionType) {
+    public List<Transaction> filter(List<Transaction> transactions, String fromDate, String toDate, Integer transactionType) {
         List<Transaction> result = transactions;
-        if ((!Objects.equals(fromDate, "") && !Objects.equals(toDate, "")) && (fromDate != null && toDate != null)) {
-            result = result.stream().filter(t -> transformDate(t.getDate()).after(fromDate) && transformDate(t.getDate()).before(toDate)).collect(Collectors.toList());
+
+        DateTimeFormatter urlDateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        DateTimeFormatter databaseDateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+        if ((fromDate != null && !fromDate.isEmpty()) || (toDate != null && !toDate.isEmpty())) {
+            result = result.stream().filter(t -> {
+                LocalDate transactionDate = LocalDate.parse(t.getDate(), databaseDateFormatter);
+
+                boolean matchesFromDate = true;
+                boolean matchesToDate = true;
+
+                if (fromDate != null && !fromDate.isEmpty()) {
+                    LocalDate from = LocalDate.parse(fromDate, urlDateFormatter);
+                    matchesFromDate = !transactionDate.isBefore(from);
+                }
+
+                if (toDate != null && !toDate.isEmpty()) {
+                    LocalDate to = LocalDate.parse(toDate, urlDateFormatter);
+                    matchesToDate = !transactionDate.isAfter(to);
+                }
+
+                return matchesFromDate && matchesToDate;
+            }).collect(Collectors.toList());
         }
         if (transactionType != null) {
             result = result.stream().filter(t -> t.getType().getValue() == transactionType).collect(Collectors.toList());
