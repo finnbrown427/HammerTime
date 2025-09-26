@@ -73,10 +73,12 @@
             border-radius: 6px;
             font-weight: 500;
             transition: all 0.3s ease;
+            font-size: 0.9rem;
         }
 
         .filter-button:hover {
             background: linear-gradient(135deg, #9d4449, #7d3339);
+            color: white;
             transform: translateY(-1px);
         }
 
@@ -88,6 +90,7 @@
             border-radius: 6px;
             font-weight: 500;
             transition: all 0.3s ease;
+            font-size: 0.9rem;
         }
 
         .filter-clear-btn:hover {
@@ -109,6 +112,87 @@
             border: 1px solid #dee2e6;
             border-radius: 6px;
             background: white;
+        }
+
+        /* Dropdown icon styling */
+        .filter-section .collapse-header {
+            padding: 8px 0;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .filter-section .collapse-header:hover {
+            background-color: #f8f9fa;
+        }
+
+        .filter-section .collapse-header i {
+            color: #7d3339;
+            font-size: 0.9rem;
+        }
+
+        /* Mobile responsiveness for filter tab */
+        @media (max-width: 768px) {
+            .wallet-history-row {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .wallet-history-filter {
+                justify-content: center !important;
+            }
+
+            .filter-dropdown {
+                min-width: 300px;
+                max-width: 90vw;
+                left: 50% !important;
+                right: auto !important;
+                transform: translateX(-50%) !important;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .filter-dropdown {
+                min-width: 280px;
+                padding: 12px;
+                left: 50% !important;
+                right: auto !important;
+                transform: translateX(-50%) !important;
+            }
+
+            .filter-section h6 {
+                font-size: 0.95rem;
+            }
+
+            .calendar {
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Desktop positioning */
+        @media (min-width: 769px) {
+            .filter-dropdown {
+                right: 0 !important;
+                left: auto !important;
+                transform: none !important;
+            }
+        }
+
+        /* Transaction styling */
+        .transaction-type-label {
+            font-weight: bold !important;
+            text-transform: uppercase !important;
+        }
+
+        .transaction-date,
+        .transaction-time {
+            color: #7d3339 !important;
+            font-weight: bold !important;
+        }
+
+        .transaction-message {
+            color: #6c757d !important;
+            font-style: italic !important;
         }
     </style>
 </head>
@@ -298,84 +382,73 @@
 
             <div class="tab-pane fade" id="walletHistoryContent" role="tabpanel" aria-labelledby="wallet-history-tab" th:classappend="${activeTab} == 'wallet' ? ' show active' : ''">
                 <div class="row m-3 align-items-center wallet-history-row">
-                    <div class="col text-center">
+                    <div class="col-12 col-md-8 text-center text-md-start">
                         <h3 class="mb-0 wallet-history-title">Wallet History</h3>
                     </div>
 
-                    <div class="col-auto d-flex justify-content-end wallet-history-filter" style="z-index:10000;">
+                    <div class="col-12 col-md-4 d-flex justify-content-center justify-content-md-end wallet-history-filter mt-3 mt-md-0" style="z-index:10000;">
                         <form action="#" th:action="@{/profile}" method="get" id="filterForm">
-                            <div tabindex="0" class="dropdown">
-                                <button tabindex="0" class="btn filter-button dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <img style="height:20px; margin-right: 5px;" th:src="@{/images/filter.svg}" alt="filterIcon">
-                                    Filter
-                                </button>
-                                <ul class="dropdown-menu filter-dropdown" id="filter-dropdown-menu" aria-labelledby="filterDropdown">
-                                    <!-- Date Filter  -->
-                                    <li class="filter-section">
-                                        <h6>Filter by Date Range</h6>
-                                        <div class="date-display">
-                                            <small><strong>Start:</strong> <span id="filter-start-date">None</span></small><br>
-                                            <small><strong>End:</strong> <span id="filter-end-date">None</span></small>
+                        <div tabindex="0" class="dropdown">
+                            <button tabindex="0" class="btn btn-default btn-sm dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                <img style="height:25px" th:src="@{/images/filter.svg}" alt="filterIcon">
+                            </button>
+                            <ul class="dropdown-menu filter-dropdown" id="filter-dropdown-menu" aria-labelledby="filterDropdown">
+                                <!-- Date Filter  -->
+                                <li class="filter-section">
+                                    <div class="d-flex justify-content-between align-items-center collapse-header" data-bs-toggle="collapse" data-bs-target="#dateFilterCollapse" aria-expanded="false" style="cursor: pointer;">
+                                        <h6 class="mb-0">Filter by Date Range</h6>
+                                        <i class="fas fa-chevron-down" style="transition: transform 0.3s;"></i>
+                                    </div>
+                                    <div class="collapse" id="dateFilterCollapse">
+                                        <div class="mt-2">
+                                            <div class="date-display">
+                                                <small><strong>Start:</strong> <span id="filter-start-date">None</span></small><br>
+                                                <small><strong>End:</strong> <span id="filter-end-date">None</span></small>
+                                            </div>
+                                            <div th:insert="~{fragments/dateFilter.html :: dateFilter}" th:remove="tag"></div>
                                         </div>
-                                        <div th:insert="~{fragments/dateFilter.html :: dateFilter}" th:remove="tag"></div>
+                                    </div>
 
-                                        <input type="hidden" id="fromDate" name="fromDate" th:value="${fromDate}"/>
-                                        <input type="hidden" id="toDate" name="toDate" th:value="${toDate}"/>
+                                    <input type="hidden" id="fromDate" name="fromDate" th:value="${fromDate}"/>
+                                    <input type="hidden" id="toDate" name="toDate" th:value="${toDate}"/>
 
-                                        <input type="hidden" id="activeTab" name="activeTab" value="wallet"/>
-                                    </li>
+                                    <input type="hidden" id="activeTab" name="activeTab" value="wallet"/>
+                                </li>
 
-                                    <!-- Transaction Filter  -->
-                                    <li class="filter-section">
-                                        <h6>Filter by Transaction Type</h6>
-                                        <select id="transactionTypeFilter" class="form-select" aria-label="Filter by transaction type">
-                                            <option th:selected="${transactionType == null or transactionType == '-1'}" selected value="-1">All Types</option>
-                                            <option th:selected="${transactionType == '0'}" value="0">Top up</option>
-                                            <option th:selected="${transactionType == '1'}" value="1">Donation To</option>
-                                            <option th:selected="${transactionType == '2'}" value="2">Donation From</option>
-                                        </select>
-                                        <input type="hidden" id="transactionType" name="transactionType" th:value="${transactionType}"/>
-                                    </li>
+                                <!-- Transaction Filter  -->
+                                <li class="filter-section">
+                                    <div class="d-flex justify-content-between align-items-center collapse-header" data-bs-toggle="collapse" data-bs-target="#transactionFilterCollapse" aria-expanded="false" style="cursor: pointer;">
+                                        <h6 class="mb-0">Filter by Transaction Type</h6>
+                                        <i class="fas fa-chevron-down" style="transition: transform 0.3s;"></i>
+                                    </div>
+                                    <div class="collapse" id="transactionFilterCollapse">
+                                        <div class="mt-2">
+                                            <select id="transactionTypeFilter" class="form-select" aria-label="Filter by transaction type">
+                                                <option th:selected="${transactionType == null or transactionType == '-1'}" selected value="-1">All Types</option>
+                                                <option th:selected="${transactionType == '0'}" value="0">Top up</option>
+                                                <option th:selected="${transactionType == '1'}" value="1">Donation To</option>
+                                                <option th:selected="${transactionType == '2'}" value="2">Donation From</option>
+                                            </select>
+                                            <input type="hidden" id="transactionType" name="transactionType" th:value="${transactionType}"/>
+                                        </div>
+                                    </div>
+                                </li>
 
-                                    <!-- Filter and Clear Buttons -->
-                                    <li class="filter-section d-flex justify-content-between gap-2">
-                                        <button type="submit" id="filterWalletHistoryBtn" class="btn filter-button flex-fill">Apply Filters</button>
-                                        <button id="clearAllFiltersBtn" class="btn filter-clear-btn flex-fill" onclick="clearTransactionFilters()">Clear All</button>
-                                    </li>
-                                </ul>
-                            </div>
+                                <!-- Filter and Clear Buttons -->
+                                <li class="filter-section d-flex justify-content-between gap-2">
+                                    <button type="submit" id="filterWalletHistoryBtn" class="btn filter-button flex-fill">                                        <i class="fas fa-search me-1"></i>Apply Filters</button>
+
+                                    <button id="clearAllFiltersBtn" class="btn filter-clear-btn flex-fill" onclick="clearTransactionFilters()">
+                                        <i class="fas fa-times me-1"></i>Clear All
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
                         </form>
                     </div>
                 </div>
                 <hr>
-                <div id="transactionList" >
-                    <div th:if="${transactions == null or #lists.isEmpty(transactions)}" class="col-12 text-center text-muted p-3">
-                        No transactions to display
-                    </div>
-                    <div th:each="transaction : ${transactions}">
-                        <div class="card shadow-sm g-3 mb-3 p-2">
-                            <div class="row">
-                                <div class="col-4">
-                                    <div style="margin-bottom: 5px; color: #7d3339; font-weight: bold;" class="wallet-history-text" th:text="${transaction.date}"></div>
-                                    <div style="color: #7d3339; font-weight: bold;" class="wallet-history-text" th:text="${transaction.time}"></div>
-                                </div>
-                                <div class="col-5">
-                                    <div style="margin-bottom: 5px;" class="transaction-type wallet-history-text" th:text="${transaction.type}"></div>
-                                    <div class="wallet-history-text" th:text="${transaction.username}"></div>
-                                </div>
-                                <div class="col-3 d-flex align-items-center justify-content-end"
-                                     style="height: 100%;">
-                                    <h4 class="donation-amount wallet-history-text" th:text="'$ ' + ${transaction.amount}"></h4>
-                                </div>
-                            </div>
-                            <hr th:if="${!#strings.isEmpty(transaction.message)}"/>
-                            <div class="row">
-                                <div class="col-12 wallet-history-text" style="font-style: italic; color: #888888"
-                                     th:text="${transaction.message}">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div id="transactionList">
                 </div>
 
                 <div id="pageInfo"
@@ -396,11 +469,13 @@
 <script type="module" th:src="@{/javascript/makeTabsTabbable.js}"></script>
 <script>
     document.querySelectorAll('.donation-amount').forEach(function (element) {
-        const donationAmount = element.textContent.replace('$', ' ').trim();
+        const donationAmount = element.textContent.replace(/[+\-$\s]/g, '').trim();
         const amount = parseInt(donationAmount, 10);
-        if (amount < 0) {
+        const isNegative = element.textContent.includes('-');
+
+        if (isNegative) {
             element.style.color = "#7d3339";
-            element.innerText = '-$' + (-amount);
+            element.innerText = '-$' + amount;
         } else {
             element.style.color = 'green';
             element.innerText = '+$' + amount;
@@ -552,6 +627,11 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
+        renderTransactions(transactions);
+    })
+    const accountId = /*[[${account.getId()}]]*/ null;
+
+    document.addEventListener("DOMContentLoaded", function () {
         const transactionTypeSelector = document.getElementById("transactionTypeFilter")
         let type = transactionTypeSelector.value
         const transactionType = document.getElementById("transactionType")
@@ -604,56 +684,6 @@
     let selectedStartDate = null;
     let selectedEndDate = null;
 
-    function filterWalletHistory() {
-        // const type = document.getElementById("transactionTypeFilter").value;
-        //
-        // let filtered = transactions.filter(t => {
-        //     // Type filter
-        //     const matchesType = parseInt(type) === -1 || t.type === transactionTypes[parseInt(type)];
-        //
-        //     // Date filter
-        //     let matchesDate = true;
-        //     if (selectedStartDate && selectedEndDate) {
-        //         const dateParts = t.date.split('/');
-        //         const transactionDate = new Date(dateParts[2], dateParts[1] - 1, dateParts[0]);
-        //
-        //         // set times to start/end of day for proper comparison
-        //         const startOfDay = new Date(selectedStartDate);
-        //         startOfDay.setHours(0, 0, 0, 0);
-        //         const endOfDay = new Date(selectedEndDate);
-        //         endOfDay.setHours(23, 59, 59, 999);
-        //
-        //         matchesDate = transactionDate >= startOfDay && transactionDate <= endOfDay;
-        //     } else if (selectedStartDate) {
-        //         // only start date selected
-        //         const dateParts = t.date.split('/');
-        //         const transactionDate = new Date(dateParts[2], dateParts[1] - 1, dateParts[0]);
-        //         const startOfDay = new Date(selectedStartDate);
-        //         startOfDay.setHours(0, 0, 0, 0);
-        //         matchesDate = transactionDate >= startOfDay;
-        //     }
-        //
-        //     return matchesType && matchesDate;
-        // });
-        //
-        // renderTransactions(filtered);
-
-        // const type = document.getElementById("transactionTypeFilter").value;
-        //
-        // const baseUrl = /*[[@{/profile}]]*/ "";
-        //
-        // const url = new URL(baseUrl);
-        // url.searchParams.set("activeTab", "wallet");
-        //
-        // if (selectedStartDate) url.searchParams.set("fromDate", selectedStartDate);
-        // if (selectedEndDate) url.searchParams.set("toDate", selectedEndDate);
-        //
-        //
-        // if (type && type !== "-1") url.searchParams.set("transactionType", type);
-        //
-        // window.location.href = url;
-    }
-
     function clearTransactionFilters() {
         const typeFilter = document.getElementById("transactionTypeFilter");
         typeFilter.value = "-1";
@@ -661,10 +691,6 @@
         // clear date selection
         selectedStartDate = null;
         selectedEndDate = null;
-
-        // clear hidden input values
-        document.getElementById('fromDate').value = '';
-        document.getElementById('toDate').value = '';
 
         // reset date display
         document.getElementById("filter-start-date").textContent = "None";
@@ -684,15 +710,12 @@
 
     function renderTransactions(data) {
         const container = document.getElementById("transactionList");
-        currentPage = 1;
-        totalPages = data.totalPages;
-
 
         // Clear old entries
         container.innerHTML = "";
 
         if (!data || data.length === 0) {
-            container.innerHTML = '<div class="col-12 text-center text-muted p-3">No transactions to display</div>';
+            container.innerHTML = '<div class="no-transactions-message">No transactions to display</div>';
             return;
         }
 
@@ -711,25 +734,42 @@
             return timeB - timeA;
         });
 
+        const transactionTypeLabels = {
+            'TOPUP': 'Topup',
+            'DONATION_FROM': 'Donation from',
+            'DONATION_TO': 'Donation to'
+        };
+
         for (const t of sortedData) {
+            const typeLabel = transactionTypeLabels[t.type] || t.type;
+            const userLabel = (t.type === 'DONATION_FROM' || t.type === 'DONATION_TO') && t.username
+                ? `<div class="wallet-history-text">${t.username}</div>`
+                : "";
+
+            const amountClass = t.type === 'DONATION_TO' ? 'text-danger' : 'text-success';
+            const amountPrefix = t.type === 'DONATION_TO' ? '-$' : '+$';
+            const amountValue = t.type === 'DONATION_TO' ? -t.amount : t.amount;
+
+            const messageHtml = t.message
+                ? `<hr><div class="row"><div class="col-12 wallet-history-text transaction-message">${t.message}</div></div>`
+                : '';
+
             const html = `
             <div class="card shadow-sm g-3 mb-3 p-2">
                 <div class="row">
                     <div class="col-4">
-                        <div class="wallet-history-text" style="margin-bottom: 5px; color: #7d3339; font-weight: bold;">${t.date}</div>
-                        <div class="wallet-history-text" style="color: #7d3339; font-weight: bold;">${t.time}</div>
+                        <div class="wallet-history-text transaction-date">${t.date}</div>
+                        <div class="wallet-history-text transaction-time">${t.time}</div>
                     </div>
                     <div class="col-5">
-                        <div class="transaction-type wallet-history-text" style="font-weight: bold;">${t.type.replace('_', ' ')}</div>
-                        <div class="wallet-history-text">${t.username}</div>
+                        <div class="transaction-type wallet-history-text transaction-type-label">${typeLabel}</div>
+                        ${userLabel}
                     </div>
                     <div class="col-3 d-flex align-items-center justify-content-end">
-                        <h4 class="donation-amount wallet-history-text" style="color: ${t.amount < 0 ? '#7d3339' : 'green'};">
-                            ${t.amount < 0 ? `-$${-t.amount}` : `+$${t.amount}`}
-                        </h4>
+                        <h4 class="donation-amount wallet-history-text ${amountClass}">${amountPrefix}${amountValue}</h4>
                     </div>
                 </div>
-                ${t.message ? `<hr><div class="row"><div class="col-12 wallet-history-text" style="font-style: italic; color: #888888;">${t.message}</div></div>` : ''}
+                ${messageHtml}
             </div>`;
             container.insertAdjacentHTML('beforeend', html);
         }
@@ -753,110 +793,65 @@
             });
         }
 
+        // Add chevron rotation for collapsible sections
+        document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(function(element) {
+            element.addEventListener('click', function() {
+                const chevron = this.querySelector('i');
+                const isExpanded = this.getAttribute('aria-expanded') === 'true';
+
+                // Toggle chevron rotation
+                if (chevron) {
+                    chevron.style.transform = isExpanded ? 'rotate(0deg)' : 'rotate(180deg)';
+                }
+            });
+        });
+
+        // Listen for Bootstrap collapse events to update aria-expanded
+        document.querySelectorAll('.collapse').forEach(function(collapseElement) {
+            collapseElement.addEventListener('shown.bs.collapse', function() {
+                const trigger = document.querySelector(`[data-bs-target="#${this.id}"]`);
+                if (trigger) {
+                    trigger.setAttribute('aria-expanded', 'true');
+                    const chevron = trigger.querySelector('i');
+                    if (chevron) chevron.style.transform = 'rotate(180deg)';
+                }
+            });
+
+            collapseElement.addEventListener('hidden.bs.collapse', function() {
+                const trigger = document.querySelector(`[data-bs-target="#${this.id}"]`);
+                if (trigger) {
+                    trigger.setAttribute('aria-expanded', 'false');
+                    const chevron = trigger.querySelector('i');
+                    if (chevron) chevron.style.transform = 'rotate(0deg)';
+                }
+            });
+        });
+
         setupDateFilterIntegration();
     });
 
     function setupDateFilterIntegration() {
-        // Initialize calendar with existing date values if they exist
-        const fromDateValue = document.getElementById('fromDate').value;
-        const toDateValue = document.getElementById('toDate').value;
-        
-        if (fromDateValue && fromDateValue !== '') {
-            startDate = new Date(fromDateValue);
-        }
-        if (toDateValue && toDateValue !== '') {
-            endDate = new Date(toDateValue);
-        }
-        
-        // Update display with existing values
-        if (fromDateValue || toDateValue) {
-            document.getElementById("filter-start-date").textContent =
-                fromDateValue ? new Date(fromDateValue).toLocaleDateString('en-GB') : "None";
-            document.getElementById("filter-end-date").textContent =
-                toDateValue ? new Date(toDateValue).toLocaleDateString('en-GB') : "None";
-        }
-        
-        if (typeof updateDisplay === 'function') {
-            const originalUpdateDisplay = updateDisplay;
-            updateDisplay = function() {
-                originalUpdateDisplay();
+        // Listen for confirm/reset from dateFilter fragment
+        window.onDateRangeSelected = function(start, end) {
+            selectedStartDate = start;
+            selectedEndDate = end;
+            updateDateDisplay();
+        };
 
-                selectedStartDate = startDate;
-                selectedEndDate = endDate;
-
-                // Update hidden input values with ISO format
-                document.getElementById('fromDate').value = startDate ? startDate.toISOString().split('T')[0] : '';
-                document.getElementById('toDate').value = endDate ? endDate.toISOString().split('T')[0] : '';
-
-                document.getElementById("filter-start-date").textContent =
-                    startDate ? startDate.toLocaleDateString('en-GB') : "None";
-                document.getElementById("filter-end-date").textContent =
-                    endDate ? endDate.toLocaleDateString('en-GB') : "None";
-            };
-        }
+        window.onDateRangeReset = function() {
+            selectedStartDate = null;
+            selectedEndDate = null;
+            updateDateDisplay();
+        };
     }
 
-</script>
+    function updateDateDisplay() {
+        document.getElementById("filter-start-date").textContent =
+            selectedStartDate ? selectedStartDate.toLocaleDateString('en-GB') : "None";
+        document.getElementById("filter-end-date").textContent =
+            selectedEndDate ? selectedEndDate.toLocaleDateString('en-GB') : "None";
+    }
 
-<script th:inline="javascript">
-    document.addEventListener("DOMContentLoaded", function () {
-        const tabsEl = document.getElementById('displayTabs');
-        if (!tabsEl) return;
-
-        // When a tab becomes active, refresh the page
-        tabsEl.addEventListener('shown.bs.tab', (evt) => {
-            const id = evt.target?.id || '';
-            let activeTab = id;
-
-            switch (id) {
-                case 'profile-tab':
-                    activeTab = 'profile';
-                    break;
-                case 'subscribers-tab':
-                    activeTab = 'subscribers';
-                    break;
-                case 'subscribed-tab':
-                    activeTab = 'subscribed';
-                    break;
-                case 'wallet-history-tab':
-                    activeTab = 'wallet';
-                    break;
-            }
-
-            if (activeTab) {
-                const url = new URL(window.location.href);
-                url.searchParams.set('activeTab', activeTab);
-
-                if (url.toString() !== window.location.href) {
-                    window.location.replace(url.toString());
-                } else {
-                    window.location.reload();
-                }
-            }
-        }, { passive: true });
-
-        // Restore the active tab from Thymeleaf (falls back to profile)
-        const activeTab = /*[[${activeTab}]]*/ 'profile';
-        const tabId = {
-            'profile': '#profile-tab',
-            'subscribers': '#subscribers-tab',
-            'subscribed': '#subscribed-tab',
-            'wallet': '#wallet-history-tab'
-        }[activeTab] || '#profile-tab';
-
-        const trigger = document.querySelector(tabId);
-        if (trigger && !trigger.classList.contains('active')) {
-            new bootstrap.Tab(trigger).show();
-        }
-    })
-</script>
-
-<script th:inline="javascript">
-    /*<![CDATA[*/
-    const baseCount = 6;
-    const mediumWindowCount = 4;
-    const smallWindowCount = 2;
-    /*]]>*/
 </script>
 <script th:src="@{/javascript/paginationPageCalculation.js}"></script>
 
