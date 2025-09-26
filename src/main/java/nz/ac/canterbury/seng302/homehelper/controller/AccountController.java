@@ -602,6 +602,7 @@ public class AccountController {
      *
      * @param id       id of user's profile to view
      * @param fromPage the page the user came from (for back button functionality)
+     * @param activeTab the tab to be active when the page loads (for profile)
      * @return profile page
      */
     @GetMapping("/publicProfile/{id}")
