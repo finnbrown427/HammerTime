@@ -670,7 +670,10 @@
         container.innerHTML = "";
 
         if (!data || data.length === 0) {
-            container.innerHTML = '<div class="no-transactions-message">No transactions to display</div>';
+            const noTransactionsDiv = document.createElement('div');
+            noTransactionsDiv.className = 'no-transactions-message';
+            noTransactionsDiv.textContent = 'No transactions to display';
+            container.appendChild(noTransactionsDiv);
             return;
         }
 
@@ -697,36 +700,83 @@
 
         for (const t of sortedData) {
             const typeLabel = transactionTypeLabels[t.type] || t.type;
-            const userLabel = (t.type === 'DONATION_FROM' || t.type === 'DONATION_TO') && t.username
-                ? `<div class="wallet-history-text">${t.username}</div>`
-                : "";
 
             const amountClass = t.type === 'DONATION_TO' ? 'text-danger' : 'text-success';
             const amountPrefix = t.type === 'DONATION_TO' ? '-$' : '+$';
             const amountValue = t.type === 'DONATION_TO' ? -t.amount : t.amount;
 
-            const messageHtml = t.message
-                ? `<hr><div class="row"><div class="col-12 wallet-history-text transaction-message">${t.message}</div></div>`
-                : '';
+            // Create card container
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'card shadow-sm g-3 mb-3 p-2';
 
-            const html = `
-            <div class="card shadow-sm g-3 mb-3 p-2">
-                <div class="row">
-                    <div class="col-4">
-                        <div class="wallet-history-text transaction-date">${t.date}</div>
-                        <div class="wallet-history-text transaction-time">${t.time}</div>
-                    </div>
-                    <div class="col-5">
-                        <div class="transaction-type wallet-history-text transaction-type-label">${typeLabel}</div>
-                        ${userLabel}
-                    </div>
-                    <div class="col-3 d-flex align-items-center justify-content-end">
-                        <h4 class="donation-amount wallet-history-text ${amountClass}">${amountPrefix}${amountValue}</h4>
-                    </div>
-                </div>
-                ${messageHtml}
-            </div>`;
-            container.insertAdjacentHTML('beforeend', html);
+            // Create main row
+            const mainRow = document.createElement('div');
+            mainRow.className = 'row';
+
+            // Create date/time column
+            const dateTimeCol = document.createElement('div');
+            dateTimeCol.className = 'col-4';
+
+            const dateDiv = document.createElement('div');
+            dateDiv.className = 'wallet-history-text transaction-date';
+            dateDiv.textContent = t.date;
+
+            const timeDiv = document.createElement('div');
+            timeDiv.className = 'wallet-history-text transaction-time';
+            timeDiv.textContent = t.time;
+
+            dateTimeCol.appendChild(dateDiv);
+            dateTimeCol.appendChild(timeDiv);
+
+            // Create transaction type column
+            const typeCol = document.createElement('div');
+            typeCol.className = 'col-5';
+
+            const typeDiv = document.createElement('div');
+            typeDiv.className = 'transaction-type wallet-history-text transaction-type-label';
+            typeDiv.textContent = typeLabel;
+            typeCol.appendChild(typeDiv);
+
+            // Add username if it exists (safely)
+            if ((t.type === 'DONATION_FROM' || t.type === 'DONATION_TO') && t.username) {
+                const userDiv = document.createElement('div');
+                userDiv.className = 'wallet-history-text';
+                userDiv.textContent = t.username; // Safe - uses textContent
+                typeCol.appendChild(userDiv);
+            }
+
+            // Create amount column
+            const amountCol = document.createElement('div');
+            amountCol.className = 'col-3 d-flex align-items-center justify-content-end';
+
+            const amountH4 = document.createElement('h4');
+            amountH4.className = `donation-amount wallet-history-text ${amountClass}`;
+            amountH4.textContent = `${amountPrefix}${amountValue}`;
+            amountCol.appendChild(amountH4);
+
+            // Assemble main row
+            mainRow.appendChild(dateTimeCol);
+            mainRow.appendChild(typeCol);
+            mainRow.appendChild(amountCol);
+            cardDiv.appendChild(mainRow);
+
+            // Add message if it exists (safely)
+            if (t.message) {
+                const hr = document.createElement('hr');
+                cardDiv.appendChild(hr);
+
+                const messageRow = document.createElement('div');
+                messageRow.className = 'row';
+
+                const messageCol = document.createElement('div');
+                messageCol.className = 'col-12 wallet-history-text transaction-message';
+                messageCol.textContent = t.message; // Safe - uses textContent
+
+                messageRow.appendChild(messageCol);
+                cardDiv.appendChild(messageRow);
+            }
+
+            container.appendChild(cardDiv);
         }
     }
 
