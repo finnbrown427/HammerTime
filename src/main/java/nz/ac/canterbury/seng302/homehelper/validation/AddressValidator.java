@@ -54,7 +54,11 @@ public class AddressValidator {
      */
     public boolean isInvalidStreetAddress(String streetAddress, boolean errored, Model model) {
         if (!VALID_STREET_ADDRESS_PATTERN.matcher(streetAddress).matches()) {
-            model.addAttribute("streetAddressError", "Street address contains invalid characters.");
+            if (streetAddress.isBlank()) {
+                model.addAttribute("streetAddressError", "Street address cannot be empty.");
+            } else {
+                model.addAttribute("streetAddressError", "Street address contains invalid characters.");
+            }
             model.addAttribute("streetAddressClass", "is-invalid");
             errored = true;
         }
@@ -101,8 +105,8 @@ public class AddressValidator {
      * @return the updated boolean flag indicating whether the input is invalid (true if invalid).
      */
     public boolean isInvalidCountry(String country, boolean errored, Model model) {
-        if (country.isEmpty()) {
-            model.addAttribute("countryError", "Country contains invalid characters.");
+        if (country.isBlank()) {
+            model.addAttribute("countryError", "Country cannot be empty.");
             model.addAttribute("countryClass", "is-invalid");
             return true;
         }
@@ -132,9 +136,9 @@ public class AddressValidator {
      */
     public boolean isInvalidCity(String city, boolean errored, Model model) {
         //city can't be an empty string
-        if (city.isEmpty()) {
+        if (city.isBlank()) {
             errored = true;
-            model.addAttribute("cityError", "City contains invalid characters.");
+            model.addAttribute("cityError", "City cannot be empty.");
             model.addAttribute("cityClass", "is-invalid");
         }
         if (!VALID_CITY_PATTERN.matcher(city).matches()) {
@@ -160,8 +164,8 @@ public class AddressValidator {
      * @return the updated boolean flag indicating whether the input is invalid (true if invalid).
      */
     public boolean isInvalidPostcode(String postcode, boolean errored, Model model) {
-        if (postcode.isEmpty()) {
-            model.addAttribute("postcodeError", "Postcode contains invalid characters.");
+        if (postcode.isBlank()) {
+            model.addAttribute("postcodeError", "Postcode cannot be empty.");
             model.addAttribute("postcodeClass", "is-invalid");
             return true;
         }
