@@ -111,7 +111,7 @@ public class SubscribeToUsersFeature {
         Long accountId = savedAccount.getId();
 
         publicProfileResult = mockMvc.perform(
-                get("/profile/" + accountId).param("fromPage", "profile").with(user("inaya@example.com").roles("CONFIRMED"))
+                get("/publicProfile/" + accountId).param("fromPage", "profile").with(user("inaya@example.com").roles("CONFIRMED"))
         ).andExpect(status().isOk());
     }
 

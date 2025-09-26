@@ -17,7 +17,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -27,6 +29,7 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.ui.Model;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
@@ -81,6 +84,8 @@ public class AccountControllerTest {
     private static final String INVALID_POSTCODE = "1 23 West!!!";
     private static final String USERNAME = "spikyhair";
 
+    private AuthenticationService authenticationService;
+
     @BeforeEach
     void setUp() {
         accountService = Mockito.mock(AccountService.class);
@@ -103,6 +108,10 @@ public class AccountControllerTest {
         securityContext = Mockito.mock(SecurityContext.class);
         SecurityContextHolder.setContext(securityContext);
         account = Mockito.mock(Account.class);
+        authenticationService = Mockito.mock(AuthenticationService.class);
+
+        ReflectionTestUtils.setField(
+                accountController, "authenticationService", authenticationService);
     }
 
     @Test
@@ -167,6 +176,9 @@ public class AccountControllerTest {
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
 
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")).thenReturn(false);
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")).thenReturn(true);
+
         SecurityContextHolder.setContext(securityContext);
 
         String viewName = accountController.profilePage(1, 6, "profile", 1, null, null, null,  session,  model);
@@ -190,6 +202,9 @@ public class AccountControllerTest {
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
+
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")).thenReturn(false);
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")).thenReturn(true);
 
         SecurityContextHolder.setContext(securityContext);
 
@@ -215,6 +230,9 @@ public class AccountControllerTest {
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
 
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")).thenReturn(false);
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")).thenReturn(true);
+
         SecurityContextHolder.setContext(securityContext);
 
         String viewName = accountController.profilePage(1, 6, "profile", 1, null, null, null,  session,  model);
@@ -233,6 +251,8 @@ public class AccountControllerTest {
 
         Mockito.when(authentication.getName()).thenReturn("john.doe@example.com");
         Mockito.when(accountService.getAccountByEmail("john.doe@example.com")).thenReturn(account);
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")).thenReturn(false);
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")).thenReturn(true);
 
         SecurityContextHolder.setContext(securityContext);
 
@@ -866,6 +886,8 @@ public class AccountControllerTest {
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
         Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_CONFIRMED")));
         SecurityContextHolder.setContext(securityContext);
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")).thenReturn(false);
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")).thenReturn(true);
 
         String result = accountController.confirmationPage();
 
@@ -878,6 +900,8 @@ public class AccountControllerTest {
         Mockito.when(authentication.isAuthenticated()).thenReturn(true);
         Mockito.when(authentication.getAuthorities()).thenReturn((Collection) Collections.singletonList(new SimpleGrantedAuthority("ROLE_UNCONFIRMED")));
         SecurityContextHolder.setContext(securityContext);
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")).thenReturn(true);
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")).thenReturn(false);
 
         String result = accountController.confirmationPage();
 
@@ -1308,4 +1332,135 @@ public class AccountControllerTest {
         assertEquals(false, response.getBody().get("success"));
         assertEquals(false, response.getBody().get("isPrivate"));
     }
+
+    @Test
+    void testOpenPublicProfilePage_privateAccount_throwsNotFound() {
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(authentication.isAuthenticated()).thenReturn(true);
+        when(authentication.getName()).thenReturn("viewer@example.com");
+
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")).thenReturn(false);
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")).thenReturn(true);
+
+
+        Account viewer = new Account("viewer@example.com", "View", "Er", "Pass123!", "vieweruser");
+        viewer.setId(1L);
+        Account target = new Account("target@example.com", "Tar", "Get", "Pass123!", "targetuser");
+        target.setId(4L);
+        target.setIsPrivate(true);
+
+        when(accountService.getAccountByEmail("viewer@example.com")).thenReturn(viewer);
+        when(accountService.getAccountById(4L)).thenReturn(target);
+
+        SecurityContextHolder.setContext(securityContext);
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> accountController.openPublicProfilePage(model, 4L, "feed"));
+
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+    }
+
+    @Test
+    void testOpenPublicProfilePage_userNotConfirmed_redirectsToConfirmationPage() {
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(authentication.isAuthenticated()).thenReturn(true);
+        when(authentication.getName()).thenReturn("viewer@example.com");
+
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")).thenReturn(true);
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")).thenReturn(false);
+
+        String view = accountController.openPublicProfilePage(model, 4L, "feed");
+
+        assertEquals("redirect:/confirmation", view);
+    }
+
+    @Test
+    void testOpenPublicProfilePage_userNotLoggedIn_redirectsToLoginPage() {
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(authentication.isAuthenticated()).thenReturn(true);
+        when(authentication.getName()).thenReturn("viewer@example.com");
+
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")).thenReturn(false);
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")).thenReturn(false);
+
+        String view = accountController.openPublicProfilePage(model, 4L, "feed");
+
+        assertEquals("redirect:/login", view);
+    }
+
+    @Test
+    void testOpenPublicProfilePage_publicAccount_redirectsToPublicProfilePage() {
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(authentication.isAuthenticated()).thenReturn(true);
+        when(authentication.getName()).thenReturn("viewer@example.com");
+        SecurityContextHolder.setContext(securityContext);
+
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")).thenReturn(false);
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")).thenReturn(true);
+
+        Account viewer = new Account("viewer@example.com", "View", "Er", "Pass123!", "vieweruser");
+        viewer.setId(1L);
+        Account target = new Account("target@example.com", "Tar", "Get", "Pass123!", "targetuser");
+        target.setId(4L);
+        target.setIsPrivate(false);
+
+
+        when(accountService.getAccountByEmail("viewer@example.com")).thenReturn(target);
+        when(accountService.getAccountById(4L)).thenReturn(target);
+
+        String view = accountController.openPublicProfilePage(model, 4L, "feed");
+        assertEquals("publicProfilePage", view);
+        model.addAttribute("userOwnsAccount", false);
+
+    }
+
+    @Test
+    void testOpenPublicProfilePage_yourAccountisPrivate_throwsNotFoundException() {
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(authentication.isAuthenticated()).thenReturn(true);
+        when(authentication.getName()).thenReturn("viewer@example.com");
+        SecurityContextHolder.setContext(securityContext);
+
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")).thenReturn(false);
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")).thenReturn(true);
+
+        Account account1 = new Account("viewer@example.com", "View", "Er", "Pass123!", "vieweruser");
+        account1.setId(4L);
+
+        when(accountService.getAccountByEmail("viewer@example.com")).thenReturn(account1);
+        when(accountService.getAccountById(4L)).thenReturn(account1);
+
+        ResponseStatusException ex = assertThrows(
+                ResponseStatusException.class,
+                () -> accountController.openPublicProfilePage(model, 4L, "feed")
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        assertEquals("You do not have permission to view this profile", ex.getReason());
+        model.addAttribute("userOwnsAccount", true);
+
+    }
+
+    @Test
+    void testOpenPublicProfilePage_yourAccountIsPublic_returnsPublicProfilePage() {
+        when(securityContext.getAuthentication()).thenReturn(authentication);
+        when(authentication.isAuthenticated()).thenReturn(true);
+        when(authentication.getName()).thenReturn("viewer@example.com");
+        SecurityContextHolder.setContext(securityContext);
+
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")).thenReturn(false);
+        when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")).thenReturn(true);
+
+        Account account1 = new Account("viewer@example.com", "View", "Er", "Pass123!", "vieweruser");
+        account1.setId(4L);
+        account1.setIsPrivate(false);
+
+        when(accountService.getAccountByEmail("viewer@example.com")).thenReturn(account1);
+        when(accountService.getAccountById(4L)).thenReturn(account1);
+
+        String view = accountController.openPublicProfilePage(model, 4L, "feed");
+        assertEquals("publicProfilePage", view);
+        verify(model).addAttribute("userOwnsAccount", true);
+    }
+
 }
