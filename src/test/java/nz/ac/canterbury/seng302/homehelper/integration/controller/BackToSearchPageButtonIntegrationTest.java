@@ -54,6 +54,18 @@ class BackToSearchPageButtonIntegrationTest {
     @Autowired
     private AccountRepository accountRepository;
 
+
+
+    private static final String CURRENT_USER_EMAIL = "imLoggedIn@me.com";
+    private static final String CURRENT_USER_F_NAME = "Jane";
+    private static final String CURRENT_USER_L_NAME = "Jobs";
+    private static final String CURRENT_USER_USERNAME = "currentuser";
+
+    private static final String OTHER_USER_EMAIL = "viewMyProfile@yo.com";
+    private static final String OTHER_USER_F_NAME = "John";
+    private static final String OTHER_USER_L_NAME = "Doe";
+    private static final String OTHER_USER_USERNAME = "notme";
+
     private static final String RENOVATION_NAME = "House";
     private static final String RENOVATION_DESCRIPTION = "Living room renovation";
     private static final String ACCOUNT_EMAIL = "bob@email.com";
@@ -63,6 +75,9 @@ class BackToSearchPageButtonIntegrationTest {
     private static final String USERNAME = "spikyhair";
     private Account account;
 
+    private Account currentAccount;
+    private Account otherAccount;
+
     @AfterEach
     void tearDown() {
         renovationRecordRepository.deleteAll();
@@ -71,6 +86,22 @@ class BackToSearchPageButtonIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        currentAccount = new Account(CURRENT_USER_EMAIL, CURRENT_USER_F_NAME, CURRENT_USER_L_NAME, ACCOUNT_PASSWORD, CURRENT_USER_USERNAME);
+        otherAccount = new Account(OTHER_USER_EMAIL, OTHER_USER_F_NAME, OTHER_USER_L_NAME, ACCOUNT_PASSWORD, OTHER_USER_USERNAME);
+        otherAccount.setIsPrivate(false);
+
+        accountRepository.save(currentAccount);
+        accountRepository.save(otherAccount);
+
+        currentAccount.setCreatedTimestamp(java.time.LocalDateTime.now());
+        otherAccount.setCreatedTimestamp(java.time.LocalDateTime.now());
+
+
+        when(accountService.getCurrentUserEmail()).thenReturn(CURRENT_USER_EMAIL);
+        when(accountService.getAccountByEmail(CURRENT_USER_EMAIL)).thenReturn(currentAccount);
+        when(accountService.getAccountById(otherAccount.getId())).thenReturn(otherAccount);
+        when(accountService.isAlreadySubscribed(any(Account.class), any(Account.class))).thenReturn(false);
+
         account = new Account(ACCOUNT_EMAIL, ACCOUNT_FNAME, ACCOUNT_LNAME, ACCOUNT_PASSWORD, USERNAME);
         accountRepository.save(account);
         when(accountService.getCurrentUserEmail()).thenReturn(ACCOUNT_EMAIL);
@@ -215,4 +246,55 @@ class BackToSearchPageButtonIntegrationTest {
         String content = result.getResponse().getContentAsString();
         assertFalse(content.contains("Back to search results"), "Expected HTML to contain 'Back to search results'");
     }
+
+    @Test
+    @WithMockUser(username = CURRENT_USER_EMAIL, roles = "CONFIRMED")
+    void testSearchContextPersists_FromPublicProfileBackToSearch_QueryPersists() throws Exception {
+        when(accountService.getCurrentUserEmail()).thenReturn(CURRENT_USER_EMAIL);
+        when(accountService.getAccountByEmail(CURRENT_USER_EMAIL)).thenReturn(currentAccount);
+
+        when(accountService.getPublicUsersByQueryPaged(eq("kitchens"), any(Pageable.class)))
+                .thenReturn(Page.empty());
+
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("searchContext", Map.of(
+                "query", "kitchens",
+                "tags", "[carpentry]",
+                "activeTab", "records",
+                "parentPage", 3,
+                "recordPage", 2,
+                "recordPageSize", 5,
+                "userPage", 1,
+                "userPageSize", 10
+        ));
+
+        String profileContent = mockMvc.perform(get("/publicProfile/" + otherAccount.getId())
+                        .param("fromPage", "search")
+                        .session(session))
+                .andExpect(status().isOk())
+                .andExpect(model().attributeExists("account"))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+
+        assertTrue(profileContent.contains("Back to Search"));
+        assertTrue(profileContent.contains("query=kitchens"));
+        assertTrue(profileContent.contains("recordPage=2"));
+        assertTrue(profileContent.contains("userPage=1"));
+
+        mockMvc.perform(get("/renovationSearchResultsPage")
+                        .param("query", "kitchens")
+                        .param("tags", "[carpentry]")
+                        .param("activeTab", "records")
+                        .param("parentPage", "3")
+                        .param("recordPage", "2")
+                        .param("recordPageSize", "5")
+                        .param("userPage", "1")
+                        .param("userPageSize", "10")
+                        .session(session))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("query", "kitchens"))
+                .andExpect(model().attribute("parentPage", 3));
+    }
+
 }
