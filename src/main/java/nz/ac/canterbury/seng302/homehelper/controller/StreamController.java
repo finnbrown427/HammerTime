@@ -229,7 +229,7 @@ public class StreamController {
         // Clamp page if user asked beyond total pages
         if (pagedStreams != null) {
             page = paginationService.restrictPages(page, pagedStreams.getTotalPages());
-            pageable = PageRequest.of(page - 1, pageSize);
+            pageable = paginationService.getPageable(page, pageSize);
 
             if (SUBSCRIBED_GENRE.equalsIgnoreCase(genre)) {
                 // rebuild page slice for subscribed
