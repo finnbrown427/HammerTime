@@ -10,7 +10,6 @@ import nz.ac.canterbury.seng302.homehelper.service.RenovationRecordService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -53,8 +52,6 @@ class BackToSearchPageButtonIntegrationTest {
 
     @Autowired
     private AccountRepository accountRepository;
-
-
 
     private static final String CURRENT_USER_EMAIL = "imLoggedIn@me.com";
     private static final String CURRENT_USER_F_NAME = "Jane";
