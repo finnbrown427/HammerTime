@@ -442,35 +442,6 @@
                 </div>
                 <hr>
                 <div id="transactionList">
-                    <div th:if="${transactions == null or #lists.isEmpty(transactions)}" class="no-transactions-message">
-                        No transactions to display
-                    </div>
-                    <div th:each="transaction : ${transactions}">
-                        <div class="card shadow-sm g-3 mb-3 p-2">
-                            <div class="row">
-                                <div class="col-4">
-                                    <div class="transaction-date wallet-history-text" th:text="${transaction.date}"></div>
-                                    <div class="transaction-time wallet-history-text" th:text="${transaction.time}"></div>
-                                </div>
-                                <div class="col-5">
-                                    <div class="transaction-type wallet-history-text transaction-type-label" th:text="${transaction.type}"></div>
-                                    <div class="wallet-history-text" th:if="${transaction.type.name() == 'DONATION_FROM'}" th:text="${transaction.username}"></div>
-                                    <div class="wallet-history-text" th:if="${transaction.type.name() == 'DONATION_TO'}" th:text="${transaction.username}"></div>
-                                </div>
-                                <div class="col-3 d-flex align-items-center justify-content-end transaction-amount-col">
-                                    <h4 class="donation-amount wallet-history-text"
-                                        th:classappend="${transaction.type.name() == 'DONATION_TO'} ? ' text-danger' : ' text-success'"
-                                        th:text="${transaction.type.name() == 'DONATION_TO'} ? '-$' + (-transaction.amount) : '+$' + transaction.amount"></h4>
-                                </div>
-                            </div>
-                            <hr th:if="${!#strings.isEmpty(transaction.message)}"/>
-                            <div class="row" th:if="${!#strings.isEmpty(transaction.message)}">
-                                <div class="col-12 wallet-history-text transaction-message"
-                                     th:text="${transaction.message}">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
