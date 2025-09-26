@@ -123,7 +123,7 @@ public class DisplayRenovationControllerTest {
         tagServiceSpy                = Mockito.mock(TagService.class);
         taskServiceSpy               = Mockito.mock(TaskService.class);
         displayRenovationsServiceSpy = Mockito.mock(DisplayRenovationsService.class);
-        authenticationServiceMock    = Mockito.mock(AuthenticationService.class);   // ✅ create mock
+        authenticationServiceMock    = Mockito.mock(AuthenticationService.class);
 
 
         displayRenovationsController = new DisplayRenovationsController(
