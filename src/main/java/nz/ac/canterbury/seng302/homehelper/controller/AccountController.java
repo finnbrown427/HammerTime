@@ -596,17 +596,18 @@ public class AccountController {
 
 
     /**
-     * Navigates to another users public profile page
-     * If viewing a private record, throw error
-     * If viewing current users record, redirect to detailed profile controller
+     * Navigates to a public profile page
+     * If viewing a private user, throw error
+     * If viewing current users profile, disable subscribe button
      *
      * @param id       id of user's profile to view
      * @param fromPage the page the user came from (for back button functionality)
+     * @param activeTab the tab to be active when the page loads (for profile)
      * @return profile page
      */
-    @GetMapping("/profile/{id}")
-    public String openOtherProfilePage(Model model, @PathVariable Long id, @RequestParam String fromPage) {
-        logger.info("GET /profilePage/{id}");
+    @GetMapping("/publicProfile/{id}")
+    public String openPublicProfilePage(Model model, @PathVariable Long id, @RequestParam String fromPage, @RequestParam(required = false) String activeTab) {
+        logger.info("GET /publicProfilePage/{id}");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")) {
             return "redirect:/confirmation";
@@ -620,18 +621,25 @@ public class AccountController {
         Account viewingAccount = accountService.getAccountById(id);
         boolean userOwnsAccount = Objects.equals(loggedInAccount.getId(), id);
         if (userOwnsAccount) {
-            return "redirect:/profile"; //Go to default profile mapping
+            model.addAttribute("userOwnsAccount", true);
+        } else {
+            boolean isSubscribed = accountService.isAlreadySubscribed(loggedInAccount, viewingAccount);
+            model.addAttribute("isSubscribed", isSubscribed);
+            model.addAttribute("userOwnsAccount", false);
         }
         if (viewingAccount.getIsPrivate()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "You do not have permission to view this profile");
         }
-        boolean isSubscribed = accountService.isAlreadySubscribed(loggedInAccount, viewingAccount);
-        model.addAttribute("isSubscribed", isSubscribed);
+
+        if (activeTab != null) {
+            model.addAttribute("activeTab", activeTab);
+        } else {
+            model.addAttribute("activeTab", "");
+        }
 
         model.addAttribute("fromPage", fromPage);
         model.addAttribute("account", viewingAccount);
-        model.addAttribute("userOwnsAccount", false);
-        return "profilePage";
+        return "publicProfilePage";
     }
 
 
