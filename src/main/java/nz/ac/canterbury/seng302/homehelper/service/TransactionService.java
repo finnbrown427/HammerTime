@@ -10,10 +10,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -21,13 +18,34 @@ import java.util.stream.Collectors;
  */
 @Service
 public class TransactionService {
-
+    private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private final TransactionRepository transactionRepository;
     private final DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     @Autowired
     public TransactionService(TransactionRepository transactionRepository) {
         this.transactionRepository = transactionRepository;
+    }
+
+    /**
+     * Pads single digit days and months in a date string with leading zeros.
+     * @param date the date string in "d/M/yyyy" or "dd/MM/yyyy" format
+     * @return the padded date string in "dd/MM/yyyy" format
+     */
+    private String padDateString(String date) {
+        if (date == null || date.isEmpty()) {
+            return date;
+        }
+
+        String[] parts = date.split("/");
+        if (parts.length == 3) {
+            // Pad day and month with leading zeros if needed
+            String day = parts[0].length() == 1 ? "0" + parts[0] : parts[0];
+            String month = parts[1].length() == 1 ? "0" + parts[1] : parts[1];
+            String year = parts[2];
+            return day + "/" + month + "/" + year;
+        }
+        return date;
     }
 
     /**
@@ -41,22 +59,20 @@ public class TransactionService {
     public List<Transaction> filter(List<Transaction> transactions, String fromDate, String toDate, String transactionType) {
         List<Transaction> result = transactions;
 
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-
         if ((fromDate != null && !fromDate.isEmpty()) || (toDate != null && !toDate.isEmpty())) {
             result = result.stream().filter(t -> {
-                LocalDate transactionDate = LocalDate.parse(t.getDate(), formatter);
+                LocalDate transactionDate = LocalDate.parse(padDateString(t.getDate()), formatter);
 
                 boolean matchesFromDate = true;
                 boolean matchesToDate = true;
 
                 if (fromDate != null && !fromDate.isEmpty()) {
-                    LocalDate from = LocalDate.parse(fromDate, formatter);
+                    LocalDate from = LocalDate.parse(padDateString(fromDate), formatter);
                     matchesFromDate = !transactionDate.isBefore(from);
                 }
 
                 if (toDate != null && !toDate.isEmpty()) {
-                    LocalDate to = LocalDate.parse(toDate, formatter);
+                    LocalDate to = LocalDate.parse(padDateString(toDate), formatter);
                     matchesToDate = !transactionDate.isAfter(to);
                 }
 

@@ -150,7 +150,7 @@ public class StreamController {
                             .orElseGet(Collections::emptyList);
         List<Livestream> subscribedStreams = streamService.getSubscribedStreams(subscribedAccounts)
                 .stream()
-                .filter(s -> s.getIsActive() == LivestreamState.ACTIVE)
+                .filter(s -> s.getIsActive() == LivestreamState.ACTIVE || s.getIsActive() == LivestreamState.PAUSED)
                 .sorted(Comparator.comparing(Livestream::getId).reversed())
                 .limit(10)
                 .collect(Collectors.toList());
@@ -162,7 +162,7 @@ public class StreamController {
         for (String genre : genres) {
             List<Livestream> byGenre = streamService.getStreamsByGenre(genre)
                     .stream()
-                    .filter(s -> s.getIsActive() == LivestreamState.ACTIVE)
+                    .filter(s -> s.getIsActive() == LivestreamState.ACTIVE || s.getIsActive() == LivestreamState.PAUSED)
                     .sorted(Comparator.comparing(Livestream::getId).reversed())
                     .limit(10)
                     .collect(Collectors.toList());
@@ -181,17 +181,12 @@ public class StreamController {
     }
 
 
-
-
     /**
      * Redirects to discoverLivestreamGenreSpecific
      * Shows the discover livestreams page with only the chosen genre of streams displayed
      * @param model To pass variables through to the view
      * @param genre Specifies which genre the user is selecting to view more of
      */
-
-
-
     @GetMapping("/discoverLivestreamGenreSpecific")
     public String discoverLivestreamGenreSpecific(
             @RequestParam(defaultValue = "1") int page,
@@ -217,7 +212,7 @@ public class StreamController {
 
             List<Livestream> allSubscribed = streamService.getSubscribedStreams(subscribedAccounts)
                     .stream()
-                    .filter(s -> s.getIsActive() == LivestreamState.ACTIVE)
+                    .filter(s -> s.getIsActive() == LivestreamState.ACTIVE || s.getIsActive() == LivestreamState.PAUSED)
                     .sorted(Comparator.comparing(Livestream::getId).reversed())
                     .toList();
 
@@ -239,7 +234,7 @@ public class StreamController {
                         .orElseGet(Collections::emptyList);
                 List<Livestream> allSubscribed = streamService.getSubscribedStreams(subscribedAccounts)
                         .stream()
-                        .filter(s -> s.getIsActive() == LivestreamState.ACTIVE)
+                        .filter(s -> s.getIsActive() == LivestreamState.ACTIVE || s.getIsActive() == LivestreamState.PAUSED)
                         .sorted(Comparator.comparing(Livestream::getId).reversed())
                         .toList();
                 pagedStreams = paginationService.getPagedList(allSubscribed, page, pageSize,pageable);
