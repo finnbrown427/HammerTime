@@ -7,6 +7,8 @@ import nz.ac.canterbury.seng302.homehelper.repository.TransactionRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -30,6 +32,17 @@ public class TransactionService {
         this.transactionRepository = transactionRepository;
     }
 
+    public Date transformDate(String dateString) {
+        SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy");
+        try {
+            Date date = dateFormat.parse(dateString);
+            return date;
+        }
+        catch (Exception ignored) {
+
+        }
+        return null;
+    }
     /**
      * A helper function to filter transactions by daterange and type
      * @param transactions list of all transactions
@@ -38,10 +51,10 @@ public class TransactionService {
      * @param transactionType type of transactions
      * @return a list of filtered transactions
      */
-    public List<Transaction> filter(List<Transaction> transactions, String fromDate, String toDate, Integer transactionType) {
+    public List<Transaction> filter(List<Transaction> transactions, Date fromDate, Date toDate, Integer transactionType) {
         List<Transaction> result = transactions;
         if ((!Objects.equals(fromDate, "") && !Objects.equals(toDate, "")) && (fromDate != null && toDate != null)) {
-            result = result.stream().filter(t -> new Date(t.getDate()).after(new Date(fromDate)) && new Date(t.getDate()).before(new Date(toDate))).collect(Collectors.toList());
+            result = result.stream().filter(t -> transformDate(t.getDate()).after(fromDate) && transformDate(t.getDate()).before(toDate)).collect(Collectors.toList());
         }
         if (transactionType != null) {
             result = result.stream().filter(t -> t.getType().getValue() == transactionType).collect(Collectors.toList());

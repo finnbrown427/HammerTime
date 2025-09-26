@@ -495,8 +495,8 @@ public class AccountController {
                               @RequestParam(defaultValue = "6") int pageSize,
                               @RequestParam(value = "activeTab", defaultValue = "profile") String activeTab,
                               @RequestParam(value = "parentPage", required = false, defaultValue = "1") int parentPage,
-                              @RequestParam(value="fromDate",required = false) String fromDate,
-                              @RequestParam(value="toDate", required = false) String toDate,
+                              @RequestParam(value="fromDate",required = false) Date fromDate,
+                              @RequestParam(value="toDate", required = false) Date toDate,
                               @RequestParam(value="transactionType", required = false) String transactionType,
                               HttpSession session,
                               Model model) {
