@@ -141,6 +141,7 @@ public class AppStartupConfig implements ApplicationRunner {
         Account account1 = addDefaultAccount("john@example.com", "john", "j", "P4$$word", "ROLE_CONFIRMED", "johnnyboy88", null, false);
         account1.setWalletBalance(10000);
         Account account2 = addDefaultAccount("jane@example.com", "jane", "j", "P4$$word", "ROLE_CONFIRMED", "janesmith99", null, false);
+        account2.setWalletBalance(10000);
         addDefaultAccount("bob@example.com", "bob", "b", "P4$$word", "ROLE_UNCONFIRMED", "bobslayer44", null, false);
 
         addTestData(account1, false);
@@ -367,48 +368,70 @@ public class AppStartupConfig implements ApplicationRunner {
         t5.setTransactionDateTime(LocalDateTime.now().minusHours(5));
         transactionService.saveTransaction(t5);
 
-        createTransactionWithDate(userAccount, other, 75L, "Amazing work!", -2);
+        createTransactionWithDate(userAccount, other, 750L, "Amazing work!", -2);
         createTransactionWithDate(userAccount, other, 125L, "Keep it up!", -5);
         createTopUpWithDate(userAccount, 5000L, -7);
 
         createTransactionWithDate(other, userAccount, 200L, "Great content!", -10);
-        createTransactionWithDate(userAccount, other, 50L, "Thanks for the tips", -14);
+        createTransactionWithDate(userAccount, other, 500L, "Thanks for the tips", -14);
         createTopUpWithDate(other, 3000L, -16);
         createTransactionWithDate(other, userAccount, 300L, "Awesome tutorial!", -20);
-        createTransactionWithDate(userAccount, other, 80L, "Well deserved", -25);
+        createTransactionWithDate(userAccount, other, 800L, "Well deserved", -25);
 
         createTransactionWithDate(other, userAccount, 150L, "Fantastic stream!", -35);
         createTopUpWithDate(userAccount, 8000L, -40);
-        createTransactionWithDate(userAccount, other, 90L, "Love your work", -45);
+        createTransactionWithDate(userAccount, other, 900L, "Love your work", -45);
         createTransactionWithDate(other, userAccount, 250L, "Best renovation tips!", -50);
         createTopUpWithDate(other, 4500L, -55);
 
         createTransactionWithDate(userAccount, other, 110L, "Inspiring content", -65);
         createTransactionWithDate(other, userAccount, 180L, "Helped me so much!", -70);
         createTopUpWithDate(userAccount, 6000L, -75);
-        createTransactionWithDate(userAccount, other, 95L, "Quality stream", -80);
+        createTransactionWithDate(userAccount, other, 950L, "Quality stream", -80);
         createTransactionWithDate(other, userAccount, 220L, "Amazing DIY tips!", -85);
 
         createTopUpWithDate(other, 7500L, -95);
-        createTransactionWithDate(userAccount, other, 85L, "Thank you for your generous support and contribution. Your donation helps us continue our mission to make a positive impact in the community and support those in need. We truly appreciate your kindness and commitment to our cause. Together, we can accomplish great things and bring hope to many.", -100);
+        createTransactionWithDate(userAccount, other, 850L, "Thank you for your generous support and contribution. Your donation helps us continue our mission to make a positive impact in the community and support those in need. We truly appreciate your kindness and commitment to our cause. Together, we can accomplish great things and bring hope to many.", -100);
         createTransactionWithDate(other, userAccount, 160L, "Your tutorials are the best!", -110);
         createTopUpWithDate(userAccount, 12000L, -120);
-        createTransactionWithDate(userAccount, other, 70L, "Keep creating!", -130);
+        createTransactionWithDate(userAccount, other, 700L, "Keep creating!", -130);
         createTransactionWithDate(other, userAccount, 280L, "Learned so much from you", -140);
 
         createTopUpWithDate(userAccount, 9500L, -180);
         createTransactionWithDate(userAccount, other, 120L, "Early supporter here!", -190);
         createTransactionWithDate(other, userAccount, 190L, "Been following since the start", -200);
 
-        Transaction recent1 = transactionService.makeTopUpTransaction(userAccount, 40L);
+        for (int i = 0; i < 5; i++) {
+            // Spread over past weeks
+            createTransactionWithDate(userAccount, other, 300L, "Keep up the good work!", -2);
+            createTopUpWithDate(userAccount, 750L, -4);
+
+            createTransactionWithDate(other, userAccount, 205L, "Really useful tips!", -6);
+            createTopUpWithDate(other, 600L, -7);
+
+            createTransactionWithDate(userAccount, other, 500L, "Loved the tutorial!", -10);
+            createTransactionWithDate(other, userAccount, 400L, "That was helpful!", -12);
+
+            createTopUpWithDate(userAccount, 900L, -14);
+            createTransactionWithDate(other, userAccount, 350L, "Awesome advice!", -18);
+
+            // Older donations
+            createTransactionWithDate(userAccount, other, 450L, "Always appreciate your content", -25);
+            createTopUpWithDate(other, 120L, -30);
+
+            createTransactionWithDate(userAccount, other, 600L, "Thanks again!", -40);
+            createTransactionWithDate(other, userAccount, 550L, "This really helped me!", -50);
+        }
+
+        Transaction recent1 = transactionService.makeTopUpTransaction(userAccount, 400L);
         recent1.setTransactionDateTime(LocalDateTime.now().minusMinutes(30));
         transactionService.saveTransaction(recent1);
 
-        Transaction recent2 = transactionService.makeTopUpTransaction(other, 60L);
+        Transaction recent2 = transactionService.makeTopUpTransaction(other, 600L);
         recent2.setTransactionDateTime(LocalDateTime.now().minusMinutes(15));
         transactionService.saveTransaction(recent2);
 
-        Transaction recent3 = transactionService.makeDonationTransaction(other, userAccount, 55L, "Much appreciated!");
+        Transaction recent3 = transactionService.makeDonationTransaction(other, userAccount, 550L, "Much appreciated!");
         recent3.setTransactionDateTime(LocalDateTime.now().minusMinutes(5));
         transactionService.saveTransaction(recent3);
     }

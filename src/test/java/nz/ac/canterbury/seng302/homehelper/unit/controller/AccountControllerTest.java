@@ -2,6 +2,7 @@ package nz.ac.canterbury.seng302.homehelper.unit.controller;
 
 import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import nz.ac.canterbury.seng302.homehelper.controller.AccountController;
 import nz.ac.canterbury.seng302.homehelper.entity.Account;
@@ -56,9 +57,11 @@ public class AccountControllerTest {
     private RedirectAttributes redirectAttributes;
     private EmailService emailService;
     private PasswordValidator passwordValidator;
+    private PaginationService paginationService;
 
     private SecurityContext securityContext;
     private HttpServletRequest request;
+    private HttpSession session;
     private Account account;
     public ArgumentCaptor<Account> captor = ArgumentCaptor.forClass(Account.class);
     private static final String VALID_FIRST_NAME = "John";
@@ -91,11 +94,13 @@ public class AccountControllerTest {
         StreamService streamService = Mockito.mock(StreamService.class);
         authenticationManager = Mockito.mock(AuthenticationManager.class);
         transactionService = Mockito.mock(TransactionService.class);
+        paginationService = Mockito.mock(PaginationService.class);
         emailService = Mockito.mock(EmailService.class);
         model = Mockito.mock(Model.class);
+        session = Mockito.mock(HttpSession.class);
         redirectAttributes = Mockito.mock(RedirectAttributes.class);
         passwordValidator = Mockito.mock(PasswordValidator.class);
-        accountController = new AccountController(accountService, authenticationManager, emailService, addressService, streamService, transactionService);
+        accountController = new AccountController(accountService, authenticationManager, emailService, addressService, streamService, transactionService, paginationService);
         ReflectionTestUtils.setField(accountController, "appBaseUrl", "http://localhost:8080"); // As we aren't running the controller as @autowired, spring doesn't inject variable from app.properties, we have to inject the appBaseUrl manually
 
         request = Mockito.mock(HttpServletRequest.class);
@@ -176,7 +181,7 @@ public class AccountControllerTest {
 
         SecurityContextHolder.setContext(securityContext);
 
-        String viewName = accountController.profilePage(model);
+        String viewName = accountController.profilePage(1, 6, "profile", 1, null, null, null,  session,  model);
 
         Assertions.assertEquals("profilePage", viewName);
         Mockito.verify(model).addAttribute("account", account);
@@ -203,7 +208,7 @@ public class AccountControllerTest {
 
         SecurityContextHolder.setContext(securityContext);
 
-        String viewName = accountController.profilePage(model);
+        String viewName = accountController.profilePage(1, 6, "profile", 1, null, null, null,  session,  model);
 
         Assertions.assertEquals("profilePage", viewName);
         Mockito.verify(model).addAttribute("account", account);
@@ -230,7 +235,7 @@ public class AccountControllerTest {
 
         SecurityContextHolder.setContext(securityContext);
 
-        String viewName = accountController.profilePage(model);
+        String viewName = accountController.profilePage(1, 6, "profile", 1, null, null, null,  session,  model);
 
         Assertions.assertEquals("profilePage", viewName);
         Mockito.verify(model).addAttribute("account", account);
@@ -251,7 +256,7 @@ public class AccountControllerTest {
 
         SecurityContextHolder.setContext(securityContext);
 
-        String viewName = accountController.profilePage(model);
+        String viewName = accountController.profilePage(1, 6, "profile", 1, null, null, null,  session,  model);
 
         Assertions.assertEquals("profilePage", viewName);
         Mockito.verify(model).addAttribute("account", account);
@@ -264,7 +269,7 @@ public class AccountControllerTest {
 
         SecurityContextHolder.setContext(securityContext);
 
-        String viewName = accountController.profilePage(model);
+        String viewName = accountController.profilePage(1, 6, "profile", 1, null, null, null,  session,  model);
 
         Assertions.assertEquals("redirect:/login", viewName);
         Mockito.verify(model, Mockito.never()).addAttribute(Mockito.anyString(), Mockito.any());
@@ -276,7 +281,7 @@ public class AccountControllerTest {
 
         SecurityContextHolder.setContext(securityContext);
 
-        String viewName = accountController.profilePage(model);
+        String viewName = accountController.profilePage(1, 6, "profile", 1, null, null, null,  session,  model);
 
         Assertions.assertEquals("redirect:/login", viewName);
         Mockito.verify(model, Mockito.never()).addAttribute(Mockito.anyString(), Mockito.any());
@@ -1350,7 +1355,7 @@ public class AccountControllerTest {
         SecurityContextHolder.setContext(securityContext);
 
         ResponseStatusException ex = assertThrows(ResponseStatusException.class,
-                () -> accountController.openPublicProfilePage(model, 4L, "feed"));
+                () -> accountController.openPublicProfilePage(model, 4L, "feed", "profile"));
 
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
     }
@@ -1364,7 +1369,7 @@ public class AccountControllerTest {
         when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")).thenReturn(true);
         when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")).thenReturn(false);
 
-        String view = accountController.openPublicProfilePage(model, 4L, "feed");
+        String view = accountController.openPublicProfilePage(model, 4L, "feed", "profile");
 
         assertEquals("redirect:/confirmation", view);
     }
@@ -1378,7 +1383,7 @@ public class AccountControllerTest {
         when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_UNCONFIRMED")).thenReturn(false);
         when(authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")).thenReturn(false);
 
-        String view = accountController.openPublicProfilePage(model, 4L, "feed");
+        String view = accountController.openPublicProfilePage(model, 4L, "feed", "profile");
 
         assertEquals("redirect:/login", view);
     }
@@ -1403,7 +1408,7 @@ public class AccountControllerTest {
         when(accountService.getAccountByEmail("viewer@example.com")).thenReturn(target);
         when(accountService.getAccountById(4L)).thenReturn(target);
 
-        String view = accountController.openPublicProfilePage(model, 4L, "feed");
+        String view = accountController.openPublicProfilePage(model, 4L, "feed", "profile");
         assertEquals("publicProfilePage", view);
         model.addAttribute("userOwnsAccount", false);
 
@@ -1427,7 +1432,7 @@ public class AccountControllerTest {
 
         ResponseStatusException ex = assertThrows(
                 ResponseStatusException.class,
-                () -> accountController.openPublicProfilePage(model, 4L, "feed")
+                () -> accountController.openPublicProfilePage(model, 4L, "feed", "profile")
         );
 
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
@@ -1453,7 +1458,7 @@ public class AccountControllerTest {
         when(accountService.getAccountByEmail("viewer@example.com")).thenReturn(account1);
         when(accountService.getAccountById(4L)).thenReturn(account1);
 
-        String view = accountController.openPublicProfilePage(model, 4L, "feed");
+        String view = accountController.openPublicProfilePage(model, 4L, "feed", "profile");
         assertEquals("publicProfilePage", view);
         verify(model).addAttribute("userOwnsAccount", true);
     }

@@ -31,6 +31,7 @@ class StreamEmailUnitTest {
     private final AccountService accountService = mock(AccountService.class);
     private final EmailService emailService = mock(EmailService.class);
     private final TransactionService transactionService = mock(TransactionService.class);
+    private PaginationService paginationService = mock(PaginationService.class);
 
     private StreamController controller;
 
@@ -48,7 +49,9 @@ class StreamEmailUnitTest {
                 renovationService,
                 accountService,
                 emailService,
-                transactionService
+                transactionService,
+                paginationService
+
         );
 
         ReflectionTestUtils.setField(controller, "appBaseUrl", "http://localhost:8080");
