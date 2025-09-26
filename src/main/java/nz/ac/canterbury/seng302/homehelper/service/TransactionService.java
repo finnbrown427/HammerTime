@@ -38,13 +38,13 @@ public class TransactionService {
      * @param transactionType type of transactions
      * @return a list of filtered transactions
      */
-    public List<Transaction> filter(List<Transaction> transactions, String fromDate, String toDate, TransactionType transactionType) {
+    public List<Transaction> filter(List<Transaction> transactions, String fromDate, String toDate, Integer transactionType) {
         List<Transaction> result = transactions;
-        if ((Objects.equals(fromDate, "") && Objects.equals(toDate, "")) || (fromDate != null && toDate != null)) {
+        if ((!Objects.equals(fromDate, "") && !Objects.equals(toDate, "")) && (fromDate != null && toDate != null)) {
             result = result.stream().filter(t -> new Date(t.getDate()).after(new Date(fromDate)) && new Date(t.getDate()).before(new Date(toDate))).collect(Collectors.toList());
         }
         if (transactionType != null) {
-            result = result.stream().filter(t -> t.getType().equals(transactionType)).collect(Collectors.toList());
+            result = result.stream().filter(t -> t.getType().getValue() == transactionType).collect(Collectors.toList());
         }
         return result;
     }

@@ -513,10 +513,10 @@ public class AccountController {
         Account account = accountService.getAccountByEmail(username);
         List<Transaction> transactions = transactionService.getAllTransactions(account.getId());
         logger.info(String.valueOf(transactions.size()));
-        if (transactionType == "-1") {
+        if (transactionType == "-1" || transactionType == "") {
             transactionType = null;
         }
-        transactions = transactionService.filter(transactions, fromDate, toDate, (transactionType != null)  ? TransactionType.valueOf(transactionType) : null);
+        transactions = transactionService.filter(transactions, fromDate, toDate, (transactionType != null) ? Integer.parseInt(transactionType) : null);
         logger.info(String.valueOf(transactions.size()));
 
         Pageable pageable = paginationService.getPageable(page, pageSize);
@@ -528,7 +528,7 @@ public class AccountController {
             pagedTransactions = paginationService.getPagedList(transactions, page, pageSize, pageable);
         }
 
-        String baseURL = "profile" + "?activeTab=wallet&page=";
+        String baseURL = "profile" + "?activeTab=wallet&transactionType=" + transactionType + "&fromDate=" + fromDate + "&toDate=" + toDate + "&page=";
         if (pagedTransactions != null) {
             paginationService.calculatePagination(model, pagedTransactions, baseURL);
         }

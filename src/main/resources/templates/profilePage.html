@@ -321,6 +321,8 @@
 
                                         <input type="hidden" id="fromDate" name="fromDate" th:value="${fromDate}"/>
                                         <input type="hidden" id="toDate" name="toDate" th:value="${toDate}"/>
+
+                                        <input type="hidden" id="activeTab" name="activeTab" value="wallet"/>
                                     </li>
 
                                     <!-- Transaction Filter  -->
@@ -551,10 +553,11 @@
 <script>
     document.addEventListener("DOMContentLoaded", function () {
         const transactionTypeSelector = document.getElementById("transactionTypeFilter")
-        const type = transactionTypeSelector.value
+        let type = transactionTypeSelector.value
         const transactionType = document.getElementById("transactionType")
 
         transactionTypeSelector.addEventListener("change", function () {
+            type = transactionTypeSelector.value
             console.log(transactionType.value);
             console.log(parseInt(type))
             transactionType.value = parseInt(type);
