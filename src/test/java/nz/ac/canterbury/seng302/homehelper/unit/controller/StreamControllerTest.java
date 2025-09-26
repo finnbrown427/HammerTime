@@ -42,6 +42,7 @@ public class StreamControllerTest {
     private Model model;
     private static final long accountId = 1L;
     private static final long renovationRecordId = 2L;
+    private PaginationService paginationService;
 
     private static RenovationRecord renovationRecord;
     private static List<Task> renovationTasks;
@@ -61,7 +62,7 @@ public class StreamControllerTest {
         streamServiceSpy = mock(StreamService.class);
         transactionServiceSpy = mock(TransactionService.class);
         redirectAttributes = mock(RedirectAttributes.class);
-        streamController = new StreamController(streamServiceSpy, renovationRecordServiceSpy, accountServiceSpy, emailServiceSpy, transactionServiceSpy);
+        streamController = new StreamController(streamServiceSpy, renovationRecordServiceSpy, accountServiceSpy, emailServiceSpy, transactionServiceSpy, paginationService);
         model = mock(Model.class);
 
         Account mockAccount = mock(Account.class);
