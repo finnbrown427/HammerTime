@@ -665,7 +665,11 @@ public class StreamController {
         Account currentUser = accountService.getAccountByEmail(accountService.getCurrentUserEmail());
         accountService.updateWalletBalance(currentUser.getId(), -amount * 100); // have to convert to cents, negative for deduction
 
-        String donationMessage = currentUser.getUsername() + " donated $" + amount + " to streamer! \n\"" + message + "\"";
+        String donationMessage = currentUser.getUsername() + " donated $" + amount + " to streamer!";
+        if (!message.isEmpty()) {
+            donationMessage += "\n\"" + message + "\"";
+        }
+
         boolean donation = true;
 
         transactionService.makeDonationTransaction(currentUser, streamerAccount, amount, message);
