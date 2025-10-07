@@ -410,11 +410,7 @@ public class AppStartupConfig implements ApplicationRunner {
         Account streamer = accountService.getAccountByEmail("kai@cent.co.nz");
 
         for (Account target : all) {
-            target.setWalletBalance(1000000);
-            target.addSubscribedAccount(streamer);
-            streamer.addSubscribedAccount(target);
-            accountRepository.save(target);
-            accountRepository.save(streamer);
+            accountService.subscribe(target, streamer);
         }
     }
 
