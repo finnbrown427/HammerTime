@@ -151,6 +151,7 @@ public class AppStartupConfig implements ApplicationRunner {
 
         initSubscriberAccounts(account1, account2);
         initMockTransactions(account1, account2);
+        initStudentAccounts();
 
         Account bigfootAccount = addDefaultAccount("big@foot.com", "Big", "Foot", "P4$$word", "ROLE_CONFIRMED", "bigfoot123", "/images/bigfoot.png", true);
         addTestData(bigfootAccount, true);
@@ -314,6 +315,102 @@ public class AppStartupConfig implements ApplicationRunner {
         }
 
     }
+
+    public void initStudentAccounts() {
+        List<Account> all = Stream.of(
+                addDefaultAccount("lbu57@uclive.ac.nz","Luke","Burton","1","ROLE_CONFIRMED","lbu57", null, true),
+                addDefaultAccount("lja128@uclive.ac.nz","Lydia","Jackson","1","ROLE_CONFIRMED","lja128", null, true),
+                addDefaultAccount("cme110@uclive.ac.nz","Calan","Meechang","1","ROLE_CONFIRMED","cme110", null, true),
+                addDefaultAccount("dhl28@uclive.ac.nz","Dong","Lee","1","ROLE_CONFIRMED","dhl28", null, true),
+                addDefaultAccount("for21@uclive.ac.nz","Fergus","Ord","1","ROLE_CONFIRMED","for21", null, true),
+                addDefaultAccount("epl31@uclive.ac.nz","Ethan","Plieger","1","ROLE_CONFIRMED","epl31", null, true),
+                addDefaultAccount("mga138@uclive.ac.nz","Martyn","Gascoigne","1","ROLE_CONFIRMED","mga138", null, true),
+                addDefaultAccount("hbo51@uclive.ac.nz","Hannah","Botting","1","ROLE_CONFIRMED","hbo51", null, true),
+                addDefaultAccount("yki25@uclive.ac.nz","Yoonjae","Kim","1","ROLE_CONFIRMED","yki25", null, true),
+                addDefaultAccount("the82@uclive.ac.nz","Tannin","Heeley","1","ROLE_CONFIRMED","the82", null, true),
+                addDefaultAccount("spa257@uclive.ac.nz","Suyeon","Park","1","ROLE_CONFIRMED","spa257", null, true),
+                addDefaultAccount("fke20@uclive.ac.nz","Finley","Keating","1","ROLE_CONFIRMED","fke20", null, true),
+                addDefaultAccount("psa94@uclive.ac.nz","Penelope","Sampson","1","ROLE_CONFIRMED","psa94", null, true),
+                addDefaultAccount("scu39@uclive.ac.nz","Samuel","Cummins","1","ROLE_CONFIRMED","scu39", null, true),
+                addDefaultAccount("cbr159@uclive.ac.nz","Cole","Bramwell","1","ROLE_CONFIRMED","cbr159", null, true),
+                addDefaultAccount("cta108@uclive.ac.nz","Caitlin","Tam","1","ROLE_CONFIRMED","cta108", null, true),
+                addDefaultAccount("jsh249@uclive.ac.nz","Jacob","Sheridan","1","ROLE_CONFIRMED","jsh249", null, true),
+                addDefaultAccount("wst44@uclive.ac.nz","Wen","Thong","1","ROLE_CONFIRMED","wst44", null, true),
+                addDefaultAccount("asi160@uclive.ac.nz","Abilash","Sivasith","1","ROLE_CONFIRMED","asi160", null, true),
+                addDefaultAccount("kir21@uclive.ac.nz","Katherine","Irving Seguel","1","ROLE_CONFIRMED","kir21", null, true),
+                addDefaultAccount("awi218@uclive.ac.nz","Alexander","Wilson","1","ROLE_CONFIRMED","awi218", null, true),
+                addDefaultAccount("oba43@uclive.ac.nz","Oliver","Barclay","1","ROLE_CONFIRMED","oba43", null, true),
+                addDefaultAccount("jpe85@uclive.ac.nz","Jacobus","Etsebeth","1","ROLE_CONFIRMED","jpe85", null, true),
+                addDefaultAccount("dco119@uclive.ac.nz","Dylan","Costello","1","ROLE_CONFIRMED","dco119", null, true),
+                addDefaultAccount("lha189@uclive.ac.nz","Luke","Hallett","1","ROLE_CONFIRMED","lha189", null, true),
+                addDefaultAccount("tgu39@uclive.ac.nz","Takudzwanashe","Gumbo","1","ROLE_CONFIRMED","tgu39", null, true),
+                addDefaultAccount("bir17@uclive.ac.nz","Benjamin","Irvine","1","ROLE_CONFIRMED","bir17", null, true),
+                addDefaultAccount("cea73@uclive.ac.nz","Conor","Eager","1","ROLE_CONFIRMED","cea73", null, true),
+                addDefaultAccount("wti17@uclive.ac.nz","William","Tingey","1","ROLE_CONFIRMED","wti17", null, true),
+                addDefaultAccount("mru50@uclive.ac.nz","Max","Russell","1","ROLE_CONFIRMED","mru50", null, true),
+                addDefaultAccount("lmu58@uclive.ac.nz","Levi","Murdoch","1","ROLE_CONFIRMED","lmu58", null, true),
+                addDefaultAccount("msh254@uclive.ac.nz","Max","Shi","1","ROLE_CONFIRMED","msh254", null, true),
+                addDefaultAccount("nsm96@uclive.ac.nz","Nathan","Smith","1","ROLE_CONFIRMED","nsm96", null, true),
+                addDefaultAccount("fbr42@uclive.ac.nz","Finn","Brown","1","ROLE_CONFIRMED","fbr42", null, true),
+                addDefaultAccount("dsp64@uclive.ac.nz","Dylan","Spackman","1","ROLE_CONFIRMED","dsp64", null, true),
+                addDefaultAccount("gho74@uclive.ac.nz","Gordon","Homewood","1","ROLE_CONFIRMED","gho74", null, true),
+                addDefaultAccount("sco207@uclive.ac.nz","Sophia","Copley","1","ROLE_CONFIRMED","sco207", null, true),
+                addDefaultAccount("jku46@uclive.ac.nz","Jack","Kuruvilla","1","ROLE_CONFIRMED","jku46", null, true),
+                addDefaultAccount("chi125@uclive.ac.nz","Corey","Hines","1","ROLE_CONFIRMED","chi125", null, true),
+                addDefaultAccount("msc196@uclive.ac.nz","Matthew","Schwartfeger","1","ROLE_CONFIRMED","msc196", null, true),
+                addDefaultAccount("jli395@uclive.ac.nz","James","Li","1","ROLE_CONFIRMED","jli395", null, true),
+                addDefaultAccount("mwi158@uclive.ac.nz","Matthew","Wills","1","ROLE_CONFIRMED","mwi158", null, true),
+                addDefaultAccount("hpe45@uclive.ac.nz","Heather","Peter","1","ROLE_CONFIRMED","hpe45", null, true),
+                addDefaultAccount("yzh428@uclive.ac.nz","Yuhao","Zhang","1","ROLE_CONFIRMED","yzh428", null, true),
+                addDefaultAccount("ach331@uclive.ac.nz","Abhisekh","Chand","1","ROLE_CONFIRMED","ach331", null, true),
+                addDefaultAccount("jgu73@uclive.ac.nz","Jack","Guard","1","ROLE_CONFIRMED","jgu73", null, true),
+                addDefaultAccount("jlc185@uclive.ac.nz","Jake","Connolly","1","ROLE_CONFIRMED","jlc185", null, true),
+                addDefaultAccount("rha206@uclive.ac.nz","Ryan","Hamilton","1","ROLE_CONFIRMED","rha206", null, true),
+                addDefaultAccount("rdu46@uclive.ac.nz","Rafe","Dunlop","1","ROLE_CONFIRMED","rdu46", null, true),
+                addDefaultAccount("mot30@uclive.ac.nz","Mason","Ott","1","ROLE_CONFIRMED","mot30", null, true),
+                addDefaultAccount("tpa128@uclive.ac.nz","Theodore","Parker","1","ROLE_CONFIRMED","tpa128", null, true),
+                addDefaultAccount("sre114@uclive.ac.nz","Sean","Reitsma","1","ROLE_CONFIRMED","sre114", null, true),
+                addDefaultAccount("mpe133@uclive.ac.nz","Mitchell","Perrin","1","ROLE_CONFIRMED","mpe133", null, true),
+                addDefaultAccount("pam135@uclive.ac.nz","Puteri Meor Ahmad","Isharra","1","ROLE_CONFIRMED","pam135", null, true),
+                addDefaultAccount("wtu20@uclive.ac.nz","William","Turner","1","ROLE_CONFIRMED","wtu20", null, true),
+                addDefaultAccount("dmo118@uclive.ac.nz","Devana","Monguchi","1","ROLE_CONFIRMED","dmo118", null, true),
+                addDefaultAccount("ach336@uclive.ac.nz","Alexander","Cheals","1","ROLE_CONFIRMED","ach336", null, true),
+                addDefaultAccount("nsr36@uclive.ac.nz","Krishna","Sridhar","1","ROLE_CONFIRMED","nsr36", null, true),
+                addDefaultAccount("drk35@uclive.ac.nz","Du","Kim","1","ROLE_CONFIRMED","drk35", null, true),
+                addDefaultAccount("cwi153@uclive.ac.nz","Callum","Wishart","1","ROLE_CONFIRMED","cwi153", null, true),
+                addDefaultAccount("mle150@uclive.ac.nz","Morgan","Lee","1","ROLE_CONFIRMED","mle150", null, true),
+                addDefaultAccount("lar93@uclive.ac.nz","Luke","Armstrong","1","ROLE_CONFIRMED","lar93", null, true),
+                addDefaultAccount("hmn38@uclive.ac.nz","Ha","Nguyen","1","ROLE_CONFIRMED","hmn38", null, true),
+                addDefaultAccount("hto34@uclive.ac.nz","Hayden","Topperwien","1","ROLE_CONFIRMED","hto34", null, true),
+                addDefaultAccount("yfa50@uclive.ac.nz","Yuvraj","Fagotra","1","ROLE_CONFIRMED","yfa50", null, true),
+                addDefaultAccount("dwi79@uclive.ac.nz","David","Williamson","1","ROLE_CONFIRMED","dwi79", null, true),
+                addDefaultAccount("ima97@uclive.ac.nz","Isaac","Macdonald","1","ROLE_CONFIRMED","ima97", null, true),
+                addDefaultAccount("hgr82@uclive.ac.nz","Hannah","Grace","1","ROLE_CONFIRMED","hgr82", null, true),
+                addDefaultAccount("amc510@uclive.ac.nz","Angus","McDougall","1","ROLE_CONFIRMED","amc510", null, true),
+                addDefaultAccount("aka257@uclive.ac.nz","Akash","Kadavil Shaju","1","ROLE_CONFIRMED","aka257", null, true),
+                addDefaultAccount("ara269@uclive.ac.nz","Arien","Rassoul Khomeini","1","ROLE_CONFIRMED","ara269", null, true),
+                addDefaultAccount("ale155@uclive.ac.nz","Anh","Le","1","ROLE_CONFIRMED","ale155", null, true),
+                addDefaultAccount("sbe119@uclive.ac.nz","Samuel","Beattie","1","ROLE_CONFIRMED","sbe119", null, true),
+                addDefaultAccount("jmi157@uclive.ac.nz","Jake","Miller","1","ROLE_CONFIRMED","jmi157", null, true),
+                addDefaultAccount("lme79@uclive.ac.nz","Lewis","Meates","1","ROLE_CONFIRMED","lme79", null, true),
+                addDefaultAccount("jcl186@uclive.ac.nz","Julia","Clade","1","ROLE_CONFIRMED","jcl186", null, true),
+                addDefaultAccount("fbl24@uclive.ac.nz","Felix","Blanchard","1","ROLE_CONFIRMED","fbl24", null, true),
+                addDefaultAccount("cco139@uclive.ac.nz","Caleb","Cooper","1","ROLE_CONFIRMED","cco139", null, true),
+                addDefaultAccount("tho116@uclive.ac.nz","Tyla","Holmes","1","ROLE_CONFIRMED","tho116", null, true),
+                addDefaultAccount("sle159@uclive.ac.nz","Steven","Leishman","1","ROLE_CONFIRMED","sle159", null, true),
+                addDefaultAccount("anm76@uclive.ac.nz","Amiele","Miguel","1","ROLE_CONFIRMED","anm76", null, true),
+                addDefaultAccount("amc525@uclive.ac.nz","Alexandra","McLauchlan","1","ROLE_CONFIRMED","amc525", null, true),
+                addDefaultAccount("jmu96@uclive.ac.nz","Justin","Muirhead","1","ROLE_CONFIRMED","jmu96", null, true),
+                addDefaultAccount("aur20@uclive.ac.nz","Alejandro","Urli","1","ROLE_CONFIRMED","aur20", null, true)
+        ).filter(Objects::nonNull).toList();
+
+        Account streamer = accountService.getAccountByEmail("kai@cent.co.nz");
+
+        for (Account target : all) {
+            target.getSubscribedAccounts().add(streamer);
+        }
+    }
+
 
     /**
      * Ensure both sides of the relationship are kept in sync and avoid duplicates/self-subs.
