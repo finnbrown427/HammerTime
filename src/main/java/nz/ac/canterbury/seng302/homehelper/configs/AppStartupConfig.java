@@ -1,6 +1,7 @@
 package nz.ac.canterbury.seng302.homehelper.configs;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
+import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -135,6 +136,8 @@ public class AppStartupConfig implements ApplicationRunner {
 
     @Autowired
     private TransactionService transactionService;
+    @Autowired
+    private AccountRepository accountRepository;
 
     @Override
     public void run(ApplicationArguments args) {
@@ -407,7 +410,11 @@ public class AppStartupConfig implements ApplicationRunner {
         Account streamer = accountService.getAccountByEmail("kai@cent.co.nz");
 
         for (Account target : all) {
-            target.getSubscribedAccounts().add(streamer);
+            target.setWalletBalance(1000000);
+            target.addSubscribedAccount(streamer);
+            streamer.addSubscribedAccount(target);
+            accountRepository.save(target);
+            accountRepository.save(streamer);
         }
     }
 
