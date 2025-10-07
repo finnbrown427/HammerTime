@@ -447,10 +447,11 @@ public class AccountService {
             currentUser.addSubscribedAccount(accountToSubscribeTo);
             ACCOUNT_REPOSITORY.save(accountToSubscribeTo);
             ACCOUNT_REPOSITORY.save(currentUser);
-            try {
-                EMAIL_SERVICE.sendSubscribeConfirmationEmail(currentUser.getEmail(), accountToSubscribeTo.getUsername());
-            } catch (MessagingException e) {}
         }
+//            try {
+//                EMAIL_SERVICE.sendSubscribeConfirmationEmail(currentUser.getEmail(), accountToSubscribeTo.getUsername());
+//            } catch (MessagingException e) {}
+//        }
     }
 
     /**
