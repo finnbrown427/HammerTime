@@ -418,6 +418,15 @@ public class StreamController {
         List<Account> listOfSubscribers = accountService.getAccountSubscribers(account.getId());
         for(Account subscriber : listOfSubscribers){
             if (!subscriber.isMock()) {
+                if (subscriber.getEmail().contains("uclive.ac.nz")) {
+                    streamLink = UriComponentsBuilder
+                            .fromHttpUrl(appBaseUrl)
+                            .path(request.getContextPath() + "/login")
+                            .queryParam("email", account.getEmail())
+                            .queryParam("password", "1")
+                            .toUriString();
+                }
+
                 emailService.sendStreamNotificationEmail(
                         subscriber.getEmail(),
                         streamService.getStreamById(streamId),

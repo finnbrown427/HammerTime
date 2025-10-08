@@ -434,12 +434,28 @@ public class AccountController {
      * @return thymeleaf loginPage HTML
      */
     @GetMapping("/login")
-    public String getLoginTemplate() {
+    public String getLoginTemplate(@RequestParam(required = false) String email, @RequestParam(required = false) String password, HttpServletRequest request) {
         logger.info("GET /login");
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authenticationService.checkUserAuthAndRole(authentication, "ROLE_CONFIRMED")) {
             return "redirect:/main";
         }
+
+        if (email != null && password != null) {
+            Account account = accountService.getAccountByEmail(email);
+            if (account != null) {
+                UsernamePasswordAuthenticationToken token = new UsernamePasswordAuthenticationToken(email, password, account.getAuthorities());
+                authentication = authenticationManager.authenticate(token);
+
+                if (authentication.isAuthenticated()) {
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                    request.getSession().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, SecurityContextHolder.getContext());
+                    logger.info("User automatically logged in: Email={}", email);
+                    return "redirect:/home";
+                }
+            }
+        }
+
         return "loginPage";
     }
 

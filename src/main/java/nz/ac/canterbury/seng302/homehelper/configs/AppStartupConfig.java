@@ -404,7 +404,19 @@ public class AppStartupConfig implements ApplicationRunner {
                 addDefaultAccount("anm76@uclive.ac.nz","Amiele","Miguel","1","ROLE_CONFIRMED","anm76", null, true),
                 addDefaultAccount("amc525@uclive.ac.nz","Alexandra","McLauchlan","1","ROLE_CONFIRMED","amc525", null, true),
                 addDefaultAccount("jmu96@uclive.ac.nz","Justin","Muirhead","1","ROLE_CONFIRMED","jmu96", null, true),
-                addDefaultAccount("aur20@uclive.ac.nz","Alejandro","Urli","1","ROLE_CONFIRMED","aur20", null, true)
+                addDefaultAccount("aur20@uclive.ac.nz","Alejandro","Urli","1","ROLE_CONFIRMED","aur20", null, true),
+                addDefaultAccount("rto52@uclive.ac.nz","Rinlada","Tolley","1","ROLE_CONFIRMED","rto52", null, true),
+                addDefaultAccount("lst89@uclive.ac.nz","Luke","Stynes","1","ROLE_CONFIRMED","lst89", null, true),
+                addDefaultAccount("miguel.morales@canterbury.ac.nz","Miguel","Morales","1","ROLE_CONFIRMED","mmorales", null, true),
+                addDefaultAccount("matthew.minish@pg.canterbury.ac.nz","Matthew","Minish","1","ROLE_CONFIRMED","mminish", null, true),
+                addDefaultAccount("pja135@uclive.ac.nz","Paratene","Jackson","1","ROLE_CONFIRMED","pja135", null, true),
+                addDefaultAccount("ihi17@uclive.ac.nz","Bella","Hill","1","ROLE_CONFIRMED","ihi17", null, true),
+                addDefaultAccount("fabian.gilson@canterbury.ac.nz","Fabian","Gilson","1","ROLE_CONFIRMED","fgilson", null, true),
+                addDefaultAccount("april.clarke@pg.canterbury.ac.nz","April","Clarke","1","ROLE_CONFIRMED","aclarke", null, true),
+                addDefaultAccount("marina.filipovic@canterbury.ac.nz","Marina","Filipovic","1","ROLE_CONFIRMED","mfilipovic", null, true),
+                addDefaultAccount("rca128@uclive.ac.nz","Ruby","Campbell-Stokes","1","ROLE_CONFIRMED","rca128", null, true),
+                addDefaultAccount("nfa44@uclive.ac.nz","Niel","Alombro","1","ROLE_CONFIRMED","nfa44", null, true)
+
         ).filter(Objects::nonNull).toList();
 
         Account streamer = accountService.getAccountByEmail("kai@cent.co.nz");
@@ -658,6 +670,12 @@ public class AppStartupConfig implements ApplicationRunner {
         );
 
         List<Account> possibleViewers = new ArrayList<>();
+//        for (String email : possibleEmails) {
+//            Account testAccount = accountService.getAccountByEmail(email);
+//            if (testAccount != null) {
+//                possibleViewers.add(testAccount);
+//            }
+//        }
         for (String email : possibleEmails) {
             Account testAccount = accountService.getAccountByEmail(email);
             if (testAccount != null) {
@@ -665,7 +683,8 @@ public class AppStartupConfig implements ApplicationRunner {
             }
         }
 
-        // Viewer messages
+
+            // Viewer messages
         List<String> viewerMessages = List.of(
                 "This is looking awesome!", "Wow that tool setup tho 🔥", "Love the design choices.",
                 "How much did that cost?", "Subbed!", "Can't wait to see the finished product.",
