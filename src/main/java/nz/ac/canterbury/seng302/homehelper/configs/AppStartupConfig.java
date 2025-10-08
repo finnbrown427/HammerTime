@@ -1,7 +1,6 @@
 package nz.ac.canterbury.seng302.homehelper.configs;
 
 import nz.ac.canterbury.seng302.homehelper.entity.*;
-import nz.ac.canterbury.seng302.homehelper.repository.AccountRepository;
 import nz.ac.canterbury.seng302.homehelper.service.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -136,8 +135,6 @@ public class AppStartupConfig implements ApplicationRunner {
 
     @Autowired
     private TransactionService transactionService;
-    @Autowired
-    private AccountRepository accountRepository;
 
     @Override
     public void run(ApplicationArguments args) {
@@ -670,12 +667,6 @@ public class AppStartupConfig implements ApplicationRunner {
         );
 
         List<Account> possibleViewers = new ArrayList<>();
-//        for (String email : possibleEmails) {
-//            Account testAccount = accountService.getAccountByEmail(email);
-//            if (testAccount != null) {
-//                possibleViewers.add(testAccount);
-//            }
-//        }
         for (String email : possibleEmails) {
             Account testAccount = accountService.getAccountByEmail(email);
             if (testAccount != null) {
@@ -683,8 +674,7 @@ public class AppStartupConfig implements ApplicationRunner {
             }
         }
 
-
-            // Viewer messages
+        // Viewer messages
         List<String> viewerMessages = List.of(
                 "This is looking awesome!", "Wow that tool setup tho 🔥", "Love the design choices.",
                 "How much did that cost?", "Subbed!", "Can't wait to see the finished product.",

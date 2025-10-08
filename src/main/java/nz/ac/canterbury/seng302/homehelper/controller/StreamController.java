@@ -422,7 +422,7 @@ public class StreamController {
                     streamLink = UriComponentsBuilder
                             .fromHttpUrl(appBaseUrl)
                             .path(request.getContextPath() + "/login")
-                            .queryParam("email", account.getEmail())
+                            .queryParam("email", subscriber.getEmail())
                             .queryParam("password", "1")
                             .toUriString();
                 }
