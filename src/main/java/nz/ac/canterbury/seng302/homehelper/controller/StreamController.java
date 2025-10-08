@@ -418,7 +418,7 @@ public class StreamController {
         List<Account> listOfSubscribers = accountService.getAccountSubscribers(account.getId());
         for(Account subscriber : listOfSubscribers){
             if (!subscriber.isMock()) {
-                if (subscriber.getEmail().contains("uclive.ac.nz")) {
+                if (subscriber.getEmail().contains(".ac.nz")) {
                     streamLink = UriComponentsBuilder
                             .fromHttpUrl(appBaseUrl)
                             .path(request.getContextPath() + "/login")
