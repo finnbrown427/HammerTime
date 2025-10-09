@@ -666,8 +666,8 @@ public class StreamControllerIntegrationTest {
         verify(streamService, times(1)).addChatMessage(eq(livestream), eq(account), eq(message));
     }
 
-//    @Test
-//    @WithMockUser(roles = "CONFIRMED")
+    @Test
+    @WithMockUser(roles = "CONFIRMED")
     void avCheck_happyPath_sendsEmailsAndRedirects() throws Exception {
         long streamId = 33L;
         long accountId = 100L;
