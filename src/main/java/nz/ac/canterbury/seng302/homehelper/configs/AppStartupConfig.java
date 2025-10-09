@@ -412,8 +412,8 @@ public class AppStartupConfig implements ApplicationRunner {
                 addDefaultAccount("april.clarke@pg.canterbury.ac.nz","April","Clarke","1","ROLE_CONFIRMED","aclarke", null, true),
                 addDefaultAccount("marina.filipovic@canterbury.ac.nz","Marina","Filipovic","1","ROLE_CONFIRMED","mfilipovic", null, true),
                 addDefaultAccount("rca128@uclive.ac.nz","Ruby","Campbell-Stokes","1","ROLE_CONFIRMED","rca128", null, true),
-                addDefaultAccount("nfa44@uclive.ac.nz","Niel","Alombro","1","ROLE_CONFIRMED","nfa44", null, true)
-
+                addDefaultAccount("nfa44@uclive.ac.nz","Niel","Alombro","1","ROLE_CONFIRMED","nfa44", null, true),
+                addDefaultAccount("guest@hammertime.com","Fake","Fabian","1","ROLE_CONFIRMED","fabian?", null, true)
         ).filter(Objects::nonNull).toList();
 
         Account streamer = accountService.getAccountByEmail("kai@cent.co.nz");
